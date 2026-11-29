@@ -49,7 +49,7 @@ describe('idempotency index migration safety', () => {
       ]
     });
 
-    await expect(migrateIdempotencyIndex(collection)).resolves.toMatchObject({
+    await expect(migrateIdempotencyIndex(collection, applyEnv)).resolves.toMatchObject({
       completedTtlIndex: COMPLETED_TTL_INDEX_NAME,
       droppedLegacyCreatedAtTtlIndex: 'idempotency_createdAt_ttl'
     });
@@ -65,13 +65,13 @@ describe('idempotency index migration safety', () => {
     });
     collection.createIndex.mockRejectedValueOnce(new Error('index build failed'));
 
-    await expect(migrateIdempotencyIndex(collection)).rejects.toThrow('index build failed');
+    await expect(migrateIdempotencyIndex(collection, applyEnv)).rejects.toThrow('index build failed');
     expect(collection.dropIndex).not.toHaveBeenCalled();
   });
 
   test('is safe to rerun when no legacy index remains', async () => {
     const collection = collectionWith();
-    await expect(migrateIdempotencyIndex(collection)).resolves.toEqual({
+    await expect(migrateIdempotencyIndex(collection, applyEnv)).resolves.toEqual({
       createdOrVerified: UNIQUE_INDEX_NAME,
       completedTtlIndex: COMPLETED_TTL_INDEX_NAME,
       droppedLegacyUniqueIndex: null,
