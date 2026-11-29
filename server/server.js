@@ -10,6 +10,7 @@ const compression = require('compression');
 const morgan = require('morgan');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const { createHealthHandlers } = require('./utils/healthChecks');
 const requestId = require('./middleware/requestId');
 const { authenticateJWT } = require('./middleware/authenticateJWT');
 const { publicTenant } = require('./middleware/publicTenant');
@@ -193,8 +194,9 @@ app.use(rateLimit({
   message: { error: 'Too many requests, please try again later.' },
 }));
 
-app.get('/api/health', (req, res) => { res.status(200).json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', uptime: process.uptime(), version: process.env.APP_VERSION || '1.0.0', requestId: req.requestId }); });
-app.get('/api/ready', (req, res) => { const db = mongoose.connection.readyState === 1; res.status(db ? 200 : 503).json({ ready: db, db: db ? 'connected' : 'disconnected', requestId: req.requestId }); });
+const { healthHandler, readinessHandler } = createHealthHandlers(mongoose);
+app.get('/api/health', healthHandler);
+app.get('/api/ready', readinessHandler);
 
 // ─── Public routes (no auth) ───
 app.use('/api/public/products', publicTenant, publicProductRoutes);
