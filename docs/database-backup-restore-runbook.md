@@ -23,7 +23,7 @@ This runbook describes the repository scripts and a controlled recovery workflow
    ```
 5. Confirm the command exits successfully and both the archive and matching `.sha256` sidecar exist. Verify the checksum before copying or restoring:
    ```sh
-   sha256sum -c /secure/backup/location/backup.archive.gz.sha256
+   (cd /secure/backup/location && sha256sum -c backup.archive.gz.sha256)
    ```
    Confirm the archive is non-empty and both files have owner-only permissions. Record timestamp, environment, database identifier (not credentials), archive size and checksum in the backup inventory.
 6. Copy the archive and its checksum sidecar to a separate failure domain with encryption in transit and at rest. Do not treat a copy on the same host or volume as off-host backup. Verify the checksum again after transfer.

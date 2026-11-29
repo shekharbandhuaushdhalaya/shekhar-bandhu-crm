@@ -2,7 +2,6 @@
 require('dotenv').config();
 const { spawn } = require('child_process');
 const fs = require('fs');
-const path = require('path');
 
 const uri = process.env.MONGODB_URI;
 const archive = process.argv[2];
