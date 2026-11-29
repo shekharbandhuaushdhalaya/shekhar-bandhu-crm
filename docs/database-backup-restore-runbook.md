@@ -4,7 +4,7 @@ This runbook describes the repository scripts and a controlled recovery workflow
 
 ## What the repository currently provides
 
-- `npm run backup:database` invokes `mongodump --archive --gzip`, writes under `BACKUP_DIR` (default `./backups`), creates the directory with owner-only permissions, and chmods the completed archive and its SHA-256 sidecar to `0600`.
+- `npm run backup:database` invokes `mongodump --archive --gzip`, writes under `BACKUP_DIR` (default `./backups`), enforces owner-only (`0700`) permissions on the backup directory even when it already exists, rejects a `BACKUP_DIR` symbolic link or non-directory, and chmods the completed archive and its SHA-256 sidecar to `0600`. The directory must be a dedicated real directory owned by the backup operator.
 - The dump is written to a `.partial` file. The script waits for the `mongodump` child process to close successfully before finalizing a non-empty archive. A non-zero exit, process-start failure, or signal interruption removes the partial file and returns a failure status. Only a successful dump is published under its archive filename. A checksum sidecar named `<archive>.sha256` is created from a streaming SHA-256 calculation.
 - When `NODE_ENV=production`, backup requires `BACKUP_CONFIRM=YES`.
 - Before invoking `mongorestore`, the restore script requires the archive's `<archive>.sha256` sidecar, validates its format and filename, and recomputes SHA-256 over the archive. A missing, malformed, mismatched or empty archive is rejected before the destructive command starts.
