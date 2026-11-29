@@ -18,7 +18,7 @@ describe('idempotency index migration safety', () => {
     const collection = collectionWith({
       duplicates: [{ _id: { firmId: null, key: 'same-key', method: 'POST', path: '/payments' }, count: 2, fingerprintCount: 2 }],
       indexes: [
-        { name: 'legacy_idempotency', key: LEGACY_INDEX_KEYS },
+        { name: 'legacy_idempotency', key: LEGACY_INDEX_KEYS, unique: true },
         { name: 'idempotency_createdAt_ttl', key: { createdAt: 1 }, expireAfterSeconds: 86400 }
       ]
     });
@@ -30,7 +30,7 @@ describe('idempotency index migration safety', () => {
 
   test('creates the tenant-scoped unique index before dropping the legacy index', async () => {
     const collection = collectionWith({
-      indexes: [{ name: 'legacy_idempotency', key: LEGACY_INDEX_KEYS }]
+      indexes: [{ name: 'legacy_idempotency', key: LEGACY_INDEX_KEYS, unique: true }]
     });
 
     await expect(migrateIdempotencyIndex(collection, applyEnv)).resolves.toEqual({
@@ -61,7 +61,7 @@ describe('idempotency index migration safety', () => {
 
   test('retains the legacy index when creating the replacement fails', async () => {
     const collection = collectionWith({
-      indexes: [{ name: 'legacy_idempotency', key: LEGACY_INDEX_KEYS }]
+      indexes: [{ name: 'legacy_idempotency', key: LEGACY_INDEX_KEYS, unique: true }]
     });
     collection.createIndex.mockRejectedValueOnce(new Error('index build failed'));
 
