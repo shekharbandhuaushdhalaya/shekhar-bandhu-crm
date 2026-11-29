@@ -22,7 +22,8 @@ try {
     '--skipLibCheck',
     '--outDir', outputDir,
     'utils/gst.ts',
-    'utils/string.ts'
+    'utils/string.ts',
+    'utils/ayurvedicHerbs.ts'
   ]);
 
   if (compileStatus !== 0) {
@@ -31,7 +32,8 @@ try {
     exitCode = run(process.execPath, [
       '--test',
       'tests/gst.test.cjs',
-      'tests/string.test.cjs'
+      'tests/string.test.cjs',
+      'tests/ayurvedicHerbs.test.cjs'
     ]);
   }
 } finally {
