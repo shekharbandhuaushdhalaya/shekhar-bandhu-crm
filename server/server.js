@@ -484,14 +484,6 @@ mongoose
   });
 
 // ─── Process-level error handling ───
-process.on('unhandledRejection', (reason) => {
-  console.error('UNHANDLED REJECTION:', reason);
-});
-
-process.on('uncaughtException', (err) => {
-  console.error('UNCAUGHT EXCEPTION:', err.message, err.stack);
-  process.exit(1);
-});
 let shuttingDown = false;
 async function gracefulShutdown(signal) {
   if (shuttingDown) return;
@@ -516,5 +508,9 @@ async function gracefulShutdown(signal) {
     process.exit(1);
   }
 }
+const { createProcessErrorHandlers } = require('./utils/processErrorHandlers');
+const processErrorHandlers = createProcessErrorHandlers(process, gracefulShutdown, console);
+process.on('unhandledRejection', processErrorHandlers.onUnhandledRejection);
+process.on('uncaughtException', processErrorHandlers.onUncaughtException);
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
