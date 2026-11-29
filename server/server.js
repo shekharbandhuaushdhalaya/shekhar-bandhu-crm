@@ -178,10 +178,9 @@ app.use('/uploads', express.static(path.join(__dirname, 'public/uploads'), {
   maxAge: config.isProduction ? '1d' : 0,
   dotfiles: 'deny',
 }));
-morgan.token('request-id', req => req.requestId || '-');
-morgan.token('request-path', req => req.path || '/');
-// Log paths, not raw URLs, to avoid leaking query-string credentials/codes into logs.
-app.use(morgan(':method :request-path :status :response-time ms req=:request-id', {
+const { formatRequestLog } = require('./utils/requestLogger');
+// Emit structured request logs and paths only; raw URLs can contain credentials or codes.
+app.use(morgan((tokens, req, res) => formatRequestLog(tokens, req, res), {
   stream: { write: message => process.stdout.write(message) }
 }));
 
