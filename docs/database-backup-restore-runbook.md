@@ -61,4 +61,4 @@ Do not execute production restore as a routine deployment or migration step. Bef
 
 ## Recovery objectives and outstanding evidence
 
-The repository does not establish the actual hosting backup schedule, point-in-time recovery configuration, off-site replication, encryption/key ownership, retention period, RPO, RTO, restore-drill cadence or named approvers. These are deployment-level decisions and must be filled in by the service/database owners. Mark P3 complete only after an isolated restore drill succeeds and evidence is attached to the release record.
+The repository does not establish the actual hosting backup schedule, point-in-time recovery configuration, off-site replication, encryption/key ownership, retention period, RPO, RTO, restore-drill cadence or named approvers. These are deployment-level decisions and must be filled in by the service/database owners. Use [the backup and restore evidence record](./operations/backup-restore-evidence-template.md) to capture each exercise. Mark P3 complete only after an isolated restore drill succeeds and evidence is attached to the release record.
