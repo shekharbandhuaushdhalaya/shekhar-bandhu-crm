@@ -10,3 +10,4 @@ scratch/
 scratch_*.md
 *.log
 coverage/
+.test-dist/

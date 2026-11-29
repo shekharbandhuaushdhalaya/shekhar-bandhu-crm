@@ -35,6 +35,8 @@ jobs:
         run: npm ci
       - name: TypeScript check
         run: npm run typecheck
+      - name: Frontend unit tests
+        run: npm run test
       - name: Export web build
         run: npm run build
 
