@@ -14,3 +14,17 @@ test('preserves the original party name for non-mobile display', () => {
 test('returns a fallback for an empty party name', () => {
   assert.equal(shortenPartyName(''), 'N/A');
 });
+
+test('removes additional legal and business suffixes on mobile', () => {
+  assert.equal(shortenPartyName('Northwind Healthcare'), 'Northwind...');
+  assert.equal(shortenPartyName('Northwind Industries'), 'Northwind...');
+  assert.equal(shortenPartyName('Northwind Solutions'), 'Northwind...');
+});
+
+test('keeps an already concise party name unchanged', () => {
+  assert.equal(shortenPartyName('Northwind'), 'Northwind');
+});
+
+test('shortens long names without removable suffixes to a readable prefix', () => {
+  assert.equal(shortenPartyName('Northwind Global Trading House'), 'Northwind Global...');
+});
