@@ -3,7 +3,7 @@ function validateRestoreTarget(uri, env = process.env) {
   let parsed;
   try { parsed = new URL(uri); } catch (_) { throw new Error('MONGODB_URI must be a valid MongoDB URI'); }
   if (!['mongodb:', 'mongodb+srv:'].includes(parsed.protocol)) throw new Error('MONGODB_URI must use mongodb:// or mongodb+srv://');
-  const database = decodeURIComponent(parsed.pathname.replace(/^\\//, '').split('/')[0] || '');
+  const database = decodeURIComponent(parsed.pathname.slice(1).split('/')[0] || '');
   if (!database) throw new Error('Restore target URI must include an explicit database name');
   if (String(env.RESTORE_TARGET_DATABASE || '') !== database) {
     throw new Error('RESTORE_TARGET_DATABASE must exactly match the database name in MONGODB_URI');
