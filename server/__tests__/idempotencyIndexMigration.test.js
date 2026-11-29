@@ -11,6 +11,8 @@ function collectionWith({ duplicates = [], indexes = [] } = {}) {
   };
 }
 
+const applyEnv = { MONGODB_URI: 'mongodb://localhost/test', MIGRATE_IDEMPOTENCY_INDEX_APPLY: 'YES', MIGRATE_IDEMPOTENCY_INDEX_CONFIRM: 'YES' };
+
 describe('idempotency index migration safety', () => {
   test('aborts on duplicate tenant/key scopes without changing indexes or records', async () => {
     const collection = collectionWith({
@@ -21,7 +23,7 @@ describe('idempotency index migration safety', () => {
       ]
     });
 
-    await expect(migrateIdempotencyIndex(collection)).rejects.toMatchObject({ code: 'IDEMPOTENCY_INDEX_DUPLICATES' });
+    await expect(migrateIdempotencyIndex(collection, applyEnv)).rejects.toMatchObject({ code: 'IDEMPOTENCY_INDEX_DUPLICATES' });
     expect(collection.createIndex).not.toHaveBeenCalled();
     expect(collection.dropIndex).not.toHaveBeenCalled();
   });
@@ -31,11 +33,11 @@ describe('idempotency index migration safety', () => {
       indexes: [{ name: 'legacy_idempotency', key: LEGACY_INDEX_KEYS }]
     });
 
-    await expect(migrateIdempotencyIndex(collection)).resolves.toEqual({
+    await expect(migrateIdempotencyIndex(collection, applyEnv)).resolves.toEqual({
       createdOrVerified: UNIQUE_INDEX_NAME,
       completedTtlIndex: COMPLETED_TTL_INDEX_NAME,
-      droppedLegacyIndex: 'legacy_idempotency',
-      droppedCreatedAtTtlIndex: null
+      droppedLegacyUniqueIndex: 'legacy_idempotency',
+      droppedLegacyCreatedAtTtlIndex: null
     });
     expect(collection.calls.map(call => call[0])).toEqual(['createIndex', 'createIndex', 'dropIndex']);
   });
@@ -49,7 +51,7 @@ describe('idempotency index migration safety', () => {
 
     await expect(migrateIdempotencyIndex(collection)).resolves.toMatchObject({
       completedTtlIndex: COMPLETED_TTL_INDEX_NAME,
-      droppedCreatedAtTtlIndex: 'idempotency_createdAt_ttl'
+      droppedLegacyCreatedAtTtlIndex: 'idempotency_createdAt_ttl'
     });
     expect(collection.calls.map(call => call[0])).toEqual(['createIndex', 'createIndex', 'dropIndex']);
     expect(collection.calls[1][1]).toEqual({ completedAt: 1 });
@@ -72,8 +74,8 @@ describe('idempotency index migration safety', () => {
     await expect(migrateIdempotencyIndex(collection)).resolves.toEqual({
       createdOrVerified: UNIQUE_INDEX_NAME,
       completedTtlIndex: COMPLETED_TTL_INDEX_NAME,
-      droppedLegacyIndex: null,
-      droppedCreatedAtTtlIndex: null
+      droppedLegacyUniqueIndex: null,
+      droppedLegacyCreatedAtTtlIndex: null
     });
     expect(collection.createIndex).toHaveBeenCalledTimes(2);
     expect(collection.dropIndex).not.toHaveBeenCalled();
