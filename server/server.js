@@ -179,6 +179,8 @@ app.use('/uploads', express.static(path.join(__dirname, 'public/uploads'), {
   dotfiles: 'deny',
 }));
 const { formatRequestLog } = require('./utils/requestLogger');
+// Morgan does not provide request-path by default; register a query-free path token.
+morgan.token('request-path', req => req.path);
 // Emit structured request logs and paths only; raw URLs can contain credentials or codes.
 app.use(morgan((tokens, req, res) => formatRequestLog(tokens, req, res), {
   stream: { write: message => process.stdout.write(message) }
