@@ -34,7 +34,7 @@ async function finalizeBackup(temporaryArchivePath, archivePath) {
 
     await fs.promises.chmod(temporaryArchivePath, 0o600);
     const checksum = await calculateSha256(temporaryArchivePath);
-    const checksumLine = `${checksum}  ${path.basename(archivePath)}\\n`;
+    const checksumLine = `${checksum}  ${path.basename(archivePath)}\n`;
     await fs.promises.writeFile(temporaryChecksumPath, checksumLine, {
       encoding: 'utf8',
       flag: 'wx',

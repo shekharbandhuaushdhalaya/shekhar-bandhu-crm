@@ -29,7 +29,7 @@ describe('backup integrity finalization', () => {
 
     expect(fs.readFileSync(archive)).toEqual(contents);
     expect(result.checksum).toBe(expected);
-    expect(checksumFile).toBe(`${expected}  backup.archive.gz\\n`);
+    expect(checksumFile).toBe(`${expected}  backup.archive.gz\n`);
     expect(fs.existsSync(temporaryArchive)).toBe(false);
     expect(fs.statSync(archive).mode & 0o777).toBe(0o600);
     expect(fs.statSync(result.checksumPath).mode & 0o777).toBe(0o600);
