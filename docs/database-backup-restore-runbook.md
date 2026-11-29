@@ -4,9 +4,10 @@ This runbook describes the repository scripts and a controlled recovery workflow
 
 ## What the repository currently provides
 
-- `npm run backup:database` invokes `mongodump --archive --gzip`, writes under `BACKUP_DIR` (default `./backups`), creates the directory with owner-only permissions, and chmods the archive to `0600`.
+- `npm run backup:database` invokes `mongodump --archive --gzip`, writes under `BACKUP_DIR` (default `./backups`), creates the directory with owner-only permissions, and chmods the completed archive and its SHA-256 sidecar to `0600`.
+- The dump is written to a `.partial` file. Only a successful, non-empty dump is finalized and published under its archive filename. A checksum sidecar named `<archive>.sha256` is created from a streaming SHA-256 calculation.
 - When `NODE_ENV=production`, backup requires `BACKUP_CONFIRM=YES`.
-- `npm run restore:database -- /absolute/path/to/archive.gz` invokes `mongorestore --archive --gzip --drop`. The `--drop` option replaces collections present in the archive in the target database; this is destructive.
+- Restore uses `mongorestore --archive --gzip --drop`. The `--drop` option replaces collections present in the archive in the target database; this is destructive.
 - Restore now requires all three explicit target guards in every environment: `RESTORE_TARGET_DATABASE` must match the database name in `MONGODB_URI`, `RESTORE_TARGET_ACK=YES` confirms the operator checked the target cluster/database, and `RESTORE_CONFIRM=YES` confirms the destructive restore. Production uses the same explicit confirmation rather than a weaker path.
 - Production data migrations also require `MIGRATION_CONFIRM=YES`; some migration paths require additional explicit firm selection/creation flags. Take and verify a backup before any migration.
 
@@ -19,9 +20,13 @@ This runbook describes the repository scripts and a controlled recovery workflow
    ```sh
    BACKUP_DIR=/secure/backup/location BACKUP_CONFIRM=YES NODE_ENV=production npm run backup:database
    ```
-5. Confirm the command exits successfully, the archive exists and is non-empty, and its permissions are owner-only. Record timestamp, environment, database identifier (not credentials), archive size and checksum in the backup inventory.
-6. Copy the archive to a separate failure domain with encryption in transit and at rest. Do not treat a copy on the same host or volume as off-host backup.
-7. Retain backups according to the approved retention policy. Periodically test that the off-host copy can be retrieved and its checksum matches.
+5. Confirm the command exits successfully and both the archive and matching `.sha256` sidecar exist. Verify the checksum before copying or restoring:
+   ```sh
+   sha256sum -c /secure/backup/location/backup.archive.gz.sha256
+   ```
+   Confirm the archive is non-empty and both files have owner-only permissions. Record timestamp, environment, database identifier (not credentials), archive size and checksum in the backup inventory.
+6. Copy the archive and its checksum sidecar to a separate failure domain with encryption in transit and at rest. Do not treat a copy on the same host or volume as off-host backup. Verify the checksum again after transfer.
+7. Retain backups according to the approved retention policy. Periodically test that the off-host copy can be retrieved and its checksum matches. A stale `.partial` file is an incomplete backup, not a recovery point; remove it only after confirming no backup process is active.
 
 ## Restore drill — isolated environment only
 
