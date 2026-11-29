@@ -57,4 +57,47 @@ async function finalizeBackup(temporaryArchivePath, archivePath) {
   }
 }
 
-module.exports = { calculateSha256, finalizeBackup };
+
+
+async function verifyBackupIntegrity(archivePath) {
+  const checksumPath = archivePath + '.sha256';
+  let archiveStats;
+
+  try {
+    archiveStats = await fs.promises.stat(archivePath);
+  } catch (error) {
+    if (error.code === 'ENOENT') throw new Error('Backup archive not found');
+    throw error;
+  }
+
+  if (!archiveStats.isFile() || archiveStats.size === 0) {
+    throw new Error('Backup archive is empty or invalid');
+  }
+
+  let checksumContents;
+  try {
+    checksumContents = await fs.promises.readFile(checksumPath, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      throw new Error('Backup checksum sidecar not found; refusing restore');
+    }
+    throw error;
+  }
+
+  const checksumMatch = checksumContents.match(/^([a-f0-9]{64})  ([^\r\n]+)\r?\n?$/i);
+  if (!checksumMatch) {
+    throw new Error('Backup checksum sidecar has an invalid format');
+  }
+  if (checksumMatch[2] !== path.basename(archivePath)) {
+    throw new Error('Backup checksum sidecar does not identify the selected archive');
+  }
+
+  const actualChecksum = await calculateSha256(archivePath);
+  if (actualChecksum !== checksumMatch[1].toLowerCase()) {
+    throw new Error('Backup archive SHA-256 checksum does not match its sidecar');
+  }
+
+  return { archivePath, checksumPath, checksum: actualChecksum };
+}
+
+module.exports = { calculateSha256, finalizeBackup, verifyBackupIntegrity };

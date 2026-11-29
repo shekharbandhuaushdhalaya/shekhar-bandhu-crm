@@ -43,4 +43,45 @@ describe('backup integrity finalization', () => {
     expect(fs.existsSync(`${archive}.sha256`)).toBe(false);
     expect(fs.existsSync(temporaryArchive)).toBe(false);
   });
+
+  test('verifies an archive against its matching SHA-256 sidecar', async () => {
+    const { verifyBackupIntegrity } = require('../utils/backupIntegrity');
+    const contents = Buffer.from('verified backup archive');
+    fs.writeFileSync(archive, contents);
+    const checksum = crypto.createHash('sha256').update(contents).digest('hex');
+    fs.writeFileSync(archive + '.sha256', checksum + '  ' + path.basename(archive) + '\n');
+
+    await expect(verifyBackupIntegrity(archive)).resolves.toMatchObject({
+      archivePath: archive,
+      checksumPath: archive + '.sha256',
+      checksum,
+    });
+  });
+
+  test('refuses to verify an archive when the checksum sidecar is missing', async () => {
+    const { verifyBackupIntegrity } = require('../utils/backupIntegrity');
+    fs.writeFileSync(archive, 'backup contents');
+
+    await expect(verifyBackupIntegrity(archive)).rejects.toThrow('sidecar not found');
+  });
+
+  test('rejects an archive whose contents no longer match the sidecar', async () => {
+    const { verifyBackupIntegrity } = require('../utils/backupIntegrity');
+    fs.writeFileSync(archive, 'original backup');
+    const checksum = crypto.createHash('sha256').update('original backup').digest('hex');
+    fs.writeFileSync(archive + '.sha256', checksum + '  ' + path.basename(archive) + '\n');
+    fs.appendFileSync(archive, 'modified');
+
+    await expect(verifyBackupIntegrity(archive)).rejects.toThrow('does not match');
+  });
+
+  test('rejects a sidecar that names a different archive', async () => {
+    const { verifyBackupIntegrity } = require('../utils/backupIntegrity');
+    fs.writeFileSync(archive, 'backup contents');
+    const checksum = crypto.createHash('sha256').update('backup contents').digest('hex');
+    fs.writeFileSync(archive + '.sha256', checksum + '  different.archive.gz\n');
+
+    await expect(verifyBackupIntegrity(archive)).rejects.toThrow('does not identify');
+  });
+
 });

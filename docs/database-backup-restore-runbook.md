@@ -7,7 +7,8 @@ This runbook describes the repository scripts and a controlled recovery workflow
 - `npm run backup:database` invokes `mongodump --archive --gzip`, writes under `BACKUP_DIR` (default `./backups`), creates the directory with owner-only permissions, and chmods the completed archive and its SHA-256 sidecar to `0600`.
 - The dump is written to a `.partial` file. Only a successful, non-empty dump is finalized and published under its archive filename. A checksum sidecar named `<archive>.sha256` is created from a streaming SHA-256 calculation.
 - When `NODE_ENV=production`, backup requires `BACKUP_CONFIRM=YES`.
-- Restore uses `mongorestore --archive --gzip --drop`. The `--drop` option replaces collections present in the archive in the target database; this is destructive.
+- Before invoking `mongorestore`, the restore script requires the archive's `<archive>.sha256` sidecar, validates its format and filename, and recomputes SHA-256 over the archive. A missing, malformed, mismatched or empty archive is rejected before the destructive command starts.
+- Restore then uses `mongorestore --archive --gzip --drop`. The `--drop` option replaces collections present in the archive in the target database; this is destructive. The sidecar detects accidental corruption or transfer damage; keep the recorded checksum in a separate trusted backup inventory because an archive and sidecar altered together cannot authenticate provenance.
 - Restore now requires all three explicit target guards in every environment: `RESTORE_TARGET_DATABASE` must match the database name in `MONGODB_URI`, `RESTORE_TARGET_ACK=YES` confirms the operator checked the target cluster/database, and `RESTORE_CONFIRM=YES` confirms the destructive restore. Production uses the same explicit confirmation rather than a weaker path.
 - Production data migrations also require `MIGRATION_CONFIRM=YES`; some migration paths require additional explicit firm selection/creation flags. Take and verify a backup before any migration.
 
@@ -30,7 +31,7 @@ This runbook describes the repository scripts and a controlled recovery workflow
 
 ## Restore drill — isolated environment only
 
-1. Obtain an approved archive and verify its checksum against the backup inventory.
+1. Obtain an approved archive and its `.sha256` sidecar. Verify the checksum against the trusted backup inventory and confirm the archive and sidecar were transferred together. The restore command independently repeats the checksum verification and refuses to proceed if the sidecar is absent or does not match. Legacy archives without a sidecar require an owner-approved recovery process and independently trusted checksum; do not create a new checksum and treat it as historical proof.
 2. Provision a disposable MongoDB cluster/database isolated from production and any customer traffic. Use a dedicated URI with an explicit database path, e.g. `mongodb+srv://…/crm_restore_drill`.
 3. Verify the target cluster hostname and database name independently. Never point a restore drill at the production URI.
 4. From `server/`, set `MONGODB_URI` to the isolated target URI and run:
