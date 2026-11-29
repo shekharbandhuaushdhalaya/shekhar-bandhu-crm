@@ -15,7 +15,8 @@
     "preflight:production": "node scripts/production-preflight.js",
     "verify:indexes": "node scripts/verify-indexes.js",
     "migrate:idempotency-index": "node scripts/migrate-idempotency-index.js",
-    "test:ci": "jest --runInBand --detectOpenHandles"
+    "test:ci": "jest --runInBand --detectOpenHandles",
+    "verify:backup": "node scripts/verify-backup.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

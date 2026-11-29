@@ -21,10 +21,11 @@ This runbook describes the repository scripts and a controlled recovery workflow
    ```sh
    BACKUP_DIR=/secure/backup/location BACKUP_CONFIRM=YES NODE_ENV=production npm run backup:database
    ```
-5. Confirm the command exits successfully and both the archive and matching `.sha256` sidecar exist. Verify the checksum before copying or restoring:
+5. Confirm the command exits successfully and both the archive and matching `.sha256` sidecar exist. Verify the archive with the repository verifier before copying or restoring:
    ```sh
-   (cd /secure/backup/location && sha256sum -c backup.archive.gz.sha256)
+   npm run verify:backup -- /secure/backup/location/backup.archive.gz
    ```
+   The verifier checks the non-empty archive, sidecar format, recorded archive filename and streaming SHA-256 digest without connecting to MongoDB or modifying either file. You can also use the platform `sha256sum -c` command independently.
    Confirm the archive is non-empty and both files have owner-only permissions. Record timestamp, environment, database identifier (not credentials), archive size and checksum in the backup inventory.
 6. Copy the archive and its checksum sidecar to a separate failure domain with encryption in transit and at rest. Do not treat a copy on the same host or volume as off-host backup. Verify the checksum again after transfer.
 7. Retain backups according to the approved retention policy. Periodically test that the off-host copy can be retrieved and its checksum matches. A stale `.partial` file is an incomplete backup, not a recovery point; remove it only after confirming no backup process is active.
