@@ -46,3 +46,26 @@ test('title case normalizes whitespace and underscores', () => {
   assert.equal(toTitleCase('  shekhar_bandhu   crm '), 'Shekhar Bandhu Crm');
   assert.equal(toTitleCase(null), '');
 });
+
+test('GSTIN validation normalizes lowercase input and whitespace', () => {
+  const result = validateGstinWithState(' 09aaaaa1111a1z1 ', 'U.P.');
+  assert.equal(result.valid, true);
+  assert.equal(result.stateCode, '09');
+  assert.equal(result.expectedState, 'Uttar Pradesh');
+});
+
+test('GSTIN validation rejects incorrect length and invalid character positions', () => {
+  assert.equal(validateGstinWithState('09AAAAA1111A1Z').valid, false);
+  assert.equal(validateGstinWithState('09AAAAA1111A1_1').valid, false);
+});
+
+test('state display handles the dotted Uttar Pradesh alias and empty default', () => {
+  assert.equal(getStateStrWithCode(' U.P. '), 'Uttar Pradesh (09)');
+  assert.equal(getStateStrWithCode(''), 'Uttar Pradesh (09)');
+});
+
+test('phone formatting supports a custom default country code and preserves international format', () => {
+  assert.equal(formatPhoneWithCountryCode('9876543210', '+1'), '+1 98765 43210');
+  assert.equal(formatPhoneWithCountryCode('+44 20 7946 0958'), '+44 20 7946 0958');
+  assert.equal(formatPhoneWithCountryCode('12345'), '12345');
+});
