@@ -84,7 +84,7 @@ async function verifyBackupIntegrity(archivePath) {
     throw error;
   }
 
-  const checksumMatch = checksumContents.match(/^([a-f0-9]{64})  ([^\r\n]+)\r?\n?$/i);
+  const checksumMatch = checksumContents.match(/^([a-f0-9]{64}) {2}([^\r\n]+)\r?\n?$/i);
   if (!checksumMatch) {
     throw new Error('Backup checksum sidecar has an invalid format');
   }
