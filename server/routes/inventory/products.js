@@ -2,8 +2,7 @@ const express = require('express');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
 const multer = require('multer');
-const { Readable } = require('stream');
-const cloudinary = require('cloudinary').v2;
+const { isValidImageBuffer, uploadImageBuffer } = require('../../utils/imageUpload');
 const { authorize } = require('../../middleware/authorize');
 const { generateSku } = require('../../utils/skuGenerator');
 const { getRolePermissions } = require('../../middleware/authorize');
@@ -13,26 +12,8 @@ const { z } = require('zod');
 const { logAction } = require('../../utils/auditLogger');
 const idempotency = require('../../middleware/idempotency');
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key:    process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
-
-const upload = multer({ storage: multer.memoryStorage() });
-
-function uploadToCloudinary(buffer, folder = 'shekhar-bandhu/products') {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: 'image' },
-      (error, result) => {
-        if (error) return reject(error);
-        resolve(result.secure_url);
-      }
-    );
-    Readable.from(buffer).pipe(stream);
-  });
-}
+const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, cb) => cb(null, ALLOWED_IMAGE_MIME_TYPES.includes(file.mimetype)) });
 
 const router = express.Router();
 
@@ -270,7 +251,8 @@ router.post('/:id/image', authorize('product:edit'), upload.single('image'), asy
     if (!req.file) {
       return res.status(400).json({ error: 'No image file provided' });
     }
-    const imageUrl = await uploadToCloudinary(req.file.buffer);
+    if (!isValidImageBuffer(req.file.buffer, req.file.mimetype)) return res.status(400).json({ error: 'Invalid image content. Upload a valid JPEG, PNG or WebP image.' });
+    const imageUrl = await uploadImageBuffer(req.file.buffer, 'shekhar-bandhu/products');
     const updatedProduct = await Product.findByIdAndUpdate(
       req.params.id,
       { image: imageUrl },
@@ -288,7 +270,8 @@ router.post('/:id/image/append', authorize('product:edit'), upload.single('image
     if (!req.file) {
       return res.status(400).json({ error: 'No image file provided' });
     }
-    const imageUrl = await uploadToCloudinary(req.file.buffer);
+    if (!isValidImageBuffer(req.file.buffer, req.file.mimetype)) return res.status(400).json({ error: 'Invalid image content. Upload a valid JPEG, PNG or WebP image.' });
+    const imageUrl = await uploadImageBuffer(req.file.buffer, 'shekhar-bandhu/products');
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ error: 'Product not found' });
 

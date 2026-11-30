@@ -16,7 +16,8 @@
     "verify:indexes": "node scripts/verify-indexes.js",
     "migrate:idempotency-index": "node scripts/migrate-idempotency-index.js",
     "test:ci": "jest --runInBand --detectOpenHandles",
-    "verify:backup": "node scripts/verify-backup.js"
+    "verify:backup": "node scripts/verify-backup.js",
+    "migrate:remove-legacy-settings-secrets": "node scripts/remove-legacy-settings-secrets.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

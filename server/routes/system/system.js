@@ -85,7 +85,7 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
     }
 
     // Update fields
-    if (process.env.NODE_ENV === 'production' && ['razorpayKeySecret','razorpayWebhookSecret','geminiApiKey'].some(k => Object.prototype.hasOwnProperty.call(req.body, k))) {
+    if (['razorpayKeySecret', 'razorpayWebhookSecret', 'geminiApiKey'].some(k => Object.prototype.hasOwnProperty.call(req.body, k))) {
       return res.status(400).json({ error: 'Integration secrets must be configured through the deployment secret manager/environment, not stored in the database.' });
     }
 
@@ -95,8 +95,7 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
       'invoicePrefix', 'quotationPrefix', 'challanPrefix', 'dispatchPrefix',
       'defaultTerms', 'defaultGstRate',
       'signatureBase64', 'signatureUrl', 'dscSignatoryName', 'dscCertificateName',
-      'paymentGatewayEnabled', 'razorpayKeyId', 'razorpayKeySecret', 'razorpayWebhookSecret',
-      'geminiApiKey', 'manufacturingLicenseNo',
+      'paymentGatewayEnabled', 'razorpayKeyId', 'manufacturingLicenseNo',
       'gmpCertificateNo', 'licenseValidTill', 'gmpValidTill',
       'qrImageBase64', 'qrImageUrl'
     ];
