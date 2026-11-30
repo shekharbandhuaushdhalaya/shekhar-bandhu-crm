@@ -215,6 +215,9 @@ router.post('/refresh', async (req, res) => {
     if (!session || session.expiresAt <= new Date()) return res.status(401).json({ error: 'Refresh token expired or revoked' });
     const user = await User.findById(session.userId).lean();
     if (!user) return res.status(401).json({ error: 'Session is no longer valid' });
+    if (user.passwordChangedAt && session.createdAt && session.createdAt < user.passwordChangedAt) {
+      return res.status(401).json({ error: 'Session is no longer valid' });
+    }
     const membership = await UserFirm.findOne({ userId: user._id, firmId: session.firmId, active: true }).lean();
     if (!membership) return res.status(401).json({ error: 'Session is no longer valid' });
 
@@ -448,7 +451,12 @@ router.put('/change-password', authenticateToken, validate(schemas.changePasswor
 
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
+    user.passwordChangedAt = new Date();
     await user.save();
+    await RefreshSession.updateMany(
+      { userId: user._id, revokedAt: null },
+      { $set: { revokedAt: user.passwordChangedAt } }
+    );
 
     res.json({ message: 'Password changed successfully' });
 
@@ -521,8 +529,13 @@ router.post('/reset-password', async (req, res) => {
 
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
+    user.passwordChangedAt = new Date();
     user.mustChangePassword = false;
     await user.save();
+    await RefreshSession.updateMany(
+      { userId: user._id, revokedAt: null },
+      { $set: { revokedAt: user.passwordChangedAt } }
+    );
 
     await Otp.deleteOne({ phone: `email:${cleanEmail}` });
 
