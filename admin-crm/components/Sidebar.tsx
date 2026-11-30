@@ -35,7 +35,7 @@ const NAV_GROUPS: NavGroup[] = APP_NAV_GROUPS.map(group => ({
   icon: group.icon as keyof typeof Ionicons.glyphMap,
   items: group.items.map(route => ({
     label: route.title,
-    route: route.path.replace(/^\\//, ''),
+    route: route.path.slice(1),
     icon: route.icon as keyof typeof Ionicons.glyphMap,
     activeIcon: (route.activeIcon || route.icon) as keyof typeof Ionicons.glyphMap,
     permission: route.permission,
