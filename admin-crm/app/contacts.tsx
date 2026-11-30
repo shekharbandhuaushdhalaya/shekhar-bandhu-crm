@@ -5,7 +5,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, Modal, FlatList, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Shadows, STAGES, Stage, getStageColors, LightColors, Typography } from '../constants/theme';
 import { api, Contact } from '../utils/api';
