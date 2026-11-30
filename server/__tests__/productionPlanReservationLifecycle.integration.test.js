@@ -55,6 +55,28 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     await mongoose.connection.dropDatabase();
   });
 
+  it('rejects multi-size yields that the production-plan snapshot cannot preserve', async () => {
+    const response = await request(app)
+      .post('/api/production-plans')
+      .send({
+        title: 'Reject unpinned yield variants',
+        manufacturingUnitId: new mongoose.Types.ObjectId().toString(),
+        manufacturingUnitName: 'Lifecycle Integration Unit',
+        plannedBatches: [{
+          productId: new mongoose.Types.ObjectId().toString(),
+          productName: 'Multi-size Product',
+          plannedQty: 120,
+          plannedYields: [
+            { productId: new mongoose.Types.ObjectId().toString(), plannedQty: 100, size: '500 ml' },
+            { productId: new mongoose.Types.ObjectId().toString(), plannedQty: 20, size: '1 L' }
+          ]
+        }]
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatch(/cannot include plannedYields/);
+  });
+
   it('approves, transfers, dispenses and cancels a planned batch without double reservation or leaked stock', async () => {
     const firm = await Firm.create({ name: 'Production Plan Lifecycle Integration Firm', active: true });
     const makerId = new mongoose.Types.ObjectId();
