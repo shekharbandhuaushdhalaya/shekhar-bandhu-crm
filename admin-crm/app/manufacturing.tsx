@@ -1703,6 +1703,7 @@ export default function ManufacturingScreen() {
   const enabledYields = prodPlannedYields.filter(y => y.enabled && Number(y.plannedQty) > 0);
   const isMultiSize = enabledYields.length > 0;
 
+  // Legacy volume helper retained for stage-yield and packaging workflows.
   const parseSizeMl = (sizeStr: string): number => {
     const s = (sizeStr || '').toLowerCase().trim();
     const numMatch = s.match(/([\d.]+)/);
@@ -1713,10 +1714,80 @@ export default function ManufacturingScreen() {
     return numVal;
   };
 
+  const normalizeFormulaUnit = (unit: string): string => {
+    const value = String(unit || '').trim().toLowerCase().replace(/\./g, '');
+    const aliases: Record<string, string> = {
+      milliliter: 'ml', milliliters: 'ml', millilitre: 'ml', millilitres: 'ml',
+      litre: 'l', litres: 'l', liter: 'l', liters: 'l',
+      gram: 'g', grams: 'g', gm: 'g', gms: 'g',
+      kilogram: 'kg', kilograms: 'kg', kilo: 'kg', kilos: 'kg',
+      piece: 'pc', pieces: 'pc', unit: 'pc', units: 'pc', each: 'pc', no: 'pc', nos: 'pc',
+      tablet: 'pc', tablets: 'pc', tab: 'pc', tabs: 'pc',
+      capsule: 'pc', capsules: 'pc', cap: 'pc', caps: 'pc', vati: 'pc', pills: 'pc'
+    };
+    return aliases[value] || value;
+  };
+  const parseFormulaSize = (sizeStr: string) => {
+    const match = String(sizeStr || '').trim().toLowerCase().match(/^([0-9]+(?:\.[0-9]+)?)\s*([a-z.]+)$/i);
+    if (!match) return null;
+    const unit = normalizeFormulaUnit(match[2]);
+    const definitions: Record<string, { dimension: string; factor: number }> = {
+      ml: { dimension: 'volume', factor: 1 }, l: { dimension: 'volume', factor: 1000 },
+      g: { dimension: 'mass', factor: 1 }, kg: { dimension: 'mass', factor: 1000 },
+      pc: { dimension: 'count', factor: 1 }, pcs: { dimension: 'count', factor: 1 }
+    };
+    const definition = definitions[unit];
+    const value = Number(match[1]);
+    if (!definition || !Number.isFinite(value) || value <= 0) return null;
+    return { dimension: definition.dimension, baseValue: value * definition.factor };
+  };
+
+  let formulaConversionError = '';
+  let convertedFormulaScale = 0;
+  if (matchingBom && Number.isFinite(plannedVal) && plannedVal > 0) {
+    const basis = Number((matchingBom as any).formulationBasis || 100);
+    const basisUnit = normalizeFormulaUnit((matchingBom as any).formulationBasisUnit || 'ml');
+    const definitions: Record<string, { dimension: string; factor: number }> = {
+      ml: { dimension: 'volume', factor: 1 }, l: { dimension: 'volume', factor: 1000 },
+      g: { dimension: 'mass', factor: 1 }, kg: { dimension: 'mass', factor: 1000 },
+      pc: { dimension: 'count', factor: 1 }, pcs: { dimension: 'count', factor: 1 }
+    };
+    const basisDefinition = definitions[basisUnit];
+    if (!Number.isFinite(basis) || basis <= 0 || !basisDefinition) {
+      formulaConversionError = 'The selected BOM has an invalid formulation basis unit.';
+    } else if (basisDefinition.dimension === 'count') {
+      convertedFormulaScale = plannedVal / basis;
+    } else {
+      let totalOutputBase = 0;
+      let conversionValid = true;
+      if (isMultiSize) {
+        for (const y of enabledYields) {
+          const parsed = parseFormulaSize(y.size || '');
+          if (!parsed || parsed.dimension !== basisDefinition.dimension) {
+            conversionValid = false;
+            break;
+          }
+          totalOutputBase += parsed.baseValue * Number(y.plannedQty);
+        }
+      } else {
+        const selectedProduct = products.find(p => p._id === prodProductId);
+        const parsed = parseFormulaSize(selectedProduct?.size || '');
+        if (!parsed || parsed.dimension !== basisDefinition.dimension) conversionValid = false;
+        else totalOutputBase = parsed.baseValue * plannedVal;
+      }
+      if (!conversionValid || totalOutputBase <= 0) {
+        formulaConversionError = 'Selected product size must have a valid unit compatible with the BOM basis (' + basisUnit + ').';
+      } else {
+        convertedFormulaScale = totalOutputBase / (basis * basisDefinition.factor);
+      }
+    }
+  }
+  const formulaConversionValid = !formulaConversionError && convertedFormulaScale > 0;
+
   if (matchingBom && !isNaN(plannedVal) && plannedVal > 0 && (showFormulationPreview || showPackagingPreview)) {
     const FORMULATION_BASIS = (matchingBom as any).formulationBasis || 100;
     const FORMULATION_BASIS_UNIT = ((matchingBom as any).formulationBasisUnit || 'ml').toLowerCase();
-    const scale = plannedVal / FORMULATION_BASIS;
+    const scale = convertedFormulaScale;
 
     const getAvailable = (ingId: string) => {
       if (prodManufacturingUnitId) {
@@ -1733,30 +1804,12 @@ export default function ManufacturingScreen() {
     };
 
     if (isMultiSize) {
-      // Calculate total batch volume or count for scaling, matching backend behavior
-      let totalBatchVolume = 0;
-      let allHaveSizes = true;
-      for (const y of enabledYields) {
-        const sizeMl = parseSizeMl(y.size || '');
-        if (sizeMl > 0) {
-          totalBatchVolume += sizeMl * Number(y.plannedQty);
-        } else {
-          allHaveSizes = false;
-          break;
-        }
-      }
-
-      let totalInBasisUnit = 0;
-      if (allHaveSizes && totalBatchVolume > 0) {
-        totalInBasisUnit = FORMULATION_BASIS_UNIT === 'l' ? totalBatchVolume / 1000 : totalBatchVolume;
-      } else {
-        totalInBasisUnit = enabledYields.reduce((s, y) => s + Number(y.plannedQty), 0);
-      }
-      const overallScale = totalInBasisUnit / FORMULATION_BASIS;
+      // Use the same converted output-to-BOM-basis ratio as the server.
+      const overallScale = convertedFormulaScale;
 
       // Formulation preview (when user provides raw materials)
       const formulationItems: typeof previewIngredients = [];
-      if (showFormulationPreview) {
+      if (showFormulationPreview && formulaConversionValid) {
         const formulationMap = new Map<string, { name: string; qtyNeeded: number; unit: string; available: number; ratioLabel: string; itemType: 'formulation' }>();
         for (const ing of matchingBom.ingredients) {
           const ingId = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId._id : ing.rawMaterialId;
@@ -1814,7 +1867,7 @@ export default function ManufacturingScreen() {
           const mat = materials.find(m => m._id === ingId);
           const isPkg = ing.itemType === 'packaging' || (mat && isPackagingMaterial(mat));
           if (isPkg) return showPackagingPreview;
-          return showFormulationPreview;
+          return showFormulationPreview && formulaConversionValid;
         })
         .map(ing => {
           const ingId = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId._id : ing.rawMaterialId;
@@ -2220,6 +2273,7 @@ export default function ManufacturingScreen() {
         prodJobWorkerChallanRef={prodJobWorkerChallanRef} setProdJobWorkerChallanRef={setProdJobWorkerChallanRef}
         prodManufacturingUnitId={prodManufacturingUnitId} setProdManufacturingUnitId={setProdManufacturingUnitId}
         prodError={prodError}
+        formulaConversionError={formulaConversionError}
         computedTotalQty={computedTotalQty}
         prodPlannedYields={prodPlannedYields} setProdPlannedYields={setProdPlannedYields}
         previewIngredients={previewIngredients}

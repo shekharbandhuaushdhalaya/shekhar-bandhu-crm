@@ -92,6 +92,8 @@ const batchProductionSchema = new mongoose.Schema({
     recipeVersion: { type: String, default: '' },
     formulationBasis: { type: Number, default: 100 },
     formulationBasisUnit: { type: String, default: 'ml', trim: true },
+    formulationOutputQty: { type: Number, default: null },
+    formulationOutputUnit: { type: String, default: '', trim: true },
     ingredients: [{
       rawMaterialId: { type: mongoose.Schema.Types.ObjectId, ref: 'RawMaterial' },
       itemType: { type: String, default: 'formulation' },

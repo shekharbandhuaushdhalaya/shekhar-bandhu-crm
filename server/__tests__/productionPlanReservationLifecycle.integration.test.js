@@ -14,6 +14,7 @@ const ManufacturingUnit = require('../models/ManufacturingUnit');
 const Warehouse = require('../models/Warehouse');
 const Product = require('../models/Product');
 const RawMaterial = require('../models/RawMaterial');
+const BillOfMaterials = require('../models/BillOfMaterials');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
 const ProductionPlan = require('../models/ProductionPlan');
 const BatchProduction = require('../models/BatchProduction');
@@ -73,7 +74,8 @@ describe('Production plan reservation lifecycle transaction integration', () => 
       });
       const product = await Product.create({
         name: 'Lifecycle Integration Product',
-        sku: 'PROD-PLAN-LIFECYCLE-INT'
+        sku: 'PROD-PLAN-LIFECYCLE-INT',
+        size: '1 kg'
       });
       const material = await RawMaterial.create({
         name: 'Lifecycle Integration Herb',
@@ -94,38 +96,40 @@ describe('Production plan reservation lifecycle transaction integration', () => 
         qcStatus: 'approved',
         expiryDate: new Date('2027-12-31T00:00:00.000Z')
       });
-      const plan = await ProductionPlan.create({
-        planNo: 'PLN/INT/PLAN-LIFECYCLE-01',
-        title: 'Reservation handoff integration plan',
-        manufacturingUnitId: manufacturingUnit._id,
-        manufacturingUnitName: manufacturingUnit.name,
-        startDate: new Date('2026-11-30T00:00:00.000Z'),
-        endDate: new Date('2026-12-07T00:00:00.000Z'),
-        createdByUserId: makerId,
-        plannedBatches: [{
-          productId: product._id,
-          productName: product.name,
-          plannedQty: 100,
-          bomId: new mongoose.Types.ObjectId(),
-          bomSnapshot: {
-            recipeName: 'Pinned lifecycle formula',
-            recipeUpdatedAt: new Date('2026-11-29T00:00:00.000Z'),
-            formulationBasis: 100,
-            formulationBasisUnit: 'kg',
-            ingredients: [{
-              rawMaterialId: material._id,
-              qtyRequired: 10,
-              itemType: 'formulation',
-              stageName: 'Mixing',
-              isPrintedMaterial: false
-            }],
-            stages: [{ name: 'Mixing', targetDurationHours: 2 }],
-            overheadCost: 0
-          }
+      await BillOfMaterials.create({
+        productId: product._id,
+        recipeName: 'Pinned lifecycle formula',
+        isDefault: true,
+        formulationBasis: 100,
+        formulationBasisUnit: 'kg',
+        ingredients: [{
+          rawMaterialId: material._id,
+          qtyRequired: 10,
+          itemType: 'formulation',
+          stageName: 'Mixing'
         }],
-        status: 'draft',
-        rawMaterialSufficiencyStatus: 'not_checked'
+        stages: [{ name: 'Mixing', targetDurationHours: 2 }]
       });
+      const planResponse = await request(app)
+        .post('/api/production-plans')
+        .set('x-user-id', makerId.toString())
+        .set('x-user-name', 'Production Planner')
+        .send({
+          title: 'Reservation handoff integration plan',
+          manufacturingUnitId: manufacturingUnit._id.toString(),
+          manufacturingUnitName: manufacturingUnit.name,
+          startDate: '2026-11-30T00:00:00.000Z',
+          endDate: '2026-12-07T00:00:00.000Z',
+          plannedBatches: [{
+            productId: product._id.toString(),
+            productName: product.name,
+            plannedQty: 100
+          }]
+        });
+      expect(planResponse.status).toBe(201);
+      const plan = planResponse.body;
+      expect(plan.plannedBatches[0].bomSnapshot.formulationOutputQty).toBe(100);
+      expect(plan.plannedBatches[0].bomSnapshot.formulationOutputUnit).toBe('kg');
       return { manufacturingUnit, warehouse, product, material, entry, plan };
     });
 

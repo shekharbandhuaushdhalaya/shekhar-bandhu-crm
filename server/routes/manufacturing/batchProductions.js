@@ -2,6 +2,7 @@ const express = require('express');
 const BatchProduction = require('../../models/BatchProduction');
 const ProductionPlan = require('../../models/ProductionPlan');
 const { transferPlanReservations } = require('../../services/productionPlanReservationService');
+const { calculateFormulationOutput, normalizeUnit } = require('../../utils/productionFormula');
 const BillOfMaterials = require('../../models/BillOfMaterials');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -290,7 +291,18 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
     if (String(bom.productId) !== String(productId)) {
       return res.status(400).json({ error: 'Selected recipe does not belong to the selected product' });
     }
-    const FORMULATION_BASIS = bom.formulationBasis || 100;
+    const FORMULATION_BASIS = Number(bom.formulationBasis || 100);
+    let formulationOutput;
+    try {
+      formulationOutput = calculateFormulationOutput({
+        plannedQty: valPlanned,
+        formulationBasis: FORMULATION_BASIS,
+        formulationBasisUnit: bom.formulationBasisUnit || 'ml',
+        productSize: prod.size
+      });
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
 
     const projectedConsumption = [];
     let isStockSufficient = true;
@@ -299,7 +311,11 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
       const rm = await RawMaterial.findById(ing.rawMaterialId);
       if (!rm) continue;
 
-      const qtyNeeded = (ing.qtyRequired || 0) * (valPlanned / FORMULATION_BASIS);
+      const isPackaging = ing.itemType === 'packaging' ||
+        rm.materialType === 'packaging' || rm.category === 'Packaging' ||
+        rm.category === 'Packaging Material' || ing.isPrintedMaterial === true;
+      const qtyNeeded = Number(ing.qtyRequired || 0) *
+        (isPackaging ? valPlanned : formulationOutput.scale);
       let totalAvailable = 0;
 
       if (manufacturingUnitId) {
@@ -329,6 +345,8 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
       productName: prod.name,
       recipeName: bom.recipeName || 'Default Recipe',
       plannedQty: valPlanned,
+      formulationOutputQty: formulationOutput.outputQty,
+      formulationOutputUnit: formulationOutput.outputUnit,
       isStockSufficient,
       ingredients: projectedConsumption
     });
@@ -476,8 +494,35 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       // Formulation ingredient quantities on the BOM are expressed as
       // "qty per formulationBasis output units" — e.g. per 100ml for syrups, per 10 pcs for tablets.
       // formulationBasis defaults to 100 for backwards compatibility.
-      const FORMULATION_BASIS = bom.formulationBasis || 100;
-      const FORMULATION_BASIS_UNIT = (bom.formulationBasisUnit || 'ml').toLowerCase();
+      const FORMULATION_BASIS = Number(bom.formulationBasis || 100);
+      const FORMULATION_BASIS_UNIT = bom.formulationBasisUnit || 'ml';
+      let formulationOutput;
+      if (linkedPlan) {
+        const pinnedOutputQty = Number(linkedPlannedBatch.bomSnapshot.formulationOutputQty);
+        const pinnedOutputUnit = linkedPlannedBatch.bomSnapshot.formulationOutputUnit;
+        if (!Number.isFinite(pinnedOutputQty) || pinnedOutputQty <= 0 || !pinnedOutputUnit ||
+            normalizeUnit(pinnedOutputUnit) !== normalizeUnit(FORMULATION_BASIS_UNIT)) {
+          const error = new Error('This production plan uses an older or incompatible formula snapshot without a verified output-unit conversion. Recreate the draft plan before starting its batch.');
+          error.code = 'INVALID_FORMULATION_CONVERSION';
+          throw error;
+        }
+        formulationOutput = {
+          outputQty: pinnedOutputQty,
+          outputUnit: pinnedOutputUnit,
+          scale: pinnedOutputQty / FORMULATION_BASIS
+        };
+      } else {
+        formulationOutput = calculateFormulationOutput({
+          plannedQty: valPlanned,
+          formulationBasis: FORMULATION_BASIS,
+          formulationBasisUnit: FORMULATION_BASIS_UNIT,
+          productSize: prod.size,
+          yields: effectiveYields
+        });
+      }
+      if (!Number.isFinite(formulationOutput.scale) || formulationOutput.scale <= 0) {
+        throw new Error('The converted production output does not match the selected BOM formulation basis');
+      }
       const defaultStages = [
         { name: 'Raw Material Verification & Weighing', targetDurationHours: 2 },
         { name: 'Primary Processing (Swasan/Mardan)', targetDurationHours: 4 },
@@ -503,7 +548,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
         const isPackaging = linkedPlan
           ? (ing.itemType === 'packaging' || ing.isPrintedMaterial === true)
-          : (ing.itemType === 'packaging' ||
+          : (ing.itemType === 'packaging' || ing.isPrintedMaterial === true ||
             rm.materialType === 'packaging' ||
             rm.category === 'Packaging' ||
             rm.category === 'Packaging Material');
@@ -514,29 +559,14 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
         if (isPackaging) {
           qtyNeeded = Number(ing.qtyRequired || 0) * valPlanned;
-        } else if (effectiveYields) {
-          let totalBatchVolume = 0;
-          let allHaveSizes = true;
-          for (const y of effectiveYields) {
-            const sizeMl = getSizeInMl(y.size || '');
-            if (sizeMl > 0) totalBatchVolume += sizeMl * Number(y.plannedQty);
-            else { allHaveSizes = false; break; }
-          }
-          if (allHaveSizes && totalBatchVolume > 0) {
-            const totalInBasisUnit = FORMULATION_BASIS_UNIT === 'l' ? totalBatchVolume / 1000 : totalBatchVolume;
-            qtyNeeded = Number(ing.qtyRequired || 0) * (totalInBasisUnit / FORMULATION_BASIS);
-          } else {
-            const totalPcs = effectiveYields.reduce((sum, y) => sum + Number(y.plannedQty), 0);
-            qtyNeeded = Number(ing.qtyRequired || 0) * (totalPcs / FORMULATION_BASIS);
-          }
         } else {
-          qtyNeeded = Number(ing.qtyRequired || 0) * (valPlanned / FORMULATION_BASIS);
+          qtyNeeded = Number(ing.qtyRequired || 0) * formulationOutput.scale;
         }
 
         qtyNeeded = Number(qtyNeeded.toFixed(2));
         ingredientSnapshots.push({
           rawMaterialId: ing.rawMaterialId,
-          itemType: ing.itemType || (isPackaging ? 'packaging' : 'formulation'),
+          itemType: isPackaging ? 'packaging' : 'formulation',
           qtyRequired: Number(ing.qtyRequired || 0),
           qtyRequiredForBatch: qtyNeeded,
           stageName
@@ -621,7 +651,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       }
 
       // Scaled overhead calculation — same fixed per-100-output-unit basis as formulation ingredients
-      const overheadScale = valPlanned / FORMULATION_BASIS;
+      const overheadScale = formulationOutput.scale;
       const computedOverhead = (bom.overheadCost || 0) * overheadScale;
 
       const batchStages = customStages.map((st, i) => {
@@ -652,6 +682,8 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
           recipeVersion: bom.recipeVersion || `v${bom.__v || 0}`,
           formulationBasis: bom.formulationBasis || 100,
           formulationBasisUnit: bom.formulationBasisUnit || 'ml',
+          formulationOutputQty: formulationOutput.outputQty,
+          formulationOutputUnit: formulationOutput.outputUnit,
           ingredients: ingredientSnapshots,
           overheadCost: bom.overheadCost || 0,
           stages: (bom.stages || []).map(s => ({ name: s.name, targetDurationHours: s.targetDurationHours || (s.targetDurationDays ? s.targetDurationDays * 24 : 8) }))
@@ -692,7 +724,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
     res.status(201).json(newBatch);
   } catch (err) {
-    const statusCode = err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : 500;
+    const statusCode = err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : (err.code === 'INVALID_FORMULATION_CONVERSION' ? 400 : 500);
     res.status(statusCode).json({ error: err.message, code: err.code });
   }
 });

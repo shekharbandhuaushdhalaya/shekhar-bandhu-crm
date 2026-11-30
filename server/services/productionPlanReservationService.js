@@ -1,3 +1,5 @@
+const { normalizeUnit } = require('../utils/productionFormula');
+
 /**
  * Moves already-reserved plan stock into a batch reservation without changing
  * RawMaterialEntry.reservedQty. The stock balance remains reserved throughout;
@@ -54,10 +56,15 @@ function getPlannedBatchIngredientRequirements(plannedBatch) {
   const snapshot = plannedBatch && plannedBatch.bomSnapshot;
   const basis = Number(snapshot && snapshot.formulationBasis);
   const plannedQty = Number(plannedBatch && plannedBatch.plannedQty);
+  const formulationOutputQty = Number(snapshot && snapshot.formulationOutputQty);
   if (!snapshot || !Array.isArray(snapshot.ingredients) || !Number.isFinite(basis) || basis <= 0 ||
-      !Number.isFinite(plannedQty) || plannedQty <= 0) {
-    throw new Error('Production plan has an invalid pinned recipe or planned quantity');
+      !Number.isFinite(plannedQty) || plannedQty <= 0 ||
+      !Number.isFinite(formulationOutputQty) || formulationOutputQty <= 0 ||
+      !snapshot.formulationOutputUnit ||
+      normalizeUnit(snapshot.formulationOutputUnit) !== normalizeUnit(snapshot.formulationBasisUnit || 'ml')) {
+    throw new Error('Production plan has an invalid pinned recipe or missing verified output-unit conversion; recreate the draft plan');
   }
+  const formulationScale = formulationOutputQty / basis;
   return snapshot.ingredients.map(ingredient => {
     const isPackaging = ingredient.itemType === 'packaging' || ingredient.isPrintedMaterial === true;
     const perUnit = Number(ingredient.qtyRequired);
@@ -66,7 +73,7 @@ function getPlannedBatchIngredientRequirements(plannedBatch) {
     }
     return {
       rawMaterialId: ingredient.rawMaterialId,
-      qtyNeeded: Number((perUnit * (isPackaging ? plannedQty : plannedQty / basis)).toFixed(2)),
+      qtyNeeded: Number((perUnit * (isPackaging ? plannedQty : formulationScale)).toFixed(2)),
       stageName: ingredient.stageName || ''
     };
   }).filter(item => item.qtyNeeded > 0);

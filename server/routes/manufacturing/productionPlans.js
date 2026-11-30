@@ -6,6 +6,8 @@ const RawMaterialEntry = require('../../models/RawMaterialEntry');
 const { resolveManufacturingWarehouse } = require('../../services/manufacturingWarehouseService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const RawMaterial = require('../../models/RawMaterial');
+const Product = require('../../models/Product');
+const { calculateFormulationOutput } = require('../../utils/productionFormula');
 const { getPlannedBatchIngredientRequirements, sortStockLotsFEFO } = require('../../services/productionPlanReservationService');
 const { authorize } = require('../../middleware/authorize');
 
@@ -68,7 +70,20 @@ router.post('/', authorize('manufacturing:create'), async (req, res) => {
       }
       const basis = Number(bom.formulationBasis) || 100;
       if (!Number.isFinite(basis) || basis <= 0) return res.status(400).json({ error: 'Active recipe has an invalid formulation basis' });
-      const multiplier = Number(pb.plannedQty) / basis;
+      const product = await Product.findById(pb.productId).lean();
+      if (!product) return res.status(400).json({ error: `Planned product was not found: ${pb.productName || pb.productId}` });
+      let formulationOutput;
+      try {
+        formulationOutput = calculateFormulationOutput({
+          plannedQty: Number(pb.plannedQty),
+          formulationBasis: basis,
+          formulationBasisUnit: bom.formulationBasisUnit || 'ml',
+          productSize: product.size
+        });
+      } catch (error) {
+        return res.status(400).json({ error: `Cannot convert production quantity for ${product.name}: ${error.message}` });
+      }
+      const multiplier = formulationOutput.scale;
       const snapshotIngredients = [];
       for (const ing of bom.ingredients) {
         const rmId = ing.rawMaterialId ? ing.rawMaterialId.toString() : null;
@@ -100,6 +115,8 @@ router.post('/', authorize('manufacturing:create'), async (req, res) => {
           recipeUpdatedAt: bom.updatedAt,
           formulationBasis: basis,
           formulationBasisUnit: bom.formulationBasisUnit || '',
+          formulationOutputQty: formulationOutput.outputQty,
+          formulationOutputUnit: formulationOutput.outputUnit,
           formulationStandardRef: bom.formulationStandardRef || '',
           ingredients: snapshotIngredients,
           stages: (bom.stages || []).map(stage => ({ name: stage.name, targetDurationHours: stage.targetDurationHours || 8 })),

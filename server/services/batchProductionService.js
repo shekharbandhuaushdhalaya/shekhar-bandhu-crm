@@ -1,6 +1,6 @@
 const RawMaterial = require('../models/RawMaterial');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
-const BillOfMaterials = require('../models/BillOfMaterials');
+const { calculateFormulationOutput, normalizeUnit } = require('../utils/productionFormula');
 
 /**
  * Parses size strings like "200ml", "450 ml", "1 L", "500g" to numeric value in ml/grams.
@@ -92,25 +92,51 @@ async function deductPackagingMaterials(batch, outputQtyOrYields) {
  */
 async function calculateAggregateMaterialSufficiency(batchIds = []) {
   const BatchProduction = require('../models/BatchProduction');
-  const batches = await BatchProduction.find({ _id: { $in: batchIds } }).populate('bomId').lean();
+  const batches = await BatchProduction.find({ _id: { $in: batchIds } })
+    .populate('bomId').populate('productId').lean();
 
   const demandMap = {};
 
   for (const b of batches) {
     const bom = b.bomId;
-    if (!bom || !bom.ingredients) continue;
-    const batchPlannedOutput = b.plannedOutputQty || 100;
-    const basis = bom.formulationBasis || 100;
-    const multiplier = batchPlannedOutput / basis;
+    const snapshot = b.bomSnapshot;
+    const ingredients = snapshot && Array.isArray(snapshot.ingredients) && snapshot.ingredients.length
+      ? snapshot.ingredients : (bom && bom.ingredients);
+    if (!ingredients || !ingredients.length) continue;
 
-    for (const ing of bom.ingredients) {
+    const basis = Number(snapshot?.formulationBasis || bom?.formulationBasis || 100);
+    let formulationScale;
+    const pinnedOutputQty = Number(snapshot?.formulationOutputQty);
+    const pinnedOutputUnit = snapshot?.formulationOutputUnit;
+    const basisUnit = snapshot?.formulationBasisUnit || bom?.formulationBasisUnit || 'ml';
+    if (Number.isFinite(pinnedOutputQty) && pinnedOutputQty > 0 && pinnedOutputUnit &&
+        normalizeUnit(pinnedOutputUnit) === normalizeUnit(basisUnit)) {
+      formulationScale = pinnedOutputQty / basis;
+    } else {
+      const product = b.productId && typeof b.productId === 'object' ? b.productId : null;
+      const output = calculateFormulationOutput({
+        plannedQty: Number(b.plannedQty),
+        formulationBasis: basis,
+        formulationBasisUnit: basisUnit,
+        productSize: product?.size,
+        yields: b.plannedYields
+      });
+      formulationScale = output.scale;
+    }
+
+    for (const ing of ingredients) {
       if (!ing.rawMaterialId) continue;
-      const rmIdStr = ing.rawMaterialId.toString();
-      const required = ing.qtyRequired * multiplier;
+      const rmIdStr = String(ing.rawMaterialId._id || ing.rawMaterialId);
+      const isPackaging = ing.itemType === 'packaging' || ing.isPrintedMaterial === true;
+      const hasSavedRequirement = ing.qtyRequiredForBatch !== undefined && ing.qtyRequiredForBatch !== null &&
+        Number.isFinite(Number(ing.qtyRequiredForBatch)) && Number(ing.qtyRequiredForBatch) >= 0;
+      const required = hasSavedRequirement
+        ? Number(ing.qtyRequiredForBatch)
+        : Number(ing.qtyRequired || 0) * (isPackaging ? Number(b.plannedQty || 0) : formulationScale);
 
       if (!demandMap[rmIdStr]) {
         demandMap[rmIdStr] = {
-          rawMaterialId: ing.rawMaterialId,
+          rawMaterialId: ing.rawMaterialId._id || ing.rawMaterialId,
           totalRequired: 0,
           unit: ing.unit || 'kg'
         };

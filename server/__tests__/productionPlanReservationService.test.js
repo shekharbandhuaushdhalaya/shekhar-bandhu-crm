@@ -49,7 +49,7 @@ describe('production plan reservation handoff', () => {
   test('uses the same packaging and formulation scaling as batch creation', () => {
     const requirements = getPlannedBatchIngredientRequirements({
       plannedQty: 200,
-      bomSnapshot: { formulationBasis: 100, ingredients: [
+      bomSnapshot: { formulationBasis: 100, formulationOutputQty: 200, formulationOutputUnit: 'ml', ingredients: [
         { rawMaterialId: 'herb', qtyRequired: 10, itemType: 'formulation' },
         { rawMaterialId: 'bottle', qtyRequired: 1, itemType: 'packaging' }
       ] }
