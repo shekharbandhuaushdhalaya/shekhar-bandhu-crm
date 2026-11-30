@@ -187,27 +187,76 @@ router.put('/schemes/:id', authorize('pricing:edit'), idempotency, async (req, r
       return res.status(400).json({ error: 'A valid scheme id is required' });
     }
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
-    const allowedFields = [
-      'name', 'code', 'active', 'validFrom', 'validUntil', 'customerTypes',
-      'customerIds', 'productId', 'minQty', 'freeQty', 'discountPercent',
-      'maxApplicationsPerOrder', 'stackable', 'notes',
-    ];
     const update = {};
-    for (const field of allowedFields) {
-      if (Object.prototype.hasOwnProperty.call(body, field)) update[field] = body[field];
+    const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+    if (body.name !== undefined) {
+      if (!isText(body.name, 160)) return res.status(400).json({ error: 'name must be a non-empty string of at most 160 characters' });
+      update.name = body.name.trim();
+    }
+    if (body.code !== undefined) {
+      if (!isText(body.code, 64)) return res.status(400).json({ error: 'code must be a non-empty string of at most 64 characters' });
+      update.code = body.code.trim();
+    }
+    if (body.active !== undefined) {
+      if (typeof body.active !== 'boolean') return res.status(400).json({ error: 'active must be a boolean' });
+      update.active = body.active;
+    }
+    if (body.stackable !== undefined) {
+      if (typeof body.stackable !== 'boolean') return res.status(400).json({ error: 'stackable must be a boolean' });
+      update.stackable = body.stackable;
+    }
+    if (body.validFrom !== undefined) {
+      const validFrom = new Date(body.validFrom);
+      if (Number.isNaN(validFrom.getTime())) return res.status(400).json({ error: 'validFrom must be a valid date' });
+      update.validFrom = validFrom;
+    }
+    if (body.validUntil !== undefined) {
+      if (body.validUntil === null) update.validUntil = null;
+      else {
+        const validUntil = new Date(body.validUntil);
+        if (Number.isNaN(validUntil.getTime())) return res.status(400).json({ error: 'validUntil must be a valid date' });
+        update.validUntil = validUntil;
+      }
+    }
+    if (body.customerTypes !== undefined) {
+      if (!Array.isArray(body.customerTypes) || body.customerTypes.length > 50 ||
+          body.customerTypes.some(value => typeof value !== 'string' || value.length > 64)) {
+        return res.status(400).json({ error: 'customerTypes must be an array of short strings' });
+      }
+      update.customerTypes = body.customerTypes.map(value => value.trim());
+    }
+    if (body.customerIds !== undefined) {
+      if (!Array.isArray(body.customerIds) || body.customerIds.length > 500 ||
+          body.customerIds.some(id => typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id))) {
+        return res.status(400).json({ error: 'customerIds must contain valid identifiers' });
+      }
+      update.customerIds = body.customerIds.map(id => new mongoose.Types.ObjectId(id));
+    }
+    if (body.productId !== undefined) {
+      if (typeof body.productId !== 'string' || !/^[a-f0-9]{24}$/i.test(body.productId)) {
+        return res.status(400).json({ error: 'A valid productId is required' });
+      }
+      update.productId = new mongoose.Types.ObjectId(body.productId);
+    }
+    for (const field of ['minQty', 'freeQty', 'discountPercent', 'maxApplicationsPerOrder']) {
+      if (body[field] !== undefined) {
+        if (typeof body[field] !== 'number' || !Number.isFinite(body[field]) || body[field] < 0) {
+          return res.status(400).json({ error: field + ' must be a non-negative number' });
+        }
+        if (field === 'discountPercent' && body[field] > 100) {
+          return res.status(400).json({ error: 'discountPercent cannot exceed 100' });
+        }
+        update[field] = body[field];
+      }
+    }
+    if (body.notes !== undefined) {
+      if (typeof body.notes !== 'string' || body.notes.length > 2000) {
+        return res.status(400).json({ error: 'notes must be a string of at most 2000 characters' });
+      }
+      update.notes = body.notes;
     }
     if (!Object.keys(update).length) return res.status(400).json({ error: 'No supported scheme fields supplied' });
-    if (Object.prototype.hasOwnProperty.call(update, 'productId') &&
-        (typeof update.productId !== 'string' || !mongoose.isValidObjectId(update.productId))) {
-      return res.status(400).json({ error: 'A valid productId is required' });
-    }
-    if (Object.prototype.hasOwnProperty.call(update, 'customerIds') &&
-        (!Array.isArray(update.customerIds) || update.customerIds.some(id => typeof id !== 'string' || !mongoose.isValidObjectId(id)))) {
-      return res.status(400).json({ error: 'customerIds must contain valid identifiers' });
-    }
     const schemeId = new mongoose.Types.ObjectId(req.params.id);
-    if (update.productId) update.productId = new mongoose.Types.ObjectId(update.productId);
-    if (update.customerIds) update.customerIds = update.customerIds.map(id => new mongoose.Types.ObjectId(id));
     const scheme = await SalesScheme.findOneAndUpdate(
       { _id: schemeId },
       { $set: update },
