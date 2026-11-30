@@ -1691,6 +1691,7 @@ export default function PurchaseInvoicesScreen() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const [fyFilter, setFyFilter] = useListState('purchases_fyFilter', 'All');
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   
   const [refreshing, setRefreshing] = useState(false);
   const [selectedInv, setSelectedInv] = useState<Invoice | null>(null);
@@ -1713,6 +1714,8 @@ export default function PurchaseInvoicesScreen() {
   const limit = 50;
 
   const load = useCallback(async () => {
+    if (page === 1) setLoading(true);
+    else setLoadingMore(true);
     try {
       const [res, vends, rms] = await Promise.all([
         api.getPurchaseInvoices(debouncedSearch, modeFilter, page, limit),
@@ -1738,6 +1741,7 @@ export default function PurchaseInvoicesScreen() {
       alert(err.message || 'Failed to load purchase invoices. Please retry.');
     } finally {
       setLoading(false);
+      setLoadingMore(false);
       setRefreshing(false);
     }
   }, [debouncedSearch, modeFilter, page]);
@@ -1937,9 +1941,9 @@ export default function PurchaseInvoicesScreen() {
             isRefreshing={refreshing}
             onRefresh={onRefresh}
             onLoadMore={() => {
-              if (page < totalPages) setPage(p => p + 1);
+              if (page < totalPages && !loadingMore) setPage(p => p + 1);
             }}
-            isLoadingMore={page < totalPages}
+            isLoadingMore={loadingMore}
             onRowPress={(item) => { setSelectedInv(item); setDetailVisible(true); }}
             ListEmptyComponent={
               <EmptyState 
