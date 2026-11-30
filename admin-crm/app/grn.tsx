@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
@@ -93,21 +93,26 @@ export default function GoodsReceivedNotesScreen() {
   const [rejectionReason, setRejectionReason] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
   const [error, setError] = useState('');
+  const loadRequestSequence = useRef(0);
 
   const load = useCallback(async (showRefresh = false) => {
-    if (!canView) { setLoading(false); return; }
+    const requestId = ++loadRequestSequence.current;
+    if (!canView) { setLoading(false); setRefreshing(false); return; }
     if (showRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     try {
       const result = await api.getGoodsReceivedNotes({ search: search.trim(), status, page, limit: 20 });
+      if (requestId !== loadRequestSequence.current) return;
       setItems(result.items || []);
       setTotal(result.total || 0);
       setTotalPages(Math.max(1, result.totalPages || 1));
     } catch (err: any) {
-      setError(err?.message || 'Unable to load goods received notes');
+      if (requestId === loadRequestSequence.current) setError(err?.message || 'Unable to load goods received notes');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (requestId === loadRequestSequence.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, [canView, search, status, page]);
 
