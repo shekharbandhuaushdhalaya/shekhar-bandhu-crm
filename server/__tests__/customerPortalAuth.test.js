@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const request = require('supertest');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
@@ -25,7 +26,12 @@ describe('Task 4 — B2B Customer Self-Service Portal Auth & Scoped Routes Suite
     app.use(express.json());
     app.use('/api/portal/auth', portalAuthRoutes);
     app.use('/api/portal', portalRoutes);
-    app.use('/api/public/products', publicTenant, publicProductRoutes);
+    app.use('/api/public/products', rateLimit({
+      windowMs: 60 * 1000,
+      max: 120,
+      standardHeaders: true,
+      legacyHeaders: false,
+    }), publicTenant, publicProductRoutes);
   }, 30000);
 
   afterAll(async () => {
