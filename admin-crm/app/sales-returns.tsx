@@ -193,7 +193,6 @@ export default function SalesReturnsPage() {
         title={modal === 'create' ? 'Create sales return' : modal === 'qc' ? 'Returned-stock QA review' : 'Reverse sales return'}
         size="md"
         scrollable
-        loading={saving}
         footer={[
           { label: 'Cancel', onPress: () => setModal(null), variant: 'secondary' },
           {

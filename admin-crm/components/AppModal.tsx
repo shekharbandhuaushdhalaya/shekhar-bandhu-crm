@@ -35,7 +35,7 @@ export interface AppModalProps {
   children: ReactNode;
 }
 
-const MAX_WIDTH: Record<AppModalSize, number> = { sm: 440, md: 600, lg: 840, full: 1120 };
+const MAX_WIDTH: Record<AppModalSize, number | '100%'> = { sm: 440, md: 600, lg: 840, full: '100%' };
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overlay: {

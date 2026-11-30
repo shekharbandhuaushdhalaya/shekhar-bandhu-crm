@@ -223,7 +223,6 @@ function GstReturnsPage() {
         subtitle={months[month - 1] + ' ' + year + ' · ' + view.toUpperCase()}
         size="md"
         scrollable
-        loading={filingSaving}
         footer={[
           { label: 'Cancel', onPress: () => setArnModalVisible(false), variant: 'secondary' },
           {
