@@ -155,8 +155,7 @@ describe('Production plan reservation lifecycle transaction integration', () => 
       return { manufacturingUnit, warehouse, product, material, entry, plan };
     });
 
-    const approved = await runWithTenant({ firmId: firm._id }, () =>
-      request(app)
+    const approved = await runWithTenant({ firmId: firm._id }, async () => await request(app)
         .patch('/api/production-plans/' + seeded.plan._id + '/status')
         .set('x-user-id', approverId.toString())
         .set('x-user-name', 'Independent Plan Approver')
@@ -171,8 +170,7 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     expect(afterApproval.plan.materialReservations).toHaveLength(1);
     expect(afterApproval.plan.status).toBe('approved');
 
-    const created = await runWithTenant({ firmId: firm._id }, () =>
-      request(app)
+    const created = await runWithTenant({ firmId: firm._id }, async () => await request(app)
         .post('/api/batch-productions')
         .set('x-user-id', operatorId.toString())
         .set('x-user-name', 'Batch Creator')
@@ -201,8 +199,7 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     expect(String(afterHandoff.batch.productionPlanId)).toBe(String(seeded.plan._id));
     expect(afterHandoff.batch.plannedBatchIndex).toBe(0);
 
-    const prematurePlanCancel = await runWithTenant({ firmId: firm._id }, () =>
-      request(app)
+    const prematurePlanCancel = await runWithTenant({ firmId: firm._id }, async () => await request(app)
         .patch('/api/production-plans/' + seeded.plan._id + '/status')
         .set('x-user-id', approverId.toString())
         .set('x-user-name', 'Independent Plan Approver')
@@ -218,8 +215,7 @@ describe('Production plan reservation lifecycle transaction integration', () => 
       );
     });
 
-    const dispensing = await runWithTenant({ firmId: firm._id }, () =>
-      request(app)
+    const dispensing = await runWithTenant({ firmId: firm._id }, async () => await request(app)
         .post('/api/batch-productions/' + batchId + '/dispensings')
         .set('x-user-id', operatorId.toString())
         .set('x-user-name', 'Dispensing Operator')
@@ -234,8 +230,7 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     );
     expect(dispensing.status).toBe(201);
 
-    const verified = await runWithTenant({ firmId: firm._id }, () =>
-      request(app)
+    const verified = await runWithTenant({ firmId: firm._id }, async () => await request(app)
         .patch('/api/batch-productions/' + batchId + '/dispensings/' + dispensing.body._id + '/verify')
         .set('x-user-id', reviewerId.toString())
         .set('x-user-name', 'Independent Dispensing Reviewer')
@@ -250,8 +245,7 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     expect(afterDispensing.reservedQty).toBe(6);
     expect(afterDispensing.issuedQty).toBe(4);
 
-    const cancelled = await runWithTenant({ firmId: firm._id }, () =>
-      request(app)
+    const cancelled = await runWithTenant({ firmId: firm._id }, async () => await request(app)
         .patch('/api/batch-productions/' + batchId + '/cancel')
         .set('x-user-id', approverId.toString())
         .set('x-user-name', 'Cancellation Approver')
@@ -271,8 +265,7 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     expect(finalState.batch.ingredientsReserved).toHaveLength(0);
     expect(finalState.ledger.map(item => item.type).sort()).toEqual(['IN', 'OUT']);
 
-    const cancelledPlan = await runWithTenant({ firmId: firm._id }, () =>
-      request(app)
+    const cancelledPlan = await runWithTenant({ firmId: firm._id }, async () => await request(app)
         .patch('/api/production-plans/' + seeded.plan._id + '/status')
         .set('x-user-id', approverId.toString())
         .set('x-user-name', 'Independent Plan Approver')
