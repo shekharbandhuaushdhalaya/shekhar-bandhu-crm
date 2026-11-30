@@ -144,7 +144,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       active = false;
       if (requestSequence.current === requestId) requestSequence.current += 1;
     };
-  }, [debouncedQuery, visible, canViewPurchaseInvoices, canViewMedicalReps]);
+  }, [debouncedQuery, visible, canViewPurchaseInvoices, canViewMedicalReps, perm.permissions]);
 
   const handleSelect = (item: any) => {
     onClose();
