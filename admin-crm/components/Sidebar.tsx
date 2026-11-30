@@ -8,17 +8,11 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
 import { authStorage } from '../utils/storage';
+import { APP_NAV_GROUPS } from '../constants/routes';
 
 const SIDEBAR_EXPANDED_KEY = 'vp_sidebar_expanded_v2';
 
 export const SIDEBAR_WIDTH = 232;
-
-type NavGroup = {
-  key: string;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  items: NavItem[];
-};
 
 type NavItem = {
   label: string;
@@ -28,97 +22,25 @@ type NavItem = {
   permission?: string;
 };
 
-const FREQUENT_ITEMS: NavItem[] = [
-  { label: 'Customers', route: 'parties/customers', icon: 'people-outline', activeIcon: 'people' },
-  { label: 'Products', route: 'products', icon: 'cube-outline', activeIcon: 'cube' },
-  { label: 'Payments', route: 'payments', icon: 'cash-outline', activeIcon: 'cash' },
-  { label: 'Sales Invoices', route: 'invoices/sale', icon: 'receipt-outline', activeIcon: 'receipt' },
-  { label: 'MR My Day', route: 'mr-my-day', icon: 'today-outline', activeIcon: 'today', permission: 'mr:view' },
-];
+type NavGroup = {
+  key: string;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  items: NavItem[];
+};
 
-const NAV_GROUPS: NavGroup[] = [
-  {
-    key: 'sales',
-    label: 'Sales & Orders',
-    icon: 'cart-outline',
-    items: [
-      { label: 'Orders', route: 'orders', icon: 'globe-outline', activeIcon: 'globe' },
-      { label: 'Quotations', route: 'quotations', icon: 'document-text-outline', activeIcon: 'document-text' },
-      { label: 'Sales Invoices', route: 'invoices/sale', icon: 'receipt-outline', activeIcon: 'receipt' },
-      { label: 'Sales Returns', route: 'sales-returns', icon: 'return-up-back-outline', activeIcon: 'return-up-back', permission: 'invoice:view' },
-      { label: 'Sales Workspace', route: 'sales-workspace', icon: 'options-outline', activeIcon: 'options' },
-      { label: 'Sales Intelligence', route: 'sales-intelligence', icon: 'flash-outline', activeIcon: 'flash' },
-    ],
-  },
-  {
-    key: 'field-team',
-    label: 'Customers & Field Team',
-    icon: 'people-outline',
-    items: [
-      { label: 'Customers', route: 'parties/customers', icon: 'people-outline', activeIcon: 'people' },
-      { label: 'Leads', route: 'leads', icon: 'git-branch-outline', activeIcon: 'git-branch' },
-      { label: 'Medical Representatives', route: 'medicalreps', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'mr:view' },
-      { label: 'MR My Day', route: 'mr-my-day', icon: 'today-outline', activeIcon: 'today', permission: 'mr:view' },
-      { label: 'Doctor Directory', route: 'doctors', icon: 'medkit-outline', activeIcon: 'medkit', permission: 'mr:view' },
-      { label: 'Campaigns', route: 'campaigns', icon: 'megaphone-outline', activeIcon: 'megaphone', permission: 'campaign:view' },
-    ],
-  },
-  {
-    key: 'inventory',
-    label: 'Inventory & Mfg.',
-    icon: 'cube-outline',
-    items: [
-      { label: 'Products', route: 'products', icon: 'pricetag-outline', activeIcon: 'pricetag' },
-      { label: 'Inventories & Warehouses', route: 'inventories', icon: 'home-outline', activeIcon: 'home' },
-      { label: 'Delivery Challans', route: 'stockmovements', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'stockmovement:view' },
-      { label: 'Manufacturing & BMR', route: 'manufacturing', icon: 'hammer-outline', activeIcon: 'hammer' },
-      { label: 'Incoming Material QC', route: 'incoming-qc', icon: 'flask-outline', activeIcon: 'flask', permission: 'manufacturing:view' },
-      { label: 'Inventory Reconciliation', route: 'inventory-reconciliation', icon: 'git-compare-outline', activeIcon: 'git-compare', permission: 'inventory:view' },
-      { label: 'GMP & Compliance', route: 'compliance', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'quality:view' },
-    ],
-  },
-  {
-    key: 'purchasing',
-    label: 'Purchasing',
-    icon: 'bag-handle-outline',
-    items: [
-      { label: 'Vendors', route: 'parties/vendors', icon: 'storefront-outline', activeIcon: 'storefront' },
-      { label: 'Purchase Invoices', route: 'invoices/purchase', icon: 'download-outline', activeIcon: 'download', permission: 'invoice:view' },
-      { label: 'Goods Received Notes', route: 'grn', icon: 'receipt-outline', activeIcon: 'receipt', permission: 'vendor:view' },
-      { label: 'Purchase Requisitions', route: 'purchase-requisitions', icon: 'clipboard-outline', activeIcon: 'clipboard', permission: 'vendor:view' },
-    ],
-  },
-  {
-    key: 'finance',
-    label: 'Finance',
-    icon: 'cash-outline',
-    items: [
-      { label: 'Payments', route: 'payments', icon: 'cash-outline', activeIcon: 'cash' },
-      { label: 'Receivable Ageing', route: 'ageing', icon: 'hourglass-outline', activeIcon: 'hourglass' },
-      { label: 'Credit / Debit Notes', route: 'credit-notes', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal' },
-      { label: 'GST Returns', route: 'gst-returns', icon: 'document-attach-outline', activeIcon: 'document-attach', permission: 'report:view' },
-    ],
-  },
-  {
-    key: 'reports',
-    label: 'Reports',
-    icon: 'bar-chart-outline',
-    items: [
-      { label: 'Reports', route: 'reports', icon: 'bar-chart-outline', activeIcon: 'bar-chart', permission: 'report:view' },
-    ],
-  },
-  {
-    key: 'administration',
-    label: 'Administration',
-    icon: 'settings-outline',
-    items: [
-      { label: 'AI Business Assistant', route: 'ai-analytics', icon: 'sparkles-outline', activeIcon: 'sparkles' },
-      { label: 'Access Control', route: 'rbac', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'rbac:manage' },
-      { label: 'My Details', route: 'profile', icon: 'person-outline', activeIcon: 'person' },
-      { label: 'System Audit Logs', route: 'audit', icon: 'shield-outline', activeIcon: 'shield', permission: 'audit:view' },
-    ],
-  },
-];
+const NAV_GROUPS: NavGroup[] = APP_NAV_GROUPS.map(group => ({
+  key: group.key,
+  label: group.label,
+  icon: group.icon as keyof typeof Ionicons.glyphMap,
+  items: group.items.map(route => ({
+    label: route.title,
+    route: route.path.replace(/^\\//, ''),
+    icon: route.icon as keyof typeof Ionicons.glyphMap,
+    activeIcon: (route.activeIcon || route.icon) as keyof typeof Ionicons.glyphMap,
+    permission: route.permission,
+  })),
+}));
 
 function DashboardItem({
   isActive,
