@@ -15,6 +15,7 @@ const { createSalesOrder } = require('../../services/salesOrderService');
 
 const router = express.Router();
 const money = n => Number(Number(n || 0).toFixed(2));
+const isObjectIdString = value => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value);
 
 async function outstanding(customerId) {
   const rows = await Invoice.find({ type:'sale', customerId, isFinalized:true, status:{ $nin:['paid','cancelled','draft'] } }).select('amount nettTotal amountPaid dueDate date invoiceNo status').lean();
@@ -103,7 +104,38 @@ router.post('/payment-promises', authorize('payment:create'), idempotency, async
 });
 router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, async(req,res)=>{try{const data={...req.body};if(['kept','missed','cancelled'].includes(data.status))data.resolvedAt=new Date();res.json(await PaymentPromise.findByIdAndUpdate(req.params.id,data,{new:true,runValidators:true}));}catch(e){res.status(400).json({error:e.message});}});
 
-router.post('/lost-sales', authorize('customer:create'), idempotency, async(req,res)=>{try{const p=await Product.findById(req.body.productId);if(!p)return res.status(404).json({error:'Product not found'});let c=null;if(req.body.customerId)c=await Customer.findById(req.body.customerId);const doc=await LostSale.create({...req.body,productName:p.name,customerName:c?.name||req.body.customerName||'',estimatedValue:req.body.estimatedValue??Number(req.body.requestedQty||0)*Number(p.price||0)});res.status(201).json(doc);}catch(e){res.status(400).json({error:e.message});}});
+router.post('/lost-sales', authorize('customer:create'), idempotency, async (req, res) => {
+  try {
+    const { productId, customerId, requestedQty, reason, notes, source } = req.body || {};
+    if (!isObjectIdString(productId)) return res.status(400).json({ error: 'A valid productId is required' });
+    if (customerId != null && !isObjectIdString(customerId)) return res.status(400).json({ error: 'A valid customerId is required' });
+    const quantity = Number(requestedQty);
+    if (!Number.isFinite(quantity) || quantity < 0) return res.status(400).json({ error: 'requestedQty must be a non-negative number' });
+    const allowedReasons = ['out_of_stock', 'price', 'competitor', 'delivery_time', 'customer_cancelled', 'other'];
+    if (!allowedReasons.includes(reason)) return res.status(400).json({ error: 'A valid lost-sale reason is required' });
+
+    const product = await Product.findById(productId).select('name price').lean();
+    if (!product) return res.status(404).json({ error: 'Product not found' });
+    const customer = customerId ? await Customer.findById(customerId).select('name').lean() : null;
+    if (customerId && !customer) return res.status(404).json({ error: 'Customer not found' });
+
+    const allowedSources = ['sales', 'mr', 'website', 'phone', 'other'];
+    const doc = await LostSale.create({
+      productId: product._id,
+      productName: product.name,
+      customerId: customer?._id || null,
+      customerName: customer?.name || '',
+      requestedQty: quantity,
+      estimatedValue: money(quantity * Number(product.price || 0)),
+      reason,
+      notes: typeof notes === 'string' ? notes.slice(0, 2000) : '',
+      source: allowedSources.includes(source) ? source : 'sales',
+    });
+    res.status(201).json(doc);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
 router.get('/lost-sales', authorize('customer:view'), async(req,res)=>{try{const from=req.query.from?new Date(req.query.from):new Date(new Date().getFullYear(),new Date().getMonth(),1);const rows=await LostSale.find({occurredAt:{$gte:from}}).sort({occurredAt:-1}).lean();const byReason={},byProduct={};for(const r of rows){byReason[r.reason]=money((byReason[r.reason]||0)+Number(r.estimatedValue||0));byProduct[r.productName]=money((byProduct[r.productName]||0)+Number(r.estimatedValue||0));}res.json({totalLostValue:money(rows.reduce((s,r)=>s+Number(r.estimatedValue||0),0)),rows,byReason,byProduct});}catch(e){res.status(500).json({error:e.message});}});
 
 router.get('/action-center', authorize('customer:view'), async(req,res)=>{
