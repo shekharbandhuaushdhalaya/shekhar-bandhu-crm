@@ -2,6 +2,7 @@ const express = require('express');
 const Recall = require('../../models/Recall');
 const Invoice = require('../../models/Invoice');
 const { authorize } = require('../../middleware/authorize');
+const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
 const router = express.Router();
@@ -21,7 +22,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 });
 
 // POST /api/recalls — Initiate a batch recall & auto-trace affected customers
-router.post('/', authorize('manufacturing:edit'), async (req, res) => {
+router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
     const { batchNo, productId, productName, reason, severity = 'class_II' } = req.body;
     const actorId = req.user?.id || req.user?._id;
@@ -37,28 +38,32 @@ router.post('/', authorize('manufacturing:edit'), async (req, res) => {
     // Auto-trace sale invoices containing this batchNo
     const saleInvoices = await Invoice.find({
       type: 'sale',
+      isFinalized: true,
       'items.batchNo': batchNo
     }).lean();
 
-    const affectedCustomers = [];
+    // One notification record per invoice: aggregate duplicate matching lines so
+    // a single customer notification covers the complete invoice distribution.
+    const affectedByInvoice = new Map();
     let totalAffectedQty = 0;
-
     for (const inv of saleInvoices) {
-      for (const item of inv.items) {
-        if (item.batchNo === batchNo) {
-          const qty = item.qty || item.boxes || 0;
-          totalAffectedQty += qty;
-          affectedCustomers.push({
-            customerId: inv.customerId || null,
-            customerName: inv.partyName,
-            invoiceNo: inv.invoiceNo,
-            invoiceDate: inv.date,
-            suppliedQty: qty,
-            notified: false
-          });
-        }
-      }
+      const qty = (inv.items || []).filter(item => item.batchNo === batchNo)
+        .reduce((sum, item) => sum + Number(item.qty || item.boxes || 0), 0);
+      if (!(qty > 0)) continue;
+      totalAffectedQty += qty;
+      const key = String(inv._id || inv.invoiceNo);
+      const current = affectedByInvoice.get(key) || {
+        customerId: inv.customerId || null,
+        customerName: inv.partyName || inv.customerName || 'Customer',
+        invoiceNo: inv.invoiceNo,
+        invoiceDate: inv.date,
+        suppliedQty: 0,
+        notified: false
+      };
+      current.suppliedQty += qty;
+      affectedByInvoice.set(key, current);
     }
+    const affectedCustomers = Array.from(affectedByInvoice.values());
 
     const recall = await Recall.create({
       recallNo,
@@ -82,7 +87,7 @@ router.post('/', authorize('manufacturing:edit'), async (req, res) => {
 });
 
 // PATCH /api/recalls/:id/notify-customer — Mark affected customer as notified
-router.patch('/:id/notify-customer', authorize('manufacturing:edit'), async (req, res) => {
+router.patch('/:id/notify-customer', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
     const invoiceNo = String(req.body.invoiceNo || '').trim();
     const method = String(req.body.notificationMethod || '').trim().toLowerCase();
@@ -122,7 +127,7 @@ router.patch('/:id/notify-customer', authorize('manufacturing:edit'), async (req
 });
 
 // PATCH /api/recalls/:id/status — Update recall status
-router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) => {
+router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
     const { status, recalledQty, closureNotes } = req.body;
     const recall = await Recall.findById(req.params.id);

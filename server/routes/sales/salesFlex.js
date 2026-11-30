@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Order = require('../../models/Order');
 const Challan = require('../../models/Challan');
 const Customer = require('../../models/Customer');
@@ -40,7 +41,7 @@ router.get('/dashboard', authorize('report:view'), async (req, res) => {
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-router.post('/orders', idempotency, authorize('order:create'), async (req, res) => {
+router.post('/orders', authorize('order:create'), idempotency, async (req, res) => {
   try {
     const result = await createSalesOrder({
       ...req.body,
@@ -52,7 +53,7 @@ router.post('/orders', idempotency, authorize('order:create'), async (req, res) 
   } catch (error) { res.status(error.status || 400).json({ error: error.message, code: error.code || 'ORDER_CREATE_FAILED' }); }
 });
 
-router.post('/orders/:id/fulfill', idempotency, authorize('order:fulfill'), async (req, res) => {
+router.post('/orders/:id/fulfill', authorize('order:fulfill'), idempotency, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ error: 'Order not found', code: 'ORDER_NOT_FOUND' });
@@ -61,7 +62,7 @@ router.post('/orders/:id/fulfill', idempotency, authorize('order:fulfill'), asyn
   } catch (error) { res.status(error.status || 400).json({ error: error.message, code: error.code || 'FULFILLMENT_CREATE_FAILED' }); }
 });
 
-router.post('/orders/:id/reconcile-fulfillment', authorize('order:fulfill'), async (req, res) => {
+router.post('/orders/:id/reconcile-fulfillment', authorize('order:fulfill'), idempotency, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ error: 'Order not found' });
@@ -78,7 +79,7 @@ router.post('/orders/:id/reconcile-fulfillment', authorize('order:fulfill'), asy
   } catch (error) { res.status(400).json({ error: error.message }); }
 });
 
-router.post('/invoices/:id/split-payment', idempotency, authorize('payment:create'), async (req, res) => {
+router.post('/invoices/:id/split-payment', authorize('payment:create'), idempotency, async (req, res) => {
   try {
     const invoice = await Invoice.findOne({ _id: req.params.id, type: 'sale', isFinalized: true });
     if (!invoice || !invoice.customerId) return res.status(404).json({ error: 'Finalized customer-linked Sale Invoice not found', code: 'INVOICE_NOT_FOUND' });
@@ -93,18 +94,18 @@ router.post('/invoices/:id/split-payment', idempotency, authorize('payment:creat
   } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'SPLIT_PAYMENT_FAILED' }); }
 });
 
-router.post('/returns', authorize('salesreturn:create'), async (req, res) => {
+router.post('/returns', authorize('salesreturn:create'), idempotency, async (req, res) => {
   try { res.status(201).json(await createSalesReturn(req.body)); }
   catch (error) { res.status(error.code?.includes('NOT_FOUND') ? 404 : 400).json({ error: error.message, code: error.code || 'RETURN_CREATE_FAILED' }); }
 });
-router.post('/returns/:id/post', idempotency, authorize('salesreturn:post'), async (req, res) => {
+router.post('/returns/:id/post', authorize('salesreturn:post'), idempotency, async (req, res) => {
   try {
     const result = await postSalesReturn(req.params.id, { id: req.user?.id, name: req.user?.name || 'System' });
     if (req.io) { req.io.emit('inventory_updated', { type: 'sales_return_posted', returnId: req.params.id }); req.io.emit('invoice_updated', { type: 'sales_return_credit', returnId: req.params.id }); }
     res.json(result);
   } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'RETURN_POST_FAILED' }); }
 });
-router.post('/returns/:id/reverse', idempotency, authorize('salesreturn:reverse'), async (req, res) => {
+router.post('/returns/:id/reverse', authorize('salesreturn:reverse'), idempotency, async (req, res) => {
   try {
     const result = await reverseSalesReturn(req.params.id, { id: req.user?.id, name: req.user?.name || 'System' }, req.body.reason || '');
     if (req.io) req.io.emit('inventory_updated', { type: 'sales_return_reversed', returnId: req.params.id });
@@ -117,11 +118,159 @@ router.get('/returns', authorize('salesreturn:view'), async (req, res) => {
 });
 
 router.get('/schemes', authorize('pricing:view'), async (req, res) => res.json(await SalesScheme.find({}).sort({ createdAt: -1 }).lean()));
-router.post('/schemes', authorize('pricing:edit'), async (req, res) => { try { res.status(201).json(await SalesScheme.create(req.body)); } catch (error) { res.status(400).json({ error: error.message }); } });
-router.put('/schemes/:id', authorize('pricing:edit'), async (req, res) => { try { res.json(await SalesScheme.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true })); } catch (error) { res.status(400).json({ error: error.message }); } });
+router.post('/schemes', authorize('pricing:edit'), idempotency, async (req, res) => {
+  try {
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+    const isNumber = value => typeof value === 'number' && Number.isFinite(value);
+    if (!isText(body.name, 160) || !isText(body.code, 64)) {
+      return res.status(400).json({ error: 'Scheme name and code are required' });
+    }
+    if (typeof body.productId !== 'string' || !/^[a-f0-9]{24}$/i.test(body.productId)) {
+      return res.status(400).json({ error: 'A valid productId is required' });
+    }
+    if (body.customerIds !== undefined &&
+        (!Array.isArray(body.customerIds) || body.customerIds.length > 500 ||
+         body.customerIds.some(id => typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)))) {
+      return res.status(400).json({ error: 'customerIds must contain valid identifiers' });
+    }
+    if (body.customerTypes !== undefined &&
+        (!Array.isArray(body.customerTypes) || body.customerTypes.length > 50 ||
+         body.customerTypes.some(value => typeof value !== 'string' || value.length > 64))) {
+      return res.status(400).json({ error: 'customerTypes must be an array of short strings' });
+    }
+    for (const field of ['minQty', 'freeQty', 'discountPercent', 'maxApplicationsPerOrder']) {
+      if (body[field] !== undefined && (!isNumber(body[field]) || body[field] < 0)) {
+        return res.status(400).json({ error: field + ' must be a non-negative number' });
+      }
+    }
+    if (body.discountPercent !== undefined && body.discountPercent > 100) {
+      return res.status(400).json({ error: 'discountPercent cannot exceed 100' });
+    }
+    for (const field of ['active', 'stackable']) {
+      if (body[field] !== undefined && typeof body[field] !== 'boolean') {
+        return res.status(400).json({ error: field + ' must be a boolean' });
+      }
+    }
+    const validFrom = body.validFrom === undefined ? new Date() : new Date(body.validFrom);
+    const validUntil = body.validUntil == null ? null : new Date(body.validUntil);
+    if (Number.isNaN(validFrom.getTime()) || (validUntil && Number.isNaN(validUntil.getTime()))) {
+      return res.status(400).json({ error: 'Scheme dates must be valid dates' });
+    }
+    if (body.notes !== undefined && (typeof body.notes !== 'string' || body.notes.length > 2000)) {
+      return res.status(400).json({ error: 'notes must be a string of at most 2000 characters' });
+    }
+    const input = {
+      name: body.name.trim(),
+      code: body.code.trim(),
+      active: body.active === undefined ? true : body.active,
+      validFrom,
+      validUntil,
+      customerTypes: body.customerTypes === undefined ? [] : body.customerTypes.map(value => value.trim()),
+      customerIds: (body.customerIds || []).map(id => new mongoose.Types.ObjectId(id)),
+      productId: new mongoose.Types.ObjectId(body.productId),
+      minQty: body.minQty === undefined ? 1 : body.minQty,
+      freeQty: body.freeQty === undefined ? 0 : body.freeQty,
+      discountPercent: body.discountPercent === undefined ? 0 : body.discountPercent,
+      maxApplicationsPerOrder: body.maxApplicationsPerOrder === undefined ? 0 : body.maxApplicationsPerOrder,
+      stackable: body.stackable === undefined ? false : body.stackable,
+      notes: body.notes === undefined ? '' : body.notes,
+    };
+    res.status(201).json(await SalesScheme.create(input));
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+router.put('/schemes/:id', authorize('pricing:edit'), idempotency, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id) || typeof req.params.id !== 'string') {
+      return res.status(400).json({ error: 'A valid scheme id is required' });
+    }
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const update = {};
+    const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+    if (body.name !== undefined) {
+      if (!isText(body.name, 160)) return res.status(400).json({ error: 'name must be a non-empty string of at most 160 characters' });
+      update.name = body.name.trim();
+    }
+    if (body.code !== undefined) {
+      if (!isText(body.code, 64)) return res.status(400).json({ error: 'code must be a non-empty string of at most 64 characters' });
+      update.code = body.code.trim();
+    }
+    if (body.active !== undefined) {
+      if (typeof body.active !== 'boolean') return res.status(400).json({ error: 'active must be a boolean' });
+      update.active = body.active;
+    }
+    if (body.stackable !== undefined) {
+      if (typeof body.stackable !== 'boolean') return res.status(400).json({ error: 'stackable must be a boolean' });
+      update.stackable = body.stackable;
+    }
+    if (body.validFrom !== undefined) {
+      const validFrom = new Date(body.validFrom);
+      if (Number.isNaN(validFrom.getTime())) return res.status(400).json({ error: 'validFrom must be a valid date' });
+      update.validFrom = validFrom;
+    }
+    if (body.validUntil !== undefined) {
+      if (body.validUntil === null) update.validUntil = null;
+      else {
+        const validUntil = new Date(body.validUntil);
+        if (Number.isNaN(validUntil.getTime())) return res.status(400).json({ error: 'validUntil must be a valid date' });
+        update.validUntil = validUntil;
+      }
+    }
+    if (body.customerTypes !== undefined) {
+      if (!Array.isArray(body.customerTypes) || body.customerTypes.length > 50 ||
+          body.customerTypes.some(value => typeof value !== 'string' || value.length > 64)) {
+        return res.status(400).json({ error: 'customerTypes must be an array of short strings' });
+      }
+      update.customerTypes = body.customerTypes.map(value => value.trim());
+    }
+    if (body.customerIds !== undefined) {
+      if (!Array.isArray(body.customerIds) || body.customerIds.length > 500 ||
+          body.customerIds.some(id => typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id))) {
+        return res.status(400).json({ error: 'customerIds must contain valid identifiers' });
+      }
+      update.customerIds = body.customerIds.map(id => new mongoose.Types.ObjectId(id));
+    }
+    if (body.productId !== undefined) {
+      if (typeof body.productId !== 'string' || !/^[a-f0-9]{24}$/i.test(body.productId)) {
+        return res.status(400).json({ error: 'A valid productId is required' });
+      }
+      update.productId = new mongoose.Types.ObjectId(body.productId);
+    }
+    for (const field of ['minQty', 'freeQty', 'discountPercent', 'maxApplicationsPerOrder']) {
+      if (body[field] !== undefined) {
+        if (typeof body[field] !== 'number' || !Number.isFinite(body[field]) || body[field] < 0) {
+          return res.status(400).json({ error: field + ' must be a non-negative number' });
+        }
+        if (field === 'discountPercent' && body[field] > 100) {
+          return res.status(400).json({ error: 'discountPercent cannot exceed 100' });
+        }
+        update[field] = body[field];
+      }
+    }
+    if (body.notes !== undefined) {
+      if (typeof body.notes !== 'string' || body.notes.length > 2000) {
+        return res.status(400).json({ error: 'notes must be a string of at most 2000 characters' });
+      }
+      update.notes = body.notes;
+    }
+    if (!Object.keys(update).length) return res.status(400).json({ error: 'No supported scheme fields supplied' });
+    const schemeId = new mongoose.Types.ObjectId(req.params.id);
+    const scheme = await SalesScheme.findOneAndUpdate(
+      { _id: schemeId },
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+    if (!scheme) return res.status(404).json({ error: 'Sales scheme not found' });
+    res.json(scheme);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
 
 router.get('/commission-rules', authorize('report:view'), async (req, res) => res.json(await CommissionRule.find({}).sort({ createdAt: -1 }).lean()));
-router.post('/commission-rules', authorize('settings:edit'), async (req, res) => { try { res.status(201).json(await CommissionRule.create(req.body)); } catch (error) { res.status(400).json({ error: error.message }); } });
+router.post('/commission-rules', authorize('settings:edit'), idempotency, async (req, res) => { try { res.status(201).json(await CommissionRule.create(req.body)); } catch (error) { res.status(400).json({ error: error.message }); } });
 router.get('/commissions', authorize('report:view'), async (req, res) => {
   try {
     const from = req.query.from ? new Date(req.query.from) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -143,7 +292,7 @@ router.get('/commissions', authorize('report:view'), async (req, res) => {
 });
 
 router.get('/policy', authorize('pricing:view'), async (req, res) => { try { res.json(await getSalesPolicy()); } catch (error) { res.status(500).json({ error: error.message }); } });
-router.put('/policy', authorize('pricing:edit'), async (req, res) => {
+router.put('/policy', authorize('pricing:edit'), idempotency, async (req, res) => {
   try {
     const current = await SystemSettings.findOne({ key: 'company_config' });
     const policy = { autoApproveBelow: Number(req.body.autoApproveBelow ?? 50000), maxAutoDiscountPercent: Number(req.body.maxAutoDiscountPercent ?? 10), blockCreditLimit: req.body.blockCreditLimit !== false, allowBackorder: req.body.allowBackorder !== false };
@@ -154,14 +303,21 @@ router.put('/policy', authorize('pricing:edit'), async (req, res) => {
 
 router.get('/availability/:productId', authorize('inventory:view'), async (req, res) => {
   try {
-    const filter = { productId: req.params.productId, qtyBoxes: { $gt: 0 }, qcStatus: 'approved', ...nonExpiredFilter() };
-    if (req.query.warehouseId) filter.warehouseId = req.query.warehouseId;
+    // Never pass raw URL values into a MongoDB filter.
+    if (!mongoose.isValidObjectId(req.params.productId)) {
+      return res.status(400).json({ error: 'A valid product id is required' });
+    }
+    if (req.query.warehouseId !== undefined && !mongoose.isValidObjectId(req.query.warehouseId)) {
+      return res.status(400).json({ error: 'A valid warehouse id is required' });
+    }
+    const filter = { productId: new mongoose.Types.ObjectId(req.params.productId), qtyBoxes: { $gt: 0 }, qcStatus: 'approved', ...nonExpiredFilter() };
+    if (req.query.warehouseId) filter.warehouseId = new mongoose.Types.ObjectId(req.query.warehouseId);
     const rows = await InventoryEntry.find(filter).sort({ expiryDate: 1, mfgDate: 1, createdAt: 1 }).lean();
     res.json(rows.map(r => ({ _id: r._id, warehouseId: r.warehouseId, warehouseName: r.warehouseName, batchNo: r.batchNo || '', qtyBoxes: r.qtyBoxes, packing: r.packing || 1, mfgDate: r.mfgDate, expiryDate: r.expiryDate, qcStatus: r.qcStatus, vendorId: r.vendorId || '', vendorName: r.vendorName || '' })));
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-router.post('/quick-sale', idempotency, authorize('order:create'), async (req, res) => {
+router.post('/quick-sale', authorize('order:create'), idempotency, async (req, res) => {
   try {
     const { order, credit, policy } = await createSalesOrder({ ...req.body, orderChannel: 'crm' });
     if (order.approvalRequired) {

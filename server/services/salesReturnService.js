@@ -200,11 +200,15 @@ async function createSalesReturn(data, actor = {}) {
 }
 
 async function postSalesReturn(returnId, actor = {}) {
+  if (!actor.id || !actor.name) throw err('RETURN_POSTER_REQUIRED', 'Authenticated return posting identity is required');
   return withTransaction(async session => {
     const ret = await SalesReturn.findById(returnId).session(session);
     if (!ret) throw err('RETURN_NOT_FOUND', 'Sales Return not found');
     if (ret.status === 'posted') return { return: ret, creditNote: ret.creditNoteId ? await CreditNote.findById(ret.creditNoteId).session(session) : null };
     if (ret.status !== 'draft') throw err('RETURN_NOT_POSTABLE', `Sales Return is ${ret.status}`);
+    if (ret.requestedByUserId && String(ret.requestedByUserId) === String(actor.id)) {
+      throw err('RETURN_POST_MAKER_CHECKER_REQUIRED', 'The person who created the return draft cannot independently post it');
+    }
     if (ret.resolution === 'refund') throw err('REFUND_WORKFLOW_REQUIRED', 'Refund returns require the dedicated refund-payment workflow');
     const [challan, customer, warehouse] = await Promise.all([
       Challan.findOne({ _id: ret.challanId, challanType: 'sale', status: 'finalized', inventoryPostingStatus: 'posted' }).session(session),
@@ -280,7 +284,8 @@ async function postSalesReturn(returnId, actor = {}) {
         partyType: 'Customer', partyId: customer._id, partyName: customer.company || customer.name,
         reason: `Sales return ${ret.returnNo}`, baseAmount: totals.baseAmount,
         cgst: totals.cgst, sgst: totals.sgst, igst: totals.igst, totalAmount: totals.totalAmount,
-        status: 'finalized',
+        status: 'finalized', createdBy: ret.requestedByUserId || null,
+        finalizedBy: actor.id || null, finalizedAt: new Date(),
         items: priced.map(item => ({
           productId: item.productId, name: item.name, qty: item.qty, boxes: item.qty,
           billableQty: item.billableQty || 0, freeQty: item.freeQty || 0,

@@ -18,6 +18,7 @@ jest.mock('../models/Invoice');
 jest.mock('../models/RolePermission');
 jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn().mockResolvedValue(true) }));
 jest.mock('../utils/documentCounter', () => ({ generateAtomicDocumentNumber: jest.fn().mockResolvedValue('SR-000001') }));
+jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(async work => work({})) }));
 
 const SupplierReturn = require('../models/SupplierReturn');
 const GoodsReceivedNote = require('../models/GoodsReceivedNote');
@@ -80,6 +81,39 @@ describe('Supplier return lifecycle', () => {
     expect(record.save).not.toHaveBeenCalled();
   });
 
+  test('closes a debit-note-only request with supplier evidence without inventing a physical dispatch', async () => {
+    SupplierReturn.findById.mockResolvedValue({
+      _id: 'return-debit-1', returnNo: 'SR-DEBIT-1', status: 'approved',
+      resolutionType: 'debit_note_requested', qty: 2
+    });
+    SupplierReturn.findOneAndUpdate.mockResolvedValue({
+      _id: 'return-debit-1', status: 'closed', supplierDebitNoteRef: 'DN-2026-01',
+      supplierDebitNoteDate: new Date('2026-11-26')
+    });
+    const response = await request(app)
+      .patch('/api/purchase-orders/supplier-returns/return-debit-1/resolve')
+      .set('x-user-id', 'stores-1')
+      .send({ supplierReference: 'DN-2026-01', supplierDebitNoteDate: '2026-11-26' });
+    expect(response.status).toBe(200);
+    expect(SupplierReturn.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: 'return-debit-1', status: 'approved' },
+      { $set: expect.objectContaining({ status: 'closed', supplierDebitNoteRef: 'DN-2026-01' }) },
+      { new: true, runValidators: true }
+    );
+  });
+
+  test('does not require or record physical dispatch for debit-note-only requests', async () => {
+    SupplierReturn.findById.mockResolvedValue({
+      _id: 'return-debit-2', status: 'approved', resolutionType: 'debit_note_requested'
+    });
+    const response = await request(app)
+      .patch('/api/purchase-orders/supplier-returns/return-debit-2/dispatch')
+      .send({ dispatchRef: 'LR-UNNECESSARY' });
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('SUPPLIER_DEBIT_NOTE_DISPATCH_NOT_REQUIRED');
+    expect(SupplierReturn.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
   test('requires replacement batch evidence before closing a replacement request', async () => {
     const record = { _id: 'return-4', status: 'dispatched', resolutionType: 'replacement_requested', save: jest.fn() };
     SupplierReturn.findById.mockResolvedValue(record);
@@ -91,12 +125,14 @@ describe('Supplier return lifecycle', () => {
   test('closes a replacement request through a conditional update with supplier evidence', async () => {
     SupplierReturn.findById.mockResolvedValue({
       _id: 'return-5', returnNo: 'SR-5', status: 'dispatched', resolutionType: 'replacement_requested',
-      poId: 'po-5', vendorId: 'vendor-5', rawMaterialId: 'raw-5', qty: 2
+      grnId: 'original-grn-5', poId: 'po-5', vendorId: 'vendor-5', rawMaterialId: 'raw-5', qty: 2
     });
     GoodsReceivedNote.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({
       _id: 'replacement-grn-5', grnNo: 'GRN-REPL-5', status: 'verified',
       verifiedAt: new Date(), items: [{ rawMaterialId: 'raw-5', batchNo: 'REPL-BATCH-5', qtyAccepted: 2 }]
     }) });
+    GoodsReceivedNote.findOneAndUpdate.mockResolvedValue({ _id: 'replacement-grn-5', status: 'verified' });
+    SupplierReturn.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
     SupplierReturn.findOneAndUpdate.mockResolvedValue({
       _id: 'return-5', returnNo: 'SR-5', status: 'closed', supplierReference: 'SUP-ACK-5',
       replacementBatchNo: 'REPL-BATCH-5', replacementGrnId: 'replacement-grn-5',
@@ -105,10 +141,16 @@ describe('Supplier return lifecycle', () => {
     const response = await request(app).patch('/api/purchase-orders/supplier-returns/return-5/resolve').set('x-user-id', 'stores-1').send({ supplierReference: 'SUP-ACK-5', replacementBatchNo: 'REPL-BATCH-5' });
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ status: 'closed', supplierReference: 'SUP-ACK-5', replacementBatchNo: 'REPL-BATCH-5', replacementGrnNo: 'GRN-REPL-5', resolvedByUserId: 'stores-1' });
+    expect(GoodsReceivedNote.findOne).toHaveBeenCalledWith(expect.objectContaining({ _id: { $ne: 'original-grn-5' }, poId: 'po-5', vendorId: 'vendor-5', status: 'verified' }));
+    expect(GoodsReceivedNote.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: 'replacement-grn-5', status: 'verified' },
+      { $inc: { replacementReservationVersion: 1 } },
+      { new: true, session: {} }
+    );
     expect(SupplierReturn.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'return-5', status: 'dispatched' },
       { $set: expect.objectContaining({ status: 'closed', supplierReference: 'SUP-ACK-5', replacementBatchNo: 'REPL-BATCH-5' }) },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true, session: {} }
     );
   });
 });

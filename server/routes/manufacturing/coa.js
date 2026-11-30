@@ -3,6 +3,7 @@ const router = express.Router();
 const CertificateOfAnalysis = require('../../models/CertificateOfAnalysis');
 const SystemSettings = require('../../models/SystemSettings');
 const { authorize } = require('../../middleware/authorize');
+const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
 // GET /api/manufacturing/coa — List / search Certificate of Analysis documents
@@ -33,7 +34,7 @@ router.get('/:batchNo', authorize('quality:view'), async (req, res) => {
 });
 
 // POST /api/manufacturing/coa — Create an evidence-backed internal draft.
-router.post('/', authorize('quality:create'), async (req, res) => {
+router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
   try {
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
     const BatchProduction = require('../../models/BatchProduction');
@@ -93,14 +94,25 @@ router.post('/', authorize('quality:create'), async (req, res) => {
 });
 
 // PATCH /api/manufacturing/coa/:id/approve — Independent QA review of a manufacturer-issued CoA.
-router.patch('/:id/approve', authorize('quality:approve'), async (req, res) => {
+router.patch('/:id/approve', authorize('quality:approve'), idempotency, async (req, res) => {
   try {
     const { status, remarks } = req.body;
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated QA reviewer identity is required' });
     if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'An explicit approved or rejected disposition is required' });
     const coa = await CertificateOfAnalysis.findById(req.params.id);
     if (!coa) return res.status(404).json({ error: 'CoA not found' });
+    if (coa.status !== 'draft') return res.status(409).json({ error: 'Only a draft CoA can receive a QA disposition', code: 'COA_DISPOSITION_FINALIZED' });
     if (status === 'approved') {
+      const BatchProduction = require('../../models/BatchProduction');
+      const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
+      const batch = await BatchProduction.findOne({ batchNo: coa.batchNo });
+      if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' || !batch.releasedBy || !batch.releasedAt) {
+        return res.status(409).json({ error: 'CoA cannot be QA-approved before the linked finished-product batch has independent market release', code: 'COA_BATCH_NOT_RELEASED' });
+      }
+      const specification = await ProductQualitySpecification.findById(coa.specificationId).lean();
+      if (!specification || specification.status !== 'approved' || String(specification.productId) !== String(batch.productId)) {
+        return res.status(409).json({ error: 'The pinned product-specific QC specification is no longer approved for this batch', code: 'COA_SPECIFICATION_NOT_CURRENT' });
+      }
       const mandatoryTests = (coa.tests || []).filter(test => test.mandatory !== false);
       if (!mandatoryTests.length || mandatoryTests.some(test => test.status !== 'pass' || !test.result || !test.testedAt || !test.testedBy)) {
         return res.status(400).json({ error: 'CoA cannot be approved until every mandatory QC test has a result, tester identity, timestamp and PASS disposition' });
@@ -123,15 +135,28 @@ router.patch('/:id/approve', authorize('quality:approve'), async (req, res) => {
       coa.officialCertificate = false;
       coa.documentType = 'MANUFACTURER_QA_APPROVED_COA';
     }
-    coa.status = status;
-    coa.overallResult = status === 'rejected' ? 'REJECTED' : 'APPROVED';
-    coa.qaReviewedByUser = req.user.id;
-    coa.qaReviewedByName = req.user.name;
-    coa.approvedBy = req.user.name;
-    coa.approvedAt = new Date();
-    if (remarks) coa.remarks = remarks;
-    await coa.save();
-    res.json(coa);
+    const disposition = {
+      status,
+      overallResult: status === 'rejected' ? 'REJECTED' : 'APPROVED',
+      qaReviewedByUser: req.user.id,
+      qaReviewedByName: req.user.name,
+      approvedBy: req.user.name,
+      approvedAt: new Date()
+    };
+    if (status === 'approved') {
+      disposition.manufacturingLicenseNo = coa.manufacturingLicenseNo;
+      disposition.gmpCertificateNo = coa.gmpCertificateNo;
+      disposition.officialCertificate = false;
+      disposition.documentType = 'MANUFACTURER_QA_APPROVED_COA';
+    }
+    if (remarks) disposition.remarks = remarks;
+    const updated = await CertificateOfAnalysis.findOneAndUpdate(
+      { _id: coa._id, status: 'draft' },
+      { $set: disposition },
+      { new: true, runValidators: true }
+    );
+    if (!updated) return res.status(409).json({ error: 'CoA disposition was already finalized by another request', code: 'COA_DISPOSITION_FINALIZED' });
+    return res.json(updated);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

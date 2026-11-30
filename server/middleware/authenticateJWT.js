@@ -11,8 +11,11 @@ async function authenticateJWT(req, res, next) {
   if (!token) return res.status(401).json({ error: 'Unauthorized: No token provided', requestId: req.requestId });
   try {
     const decoded = jwt.verify(token, config.jwtSecret);
-    const dbUser = await User.findById(decoded.id).select('_id name email role canAccessCash mustChangePassword mfaEnabled').lean();
+    const dbUser = await User.findById(decoded.id).select('_id name email role canAccessCash mustChangePassword mfaEnabled passwordChangedAt').lean();
     if (!dbUser) return res.status(401).json({ error: 'User account no longer exists' });
+    if (dbUser.passwordChangedAt && (!Number.isFinite(decoded.iat) || decoded.iat * 1000 < dbUser.passwordChangedAt.getTime())) {
+      return res.status(401).json({ error: 'Session is no longer valid. Please log in again.' });
+    }
     const headerFirmId = req.headers['x-firm-id'];
     const tokenFirmId = decoded.firmId || null;
     const requestedFirmId = headerFirmId || tokenFirmId || null;

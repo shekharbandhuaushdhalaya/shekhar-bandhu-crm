@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Customer = require('../../models/Customer');
 const Order = require('../../models/Order');
 const Invoice = require('../../models/Invoice');
@@ -10,10 +11,12 @@ const InventoryEntry = require('../../models/InventoryEntry');
 const PaymentPromise = require('../../models/PaymentPromise');
 const LostSale = require('../../models/LostSale');
 const { authorize } = require('../../middleware/authorize');
+const idempotency = require('../../middleware/idempotency');
 const { createSalesOrder } = require('../../services/salesOrderService');
 
 const router = express.Router();
 const money = n => Number(Number(n || 0).toFixed(2));
+const isObjectIdString = value => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value);
 
 async function outstanding(customerId) {
   const rows = await Invoice.find({ type:'sale', customerId, isFinalized:true, status:{ $nin:['paid','cancelled','draft'] } }).select('amount nettTotal amountPaid dueDate date invoiceNo status').lean();
@@ -62,7 +65,7 @@ router.get('/customers/:id/360', authorize('customer:view'), async (req,res) => 
   } catch(e){res.status(500).json({error:e.message});}
 });
 
-router.post('/orders/:id/repeat', authorize('order:create'), async (req,res) => {
+router.post('/orders/:id/repeat', authorize('order:create'), idempotency, async (req,res) => {
   try {
     const prior = await Order.findById(req.params.id).lean();
     if (!prior) return res.status(404).json({code:'ORDER_NOT_FOUND',error:'Order not found'});
@@ -97,13 +100,147 @@ router.get('/collections', authorize('payment:view'), async(req,res)=>{
   }catch(e){res.status(500).json({error:e.message});}
 });
 
-router.post('/payment-promises', authorize('payment:create'), async(req,res)=>{
-  try{const c=await Customer.findById(req.body.customerId); if(!c)return res.status(404).json({error:'Customer not found'}); const p=await PaymentPromise.create({...req.body,customerName:c.name,createdBy:req.user?.name||req.user?.email||''});res.status(201).json(p);}catch(e){res.status(400).json({error:e.message});}
-});
-router.patch('/payment-promises/:id', authorize('payment:create'), async(req,res)=>{try{const data={...req.body};if(['kept','missed','cancelled'].includes(data.status))data.resolvedAt=new Date();res.json(await PaymentPromise.findByIdAndUpdate(req.params.id,data,{new:true,runValidators:true}));}catch(e){res.status(400).json({error:e.message});}});
+router.post('/payment-promises', authorize('payment:create'), idempotency, async (req, res) => {
+  try {
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const customerId = body.customerId;
+    if (typeof customerId !== 'string' || !/^[a-f0-9]{24}$/i.test(customerId)) {
+      return res.status(400).json({ error: 'A valid customerId is required' });
+    }
+    const customer = await Customer.findOne({ _id: new mongoose.Types.ObjectId(customerId) }).select('name').lean();
+    if (!customer) return res.status(404).json({ error: 'Customer not found' });
 
-router.post('/lost-sales', authorize('customer:create'), async(req,res)=>{try{const p=await Product.findById(req.body.productId);if(!p)return res.status(404).json({error:'Product not found'});let c=null;if(req.body.customerId)c=await Customer.findById(req.body.customerId);const doc=await LostSale.create({...req.body,productName:p.name,customerName:c?.name||req.body.customerName||'',estimatedValue:req.body.estimatedValue??Number(req.body.requestedQty||0)*Number(p.price||0)});res.status(201).json(doc);}catch(e){res.status(400).json({error:e.message});}});
-router.get('/lost-sales', authorize('customer:view'), async(req,res)=>{try{const from=req.query.from?new Date(req.query.from):new Date(new Date().getFullYear(),new Date().getMonth(),1);const rows=await LostSale.find({occurredAt:{$gte:from}}).sort({occurredAt:-1}).lean();const byReason={},byProduct={};for(const r of rows){byReason[r.reason]=money((byReason[r.reason]||0)+Number(r.estimatedValue||0));byProduct[r.productName]=money((byProduct[r.productName]||0)+Number(r.estimatedValue||0));}res.json({totalLostValue:money(rows.reduce((s,r)=>s+Number(r.estimatedValue||0),0)),rows,byReason,byProduct});}catch(e){res.status(500).json({error:e.message});}});
+    const invoiceId = body.invoiceId == null ? null : body.invoiceId;
+    const assignedMrId = body.assignedMrId == null ? null : body.assignedMrId;
+    if (invoiceId !== null && (typeof invoiceId !== 'string' || !/^[a-f0-9]{24}$/i.test(invoiceId))) {
+      return res.status(400).json({ error: 'A valid invoiceId is required' });
+    }
+    if (assignedMrId !== null && (typeof assignedMrId !== 'string' || !/^[a-f0-9]{24}$/i.test(assignedMrId))) {
+      return res.status(400).json({ error: 'A valid assignedMrId is required' });
+    }
+    if (typeof body.amount !== 'number' || !Number.isFinite(body.amount) || body.amount < 0) {
+      return res.status(400).json({ error: 'amount must be a non-negative number' });
+    }
+    const promisedDate = new Date(body.promisedDate);
+    if (Number.isNaN(promisedDate.getTime())) {
+      return res.status(400).json({ error: 'A valid promisedDate is required' });
+    }
+    for (const [field, max] of [['invoiceNo', 64], ['assignedMrName', 160], ['notes', 2000]]) {
+      if (body[field] !== undefined && (typeof body[field] !== 'string' || body[field].length > max)) {
+        return res.status(400).json({ error: field + ' must be a string of at most ' + max + ' characters' });
+      }
+    }
+    const promise = await PaymentPromise.create({
+      customerId: new mongoose.Types.ObjectId(customerId),
+      customerName: customer.name,
+      invoiceId: invoiceId === null ? null : new mongoose.Types.ObjectId(invoiceId),
+      invoiceNo: body.invoiceNo === undefined ? '' : body.invoiceNo,
+      amount: body.amount,
+      promisedDate,
+      assignedMrId: assignedMrId === null ? null : new mongoose.Types.ObjectId(assignedMrId),
+      assignedMrName: body.assignedMrName === undefined ? '' : body.assignedMrName,
+      notes: body.notes === undefined ? '' : body.notes,
+      createdBy: req.user?.name || req.user?.email || '',
+    });
+    res.status(201).json(promise);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, async (req, res) => {
+  try {
+    if (typeof req.params.id !== 'string' || !/^[a-f0-9]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ error: 'A valid payment promise id is required' });
+    }
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const update = {};
+    const allowedStatuses = ['pending', 'kept', 'missed', 'cancelled'];
+    if (body.promisedDate !== undefined) {
+      const promisedDate = new Date(body.promisedDate);
+      if (Number.isNaN(promisedDate.getTime())) return res.status(400).json({ error: 'A valid promisedDate is required' });
+      update.promisedDate = promisedDate;
+    }
+    if (body.amount !== undefined) {
+      if (typeof body.amount !== 'number' || !Number.isFinite(body.amount) || body.amount < 0) {
+        return res.status(400).json({ error: 'amount must be a non-negative number' });
+      }
+      update.amount = body.amount;
+    }
+    if (body.status !== undefined) {
+      if (typeof body.status !== 'string' || !allowedStatuses.includes(body.status)) {
+        return res.status(400).json({ error: 'A valid payment promise status is required' });
+      }
+      update.status = body.status;
+      if (['kept', 'missed', 'cancelled'].includes(body.status)) update.resolvedAt = new Date();
+    }
+    if (body.assignedMrId !== undefined) {
+      if (body.assignedMrId !== null &&
+          (typeof body.assignedMrId !== 'string' || !/^[a-f0-9]{24}$/i.test(body.assignedMrId))) {
+        return res.status(400).json({ error: 'A valid assignedMrId is required' });
+      }
+      update.assignedMrId = body.assignedMrId === null ? null : new mongoose.Types.ObjectId(body.assignedMrId);
+    }
+    for (const [field, max] of [['assignedMrName', 160], ['notes', 2000]]) {
+      if (body[field] !== undefined) {
+        if (typeof body[field] !== 'string' || body[field].length > max) {
+          return res.status(400).json({ error: field + ' must be a string of at most ' + max + ' characters' });
+        }
+        update[field] = body[field];
+      }
+    }
+    if (!Object.keys(update).length) return res.status(400).json({ error: 'No supported payment promise fields supplied' });
+    const promiseId = new mongoose.Types.ObjectId(req.params.id);
+    const promise = await PaymentPromise.findOneAndUpdate(
+      { _id: promiseId },
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+    if (!promise) return res.status(404).json({ error: 'Payment promise not found' });
+    res.json(promise);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+router.post('/lost-sales', authorize('customer:create'), idempotency, async (req, res) => {
+  try {
+    const { productId, customerId, requestedQty, reason, notes, source } = req.body || {};
+    if (!isObjectIdString(productId)) return res.status(400).json({ error: 'A valid productId is required' });
+    if (customerId != null && !isObjectIdString(customerId)) return res.status(400).json({ error: 'A valid customerId is required' });
+    const quantity = Number(requestedQty);
+    if (!Number.isFinite(quantity) || quantity < 0) return res.status(400).json({ error: 'requestedQty must be a non-negative number' });
+    const allowedReasons = ['out_of_stock', 'price', 'competitor', 'delivery_time', 'customer_cancelled', 'other'];
+    if (!allowedReasons.includes(reason)) return res.status(400).json({ error: 'A valid lost-sale reason is required' });
+
+    const product = await Product.findOne({ _id: new mongoose.Types.ObjectId(productId) }).select('name price').lean();
+    if (!product) return res.status(404).json({ error: 'Product not found' });
+    const customer = customerId ? await Customer.findOne({ _id: new mongoose.Types.ObjectId(customerId) }).select('name').lean() : null;
+    if (customerId && !customer) return res.status(404).json({ error: 'Customer not found' });
+
+    const allowedSources = ['sales', 'mr', 'website', 'phone', 'other'];
+    const doc = await LostSale.create({
+      productId: product._id,
+      productName: product.name,
+      customerId: customer?._id || null,
+      customerName: customer?.name || '',
+      requestedQty: quantity,
+      estimatedValue: money(quantity * Number(product.price || 0)),
+      reason,
+      notes: typeof notes === 'string' ? notes.slice(0, 2000) : '',
+      source: allowedSources.includes(source) ? source : 'sales',
+    });
+    res.status(201).json(doc);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+router.get('/lost-sales', authorize('customer:view'), async(req,res)=>{
+  try {
+    const from = req.query.from === undefined
+      ? new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+      : new Date(String(req.query.from));
+    if (Number.isNaN(from.getTime())) return res.status(400).json({ error: 'A valid from date is required' });
+    const rows = await LostSale.find({ occurredAt: { $gte: from } }).sort({ occurredAt: -1 }).lean();const byReason={},byProduct={};for(const r of rows){byReason[r.reason]=money((byReason[r.reason]||0)+Number(r.estimatedValue||0));byProduct[r.productName]=money((byProduct[r.productName]||0)+Number(r.estimatedValue||0));}res.json({totalLostValue:money(rows.reduce((s,r)=>s+Number(r.estimatedValue||0),0)),rows,byReason,byProduct});}catch(e){res.status(500).json({error:e.message});}});
 
 router.get('/action-center', authorize('customer:view'), async(req,res)=>{
   try{
@@ -123,7 +260,12 @@ router.get('/action-center', authorize('customer:view'), async(req,res)=>{
 
 router.get('/margin-report', authorize('customer:view'), async(req,res)=>{
   try{
-    const orders=await Order.find({status:{$nin:['draft','cancelled']}}).sort({createdAt:-1}).limit(Number(req.query.limit||100)).lean(); const productIds=[...new Set(orders.flatMap(o=>(o.items||[]).map(i=>String(i.productId))))];
+    const rawLimit = req.query.limit === undefined ? '100' : String(req.query.limit);
+    if (!/^(?:[1-9]\d{0,2}|1000)$/.test(rawLimit)) {
+      return res.status(400).json({ error: 'limit must be an integer between 1 and 1000' });
+    }
+    const limit = Number(rawLimit);
+    const orders=await Order.find({status:{$nin:['draft','cancelled']}}).sort({createdAt:-1}).limit(limit).lean(); const productIds=[...new Set(orders.flatMap(o=>(o.items||[]).map(i=>String(i.productId))))];
     const entries=await InventoryEntry.find({productId:{$in:productIds}}).lean(); const cost={}; for(const e of entries){const id=String(e.productId); const c=Number(e.purchaseRate||e.rate||e.costPrice||0); if(c>0){cost[id]=cost[id]??{sum:0,n:0};cost[id].sum+=c;cost[id].n++;}}
     const rows=[]; for(const o of orders){let revenue=0,cogs=0;for(const i of o.items||[]){const q=Number(i.qty||0),r=Number(i.price||0),c=cost[String(i.productId)]?cost[String(i.productId)].sum/cost[String(i.productId)].n:0;revenue+=q*r;cogs+=q*c;}const margin=money(revenue-cogs);rows.push({orderId:o._id,orderNo:o.orderNo,customer:o.name,revenue:money(revenue),estimatedCogs:money(cogs),margin,marginPercent:revenue?money(margin/revenue*100):0});} res.json(rows);
   }catch(e){res.status(500).json({error:e.message});}

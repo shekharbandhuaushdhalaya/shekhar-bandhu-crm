@@ -102,6 +102,24 @@ describe('GRN independent receipt and supplier-document verification', () => {
     expect(record.save).not.toHaveBeenCalled();
   });
 
+  test('prevents rejecting a GRN after accepted quantities have been inwarded', async () => {
+    const record = pendingGrn({
+      items: [{ ...pendingGrn().items[0], qtyAccepted: 5, qtyRejected: 0, qtyReceived: 5 }]
+    });
+    mockFind(record);
+    const response = await request(app)
+      .patch('/api/purchase-orders/grn/grn-1/verify')
+      .send({
+        decision: 'rejected',
+        verificationNotes: 'Receipt reviewed against source documents',
+        rejectionReason: 'Supplier documentation was found to be materially incorrect'
+      });
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('GRN_REJECTION_REQUIRES_STOCK_DISPOSITION');
+    expect(record.status).toBe('pending_verification');
+    expect(record.save).not.toHaveBeenCalled();
+  });
+
   test('independent verification records reviewer and audit evidence without releasing stock', async () => {
     const record = pendingGrn();
     mockFind(record);
@@ -122,16 +140,34 @@ describe('GRN independent receipt and supplier-document verification', () => {
     expect(logAction).toHaveBeenCalledWith(expect.objectContaining({ action: 'GRN_INDEPENDENT_VERIFICATION' }));
   });
 
-  test('requires a reason when rejecting a GRN', async () => {
-    const record = pendingGrn();
-    mockFind(record);
-    const response = await request(app)
+  test('requires substantive verification notes and rejection reasons', async () => {
+    const shortNotesRecord = pendingGrn();
+    mockFind(shortNotesRecord);
+    const shortNotes = await request(app)
       .patch('/api/purchase-orders/grn/grn-1/verify')
-      .send({ decision: 'rejected', verificationNotes: 'Mismatch observed' });
+      .send({ verificationNotes: 'Checked' });
+    expect(shortNotes.status).toBe(400);
+    expect(shortNotes.body.error).toMatch(/at least 10 characters/i);
+    expect(shortNotesRecord.save).not.toHaveBeenCalled();
 
-    expect(response.status).toBe(400);
-    expect(response.body.error).toMatch(/rejection reason/i);
-    expect(record.save).not.toHaveBeenCalled();
+    const shortReasonRecord = pendingGrn();
+    mockFind(shortReasonRecord);
+    const shortReason = await request(app)
+      .patch('/api/purchase-orders/grn/grn-1/verify')
+      .send({ decision: 'rejected', verificationNotes: 'Supplier batch mismatch reviewed', rejectionReason: 'Mismatch' });
+    expect(shortReason.status).toBe(400);
+    expect(shortReason.body.error).toMatch(/rejection reason/i);
+    expect(shortReasonRecord.save).not.toHaveBeenCalled();
+
+    const rejectedRecord = pendingGrn();
+    mockFind(rejectedRecord);
+    const rejected = await request(app)
+      .patch('/api/purchase-orders/grn/grn-1/verify')
+      .send({ decision: 'rejected', verificationNotes: 'Supplier batch mismatch reviewed', rejectionReason: 'Supplier batch number does not match the received material lot' });
+    expect(rejected.status).toBe(200);
+    expect(rejectedRecord.status).toBe('rejected');
+    expect(rejectedRecord.rejectionReason).toBe('Supplier batch number does not match the received material lot');
+    expect(rejectedRecord.save).toHaveBeenCalled();
   });
   test('lists GRNs with status, search and pagination filters', async () => {
     const rows = [{ _id: 'grn-2', grnNo: 'GRN-00002', status: 'pending_verification' }];
@@ -251,6 +287,8 @@ describe('GRN independent receipt and supplier-document verification', () => {
       receivedDate: new Date('2026-11-24'), verifiedAt: new Date('2026-11-25'),
       items: [{ rawMaterialId: 'raw-1', batchNo: 'NEW-LOT-1', qtyAccepted: 2 }]
     }) });
+    GoodsReceivedNote.findOneAndUpdate = jest.fn().mockResolvedValue({ _id: 'replacement-grn-1', status: 'verified' });
+    SupplierReturn.find = jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
     const resolved = await request(app).patch('/api/purchase-orders/supplier-returns/return-1/resolve').send({ supplierReference: 'SUP-ACK-1', replacementBatchNo: 'NEW-LOT-1' });
     expect(resolved.status).toBe(200);
     expect(resolved.body).toMatchObject({

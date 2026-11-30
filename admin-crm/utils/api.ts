@@ -362,6 +362,7 @@ class ApiClient {
   async updateUserPermissions(id: string, data: { role?: string; canAccessCash?: boolean }): Promise<any> {
     const res = await this.request(`${API_BASE}/auth/users/${id}`, {
       method: 'PUT',
+      headers: { 'Idempotency-Key': createMutationKey(`user-update-${id}`) },
       body: JSON.stringify(data),
     });
     return res.json();
@@ -370,6 +371,7 @@ class ApiClient {
   async deleteUser(id: string): Promise<any> {
     const res = await this.request(`${API_BASE}/auth/users/${id}`, {
       method: 'DELETE',
+      headers: { 'Idempotency-Key': createMutationKey(`user-delete-${id}`) },
     });
     return res.json();
   }
@@ -387,6 +389,7 @@ class ApiClient {
   async updateSystemSettings(data: any): Promise<any> {
     const res = await this.request(`${API_BASE}/system/settings`, {
       method: 'PUT',
+      headers: { 'Idempotency-Key': createMutationKey('system-settings-update') },
       body: JSON.stringify(data),
     });
     return res.json();
@@ -452,6 +455,7 @@ class ApiClient {
   async updateProfile(data: { name: string; email: string }): Promise<any> {
     const res = await this.request(`${API_BASE}/auth/update-profile`, {
       method: 'PUT',
+      headers: { 'Idempotency-Key': createMutationKey('profile-update') },
       body: JSON.stringify(data),
     });
     return res.json();
@@ -481,19 +485,19 @@ class ApiClient {
     return res.json();
   }
   async createContact(data: Partial<Contact>): Promise<Contact> {
-    const res = await this.request(`${API_BASE}/contacts`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/contacts`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('contact-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateContactStage(id: string, stage: string): Promise<Contact> {
-    const res = await this.request(`${API_BASE}/contacts/${id}`, { method: 'PUT', body: JSON.stringify({ stage }) });
+    const res = await this.request(`${API_BASE}/contacts/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`contact-update-${id}`) }, body: JSON.stringify({ stage }) });
     return res.json();
   }
   async logInteraction(id: string, type: string, note: string): Promise<Contact> {
-    const res = await this.request(`${API_BASE}/contacts/${id}/interactions`, { method: 'POST', body: JSON.stringify({ type, note }) });
+    const res = await this.request(`${API_BASE}/contacts/${id}/interactions`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`contact-interaction-${id}`) }, body: JSON.stringify({ type, note }) });
     return res.json();
   }
   async deleteContact(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/contacts/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/contacts/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`contact-delete-${id}`) } });
     return res.ok;
   }
 
@@ -503,15 +507,15 @@ class ApiClient {
     return res.json();
   }
   async createTask(data: Partial<Task>): Promise<Task> {
-    const res = await this.request(`${API_BASE}/tasks`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/tasks`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('task-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async toggleTask(id: string): Promise<Task> {
-    const res = await this.request(`${API_BASE}/tasks/${id}/toggle`, { method: 'PUT' });
+    const res = await this.request(`${API_BASE}/tasks/${id}/toggle`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`task-toggle-${id}`) } });
     return res.json();
   }
   async deleteTask(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/tasks/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/tasks/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`task-delete-${id}`) } });
     return res.ok;
   }
 
@@ -546,15 +550,15 @@ class ApiClient {
     return res.json();
   }
   async createCustomer(data: Partial<Customer>): Promise<Customer> {
-    const res = await this.request(`${API_BASE}/customers`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/customers`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('customer-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateCustomer(id: string, data: Partial<Customer>): Promise<Customer> {
-    const res = await this.request(`${API_BASE}/customers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/customers/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`customer-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteCustomer(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/customers/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/customers/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`customer-delete-${id}`) } });
     return res.ok;
   }
 
@@ -573,15 +577,15 @@ class ApiClient {
     return res.json();
   }
   async createVendor(data: Partial<Vendor>): Promise<Vendor> {
-    const res = await this.request(`${API_BASE}/vendors`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/vendors`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('vendor-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateVendor(id: string, data: Partial<Vendor>): Promise<Vendor> {
-    const res = await this.request(`${API_BASE}/vendors/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/vendors/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`vendor-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteVendor(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/vendors/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/vendors/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`vendor-delete-${id}`) } });
     return res.ok;
   }
   async getSupplierScorecard(id: string): Promise<any> {
@@ -627,20 +631,20 @@ class ApiClient {
     return res.json();
   }
   async createProduct(data: Partial<Product>): Promise<Product> {
-    const res = await this.request(`${API_BASE}/products`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/products`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('product-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateProduct(id: string, data: Partial<Product>): Promise<Product> {
-    const res = await this.request(`${API_BASE}/products/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/products/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`product-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteProduct(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/products/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/products/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`product-delete-${id}`) } });
     return res.ok;
   }
 
   async updateProductPricing(id: string, data: { price?: number; discount?: number; discountLabel?: string; websitePromoActive?: boolean }): Promise<Product> {
-    const res = await this.request(`${API_BASE}/products/${id}/pricing`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/products/${id}/pricing`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`product-pricing-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
 
@@ -775,7 +779,8 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/products/${id}/image/delete`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Idempotency-Key': createMutationKey(`product-image-delete-${id}`)
       },
       body: JSON.stringify({ imageUrl })
     });
@@ -796,11 +801,11 @@ class ApiClient {
     return res.json();
   }
   async createChallan(data: Partial<Challan>): Promise<Challan> {
-    const res = await this.request(`${API_BASE}/challans`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/challans`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('challan-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateChallan(id: string, data: Partial<Challan>): Promise<Challan> {
-    const res = await this.request(`${API_BASE}/challans/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/challans/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`challan-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async finalizeChallan(id: string): Promise<Challan> {
@@ -819,7 +824,7 @@ class ApiClient {
     return res.json();
   }
   async deleteChallan(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/challans/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/challans/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`challan-delete-${id}`) } });
     return res.ok;
   }
 
@@ -882,19 +887,19 @@ class ApiClient {
     return res.json();
   }
   async createPurchaseRequisition(data: { department: string; justification: string; requiredByDate?: string | null; items: Array<{ itemType: 'raw_material' | 'finished_product'; rawMaterialId?: string; productId?: string; name: string; qtyRequested: number; unit: string; estimatedUnitPrice?: number | null }> }): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-requisitions`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/purchase-requisitions`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('purchase-requisition-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async submitPurchaseRequisition(id: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-requisitions/${id}/submit`, { method: 'PATCH' });
+    const res = await this.request(`${API_BASE}/purchase-requisitions/${id}/submit`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`purchase-requisition-submit-${id}`) } });
     return res.json();
   }
   async approvePurchaseRequisition(id: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-requisitions/${id}/approve`, { method: 'PATCH' });
+    const res = await this.request(`${API_BASE}/purchase-requisitions/${id}/approve`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`purchase-requisition-approve-${id}`) } });
     return res.json();
   }
   async rejectPurchaseRequisition(id: string, reason: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-requisitions/${id}/reject`, { method: 'PATCH', body: JSON.stringify({ reason }) });
+    const res = await this.request(`${API_BASE}/purchase-requisitions/${id}/reject`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`purchase-requisition-reject-${id}`) }, body: JSON.stringify({ reason }) });
     return res.json();
   }
   async getSupplierQuotations(requisitionId: string): Promise<any> {
@@ -902,7 +907,7 @@ class ApiClient {
     return res.json();
   }
   async selectSupplierQuotation(requisitionId: string, quotationId: string, reviewNotes: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-requisitions/${requisitionId}/quotations/${quotationId}/select`, { method: 'PATCH', body: JSON.stringify({ reviewNotes }) });
+    const res = await this.request(`${API_BASE}/purchase-requisitions/${requisitionId}/quotations/${quotationId}/select`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`supplier-quotation-select-${requisitionId}-${quotationId}`) }, body: JSON.stringify({ reviewNotes }) });
     return res.json();
   }
 
@@ -918,11 +923,11 @@ class ApiClient {
       unit?: string; methodReference: string; mandatory?: boolean;
     }>; sourceNote?: string;
   }): Promise<any> {
-    const res = await this.request(`${API_BASE}/manufacturing/raw-material-quality-specifications`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/manufacturing/raw-material-quality-specifications`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('raw-material-quality-spec-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async approveRawMaterialQualitySpecification(id: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/manufacturing/raw-material-quality-specifications/${id}/approve`, { method: 'PATCH' });
+    const res = await this.request(`${API_BASE}/manufacturing/raw-material-quality-specifications/${id}/approve`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`raw-material-quality-spec-approve-${id}`) } });
     return res.json();
   }
 
@@ -935,20 +940,20 @@ class ApiClient {
     herbName: string; botanicalName?: string; batchNo: string; supplierName: string;
     qty: number; unit: string; expiryDate: string; rawMaterialId: string; rawMaterialEntryId: string;
   }): Promise<any> {
-    const res = await this.request(`${API_BASE}/manufacturing/quarantine`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/manufacturing/quarantine`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('quarantine-register') }, body: JSON.stringify(data) });
     return res.json();
   }
   async recordIncomingInspection(id: string, inspectionResults: Array<{
     testCode: string; testName: string; methodReference: string; specification: string;
     result: string; unit?: string; outcome: 'pass' | 'fail'; evidenceRef?: string;
   }>): Promise<any> {
-    const res = await this.request(`${API_BASE}/manufacturing/quarantine/${id}/inspection`, { method: 'PATCH', body: JSON.stringify({ inspectionResults }) });
+    const res = await this.request(`${API_BASE}/manufacturing/quarantine/${id}/inspection`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`quarantine-inspection-${id}`) }, body: JSON.stringify({ inspectionResults }) });
     return res.json();
   }
   async disposeQuarantineLot(id: string, data: {
     quarantineStatus: 'released' | 'rejected'; testReportNo: string; remarks: string;
   }): Promise<any> {
-    const res = await this.request(`${API_BASE}/manufacturing/quarantine/${id}/release`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/manufacturing/quarantine/${id}/release`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`quarantine-release-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
 
@@ -969,7 +974,7 @@ class ApiClient {
     return res.json();
   }
   async verifyGoodsReceivedNote(id: string, data: { decision: 'verified' | 'rejected'; verificationNotes: string; rejectionReason?: string }): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-orders/grn/${id}/verify`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/purchase-orders/grn/${id}/verify`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`grn-verify-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async getSupplierReturnsForGrn(id: string): Promise<any[]> {
@@ -977,19 +982,19 @@ class ApiClient {
     return res.json();
   }
   async createSupplierReturnForGrn(id: string, data: { itemIndex: number; qty: number; reason: string; resolutionType: 'return_to_supplier' | 'replacement_requested' | 'debit_note_requested' }): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-orders/grn/${id}/supplier-returns`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/purchase-orders/grn/${id}/supplier-returns`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`grn-supplier-return-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async reviewSupplierReturn(id: string, data: { decision: 'approved' | 'rejected'; reviewNotes: string; rejectionReason?: string }): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-orders/supplier-returns/${id}/approve`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/purchase-orders/supplier-returns/${id}/approve`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`supplier-return-approve-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async dispatchSupplierReturn(id: string, dispatchRef: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-orders/supplier-returns/${id}/dispatch`, { method: 'PATCH', body: JSON.stringify({ dispatchRef }) });
+    const res = await this.request(`${API_BASE}/purchase-orders/supplier-returns/${id}/dispatch`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`supplier-return-dispatch-${id}`) }, body: JSON.stringify({ dispatchRef }) });
     return res.json();
   }
   async resolveSupplierReturn(id: string, data: { supplierReference: string; replacementBatchNo?: string; supplierDebitNoteDate?: string }): Promise<any> {
-    const res = await this.request(`${API_BASE}/purchase-orders/supplier-returns/${id}/resolve`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/purchase-orders/supplier-returns/${id}/resolve`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`supplier-return-resolve-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
 
@@ -1000,32 +1005,32 @@ class ApiClient {
     return res.json();
   }
   async createPurchaseInvoice(data: Partial<Invoice>): Promise<Invoice> {
-    const res = await this.request(`${API_BASE}/invoices/purchases`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/invoices/purchases`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('purchase-invoice-create') }, body: JSON.stringify(data) });
     return res.json();
   }
 
   async updateInvoice(id: string, data: Partial<Invoice>): Promise<Invoice> {
-    const res = await this.request(`${API_BASE}/invoices/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/invoices/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`invoice-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateSaleInvoice(id: string, data: Partial<Invoice>): Promise<Invoice> { return this.updateInvoice(id, data); }
   async updatePurchaseInvoice(id: string, data: Partial<Invoice>): Promise<Invoice> { return this.updateInvoice(id, data); }
 
   async finalizeSaleInvoice(id: string): Promise<Invoice> {
-    const res = await this.request(`${API_BASE}/invoices/sales/${id}/finalize`, { method: 'PATCH' });
+    const res = await this.request(`${API_BASE}/invoices/sales/${id}/finalize`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`sale-invoice-finalize-${id}`) } });
     return res.json();
   }
   async finalizePurchaseInvoice(id: string): Promise<Invoice> {
-    const res = await this.request(`${API_BASE}/invoices/purchases/${id}/finalize`, { method: 'PATCH' });
+    const res = await this.request(`${API_BASE}/invoices/purchases/${id}/finalize`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`purchase-invoice-finalize-${id}`) } });
     return res.json();
   }
 
   async deleteSaleInvoice(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/invoices/sales/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/invoices/sales/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`sale-invoice-delete-${id}`) } });
     return res.ok;
   }
   async deletePurchaseInvoice(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/invoices/purchases/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/invoices/purchases/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`purchase-invoice-delete-${id}`) } });
     return res.ok;
   }
 
@@ -1039,20 +1044,20 @@ class ApiClient {
     return res.json();
   }
   async createQuotation(data: Partial<Quotation>): Promise<Quotation> {
-    const res = await this.request(`${API_BASE}/quotations`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/quotations`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('quotation-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateQuotation(id: string, data?: Partial<Quotation>): Promise<Quotation> {
-    if (!data) return this.request(`${API_BASE}/quotations/${id}/finalize`, { method: 'PATCH' }).then(r => r.json());
-    const res = await this.request(`${API_BASE}/quotations/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    if (!data) return this.request(`${API_BASE}/quotations/${id}/finalize`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`quotation-finalize-${id}`) } }).then(r => r.json());
+    const res = await this.request(`${API_BASE}/quotations/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`quotation-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteQuotation(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/quotations/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/quotations/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`quotation-delete-${id}`) } });
     return res.ok;
   }
   async convertQuotationToChallan(id: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/quotations/${id}/convert-to-challan`, { method: 'POST' });
+    const res = await this.request(`${API_BASE}/quotations/${id}/convert-to-challan`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`quotation-convert-${id}`) } });
     return res.json();
   }
 
@@ -1065,15 +1070,15 @@ class ApiClient {
     return res.json();
   }
   async createCreditNote(data: Partial<CreditNote>): Promise<CreditNote> {
-    const res = await this.request(`${API_BASE}/credit-notes`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/credit-notes`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('credit-note-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async finalizeCreditNote(id: string): Promise<CreditNote> {
-    const res = await this.request(`${API_BASE}/credit-notes/${id}/finalize`, { method: 'PATCH' });
+    const res = await this.request(`${API_BASE}/credit-notes/${id}/finalize`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`credit-note-finalize-${id}`) } });
     return res.json();
   }
   async cancelCreditNote(id: string): Promise<CreditNote> {
-    const res = await this.request(`${API_BASE}/credit-notes/${id}/cancel`, { method: 'PATCH' });
+    const res = await this.request(`${API_BASE}/credit-notes/${id}/cancel`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`credit-note-cancel-${id}`) } });
     return res.json();
   }
 
@@ -1084,20 +1089,20 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/sales-returns?${params.toString()}`);
     return res.json();
   }
-  async createSalesReturn(data: any): Promise<any> {
-    const res = await this.request(`${API_BASE}/sales-returns`, { method: 'POST', body: JSON.stringify(data) });
+  async createSalesReturn(data: any, idempotencyKey?: string): Promise<any> {
+    const res = await this.request(`${API_BASE}/sales-returns`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('sales-return') }, body: JSON.stringify(data) });
     return res.json();
   }
   async postSalesReturn(id: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/sales-returns/${id}/post`, { method: 'PATCH' });
+    const res = await this.request(`${API_BASE}/sales-returns/${id}/post`, { method: 'PATCH', headers: { 'Idempotency-Key': `sales-return-post-${id}` } });
     return res.json();
   }
   async dispositionSalesReturnItem(id: string, itemIndex: number, data: { disposition: 'approved' | 'rejected'; notes: string }): Promise<any> {
-    const res = await this.request(`${API_BASE}/sales-returns/${id}/items/${itemIndex}/disposition`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/sales-returns/${id}/items/${itemIndex}/disposition`, { method: 'PATCH', headers: { 'Idempotency-Key': `sales-return-qc-${id}-${itemIndex}-${data.disposition}` }, body: JSON.stringify(data) });
     return res.json();
   }
   async reverseSalesReturn(id: string, reason: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/sales-returns/${id}/reverse`, { method: 'PATCH', body: JSON.stringify({ reason }) });
+    const res = await this.request(`${API_BASE}/sales-returns/${id}/reverse`, { method: 'PATCH', headers: { 'Idempotency-Key': `sales-return-reverse-${id}` }, body: JSON.stringify({ reason }) });
     return res.json();
   }
 
@@ -1113,15 +1118,15 @@ class ApiClient {
     return res.json();
   }
   async createWarehouse(data: Partial<Warehouse>): Promise<Warehouse> {
-    const res = await this.request(`${API_BASE}/warehouses`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/warehouses`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('warehouse-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateWarehouse(id: string, data: Partial<Warehouse>): Promise<Warehouse> {
-    const res = await this.request(`${API_BASE}/warehouses/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/warehouses/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`warehouse-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteWarehouse(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/warehouses/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/warehouses/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`warehouse-delete-${id}`) } });
     return res.ok;
   }
 
@@ -1131,15 +1136,15 @@ class ApiClient {
     return res.json();
   }
   async createManufacturingUnit(data: Partial<ManufacturingUnit>): Promise<ManufacturingUnit> {
-    const res = await this.request(`${API_BASE}/manufacturing-units`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/manufacturing-units`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('manufacturing-unit-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateManufacturingUnit(id: string, data: Partial<ManufacturingUnit>): Promise<ManufacturingUnit> {
-    const res = await this.request(`${API_BASE}/manufacturing-units/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/manufacturing-units/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`manufacturing-unit-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteManufacturingUnit(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/manufacturing-units/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/manufacturing-units/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`manufacturing-unit-delete-${id}`) } });
     return res.ok;
   }
 
@@ -1153,12 +1158,13 @@ class ApiClient {
     return res.json();
   }
   async disconnectSocialAccount(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/social/accounts/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/social/accounts/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`social-account-disconnect-${id}`) } });
     return res.ok;
   }
   async publishSocialPost(platforms: string[], text: string, imageUrl?: string): Promise<{ results: any[]; errors: any[] }> {
     const res = await this.request(`${API_BASE}/social/publish`, {
       method: 'POST',
+      headers: { 'Idempotency-Key': createMutationKey('social-publish') },
       body: JSON.stringify({ platforms, text, imageUrl }),
     });
     return res.json();
@@ -1209,7 +1215,7 @@ class ApiClient {
     return res.json();
   }
   async deletePayment(id: string, reason = ''): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/payments/${id}`, { method: 'DELETE', body: JSON.stringify({ reason }) });
+    const res = await this.request(`${API_BASE}/payments/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': `payment-reversal-${id}` }, body: JSON.stringify({ reason }) });
     return res.ok;
   }
 
@@ -1221,13 +1227,15 @@ class ApiClient {
   async updateQueryStatus(id: string, status: string): Promise<ProductQuery> {
     const res = await this.request(`${API_BASE}/queries/${id}/status`, {
       method: 'PATCH',
+      headers: { 'Idempotency-Key': createMutationKey(`product-query-status-${id}`) },
       body: JSON.stringify({ status })
     });
     return res.json();
   }
   async convertQueryToLead(id: string): Promise<{ message: string; lead: Contact; query: ProductQuery }> {
     const res = await this.request(`${API_BASE}/queries/${id}/convert`, {
-      method: 'POST'
+      method: 'POST',
+      headers: { 'Idempotency-Key': createMutationKey(`product-query-convert-${id}`) }
     });
     return res.json();
   }
@@ -1246,6 +1254,7 @@ class ApiClient {
   async updateOrderStatus(id: string, status: 'pending' | 'processing' | 'shipped' | 'delivered'): Promise<Order> {
     const res = await this.request(`${API_BASE}/orders/${id}/status`, {
       method: 'PATCH',
+      headers: { 'Idempotency-Key': createMutationKey(`order-status-${id}`) },
       body: JSON.stringify({ status })
     });
     return res.json();
@@ -1253,6 +1262,7 @@ class ApiClient {
   async updateOrderDetails(id: string, data: { name?: string; email?: string; phone?: string; shippingAddress?: string; status?: string; totalAmount?: number }): Promise<Order> {
     const res = await this.request(`${API_BASE}/orders/${id}`, {
       method: 'PUT',
+      headers: { 'Idempotency-Key': createMutationKey(`order-update-${id}`) },
       body: JSON.stringify(data)
     });
     return res.json();
@@ -1287,15 +1297,15 @@ class ApiClient {
     return res.json();
   }
   async createRawMaterial(data: Partial<RawMaterial>): Promise<RawMaterial> {
-    const res = await this.request(`${API_BASE}/raw-materials`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/raw-materials`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('raw-material-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateRawMaterial(id: string, data: Partial<RawMaterial>): Promise<RawMaterial> {
-    const res = await this.request(`${API_BASE}/raw-materials/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/raw-materials/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`raw-material-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteRawMaterial(id: string): Promise<{ success: boolean; message?: string }> {
-    const res = await this.request(`${API_BASE}/raw-materials/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/raw-materials/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`raw-material-delete-${id}`) } });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || 'Failed to delete raw material');
@@ -1313,7 +1323,7 @@ class ApiClient {
     return res.json();
   }
   async deleteRawMaterialEntry(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/raw-materials/entries/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/raw-materials/entries/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`raw-material-entry-delete-${id}`) } });
     return res.ok;
   }
 
@@ -1344,11 +1354,11 @@ class ApiClient {
     }
   }
   async configureBOM(data: { productId: string; batchYieldSize: number; ingredients: { rawMaterialId: string; qtyRequired: number; itemType?: string; stageName?: string }[]; isActive?: boolean; productionNotes?: string; overheadCost?: number; stages?: any[]; defaultProductionType?: string; defaultJobWorkMode?: string; defaultPackagingMode?: string; defaultJobWorkerId?: string | null; recipeName?: string; isDefault?: boolean }): Promise<BillOfMaterials> {
-    const res = await this.request(`${API_BASE}/bom`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/bom`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`bom-create-${data.productId}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteBOM(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/bom/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/bom/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`bom-delete-${id}`) } });
     return res.ok;
   }
 
@@ -1365,7 +1375,7 @@ class ApiClient {
     return res.json();
   }
   async startBatchProduction(data: { productId: string; plannedQty: number; batchNo: string; manufacturingUnitId: string; productionType?: string; jobWorkMode?: string; packagingMode?: string; jobWorkerId?: string | null; jobWorkerName?: string; jobWorkerChallanRef?: string; bomId?: string; plannedYields?: { productId: string; plannedQty: number; size?: string }[] }): Promise<BatchProduction> {
-    const res = await this.request(`${API_BASE}/batch-productions`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/batch-productions`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('batch-production-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async getMaterialDispensings(id: string): Promise<any[]> {
@@ -1374,36 +1384,36 @@ class ApiClient {
   }
   async createMaterialDispensing(id: string, stageIndex: number, items: any[]): Promise<any> {
     const res = await this.request(`${API_BASE}/batch-productions/${id}/dispensings`, {
-      method: 'POST', body: JSON.stringify({ stageIndex, items })
+      method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`material-dispensing-create-${id}`) }, body: JSON.stringify({ stageIndex, items })
     });
     return res.json();
   }
   async verifyMaterialDispensing(id: string, dispensingId: string, notes = ''): Promise<any> {
     const res = await this.request(`${API_BASE}/batch-productions/${id}/dispensings/${dispensingId}/verify`, {
-      method: 'PATCH', body: JSON.stringify({ notes })
+      method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`material-dispensing-verify-${id}-${dispensingId}`) }, body: JSON.stringify({ notes })
     });
     return res.json();
   }
   async advanceStage(id: string, stageIndex: number, data: { status?: string; notes?: string; completedBy?: string; lossReason?: string; actualYieldQty?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[] }): Promise<BatchProduction> {
-    const res = await this.request(`${API_BASE}/batch-productions/${id}/stage/${stageIndex}`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/batch-productions/${id}/stage/${stageIndex}`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`batch-stage-update-${id}-${stageIndex}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async completeBatchProduction(id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<any> {
-    const res = await this.request(`${API_BASE}/batch-productions/${id}/complete`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/batch-productions/${id}/complete`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`batch-complete-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async recordBatchQcTests(id: string, data: { qcSpecificationId?: string; tests: Array<{
     code: string; result?: string; numericResult?: number; status: 'pass' | 'fail'; remarks?: string;
   }> }): Promise<any> {
-    const res = await this.request(`${API_BASE}/batch-productions/${id}/qc-tests`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/batch-productions/${id}/qc-tests`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`batch-qc-tests-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async approveBatchQcDisposition(id: string, notes: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/batch-productions/${id}/qc-approval`, { method: 'PATCH', body: JSON.stringify({ notes }) });
+    const res = await this.request(`${API_BASE}/batch-productions/${id}/qc-approval`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`batch-qc-approval-${id}`) }, body: JSON.stringify({ notes }) });
     return res.json();
   }
   async releaseBatchProduction(id: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/batch-productions/${id}/release`, { method: 'PATCH' });
+    const res = await this.request(`${API_BASE}/batch-productions/${id}/release`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`batch-release-${id}`) } });
     return res.json();
   }
   async cancelBatchProduction(id: string): Promise<BatchProduction> {
@@ -1433,22 +1443,23 @@ class ApiClient {
   async updateRolePermissions(role: string, permissions: string[], mfaPermissions?: string[]): Promise<RolePermissionConfig> {
     const res = await this.request(`${API_BASE}/rbac/permissions/${role}`, {
       method: 'PUT',
+      headers: { 'Idempotency-Key': createMutationKey(`rbac-role-update-${role}`) },
       body: JSON.stringify({ permissions, mfaPermissions }),
     });
     return res.json();
   }
   async createRole(data: { role: string; permissions?: string[]; label?: string; description?: string }): Promise<RolePermissionConfig> {
     const res = await this.request(`${API_BASE}/rbac/permissions`, {
-      method: 'POST', body: JSON.stringify(data)
+      method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`rbac-role-create-${data.role}`) }, body: JSON.stringify(data)
     });
     return res.json();
   }
   async deleteRole(role: string): Promise<{ message: string }> {
-    const res = await this.request(`${API_BASE}/rbac/permissions/${encodeURIComponent(role)}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/rbac/permissions/${encodeURIComponent(role)}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`rbac-role-delete-${role}`) } });
     return res.json();
   }
   async resetRolePermissions(role: string): Promise<RolePermissionConfig> {
-    const res = await this.request(`${API_BASE}/rbac/permissions/${role}/reset`, { method: 'POST' });
+    const res = await this.request(`${API_BASE}/rbac/permissions/${role}/reset`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`rbac-role-reset-${role}`) } });
     return res.json();
   }
   async getMyPermissions(): Promise<{ role: string; permissions: string[] }> {
@@ -1457,7 +1468,7 @@ class ApiClient {
   }
   async createPaymentOrder(invoiceId: string): Promise<PaymentOrderResponse> {
     const res = await this.request(`${API_BASE}/payments/gateway/create-order`, {
-      method: 'POST', body: JSON.stringify({ invoiceId })
+      method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`gateway-create-order-${invoiceId}`) }, body: JSON.stringify({ invoiceId })
     });
     return res.json();
   }
@@ -1476,30 +1487,30 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/manufacturing/quality-specifications${q}`); return res.json();
   }
   async createQualitySpecification(data: any): Promise<any> {
-    const res = await this.request(`${API_BASE}/manufacturing/quality-specifications`, { method:'POST', body:JSON.stringify(data) }); return res.json();
+    const res = await this.request(`${API_BASE}/manufacturing/quality-specifications`, { method:'POST', headers: { 'Idempotency-Key': createMutationKey('quality-specification-create') }, body:JSON.stringify(data) }); return res.json();
   }
   async approveQualitySpecification(id: string): Promise<any> {
-    const res = await this.request(`${API_BASE}/manufacturing/quality-specifications/${id}/approve`, { method:'PATCH' }); return res.json();
+    const res = await this.request(`${API_BASE}/manufacturing/quality-specifications/${id}/approve`, { method:'PATCH', headers: { 'Idempotency-Key': createMutationKey(`quality-specification-approve-${id}`) } }); return res.json();
   }
   async getManufacturingEquipment(): Promise<any[]> { const res=await this.request(`${API_BASE}/manufacturing/equipment`); return res.json(); }
   async createManufacturingEquipment(data: any): Promise<any> {
-    const res = await this.request(`${API_BASE}/manufacturing/equipment`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/manufacturing/equipment`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('manufacturing-equipment-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async calibrateEquipment(id: string, data: any): Promise<any> {
-    const res = await this.request(`${API_BASE}/manufacturing/equipment/${id}/calibrate`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/manufacturing/equipment/${id}/calibrate`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`equipment-calibrate-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async getManufacturingDeviations(): Promise<any[]> { const res=await this.request(`${API_BASE}/manufacturing/deviations`); return res.json(); }
   async resolveManufacturingDeviation(id: string, data: { rootCause: string; correctiveAction: string; preventiveAction: string }): Promise<any> {
     const res = await this.request(`${API_BASE}/manufacturing/deviations/${id}/signoff`, {
-      method: 'PUT', body: JSON.stringify({ status: 'resolved', ...data })
+      method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`manufacturing-deviation-resolve-${id}`) }, body: JSON.stringify({ status: 'resolved', ...data })
     });
     return res.json();
   }
   async verifyManufacturingDeviationClosure(id: string, data: { effectivenessCheck: string; effectivenessEvidenceRef: string }): Promise<any> {
     const res = await this.request(`${API_BASE}/manufacturing/deviations/${id}/verify-closure`, {
-      method: 'PATCH', body: JSON.stringify(data)
+      method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`manufacturing-deviation-verify-${id}`) }, body: JSON.stringify(data)
     });
     return res.json();
   }
@@ -1535,7 +1546,7 @@ class ApiClient {
   }
   async importPharmacopoeiaToRawMaterials(data: { monographId?: string; importAll?: boolean }): Promise<any> {
     const res = await this.request(`${API_BASE}/pharmacopoeia/import-to-raw-materials`, {
-      method: 'POST', body: JSON.stringify(data)
+      method: 'POST', headers: { 'Idempotency-Key': createMutationKey('pharmacopoeia-import') }, body: JSON.stringify(data)
     });
     return res.json();
   }
@@ -1545,7 +1556,7 @@ class ApiClient {
   }
   async verifyPharmacopoeia(id: string, data?: any): Promise<any> {
     const res = await this.request(`${API_BASE}/pharmacopoeia/${id}/verify`, {
-      method: 'PUT', body: JSON.stringify(data || {})
+      method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`pharmacopoeia-verify-${id}`) }, body: JSON.stringify(data || {})
     });
     return res.json();
   }
@@ -1581,6 +1592,7 @@ class ApiClient {
   async createProductionPlansFromMRP(productIds?: string[]): Promise<{ message: string; count: number; plans: any[] }> {
     const res = await this.request(`${API_BASE}/analytics/material-requirements-plan/create-production-plans`, {
       method: 'POST',
+      headers: { 'Idempotency-Key': createMutationKey('mrp-create-production-plans') },
       body: JSON.stringify({ productIds })
     });
     return res.json();
@@ -1695,7 +1707,7 @@ class ApiClient {
     const route = type === 'batch' ? 'batch-productions' : type === 'invoice' ? 'invoices' : 'challans';
     const res = await this.request(`${API_BASE}/${route}/${id}/documents`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createMutationKey(`document-add-${type}-${id}`) },
       body: JSON.stringify(doc)
     });
     return res.json();
@@ -1705,7 +1717,7 @@ class ApiClient {
     const route = type === 'batch' ? 'batch-productions' : type === 'invoice' ? 'invoices' : 'challans';
     const res = await this.request(`${API_BASE}/${route}/${id}/documents`, {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createMutationKey(`document-delete-${type}-${id}`) },
       body: JSON.stringify({ url })
     });
     return res.json();
@@ -1716,10 +1728,10 @@ class ApiClient {
     return res.json();
   }
 
-  async allocatePayment(paymentId: string, allocations: Array<{ invoiceId: string, amount: number }>): Promise<any> {
+  async allocatePayment(paymentId: string, allocations: Array<{ invoiceId: string, amount: number }>, idempotencyKey?: string): Promise<any> {
     const res = await this.request(`${API_BASE}/payments/allocate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey || createMutationKey(`payment-allocation-${paymentId}`) },
       body: JSON.stringify({ paymentId, allocations })
     });
     return res.json();
@@ -1733,7 +1745,7 @@ class ApiClient {
   async recordGstFiling(payload: { period: string, returnType: 'gstr1' | 'gstr3b', arn: string, url?: string, name?: string }): Promise<any> {
     const res = await this.request(`${API_BASE}/gst/filing-status`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createMutationKey('gst-filing-record') },
       body: JSON.stringify(payload)
     });
     return res.json();
@@ -1745,15 +1757,15 @@ class ApiClient {
     return res.json();
   }
   async createComplaint(data: Partial<Complaint>): Promise<Complaint> {
-    const res = await this.request(`${API_BASE}/complaints`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/complaints`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('complaint-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateComplaint(id: string, data: Partial<Complaint>): Promise<Complaint> {
-    const res = await this.request(`${API_BASE}/complaints/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/complaints/${id}`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`complaint-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteComplaint(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/complaints/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/complaints/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`complaint-delete-${id}`) } });
     return res.ok;
   }
 
@@ -1763,11 +1775,11 @@ class ApiClient {
     return res.json();
   }
   async createSample(data: Partial<Sample>): Promise<Sample> {
-    const res = await this.request(`${API_BASE}/samples`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/samples`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('sample-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateSample(id: string, data: Partial<Sample>): Promise<Sample> {
-    const res = await this.request(`${API_BASE}/samples/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/samples/${id}`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`sample-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteSample(id: string): Promise<boolean> {
@@ -1798,11 +1810,11 @@ class ApiClient {
     return res.json();
   }
   async setSalesTarget(data: Partial<SalesTarget>): Promise<SalesTarget> {
-    const res = await this.request(`${API_BASE}/sales-targets`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/sales-targets`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('sales-target-set') }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteSalesTarget(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/sales-targets/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/sales-targets/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`sales-target-delete-${id}`) } });
     return res.ok;
   }
   async getCommissionReport(month?: number, year?: number, commissionRate = 5): Promise<CommissionReport> {
@@ -1823,11 +1835,11 @@ class ApiClient {
     return res.json();
   }
   async updateDispatch(id: string, data: Partial<Dispatch>): Promise<Dispatch> {
-    const res = await this.request(`${API_BASE}/dispatches/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/dispatches/${id}`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`dispatch-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteDispatch(id: string): Promise<boolean> {
-    const res = await this.request(`${API_BASE}/dispatches/${id}`, { method: 'DELETE' });
+    const res = await this.request(`${API_BASE}/dispatches/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`dispatch-delete-${id}`) } });
     return res.ok;
   }
   async getDeadStock(): Promise<DeadStockItem[]> {
@@ -1851,15 +1863,15 @@ class ApiClient {
     return res.json();
   }
   async createDoctor(data: Partial<Doctor>): Promise<Doctor> {
-    const res = await this.request(`${API_BASE}/doctors`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/doctors`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('doctor-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateDoctor(id: string, data: Partial<Doctor>): Promise<Doctor> {
-    const res = await this.request(`${API_BASE}/doctors/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/doctors/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`doctor-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteDoctor(id: string): Promise<void> {
-    await this.request(`${API_BASE}/doctors/${id}`, { method: 'DELETE' });
+    await this.request(`${API_BASE}/doctors/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`doctor-delete-${id}`) } });
   }
   async getDoctorEvents(): Promise<any[]> {
     const res = await this.request(`${API_BASE}/doctors/events`);
@@ -1893,6 +1905,7 @@ class ApiClient {
   async submitLabelReconciliation(batchId: string, items: any[]): Promise<any> {
     const res = await this.request(`${API_BASE}/batch-productions/${batchId}/label-reconciliation`, {
       method: 'POST',
+      headers: { 'Idempotency-Key': createMutationKey(`batch-label-reconciliation-${batchId}`) },
       body: JSON.stringify({ items })
     });
     return res.json();
@@ -1908,6 +1921,7 @@ class ApiClient {
   async dispatchJobWork(batchId: string, payload: any): Promise<any> {
     const res = await this.request(`${API_BASE}/batch-productions/${batchId}/job-work/dispatch`, {
       method: 'POST',
+      headers: { 'Idempotency-Key': createMutationKey(`batch-job-work-dispatch-${batchId}`) },
       body: JSON.stringify(payload)
     });
     return res.json();
@@ -1915,6 +1929,7 @@ class ApiClient {
   async receiveJobWork(batchId: string, payload: any): Promise<any> {
     const res = await this.request(`${API_BASE}/batch-productions/${batchId}/job-work/receive`, {
       method: 'POST',
+      headers: { 'Idempotency-Key': createMutationKey(`batch-job-work-receive-${batchId}`) },
       body: JSON.stringify(payload)
     });
     return res.json();
@@ -1922,6 +1937,7 @@ class ApiClient {
   async submitBmrDualEsign(batchId: string, stageIndex: number, payload: any): Promise<any> {
     const res = await this.request(`${API_BASE}/batch-productions/${batchId}/stages/${stageIndex}/dual-esign`, {
       method: 'POST',
+      headers: { 'Idempotency-Key': createMutationKey(`batch-dual-esign-${batchId}-${stageIndex}`) },
       body: JSON.stringify(payload)
     });
     return res.json();
@@ -1941,6 +1957,7 @@ class ApiClient {
   async updateTradeDiscountMatrix(matrix: Record<string, number>): Promise<any> {
     const res = await this.request(`${API_BASE}/customer-pricing/trade-matrix`, {
       method: 'POST',
+      headers: { 'Idempotency-Key': createMutationKey('trade-discount-matrix-update') },
       body: JSON.stringify(matrix)
     });
     return res.json();
@@ -1955,7 +1972,7 @@ class ApiClient {
     return res.json();
   }
   async createMR(data: Partial<MedicalRepresentative>): Promise<MedicalRepresentative> {
-    const res = await this.request(`${API_BASE}/medical-reps`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/medical-reps`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('mr-create') }, body: JSON.stringify(data) });
     return res.json();
   }
   async getMR(id: string): Promise<MedicalRepresentative> {
@@ -1963,11 +1980,11 @@ class ApiClient {
     return res.json();
   }
   async updateMR(id: string, data: Partial<MedicalRepresentative>): Promise<MedicalRepresentative> {
-    const res = await this.request(`${API_BASE}/medical-reps/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/medical-reps/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`mr-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteMR(id: string): Promise<void> {
-    await this.request(`${API_BASE}/medical-reps/${id}`, { method: 'DELETE' });
+    await this.request(`${API_BASE}/medical-reps/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-delete-${id}`) } });
   }
   async getMrAssignments(mrId: string, entityType?: string, active: string = 'true'): Promise<MrAssignment[]> {
     const params = new URLSearchParams();
@@ -1977,15 +1994,15 @@ class ApiClient {
     return res.json();
   }
   async createMrAssignment(mrId: string, data: Partial<MrAssignment>): Promise<MrAssignment> {
-    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/assignments`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/assignments`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-assignment-create-${mrId}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateMrAssignment(id: string, data: Partial<MrAssignment>): Promise<MrAssignment> {
-    const res = await this.request(`${API_BASE}/medical-reps/assignments/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/medical-reps/assignments/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`mr-assignment-update-${id}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async endMrAssignment(id: string): Promise<void> {
-    await this.request(`${API_BASE}/medical-reps/assignments/${id}`, { method: 'DELETE' });
+    await this.request(`${API_BASE}/medical-reps/assignments/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-assignment-delete-${id}`) } });
   }
 
   async getMrAttendance(mrId: string, from?: string, to?: string): Promise<MrDailyLog[]> {
@@ -1996,11 +2013,11 @@ class ApiClient {
     return res.json();
   }
   async mrCheckIn(mrId: string, data: { latitude?: number; longitude?: number; photo?: string; location?: string; startKmReading?: number }): Promise<MrDailyLog> {
-    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/checkin`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/checkin`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-checkin-${mrId}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async mrCheckOut(mrId: string, data: { latitude?: number; longitude?: number; photo?: string; location?: string; endKmReading?: number }): Promise<MrDailyLog> {
-    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/checkout`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/checkout`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-checkout-${mrId}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async getMrVisits(mrId: string, from?: string, to?: string): Promise<MrVisit[]> {
@@ -2011,15 +2028,15 @@ class ApiClient {
     return res.json();
   }
   async createMrVisit(mrId: string, data: Partial<MrVisit>): Promise<MrVisit> {
-    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/visits`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/visits`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-visit-create-${mrId}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async updateMrVisit(visitId: string, data: Partial<MrVisit>): Promise<MrVisit> {
-    const res = await this.request(`${API_BASE}/medical-reps/visits/${visitId}`, { method: 'PUT', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/medical-reps/visits/${visitId}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`mr-visit-update-${visitId}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async deleteMrVisit(visitId: string): Promise<void> {
-    await this.request(`${API_BASE}/medical-reps/visits/${visitId}`, { method: 'DELETE' });
+    await this.request(`${API_BASE}/medical-reps/visits/${visitId}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-visit-delete-${visitId}`) } });
   }
   async getAllMrVisits(mrId?: string, from?: string, to?: string): Promise<MrVisit[]> {
     const params = new URLSearchParams();
@@ -2038,15 +2055,15 @@ class ApiClient {
     return res.json();
   }
   async createMrExpense(mrId: string, data: Partial<MrExpense>): Promise<MrExpense> {
-    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/expenses`, { method: 'POST', body: JSON.stringify(data) });
+    const res = await this.request(`${API_BASE}/medical-reps/${mrId}/expenses`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-create-${mrId}`) }, body: JSON.stringify(data) });
     return res.json();
   }
   async approveMrExpense(expenseId: string, status: 'approved' | 'rejected', rejectionReason?: string): Promise<MrExpense> {
-    const res = await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}/approve`, { method: 'PUT', body: JSON.stringify({ status, rejectionReason }) });
+    const res = await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}/approve`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-approve-${expenseId}`) }, body: JSON.stringify({ status, rejectionReason }) });
     return res.json();
   }
   async deleteMrExpense(expenseId: string): Promise<void> {
-    await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}`, { method: 'DELETE' });
+    await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-delete-${expenseId}`) } });
   }
   async getAllMrExpenses(from?: string, to?: string, status?: string): Promise<MrExpense[]> {
     const params = new URLSearchParams();
@@ -2080,30 +2097,30 @@ class ApiClient {
   }
   async createCampaign(data: Partial<Campaign>): Promise<Campaign> {
     const res = await this.request(`${API_BASE}/campaigns`, {
-      method: 'POST', body: JSON.stringify(data)
+      method: 'POST', headers: { 'Idempotency-Key': createMutationKey('campaign-create') }, body: JSON.stringify(data)
     });
     return res.json();
   }
   async updateCampaign(id: string, data: Partial<Campaign>): Promise<Campaign> {
     const res = await this.request(`${API_BASE}/campaigns/${id}`, {
-      method: 'PUT', body: JSON.stringify(data)
+      method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`campaign-update-${id}`) }, body: JSON.stringify(data)
     });
     return res.json();
   }
   async launchCampaign(id: string): Promise<Campaign> {
-    const res = await this.request(`${API_BASE}/campaigns/${id}/launch`, { method: 'POST' });
+    const res = await this.request(`${API_BASE}/campaigns/${id}/launch`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`campaign-launch-${id}`) } });
     return res.json();
   }
   async pauseCampaign(id: string): Promise<Campaign> {
-    const res = await this.request(`${API_BASE}/campaigns/${id}/pause`, { method: 'POST' });
+    const res = await this.request(`${API_BASE}/campaigns/${id}/pause`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`campaign-pause-${id}`) } });
     return res.json();
   }
   async completeCampaign(id: string): Promise<Campaign> {
-    const res = await this.request(`${API_BASE}/campaigns/${id}/complete`, { method: 'POST' });
+    const res = await this.request(`${API_BASE}/campaigns/${id}/complete`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`campaign-complete-${id}`) } });
     return res.json();
   }
   async deleteCampaign(id: string): Promise<void> {
-    await this.request(`${API_BASE}/campaigns/${id}`, { method: 'DELETE' });
+    await this.request(`${API_BASE}/campaigns/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`campaign-delete-${id}`) } });
   }
 
   // ─── Stock Transfers ───
@@ -2113,8 +2130,16 @@ class ApiClient {
   }
   async createStockTransfer(data: Partial<StockTransfer>): Promise<StockTransfer> {
     const res = await this.request(`${API_BASE}/inventory/transfers`, {
-      method: 'POST', body: JSON.stringify(data)
+      method: 'POST', headers: { 'Idempotency-Key': createMutationKey('stock-transfer-create') }, body: JSON.stringify(data)
     });
+    return res.json();
+  }
+  async approveStockTransfer(id: string): Promise<StockTransfer> {
+    const res = await this.request(`${API_BASE}/inventory/transfers/${id}/approve`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`stock-transfer-approve-${id}`) } });
+    return res.json();
+  }
+  async rejectStockTransfer(id: string, reason?: string): Promise<StockTransfer> {
+    const res = await this.request(`${API_BASE}/inventory/transfers/${id}/reject`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`stock-transfer-reject-${id}`) }, body: JSON.stringify({ reason }) });
     return res.json();
   }
   async shipStockTransfer(id: string): Promise<StockTransfer> {

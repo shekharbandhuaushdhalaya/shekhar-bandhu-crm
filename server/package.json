@@ -14,7 +14,10 @@
     "bootstrap:admin": "node scripts/seed-admin.js",
     "preflight:production": "node scripts/production-preflight.js",
     "verify:indexes": "node scripts/verify-indexes.js",
-    "test:ci": "jest --runInBand --detectOpenHandles"
+    "migrate:idempotency-index": "node scripts/migrate-idempotency-index.js",
+    "test:ci": "jest --runInBand --detectOpenHandles",
+    "verify:backup": "node scripts/verify-backup.js",
+    "migrate:remove-legacy-settings-secrets": "node scripts/remove-legacy-settings-secrets.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -38,7 +41,8 @@
   },
   "private": true,
   "overrides": {
-    "qs": "6.16.0"
+    "qs": "6.16.1",
+    "minimatch@^10.2.1": "11.0.9"
   },
   "devDependencies": {
     "eslint": "^8.57.0",

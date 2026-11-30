@@ -9,6 +9,12 @@ const VendorQualification = require('../../models/VendorQualification');
 const Warehouse = require('../../models/Warehouse');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
+const assertSupplierBatchCompatibility = require('../../utils/assertSupplierBatchCompatibility');
+const resolvePurchaseOrderItem = require('../../utils/resolvePurchaseOrderItem');
+const { hasBalancedGrnQuantities } = require('../../utils/grnQuantityBalance');
+const findDuplicatePurchaseOrderItemKeys = require('../../utils/findDuplicatePurchaseOrderItemKeys');
+const calculatePurchaseInvoiceExpectedAmount = require('../../utils/calculatePurchaseInvoiceExpectedAmount');
+const hasMatchingPurchaseInvoiceQuantity = require('../../utils/hasMatchingPurchaseInvoiceQuantity');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
 const StockLedger = require('../../models/StockLedger');
@@ -34,7 +40,7 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchema), async (req, res) => {
+router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchema), idempotency, async (req, res) => {
   try {
     const { vendorId, vendorName, items, notes, requisitionId } = req.body;
     if (requisitionId) {
@@ -121,6 +127,26 @@ router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchem
       req.io?.emit('purchase_requisition_updated', { type: 'converted', id: req.body.requisitionId });
       return res.status(201).json(po);
     }
+    const procurementExceptionReason = String(req.body.procurementExceptionReason || '').trim();
+    if (procurementExceptionReason.length < 20) {
+      throw Object.assign(
+        new Error('A direct purchase order requires a documented procurement exception of at least 20 characters'),
+        { statusCode: 409, code: 'PROCUREMENT_EXCEPTION_REQUIRED' }
+      );
+    }
+    const seenItemIdentities = new Set();
+    for (const item of items) {
+      if ((!item.rawMaterialId && !item.productId) || (item.rawMaterialId && item.productId)) {
+        throw Object.assign(new Error(`PO item "${item.name}" must reference exactly one raw material or finished product`), { statusCode: 400 });
+      }
+      const identity = item.rawMaterialId ? 'raw:' + String(item.rawMaterialId) : 'product:' + String(item.productId);
+      if (seenItemIdentities.has(identity)) {
+        throw Object.assign(new Error('A purchase order cannot contain duplicate lines for the same raw material or finished product'), {
+          statusCode: 400, code: 'DUPLICATE_PURCHASE_ORDER_ITEM'
+        });
+      }
+      seenItemIdentities.add(identity);
+    }
     const vend = await Vendor.findById(vendorId);
     if (!vend) return res.status(404).json({ error: 'Vendor not found' });
     const resolvedVendorName = vendorName || vend.company || vend.name || 'Vendor';
@@ -140,7 +166,7 @@ router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchem
     });
 
     const po = await PurchaseOrder.create({
-      poNo, vendorId, vendorName: resolvedVendorName, orderDate: new Date(), items: processedItems,
+      poNo, vendorId, vendorName: resolvedVendorName, procurementExceptionReason, orderDate: new Date(), items: processedItems,
       subtotal: Number(subtotal.toFixed(2)), taxAmount: Number(taxAmount.toFixed(2)),
       totalAmount: Number((subtotal + taxAmount).toFixed(2)), status: 'draft', notes,
       createdBy: req.user?.name || 'System', createdByUserId: req.user?.id || null
@@ -151,7 +177,7 @@ router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchem
 });
 
 
-router.patch('/:id/approve', authorize('vendor:edit'), async (req, res) => {
+router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, res) => {
   try {
     const approverId = req.user?.id || req.user?._id;
     if (!approverId) return res.status(403).json({ error: 'Authenticated approver identity is required' });
@@ -196,7 +222,7 @@ router.patch('/:id/approve', authorize('vendor:edit'), async (req, res) => {
 
 // Create a GRN and inward accepted goods atomically. Accepted receipts remain under_test
 // until QC explicitly approves their InventoryEntry/RawMaterialEntry.
-router.post('/:id/grn', idempotency, authorize('vendor:edit'), validate(schemas.grnSchema), async (req, res) => {
+router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), idempotency, async (req, res) => {
   try {
     if (!(req.user?.id || req.user?._id) || !(req.user?.name || req.user?.email)) {
       return res.status(403).json({ error: 'Authenticated goods-receiver identity is required to record a GRN' });
@@ -218,18 +244,20 @@ router.post('/:id/grn', idempotency, authorize('vendor:edit'), validate(schemas.
         const received = Number(item.qtyReceived || 0);
         const accepted = Number(item.qtyAccepted || 0);
         const rejected = Number(item.qtyRejected || 0);
-        if (accepted + rejected !== received) {
-          throw Object.assign(new Error(`${item.name}: accepted + rejected quantity must equal received quantity`), { statusCode: 400 });
+        if (!hasBalancedGrnQuantities(received, accepted, rejected)) {
+          throw Object.assign(new Error(`${item.name}: accepted + rejected quantity must equal received quantity (within 0.0001 units)`), { statusCode: 400 });
         }
         if ((!item.rawMaterialId && !item.productId) || (item.rawMaterialId && item.productId)) {
           throw Object.assign(new Error(`${item.name}: exactly one rawMaterialId or productId is required`), { statusCode: 400 });
         }
 
-        const poItem = po.items.find(i =>
-          (item.rawMaterialId && i.rawMaterialId && String(i.rawMaterialId) === String(item.rawMaterialId)) ||
-          (item.productId && i.productId && String(i.productId) === String(item.productId))
-        );
-        if (!poItem) throw Object.assign(new Error(`${item.name}: item is not present on purchase order ${po.poNo}`), { statusCode: 400 });
+        let poItem;
+        try {
+          poItem = resolvePurchaseOrderItem(po.items, item);
+        } catch (error) {
+          error.message = `${item.name}: ${error.message} (purchase order ${po.poNo})`;
+          throw error;
+        }
         const outstanding = Math.max(0, Number(poItem.qtyOrdered || 0) - Number(poItem.qtyReceived || 0));
         if (accepted > outstanding) {
           throw Object.assign(new Error(`${item.name}: accepted quantity ${accepted} exceeds outstanding PO quantity ${outstanding}`), { statusCode: 409 });
@@ -252,6 +280,7 @@ router.post('/:id/grn', idempotency, authorize('vendor:edit'), validate(schemas.
           if (existing && existing.qcStatus !== 'under_test') {
             throw Object.assign(new Error(`${item.name}: batch ${item.batchNo} already has QC status ${existing.qcStatus}; receive it under a distinct batch/lot before new QC`), { statusCode: 409 });
           }
+          assertSupplierBatchCompatibility(existing, po.vendorId);
           if (existing) {
             existing.initialQty = Number(existing.initialQty || 0) + accepted;
             existing.qty = Number(existing.qty || 0) + accepted;
@@ -373,7 +402,7 @@ router.get('/grn/:id', authorize('vendor:view'), async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), async (req, res) => {
+router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
   try {
     const reviewerId = req.user?.id || req.user?._id;
     const reviewerName = req.user?.name || req.user?.email;
@@ -381,13 +410,20 @@ router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), async (req
     const verificationNotes = typeof req.body?.verificationNotes === 'string' ? req.body.verificationNotes.trim() : '';
     if (!reviewerId || !reviewerName) return res.status(403).json({ error: 'Authenticated independent reviewer identity is required' });
     if (!['verified', 'rejected'].includes(decision)) return res.status(400).json({ error: 'decision must be verified or rejected' });
-    if (!verificationNotes) return res.status(400).json({ error: 'Verification notes are required' });
-    if (decision === 'rejected' && !String(req.body.rejectionReason || '').trim()) return res.status(400).json({ error: 'A rejection reason is required' });
+    if (verificationNotes.length < 10) return res.status(400).json({ error: 'Substantive verification notes of at least 10 characters are required' });
+    const rejectionReason = String(req.body.rejectionReason || '').trim();
+    if (decision === 'rejected' && rejectionReason.length < 10) return res.status(400).json({ error: 'A substantive rejection reason of at least 10 characters is required' });
     const grn = await withTransaction(async session => {
       const record = await GoodsReceivedNote.findById(req.params.id).session(session);
       if (!record) throw Object.assign(new Error('Goods Received Note not found'), { statusCode: 404 });
       if (record.status !== 'pending_verification') throw Object.assign(new Error('Only pending GRNs can be independently verified'), { statusCode: 409 });
       if (record.receivedByUserId && String(record.receivedByUserId) === String(reviewerId)) throw Object.assign(new Error('The person recording receipt cannot verify the same GRN'), { statusCode: 403, code: 'GRN_MAKER_CHECKER_REQUIRED' });
+      if (decision === 'rejected' && (record.items || []).some(item => Number(item.qtyAccepted || 0) > 0)) {
+        throw Object.assign(
+          new Error('This GRN has accepted quantities already inwarded into under-test inventory; verify the receipt and complete a separate QC disposition instead of rejecting the entire GRN'),
+          { statusCode: 409, code: 'GRN_REJECTION_REQUIRES_STOCK_DISPOSITION' }
+        );
+      }
       if (decision === 'verified') {
         const incompleteCoa = (record.items || []).filter(item => item.rawMaterialId && (!String(item.supplierCoaRef || '').trim() || !String(item.supplierCoaNo || '').trim() || !item.supplierCoaDate || !String(item.supplierCoaLabName || '').trim() || !String(item.supplierCoaBatchNo || '').trim() || !String(item.supplierCoaDocumentRef || '').trim() || String(item.supplierCoaBatchNo).trim().toUpperCase() !== String(item.batchNo).trim().toUpperCase()));
         if (incompleteCoa.length) throw Object.assign(new Error('Complete supplier CoA metadata, source-document reference and matching supplier batch are required for every raw-material line before GRN verification: ' + incompleteCoa.map(item => item.name).join(', ')), { statusCode: 409, code: 'GRN_SUPPLIER_COA_REQUIRED' });
@@ -404,7 +440,7 @@ router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), async (req
       record.verifiedByName = reviewerName;
       record.verifiedAt = new Date();
       record.verificationNotes = verificationNotes;
-      record.rejectionReason = decision === 'rejected' ? String(req.body.rejectionReason).trim() : '';
+      record.rejectionReason = decision === 'rejected' ? rejectionReason : '';
       await record.save({ session });
       return record;
     });
@@ -418,7 +454,7 @@ router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), async (req
 router.get('/grn/:id/supplier-returns', authorize('vendor:view'), async (req, res) => {
   try { const grn = await GoodsReceivedNote.findById(req.params.id).lean(); if (!grn) return res.status(404).json({ error: 'Goods Received Note not found' }); const rows = await SupplierReturn.find({ grnId: grn._id }).sort({ createdAt: -1 }).lean(); return res.json(rows); } catch (err) { return res.status(500).json({ error: err.message }); }
 });
-router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), async (req, res) => {
+router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, async (req, res) => {
   try {
     const makerId = req.user?.id || req.user?._id; const makerName = req.user?.name || req.user?.email;
     if (!makerId || !makerName) return res.status(403).json({ error: 'Authenticated return-request identity is required' });
@@ -449,7 +485,7 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), async (req, r
     req.io?.emit('supplier_return_updated', { type: 'created', id: record._id }); return res.status(201).json(record);
   } catch (err) { return res.status(err.statusCode || 400).json({ error: err.message, code: err.code }); }
 });
-router.patch('/supplier-returns/:id/approve', authorize('vendor:approve'), async (req, res) => {
+router.patch('/supplier-returns/:id/approve', authorize('vendor:approve'), idempotency, async (req, res) => {
   try {
     const reviewerId = req.user?.id || req.user?._id;
     const reviewerName = req.user?.name || req.user?.email;
@@ -478,7 +514,7 @@ router.patch('/supplier-returns/:id/approve', authorize('vendor:approve'), async
     return res.json(reviewed);
   } catch (err) { return res.status(400).json({ error: err.message, code: err.code }); }
 });
-router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), async (req, res) => {
+router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempotency, async (req, res) => {
   try {
     const actorId = req.user?.id || req.user?._id;
     const actorName = req.user?.name || req.user?.email;
@@ -486,6 +522,7 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), async (
     const record = await SupplierReturn.findById(req.params.id);
     if (!record) return res.status(404).json({ error: 'Supplier return not found' });
     if (record.status !== 'approved') return res.status(409).json({ error: 'Only approved returns can be dispatched' });
+    if (record.resolutionType === 'debit_note_requested') return res.status(409).json({ error: 'Debit-note-only requests do not require physical dispatch', code: 'SUPPLIER_DEBIT_NOTE_DISPATCH_NOT_REQUIRED' });
     const ref = String(req.body?.dispatchRef || '').trim();
     if (!ref) return res.status(400).json({ error: 'Dispatch/handover reference is required' });
     const filter = { _id: record._id, status: 'approved' };
@@ -500,20 +537,22 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), async (
     return res.json(dispatched);
   } catch (err) { return res.status(400).json({ error: err.message }); }
 });
-router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), async (req, res) => {
+router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), idempotency, async (req, res) => {
   try {
     const actorId = req.user?.id || req.user?._id;
     const actorName = req.user?.name || req.user?.email;
     if (!actorId || !actorName) return res.status(403).json({ error: 'Authenticated resolution identity is required' });
     const record = await SupplierReturn.findById(req.params.id);
     if (!record) return res.status(404).json({ error: 'Supplier return not found' });
-    if (record.status !== 'dispatched') return res.status(409).json({ error: 'Only dispatched returns can be resolved' });
+    const requiredResolutionStatus = record.resolutionType === 'debit_note_requested' ? 'approved' : 'dispatched';
+    if (record.status !== requiredResolutionStatus) return res.status(409).json({ error: record.resolutionType === 'debit_note_requested' ? 'Only approved debit-note requests can be resolved' : 'Only dispatched returns can be resolved' });
     const ref = String(req.body?.supplierReference || '').trim();
     if (!ref) return res.status(400).json({ error: 'Supplier replacement/debit-note reference is required' });
     const set = {
       status: 'closed', supplierReference: ref,
       resolvedByUserId: actorId, resolvedByName: actorName, resolvedAt: new Date()
     };
+    let replacementGrn = null;
     if (record.resolutionType === 'replacement_requested') {
       const batch = String(req.body?.replacementBatchNo || '').trim();
       if (!batch) return res.status(400).json({ error: 'Replacement batch number is required' });
@@ -521,30 +560,29 @@ router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), async (r
         ? { rawMaterialId: record.rawMaterialId }
         : record.productId ? { productId: record.productId } : null;
       if (!itemIdentity) return res.status(409).json({ error: 'Supplier return has no linked material/product identity; replacement receipt cannot be verified', code: 'SUPPLIER_REPLACEMENT_ITEM_UNLINKED' });
-      const replacementGrn = await GoodsReceivedNote.findOne({
+      replacementGrn = await GoodsReceivedNote.findOne({
+        _id: { $ne: record.grnId },
         poId: record.poId,
         vendorId: record.vendorId,
         status: 'verified',
-        items: { $elemMatch: {
-          ...itemIdentity,
-          batchNo: batch,
-          qtyAccepted: { $gte: Number(record.qty || 0) }
-        } }
+        items: { $elemMatch: { ...itemIdentity, batchNo: batch, qtyAccepted: { $gt: 0 } } }
       }).lean();
       if (!replacementGrn) return res.status(409).json({
-        error: 'Replacement cannot be closed until a verified GRN records the same supplier, PO, material/product, batch and sufficient accepted quantity',
+        error: 'Replacement cannot be closed until a verified GRN records the same supplier, PO, material/product and batch',
         code: 'SUPPLIER_REPLACEMENT_GRN_NOT_VERIFIED'
       });
-      const replacementLine = (replacementGrn.items || []).find(line =>
+      const matchingLines = (replacementGrn.items || []).filter(line =>
         String(line.batchNo || '') === batch &&
-        (record.rawMaterialId ? String(line.rawMaterialId || '') === String(record.rawMaterialId) : String(line.productId || '') === String(record.productId)) &&
-        Number(line.qtyAccepted || 0) >= Number(record.qty || 0)
+        (record.rawMaterialId ? String(line.rawMaterialId || '') === String(record.rawMaterialId) : String(line.productId || '') === String(record.productId))
       );
-      if (!replacementLine) return res.status(409).json({ error: 'Verified replacement GRN line did not reconcile to the supplier return', code: 'SUPPLIER_REPLACEMENT_GRN_LINE_MISMATCH' });
-      set.replacementBatchNo = replacementLine.batchNo;
+      const acceptedQty = matchingLines.reduce((sum, line) => sum + Number(line.qtyAccepted || 0), 0);
+      if (acceptedQty <= 0) return res.status(409).json({ error: 'Verified replacement GRN has no accepted quantity for the requested item and batch', code: 'SUPPLIER_REPLACEMENT_GRN_LINE_MISMATCH' });
+      set.replacementBatchNo = batch;
       set.replacementGrnId = replacementGrn._id;
       set.replacementGrnNo = replacementGrn.grnNo;
       set.replacementReceivedAt = replacementGrn.verifiedAt || replacementGrn.receivedDate || null;
+      set._replacementAcceptedQty = acceptedQty;
+      set._replacementItemIdentity = itemIdentity;
     }
     if (record.resolutionType === 'debit_note_requested') {
       const noteDate = req.body?.supplierDebitNoteDate ? new Date(req.body.supplierDebitNoteDate) : null;
@@ -552,15 +590,46 @@ router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), async (r
       set.supplierDebitNoteRef = ref;
       set.supplierDebitNoteDate = noteDate;
     }
-    const filter = { _id: record._id, status: 'dispatched' };
+    const filter = { _id: record._id, status: requiredResolutionStatus };
     if (record.updatedAt) filter.updatedAt = record.updatedAt;
-    const resolved = await SupplierReturn.findOneAndUpdate(
-      filter, { $set: set }, { new: true, runValidators: true }
-    );
+    let resolved;
+    if (record.resolutionType === 'replacement_requested') {
+      const acceptedQty = set._replacementAcceptedQty;
+      const itemIdentity = set._replacementItemIdentity;
+      delete set._replacementAcceptedQty;
+      delete set._replacementItemIdentity;
+      resolved = await withTransaction(async session => {
+        // Touch the replacement GRN inside the transaction so competing closures
+        // serialize on the same document and retry against committed allocations.
+        const reservation = await GoodsReceivedNote.findOneAndUpdate(
+          { _id: replacementGrn._id, status: 'verified' },
+          { $inc: { replacementReservationVersion: 1 } },
+          { new: true, session }
+        );
+        if (!reservation) throw Object.assign(new Error('Replacement GRN changed before quantity could be reserved; reload and retry'), { statusCode: 409, code: 'SUPPLIER_REPLACEMENT_RESERVATION_CONFLICT' });
+        const priorAllocations = await SupplierReturn.find({
+          replacementGrnId: replacementGrn._id,
+          replacementBatchNo: set.replacementBatchNo,
+          status: 'closed',
+          ...itemIdentity
+        }, null, { session }).lean();
+        const alreadyAllocated = priorAllocations.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+        if (alreadyAllocated + Number(record.qty || 0) > acceptedQty + 0.0001) {
+          throw Object.assign(new Error('Replacement GRN accepted quantity has already been allocated to other supplier returns'), { statusCode: 409, code: 'SUPPLIER_REPLACEMENT_QTY_ALREADY_ALLOCATED' });
+        }
+        return SupplierReturn.findOneAndUpdate(
+          filter, { $set: set }, { new: true, runValidators: true, session }
+        );
+      });
+    } else {
+      resolved = await SupplierReturn.findOneAndUpdate(
+        filter, { $set: set }, { new: true, runValidators: true }
+      );
+    }
     if (!resolved) return res.status(409).json({ error: 'Supplier return changed before resolution was recorded', code: 'SUPPLIER_RETURN_RESOLUTION_CONFLICT' });
     await logAction({ action: 'SUPPLIER_RETURN_RESOLVED', description: 'Supplier return ' + resolved.returnNo + ' resolved', details: { supplierReturnId: resolved._id, supplierReference: ref, resolutionType: resolved.resolutionType }, req });
     return res.json(resolved);
-  } catch (err) { return res.status(400).json({ error: err.message }); }
+  } catch (err) { return res.status(err.statusCode || 400).json({ error: err.message, code: err.code }); }
 });
 router.post('/3-way-match', authorize('vendor:view'), async (req, res) => {
   try {
@@ -577,6 +646,7 @@ router.post('/3-way-match', authorize('vendor:view'), async (req, res) => {
     const sameId = (a, b) => Boolean(a && b && String(a) === String(b));
     const itemKey = item => item.rawMaterialId ? 'raw:' + String(item.rawMaterialId)
       : item.productId ? 'product:' + String(item.productId) : null;
+    const duplicatePoItemKeys = findDuplicatePurchaseOrderItemKeys(po.items || []);
     const receivedByItem = new Map();
     for (const grn of grns) {
       for (const item of grn.items || []) {
@@ -616,7 +686,7 @@ router.post('/3-way-match', authorize('vendor:view'), async (req, res) => {
         !item.unit || !poItem.unit || String(item.unit).trim().toLowerCase() === String(poItem.unit).trim().toLowerCase()
       );
       const receivedEnough = received >= ordered;
-      const billedMatchesReceived = billed === received;
+      const billedMatchesReceived = hasMatchingPurchaseInvoiceQuantity(billed, received);
       const expectedNet = received * Number(poItem.unitPrice || 0);
       const expectedTax = expectedNet * Number(poItem.gstRate || 0) / 100;
       const priceMatch = Math.abs(invoiceLine.net - expectedNet) <= 0.01;
@@ -638,23 +708,31 @@ router.post('/3-way-match', authorize('vendor:view'), async (req, res) => {
         unitCompatible,
         priceMatch,
         taxMatch,
-        matched: Boolean(key) && receivedEnough && billedMatchesReceived && unitCompatible && priceMatch && taxMatch
+        ambiguousPoItem: Boolean(key && duplicatePoItemKeys.has(key)),
+        matched: Boolean(key) && !duplicatePoItemKeys.has(key) && billedMatchesReceived && unitCompatible && priceMatch && taxMatch
       });
     }
 
     const vendorMatches = invoice.vendorId
       ? sameId(invoice.vendorId, po.vendorId)
       : String(invoice.supplierName || '').trim().toLowerCase() === String(po.vendorName || '').trim().toLowerCase();
-    const qtyMatch = lineMatches.length > 0 && lineMatches.every(line => line.receivedEnough && line.billedMatchesReceived) && unlinkedInvoiceItems.length === 0;
+    const hasAmbiguousPoItems = duplicatePoItemKeys.size > 0;
+    const qtyMatch = lineMatches.length > 0 && lineMatches.every(line => line.billedMatchesReceived && !line.ambiguousPoItem) && unlinkedInvoiceItems.length === 0;
     const priceAndTaxMatch = lineMatches.length > 0 && lineMatches.every(line => line.priceMatch && line.taxMatch && line.unitCompatible);
+    const expectedInvoiceAmount = calculatePurchaseInvoiceExpectedAmount(lineMatches, {
+      freightAmount: invoice.freightAmount,
+      cartageAmount: invoice.cartageAmount,
+      tcsAmount: invoice.tcsAmount
+    });
     const invoiceAmountExcludingRoundOff = Number(invoice.amount || 0) - Number(invoice.roundOff || 0);
-    const amountMatch = Math.abs(Number(po.totalAmount || 0) - invoiceAmountExcludingRoundOff) <= 0.01;
+    const amountMatch = Math.abs(expectedInvoiceAmount - invoiceAmountExcludingRoundOff) <= 0.01;
     const matchStatus = qtyMatch && priceAndTaxMatch && amountMatch && vendorMatches ? 'MATCHED' : 'DISCREPANCY_FOUND';
     const reasons = [];
     if (!vendorMatches) reasons.push('Supplier on invoice does not match the purchase order');
+    if (hasAmbiguousPoItems) reasons.push('Purchase order contains duplicate material/product lines; accepted GRN quantities cannot be attributed to individual PO lines');
     if (!qtyMatch) reasons.push('One or more PO lines do not reconcile to accepted GRN and billed invoice quantities');
     if (!priceAndTaxMatch) reasons.push('One or more invoice line prices, GST rates or units differ from the purchase order');
-    if (!amountMatch) reasons.push('Purchase invoice amount differs from the PO total after round-off by more than ₹0.01');
+    if (!amountMatch) reasons.push('Purchase invoice amount differs from accepted GRN line value plus declared freight, cartage and TCS after round-off by more than ₹0.01');
     if (unlinkedInvoiceItems.length) reasons.push('Invoice contains lines without a raw-material or product reference');
 
     res.json({
@@ -663,6 +741,7 @@ router.post('/3-way-match', authorize('vendor:view'), async (req, res) => {
       invoiceNo: invoice.invoiceNo,
       poAmount: po.totalAmount,
       invoiceAmount: invoice.amount,
+      expectedInvoiceAmount: Number(expectedInvoiceAmount.toFixed(2)),
       vendorMatches,
       qtyMatch,
       amountMatch,

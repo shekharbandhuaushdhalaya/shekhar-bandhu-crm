@@ -9,6 +9,7 @@ const RefreshSession = require('../../models/RefreshSession');
 const Otp = require('../../models/Otp');
 const { trackAgentActivity } = require('../../utils/agentTracker');
 const { authorize } = require('../../middleware/authorize');
+const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { authenticateJWT } = require('../../middleware/authenticateJWT');
@@ -107,7 +108,7 @@ router.post('/register', validate(schemas.userSchema), async (req, res) => {
       user: { id: user._id, name: user.name, email: user.email, role: user.role, canAccessCash: user.canAccessCash }
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -200,7 +201,7 @@ router.post('/login', validate(schemas.loginSchema), async (req, res) => {
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -214,6 +215,9 @@ router.post('/refresh', async (req, res) => {
     if (!session || session.expiresAt <= new Date()) return res.status(401).json({ error: 'Refresh token expired or revoked' });
     const user = await User.findById(session.userId).lean();
     if (!user) return res.status(401).json({ error: 'Session is no longer valid' });
+    if (user.passwordChangedAt && session.createdAt && session.createdAt < user.passwordChangedAt) {
+      return res.status(401).json({ error: 'Session is no longer valid' });
+    }
     const membership = await UserFirm.findOne({ userId: user._id, firmId: session.firmId, active: true }).lean();
     if (!membership) return res.status(401).json({ error: 'Session is no longer valid' });
 
@@ -260,7 +264,7 @@ router.get('/me', authenticateToken, async (req, res) => {
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json(user);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -273,12 +277,12 @@ router.get('/users', authenticateToken, authorize('user:view'), async (req, res)
     const roleByUser = new Map(memberships.map(m => [String(m.userId), m.role]));
     res.json(users.map(u => ({ ...u, role: roleByUser.get(String(u._id)) || u.role, firmId: req.user.firmId })));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
 // PUT /api/auth/users/:id — Update a user's role and cash access
-router.put('/users/:id', authenticateToken, authorize('user:edit'), validate(schemas.userSchema.partial()), async (req, res) => {
+router.put('/users/:id', authenticateToken, authorize('user:edit'), validate(schemas.userSchema.partial()), idempotency, async (req, res) => {
   try {
     const { role, canAccessCash } = req.body;
     const updateFields = {};
@@ -293,12 +297,12 @@ router.put('/users/:id', authenticateToken, authorize('user:edit'), validate(sch
     const user = await User.findById(req.params.id).select('-password').lean();
     res.json({ ...user, role: membership.role, firmId: req.user.firmId });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
 // DELETE /api/auth/users/:id — Delete a user
-router.delete('/users/:id', authenticateToken, authorize('user:delete'), async (req, res) => {
+router.delete('/users/:id', authenticateToken, authorize('user:delete'), idempotency, async (req, res) => {
   try {
     
     // Prevent admin from deleting their own account
@@ -310,7 +314,7 @@ router.delete('/users/:id', authenticateToken, authorize('user:delete'), async (
     if (!membership) return res.status(404).json({ error: 'User is not a member of the active firm' });
     res.json({ message: 'User removed from the active firm', userId: req.params.id, firmId: req.user.firmId });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -343,7 +347,7 @@ router.post('/whatsapp/send-otp', async (req, res) => {
 
     res.status(200).json({ message: 'Verification code sent to WhatsApp', ...(config.isProduction ? {} : { devOtp: code }) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -395,12 +399,12 @@ router.post('/whatsapp/verify-otp', async (req, res) => {
       customerName
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
 // PUT /api/auth/update-profile — Update own profile details (Authenticated)
-router.put('/update-profile', authenticateToken, validate(schemas.updateProfileSchema), async (req, res) => {
+router.put('/update-profile', authenticateToken, validate(schemas.updateProfileSchema), idempotency, async (req, res) => {
   try {
     const { name, email } = req.body;
     const updateFields = {};
@@ -426,7 +430,7 @@ router.put('/update-profile', authenticateToken, validate(schemas.updateProfileS
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -447,7 +451,12 @@ router.put('/change-password', authenticateToken, validate(schemas.changePasswor
 
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
+    user.passwordChangedAt = new Date();
     await user.save();
+    await RefreshSession.updateMany(
+      { userId: user._id, revokedAt: null },
+      { $set: { revokedAt: user.passwordChangedAt } }
+    );
 
     res.json({ message: 'Password changed successfully' });
 
@@ -458,7 +467,7 @@ router.put('/change-password', authenticateToken, validate(schemas.changePasswor
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -489,7 +498,7 @@ router.post('/forgot-password', async (req, res) => {
 
     res.json({ message: 'If that email address is registered, a password reset code has been issued.', resetToken: `email:${user.email}`, ...(config.isProduction ? {} : { devOtp: code }) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -520,8 +529,13 @@ router.post('/reset-password', async (req, res) => {
 
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
+    user.passwordChangedAt = new Date();
     user.mustChangePassword = false;
     await user.save();
+    await RefreshSession.updateMany(
+      { userId: user._id, revokedAt: null },
+      { $set: { revokedAt: user.passwordChangedAt } }
+    );
 
     await Otp.deleteOne({ phone: `email:${cleanEmail}` });
 
@@ -537,7 +551,7 @@ router.post('/reset-password', async (req, res) => {
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -551,7 +565,7 @@ router.get('/sessions', authenticateToken, async (req, res) => {
     }).select('-tokenHash').sort({ lastUsedAt: -1, createdAt: -1 }).lean();
     res.json(sessions);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
@@ -567,7 +581,7 @@ router.delete('/sessions/:sessionId', authenticateToken, async (req, res) => {
 
     res.json({ message: 'Device session revoked successfully', sessionId: req.params.sessionId });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 

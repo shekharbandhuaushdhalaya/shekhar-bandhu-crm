@@ -69,7 +69,7 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-router.post('/', idempotency, authorize('dispatch:create'), validate(schemas.dispatchSchema), async (req, res) => {
+router.post('/', authorize('dispatch:create'), validate(schemas.dispatchSchema), idempotency, async (req, res) => {
   try {
     if (!req.body.challanId) return res.status(400).json({ error: 'challanId is required', code: 'CHALLAN_REQUIRED' });
     const actorId = req.user?.id || req.user?._id;
@@ -113,7 +113,7 @@ router.post('/', idempotency, authorize('dispatch:create'), validate(schemas.dis
   }
 });
 
-router.patch('/:id', authorize('dispatch:edit'), validate(schemas.dispatchUpdateSchema), async (req, res) => {
+router.patch('/:id', authorize('dispatch:edit'), validate(schemas.dispatchUpdateSchema), idempotency, async (req, res) => {
   try {
     const dispatch = await Dispatch.findById(req.params.id);
     if (!dispatch) return res.status(404).json({ error: 'Dispatch not found' });
@@ -154,7 +154,7 @@ router.patch('/:id', authorize('dispatch:edit'), validate(schemas.dispatchUpdate
   } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'DISPATCH_UPDATE_FAILED' }); }
 });
 
-router.delete('/:id', authorize('dispatch:delete'), async (req, res) => {
+router.delete('/:id', authorize('dispatch:delete'), idempotency, async (req, res) => {
   try {
     const dispatch = await Dispatch.findById(req.params.id);
     if (!dispatch) return res.status(404).json({ error: 'Dispatch not found' });
