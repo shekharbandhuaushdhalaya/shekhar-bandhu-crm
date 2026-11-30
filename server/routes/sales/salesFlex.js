@@ -121,25 +121,61 @@ router.get('/schemes', authorize('pricing:view'), async (req, res) => res.json(a
 router.post('/schemes', authorize('pricing:edit'), idempotency, async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
-    const allowedFields = [
-      'name', 'code', 'active', 'validFrom', 'validUntil', 'customerTypes',
-      'customerIds', 'productId', 'minQty', 'freeQty', 'discountPercent',
-      'maxApplicationsPerOrder', 'stackable', 'notes',
-    ];
-    const input = {};
-    for (const field of allowedFields) {
-      if (Object.prototype.hasOwnProperty.call(body, field)) input[field] = body[field];
+    const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+    const isNumber = value => typeof value === 'number' && Number.isFinite(value);
+    if (!isText(body.name, 160) || !isText(body.code, 64)) {
+      return res.status(400).json({ error: 'Scheme name and code are required' });
     }
-    if (typeof input.productId !== 'string' || !/^[a-f0-9]{24}$/i.test(input.productId)) {
+    if (typeof body.productId !== 'string' || !/^[a-f0-9]{24}$/i.test(body.productId)) {
       return res.status(400).json({ error: 'A valid productId is required' });
     }
-    input.productId = new mongoose.Types.ObjectId(input.productId);
-    if (input.customerIds !== undefined) {
-      if (!Array.isArray(input.customerIds) || input.customerIds.some(id => typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id))) {
-        return res.status(400).json({ error: 'customerIds must contain valid identifiers' });
-      }
-      input.customerIds = input.customerIds.map(id => new mongoose.Types.ObjectId(id));
+    if (body.customerIds !== undefined &&
+        (!Array.isArray(body.customerIds) || body.customerIds.length > 500 ||
+         body.customerIds.some(id => typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)))) {
+      return res.status(400).json({ error: 'customerIds must contain valid identifiers' });
     }
+    if (body.customerTypes !== undefined &&
+        (!Array.isArray(body.customerTypes) || body.customerTypes.length > 50 ||
+         body.customerTypes.some(value => typeof value !== 'string' || value.length > 64))) {
+      return res.status(400).json({ error: 'customerTypes must be an array of short strings' });
+    }
+    for (const field of ['minQty', 'freeQty', 'discountPercent', 'maxApplicationsPerOrder']) {
+      if (body[field] !== undefined && (!isNumber(body[field]) || body[field] < 0)) {
+        return res.status(400).json({ error: field + ' must be a non-negative number' });
+      }
+    }
+    if (body.discountPercent !== undefined && body.discountPercent > 100) {
+      return res.status(400).json({ error: 'discountPercent cannot exceed 100' });
+    }
+    for (const field of ['active', 'stackable']) {
+      if (body[field] !== undefined && typeof body[field] !== 'boolean') {
+        return res.status(400).json({ error: field + ' must be a boolean' });
+      }
+    }
+    const validFrom = body.validFrom === undefined ? new Date() : new Date(body.validFrom);
+    const validUntil = body.validUntil == null ? null : new Date(body.validUntil);
+    if (Number.isNaN(validFrom.getTime()) || (validUntil && Number.isNaN(validUntil.getTime()))) {
+      return res.status(400).json({ error: 'Scheme dates must be valid dates' });
+    }
+    if (body.notes !== undefined && (typeof body.notes !== 'string' || body.notes.length > 2000)) {
+      return res.status(400).json({ error: 'notes must be a string of at most 2000 characters' });
+    }
+    const input = {
+      name: body.name.trim(),
+      code: body.code.trim(),
+      active: body.active === undefined ? true : body.active,
+      validFrom,
+      validUntil,
+      customerTypes: body.customerTypes === undefined ? [] : body.customerTypes.map(value => value.trim()),
+      customerIds: (body.customerIds || []).map(id => new mongoose.Types.ObjectId(id)),
+      productId: new mongoose.Types.ObjectId(body.productId),
+      minQty: body.minQty === undefined ? 1 : body.minQty,
+      freeQty: body.freeQty === undefined ? 0 : body.freeQty,
+      discountPercent: body.discountPercent === undefined ? 0 : body.discountPercent,
+      maxApplicationsPerOrder: body.maxApplicationsPerOrder === undefined ? 0 : body.maxApplicationsPerOrder,
+      stackable: body.stackable === undefined ? false : body.stackable,
+      notes: body.notes === undefined ? '' : body.notes,
+    };
     res.status(201).json(await SalesScheme.create(input));
   } catch (error) {
     res.status(400).json({ error: error.message });
