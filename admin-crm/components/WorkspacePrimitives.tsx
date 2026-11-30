@@ -9,6 +9,7 @@ import { View, StyleSheet, ScrollView, ViewStyle, useWindowDimensions, StyleProp
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, withAlpha, Typography } from '../constants/theme';
+import { getStatusTone, StatusTone } from '../utils/status';
 
 
 
@@ -135,10 +136,11 @@ export function WorkspaceError({ message, onRetry }: { message: string; onRetry?
   );
 }
 
-export function StatusPill({ label, tone = 'neutral', color, style, textStyle }: { textStyle?: StyleProp<TextStyle>; label: ReactNode; tone?: 'neutral'|'success'|'warning'|'danger'|'info'|'purple'|'primary'; color?: string; style?: StyleProp<ViewStyle> }) {
+export function StatusPill({ label, status, tone, color, style, textStyle }: { textStyle?: StyleProp<TextStyle>; label: ReactNode; status?: string; tone?: StatusTone; color?: string; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const fg = color || StyleSheet.flatten(textStyle)?.color || (tone === 'neutral' ? colors.text.secondary : colors[tone]);
+  const resolvedTone = tone ?? (status ? getStatusTone(status) : 'neutral');
+  const fg = color || StyleSheet.flatten(textStyle)?.color || (resolvedTone === 'neutral' ? colors.text.secondary : colors[resolvedTone]);
   return <View style={[styles.statusPill, style, { backgroundColor: withAlpha(String(fg), 0.06), flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
     <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />
     <Text style={[styles.statusText, { color: fg }]}>{label}</Text>

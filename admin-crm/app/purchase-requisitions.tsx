@@ -23,7 +23,6 @@ const STATUSES = [
   { label: 'Draft', value: 'draft' }, { label: 'All', value: 'all' },
 ];
 const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN') : '—';
-const statusTone = (status: string) => status === 'approved' || status === 'converted' ? 'success' : status === 'rejected' ? 'danger' : status === 'pending_approval' ? 'warning' : 'neutral';
 
 export default function PurchaseRequisitionsScreen() {
   const { colors } = useTheme(); const styles = useStyles(createStyles);
@@ -101,7 +100,7 @@ export default function PurchaseRequisitionsScreen() {
       <ScrollView contentContainerStyle={styles.list} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}>
         {items.length === 0 ? <EmptyState title="No requisitions found" message="There are no requisitions in this status." /> : items.map(item =>
           <Pressable key={item._id} onPress={() => setSelected(item)} style={styles.card}>
-            <View style={styles.cardTop}><View style={{ flex: 1 }}><Text style={styles.number}>{item.requisitionNo}</Text><Text style={styles.department}>{item.department}</Text></View><StatusPill label={item.status.replaceAll('_', ' ')} tone={statusTone(item.status)} /></View>
+            <View style={styles.cardTop}><View style={{ flex: 1 }}><Text style={styles.number}>{item.requisitionNo}</Text><Text style={styles.department}>{item.department}</Text></View><StatusPill label={item.status.replaceAll('_', ' ')} status={item.status} /></View>
             <Text style={styles.meta}>Requested by: {item.requestedByName || '—'} · {item.items?.length || 0} line(s)</Text>
             <Text style={styles.meta}>Required by: {dateLabel(item.requiredByDate)}</Text>
             <View style={styles.actions}>
