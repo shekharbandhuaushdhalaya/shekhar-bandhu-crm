@@ -42,6 +42,7 @@ export default function DoctorsScreen() {
   const [totalDoctors, setTotalDoctors] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const requestSequence = useRef(0);
+  const refreshRequestSequence = useRef(0);
 
   // Classification Matrix & Events
   const [matrixReport, setMatrixReport] = useState<any[]>([]);
@@ -154,12 +155,16 @@ export default function DoctorsScreen() {
   }, [activeTab, debouncedSearch, selectedCategory, loadDoctors, loadMatrix, loadEvents]);
 
   const onRefresh = useCallback(async () => {
+    const requestId = ++refreshRequestSequence.current;
     setRefreshing(true);
-    api.clearCache('doctors');
-    if (activeTab === 'directory') await loadDoctors(1, false);
-    else if (activeTab === 'matrix') await loadMatrix();
-    else if (activeTab === 'events') await loadEvents();
-    setRefreshing(false);
+    try {
+      api.clearCache('doctors');
+      if (activeTab === 'directory') await loadDoctors(1, false);
+      else if (activeTab === 'matrix') await loadMatrix();
+      else if (activeTab === 'events') await loadEvents();
+    } finally {
+      if (requestId === refreshRequestSequence.current) setRefreshing(false);
+    }
   }, [activeTab, loadDoctors, loadMatrix, loadEvents]);
 
   const handleLoadMore = () => {
