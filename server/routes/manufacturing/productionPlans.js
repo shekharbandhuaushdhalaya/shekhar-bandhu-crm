@@ -67,7 +67,7 @@ router.post('/', authorize('manufacturing:create'), async (req, res) => {
       const basis = Number(bom.formulationBasis) || 100;
       if (!Number.isFinite(basis) || basis <= 0) return res.status(400).json({ error: 'Active recipe has an invalid formulation basis' });
       const multiplier = Number(pb.plannedQty) / basis;
-      pinnedBatches.push({ ...pb, bomId: bom._id, bomSnapshot: { recipeName: bom.recipeName, recipeUpdatedAt: bom.updatedAt, formulationBasis: basis, formulationBasisUnit: bom.formulationBasisUnit || '', formulationStandardRef: bom.formulationStandardRef || '', ingredients: bom.ingredients.map(ing => ({ rawMaterialId: ing.rawMaterialId, qtyRequired: Number(ing.qtyRequired), itemType: ing.itemType || 'formulation', stageName: ing.stageName || '', isPrintedMaterial: Boolean(ing.isPrintedMaterial) })), stages: (bom.stages || []).map(stage => ({ name: stage.name, targetDurationHours: stage.targetDurationHours || 8 })), overheadCost: Number(bom.overheadCost || 0) } });
+      const snapshotIngredients = [];
       for (const ing of bom.ingredients) {
         const rmId = ing.rawMaterialId ? ing.rawMaterialId.toString() : null;
         if (!rmId) continue;
@@ -75,9 +75,34 @@ router.post('/', authorize('manufacturing:create'), async (req, res) => {
         if (!Number.isFinite(requiredPerYield) || requiredPerYield < 0) {
           return res.status(400).json({ error: `Active recipe for ${pb.productName || pb.productId} has an invalid ingredient quantity` });
         }
-        const needed = requiredPerYield * multiplier;
+        const material = await RawMaterial.findById(rmId).lean();
+        const isPackaging = ing.itemType === 'packaging' || Boolean(ing.isPrintedMaterial) ||
+          material?.materialType === 'packaging' || material?.category === 'Packaging' ||
+          material?.category === 'Packaging Material';
+        snapshotIngredients.push({
+          rawMaterialId: ing.rawMaterialId,
+          qtyRequired: requiredPerYield,
+          itemType: isPackaging ? 'packaging' : (ing.itemType || 'formulation'),
+          stageName: ing.stageName || '',
+          isPrintedMaterial: Boolean(ing.isPrintedMaterial)
+        });
+        const needed = requiredPerYield * (isPackaging ? Number(pb.plannedQty) : multiplier);
         rawMaterialNeeds.set(rmId, (rawMaterialNeeds.get(rmId) || 0) + needed);
       }
+      pinnedBatches.push({
+        ...pb,
+        bomId: bom._id,
+        bomSnapshot: {
+          recipeName: bom.recipeName,
+          recipeUpdatedAt: bom.updatedAt,
+          formulationBasis: basis,
+          formulationBasisUnit: bom.formulationBasisUnit || '',
+          formulationStandardRef: bom.formulationStandardRef || '',
+          ingredients: snapshotIngredients,
+          stages: (bom.stages || []).map(stage => ({ name: stage.name, targetDurationHours: stage.targetDurationHours || 8 })),
+          overheadCost: Number(bom.overheadCost || 0)
+        }
+      });
     }
 
     // Check available stock in target warehouse/unit for approved raw materials
@@ -160,7 +185,9 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
             const perBasis = Number(ingredient.qtyRequired);
             if (!Number.isFinite(perBasis) || perBasis < 0) { const e = new Error('Recipe contains an invalid ingredient quantity'); e.code = 'PLAN_RECIPE_INVALID'; throw e; }
             const id = String(ingredient.rawMaterialId);
-            needs.set(id, (needs.get(id) || 0) + perBasis * Number(batch.plannedQty) / basis);
+            const isPackaging = ingredient.itemType === 'packaging' || ingredient.isPrintedMaterial === true;
+            const requiredQty = perBasis * (isPackaging ? Number(batch.plannedQty) : Number(batch.plannedQty) / basis);
+            needs.set(id, (needs.get(id) || 0) + requiredQty);
           }
         }
 
@@ -208,6 +235,12 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
         plan.approvedAt = new Date();
       }
 
+      if (status === 'cancelled' && Array.isArray(plan.batchIds) && plan.batchIds.length) {
+        const e = new Error('A production plan with instantiated batches cannot be cancelled here; cancel or reconcile each batch through the batch workflow first');
+        e.code = 'PLAN_BATCHES_ALREADY_CREATED';
+        throw e;
+      }
+
       if (status === 'cancelled' && Array.isArray(plan.materialReservations) && plan.materialReservations.length) {
         for (const reservation of plan.materialReservations) {
           const result = await RawMaterialEntry.updateOne({
@@ -237,7 +270,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
       return res.status(409).json({ error: err.message, code: err.code, shortageDetails: err.shortageDetails || [] });
     }
     const statusCode = err.code === 'PLAN_NOT_FOUND' ? 404
-      : ['INVALID_PLAN_TRANSITION', 'PLAN_MAKER_CHECKER_REQUIRED', 'PLAN_WAREHOUSE_UNAVAILABLE', 'PLAN_RECIPE_UNAVAILABLE', 'PLAN_RECIPE_SNAPSHOT_REQUIRED', 'PLAN_RECIPE_INVALID', 'RESERVATION_RELEASE_CONFLICT'].includes(err.code) ? 409
+      : ['INVALID_PLAN_TRANSITION', 'PLAN_MAKER_CHECKER_REQUIRED', 'PLAN_WAREHOUSE_UNAVAILABLE', 'PLAN_RECIPE_UNAVAILABLE', 'PLAN_RECIPE_SNAPSHOT_REQUIRED', 'PLAN_RECIPE_INVALID', 'RESERVATION_RELEASE_CONFLICT', 'PLAN_BATCHES_ALREADY_CREATED'].includes(err.code) ? 409
       : err.code === 'APPROVER_REQUIRED' ? 403 : 500;
     res.status(statusCode).json({ error: err.message, code: err.code });
   }
