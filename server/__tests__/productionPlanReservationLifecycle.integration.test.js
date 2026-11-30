@@ -237,7 +237,7 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     const finalState = await runWithTenant({ firmId: firm._id }, async () => ({
       entry: await RawMaterialEntry.findById(seeded.entry._id).lean(),
       batch: await BatchProduction.findById(batchId).lean(),
-      ledger: await RawMaterialLedger.find({ rawMaterialEntryId: seeded.entry._id }).lean()
+      ledger: await RawMaterialLedger.find({ rawMaterialId: seeded.material._id }).lean()
     }));
     expect(finalState.entry.qty).toBe(100);
     expect(finalState.entry.reservedQty).toBe(0);
