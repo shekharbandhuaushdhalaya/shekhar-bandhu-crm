@@ -1541,9 +1541,7 @@ export default function QuotationsScreen() {
   }, [params.search]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [fyFilter, setFyFilter] = useListState('quotations_fyFilter', 'All');
   const [refreshing, setRefreshing] = useState(false);
-  const [page, setPage] = useListState('quotations_page', 1);
   // Initial-load flag so DataTable shows its skeleton instead of an empty table.
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
