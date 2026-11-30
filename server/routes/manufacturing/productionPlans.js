@@ -71,7 +71,7 @@ router.post('/', authorize('manufacturing:create'), async (req, res) => {
       const snapshotIngredients = [];
       for (const ing of bom.ingredients) {
         const rmId = ing.rawMaterialId ? ing.rawMaterialId.toString() : null;
-        if (!rmId) continue;
+        if (!rmId) return res.status(400).json({ error: `Active recipe for ${pb.productName || pb.productId} contains an ingredient without a raw-material reference` });
         const requiredPerYield = Number(ing.qtyRequired);
         if (!Number.isFinite(requiredPerYield) || requiredPerYield < 0) {
           return res.status(400).json({ error: `Active recipe for ${pb.productName || pb.productId} has an invalid ingredient quantity` });
