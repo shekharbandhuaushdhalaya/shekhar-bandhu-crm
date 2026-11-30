@@ -15,7 +15,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: production-alerts-\${{ github.event_name }}-\${{ github.ref }}
+  group: production-alerts-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -29,16 +29,16 @@ jobs:
         id: probe
         shell: bash
         env:
-          API_BASE_URL: \${{ vars.PRODUCTION_API_BASE_URL || 'https://shekhar-bandhu-crm-backend.onrender.com/api' }}
-          ADMIN_URL: \${{ vars.PRODUCTION_ADMIN_URL || 'https://shekhar-bandhu-crm.vercel.app' }}
-          PUBLIC_SITE_URL: \${{ vars.PRODUCTION_PUBLIC_SITE_URL || '' }}
+          API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL || 'https://shekhar-bandhu-crm-backend.onrender.com/api' }}
+          ADMIN_URL: ${{ vars.PRODUCTION_ADMIN_URL || 'https://shekhar-bandhu-crm.vercel.app' }}
+          PUBLIC_SITE_URL: ${{ vars.PRODUCTION_PUBLIC_SITE_URL || '' }}
         run: |
           set +euo pipefail
           healthy=true
           report=""
           probe() {
             local name="$1" url="$2" kind="$3" code="000" rc=0 ok=false body
-            body="$(mktemp)" || { healthy=false; report+="$name: probe setup failed"$'\n'; return 0; }
+            body="$(mktemp)" || { healthy=false; report+="$name: probe setup failed"$'\\n'; return 0; }
             for attempt in 1 2 3; do
               if code="$(curl -sS --connect-timeout 5 --max-time 15 -o "$body" -w '%{http_code}' "$url" 2>/dev/null)"; then
                 rc=0
@@ -58,22 +58,22 @@ jobs:
             done
             rm -f "$body"
             if [[ "$ok" == "true" ]]; then
-              report+="$name: healthy (HTTP $code)"$'\n'
+              report+="$name: healthy (HTTP $code)"$'\\n'
             else
               healthy=false
-              report+="$name: FAILED (HTTP $code after 3 attempts)"$'\n'
+              report+="$name: FAILED (HTTP $code after 3 attempts)"$'\\n'
             fi
           }
-          api="\${API_BASE_URL%/}"
+          api="${API_BASE_URL%/}"
           probe "API liveness" "$api/health" health
           probe "API readiness / MongoDB" "$api/ready" ready
-          probe "Admin frontend" "\${ADMIN_URL%/}" http
+          probe "Admin frontend" "${ADMIN_URL%/}" http
           if [[ -n "$PUBLIC_SITE_URL" ]]; then
-            probe "Public website" "\${PUBLIC_SITE_URL%/}" http
+            probe "Public website" "${PUBLIC_SITE_URL%/}" http
           else
-            report+="Public website: skipped (PRODUCTION_PUBLIC_SITE_URL is not configured)"$'\n'
+            report+="Public website: skipped (PRODUCTION_PUBLIC_SITE_URL is not configured)"$'\\n'
           fi
-          printf 'healthy=%s\n' "$healthy" >> "$GITHUB_OUTPUT"
+          printf 'healthy=%s\\n' "$healthy" >> "$GITHUB_OUTPUT"
           {
             echo "details<<ALERT_DETAILS"
             printf '%s' "$report"
@@ -83,7 +83,7 @@ jobs:
         if: always() && steps.probe.outputs.healthy != 'true'
         uses: actions/github-script@v7
         env:
-          ALERT_DETAILS: \${{ steps.probe.outputs.details }}
+          ALERT_DETAILS: ${{ steps.probe.outputs.details }}
         with:
           script: |
             const owner = context.repo.owner;
@@ -104,7 +104,7 @@ jobs:
                   description: "Automated production deployment and health alerts"
                 });
               }
-              const runUrl = \`https://github.com/\${owner}/\${repo}/actions/runs/\${context.runId}\`;
+              const runUrl = "https://github.com/" + owner + "/" + repo + "/actions/runs/" + context.runId;
               await github.rest.issues.create({
                 owner, repo, title, labels: [label],
                 body: [
@@ -115,18 +115,18 @@ jobs:
                   "## Probe results",
                   process.env.ALERT_DETAILS || "The probe step failed before producing results; inspect the workflow logs.",
                   "## Context",
-                  \`- Checked at: \${new Date().toISOString()}\`,
-                  \`- Workflow run: \${runUrl}\`,
+                  "- Checked at: " + new Date().toISOString(),
+                  "- Workflow run: " + runUrl,
                   "",
                   "Investigate the Render deployment, Vercel deployment, MongoDB connectivity and application logs. The alert is deduplicated and closes automatically after all configured probes recover."
-                ].join("\n")
+                ].join("\\n")
               });
             }
       - name: Close the production health alert after recovery
         if: always() && steps.probe.outputs.healthy == 'true'
         uses: actions/github-script@v7
         env:
-          ALERT_DETAILS: \${{ steps.probe.outputs.details }}
+          ALERT_DETAILS: ${{ steps.probe.outputs.details }}
         with:
           script: |
             const owner = context.repo.owner;
@@ -143,8 +143,8 @@ jobs:
                   "Production monitoring has recovered; all configured probes passed.",
                   "",
                   process.env.ALERT_DETAILS,
-                  \`Recovered at: \${new Date().toISOString()}\`
-                ].join("\n")
+                  "Recovered at: " + new Date().toISOString()
+                ].join("\\n")
               });
               await github.rest.issues.update({
                 owner, repo, issue_number: existing.number, state: "closed",
@@ -160,11 +160,11 @@ jobs:
       - name: Create or retain deployment-blocked alert
         uses: actions/github-script@v7
         env:
-          FAILED_WORKFLOW: \${{ github.event.workflow_run.name }}
-          FAILED_BRANCH: \${{ github.event.workflow_run.head_branch }}
-          FAILED_SHA: \${{ github.event.workflow_run.head_sha }}
-          FAILED_URL: \${{ github.event.workflow_run.html_url }}
-          FAILED_CONCLUSION: \${{ github.event.workflow_run.conclusion }}
+          FAILED_WORKFLOW: ${{ github.event.workflow_run.name }}
+          FAILED_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          FAILED_SHA: ${{ github.event.workflow_run.head_sha }}
+          FAILED_URL: ${{ github.event.workflow_run.html_url }}
+          FAILED_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         with:
           script: |
             const owner = context.repo.owner;
@@ -189,14 +189,14 @@ jobs:
                 body: [
                   "The production quality workflow completed unsuccessfully. Render is configured to deploy only when checks pass, so this release should remain blocked.",
                   "",
-                  \`- Workflow: \${process.env.FAILED_WORKFLOW}\`,
-                  \`- Branch: \${process.env.FAILED_BRANCH}\`,
-                  \`- Commit: \${process.env.FAILED_SHA}\`,
-                  \`- Conclusion: \${process.env.FAILED_CONCLUSION}\`,
-                  \`- Run: \${process.env.FAILED_URL}\`,
+                  "- Workflow: " + process.env.FAILED_WORKFLOW,
+                  "- Branch: " + process.env.FAILED_BRANCH,
+                  "- Commit: " + process.env.FAILED_SHA,
+                  "- Conclusion: " + process.env.FAILED_CONCLUSION,
+                  "- Run: " + process.env.FAILED_URL,
                   "",
                   "Investigate the failed checks before attempting a release."
-                ].join("\n")
+                ].join("\\n")
               });
             }
 
@@ -219,7 +219,7 @@ jobs:
             if (existing) {
               await github.rest.issues.createComment({
                 owner, repo, issue_number: existing.number,
-                body: \`The production quality workflow passed on \${context.payload.workflow_run.head_sha}. The deployment-gate alert is resolved.\`
+                body: "The production quality workflow passed on " + context.payload.workflow_run.head_sha + ". The deployment-gate alert is resolved."
               });
               await github.rest.issues.update({
                 owner, repo, issue_number: existing.number, state: "closed",
