@@ -41,7 +41,7 @@ router.post('/', authorize('manufacturing:create'), async (req, res) => {
     }
     for (const [index, batch] of plannedBatches.entries()) {
       const quantity = Number(batch.plannedQty);
-      if (!batch.productId || !Number.isFinite(quantity) || quantity < 1) {
+      if (!batch.productId || !Number.isFinite(quantity) || !Number.isInteger(quantity) || quantity < 1) {
         return res.status(400).json({ error: `plannedBatches[${index}] must include a productId and plannedQty of at least 1` });
       }
     }
@@ -86,7 +86,7 @@ router.post('/', authorize('manufacturing:create'), async (req, res) => {
           stageName: ing.stageName || '',
           isPrintedMaterial: Boolean(ing.isPrintedMaterial)
         });
-        const needed = requiredPerYield * (isPackaging ? Number(pb.plannedQty) : multiplier);
+        const needed = Number((requiredPerYield * (isPackaging ? Number(pb.plannedQty) : multiplier)).toFixed(2));
         rawMaterialNeeds.set(rmId, (rawMaterialNeeds.get(rmId) || 0) + needed);
       }
       pinnedBatches.push({
@@ -166,6 +166,11 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
       const plan = await ProductionPlan.findById(req.params.id).session(session);
       if (!plan) { const e = new Error('Production plan not found'); e.code = 'PLAN_NOT_FOUND'; throw e; }
       if (!(transitions[plan.status] || []).includes(status)) { const e = new Error('Invalid production plan transition: ' + plan.status + ' -> ' + status); e.code = 'INVALID_PLAN_TRANSITION'; throw e; }
+      if (status === 'in_production' && (plan.batchIds || []).length !== (plan.plannedBatches || []).length) {
+        const e = new Error('All planned batches must be created and linked before the plan can enter production');
+        e.code = 'PLAN_BATCHES_NOT_CREATED';
+        throw e;
+      }
 
       if (status === 'approved') {
         const approverId = req.user?.id;
@@ -186,7 +191,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
             if (!Number.isFinite(perBasis) || perBasis < 0) { const e = new Error('Recipe contains an invalid ingredient quantity'); e.code = 'PLAN_RECIPE_INVALID'; throw e; }
             const id = String(ingredient.rawMaterialId);
             const isPackaging = ingredient.itemType === 'packaging' || ingredient.isPrintedMaterial === true;
-            const requiredQty = perBasis * (isPackaging ? Number(batch.plannedQty) : Number(batch.plannedQty) / basis);
+            const requiredQty = Number((perBasis * (isPackaging ? Number(batch.plannedQty) : Number(batch.plannedQty) / basis)).toFixed(2));
             needs.set(id, (needs.get(id) || 0) + requiredQty);
           }
         }
@@ -270,7 +275,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
       return res.status(409).json({ error: err.message, code: err.code, shortageDetails: err.shortageDetails || [] });
     }
     const statusCode = err.code === 'PLAN_NOT_FOUND' ? 404
-      : ['INVALID_PLAN_TRANSITION', 'PLAN_MAKER_CHECKER_REQUIRED', 'PLAN_WAREHOUSE_UNAVAILABLE', 'PLAN_RECIPE_UNAVAILABLE', 'PLAN_RECIPE_SNAPSHOT_REQUIRED', 'PLAN_RECIPE_INVALID', 'RESERVATION_RELEASE_CONFLICT', 'PLAN_BATCHES_ALREADY_CREATED'].includes(err.code) ? 409
+      : ['INVALID_PLAN_TRANSITION', 'PLAN_MAKER_CHECKER_REQUIRED', 'PLAN_WAREHOUSE_UNAVAILABLE', 'PLAN_RECIPE_UNAVAILABLE', 'PLAN_RECIPE_SNAPSHOT_REQUIRED', 'PLAN_RECIPE_INVALID', 'RESERVATION_RELEASE_CONFLICT', 'PLAN_BATCHES_ALREADY_CREATED', 'PLAN_BATCHES_NOT_CREATED'].includes(err.code) ? 409
       : err.code === 'APPROVER_REQUIRED' ? 403 : 500;
     res.status(statusCode).json({ error: err.message, code: err.code });
   }
