@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleS
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { PageHeader } from '../components/PageHeader';
+import { ListToolbar } from '../components/ListToolbar';
 import { StatusPill, EmptyState } from '../components/WorkspacePrimitives';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
@@ -200,21 +201,22 @@ export default function GoodsReceivedNotesScreen() {
   return (
     <View style={styles.container}>
       <PageHeader title="Goods Received Notes" subtitle="Incoming receipt register and independent supplier-document verification" />
-      <View style={styles.toolbar}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search" size={18} color={colors.text.muted} />
-          <TextInput value={search} onChangeText={value => { setSearch(value); setPage(1); }} placeholder="Search GRN, PO or supplier" placeholderTextColor={colors.text.muted} style={styles.searchInput} />
-          {search ? <Pressable onPress={() => setSearch('')}><Ionicons name="close-circle" size={18} color={colors.text.muted} /></Pressable> : null}
-        </View>
-        <View style={styles.filters}>
-          {STATUS_OPTIONS.map(option => (
-            <Pressable key={option.value} onPress={() => { setStatus(option.value); setPage(1); }} style={[styles.filterChip, status === option.value && styles.filterChipActive]}>
-              <Text style={[styles.filterText, status === option.value && styles.filterTextActive]}>{option.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <Text style={styles.countText}>{total} record{total === 1 ? '' : 's'}</Text>
-      </View>
+      <ListToolbar
+        searchValue={search}
+        onSearchChange={value => { setSearch(value); setPage(1); }}
+        searchPlaceholder="Search GRN, PO or supplier"
+        itemCount={total}
+        renderFilters={() => (
+          <View style={styles.filters}>
+            {STATUS_OPTIONS.map(option => (
+              <Pressable key={option.value} onPress={() => { setStatus(option.value); setPage(1); }} style={[styles.filterChip, status === option.value && styles.filterChipActive]}>
+                <Text style={[styles.filterText, status === option.value && styles.filterTextActive]}>{option.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        containerStyle={styles.toolbar}
+      />
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
       {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
         <ScrollView contentContainerStyle={styles.listContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}>
