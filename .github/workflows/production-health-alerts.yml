@@ -209,15 +209,36 @@ jobs:
 
   deployment-gate-recovery:
     if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
-    name: Resolve deployment-blocked alert after checks recover
+    name: Resolve deployment-blocked alert after all checks recover
     runs-on: ubuntu-latest
     steps:
-      - name: Close resolved deployment-blocked alert
+      - name: Close alert only when every required check passes
         uses: actions/github-script@v7
         with:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
+            const sha = context.payload.workflow_run.head_sha;
+            const required = [
+              "Backend lint and tests",
+              "Frontend typecheck and web build",
+              "Analyze JavaScript and TypeScript",
+              "npm dependency audit (Admin frontend, admin-crm)",
+              "npm dependency audit (Backend, server)",
+              "Gitleaks secret scan"
+            ];
+            const { data } = await github.rest.checks.listForRef({
+              owner, repo, ref: sha, per_page: 100
+            });
+            const checksByName = new Map(data.check_runs.map(item => [item.name, item]));
+            const pendingOrFailed = required.filter(name => {
+              const item = checksByName.get(name);
+              return !item || item.status !== "completed" || item.conclusion !== "success";
+            });
+            if (pendingOrFailed.length) {
+              core.info("Keeping deployment alert open; checks not green: " + pendingOrFailed.join(", "));
+              return;
+            }
             const title = "[deployment] Production release checks failed";
             const { data: openIssues } = await github.rest.issues.listForRepo({
               owner, repo, state: "open", per_page: 100
@@ -226,7 +247,7 @@ jobs:
             if (existing) {
               await github.rest.issues.createComment({
                 owner, repo, issue_number: existing.number,
-                body: "The production quality workflow passed on " + context.payload.workflow_run.head_sha + ". The deployment-gate alert is resolved."
+                body: "All required production checks passed on " + sha + ". The deployment-gate alert is resolved."
               });
               await github.rest.issues.update({
                 owner, repo, issue_number: existing.number, state: "closed",
