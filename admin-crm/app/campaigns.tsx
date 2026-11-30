@@ -10,7 +10,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { api, Campaign } from '../utils/api';
 import { usePermission } from '../utils/permissions';
 import { useConfirm } from '../utils/ConfirmContext';
-import { Spacing, Radius, Shadows, LightColors, Typography, getStatusTone } from '../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { PageHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';
 
@@ -405,7 +405,7 @@ export default function CampaignsScreen() {
             <View style={styles.cardTop}>
               <View style={styles.cardTitleRow}>
                 <Text style={styles.cardTitle} numberOfLines={1}>{c.name}</Text>
-                <StatusPill  label={<>{c.status.toUpperCase()}</>} tone={getStatusTone(c.status)} />
+                <StatusPill  label={<>{c.status.toUpperCase()}</>} status={c.status} />
               </View>
               <Text style={styles.cardPlatform}>{PLATFORM_LABELS[c.platform] || c.platform}</Text>
             </View>
@@ -885,7 +885,7 @@ export default function CampaignsScreen() {
                   </TouchableOpacity>
                 </View>
                 <ScrollView style={styles.modalForm}>
-                  <StatusPill  label={<>{detailCampaign.status.toUpperCase()}</>} tone={getStatusTone(detailCampaign.status)} />
+                  <StatusPill  label={<>{detailCampaign.status.toUpperCase()}</>} status={detailCampaign.status} />
                   <DetailRow label="Platform" value={PLATFORM_LABELS[detailCampaign.platform] || detailCampaign.platform} />
                   <DetailRow label="Period" value={`${formatDate(detailCampaign.startDate)} — ${formatDate(detailCampaign.endDate)}`} />
                   <DetailRow label="Budget" value={formatCurrency(detailCampaign.budget)} />

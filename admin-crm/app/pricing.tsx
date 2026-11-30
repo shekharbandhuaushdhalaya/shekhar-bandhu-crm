@@ -2,7 +2,7 @@ import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { View, StyleSheet, ScrollView, Switch, ActivityIndicator, Alert, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -46,12 +46,15 @@ export default function PricingScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState('');
   const [saveAllLoading, setSaveAllLoading] = useState(false);
+  const loadRequestSequence = useRef(0);
 
   const canEdit = perm.can('product:editPricing');
 
   const fetchProducts = useCallback(async () => {
+    const requestId = ++loadRequestSequence.current;
     try {
       const products: any[] = await api.getProducts();
+      if (requestId !== loadRequestSequence.current) return;
       setRows(products.map(p => ({
         _id: p._id,
         name: p.name,
@@ -70,14 +73,19 @@ export default function PricingScreen() {
         saving: false,
       })));
     } catch (e: any) {
-      showToast(e.message || 'Failed to load products', 'error');
+      if (requestId === loadRequestSequence.current) showToast(e.message || 'Failed to load products', 'error');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (requestId === loadRequestSequence.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
 
-  useEffect(() => { fetchProducts(); }, [fetchProducts]);
+  useEffect(() => {
+    fetchProducts();
+    return () => { loadRequestSequence.current += 1; };
+  }, [fetchProducts]);
 
   const onRefresh = () => { api.clearCache(); setRefreshing(true); fetchProducts(); };
 

@@ -1,5 +1,7 @@
 import type { TextStyle } from 'react-native';
 
+export { getStatusTone } from '../utils/status';
+
 // Official Brand Design System for Shekhar Bandhu Aushdhalaya
 export const LightColors = {
   bg: {
@@ -94,36 +96,6 @@ export const getStageColors = (colors: typeof LightColors) => ({
   lost: colors.pipeline.lost,
 });
 
-export const getStatusTone = (status: string): 'success' | 'warning' | 'danger' | 'info' | 'primary' | 'neutral' => {
-  const s = (status || '').toLowerCase();
-  switch (s) {
-    case 'delivered':
-    case 'completed':
-    case 'fulfilled':
-    case 'paid':
-    case 'posted':
-    case 'won':
-    case 'active':
-      return 'success';
-    case 'processing':
-    case 'pending':
-    case 'draft':
-      return 'warning';
-    case 'cancelled':
-    case 'lost':
-    case 'rejected':
-      return 'danger';
-    case 'shipped':
-    case 'in_transit':
-    case 'dispatched':
-      return 'primary';
-    case 'new':
-    case 'open':
-      return 'info';
-    default:
-      return 'neutral';
-  }
-};
 
 
 // Named font weights are bundled locally, so offline and native rendering match web.

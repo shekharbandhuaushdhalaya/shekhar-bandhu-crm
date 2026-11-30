@@ -37,6 +37,7 @@ export default function OrdersScreen() {
 
   const [page, setPage] = useListState('orders_page', 1);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState('');
   const loadRequestRef = useRef(0);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -77,7 +78,8 @@ export default function OrdersScreen() {
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
-    setLoading(true);
+    if (page === 1) setLoading(true);
+    else setLoadingMore(true);
     try {
       const res = await api.getOrders(page, limit);
       if (requestId !== loadRequestRef.current) return;
@@ -104,7 +106,10 @@ export default function OrdersScreen() {
         showToast('Failed to load orders: ' + err.message, 'error');
       }
     } finally {
-      if (requestId === loadRequestRef.current) setLoading(false);
+      if (requestId === loadRequestRef.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   }, [page, showToast]);
 
@@ -269,7 +274,7 @@ export default function OrdersScreen() {
       width: 130,
       render: (o) => (
         <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center', alignItems: 'flex-start' }}>
-          <StatusPill label={<>{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</>} tone={getStatusTone(o.status)} />
+          <StatusPill label={<>{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</>} status={o.status} />
         </View>
       )
     },
@@ -393,7 +398,10 @@ export default function OrdersScreen() {
           isRefreshing={refreshing}
           isLoading={loading}
           onRefresh={onRefresh}
-          onLoadMore={() => { if (page < totalPages) setPage(p => p + 1); }}
+          onLoadMore={page < totalPages ? () => {
+            if (!loading && !loadingMore) setPage(p => p + 1);
+          } : undefined}
+          isLoadingMore={loadingMore}
           ListEmptyComponent={
             <EmptyState 
               title={search ? <>No orders found for "{search}"</> : <>No orders found</>} 
@@ -441,7 +449,7 @@ export default function OrdersScreen() {
                   </View>
                   <StatusPill  label={<>
                       {selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1)}
-                    </>} tone={getStatusTone(selectedOrder.status)} />
+                    </>} status={selectedOrder.status} />
                 </View>
 
                 {/* Customer Details Card */}

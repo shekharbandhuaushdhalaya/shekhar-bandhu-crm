@@ -2,7 +2,7 @@ import { EmptyState, StatusPill } from './../components/WorkspacePrimitives';
 import { PageHeader } from './../components/PageHeader';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, STAGES, Stage, getStageColors, LightColors, Typography } from '../constants/theme';
@@ -74,6 +74,7 @@ function PipelineColumn({ stage, contacts, onMoveContact, width }: { stage: Stag
 export default function PipelineScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const refreshRequestRef = useRef(0);
   const { width: winWidth } = useWindowDimensions();
   
   const { colors } = useTheme();
@@ -90,10 +91,14 @@ export default function PipelineScreen() {
   useEffect(() => { load(); }, [load]);
 
   const onRefresh = useCallback(async () => {
+    const refreshId = ++refreshRequestRef.current;
     setRefreshing(true);
     api.clearCache();
-    await load();
-    setRefreshing(false);
+    try {
+      await load();
+    } finally {
+      if (refreshId === refreshRequestRef.current) setRefreshing(false);
+    }
   }, [load]);
 
   const handleMove = async (id: string, newStage: string) => {

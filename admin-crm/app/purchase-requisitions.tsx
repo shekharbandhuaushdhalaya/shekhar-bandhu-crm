@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
@@ -23,7 +23,6 @@ const STATUSES = [
   { label: 'Draft', value: 'draft' }, { label: 'All', value: 'all' },
 ];
 const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN') : '—';
-const statusTone = (status: string) => status === 'approved' || status === 'converted' ? 'success' : status === 'rejected' ? 'danger' : status === 'pending_approval' ? 'warning' : 'neutral';
 
 export default function PurchaseRequisitionsScreen() {
   const { colors } = useTheme(); const styles = useStyles(createStyles);
@@ -32,6 +31,8 @@ export default function PurchaseRequisitionsScreen() {
   const [items, setItems] = useState<Requisition[]>([]); const [status, setStatus] = useState('pending_approval');
   const [loading, setLoading] = useState(true); const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(''); const [selected, setSelected] = useState<Requisition | null>(null);
+  const loadRequestSequence = useRef(0);
+  const quoteRequestSequence = useRef(0);
   const [rejectReason, setRejectReason] = useState(''); const [rejectOpen, setRejectOpen] = useState(false);
   const [reviewBusy, setReviewBusy] = useState(false); const [quotes, setQuotes] = useState<any[]>([]);
   const [quotesBusy, setQuotesBusy] = useState(false); const [quoteNotes, setQuoteNotes] = useState('');
@@ -50,11 +51,17 @@ export default function PurchaseRequisitionsScreen() {
   const [createError, setCreateError] = useState('');
 
   const load = useCallback(async (refresh = false) => {
-    if (!canView) { setLoading(false); return; }
+    const requestId = ++loadRequestSequence.current;
+    if (!canView) { setLoading(false); setRefreshing(false); return; }
     refresh ? setRefreshing(true) : setLoading(true); setError('');
-    try { const result = await api.getPurchaseRequisitions({ status, page: 1, limit: 50 }); setItems(result.items || []); }
-    catch (e: any) { setError(e?.message || 'Unable to load purchase requisitions'); }
-    finally { setLoading(false); setRefreshing(false); }
+    try {
+      const result = await api.getPurchaseRequisitions({ status, page: 1, limit: 50 });
+      if (requestId === loadRequestSequence.current) setItems(result.items || []);
+    } catch (e: any) {
+      if (requestId === loadRequestSequence.current) setError(e?.message || 'Unable to load purchase requisitions');
+    } finally {
+      if (requestId === loadRequestSequence.current) { setLoading(false); setRefreshing(false); }
+    }
   }, [canView, status]);
   useEffect(() => { load(); }, [load]);
 
@@ -65,10 +72,16 @@ export default function PurchaseRequisitionsScreen() {
     finally { setReviewBusy(false); }
   };
   const openQuotes = async (item: Requisition) => {
+    const requestId = ++quoteRequestSequence.current;
     setSelected(item); setQuoteOpen(true); setQuotesBusy(true); setQuoteNotes(''); setQuotes([]);
-    try { const result = await api.getSupplierQuotations(item._id); setQuotes(result.quotations || []); }
-    catch (e: any) { setError(e?.message || 'Unable to load supplier quotations'); }
-    finally { setQuotesBusy(false); }
+    try {
+      const result = await api.getSupplierQuotations(item._id);
+      if (requestId === quoteRequestSequence.current) setQuotes(result.quotations || []);
+    } catch (e: any) {
+      if (requestId === quoteRequestSequence.current) setError(e?.message || 'Unable to load supplier quotations');
+    } finally {
+      if (requestId === quoteRequestSequence.current) setQuotesBusy(false);
+    }
   };
   const openCreate = () => { setDepartment(''); setJustification(''); setItemId(''); setItemName(''); setItemUnit(''); setItemQty(''); setDraftLines([]); setCreateError(''); setCreateOpen(true); };
   const addDraftLine = () => {
@@ -101,7 +114,7 @@ export default function PurchaseRequisitionsScreen() {
       <ScrollView contentContainerStyle={styles.list} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}>
         {items.length === 0 ? <EmptyState title="No requisitions found" message="There are no requisitions in this status." /> : items.map(item =>
           <Pressable key={item._id} onPress={() => setSelected(item)} style={styles.card}>
-            <View style={styles.cardTop}><View style={{ flex: 1 }}><Text style={styles.number}>{item.requisitionNo}</Text><Text style={styles.department}>{item.department}</Text></View><StatusPill label={item.status.replaceAll('_', ' ')} tone={statusTone(item.status)} /></View>
+            <View style={styles.cardTop}><View style={{ flex: 1 }}><Text style={styles.number}>{item.requisitionNo}</Text><Text style={styles.department}>{item.department}</Text></View><StatusPill label={item.status.replaceAll('_', ' ')} status={item.status} /></View>
             <Text style={styles.meta}>Requested by: {item.requestedByName || '—'} · {item.items?.length || 0} line(s)</Text>
             <Text style={styles.meta}>Required by: {dateLabel(item.requiredByDate)}</Text>
             <View style={styles.actions}>
@@ -143,7 +156,7 @@ export default function PurchaseRequisitionsScreen() {
       </View>
     </Modal>
     <Modal visible={rejectOpen} transparent animationType="fade" onRequestClose={() => setRejectOpen(false)}><View style={styles.overlay}><View style={styles.dialog}><Text style={styles.modalTitle}>Reject requisition</Text><Text style={styles.meta}>A reason is required and will be retained in the record.</Text><TextInput value={rejectReason} onChangeText={setRejectReason} multiline placeholder="Rejection reason" placeholderTextColor={colors.text.muted} style={styles.input} /><View style={styles.actions}><Pressable onPress={() => setRejectOpen(false)} style={styles.action}><Text style={styles.actionText}>Cancel</Text></Pressable><Pressable disabled={!rejectReason.trim() || reviewBusy} onPress={async () => { if (selected) { await runAction(() => api.rejectPurchaseRequisition(selected._id, rejectReason.trim())); setRejectOpen(false); } }} style={styles.primary}><Text style={styles.primaryText}>Confirm rejection</Text></Pressable></View></View></View></Modal>
-    <Modal visible={quoteOpen} animationType="slide" onRequestClose={() => { setQuoteOpen(false); setSelected(null); }}><View style={styles.modal}><View style={styles.modalHeader}><View style={{ flex: 1 }}><Text style={styles.modalTitle}>Supplier quotations</Text><Text style={styles.meta}>{selected?.requisitionNo}</Text></View><Pressable onPress={() => { setQuoteOpen(false); setSelected(null); }}><Ionicons name="close" size={24} color={colors.text.primary} /></Pressable></View>
+    <Modal visible={quoteOpen} animationType="slide" onRequestClose={() => { quoteRequestSequence.current += 1; setQuoteOpen(false); setQuotesBusy(false); setSelected(null); }}><View style={styles.modal}><View style={styles.modalHeader}><View style={{ flex: 1 }}><Text style={styles.modalTitle}>Supplier quotations</Text><Text style={styles.meta}>{selected?.requisitionNo}</Text></View><Pressable onPress={() => { quoteRequestSequence.current += 1; setQuoteOpen(false); setQuotesBusy(false); setSelected(null); }}><Ionicons name="close" size={24} color={colors.text.primary} /></Pressable></View>
       <ScrollView contentContainerStyle={styles.detail}><Text style={styles.meta}>Landed cost includes quoted line value, GST, freight and other charges. The lowest value is a comparison aid, not an automatic award.</Text>{quotesBusy ? <ActivityIndicator color={colors.primary} /> : quotes.length === 0 ? <EmptyState title="No quotations recorded" message="Supplier quotations have not yet been entered for this requisition." /> : quotes.map(q => <View key={q._id} style={styles.card}><View style={styles.cardTop}><Text style={styles.number}>{q.quotationNo}</Text><StatusPill label={q.status.replaceAll('_', ' ')} tone={q.status === 'selected' ? 'success' : 'neutral'} /></View><Text style={styles.department}>{q.vendorName}</Text><Text style={styles.body}>Landed cost: ₹{Number(q.landedCost || q.totalAmount || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text><Text style={styles.meta}>Delivery: {q.deliveryLeadTimeDays} days · Valid until {dateLabel(q.validUntil)}</Text><Text style={styles.meta}>Evidence reference: {q.evidenceRef || '—'}</Text>{q.status === 'pending_review' && selected?.status === 'approved' && canReview && q.submittedByUserId !== user?.id ? <><TextInput value={quoteNotes} onChangeText={setQuoteNotes} placeholder="Independent review notes (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /><Pressable disabled={reviewBusy} onPress={async () => { try { setReviewBusy(true); await api.selectSupplierQuotation(selected._id, q._id, quoteNotes.trim()); const result = await api.getSupplierQuotations(selected._id); setQuotes(result.quotations || []); await load(true); } catch (e: any) { setError(e?.message || 'Unable to select quotation'); } finally { setReviewBusy(false); } }} style={styles.primary}><Text style={styles.primaryText}>Select quotation</Text></Pressable></> : null}</View>)}</ScrollView></View></Modal>
   </View>;
 }
