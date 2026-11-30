@@ -3,6 +3,11 @@ name: Production deployment health alerts
 on:
   schedule:
     - cron: "*/5 * * * *"
+  push:
+    branches: [work/prod-readiness-ops]
+    paths:
+      - ".github/workflows/production-health-alerts.yml"
+      - "docs/operations-health-monitoring-runbook.md"
   workflow_dispatch:
   workflow_run:
     workflows: ["Project quality checks"]
@@ -20,7 +25,7 @@ concurrency:
 
 jobs:
   monitor-production:
-    if: github.event_name != 'workflow_run'
+    if: github.event_name != 'workflow_run' && github.ref == 'refs/heads/main'
     name: Probe production services
     runs-on: ubuntu-latest
     timeout-minutes: 5
