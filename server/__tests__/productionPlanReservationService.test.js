@@ -32,9 +32,16 @@ describe('production plan reservation handoff', () => {
     const plan = { materialReservations: [
       { rawMaterialId: 'rm-1', rawMaterialEntryId: 'lot-a', batchNo: 'A', qty: 2 }
     ] };
-    expect(() => transferPlanReservations(plan, [
-      { rawMaterialId: 'rm-1', qtyNeeded: 3, stageName: 'Mixing' }
-    ])).toThrow(expect.objectContaining({ code: 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' }));
+    let thrown;
+    try {
+      transferPlanReservations(plan, [
+        { rawMaterialId: 'rm-1', qtyNeeded: 3, stageName: 'Mixing' }
+      ]);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeDefined();
+    expect(thrown.code).toBe('PLAN_RESERVATION_HANDOFF_INCOMPLETE');
     expect(plan.materialReservations[0].qty).toBe(2);
   });
 
