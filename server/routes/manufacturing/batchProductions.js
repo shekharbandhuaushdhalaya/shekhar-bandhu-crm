@@ -2049,8 +2049,13 @@ router.patch('/:id/cancel', idempotency, authorize('manufacturing:edit'), valida
         const entry = await RawMaterialEntry.findById(item.rawMaterialEntryId).session(session);
         if (!entry) throw Object.assign(new Error(`Consumed raw-material entry ${item.rawMaterialEntryId} no longer exists; reconcile before cancelling`), { status: 409, code: 'RAW_MATERIAL_ENTRY_NOT_FOUND' });
         const restoredQty = Number(item.qtyConsumed || 0);
-        entry.qty = Number(entry.qty || 0) + restoredQty;
-        entry.issuedQty = Math.max(0, Number(entry.issuedQty || 0) - restoredQty);
+        const issuedQty = Number(entry.issuedQty || 0);
+        if (!Number.isFinite(restoredQty) || restoredQty < 0 ||
+            !Number.isFinite(issuedQty) || issuedQty + 0.0001 < restoredQty) {
+          throw Object.assign(new Error('Issued raw-material balance does not reconcile with consumed batch quantities; investigate before cancellation'), { status: 409, code: 'BATCH_ISSUED_BALANCE_CONFLICT' });
+        }
+        entry.qty = Number((Number(entry.qty || 0) + restoredQty).toFixed(2));
+        entry.issuedQty = Number((issuedQty - restoredQty).toFixed(2));
         await entry.save({ session });
         await RawMaterialLedger.create([{
           rawMaterialId: item.rawMaterialId,
