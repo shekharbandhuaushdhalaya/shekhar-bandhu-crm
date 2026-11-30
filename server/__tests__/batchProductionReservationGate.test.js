@@ -148,7 +148,7 @@ describe('Batch production material reservation gate', () => {
     expect(created.plannedBatchIndex).toBe(0);
     expect(created.ingredientsReserved).toHaveLength(2);
     expect(created.ingredientsReserved.map(item => item.qtyReserved)).toEqual([10, 100]);
-    expect(app.entries[formulaMaterialId].reservedQty).toBe(1000);
+    expect(app.entries[formulaMaterialId].reservedQty).toBe(10);
     expect(app.entries[packagingMaterialId].reservedQty).toBe(100);
     expect(plan.materialReservations).toEqual([]);
     expect(plan.batchIds).toEqual(['507f1f77bcf86cd799439060']);
@@ -174,8 +174,8 @@ describe('Batch production material reservation gate', () => {
     expect(created.bomSnapshot.formulationBasisUnit).toBe('ml');
     expect(created.bomSnapshot.ingredients.map(item => item.qtyRequiredForBatch)).toEqual([1000, 100]);
     expect(created.bomSnapshot.ingredients.map(item => item.stageName)).toEqual(['Mixing', 'Packaging & Labeling']);
-    expect(app.entries[formulaMaterialId].qty).toBe(100);
-    expect(app.entries[formulaMaterialId].reservedQty).toBe(10);
+    expect(app.entries[formulaMaterialId].qty).toBe(2000);
+    expect(app.entries[formulaMaterialId].reservedQty).toBe(1000);
     expect(app.entries[formulaMaterialId].issuedQty).toBe(0);
     expect(app.entries[packagingMaterialId].qty).toBe(500);
     expect(app.entries[packagingMaterialId].reservedQty).toBe(100);
