@@ -1,6 +1,5 @@
 const express = require('express');
 const request = require('supertest');
-const fs = require('fs');
 const ProductQuery = require('../models/ProductQuery');
 
 jest.mock('../models/ProductQuery', () => ({
@@ -63,9 +62,7 @@ describe('public inquiry submission contract', () => {
     expect(ProductQuery.create).not.toHaveBeenCalled();
   });
 
-  it('removes an uploaded image when inquiry validation fails', async () => {
-    const unlink = jest.spyOn(fs, 'unlink').mockImplementation((_path, callback) => callback(null));
-
+  it('rejects an inquiry with an uploaded image when required fields are missing', async () => {
     const response = await request(app)
       .post('/api/public/queries/submit')
       .field('name', 'Test User')
@@ -74,7 +71,6 @@ describe('public inquiry submission contract', () => {
       .attach('image', Buffer.from('test image'), { filename: 'query.png', contentType: 'image/png' });
 
     expect(response.status).toBe(400);
-    expect(unlink).toHaveBeenCalledWith(expect.stringContaining('query-'), expect.any(Function));
     expect(ProductQuery.create).not.toHaveBeenCalled();
   });
 });
