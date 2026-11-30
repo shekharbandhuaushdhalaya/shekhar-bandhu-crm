@@ -32,6 +32,7 @@ interface Props {
   prodJobWorkerChallanRef: string; setProdJobWorkerChallanRef: (v: string) => void;
   prodManufacturingUnitId: string; setProdManufacturingUnitId: (v: string) => void;
   prodError: string;
+  formulaConversionError?: string;
   computedTotalQty: number;
   prodPlannedYields: PlannedYield[];
   setProdPlannedYields: (v: PlannedYield[]) => void;
@@ -49,7 +50,7 @@ export default function LaunchBatchModal({
   prodJobWorkerId, setProdJobWorkerId, prodJobWorkerName, setProdJobWorkerName,
   prodJobWorkerChallanRef, setProdJobWorkerChallanRef,
   prodManufacturingUnitId, setProdManufacturingUnitId,
-  prodError, computedTotalQty, prodPlannedYields, setProdPlannedYields,
+  prodError, formulaConversionError = '', computedTotalQty, prodPlannedYields, setProdPlannedYields,
   previewIngredients, onClose, onLaunch
 }: Props) {
   const { colors } = useTheme();
@@ -402,6 +403,12 @@ export default function LaunchBatchModal({
               </Text>
             )}
 
+            {formulaConversionError ? (
+              <Text style={[styles.warningDisclaimer, { color: colors.danger, borderColor: colors.danger + '40' }]}>
+                {formulaConversionError} Batch launch is blocked until the product size and BOM basis are compatible.
+              </Text>
+            ) : null}
+
             {previewIngredients.length > 0 && (
               <View style={{ marginTop: 16, padding: 12, backgroundColor: colors.bg.secondary, borderRadius: 8, borderWidth: 1, borderColor: colors.border }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 8 }}>
@@ -442,7 +449,7 @@ export default function LaunchBatchModal({
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
               <Text style={styles.cancelBtnText}>Cancel</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.submitBtn} onPress={onLaunch}>
+            <TouchableOpacity style={styles.submitBtn} onPress={onLaunch} disabled={Boolean(formulaConversionError)}>
               <Text style={styles.submitBtnText}>Launch Batch</Text>
             </TouchableOpacity>
           </View>
