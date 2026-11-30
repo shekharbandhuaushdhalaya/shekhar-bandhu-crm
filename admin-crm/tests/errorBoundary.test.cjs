@@ -52,6 +52,9 @@ test('renders a supplied fallback after an error', () => {
 test('renders a recoverable error message and retry control', () => {
   const boundary = new ErrorBoundary({ children: React.createElement('Child') });
   boundary.state = { hasError: true, error: new Error('network failed') };
+  // The unit test invokes the handler without mounting a React tree; emulate
+  // React's state merge so the test verifies the reset payload, not lifecycle behavior.
+  boundary.setState = update => { boundary.state = { ...boundary.state, ...update }; };
   const tree = boundary.render();
   assert.ok(collectText(tree).includes('network failed'));
   const findRetry = node => {
