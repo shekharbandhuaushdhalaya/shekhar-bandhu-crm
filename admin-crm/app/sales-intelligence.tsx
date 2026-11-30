@@ -1,7 +1,7 @@
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, Alert, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
@@ -29,6 +29,7 @@ export default function SalesIntelligence() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [customerLoading, setCustomerLoading] = useState(false);
+  const customerRequestSequence = useRef(0);
 
   const load = async () => {
     setLoading(true); setError('');
@@ -55,15 +56,22 @@ export default function SalesIntelligence() {
   useEffect(() => { load(); }, []);
 
   const loadCustomer = async (id: string) => {
+    const requestId = ++customerRequestSequence.current;
     setCustomerId(id);
     setC360(null);
-    if (!id) return;
+    if (!id) {
+      setCustomerLoading(false);
+      return;
+    }
     setCustomerLoading(true);
     try {
-      setC360(await req(`/sales-intelligence/customers/${id}/360`));
+      const customerData = await req(`/sales-intelligence/customers/${id}/360`);
+      if (requestId === customerRequestSequence.current) setC360(customerData);
     } catch (e: any) {
-      Alert.alert('Customer 360', e.message);
-    } finally { setCustomerLoading(false); }
+      if (requestId === customerRequestSequence.current) Alert.alert('Customer 360', e.message);
+    } finally {
+      if (requestId === customerRequestSequence.current) setCustomerLoading(false);
+    }
   };
 
   const tabs = useMemo(() => [
@@ -110,8 +118,8 @@ export default function SalesIntelligence() {
           <>
             {customerId && c360 ? (
               <WorkspaceBreadcrumbs items={[
-                { label: 'Sales Intelligence', onPress: () => setCustomerId('') },
-                { label: 'Customer 360', onPress: () => setCustomerId('') },
+                { label: 'Sales Intelligence', onPress: () => loadCustomer('') },
+                { label: 'Customer 360', onPress: () => loadCustomer('') },
                 { label: c360?.summary?.name || 'Customer Details' }
               ]} />
             ) : null}
