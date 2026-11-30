@@ -1,11 +1,12 @@
 import { PageHeader as ScreenHeader } from '../components/PageHeader';
+import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
 import { WorkspaceLoading } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Modal, Alert, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Alert, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api, getApiBaseUrl } from '../utils/api';
@@ -88,7 +89,7 @@ function GstReturnsPage() {
               <Text style={[styles.tabBtnText, view === 'gstr1' && { color: '#fff', fontWeight: '700' }]}>GSTR-1 (Sales)</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.tabBtn, view === 'gstr3b' && { backgroundColor: colors.primary }]} onPress={() => setView('gstr3b')}>
-              <Text style={[styles.tabBtnText, view === 'gstr3b' && { color: '#fff', fontWeight: '700' }]}>GSTR-3B (Summary & ITC)</Text>
+              <Text style={[styles.tabBtnText, view === 'gstr3b' && { color: '#fff', fontWeight: '700' }]}>GSTR-3B (Summary)</Text>
             </TouchableOpacity>
           </View>
 
@@ -215,14 +216,18 @@ function GstReturnsPage() {
       </ScrollView>
 
       {/* Record ARN Modal */}
-      <Modal animationType="slide" presentationStyle="formSheet" visible={arnModalVisible} onRequestClose={() => setArnModalVisible(false)}>
-        <View style={{ flex: 1, backgroundColor: colors.bg.primary }}>
-          <View style={styles.modalHeader}>
-            <TouchableOpacity onPress={() => setArnModalVisible(false)}>
-              <Ionicons name="close" size={24} color={colors.text.primary} />
-            </TouchableOpacity>
-            <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>Record GST Portal ARN Evidence</Text>
-            <TouchableOpacity onPress={async () => {
+      <AppModal
+        visible={arnModalVisible}
+        onClose={() => setArnModalVisible(false)}
+        title="Record GST Portal ARN Evidence"
+        subtitle={months[month - 1] + ' ' + year + ' · ' + view.toUpperCase()}
+        size="md"
+        scrollable
+        footer={[
+          { label: 'Cancel', onPress: () => setArnModalVisible(false), variant: 'secondary' },
+          {
+            label: 'Record evidence',
+            onPress: async () => {
               if (filingSaving) return;
               if (!arnInput.trim()) {
                 alert('Please enter the application reference number (ARN)');
@@ -246,72 +251,71 @@ function GstReturnsPage() {
               } finally {
                 setFilingSaving(false);
               }
-            }}>
-              {filingSaving ? <ActivityIndicator size="small" color={colors.success} /> : <Ionicons name="checkmark" size={24} color={colors.success} />}
-            </TouchableOpacity>
+            },
+            primary: true,
+            loading: filingSaving,
+            disabled: filingSaving,
+          },
+        ]}
+      >
+        <View style={{ padding: Spacing.lg }}>
+          <View style={{ padding: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.warning + '10', marginBottom: 16 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>Evidence only — no portal submission or verification</Text>
+            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Complete the return on the GST portal first. Then record the ARN and attach the portal acknowledgement. This CRM stores the operator's evidence and cannot confirm that the portal accepted the return.</Text>
           </View>
-
-          <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
-            <View style={{ padding: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.warning + '10', marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>Evidence only — no portal submission or verification</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Complete the return on the GST portal first. Then record the ARN and attach the portal acknowledgement. This CRM stores the operator's evidence and cannot confirm that the portal accepted the return.</Text>
-            </View>
-            <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '800', marginBottom: 4 }}>Period</Text>
-            <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: 14 }}>{months[month - 1]} {year} - {view.toUpperCase()}</Text>
-
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 }}>Portal ARN (as shown on GST portal) *</Text>
-            <TextInput 
-              style={{ ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, color: colors.text.primary, marginBottom: 16 }}
-              placeholder="e.g. AA090726123456F"
-              value={arnInput}
-              onChangeText={setArnInput}
-            />
-
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 }}>Acknowledgement PDF Receipt (Optional)</Text>
-            {acknowledgementUrl ? (
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.border, marginBottom: 16 }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', flex: 1 }} numberOfLines={1}>Filing_Receipt.pdf</Text>
-                <TouchableOpacity onPress={() => setAcknowledgementUrl('')}>
-                  <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <TouchableOpacity 
-                style={{ height: 45, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '05', marginBottom: 16 }}
-                onPress={async () => {
-                  if (Platform.OS === 'web') {
-                    const input = document.createElement('input');
-                    input.type = 'file';
-                    input.accept = 'application/pdf,image/*';
-                    input.onchange = async (e: any) => {
-                      const file = e.target.files[0];
-                      if (!file) return;
-                      try {
-                        const reader = new FileReader();
-                        reader.onload = async () => {
-                          try {
-                            const uploadRes = await api.uploadFile(reader.result as string, file.name);
-                            setAcknowledgementUrl(uploadRes.url);
-                          } catch (err: any) { alert(err.message || 'Upload failed'); }
-                        };
-                        reader.readAsDataURL(file);
-                      } catch { alert('File read failed'); }
-                    };
-                    input.click();
-                  } else {
-                    Alert.prompt('File URL', 'Enter PDF Receipt URL:', [
-                      { text: 'Cancel' },
-                      { text: 'Save', onPress: (url?: string) => url && setAcknowledgementUrl(url) }
-                    ]);
-                  }
-                }}
-              >
-                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>+ Attach Portal Acknowledgement</Text>
+          <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '800', marginBottom: 4 }}>Period</Text>
+          <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: 14 }}>{months[month - 1]} {year} - {view.toUpperCase()}</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 }}>Portal ARN (as shown on GST portal) *</Text>
+          <TextInput
+            style={{ ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, color: colors.text.primary, marginBottom: 16 }}
+            placeholder="e.g. AA090726123456F"
+            value={arnInput}
+            onChangeText={setArnInput}
+          />
+          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 }}>Acknowledgement PDF Receipt (Optional)</Text>
+          {acknowledgementUrl ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.border, marginBottom: 16 }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', flex: 1 }} numberOfLines={1}>Filing_Receipt.pdf</Text>
+              <TouchableOpacity onPress={() => setAcknowledgementUrl('')}>
+                <Ionicons name="trash-outline" size={16} color={colors.danger} />
               </TouchableOpacity>
-            )}
-          </ScrollView>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={{ height: 45, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '05', marginBottom: 16 }}
+              onPress={async () => {
+                if (Platform.OS === 'web') {
+                  const input = document.createElement('input');
+                  input.type = 'file';
+                  input.accept = 'application/pdf,image/*';
+                  input.onchange = async (e: any) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    try {
+                      const reader = new FileReader();
+                      reader.onload = async () => {
+                        try {
+                          const uploadRes = await api.uploadFile(reader.result as string, file.name);
+                          setAcknowledgementUrl(uploadRes.url);
+                        } catch (err: any) { alert(err.message || 'Upload failed'); }
+                      };
+                      reader.readAsDataURL(file);
+                    } catch { alert('File read failed'); }
+                  };
+                  input.click();
+                } else {
+                  Alert.prompt('File URL', 'Enter PDF Receipt URL:', [
+                    { text: 'Cancel' },
+                    { text: 'Save', onPress: (url?: string) => url && setAcknowledgementUrl(url) }
+                  ]);
+                }
+              }}
+            >
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>+ Attach Portal Acknowledgement</Text>
+            </TouchableOpacity>
+          )}
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }
@@ -433,19 +437,24 @@ function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: 
         <InfoRow label="Net IGST Liability" value={`₹${(outward.igst || 0).toLocaleString('en-IN')}`} />
         <InfoRow label="Total Net Output Tax Liability" value={`₹${(outward.totalTax || 0).toLocaleString('en-IN')}`} isBold />
         <InfoRow label="Total Invoices Count" value={String(outward.invoiceCount || 0)} />
+        <InfoRow label="Sales / notes missing taxable base" value={String((outward.unquantifiedInvoiceBaseAmountCount || 0) + (outward.unquantifiedCreditDebitNoteBaseAmountCount || 0))} />
       </View>
 
       <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg }]}>
-        <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary, marginBottom: 12 }}>4. Eligible Input Tax Credit (ITC - Purchases)</Text>
+      <View style={{ padding: Spacing.md, marginBottom: Spacing.md, backgroundColor: colors.warning + '12', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.warning }}>
+        <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Purchase GST shown here is recorded invoice tax only. It is not a determination of eligible ITC. Supplier filing status, invoice matching, blocked-credit rules and statutory conditions must be checked separately before any return is prepared or filed.</Text>
+      </View>
+        <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary, marginBottom: 12 }}>4. Recorded Purchase GST (Eligibility Not Verified)</Text>
         <InfoRow label="Total Inward Taxable Value" value={`₹${(inward.taxableValue || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="ITC CGST" value={`₹${(inward.itcCGST || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="ITC SGST" value={`₹${(inward.itcSGST || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="ITC IGST" value={`₹${(inward.itcIGST || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Total Claimable ITC" value={`₹${(inward.totalITC || 0).toLocaleString('en-IN')}`} isBold />
+        <InfoRow label="Recorded Purchase CGST" value={`₹${(inward.itcCGST || 0).toLocaleString('en-IN')}`} />
+        <InfoRow label="Recorded Purchase SGST" value={`₹${(inward.itcSGST || 0).toLocaleString('en-IN')}`} />
+        <InfoRow label="Recorded Purchase IGST" value={`₹${(inward.itcIGST || 0).toLocaleString('en-IN')}`} />
+        <InfoRow label="Total Recorded Purchase GST" value={`₹${(inward.totalITC || 0).toLocaleString('en-IN')}`} isBold />
+        <InfoRow label="Purchases / notes missing taxable base" value={String((inward.unquantifiedInvoiceBaseAmountCount || 0) + (inward.unquantifiedCreditDebitNoteBaseAmountCount || 0))} />
       </View>
 
       <View style={{ padding: Spacing.lg, backgroundColor: netPayable >= 0 ? colors.warning + '15' : colors.success + '15', borderRadius: Radius.lg, borderWidth: 1, borderColor: netPayable >= 0 ? colors.warning : colors.success }}>
-        <InfoRow label="Net Tax Payable (Outward Tax - Inward ITC)" value={`₹${netPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`} isBold />
+        <InfoRow label="Indicative Difference (Outward Tax - Recorded Purchase GST)" value={`₹${netPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`} isBold />
       </View>
     </View>
   );

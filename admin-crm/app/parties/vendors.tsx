@@ -1364,6 +1364,7 @@ export default function VendorsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   // Initial-load flag so DataTable shows its skeleton instead of an empty table.
   const [listLoading, setListLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [selectedVend, setSelectedVend] = useState<Vendor | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
   const [ledgerVisible, setLedgerVisible] = useState(false);
@@ -1382,6 +1383,8 @@ export default function VendorsScreen() {
   const limit = 50;
 
   const load = useCallback(async () => {
+    if (page === 1) setListLoading(true);
+    else setLoadingMore(true);
     try {
       const res = await api.getVendors(debouncedSearch, page, limit);
       if (res && res.data) {
@@ -1399,6 +1402,7 @@ export default function VendorsScreen() {
       alert(err.message || 'Failed to load vendors. Please retry.');
     } finally {
       setListLoading(false);
+      setLoadingMore(false);
       setRefreshing(false);
     }
   }, [debouncedSearch, page]);
@@ -1563,10 +1567,10 @@ export default function VendorsScreen() {
             isLoading={listLoading}
             isRefreshing={refreshing}
             onRefresh={onRefresh}
-            onLoadMore={() => {
-              if (page < totalPages) setPage(p => p + 1);
-            }}
-            isLoadingMore={page < totalPages}
+            onLoadMore={page < totalPages ? () => {
+              if (!loadingMore) setPage(p => p + 1);
+            } : undefined}
+            isLoadingMore={loadingMore}
             onRowPress={(v) => { setSelectedVend(v); setLedgerVisible(true); }}
             ListEmptyComponent={
               <EmptyState 

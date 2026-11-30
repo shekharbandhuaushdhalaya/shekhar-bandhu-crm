@@ -1734,6 +1734,7 @@ export default function SaleInvoicesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   // Initial-load flag so DataTable shows its skeleton instead of an empty table.
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [selectedInv, setSelectedInv] = useState<Invoice | null>(null);
   const [invoiceToEdit, setInvoiceToEdit] = useState<Invoice | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
@@ -1754,6 +1755,8 @@ export default function SaleInvoicesScreen() {
   const modeFilter = 'regular';
 
   const load = useCallback(async () => {
+    if (page === 1) setLoading(true);
+    else setLoadingMore(true);
     try {
       const [resInvoices, resCustomers] = await Promise.all([
         api.getSaleInvoices(debouncedSearch, modeFilter, page, limit),
@@ -1775,6 +1778,7 @@ export default function SaleInvoicesScreen() {
       alert(err.message || 'Failed to load sale invoices. Please retry.');
     } finally {
       setLoading(false);
+      setLoadingMore(false);
       setRefreshing(false);
     }
   }, [debouncedSearch, modeFilter, page]);
@@ -1976,9 +1980,9 @@ export default function SaleInvoicesScreen() {
             isRefreshing={refreshing}
             onRefresh={onRefresh}
             onLoadMore={() => {
-              if (page < totalPages) setPage(p => p + 1);
+              if (page < totalPages && !loadingMore) setPage(p => p + 1);
             }}
-            isLoadingMore={page < totalPages}
+            isLoadingMore={loadingMore}
             onRowPress={(item) => { setSelectedInv(item); setDetailVisible(true); }}
             ListEmptyComponent={
               <EmptyState 

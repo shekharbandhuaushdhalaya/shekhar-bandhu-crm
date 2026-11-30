@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Modal, Alert } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PageHeader as ScreenHeader } from '../components/PageHeader';
+import { AppModal } from '../components/AppModal';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { AppText as Text } from '../components/AppText';
@@ -30,19 +31,24 @@ export default function SalesReturnsPage() {
   const [reviewIndex, setReviewIndex] = useState(0);
   const [disposition, setDisposition] = useState<'approved' | 'rejected'>('approved');
   const [reviewNotes, setReviewNotes] = useState('');
+  const loadRequestSequence = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestSequence.current;
     try {
       setLoading(true);
       setError('');
       const [rows, challanRows] = await Promise.all([api.getSalesReturns(), api.getChallans()]);
+      if (requestId !== loadRequestSequence.current) return;
       setReturns(Array.isArray(rows) ? rows : []);
       setChallans((Array.isArray(challanRows) ? challanRows : []).filter((c: any) =>
         c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted'
       ));
     } catch (e: any) {
-      setError(e?.message || 'Unable to load sales returns');
-    } finally { setLoading(false); }
+      if (requestId === loadRequestSequence.current) setError(e?.message || 'Unable to load sales returns');
+    } finally {
+      if (requestId === loadRequestSequence.current) setLoading(false);
+    }
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -186,91 +192,94 @@ export default function SalesReturnsPage() {
         ))}
       </ScrollView>
 
-      <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => setModal(null)}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <View style={styles.row}>
-              <Text style={styles.modalTitle}>{modal === 'create' ? 'Create sales return' : modal === 'qc' ? 'Returned-stock QA review' : 'Reverse sales return'}</Text>
-              <TouchableOpacity onPress={() => setModal(null)}><Ionicons name="close" size={22} color={colors.text.primary} /></TouchableOpacity>
-            </View>
-            <ScrollView keyboardShouldPersistTaps="handled">
-              {modal === 'create' ? (
+      <AppModal
+        visible={modal !== null}
+        onClose={() => setModal(null)}
+        title={modal === 'create' ? 'Create sales return' : modal === 'qc' ? 'Returned-stock QA review' : 'Reverse sales return'}
+        size="md"
+        scrollable
+        footer={[
+          { label: 'Cancel', onPress: () => setModal(null), variant: 'secondary' },
+          {
+            label: modal === 'create' ? 'Save draft' : modal === 'qc' ? 'Record QA disposition' : 'Reverse return',
+            onPress: modal === 'create' ? createDraft : modal === 'qc' ? saveQc : saveReversal,
+            primary: true,
+            loading: saving,
+            disabled: saving,
+            variant: modal === 'reverse' ? 'danger' : 'primary',
+          },
+        ]}
+      >
+        <View style={{ padding: Spacing.lg }}>
+          {modal === 'create' ? (
+            <>
+              {!selectedChallan ? (
                 <>
-                  {!selectedChallan ? (
+                  <Text style={styles.fieldLabel}>Select original posted Sale Challan</Text>
+                  {postedChallans.map(c => (
+                    <TouchableOpacity key={c._id} style={styles.choice} onPress={() => setSelectedChallan(c)}>
+                      <Text style={styles.choiceTitle}>{c.challanNo || c._id}</Text>
+                      <Text style={styles.muted}>{c.customerName || c.partyName || 'Customer'} · {new Date(c.date || c.createdAt).toLocaleDateString('en-IN')}</Text>
+                    </TouchableOpacity>
+                  ))}
+                  {postedChallans.length === 0 ? <Text style={styles.empty}>No posted sale Challans available.</Text> : null}
+                </>
+              ) : (
+                <>
+                  <TouchableOpacity onPress={() => { setSelectedChallan(null); setSelectedItem(null); }}>
+                    <Text style={styles.linkText}>← Choose a different Challan ({selectedChallan.challanNo || selectedChallan._id})</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.fieldLabel}>Select returned item and batch</Text>
+                  {(selectedChallan.items || []).map((item: any, index: number) => (
+                    <TouchableOpacity key={index} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
+                      <Text style={styles.choiceTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
+                      <Text style={styles.muted}>Dispatched qty {item.qty} · rate ₹{item.rate || 0}</Text>
+                    </TouchableOpacity>
+                  ))}
+                  {selectedItem ? (
                     <>
-                      <Text style={styles.fieldLabel}>Select original posted Sale Challan</Text>
-                      {postedChallans.map(c => (
-                        <TouchableOpacity key={c._id} style={styles.choice} onPress={() => setSelectedChallan(c)}>
-                          <Text style={styles.choiceTitle}>{c.challanNo || c._id}</Text>
-                          <Text style={styles.muted}>{c.customerName || c.partyName || 'Customer'} · {new Date(c.date || c.createdAt).toLocaleDateString('en-IN')}</Text>
-                        </TouchableOpacity>
-                      ))}
-                      {postedChallans.length === 0 ? <Text style={styles.empty}>No posted sale Challans available.</Text> : null}
+                      <Text style={styles.fieldLabel}>Return quantity</Text>
+                      <TextInput value={qty} onChangeText={setQty} keyboardType="decimal-pad" placeholder="Quantity" />
+                      <Text style={styles.fieldLabel}>Reported condition</Text>
+                      <View style={styles.wrap}>
+                        {(['saleable','damaged','expired','other'] as ReturnCondition[]).map(value => (
+                          <TouchableOpacity key={value} style={[styles.chip, condition === value ? styles.chipSelected : null]} onPress={() => setCondition(value)}>
+                            <Text style={[styles.chipText, condition === value ? styles.chipTextSelected : null]}>{value}</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                      <Text style={styles.fieldLabel}>Return reason</Text>
+                      <TextInput value={reason} onChangeText={setReason} placeholder="Reason for return" multiline />
                     </>
-                  ) : (
-                    <>
-                      <TouchableOpacity onPress={() => { setSelectedChallan(null); setSelectedItem(null); }}>
-                        <Text style={styles.linkText}>← Choose a different Challan ({selectedChallan.challanNo || selectedChallan._id})</Text>
-                      </TouchableOpacity>
-                      <Text style={styles.fieldLabel}>Select returned item and batch</Text>
-                      {(selectedChallan.items || []).map((item: any, index: number) => (
-                        <TouchableOpacity key={index} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
-                          <Text style={styles.choiceTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
-                          <Text style={styles.muted}>Dispatched qty {item.qty} · rate ₹{item.rate || 0}</Text>
-                        </TouchableOpacity>
-                      ))}
-                      {selectedItem ? (
-                        <>
-                          <Text style={styles.fieldLabel}>Return quantity</Text>
-                          <TextInput value={qty} onChangeText={setQty} keyboardType="decimal-pad" placeholder="Quantity" />
-                          <Text style={styles.fieldLabel}>Reported condition</Text>
-                          <View style={styles.wrap}>
-                            {(['saleable','damaged','expired','other'] as ReturnCondition[]).map(value => (
-                              <TouchableOpacity key={value} style={[styles.chip, condition === value ? styles.chipSelected : null]} onPress={() => setCondition(value)}>
-                                <Text style={[styles.chipText, condition === value ? styles.chipTextSelected : null]}>{value}</Text>
-                              </TouchableOpacity>
-                            ))}
-                          </View>
-                          <Text style={styles.fieldLabel}>Return reason</Text>
-                          <TextInput value={reason} onChangeText={setReason} placeholder="Reason for return" multiline />
-                        </>
-                      ) : null}
-                    </>
-                  )}
+                  ) : null}
                 </>
-              ) : null}
-              {modal === 'qc' ? (
-                <>
-                  <Text style={styles.muted}>Return {reviewReturn?.returnNo} · line {reviewIndex + 1}. The return poster cannot approve this stock.</Text>
-                  <Text style={styles.fieldLabel}>Independent QA disposition</Text>
-                  <View style={styles.wrap}>
-                    {(['approved','rejected'] as const).map(value => (
-                      <TouchableOpacity key={value} style={[styles.chip, disposition === value ? styles.chipSelected : null]} onPress={() => setDisposition(value)}>
-                        <Text style={[styles.chipText, disposition === value ? styles.chipTextSelected : null]}>{value}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                  <Text style={styles.fieldLabel}>Inspection notes / evidence</Text>
-                  <TextInput value={reviewNotes} onChangeText={setReviewNotes} placeholder="Describe identity, condition and inspection evidence" multiline />
-                </>
-              ) : null}
-              {modal === 'reverse' ? (
-                <>
-                  <Text style={styles.muted}>Return {reviewReturn?.returnNo}. Reversal is blocked if the returned stock has already been consumed.</Text>
-                  <Text style={styles.fieldLabel}>Substantive reversal reason</Text>
-                  <TextInput value={reason} onChangeText={setReason} placeholder="Explain why this posted return must be reversed" multiline />
-                </>
-              ) : null}
-            </ScrollView>
-            <View style={styles.modalActions}>
-              <TouchableOpacity style={styles.secondaryButton} onPress={() => setModal(null)}><Text style={styles.secondaryButtonText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.primaryButton} disabled={saving} onPress={modal === 'create' ? createDraft : modal === 'qc' ? saveQc : saveReversal}>
-                {saving ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.primaryButtonText}>{modal === 'create' ? 'Save draft' : modal === 'qc' ? 'Record QA disposition' : 'Reverse return'}</Text>}
-              </TouchableOpacity>
-            </View>
-          </View>
+              )}
+            </>
+          ) : null}
+          {modal === 'qc' ? (
+            <>
+              <Text style={styles.muted}>Return {reviewReturn?.returnNo} · line {reviewIndex + 1}. The return poster cannot approve this stock.</Text>
+              <Text style={styles.fieldLabel}>Independent QA disposition</Text>
+              <View style={styles.wrap}>
+                {(['approved','rejected'] as const).map(value => (
+                  <TouchableOpacity key={value} style={[styles.chip, disposition === value ? styles.chipSelected : null]} onPress={() => setDisposition(value)}>
+                    <Text style={[styles.chipText, disposition === value ? styles.chipTextSelected : null]}>{value}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text style={styles.fieldLabel}>Inspection notes / evidence</Text>
+              <TextInput value={reviewNotes} onChangeText={setReviewNotes} placeholder="Describe identity, condition and inspection evidence" multiline />
+            </>
+          ) : null}
+          {modal === 'reverse' ? (
+            <>
+              <Text style={styles.muted}>Return {reviewReturn?.returnNo}. Reversal is blocked if the returned stock has already been consumed.</Text>
+              <Text style={styles.fieldLabel}>Substantive reversal reason</Text>
+              <TextInput value={reason} onChangeText={setReason} placeholder="Explain why this posted return must be reversed" multiline />
+            </>
+          ) : null}
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

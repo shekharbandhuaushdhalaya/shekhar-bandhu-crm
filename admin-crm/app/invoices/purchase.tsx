@@ -461,41 +461,11 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
               </TouchableOpacity>
             )}
 
-            {/* Toggle Payment Status */}
+            {/* Payment status is driven by recorded payment allocations, not manual invoice edits. */}
             {invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid' && (
-              <TouchableOpacity
-                style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.success }]}
-                onPress={async () => {
-                  try {
-                    await api.updatePurchaseInvoice(invoice._id, { status: 'paid' });
-                    onDeleted(); // Reload parent
-                    onClose();
-                  } catch (err: any) {
-                    alert(err.message || 'Failed to update payment status');
-                  }
-                }}
-              >
-                <Ionicons name="cash-outline" size={18} color="#fff" />
-                <Text style={styles.printBtnText}>Mark Paid</Text>
-              </TouchableOpacity>
-            )}
-
-            {invoice.isFinalized && invoice.status?.toLowerCase() === 'paid' && (
-              <TouchableOpacity
-                style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.warning }]}
-                onPress={async () => {
-                  try {
-                    await api.updatePurchaseInvoice(invoice._id, { status: 'pending' });
-                    onDeleted(); // Reload parent
-                    onClose();
-                  } catch (err: any) {
-                    alert(err.message || 'Failed to update payment status');
-                  }
-                }}
-              >
-                <Ionicons name="alert-circle-outline" size={18} color="#fff" />
-                <Text style={styles.printBtnText}>Mark Unpaid</Text>
-              </TouchableOpacity>
+              <Text style={{ ...Typography.caption, color: colors.text.secondary, alignSelf: 'center', paddingHorizontal: 8 }}>
+                Record supplier payments in the Payments module; the invoice balance updates from payment allocations.
+              </Text>
             )}
 
             {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
@@ -1721,6 +1691,7 @@ export default function PurchaseInvoicesScreen() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const [fyFilter, setFyFilter] = useListState('purchases_fyFilter', 'All');
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   
   const [refreshing, setRefreshing] = useState(false);
   const [selectedInv, setSelectedInv] = useState<Invoice | null>(null);
@@ -1743,6 +1714,8 @@ export default function PurchaseInvoicesScreen() {
   const limit = 50;
 
   const load = useCallback(async () => {
+    if (page === 1) setLoading(true);
+    else setLoadingMore(true);
     try {
       const [res, vends, rms] = await Promise.all([
         api.getPurchaseInvoices(debouncedSearch, modeFilter, page, limit),
@@ -1768,6 +1741,7 @@ export default function PurchaseInvoicesScreen() {
       alert(err.message || 'Failed to load purchase invoices. Please retry.');
     } finally {
       setLoading(false);
+      setLoadingMore(false);
       setRefreshing(false);
     }
   }, [debouncedSearch, modeFilter, page]);
@@ -1967,9 +1941,9 @@ export default function PurchaseInvoicesScreen() {
             isRefreshing={refreshing}
             onRefresh={onRefresh}
             onLoadMore={() => {
-              if (page < totalPages) setPage(p => p + 1);
+              if (page < totalPages && !loadingMore) setPage(p => p + 1);
             }}
-            isLoadingMore={page < totalPages}
+            isLoadingMore={loadingMore}
             onRowPress={(item) => { setSelectedInv(item); setDetailVisible(true); }}
             ListEmptyComponent={
               <EmptyState 

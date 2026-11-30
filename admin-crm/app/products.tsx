@@ -71,7 +71,6 @@ export default function ProductsScreen() {
   const { showToast } = useToast();
 
   const [page, setPage] = useListState('products_page', 1);
-  const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const loadRequestId = useRef(0);
@@ -85,7 +84,6 @@ export default function ProductsScreen() {
       const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
       setProducts(list);
       setPage(1);
-      setTotalPages(totalP);
       setHasMore(totalP > 1 || list.length === 50);
     } catch (e: any) {
       if (requestId === loadRequestId.current) {
@@ -115,7 +113,6 @@ export default function ProductsScreen() {
         return [...prev, ...nextItems];
       });
       setPage(nextPage);
-      setTotalPages(totalP);
       setHasMore(nextPage < totalP || list.length === 50);
     } catch (e: any) {
       if (requestId === loadRequestId.current) {
@@ -354,21 +351,12 @@ export default function ProductsScreen() {
                 isLoading={loading}
                 isRefreshing={refreshing}
                 onRefresh={onRefresh}
+                onLoadMore={hasMore ? handleLoadMore : undefined}
+                isLoadingMore={loadingMore}
                 ListEmptyComponent={
                   <EmptyState title={<>No products found</>} actionLabel="Add Product" onAction={() => { setSelectedProd(null); setIsEditing(false); setAddVisible(true); }} />
                 }
               />
-              {hasMore && (
-                <TouchableOpacity
-                  style={{ padding: 12, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', marginTop: 10 }}
-                  disabled={loadingMore}
-                  onPress={handleLoadMore}
-                >
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>
-                    {loadingMore ? 'Loading More...' : `Load More Products (Page ${page + 1} of ${totalPages})`}
-                  </Text>
-                </TouchableOpacity>
-              )}
             </View>
           </View>
 

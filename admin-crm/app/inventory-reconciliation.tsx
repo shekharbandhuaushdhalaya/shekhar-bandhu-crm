@@ -39,7 +39,10 @@ export default function InventoryReconciliationScreen() {
       if (requestId === requestIdRef.current) setLoading(false);
     }
   }, []);
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => {
+    load();
+    return () => { requestIdRef.current += 1; };
+  }, [load]));
 
   if (loading && !report) return <WorkspaceLoading title="Checking inventory integrity" message="Comparing inventory slots with the append-only stock ledger." />;
   if (error && !report) return <WorkspaceError message={error} onRetry={load} />;

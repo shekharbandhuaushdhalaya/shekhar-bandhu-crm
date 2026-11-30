@@ -80,6 +80,7 @@ export default function SalesCRMScreen() {
   const [tgtError, setTgtError] = useState('');
 
   const loadRequestRef = useRef(0);
+  const refreshRequestRef = useRef(0);
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     const results = await Promise.allSettled([
@@ -109,12 +110,13 @@ export default function SalesCRMScreen() {
 
   useEffect(() => { load(); }, [load]);
   const onRefresh = useCallback(async () => {
+    const refreshId = ++refreshRequestRef.current;
     api.clearCache();
     setRefreshing(true);
     try {
       await load();
     } finally {
-      setRefreshing(false);
+      if (refreshId === refreshRequestRef.current) setRefreshing(false);
     }
   }, [load]);
 

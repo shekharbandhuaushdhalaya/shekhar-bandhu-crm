@@ -10,6 +10,8 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { PageHeader } from '../components/PageHeader';
+import { ListToolbar } from '../components/ListToolbar';
+import { useDebouncedValue } from '../utils/useDebouncedValue';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -19,6 +21,7 @@ export default function InventoryDispatchScreen() {
   const isDesktop = winWidth > 768;
 
   const [refreshing, setRefreshing] = useState(false);
+  const refreshRequestRef = useRef(0);
 
   // ── Dispatches ──
   const [dispatches, setDispatches] = useState<Dispatch[]>([]);
@@ -28,6 +31,7 @@ export default function InventoryDispatchScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [dispStatusFilter, setDispStatusFilter] = useState('all');
   const [dispSearch, setDispSearch] = useState('');
+  const debouncedDispSearch = useDebouncedValue(dispSearch, 300);
   const [showDispModal, setShowDispModal] = useState(false);
   const [selectedChallan, setSelectedChallan] = useState<Challan | null>(null);
   const [transporter, setTransporter] = useState('');
@@ -56,7 +60,7 @@ export default function InventoryDispatchScreen() {
     setLoadError('');
     try {
       const [disps, dead, allChallans] = await Promise.all([
-        api.getDispatches(dispStatusFilter, dispSearch),
+        api.getDispatches(dispStatusFilter, debouncedDispSearch),
         api.getDeadStock(),
         api.getChallans('', 'all'),
       ]);
@@ -70,13 +74,16 @@ export default function InventoryDispatchScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
-  }, [dispStatusFilter, dispSearch]);
+  }, [dispStatusFilter, debouncedDispSearch]);
 
   useEffect(() => { load(); }, [load]);
   const onRefresh = useCallback(async () => {
+    const requestId = ++refreshRequestRef.current;
     api.clearCache();
     setRefreshing(true);
-    try { await load(); } finally { setRefreshing(false); }
+    try { await load(); } finally {
+      if (requestId === refreshRequestRef.current) setRefreshing(false);
+    }
   }, [load]);
 
   // Dispatch creation
@@ -157,9 +164,12 @@ export default function InventoryDispatchScreen() {
               ))}
             </View>
 
-            {/* Actions/Filters */}
-            <View style={styles.card}>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
+            <ListToolbar
+              searchValue={dispSearch}
+              onSearchChange={setDispSearch}
+              searchPlaceholder="Search dispatch, challan or transporter..."
+              itemCount={dispatches.length}
+              renderFilters={() => (
                 <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                   {(['all', 'dispatched', 'in_transit', 'delivered', 'returned'] as const).map(s => (
                     <TouchableOpacity key={s} style={[styles.filterChip, dispStatusFilter === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispStatusFilter(s)}>
@@ -167,12 +177,14 @@ export default function InventoryDispatchScreen() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <TouchableOpacity style={styles.addBtn} onPress={() => { setSelectedChallan(null); setShowDispModal(true); }}>
-                  <Ionicons name="add" size={16} color="#fff" />
-                  <Text style={styles.addBtnText}>Create Dispatch</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+              )}
+              primaryAction={{
+                label: 'Create Dispatch',
+                icon: 'add',
+                onPress: () => { setSelectedChallan(null); setShowDispModal(true); },
+              }}
+              containerStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: Spacing.md }}
+            />
 
             {/* List */}
             {dispatches.length === 0 ? (

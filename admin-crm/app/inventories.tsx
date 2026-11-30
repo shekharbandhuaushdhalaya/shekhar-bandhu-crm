@@ -10,7 +10,7 @@ import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Modal, KeyboardAvoidingView, Platform, Pressable, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Shadows, LightColors, Typography, getStatusTone } from '../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { useToast } from '../utils/ToastContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { api, Warehouse, InventoryEntry, ConsolidatedInventory, StockLedger, Product, DeadStockItem } from '../utils/api';
@@ -1928,7 +1928,7 @@ export default function InventoriesScreen() {
                     render: (item: any) => (
                       <StatusPill  label={<>
                           {item.status.toUpperCase()}
-                        </>} tone={getStatusTone(item.status)} />
+                        </>} status={item.status} />
                     )
                   },
                   {
@@ -2054,7 +2054,7 @@ export default function InventoriesScreen() {
                           {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN') : ''}
                         </Text>
                       </View>
-                      <StatusPill  label={<>{item.status.toUpperCase()}</>} tone={getStatusTone(item.status)} />
+                      <StatusPill  label={<>{item.status.toUpperCase()}</>} status={item.status} />
                     </View>
                     <View style={{ backgroundColor: colors.bg.secondary, padding: 8, borderRadius: Radius.sm, gap: 4 }}>
                       <Text style={[styles.tableCell, { ...Typography.caption, fontWeight: '700', paddingLeft: 0 }]}>{item.fromWarehouseName} → {item.toWarehouseName}</Text>
