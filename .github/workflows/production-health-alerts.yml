@@ -15,7 +15,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: production-alerts-${{ github.event_name }}-${{ github.ref }}
+  group: production-alerts-\${{ github.event_name }}-\${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -25,20 +25,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check API, admin frontend and public website
+      - name: Check API and admin frontend
         id: probe
         shell: bash
         env:
-          API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL || 'https://shekhar-bandhu-crm-backend.onrender.com/api' }}
-          ADMIN_URL: ${{ vars.PRODUCTION_ADMIN_URL || 'https://shekhar-bandhu-crm.vercel.app' }}
-          PUBLIC_SITE_URL: ${{ vars.PRODUCTION_PUBLIC_SITE_URL || '' }}
+          API_BASE_URL: \${{ vars.PRODUCTION_API_BASE_URL || 'https://shekhar-bandhu-crm-backend.onrender.com/api' }}
+          ADMIN_URL: \${{ vars.PRODUCTION_ADMIN_URL || 'https://shekhar-bandhu-crm.vercel.app' }}
+          PUBLIC_SITE_URL: \${{ vars.PRODUCTION_PUBLIC_SITE_URL || '' }}
         run: |
-          set -u
+          set +euo pipefail
           healthy=true
           report=""
           probe() {
             local name="$1" url="$2" kind="$3" code="000" rc=0 ok=false body
-            body="$(mktemp)"
+            body="$(mktemp)" || { healthy=false; report+="$name: probe setup failed"$'\n'; return 0; }
             for attempt in 1 2 3; do
               if code="$(curl -sS --connect-timeout 5 --max-time 15 -o "$body" -w '%{http_code}' "$url" 2>/dev/null)"; then
                 rc=0
@@ -64,169 +64,14 @@ jobs:
               report+="$name: FAILED (HTTP $code after 3 attempts)"$'\n'
             fi
           }
-          api="${API_BASE_URL%/}"
+          api="\${API_BASE_URL%/}"
           probe "API liveness" "$api/health" health
           probe "API readiness / MongoDB" "$api/ready" ready
-          probe "Admin frontend" "${ADMIN_URL%/}" http
+          probe "Admin frontend" "\${ADMIN_URL%/}" http
           if [[ -n "$PUBLIC_SITE_URL" ]]; then
-            probe "Public website" "${PUBLIC_SITE_URL%/}" http
+            probe "Public website" "\${PUBLIC_SITE_URL%/}" http
           else
-            report+="Public website: skipped (PRODUCTION_PUBLIC_SITE_URL is not configured)"
-          printf 'healthy=%s\n' "$healthy" >> "$GITHUB_OUTPUT"
-          {
-            echo "details<<ALERT_DETAILS"
-            printf '%s' "$report"
-            echo "ALERT_DETAILS"
-          } >> "$GITHUB_OUTPUT"
-      - name: Create or retain one production health alert
-        if: always() && steps.probe.outputs.healthy != 'true'
-        uses: actions/github-script@v7
-        env:
-          ALERT_DETAILS: ${{ steps.probe.outputs.details }}
-        with:
-          script: |
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const title = "[production] Service health check is failing";
-            const label = "production-alert";
-            const { data: openIssues } = await github.rest.issues.listForRepo({
-              owner, repo, state: "open", per_page: 100
-            });
-            const existing = openIssues.find(item => !item.pull_request && item.title === title);
-            if (!existing) {
-              try {
-                await github.rest.issues.getLabel({ owner, repo, name: label });
-              } catch (error) {
-                if (error.status !== 404) throw error;
-                await github.rest.issues.createLabel({
-                  owner, repo, name: label, color: "B60205",
-                  description: "Automated production deployment and health alerts"
-                });
-              }
-              const runUrl = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`;
-              await github.rest.issues.create({
-                owner, repo, title,
-                labels: [label],
-                body: [
-                  "Automated production monitoring detected an unhealthy service.",
-                  "",
-                  "The monitor retries each probe three times before opening this alert.",
-                  "",
-                  "## Probe results",
-                  process.env.ALERT_DETAILS,
-                  "## Context",
-                  `- Checked at: ${new Date().toISOString()}`,
-                  `- Workflow run: ${runUrl}`,
-                  "",
-                  "Investigate the Render deployment, Vercel deployments, MongoDB connectivity and application logs. Close this issue only after the monitor reports recovery."
-                ].join("\n")
-              });
-            }
-      - name: Close the production health alert after recovery
-        if: always() && steps.probe.outputs.healthy == 'true'
-        uses: actions/github-script@v7
-        env:
-          ALERT_DETAILS: ${{ steps.probe.outputs.details }}
-        with:
-          script: |
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const title = "[production] Service health check is failing";
-            const { data: openIssues } = await github.rest.issues.listForRepo({
-              owner, repo, state: "open", per_page: 100
-            });
-            const existing = openIssues.find(item => !item.pull_request && item.title === title);
-            if (existing) {
-              await github.rest.issues.createComment({
-                owner, repo, issue_number: existing.number,
-                body: [
-                  "Production monitoring has recovered; all configured probes passed.",
-                  "",
-                  process.env.ALERT_DETAILS,
-                  `Recovered at: ${new Date().toISOString()}`
-                ].join("\n")
-              });
-              await github.rest.issues.update({
-                owner, repo, issue_number: existing.number, state: "closed",
-                state_reason: "completed"
-              });
-            }
-
-  deployment-gate-failure:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
-    name: Alert when production deployment checks fail
-    runs-on: ubuntu-latest
-    steps:
-      - name: Create or retain deployment-blocked alert
-        uses: actions/github-script@v7
-        env:
-          FAILED_WORKFLOW: ${{ github.event.workflow_run.name }}
-          FAILED_BRANCH: ${{ github.event.workflow_run.head_branch }}
-          FAILED_SHA: ${{ github.event.workflow_run.head_sha }}
-          FAILED_URL: ${{ github.event.workflow_run.html_url }}
-          FAILED_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-        with:
-          script: |
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const title = "[deployment] Production release checks failed";
-            const label = "production-alert";
-            const { data: openIssues } = await github.rest.issues.listForRepo({
-              owner, repo, state: "open", per_page: 100
-            });
-            if (!openIssues.some(item => !item.pull_request && item.title === title)) {
-              try {
-                await github.rest.issues.getLabel({ owner, repo, name: label });
-              } catch (error) {
-                if (error.status !== 404) throw error;
-                await github.rest.issues.createLabel({
-                  owner, repo, name: label, color: "B60205",
-                  description: "Automated production deployment and health alerts"
-                });
-              }
-              await github.rest.issues.create({
-                owner, repo, title, labels: [label],
-                body: [
-                  "The production quality workflow completed unsuccessfully. Render is configured to deploy only when checks pass, so this release should remain blocked.",
-                  "",
-                  `- Workflow: ${process.env.FAILED_WORKFLOW}`,
-                  `- Branch: ${process.env.FAILED_BRANCH}`,
-                  `- Commit: ${process.env.FAILED_SHA}`,
-                  `- Conclusion: ${process.env.FAILED_CONCLUSION}`,
-                  `- Run: ${process.env.FAILED_URL}`,
-                  "",
-                  "Investigate the failed checks before attempting a release."
-                ].join("\n")
-              });
-            }
-
-  deployment-gate-recovery:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
-    name: Resolve deployment-blocked alert after checks recover
-    runs-on: ubuntu-latest
-    steps:
-      - name: Close resolved deployment-blocked alert
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const title = "[deployment] Production release checks failed";
-            const { data: openIssues } = await github.rest.issues.listForRepo({
-              owner, repo, state: "open", per_page: 100
-            });
-            const existing = openIssues.find(item => !item.pull_request && item.title === title);
-            if (existing) {
-              await github.rest.issues.createComment({
-                owner, repo, issue_number: existing.number,
-                body: `The production quality workflow passed on ${context.payload.workflow_run.head_sha}. The deployment-gate alert is resolved.`
-              });
-              await github.rest.issues.update({
-                owner, repo, issue_number: existing.number, state: "closed",
-                state_reason: "completed"
-              });
-            }
-\n'
+            report+="Public website: skipped (PRODUCTION_PUBLIC_SITE_URL is not configured)"$'\n'
           fi
           printf 'healthy=%s\n' "$healthy" >> "$GITHUB_OUTPUT"
           {
@@ -238,7 +83,7 @@ jobs:
         if: always() && steps.probe.outputs.healthy != 'true'
         uses: actions/github-script@v7
         env:
-          ALERT_DETAILS: ${{ steps.probe.outputs.details }}
+          ALERT_DETAILS: \${{ steps.probe.outputs.details }}
         with:
           script: |
             const owner = context.repo.owner;
@@ -259,22 +104,21 @@ jobs:
                   description: "Automated production deployment and health alerts"
                 });
               }
-              const runUrl = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`;
+              const runUrl = \`https://github.com/\${owner}/\${repo}/actions/runs/\${context.runId}\`;
               await github.rest.issues.create({
-                owner, repo, title,
-                labels: [label],
+                owner, repo, title, labels: [label],
                 body: [
                   "Automated production monitoring detected an unhealthy service.",
                   "",
-                  "The monitor retries each probe three times before opening this alert.",
+                  "Each configured probe is retried three times before an alert is opened.",
                   "",
                   "## Probe results",
-                  process.env.ALERT_DETAILS,
+                  process.env.ALERT_DETAILS || "The probe step failed before producing results; inspect the workflow logs.",
                   "## Context",
-                  `- Checked at: ${new Date().toISOString()}`,
-                  `- Workflow run: ${runUrl}`,
+                  \`- Checked at: \${new Date().toISOString()}\`,
+                  \`- Workflow run: \${runUrl}\`,
                   "",
-                  "Investigate the Render deployment, Vercel deployments, MongoDB connectivity and application logs. Close this issue only after the monitor reports recovery."
+                  "Investigate the Render deployment, Vercel deployment, MongoDB connectivity and application logs. The alert is deduplicated and closes automatically after all configured probes recover."
                 ].join("\n")
               });
             }
@@ -282,7 +126,7 @@ jobs:
         if: always() && steps.probe.outputs.healthy == 'true'
         uses: actions/github-script@v7
         env:
-          ALERT_DETAILS: ${{ steps.probe.outputs.details }}
+          ALERT_DETAILS: \${{ steps.probe.outputs.details }}
         with:
           script: |
             const owner = context.repo.owner;
@@ -299,7 +143,7 @@ jobs:
                   "Production monitoring has recovered; all configured probes passed.",
                   "",
                   process.env.ALERT_DETAILS,
-                  `Recovered at: ${new Date().toISOString()}`
+                  \`Recovered at: \${new Date().toISOString()}\`
                 ].join("\n")
               });
               await github.rest.issues.update({
@@ -316,11 +160,11 @@ jobs:
       - name: Create or retain deployment-blocked alert
         uses: actions/github-script@v7
         env:
-          FAILED_WORKFLOW: ${{ github.event.workflow_run.name }}
-          FAILED_BRANCH: ${{ github.event.workflow_run.head_branch }}
-          FAILED_SHA: ${{ github.event.workflow_run.head_sha }}
-          FAILED_URL: ${{ github.event.workflow_run.html_url }}
-          FAILED_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          FAILED_WORKFLOW: \${{ github.event.workflow_run.name }}
+          FAILED_BRANCH: \${{ github.event.workflow_run.head_branch }}
+          FAILED_SHA: \${{ github.event.workflow_run.head_sha }}
+          FAILED_URL: \${{ github.event.workflow_run.html_url }}
+          FAILED_CONCLUSION: \${{ github.event.workflow_run.conclusion }}
         with:
           script: |
             const owner = context.repo.owner;
@@ -345,11 +189,11 @@ jobs:
                 body: [
                   "The production quality workflow completed unsuccessfully. Render is configured to deploy only when checks pass, so this release should remain blocked.",
                   "",
-                  `- Workflow: ${process.env.FAILED_WORKFLOW}`,
-                  `- Branch: ${process.env.FAILED_BRANCH}`,
-                  `- Commit: ${process.env.FAILED_SHA}`,
-                  `- Conclusion: ${process.env.FAILED_CONCLUSION}`,
-                  `- Run: ${process.env.FAILED_URL}`,
+                  \`- Workflow: \${process.env.FAILED_WORKFLOW}\`,
+                  \`- Branch: \${process.env.FAILED_BRANCH}\`,
+                  \`- Commit: \${process.env.FAILED_SHA}\`,
+                  \`- Conclusion: \${process.env.FAILED_CONCLUSION}\`,
+                  \`- Run: \${process.env.FAILED_URL}\`,
                   "",
                   "Investigate the failed checks before attempting a release."
                 ].join("\n")
@@ -375,7 +219,7 @@ jobs:
             if (existing) {
               await github.rest.issues.createComment({
                 owner, repo, issue_number: existing.number,
-                body: `The production quality workflow passed on ${context.payload.workflow_run.head_sha}. The deployment-gate alert is resolved.`
+                body: \`The production quality workflow passed on \${context.payload.workflow_run.head_sha}. The deployment-gate alert is resolved.\`
               });
               await github.rest.issues.update({
                 owner, repo, issue_number: existing.number, state: "closed",
