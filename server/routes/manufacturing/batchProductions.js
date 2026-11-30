@@ -2048,7 +2048,9 @@ router.patch('/:id/cancel', idempotency, authorize('manufacturing:edit'), valida
         const item = current.ingredientsConsumed[idx];
         const entry = await RawMaterialEntry.findById(item.rawMaterialEntryId).session(session);
         if (!entry) throw Object.assign(new Error(`Consumed raw-material entry ${item.rawMaterialEntryId} no longer exists; reconcile before cancelling`), { status: 409, code: 'RAW_MATERIAL_ENTRY_NOT_FOUND' });
-        entry.qty = Number(entry.qty || 0) + Number(item.qtyConsumed || 0);
+        const restoredQty = Number(item.qtyConsumed || 0);
+        entry.qty = Number(entry.qty || 0) + restoredQty;
+        entry.issuedQty = Math.max(0, Number(entry.issuedQty || 0) - restoredQty);
         await entry.save({ session });
         await RawMaterialLedger.create([{
           rawMaterialId: item.rawMaterialId,
@@ -2064,6 +2066,26 @@ router.patch('/:id/cancel', idempotency, authorize('manufacturing:edit'), valida
           batchNo: entry.batchNo || '',
         }], { session });
       }
+
+      // Release the unconsumed balance still owned by this batch. Consumed
+      // quantities were restored above; their reservedQty was already reduced
+      // when dispensing was independently verified.
+      for (const reservation of current.ingredientsReserved || []) {
+        const qtyToRelease = Number(reservation.qtyReserved || 0);
+        if (!Number.isFinite(qtyToRelease) || qtyToRelease < 0) {
+          throw Object.assign(new Error('Batch contains an invalid outstanding material reservation'), { status: 409, code: 'INVALID_BATCH_RESERVATION' });
+        }
+        if (qtyToRelease <= 0) continue;
+        const released = await RawMaterialEntry.updateOne({
+          _id: reservation.rawMaterialEntryId,
+          rawMaterialId: reservation.rawMaterialId,
+          reservedQty: { $gte: qtyToRelease }
+        }, { $inc: { reservedQty: -qtyToRelease } }, { session });
+        if (released.modifiedCount !== 1) {
+          throw Object.assign(new Error('Could not safely release an outstanding batch reservation; reconcile the stock ledger before retrying'), { status: 409, code: 'BATCH_RESERVATION_RELEASE_CONFLICT' });
+        }
+      }
+      current.ingredientsReserved = [];
 
       current.stages.forEach(s => {
         if (s.status === 'in_progress') { s.status = 'pending'; s.startedAt = null; }
