@@ -9,7 +9,9 @@ function transferPlanReservations(plan, requirements) {
   }
 
   const remainingReservations = plan.materialReservations.map(item => ({
-    ...item,
+    rawMaterialId: item.rawMaterialId,
+    rawMaterialEntryId: item.rawMaterialEntryId,
+    batchNo: item.batchNo || '',
     qty: Number(item.qty || 0)
   }));
   const transferred = [];
