@@ -72,4 +72,14 @@ function getPlannedBatchIngredientRequirements(plannedBatch) {
   }).filter(item => item.qtyNeeded > 0);
 }
 
-module.exports = { transferPlanReservations, getPlannedBatchIngredientRequirements };
+function sortStockLotsFEFO(entries) {
+  return [...(entries || [])].sort((a, b) => {
+    if (a.expiryDate && b.expiryDate) return new Date(a.expiryDate) - new Date(b.expiryDate);
+    if (a.expiryDate && !b.expiryDate) return -1;
+    if (!a.expiryDate && b.expiryDate) return 1;
+    const createdOrder = new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+    return createdOrder || String(a._id).localeCompare(String(b._id));
+  });
+}
+
+module.exports = { transferPlanReservations, getPlannedBatchIngredientRequirements, sortStockLotsFEFO };
