@@ -146,13 +146,13 @@ export function AppModal({
     );
   };
 
-  const panelStyle: ViewStyle[] = [
+  const panelStyle = StyleSheet.flatten<ViewStyle>([
     styles.panel,
     { maxWidth: MAX_WIDTH[size] },
     isNarrow ? styles.mobilePanel : undefined,
     isNarrow && size === 'full' ? styles.fullMobilePanel : undefined,
     !isNarrow && size === 'full' ? styles.fullDesktopPanel : undefined,
-  ].filter((style): style is ViewStyle => Boolean(style));
+  ]);
 
   return (
     <Modal visible={visible} transparent animationType={Platform.OS === 'web' ? 'fade' : 'slide'}
