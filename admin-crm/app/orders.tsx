@@ -274,7 +274,7 @@ export default function OrdersScreen() {
       width: 130,
       render: (o) => (
         <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center', alignItems: 'flex-start' }}>
-          <StatusPill label={<>{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</>} tone={getStatusTone(o.status)} />
+          <StatusPill label={<>{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</>} status={o.status} />
         </View>
       )
     },
@@ -449,7 +449,7 @@ export default function OrdersScreen() {
                   </View>
                   <StatusPill  label={<>
                       {selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1)}
-                    </>} tone={getStatusTone(selectedOrder.status)} />
+                    </>} status={selectedOrder.status} />
                 </View>
 
                 {/* Customer Details Card */}
