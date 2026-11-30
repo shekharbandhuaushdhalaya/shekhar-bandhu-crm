@@ -73,7 +73,8 @@ describe('Production plan reservation lifecycle transaction integration', () => 
       });
       const product = await Product.create({
         name: 'Lifecycle Integration Product',
-        sku: 'PROD-PLAN-LIFECYCLE-INT'
+        sku: 'PROD-PLAN-LIFECYCLE-INT',
+        size: '1 kg'
       });
       const material = await RawMaterial.create({
         name: 'Lifecycle Integration Herb',
@@ -112,6 +113,8 @@ describe('Production plan reservation lifecycle transaction integration', () => 
             recipeUpdatedAt: new Date('2026-11-29T00:00:00.000Z'),
             formulationBasis: 100,
             formulationBasisUnit: 'kg',
+            formulationOutputQty: 100,
+            formulationOutputUnit: 'kg',
             ingredients: [{
               rawMaterialId: material._id,
               qtyRequired: 10,
