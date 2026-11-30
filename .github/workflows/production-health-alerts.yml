@@ -10,7 +10,7 @@ on:
       - "docs/operations-health-monitoring-runbook.md"
   workflow_dispatch:
   workflow_run:
-    workflows: ["Project quality checks"]
+    workflows: ["Project quality checks", "Dependency and secret security checks", "CodeQL security analysis"]
     types: [completed]
     branches: [main]
 
