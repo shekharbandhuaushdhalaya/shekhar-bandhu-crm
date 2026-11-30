@@ -291,7 +291,18 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
     if (String(bom.productId) !== String(productId)) {
       return res.status(400).json({ error: 'Selected recipe does not belong to the selected product' });
     }
-    const FORMULATION_BASIS = bom.formulationBasis || 100;
+    const FORMULATION_BASIS = Number(bom.formulationBasis || 100);
+    let formulationOutput;
+    try {
+      formulationOutput = calculateFormulationOutput({
+        plannedQty: valPlanned,
+        formulationBasis: FORMULATION_BASIS,
+        formulationBasisUnit: bom.formulationBasisUnit || 'ml',
+        productSize: prod.size
+      });
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
 
     const projectedConsumption = [];
     let isStockSufficient = true;
@@ -300,7 +311,11 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
       const rm = await RawMaterial.findById(ing.rawMaterialId);
       if (!rm) continue;
 
-      const qtyNeeded = (ing.qtyRequired || 0) * (valPlanned / FORMULATION_BASIS);
+      const isPackaging = ing.itemType === 'packaging' ||
+        rm.materialType === 'packaging' || rm.category === 'Packaging' ||
+        rm.category === 'Packaging Material' || ing.isPrintedMaterial === true;
+      const qtyNeeded = Number(ing.qtyRequired || 0) *
+        (isPackaging ? valPlanned : formulationOutput.scale);
       let totalAvailable = 0;
 
       if (manufacturingUnitId) {
@@ -330,6 +345,8 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
       productName: prod.name,
       recipeName: bom.recipeName || 'Default Recipe',
       plannedQty: valPlanned,
+      formulationOutputQty: formulationOutput.outputQty,
+      formulationOutputUnit: formulationOutput.outputUnit,
       isStockSufficient,
       ingredients: projectedConsumption
     });
