@@ -17,7 +17,7 @@ describe('Existing payment allocation audit evidence', () => {
       payments: [], save: jest.fn().mockResolvedValue(true)
     };
     const payment = {
-      _id: '507f191e810c19729de860eb', status: 'active', type: 'receive', partyType: 'Customer', partyId: 'customer-1',
+      _id: '507f191e810c19729de860eb', status: 'active', type: 'receive', partyType: 'Customer', partyId: '507f191e810c19729de860ea',
       amount: 100, unallocatedAmount: 100, allocations: [],
       save: jest.fn().mockResolvedValue(true)
     };
