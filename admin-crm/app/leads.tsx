@@ -84,6 +84,7 @@ export default function LeadsScreen() {
   const [loadError, setLoadError] = useState('');
   const [movingLeadId, setMovingLeadId] = useState<string | null>(null);
   const requestSequence = useRef(0);
+  const refreshRequestRef = useRef(0);
   const [addVisible, setAddVisible] = useState(false);
   const [detailVisible, setDetailVisible] = useState(false);
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
@@ -110,9 +111,14 @@ export default function LeadsScreen() {
   useEffect(() => { load(); }, [load]);
 
   const onRefresh = useCallback(async () => {
+    const refreshId = ++refreshRequestRef.current;
     setRefreshing(true);
     api.clearCache();
-    try { await load(); } finally { setRefreshing(false); }
+    try {
+      await load();
+    } finally {
+      if (refreshId === refreshRequestRef.current) setRefreshing(false);
+    }
   }, [load]);
 
   const handleMove = async (id: string, newStage: string) => {
