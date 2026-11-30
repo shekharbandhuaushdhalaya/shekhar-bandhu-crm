@@ -43,4 +43,29 @@ describe('Existing payment allocation audit evidence', () => {
       paymentId: 'payment-1', allocations: [{ invoiceId: 'invoice-1', amountApplied: 10 }]
     })).rejects.toMatchObject({ code: 'PAYMENT_ALLOCATION_ACTOR_REQUIRED' });
   });
+
+  test('rejects an invalid payment identifier before querying MongoDB', async () => {
+    Payment.findById.mockClear();
+    await expect(allocateExistingPayment({
+      paymentId: 'not-an-object-id', allocations: [], actor: { id: 'actor-1', name: 'Reviewer' }
+    })).rejects.toMatchObject({ code: 'INVALID_PAYMENTID' });
+    expect(Payment.findById).not.toHaveBeenCalled();
+  });
+
+  test('rejects an invalid invoice identifier before querying MongoDB', async () => {
+    const payment = {
+      _id: '507f191e810c19729de860eb', status: 'active', type: 'receive', partyType: 'Customer',
+      partyId: '507f191e810c19729de860ea', amount: 100, unallocatedAmount: 100, allocations: [],
+      save: jest.fn().mockResolvedValue(true)
+    };
+    Payment.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(payment) });
+    Invoice.findById.mockClear();
+
+    await expect(allocateExistingPayment({
+      paymentId: payment._id,
+      allocations: [{ invoiceId: { $ne: null }, amountApplied: 10 }],
+      actor: { id: '507f191e810c19729de860ea', name: 'Reviewer' }
+    })).rejects.toMatchObject({ code: 'INVALID_INVOICEID' });
+    expect(Invoice.findById).not.toHaveBeenCalled();
+  });
 });
