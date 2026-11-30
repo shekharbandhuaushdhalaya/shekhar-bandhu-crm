@@ -721,7 +721,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
     res.status(201).json(newBatch);
   } catch (err) {
-    const statusCode = err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : 500;
+    const statusCode = err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : (err.code === 'INVALID_FORMULATION_CONVERSION' ? 400 : 500);
     res.status(statusCode).json({ error: err.message, code: err.code });
   }
 });
