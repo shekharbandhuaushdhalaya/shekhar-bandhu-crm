@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { api, StockMovement } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Spacing, Radius, Typography, getStatusTone } from '../constants/theme';
+import { LightColors, Spacing, Radius, Typography } from '../constants/theme';
 import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { DataTable, Column } from '../components/DataTable';
 import { EmptyState, WorkspaceError, StatusPill, WorkspaceTabs, WorkspaceTransition } from './../components/WorkspacePrimitives';
@@ -58,7 +58,7 @@ export default function StockMovementsArchive() {
     { key: 'type', title: 'Legacy type', width: 170, render: (r) => <Text style={styles.text}>{typeLabel(r.type)}</Text> },
     { key: 'partyName', title: 'Party / reference', flex: 1, render: (r) => <Text style={styles.text} numberOfLines={1}>{r.partyName || r.sourceDocType || '—'}</Text> },
     { key: 'warehouseName', title: 'Warehouse', width: 170, hideOnMobile: true },
-    { key: 'status', title: 'Status', width: 110, hideOnMobile: true, render: (r) => <StatusPill  label={<>{r.status}</>} tone={getStatusTone(r.status)} /> },
+    { key: 'status', title: 'Status', width: 110, hideOnMobile: true, render: (r) => <StatusPill  label={<>{r.status}</>} status={r.status} /> },
     { key: 'items', title: 'Items', width: 80, align: 'right', render: (r) => <Text style={styles.strong}>{r.items?.length || 0}</Text> },
   ], [styles]);
 
