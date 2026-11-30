@@ -274,7 +274,7 @@ export default function IncomingQcScreen() {
                 <Text style={styles.muted}>{spec.pharmacopoeialStandard} · {spec.tests?.length || 0} configured tests · Effective {spec.effectiveDate ? new Date(spec.effectiveDate).toLocaleDateString('en-IN') : '—'}</Text>
                 <Text style={styles.muted}>Author: {spec.createdByName || '—'}{spec.approvedByName ? ' · Approved by ' + spec.approvedByName : ''}</Text>
                 <View style={{ marginTop: 6 }}>
-                  <StatusPill label={spec.status} tone={spec.status === 'approved' ? 'success' : spec.status === 'superseded' ? 'neutral' : 'warning'} />
+                  <StatusPill label={spec.status} status={spec.status} />
                 </View>
               </View>
               {spec.status === 'draft' && permission.can('quality:approve') ? (
@@ -326,7 +326,7 @@ export default function IncomingQcScreen() {
                   <Text style={styles.muted}>{lot.qty} {lot.unit} · Spec {lot.qcSpecificationVersion || '—'}</Text>
                   <Text style={styles.muted}>Expiry {lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString('en-IN') : '—'}</Text>
                   <View style={{ marginTop: 6 }}>
-                    <StatusPill label={lot.quarantineStatus.replace('_', ' ')} tone={lot.quarantineStatus === 'released' ? 'success' : lot.quarantineStatus === 'rejected' ? 'danger' : 'warning'} />
+                    <StatusPill label={lot.quarantineStatus.replace('_', ' ')} status={lot.quarantineStatus} />
                   </View>
                   {hasResults ? <Text style={styles.muted}>Inspection by {lot.inspectionRecordedByName || 'QC analyst'} · {(lot.inspectionResults || []).length} results · {failed ? 'Failure recorded' : 'No failures recorded'}</Text> : null}
                 </View>
