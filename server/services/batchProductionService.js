@@ -1,6 +1,6 @@
 const RawMaterial = require('../models/RawMaterial');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
-const { calculateFormulationOutput } = require('../utils/productionFormula');
+const { calculateFormulationOutput, normalizeUnit } = require('../utils/productionFormula');
 
 /**
  * Parses size strings like "200ml", "450 ml", "1 L", "500g" to numeric value in ml/grams.
@@ -107,14 +107,17 @@ async function calculateAggregateMaterialSufficiency(batchIds = []) {
     const basis = Number(snapshot?.formulationBasis || bom?.formulationBasis || 100);
     let formulationScale;
     const pinnedOutputQty = Number(snapshot?.formulationOutputQty);
-    if (Number.isFinite(pinnedOutputQty) && pinnedOutputQty > 0) {
+    const pinnedOutputUnit = snapshot?.formulationOutputUnit;
+    const basisUnit = snapshot?.formulationBasisUnit || bom?.formulationBasisUnit || 'ml';
+    if (Number.isFinite(pinnedOutputQty) && pinnedOutputQty > 0 && pinnedOutputUnit &&
+        normalizeUnit(pinnedOutputUnit) === normalizeUnit(basisUnit)) {
       formulationScale = pinnedOutputQty / basis;
     } else {
       const product = b.productId && typeof b.productId === 'object' ? b.productId : null;
       const output = calculateFormulationOutput({
         plannedQty: Number(b.plannedQty),
         formulationBasis: basis,
-        formulationBasisUnit: snapshot?.formulationBasisUnit || bom?.formulationBasisUnit || 'ml',
+        formulationBasisUnit: basisUnit,
         productSize: product?.size,
         yields: b.plannedYields
       });
