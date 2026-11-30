@@ -45,8 +45,12 @@ jobs:
             local name="$1" url="$2" kind="$3" code="000" rc=0 ok=false body
             body="$(mktemp)"
             for attempt in 1 2 3; do
-              code="$(curl -sS --connect-timeout 5 --max-time 15 -o "$body" -w '%{http_code}' "$url" 2>/dev/null)"
-              rc=$?
+              if code="$(curl -sS --connect-timeout 5 --max-time 15 -o "$body" -w '%{http_code}' "$url" 2>/dev/null)"; then
+                rc=0
+              else
+                rc=$?
+                code="000"
+              fi
               if [[ "$rc" -eq 0 && "$code" == "200" ]]; then
                 case "$kind" in
                   health) jq -e '.status == "ok"' "$body" >/dev/null 2>&1 && ok=true ;;
