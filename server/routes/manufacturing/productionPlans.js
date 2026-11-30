@@ -5,7 +5,7 @@ const RawMaterialEntry = require('../../models/RawMaterialEntry');
 const { resolveManufacturingWarehouse } = require('../../services/manufacturingWarehouseService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const RawMaterial = require('../../models/RawMaterial');
-const { getPlannedBatchIngredientRequirements } = require('../../services/productionPlanReservationService');
+const { getPlannedBatchIngredientRequirements, sortStockLotsFEFO } = require('../../services/productionPlanReservationService');
 const { authorize } = require('../../middleware/authorize');
 
 const router = express.Router();
@@ -210,15 +210,8 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
             warehouseId: warehouse._id, rawMaterialId, qcStatus: 'approved',
             $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }]
           }).session(session).lean();
-          // FEFO: lots with the earliest actual expiry are consumed first;
-          // non-expiring lots are deliberately placed after expiring lots.
-          entries.sort((a, b) => {
-            if (a.expiryDate && b.expiryDate) return new Date(a.expiryDate) - new Date(b.expiryDate);
-            if (a.expiryDate && !b.expiryDate) return -1;
-            if (!a.expiryDate && b.expiryDate) return 1;
-            const createdOrder = new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
-            return createdOrder || String(a._id).localeCompare(String(b._id));
-          });
+          // FEFO: expiring lots are selected before non-expiring stock.
+          entries.splice(0, entries.length, ...sortStockLotsFEFO(entries));
           for (const entry of entries) {
             if (remaining <= 1e-9) break;
             const available = Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0));
