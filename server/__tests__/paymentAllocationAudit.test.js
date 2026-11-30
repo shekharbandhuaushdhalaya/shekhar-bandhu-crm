@@ -12,12 +12,12 @@ describe('Existing payment allocation audit evidence', () => {
   test('records the authenticated allocator and timestamp on each allocation', async () => {
     const actor = { id: '507f191e810c19729de860ea', name: 'Finance Reviewer' };
     const invoice = {
-      _id: 'invoice-1', invoiceNo: 'INV-1', isFinalized: true, status: 'unpaid',
-      type: 'sale', customerId: 'customer-1', amount: 100, amountPaid: 0,
+      _id: '507f1f77bcf86cd799439011', invoiceNo: 'INV-1', isFinalized: true, status: 'unpaid',
+      type: 'sale', customerId: '507f191e810c19729de860ea', amount: 100, amountPaid: 0,
       payments: [], save: jest.fn().mockResolvedValue(true)
     };
     const payment = {
-      _id: 'payment-1', status: 'active', type: 'receive', partyType: 'Customer', partyId: 'customer-1',
+      _id: '507f191e810c19729de860eb', status: 'active', type: 'receive', partyType: 'Customer', partyId: 'customer-1',
       amount: 100, unallocatedAmount: 100, allocations: [],
       save: jest.fn().mockResolvedValue(true)
     };
