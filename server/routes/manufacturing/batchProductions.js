@@ -539,21 +539,6 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
         if (isPackaging) {
           qtyNeeded = Number(ing.qtyRequired || 0) * valPlanned;
-        } else if (effectiveYields) {
-          let totalBatchVolume = 0;
-          let allHaveSizes = true;
-          for (const y of effectiveYields) {
-            const sizeMl = getSizeInMl(y.size || '');
-            if (sizeMl > 0) totalBatchVolume += sizeMl * Number(y.plannedQty);
-            else { allHaveSizes = false; break; }
-          }
-          if (allHaveSizes && totalBatchVolume > 0) {
-            const totalInBasisUnit = FORMULATION_BASIS_UNIT === 'l' ? totalBatchVolume / 1000 : totalBatchVolume;
-            qtyNeeded = Number(ing.qtyRequired || 0) * (totalInBasisUnit / FORMULATION_BASIS);
-          } else {
-            const totalPcs = effectiveYields.reduce((sum, y) => sum + Number(y.plannedQty), 0);
-            qtyNeeded = Number(ing.qtyRequired || 0) * (totalPcs / FORMULATION_BASIS);
-          }
         } else {
           qtyNeeded = Number(ing.qtyRequired || 0) * formulationOutput.scale;
         }
