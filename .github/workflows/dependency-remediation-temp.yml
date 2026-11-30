@@ -1,0 +1,57 @@
+name: Temporary compatible dependency remediation
+
+on:
+  push:
+    branches:
+      - work/dependency-security-remediation
+
+permissions:
+  contents: write
+
+jobs:
+  compatible-updates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out remediation branch
+        uses: actions/checkout@v4
+        with:
+          ref: work/dependency-security-remediation
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Apply non-breaking backend security updates
+        working-directory: server
+        run: |
+          npm ci
+          npm audit fix || true
+      - name: Apply non-breaking frontend security updates
+        working-directory: admin-crm
+        run: |
+          npm ci
+          npm audit fix || true
+      - name: Commit compatible lockfile updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add server/package-lock.json admin-crm/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "fix(deps): apply compatible security updates"
+            git push origin HEAD:work/dependency-security-remediation
+          fi
+      - name: Verify backend dependencies and tests
+        working-directory: server
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run lint
+          npm run test:ci
+      - name: Verify frontend dependencies and build
+        working-directory: admin-crm
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run typecheck
+          npm run test
+          npm run build
