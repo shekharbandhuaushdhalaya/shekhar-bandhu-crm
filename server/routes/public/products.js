@@ -9,6 +9,17 @@ const crypto = require('crypto');
 
 const router = express.Router();
 
+// Bound anonymous storefront reads as well as rating submissions. The rating
+// endpoint retains its stricter, dedicated limiter below.
+const publicReadLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many storefront requests, please try again later.' },
+});
+router.use(publicReadLimiter);
+
 const PUBLIC_PRODUCT_FIELDS = '_id name sku price mrp discount discountLabel websitePromoActive category hsnCode gstRate productType size colour shape weight image description disease ingredients suggestedDosage benefits rating ratingCount parentId';
 
 const ratingLimiter = rateLimit({
