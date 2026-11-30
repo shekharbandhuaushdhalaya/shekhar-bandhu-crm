@@ -7,6 +7,12 @@ const UNIT_DEFINITIONS = {
   pcs: { dimension: 'count', factor: 1 }
 };
 
+function conversionError(message) {
+  const error = new Error(message);
+  error.code = 'INVALID_FORMULATION_CONVERSION';
+  return error;
+}
+
 function normalizeUnit(unit) {
   const value = String(unit || '').trim().toLowerCase().replace(/\./g, '');
   const aliases = {
@@ -41,7 +47,7 @@ function calculateFormulationOutput({ plannedQty, formulationBasis, formulationB
   const basisUnit = normalizeUnit(formulationBasisUnit || 'ml');
   const basisDefinition = UNIT_DEFINITIONS[basisUnit];
   if (!Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(basis) || basis <= 0 || !basisDefinition) {
-    throw new Error('The BOM formulation basis or planned production quantity is invalid');
+    throw conversionError('The BOM formulation basis or planned production quantity is invalid');
   }
 
   let outputBaseValue;
@@ -55,14 +61,14 @@ function calculateFormulationOutput({ plannedQty, formulationBasis, formulationB
       const yieldQty = Number(item.plannedQty);
       const parsed = parseProductSize(item.size);
       if (!Number.isFinite(yieldQty) || yieldQty <= 0 || !parsed || parsed.dimension !== basisDefinition.dimension) {
-        throw new Error('Every selected product size must have a valid unit compatible with the BOM formulation basis (' + basisUnit + ')');
+        throw conversionError('Every selected product size must have a valid unit compatible with the BOM formulation basis (' + basisUnit + ')');
       }
       outputBaseValue += parsed.baseValue * yieldQty;
     }
   } else {
     const parsed = parseProductSize(productSize);
     if (!parsed || parsed.dimension !== basisDefinition.dimension) {
-      throw new Error('Product size must specify a valid ' + basisDefinition.dimension + ' unit compatible with the BOM formulation basis (' + basisUnit + ') before starting this batch');
+      throw conversionError('Product size must specify a valid ' + basisDefinition.dimension + ' unit compatible with the BOM formulation basis (' + basisUnit + ') before starting this batch');
     }
     outputBaseValue = parsed.baseValue * quantity;
   }
@@ -70,7 +76,7 @@ function calculateFormulationOutput({ plannedQty, formulationBasis, formulationB
   const outputQty = outputBaseValue / basisDefinition.factor;
   const scale = outputBaseValue / (basis * basisDefinition.factor);
   if (!Number.isFinite(outputQty) || !Number.isFinite(scale) || scale <= 0) {
-    throw new Error('Could not convert the planned production output into the BOM formulation basis');
+    throw conversionError('Could not convert the planned production output into the BOM formulation basis');
   }
   return {
     outputQty: Number(outputQty.toFixed(6)),
