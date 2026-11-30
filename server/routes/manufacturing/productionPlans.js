@@ -77,6 +77,7 @@ router.post('/', authorize('manufacturing:create'), async (req, res) => {
           return res.status(400).json({ error: `Active recipe for ${pb.productName || pb.productId} has an invalid ingredient quantity` });
         }
         const material = await RawMaterial.findById(rmId).lean();
+        if (!material) return res.status(400).json({ error: `Active recipe references a missing raw material: ${rmId}` });
         const isPackaging = ing.itemType === 'packaging' || Boolean(ing.isPrintedMaterial) ||
           material?.materialType === 'packaging' || material?.category === 'Packaging' ||
           material?.category === 'Packaging Material';
