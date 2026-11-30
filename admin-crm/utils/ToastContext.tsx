@@ -15,13 +15,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   });
 
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
-    // Hide current toast first if there is one to force animation restart
-    setToast(prev => ({ ...prev, visible: false }));
-    
-    // Tiny delay to allow state to settle
-    setTimeout(() => {
-      setToast({ message, type, visible: true });
-    }, 50);
+    setToast({ message, type, visible: true });
   }, []);
 
   const hideToast = useCallback(() => {
@@ -31,20 +25,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <Toast
-        message={toast.message}
-        type={toast.type}
-        visible={toast.visible}
-        onDismiss={hideToast}
-      />
+      <Toast message={toast.message} type={toast.type} visible={toast.visible} onDismiss={hideToast} />
     </ToastContext.Provider>
   );
 }
 
 export function useToast() {
   const context = useContext(ToastContext);
-  if (!context) {
-    throw new Error('useToast must be used within a ToastProvider');
-  }
+  if (!context) throw new Error('useToast must be used within a ToastProvider');
   return context;
 }
