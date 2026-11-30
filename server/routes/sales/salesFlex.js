@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Order = require('../../models/Order');
 const Challan = require('../../models/Challan');
 const Customer = require('../../models/Customer');
@@ -118,7 +119,37 @@ router.get('/returns', authorize('salesreturn:view'), async (req, res) => {
 
 router.get('/schemes', authorize('pricing:view'), async (req, res) => res.json(await SalesScheme.find({}).sort({ createdAt: -1 }).lean()));
 router.post('/schemes', authorize('pricing:edit'), idempotency, async (req, res) => { try { res.status(201).json(await SalesScheme.create(req.body)); } catch (error) { res.status(400).json({ error: error.message }); } });
-router.put('/schemes/:id', authorize('pricing:edit'), idempotency, async (req, res) => { try { res.json(await SalesScheme.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true })); } catch (error) { res.status(400).json({ error: error.message }); } });
+router.put('/schemes/:id', authorize('pricing:edit'), idempotency, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id) || typeof req.params.id !== 'string') {
+      return res.status(400).json({ error: 'A valid scheme id is required' });
+    }
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const allowedFields = [
+      'name', 'code', 'active', 'validFrom', 'validUntil', 'customerTypes',
+      'customerIds', 'productId', 'minQty', 'freeQty', 'discountPercent',
+      'maxApplicationsPerOrder', 'stackable', 'notes',
+    ];
+    const update = {};
+    for (const field of allowedFields) {
+      if (Object.prototype.hasOwnProperty.call(body, field)) update[field] = body[field];
+    }
+    if (!Object.keys(update).length) return res.status(400).json({ error: 'No supported scheme fields supplied' });
+    if (Object.prototype.hasOwnProperty.call(update, 'productId') &&
+        (typeof update.productId !== 'string' || !mongoose.isValidObjectId(update.productId))) {
+      return res.status(400).json({ error: 'A valid productId is required' });
+    }
+    if (Object.prototype.hasOwnProperty.call(update, 'customerIds') &&
+        (!Array.isArray(update.customerIds) || update.customerIds.some(id => typeof id !== 'string' || !mongoose.isValidObjectId(id)))) {
+      return res.status(400).json({ error: 'customerIds must contain valid identifiers' });
+    }
+    const scheme = await SalesScheme.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
+    if (!scheme) return res.status(404).json({ error: 'Sales scheme not found' });
+    res.json(scheme);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
 
 router.get('/commission-rules', authorize('report:view'), async (req, res) => res.json(await CommissionRule.find({}).sort({ createdAt: -1 }).lean()));
 router.post('/commission-rules', authorize('settings:edit'), idempotency, async (req, res) => { try { res.status(201).json(await CommissionRule.create(req.body)); } catch (error) { res.status(400).json({ error: error.message }); } });
