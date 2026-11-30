@@ -1,7 +1,7 @@
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, StyleSheet, ScrollView, ActivityIndicator, Modal, RefreshControl, useWindowDimensions, Platform, Pressable, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
@@ -33,6 +33,7 @@ export default function MedicalRepsScreen() {
 
   const [activeTab, setActiveTab] = useListState<Tab>('mr_tab', 'mrs');
   const [refreshing, setRefreshing] = useState(false);
+  const refreshRequestRef = useRef(0);
   const [loading, setLoading] = useState(true);
 
   // MR Master
@@ -199,15 +200,19 @@ export default function MedicalRepsScreen() {
   }, [activeTab, selectedMrId, loadMrs, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadDashboard]);
 
   const onRefresh = useCallback(async () => {
+    const refreshId = ++refreshRequestRef.current;
     setRefreshing(true);
     api.clearCache();
-    if (activeTab === 'mrs') await loadMrs();
-    else if (activeTab === 'dashboard') await loadDashboard();
-    else if (activeTab === 'portfolio' && selectedMrId) await loadAssignments(selectedMrId);
-    else if (activeTab === 'attendance' && selectedMrId) await loadAttendance(selectedMrId);
-    else if (activeTab === 'visits' && selectedMrId) await loadVisits(selectedMrId);
-    else if (activeTab === 'expenses' && selectedMrId) await loadExpenses(selectedMrId);
-    setRefreshing(false);
+    try {
+      if (activeTab === 'mrs') await loadMrs();
+      else if (activeTab === 'dashboard') await loadDashboard();
+      else if (activeTab === 'portfolio' && selectedMrId) await loadAssignments(selectedMrId);
+      else if (activeTab === 'attendance' && selectedMrId) await loadAttendance(selectedMrId);
+      else if (activeTab === 'visits' && selectedMrId) await loadVisits(selectedMrId);
+      else if (activeTab === 'expenses' && selectedMrId) await loadExpenses(selectedMrId);
+    } finally {
+      if (refreshId === refreshRequestRef.current) setRefreshing(false);
+    }
   }, [activeTab, selectedMrId, loadMrs, loadDashboard, loadAssignments, loadAttendance, loadVisits, loadExpenses]);
 
   const fetchGpsLocation = (): Promise<{ latitude?: number; longitude?: number }> => {

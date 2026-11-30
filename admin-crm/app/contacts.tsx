@@ -330,6 +330,7 @@ export default function ContactsScreen() {
   const [hasMore, setHasMore] = useState(false);
   const [loadError, setLoadError] = useState('');
   const loadRequestRef = useRef(0);
+  const refreshRequestRef = useRef(0);
 
   const load = useCallback(async (resetPage = true) => {
     const requestId = ++loadRequestRef.current;
@@ -378,12 +379,13 @@ export default function ContactsScreen() {
   };
 
   const onRefresh = useCallback(async () => {
+    const refreshId = ++refreshRequestRef.current;
     setRefreshing(true);
     api.clearCache();
     try {
       await load(true);
     } finally {
-      setRefreshing(false);
+      if (refreshId === refreshRequestRef.current) setRefreshing(false);
     }
   }, [load]);
 
