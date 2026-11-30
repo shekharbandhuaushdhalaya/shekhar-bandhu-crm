@@ -18,6 +18,7 @@ try {
     compiler,
     '--target', 'ES2020',
     '--module', 'commonjs',
+    '--ignoreConfig',
     '--strict',
     '--skipLibCheck',
     '--outDir', outputDir,
