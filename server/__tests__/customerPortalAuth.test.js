@@ -24,8 +24,14 @@ describe('Task 4 — B2B Customer Self-Service Portal Auth & Scoped Routes Suite
 
     app = express();
     app.use(express.json());
-    app.use('/api/portal/auth', portalAuthRoutes);
-    app.use('/api/portal', portalRoutes);
+    const portalTestRateLimiter = rateLimit({
+      windowMs: 60 * 1000,
+      max: 1000,
+      standardHeaders: true,
+      legacyHeaders: false,
+    });
+    app.use('/api/portal/auth', portalTestRateLimiter, portalAuthRoutes);
+    app.use('/api/portal', portalTestRateLimiter, portalRoutes);
     app.use('/api/public/products', rateLimit({
       windowMs: 60 * 1000,
       max: 120,
