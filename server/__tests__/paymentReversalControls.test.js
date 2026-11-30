@@ -20,24 +20,24 @@ describe('Payment reversal audit and maker-checker controls', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     payment = {
-      _id: 'payment-1', status: 'active', createdByUserId: '507f191e810c19729de860eb',
-      partyType: 'Customer', partyId: 'customer-1', type: 'receive', mode: 'regular',
-      amount: 40, allocations: [{ invoiceId: 'invoice-1', amountApplied: 40 }],
+      _id: '507f191e810c19729de860eb', status: 'active', createdByUserId: '507f191e810c19729de860eb',
+      partyType: 'Customer', partyId: '507f191e810c19729de860ea', type: 'receive', mode: 'regular',
+      amount: 40, allocations: [{ invoiceId: '507f1f77bcf86cd799439011', amountApplied: 40 }],
       save: jest.fn().mockResolvedValue(true)
     };
     invoice = {
-      _id: 'invoice-1', amount: 100, amountPaid: 40, status: 'partially_paid',
-      payments: [{ paymentId: 'payment-1', amountApplied: 40 }],
+      _id: '507f1f77bcf86cd799439011', amount: 100, amountPaid: 40, status: 'partially_paid',
+      payments: [{ paymentId: '507f191e810c19729de860eb', amountApplied: 40 }],
       save: jest.fn().mockResolvedValue(true)
     };
-    customer = { _id: 'customer-1', regularBalance: 960, save: jest.fn().mockResolvedValue(true) };
+    customer = { _id: '507f191e810c19729de860ea', regularBalance: 960, save: jest.fn().mockResolvedValue(true) };
     Payment.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(payment) });
     Invoice.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(invoice) });
     Customer.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(customer) });
   });
 
   test('reverses allocations and party balance atomically while preserving actor and reason evidence', async () => {
-    const result = await reversePayment('payment-1', actor, reason);
+    const result = await reversePayment('507f191e810c19729de860eb', actor, reason);
     expect(result).toBe(payment);
     expect(invoice.amountPaid).toBe(0);
     expect(invoice.status).toBe('unpaid');
@@ -55,16 +55,16 @@ describe('Payment reversal audit and maker-checker controls', () => {
 
   test('prevents the payment creator from reversing their own payment', async () => {
     payment.createdByUserId = actor.id;
-    await expect(reversePayment('payment-1', actor, reason))
+    await expect(reversePayment('507f191e810c19729de860eb', actor, reason))
       .rejects.toMatchObject({ code: 'PAYMENT_REVERSAL_MAKER_CHECKER_REQUIRED' });
     expect(Invoice.findById).not.toHaveBeenCalled();
     expect(payment.save).not.toHaveBeenCalled();
   });
 
   test('requires authenticated reviewer identity and a substantive reason', async () => {
-    await expect(reversePayment('payment-1', actor, 'duplicate'))
+    await expect(reversePayment('507f191e810c19729de860eb', actor, 'duplicate'))
       .rejects.toMatchObject({ code: 'PAYMENT_REVERSAL_EVIDENCE_REQUIRED' });
-    await expect(reversePayment('payment-1', {}, reason))
+    await expect(reversePayment('507f191e810c19729de860eb', {}, reason))
       .rejects.toMatchObject({ code: 'PAYMENT_REVERSAL_EVIDENCE_REQUIRED' });
     expect(withTransaction).not.toHaveBeenCalled();
   });
