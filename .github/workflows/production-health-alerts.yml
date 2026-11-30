@@ -81,7 +81,7 @@ jobs:
             echo "ALERT_DETAILS"
           } >> "$GITHUB_OUTPUT"
       - name: Create or retain one production health alert
-        if: steps.probe.outputs.healthy != 'true'
+        if: always() && steps.probe.outputs.healthy != 'true'
         uses: actions/github-script@v7
         env:
           ALERT_DETAILS: ${{ steps.probe.outputs.details }}
@@ -125,7 +125,7 @@ jobs:
               });
             }
       - name: Close the production health alert after recovery
-        if: steps.probe.outputs.healthy == 'true'
+        if: always() && steps.probe.outputs.healthy == 'true'
         uses: actions/github-script@v7
         env:
           ALERT_DETAILS: ${{ steps.probe.outputs.details }}
