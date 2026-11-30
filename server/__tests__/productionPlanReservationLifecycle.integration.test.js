@@ -1,0 +1,263 @@
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-production-plan-lifecycle-secret-123456';
+
+const express = require('express');
+const request = require('supertest');
+const mongoose = require('mongoose');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
+
+jest.mock('../middleware/authorize', () => ({
+  authorize: () => (req, res, next) => next()
+}));
+
+const Firm = require('../models/Firm');
+const ManufacturingUnit = require('../models/ManufacturingUnit');
+const Warehouse = require('../models/Warehouse');
+const Product = require('../models/Product');
+const RawMaterial = require('../models/RawMaterial');
+const RawMaterialEntry = require('../models/RawMaterialEntry');
+const ProductionPlan = require('../models/ProductionPlan');
+const BatchProduction = require('../models/BatchProduction');
+const RawMaterialLedger = require('../models/RawMaterialLedger');
+const { runWithTenant } = require('../utils/tenantContext');
+const productionPlansRouter = require('../routes/manufacturing/productionPlans');
+const batchProductionsRouter = require('../routes/manufacturing/batchProductions');
+const materialDispensingRouter = require('../routes/manufacturing/materialDispensing');
+
+let replSet;
+
+describe('Production plan reservation lifecycle transaction integration', () => {
+  let app;
+
+  beforeAll(async () => {
+    replSet = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' } });
+    await mongoose.connect(replSet.getUri());
+    app = express();
+    app.use(express.json());
+    app.use((req, res, next) => {
+      req.user = {
+        id: req.headers['x-user-id'],
+        name: req.headers['x-user-name'] || 'Lifecycle Test User'
+      };
+      next();
+    });
+    app.use('/api/production-plans', productionPlansRouter);
+    app.use('/api/batch-productions', batchProductionsRouter);
+    app.use('/api/batch-productions', materialDispensingRouter);
+  }, 90000);
+
+  afterAll(async () => {
+    await mongoose.disconnect();
+    if (replSet) await replSet.stop();
+  });
+
+  beforeEach(async () => {
+    await mongoose.connection.dropDatabase();
+  });
+
+  it('approves, transfers, dispenses and cancels a planned batch without double reservation or leaked stock', async () => {
+    const firm = await Firm.create({ name: 'Production Plan Lifecycle Integration Firm', active: true });
+    const makerId = new mongoose.Types.ObjectId();
+    const approverId = new mongoose.Types.ObjectId();
+    const operatorId = new mongoose.Types.ObjectId();
+    const reviewerId = new mongoose.Types.ObjectId();
+
+    const seeded = await runWithTenant({ firmId: firm._id }, async () => {
+      const manufacturingUnit = await ManufacturingUnit.create({
+        name: 'Lifecycle Integration Unit',
+        code: 'MFG-PLAN-LIFECYCLE-INT'
+      });
+      const warehouse = await Warehouse.create({
+        name: 'Lifecycle Integration Manufacturing Store',
+        type: 'manufacturing',
+        manufacturingUnitId: manufacturingUnit._id
+      });
+      const product = await Product.create({
+        name: 'Lifecycle Integration Product',
+        sku: 'PROD-PLAN-LIFECYCLE-INT'
+      });
+      const material = await RawMaterial.create({
+        name: 'Lifecycle Integration Herb',
+        sku: 'RM-PLAN-LIFECYCLE-INT',
+        unit: 'kg',
+        category: 'Herb',
+        materialType: 'raw_material'
+      });
+      const entry = await RawMaterialEntry.create({
+        rawMaterialId: material._id,
+        batchNo: 'PLAN-LIFECYCLE-LOT-01',
+        qty: 100,
+        reservedQty: 0,
+        issuedQty: 0,
+        purchaseRate: 2,
+        warehouseId: warehouse._id,
+        warehouseName: warehouse.name,
+        qcStatus: 'approved',
+        expiryDate: new Date('2027-12-31T00:00:00.000Z')
+      });
+      const plan = await ProductionPlan.create({
+        planNo: 'PLN/INT/PLAN-LIFECYCLE-01',
+        title: 'Reservation handoff integration plan',
+        manufacturingUnitId: manufacturingUnit._id,
+        manufacturingUnitName: manufacturingUnit.name,
+        startDate: new Date('2026-11-30T00:00:00.000Z'),
+        endDate: new Date('2026-12-07T00:00:00.000Z'),
+        createdByUserId: makerId,
+        plannedBatches: [{
+          productId: product._id,
+          productName: product.name,
+          plannedQty: 100,
+          bomId: new mongoose.Types.ObjectId(),
+          bomSnapshot: {
+            recipeName: 'Pinned lifecycle formula',
+            recipeUpdatedAt: new Date('2026-11-29T00:00:00.000Z'),
+            formulationBasis: 100,
+            formulationBasisUnit: 'kg',
+            ingredients: [{
+              rawMaterialId: material._id,
+              qtyRequired: 10,
+              itemType: 'formulation',
+              stageName: 'Mixing',
+              isPrintedMaterial: false
+            }],
+            stages: [{ name: 'Mixing', targetDurationHours: 2 }],
+            overheadCost: 0
+          }
+        }],
+        status: 'draft',
+        rawMaterialSufficiencyStatus: 'not_checked'
+      });
+      return { manufacturingUnit, warehouse, product, material, entry, plan };
+    });
+
+    const approved = await runWithTenant({ firmId: firm._id }, () =>
+      request(app)
+        .patch('/api/production-plans/' + seeded.plan._id + '/status')
+        .set('x-user-id', approverId.toString())
+        .set('x-user-name', 'Independent Plan Approver')
+        .send({ status: 'approved' })
+    );
+    expect(approved.status).toBe(200);
+    const afterApproval = await runWithTenant({ firmId: firm._id }, async () => ({
+      entry: await RawMaterialEntry.findById(seeded.entry._id).lean(),
+      plan: await ProductionPlan.findById(seeded.plan._id).lean()
+    }));
+    expect(afterApproval.entry.reservedQty).toBe(10);
+    expect(afterApproval.plan.materialReservations).toHaveLength(1);
+    expect(afterApproval.plan.status).toBe('approved');
+
+    const created = await runWithTenant({ firmId: firm._id }, () =>
+      request(app)
+        .post('/api/batch-productions')
+        .set('x-user-id', operatorId.toString())
+        .set('x-user-name', 'Batch Creator')
+        .send({
+          batchNo: 'PLAN-LIFECYCLE-BATCH-01',
+          productId: seeded.product._id.toString(),
+          plannedQty: 100,
+          manufacturingUnitId: seeded.manufacturingUnit._id.toString(),
+          productionPlanId: seeded.plan._id.toString(),
+          plannedBatchIndex: 0
+        })
+    );
+    expect(created.status).toBe(201);
+    const batchId = created.body._id;
+    const afterHandoff = await runWithTenant({ firmId: firm._id }, async () => ({
+      entry: await RawMaterialEntry.findById(seeded.entry._id).lean(),
+      plan: await ProductionPlan.findById(seeded.plan._id).lean(),
+      batch: await BatchProduction.findById(batchId).lean()
+    }));
+    expect(afterHandoff.entry.reservedQty).toBe(10);
+    expect(afterHandoff.plan.materialReservations).toHaveLength(0);
+    expect(afterHandoff.plan.status).toBe('in_production');
+    expect(afterHandoff.plan.batchIds.map(String)).toContain(String(batchId));
+    expect(afterHandoff.batch.ingredientsReserved).toHaveLength(1);
+    expect(afterHandoff.batch.ingredientsReserved[0].qtyReserved).toBe(10);
+    expect(String(afterHandoff.batch.productionPlanId)).toBe(String(seeded.plan._id));
+    expect(afterHandoff.batch.plannedBatchIndex).toBe(0);
+
+    const prematurePlanCancel = await runWithTenant({ firmId: firm._id }, () =>
+      request(app)
+        .patch('/api/production-plans/' + seeded.plan._id + '/status')
+        .set('x-user-id', approverId.toString())
+        .set('x-user-name', 'Independent Plan Approver')
+        .send({ status: 'cancelled' })
+    );
+    expect(prematurePlanCancel.status).toBe(409);
+    expect((await runWithTenant({ firmId: firm._id }, () => RawMaterialEntry.findById(seeded.entry._id).lean())).reservedQty).toBe(10);
+
+    await runWithTenant({ firmId: firm._id }, async () => {
+      await BatchProduction.updateOne(
+        { _id: batchId },
+        { $set: { status: 'in_progress', 'stages.0.status': 'in_progress' } }
+      );
+    });
+
+    const dispensing = await runWithTenant({ firmId: firm._id }, () =>
+      request(app)
+        .post('/api/batch-productions/' + batchId + '/dispensings')
+        .set('x-user-id', operatorId.toString())
+        .set('x-user-name', 'Dispensing Operator')
+        .send({
+          stageIndex: 0,
+          items: [{
+            rawMaterialId: seeded.material._id.toString(),
+            rawMaterialEntryId: seeded.entry._id.toString(),
+            qtyDispensed: 4
+          }]
+        })
+    );
+    expect(dispensing.status).toBe(201);
+
+    const verified = await runWithTenant({ firmId: firm._id }, () =>
+      request(app)
+        .patch('/api/batch-productions/' + batchId + '/dispensings/' + dispensing.body._id + '/verify')
+        .set('x-user-id', reviewerId.toString())
+        .set('x-user-name', 'Independent Dispensing Reviewer')
+        .send({ notes: 'Integration verification' })
+    );
+    expect(verified.status).toBe(200);
+
+    const afterDispensing = await runWithTenant({ firmId: firm._id }, () =>
+      RawMaterialEntry.findById(seeded.entry._id).lean()
+    );
+    expect(afterDispensing.qty).toBe(96);
+    expect(afterDispensing.reservedQty).toBe(6);
+    expect(afterDispensing.issuedQty).toBe(4);
+
+    const cancelled = await runWithTenant({ firmId: firm._id }, () =>
+      request(app)
+        .patch('/api/batch-productions/' + batchId + '/cancel')
+        .set('x-user-id', approverId.toString())
+        .set('x-user-name', 'Cancellation Approver')
+        .set('Idempotency-Key', 'plan-lifecycle-cancel-01')
+        .send({ reason: 'Verify reservation release lifecycle' })
+    );
+    expect(cancelled.status).toBe(200);
+    const finalState = await runWithTenant({ firmId: firm._id }, async () => ({
+      entry: await RawMaterialEntry.findById(seeded.entry._id).lean(),
+      batch: await BatchProduction.findById(batchId).lean(),
+      ledger: await RawMaterialLedger.find({ rawMaterialId: seeded.material._id }).lean()
+    }));
+    expect(finalState.entry.qty).toBe(100);
+    expect(finalState.entry.reservedQty).toBe(0);
+    expect(finalState.entry.issuedQty).toBe(0);
+    expect(finalState.batch.status).toBe('cancelled');
+    expect(finalState.batch.ingredientsReserved).toHaveLength(0);
+    expect(finalState.ledger.map(item => item.type).sort()).toEqual(['IN', 'OUT']);
+
+    const cancelledPlan = await runWithTenant({ firmId: firm._id }, () =>
+      request(app)
+        .patch('/api/production-plans/' + seeded.plan._id + '/status')
+        .set('x-user-id', approverId.toString())
+        .set('x-user-name', 'Independent Plan Approver')
+        .send({ status: 'cancelled' })
+    );
+    expect(cancelledPlan.status).toBe(200);
+    expect(cancelledPlan.body.status).toBe('cancelled');
+    const finalPlan = await runWithTenant({ firmId: firm._id }, () =>
+      ProductionPlan.findById(seeded.plan._id).lean()
+    );
+    expect(finalPlan.materialReservations).toHaveLength(0);
+    expect(finalPlan.status).toBe('cancelled');
+  });
+});
