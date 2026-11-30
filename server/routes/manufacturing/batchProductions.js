@@ -2,6 +2,7 @@ const express = require('express');
 const BatchProduction = require('../../models/BatchProduction');
 const ProductionPlan = require('../../models/ProductionPlan');
 const { transferPlanReservations } = require('../../services/productionPlanReservationService');
+const { calculateFormulationOutput } = require('../../utils/productionFormula');
 const BillOfMaterials = require('../../models/BillOfMaterials');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -476,8 +477,32 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       // Formulation ingredient quantities on the BOM are expressed as
       // "qty per formulationBasis output units" — e.g. per 100ml for syrups, per 10 pcs for tablets.
       // formulationBasis defaults to 100 for backwards compatibility.
-      const FORMULATION_BASIS = bom.formulationBasis || 100;
-      const FORMULATION_BASIS_UNIT = (bom.formulationBasisUnit || 'ml').toLowerCase();
+      const FORMULATION_BASIS = Number(bom.formulationBasis || 100);
+      const FORMULATION_BASIS_UNIT = bom.formulationBasisUnit || 'ml';
+      let formulationOutput;
+      if (linkedPlan) {
+        const pinnedOutputQty = Number(linkedPlannedBatch.bomSnapshot.formulationOutputQty);
+        const pinnedOutputUnit = linkedPlannedBatch.bomSnapshot.formulationOutputUnit;
+        if (!Number.isFinite(pinnedOutputQty) || pinnedOutputQty <= 0 || !pinnedOutputUnit) {
+          throw new Error('This production plan uses an older formula snapshot without a verified output-unit conversion. Recreate the draft plan before starting its batch.');
+        }
+        formulationOutput = {
+          outputQty: pinnedOutputQty,
+          outputUnit: pinnedOutputUnit,
+          scale: pinnedOutputQty / FORMULATION_BASIS
+        };
+      } else {
+        formulationOutput = calculateFormulationOutput({
+          plannedQty: valPlanned,
+          formulationBasis: FORMULATION_BASIS,
+          formulationBasisUnit: FORMULATION_BASIS_UNIT,
+          productSize: prod.size,
+          yields: effectiveYields
+        });
+      }
+      if (!Number.isFinite(formulationOutput.scale) || formulationOutput.scale <= 0) {
+        throw new Error('The converted production output does not match the selected BOM formulation basis');
+      }
       const defaultStages = [
         { name: 'Raw Material Verification & Weighing', targetDurationHours: 2 },
         { name: 'Primary Processing (Swasan/Mardan)', targetDurationHours: 4 },
@@ -530,7 +555,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
             qtyNeeded = Number(ing.qtyRequired || 0) * (totalPcs / FORMULATION_BASIS);
           }
         } else {
-          qtyNeeded = Number(ing.qtyRequired || 0) * (valPlanned / FORMULATION_BASIS);
+          qtyNeeded = Number(ing.qtyRequired || 0) * formulationOutput.scale;
         }
 
         qtyNeeded = Number(qtyNeeded.toFixed(2));
@@ -621,7 +646,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       }
 
       // Scaled overhead calculation — same fixed per-100-output-unit basis as formulation ingredients
-      const overheadScale = valPlanned / FORMULATION_BASIS;
+      const overheadScale = formulationOutput.scale;
       const computedOverhead = (bom.overheadCost || 0) * overheadScale;
 
       const batchStages = customStages.map((st, i) => {
@@ -652,6 +677,8 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
           recipeVersion: bom.recipeVersion || `v${bom.__v || 0}`,
           formulationBasis: bom.formulationBasis || 100,
           formulationBasisUnit: bom.formulationBasisUnit || 'ml',
+          formulationOutputQty: formulationOutput.outputQty,
+          formulationOutputUnit: formulationOutput.outputUnit,
           ingredients: ingredientSnapshots,
           overheadCost: bom.overheadCost || 0,
           stages: (bom.stages || []).map(s => ({ name: s.name, targetDurationHours: s.targetDurationHours || (s.targetDurationDays ? s.targetDurationDays * 24 : 8) }))
