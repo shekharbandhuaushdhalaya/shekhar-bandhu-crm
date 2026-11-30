@@ -529,7 +529,7 @@ export default function SalesWorkspace() {
             {!returns.length ? <EmptyState icon="return-down-back-outline" title="No sales returns" message="Posted returns and credit-note resolutions will appear here." /> : returns.map((r) => (
               <View style={styles.dataRow} key={r._id}>
                 <View style={{ flex: 1 }}>
-                  <View style={styles.orderTitleRow}><Text style={styles.rowMain}>{r.returnNo}</Text><StatusPill label={r.status || 'draft'} tone={getStatusTone(r.status)} /></View>
+                  <View style={styles.orderTitleRow}><Text style={styles.rowMain}>{r.returnNo}</Text><StatusPill label={r.status || 'draft'} status={r.status || 'draft'} /></View>
                   <Text style={styles.rowSub}>{r.customerName} • {r.resolution} • {r.items?.length || 0} items</Text>
                 </View>
                 <Text style={styles.money}>{formatMoney(r.totalAmount)}</Text>
