@@ -2262,6 +2262,7 @@ export default function ManufacturingScreen() {
         prodJobWorkerChallanRef={prodJobWorkerChallanRef} setProdJobWorkerChallanRef={setProdJobWorkerChallanRef}
         prodManufacturingUnitId={prodManufacturingUnitId} setProdManufacturingUnitId={setProdManufacturingUnitId}
         prodError={prodError}
+        formulaConversionError={formulaConversionError}
         computedTotalQty={computedTotalQty}
         prodPlannedYields={prodPlannedYields} setProdPlannedYields={setProdPlannedYields}
         previewIngredients={previewIngredients}
