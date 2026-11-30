@@ -118,7 +118,33 @@ router.get('/returns', authorize('salesreturn:view'), async (req, res) => {
 });
 
 router.get('/schemes', authorize('pricing:view'), async (req, res) => res.json(await SalesScheme.find({}).sort({ createdAt: -1 }).lean()));
-router.post('/schemes', authorize('pricing:edit'), idempotency, async (req, res) => { try { res.status(201).json(await SalesScheme.create(req.body)); } catch (error) { res.status(400).json({ error: error.message }); } });
+router.post('/schemes', authorize('pricing:edit'), idempotency, async (req, res) => {
+  try {
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const allowedFields = [
+      'name', 'code', 'active', 'validFrom', 'validUntil', 'customerTypes',
+      'customerIds', 'productId', 'minQty', 'freeQty', 'discountPercent',
+      'maxApplicationsPerOrder', 'stackable', 'notes',
+    ];
+    const input = {};
+    for (const field of allowedFields) {
+      if (Object.prototype.hasOwnProperty.call(body, field)) input[field] = body[field];
+    }
+    if (typeof input.productId !== 'string' || !/^[a-f0-9]{24}$/i.test(input.productId)) {
+      return res.status(400).json({ error: 'A valid productId is required' });
+    }
+    input.productId = new mongoose.Types.ObjectId(input.productId);
+    if (input.customerIds !== undefined) {
+      if (!Array.isArray(input.customerIds) || input.customerIds.some(id => typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id))) {
+        return res.status(400).json({ error: 'customerIds must contain valid identifiers' });
+      }
+      input.customerIds = input.customerIds.map(id => new mongoose.Types.ObjectId(id));
+    }
+    res.status(201).json(await SalesScheme.create(input));
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
 router.put('/schemes/:id', authorize('pricing:edit'), idempotency, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id) || typeof req.params.id !== 'string') {
@@ -143,7 +169,14 @@ router.put('/schemes/:id', authorize('pricing:edit'), idempotency, async (req, r
         (!Array.isArray(update.customerIds) || update.customerIds.some(id => typeof id !== 'string' || !mongoose.isValidObjectId(id)))) {
       return res.status(400).json({ error: 'customerIds must contain valid identifiers' });
     }
-    const scheme = await SalesScheme.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
+    const schemeId = new mongoose.Types.ObjectId(req.params.id);
+    if (update.productId) update.productId = new mongoose.Types.ObjectId(update.productId);
+    if (update.customerIds) update.customerIds = update.customerIds.map(id => new mongoose.Types.ObjectId(id));
+    const scheme = await SalesScheme.findOneAndUpdate(
+      { _id: schemeId },
+      { $set: update },
+      { new: true, runValidators: true }
+    );
     if (!scheme) return res.status(404).json({ error: 'Sales scheme not found' });
     res.json(scheme);
   } catch (error) {
