@@ -33,7 +33,7 @@ export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
 export const APP_ROUTES: RouteMetadata[] = [
   // Sales & Orders
   { path: '/sales-returns', title: 'Sales Returns', icon: 'return-up-back-outline', activeIcon: 'return-up-back', permission: 'invoice:view', navigationGroup: 'sales' },
-  { path: '/invoices/sale', title: 'Sales Invoices', icon: 'receipt-outline', activeIcon: 'receipt', permission: 'invoice:view', navigationGroup: 'sales' },
+  { path: '/invoices/sale', title: 'Sales Invoices', icon: 'receipt-outline', activeIcon: 'receipt', navigationGroup: 'sales' },
   { path: '/orders', title: 'Orders', icon: 'globe-outline', activeIcon: 'globe', navigationGroup: 'sales' },
   { path: '/quotations', title: 'Quotations', icon: 'document-text-outline', activeIcon: 'document-text', navigationGroup: 'sales' },
   { path: '/sales-workspace', title: 'Sales Workspace', icon: 'options-outline', activeIcon: 'options', navigationGroup: 'sales' },
@@ -54,9 +54,9 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/inventorydispatch', title: 'Inventory Dispatch', icon: 'cube-outline', activeIcon: 'cube', permission: 'dispatch:view', navigationGroup: 'inventory' },
   { path: '/incoming-qc', title: 'Incoming Material QC', icon: 'flask-outline', activeIcon: 'flask', permission: 'manufacturing:view', navigationGroup: 'inventory' },
   { path: '/stockmovements', title: 'Delivery Challans', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'stockmovement:view', navigationGroup: 'inventory' },
-  { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', permission: 'manufacturing:view', navigationGroup: 'inventory' },
+  { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', navigationGroup: 'inventory' },
   { path: '/compliance', title: 'GMP & Compliance', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'quality:view', navigationGroup: 'inventory' },
-  { path: '/inventories', title: 'Inventories & Warehouses', icon: 'home-outline', activeIcon: 'home', permission: 'inventory:view', navigationGroup: 'inventory' },
+  { path: '/inventories', title: 'Inventories & Warehouses', icon: 'home-outline', activeIcon: 'home', navigationGroup: 'inventory' },
   { path: '/products', title: 'Products', icon: 'pricetag-outline', activeIcon: 'pricetag', navigationGroup: 'inventory' },
 
   // Purchasing
@@ -66,13 +66,13 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/parties/vendors', title: 'Vendors', icon: 'storefront-outline', activeIcon: 'storefront', navigationGroup: 'purchasing' },
 
   // Finance
-  { path: '/credit-notes', title: 'Credit / Debit Notes', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'invoice:view', navigationGroup: 'finance' },
+  { path: '/credit-notes', title: 'Credit / Debit Notes', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', navigationGroup: 'finance' },
   { path: '/gst-returns', title: 'GST Returns', icon: 'document-attach-outline', activeIcon: 'document-attach', permission: 'report:view', navigationGroup: 'finance' },
   { path: '/ageing', title: 'Receivable Ageing', icon: 'hourglass-outline', activeIcon: 'hourglass', navigationGroup: 'finance' },
   { path: '/payments', title: 'Payments', icon: 'cash-outline', activeIcon: 'cash', navigationGroup: 'finance' },
 
   // Reports & Analytics
-  { path: '/ai-analytics', title: 'AI Business Assistant', icon: 'sparkles-outline', activeIcon: 'sparkles', permission: 'analytics:query', navigationGroup: 'reports' },
+  { path: '/ai-analytics', title: 'AI Business Assistant', icon: 'sparkles-outline', activeIcon: 'sparkles', navigationGroup: 'reports' },
   { path: '/reports', title: 'Reports', icon: 'bar-chart-outline', activeIcon: 'bar-chart', permission: 'report:view', navigationGroup: 'reports' },
 
   // Administration
