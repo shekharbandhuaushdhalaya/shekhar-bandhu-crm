@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Customer = require('../../models/Customer');
 const Order = require('../../models/Order');
 const Invoice = require('../../models/Invoice');
@@ -99,10 +100,74 @@ router.get('/collections', authorize('payment:view'), async(req,res)=>{
   }catch(e){res.status(500).json({error:e.message});}
 });
 
-router.post('/payment-promises', authorize('payment:create'), idempotency, async(req,res)=>{
-  try{const c=await Customer.findById(req.body.customerId); if(!c)return res.status(404).json({error:'Customer not found'}); const p=await PaymentPromise.create({...req.body,customerName:c.name,createdBy:req.user?.name||req.user?.email||''});res.status(201).json(p);}catch(e){res.status(400).json({error:e.message});}
+router.post('/payment-promises', authorize('payment:create'), idempotency, async (req, res) => {
+  try {
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const customerId = body.customerId;
+    if (typeof customerId !== 'string' || !/^[a-f0-9]{24}$/i.test(customerId)) {
+      return res.status(400).json({ error: 'A valid customerId is required' });
+    }
+    const customer = await Customer.findOne({ _id: new mongoose.Types.ObjectId(customerId) }).select('name').lean();
+    if (!customer) return res.status(404).json({ error: 'Customer not found' });
+
+    const allowedFields = ['invoiceId', 'invoiceNo', 'amount', 'promisedDate', 'assignedMrId', 'assignedMrName', 'notes'];
+    const input = {};
+    for (const field of allowedFields) {
+      if (Object.prototype.hasOwnProperty.call(body, field)) input[field] = body[field];
+    }
+    if (input.invoiceId != null) {
+      if (typeof input.invoiceId !== 'string' || !/^[a-f0-9]{24}$/i.test(input.invoiceId)) {
+        return res.status(400).json({ error: 'A valid invoiceId is required' });
+      }
+      input.invoiceId = new mongoose.Types.ObjectId(input.invoiceId);
+    }
+    if (input.assignedMrId != null) {
+      if (typeof input.assignedMrId !== 'string' || !/^[a-f0-9]{24}$/i.test(input.assignedMrId)) {
+        return res.status(400).json({ error: 'A valid assignedMrId is required' });
+      }
+      input.assignedMrId = new mongoose.Types.ObjectId(input.assignedMrId);
+    }
+    const promise = await PaymentPromise.create({
+      ...input,
+      customerId: new mongoose.Types.ObjectId(customerId),
+      customerName: customer.name,
+      createdBy: req.user?.name || req.user?.email || '',
+    });
+    res.status(201).json(promise);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
 });
-router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, async(req,res)=>{try{const data={...req.body};if(['kept','missed','cancelled'].includes(data.status))data.resolvedAt=new Date();res.json(await PaymentPromise.findByIdAndUpdate(req.params.id,data,{new:true,runValidators:true}));}catch(e){res.status(400).json({error:e.message});}});
+router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, async (req, res) => {
+  try {
+    if (typeof req.params.id !== 'string' || !/^[a-f0-9]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ error: 'A valid payment promise id is required' });
+    }
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const allowedFields = ['promisedDate', 'amount', 'status', 'assignedMrId', 'assignedMrName', 'notes'];
+    const update = {};
+    for (const field of allowedFields) {
+      if (Object.prototype.hasOwnProperty.call(body, field)) update[field] = body[field];
+    }
+    if (!Object.keys(update).length) return res.status(400).json({ error: 'No supported payment promise fields supplied' });
+    if (update.assignedMrId != null) {
+      if (typeof update.assignedMrId !== 'string' || !/^[a-f0-9]{24}$/i.test(update.assignedMrId)) {
+        return res.status(400).json({ error: 'A valid assignedMrId is required' });
+      }
+      update.assignedMrId = new mongoose.Types.ObjectId(update.assignedMrId);
+    }
+    if (['kept', 'missed', 'cancelled'].includes(update.status)) update.resolvedAt = new Date();
+    const promise = await PaymentPromise.findOneAndUpdate(
+      { _id: new mongoose.Types.ObjectId(req.params.id) },
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+    if (!promise) return res.status(404).json({ error: 'Payment promise not found' });
+    res.json(promise);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
 
 router.post('/lost-sales', authorize('customer:create'), idempotency, async (req, res) => {
   try {
@@ -114,9 +179,9 @@ router.post('/lost-sales', authorize('customer:create'), idempotency, async (req
     const allowedReasons = ['out_of_stock', 'price', 'competitor', 'delivery_time', 'customer_cancelled', 'other'];
     if (!allowedReasons.includes(reason)) return res.status(400).json({ error: 'A valid lost-sale reason is required' });
 
-    const product = await Product.findById(productId).select('name price').lean();
+    const product = await Product.findOne({ _id: new mongoose.Types.ObjectId(productId) }).select('name price').lean();
     if (!product) return res.status(404).json({ error: 'Product not found' });
-    const customer = customerId ? await Customer.findById(customerId).select('name').lean() : null;
+    const customer = customerId ? await Customer.findOne({ _id: new mongoose.Types.ObjectId(customerId) }).select('name').lean() : null;
     if (customerId && !customer) return res.status(404).json({ error: 'Customer not found' });
 
     const allowedSources = ['sales', 'mr', 'website', 'phone', 'other'];
