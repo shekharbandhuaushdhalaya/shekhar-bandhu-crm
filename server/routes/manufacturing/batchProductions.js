@@ -2,7 +2,7 @@ const express = require('express');
 const BatchProduction = require('../../models/BatchProduction');
 const ProductionPlan = require('../../models/ProductionPlan');
 const { transferPlanReservations } = require('../../services/productionPlanReservationService');
-const { calculateFormulationOutput } = require('../../utils/productionFormula');
+const { calculateFormulationOutput, normalizeUnit } = require('../../utils/productionFormula');
 const BillOfMaterials = require('../../models/BillOfMaterials');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -500,8 +500,11 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       if (linkedPlan) {
         const pinnedOutputQty = Number(linkedPlannedBatch.bomSnapshot.formulationOutputQty);
         const pinnedOutputUnit = linkedPlannedBatch.bomSnapshot.formulationOutputUnit;
-        if (!Number.isFinite(pinnedOutputQty) || pinnedOutputQty <= 0 || !pinnedOutputUnit) {
-          throw new Error('This production plan uses an older formula snapshot without a verified output-unit conversion. Recreate the draft plan before starting its batch.');
+        if (!Number.isFinite(pinnedOutputQty) || pinnedOutputQty <= 0 || !pinnedOutputUnit ||
+            normalizeUnit(pinnedOutputUnit) !== normalizeUnit(FORMULATION_BASIS_UNIT)) {
+          const error = new Error('This production plan uses an older or incompatible formula snapshot without a verified output-unit conversion. Recreate the draft plan before starting its batch.');
+          error.code = 'INVALID_FORMULATION_CONVERSION';
+          throw error;
         }
         formulationOutput = {
           outputQty: pinnedOutputQty,
