@@ -13,6 +13,8 @@ const plannedBatchSchema = new mongoose.Schema({
     recipeUpdatedAt: { type: Date, required: true },
     formulationBasis: { type: Number, required: true, min: 0.000001 },
     formulationBasisUnit: { type: String, default: '' },
+    formulationOutputQty: { type: Number, required: true, min: 0.000001 },
+    formulationOutputUnit: { type: String, required: true, trim: true },
     formulationStandardRef: { type: String, default: '' },
     ingredients: [{ rawMaterialId: { type: mongoose.Schema.Types.ObjectId, ref: 'RawMaterial', required: true }, qtyRequired: { type: Number, required: true, min: 0 }, itemType: { type: String, default: 'formulation' }, stageName: { type: String, default: '' }, isPrintedMaterial: { type: Boolean, default: false } }],
     stages: [{ name: String, targetDurationHours: Number }],
