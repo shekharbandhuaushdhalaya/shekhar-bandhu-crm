@@ -2,6 +2,7 @@ const express = require('express');
 const request = require('supertest');
 
 jest.mock('../models/BatchProduction');
+jest.mock('../models/ProductionPlan');
 jest.mock('../models/BillOfMaterials');
 jest.mock('../models/ManufacturingUnit');
 jest.mock('../models/Product');
@@ -21,6 +22,7 @@ jest.mock('../services/manufacturingWarehouseService', () => ({
 }));
 
 const BatchProduction = require('../models/BatchProduction');
+const ProductionPlan = require('../models/ProductionPlan');
 const BillOfMaterials = require('../models/BillOfMaterials');
 const ManufacturingUnit = require('../models/ManufacturingUnit');
 const Product = require('../models/Product');
@@ -99,6 +101,59 @@ describe('Batch production material reservation gate', () => {
     }));
     BatchProduction.create.mockImplementation(async docs => docs);
     app.entries = entries;
+  });
+
+  test('transfers approved plan reservations into a batch without reserving the stock twice', async () => {
+    const plan = {
+      _id: '507f1f77bcf86cd799439050',
+      status: 'approved',
+      manufacturingUnitId: unitId,
+      plannedBatches: [{
+        productId, plannedQty: 100, bomId,
+        bomSnapshot: {
+          recipeName: 'Pinned Formula', recipeUpdatedAt: new Date('2026-01-01T00:00:00.000Z'),
+          formulationBasis: 100, formulationBasisUnit: 'ml', overheadCost: 0,
+          stages: [{ name: 'Mixing', targetDurationHours: 2 }, { name: 'Packaging & Labeling', targetDurationHours: 2 }],
+          ingredients: [
+            { rawMaterialId: formulaMaterialId, qtyRequired: 10, itemType: 'formulation', stageName: 'Mixing' },
+            { rawMaterialId: packagingMaterialId, qtyRequired: 1, itemType: 'packaging', stageName: 'Packaging & Labeling' }
+          ]
+        }
+      }],
+      materialReservations: [
+        { rawMaterialId: formulaMaterialId, rawMaterialEntryId: '507f1f77bcf86cd799439021', batchNo: 'HERB-LOT-01', qty: 10 },
+        { rawMaterialId: packagingMaterialId, rawMaterialEntryId: '507f1f77bcf86cd799439022', batchNo: 'BOTTLE-LOT-01', qty: 100 }
+      ],
+      batchIds: [],
+      save: jest.fn().mockResolvedValue(true)
+    };
+    app.entries[formulaMaterialId].reservedQty = 10;
+    app.entries[packagingMaterialId].reservedQty = 100;
+    ProductionPlan.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(plan) });
+    RawMaterialEntry.findById.mockImplementation(id => ({
+      session: jest.fn().mockResolvedValue(
+        String(id) === '507f1f77bcf86cd799439021' ? app.entries[formulaMaterialId] : app.entries[packagingMaterialId]
+      )
+    }));
+    BatchProduction.create.mockImplementation(async docs => [{ ...docs[0], _id: '507f1f77bcf86cd799439060' }]);
+
+    const res = await request(app).post('/api/batch-productions').send({
+      batchNo: 'BATCH-FROM-PLAN-01', productId, plannedQty: 100,
+      manufacturingUnitId: unitId, productionPlanId: plan._id, plannedBatchIndex: 0
+    });
+
+    expect(res.status).toBe(201);
+    const created = BatchProduction.create.mock.calls[0][0][0];
+    expect(created.productionPlanId).toBe(plan._id);
+    expect(created.plannedBatchIndex).toBe(0);
+    expect(created.ingredientsReserved).toHaveLength(2);
+    expect(created.ingredientsReserved.map(item => item.qtyReserved)).toEqual([10, 100]);
+    expect(app.entries[formulaMaterialId].reservedQty).toBe(10);
+    expect(app.entries[packagingMaterialId].reservedQty).toBe(100);
+    expect(plan.materialReservations).toEqual([]);
+    expect(plan.batchIds).toEqual(['507f1f77bcf86cd799439060']);
+    expect(plan.status).toBe('in_production');
+    expect(plan.save).toHaveBeenCalled();
   });
 
   test('reserves untagged formulation and packaging lots without consuming or issuing stock', async () => {
