@@ -545,7 +545,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
         const isPackaging = linkedPlan
           ? (ing.itemType === 'packaging' || ing.isPrintedMaterial === true)
-          : (ing.itemType === 'packaging' ||
+          : (ing.itemType === 'packaging' || ing.isPrintedMaterial === true ||
             rm.materialType === 'packaging' ||
             rm.category === 'Packaging' ||
             rm.category === 'Packaging Material');
@@ -563,7 +563,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         qtyNeeded = Number(qtyNeeded.toFixed(2));
         ingredientSnapshots.push({
           rawMaterialId: ing.rawMaterialId,
-          itemType: ing.itemType || (isPackaging ? 'packaging' : 'formulation'),
+          itemType: isPackaging ? 'packaging' : 'formulation',
           qtyRequired: Number(ing.qtyRequired || 0),
           qtyRequiredForBatch: qtyNeeded,
           stageName
