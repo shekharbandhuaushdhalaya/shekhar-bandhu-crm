@@ -1703,6 +1703,17 @@ export default function ManufacturingScreen() {
   const enabledYields = prodPlannedYields.filter(y => y.enabled && Number(y.plannedQty) > 0);
   const isMultiSize = enabledYields.length > 0;
 
+  // Legacy volume helper retained for stage-yield and packaging workflows.
+  const parseSizeMl = (sizeStr: string): number => {
+    const s = (sizeStr || '').toLowerCase().trim();
+    const numMatch = s.match(/([\\d.]+)/);
+    if (!numMatch) return 0;
+    const numVal = parseFloat(numMatch[1]);
+    if (isNaN(numVal) || numVal <= 0) return 0;
+    if (s.includes('l') && !s.includes('ml')) return numVal * 1000;
+    return numVal;
+  };
+
   const normalizeFormulaUnit = (unit: string): string => {
     const value = String(unit || '').trim().toLowerCase().replace(/\./g, '');
     const aliases: Record<string, string> = {
