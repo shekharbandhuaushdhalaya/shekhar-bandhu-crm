@@ -126,9 +126,10 @@ async function calculateAggregateMaterialSufficiency(batchIds = []) {
       if (!ing.rawMaterialId) continue;
       const rmIdStr = String(ing.rawMaterialId._id || ing.rawMaterialId);
       const isPackaging = ing.itemType === 'packaging' || ing.isPrintedMaterial === true;
-      const savedRequirement = Number(ing.qtyRequiredForBatch);
-      const required = Number.isFinite(savedRequirement) && savedRequirement >= 0
-        ? savedRequirement
+      const hasSavedRequirement = ing.qtyRequiredForBatch !== undefined && ing.qtyRequiredForBatch !== null &&
+        Number.isFinite(Number(ing.qtyRequiredForBatch)) && Number(ing.qtyRequiredForBatch) >= 0;
+      const required = hasSavedRequirement
+        ? Number(ing.qtyRequiredForBatch)
         : Number(ing.qtyRequired || 0) * (isPackaging ? Number(b.plannedQty || 0) : formulationScale);
 
       if (!demandMap[rmIdStr]) {
