@@ -21,6 +21,7 @@ export default function InventoryDispatchScreen() {
   const isDesktop = winWidth > 768;
 
   const [refreshing, setRefreshing] = useState(false);
+  const refreshRequestRef = useRef(0);
 
   // ── Dispatches ──
   const [dispatches, setDispatches] = useState<Dispatch[]>([]);
@@ -77,9 +78,12 @@ export default function InventoryDispatchScreen() {
 
   useEffect(() => { load(); }, [load]);
   const onRefresh = useCallback(async () => {
+    const requestId = ++refreshRequestRef.current;
     api.clearCache();
     setRefreshing(true);
-    try { await load(); } finally { setRefreshing(false); }
+    try { await load(); } finally {
+      if (requestId === refreshRequestRef.current) setRefreshing(false);
+    }
   }, [load]);
 
   // Dispatch creation
