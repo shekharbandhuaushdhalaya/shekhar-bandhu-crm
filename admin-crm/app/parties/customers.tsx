@@ -1550,6 +1550,7 @@ export default function CustomersScreen() {
   const [refreshing, setRefreshing] = useState(false);
   // Initial-load flag so DataTable shows its skeleton instead of an empty table.
   const [listLoading, setListLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [selectedCust, setSelectedCust] = useState<Customer | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
   const [ledgerVisible, setLedgerVisible] = useState(false);
@@ -1569,6 +1570,8 @@ export default function CustomersScreen() {
   const limit = 50;
 
   const load = useCallback(async () => {
+    if (page === 1) setListLoading(true);
+    else setLoadingMore(true);
     try {
       const res = await api.getCustomers(debouncedSearch, activeTab, page, limit);
       if (res && res.data) {
@@ -1586,6 +1589,7 @@ export default function CustomersScreen() {
       alert(err.message || 'Failed to load customers. Please retry.');
     } finally {
       setListLoading(false);
+      setLoadingMore(false);
       setRefreshing(false);
     }
   }, [debouncedSearch, activeTab, page]);
@@ -1795,10 +1799,10 @@ export default function CustomersScreen() {
             isLoading={listLoading}
             isRefreshing={refreshing}
             onRefresh={onRefresh}
-            onLoadMore={() => {
-              if (page < totalPages) setPage(p => p + 1);
-            }}
-            isLoadingMore={page < totalPages}
+            onLoadMore={page < totalPages ? () => {
+              if (!loadingMore) setPage(p => p + 1);
+            } : undefined}
+            isLoadingMore={loadingMore}
             onRowPress={(c) => { setSelectedCust(c); setLedgerVisible(true); }}
             ListEmptyComponent={
               <EmptyState title={<>
