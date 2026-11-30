@@ -325,7 +325,6 @@ export default function ContactsScreen() {
   const stageColors = getStageColors(colors);
 
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
@@ -349,7 +348,6 @@ export default function ContactsScreen() {
       } else {
         setContacts(prev => [...prev, ...list]);
       }
-      setTotalPages(totalP);
       setHasMore(targetPage < totalP || list.length === 25);
     } catch (err: any) {
       if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load contacts. Please try again.');
@@ -370,7 +368,6 @@ export default function ContactsScreen() {
       const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
       setContacts(prev => [...prev, ...list]);
       setPage(nextPage);
-      setTotalPages(totalP);
       setHasMore(nextPage < totalP || list.length === 25);
       setLoadError('');
     } catch (err: any) {
