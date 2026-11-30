@@ -5,6 +5,7 @@ const RawMaterialEntry = require('../../models/RawMaterialEntry');
 const { resolveManufacturingWarehouse } = require('../../services/manufacturingWarehouseService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const RawMaterial = require('../../models/RawMaterial');
+const { getPlannedBatchIngredientRequirements } = require('../../services/productionPlanReservationService');
 const { authorize } = require('../../middleware/authorize');
 
 const router = express.Router();
@@ -182,17 +183,20 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
         const needs = new Map();
         for (const batch of plan.plannedBatches || []) {
           const snapshot = batch.bomSnapshot;
-          if (!batch.bomId || !snapshot || !Array.isArray(snapshot.ingredients) || !snapshot.ingredients.length) { const error = new Error('This production plan has no pinned formula snapshot. Recreate the draft before approval.'); error.code = 'PLAN_RECIPE_SNAPSHOT_REQUIRED'; throw error; }
-          const basis = Number(snapshot.formulationBasis);
-          if (!Number.isFinite(basis) || basis <= 0) { const error = new Error('Pinned recipe formulation basis is invalid'); error.code = 'PLAN_RECIPE_INVALID'; throw error; }
-          for (const ingredient of snapshot.ingredients) {
-            if (!ingredient.rawMaterialId) continue;
-            const perBasis = Number(ingredient.qtyRequired);
-            if (!Number.isFinite(perBasis) || perBasis < 0) { const e = new Error('Recipe contains an invalid ingredient quantity'); e.code = 'PLAN_RECIPE_INVALID'; throw e; }
-            const id = String(ingredient.rawMaterialId);
-            const isPackaging = ingredient.itemType === 'packaging' || ingredient.isPrintedMaterial === true;
-            const requiredQty = Number((perBasis * (isPackaging ? Number(batch.plannedQty) : Number(batch.plannedQty) / basis)).toFixed(2));
-            needs.set(id, (needs.get(id) || 0) + requiredQty);
+          if (!batch.bomId || !snapshot || !Array.isArray(snapshot.ingredients) || !snapshot.ingredients.length) {
+            const error = new Error('This production plan has no pinned formula snapshot. Recreate the draft before approval.');
+            error.code = 'PLAN_RECIPE_SNAPSHOT_REQUIRED';
+            throw error;
+          }
+          try {
+            for (const requirement of getPlannedBatchIngredientRequirements(batch)) {
+              const id = String(requirement.rawMaterialId);
+              needs.set(id, (needs.get(id) || 0) + requirement.qtyNeeded);
+            }
+          } catch (cause) {
+            const error = new Error(cause.message || 'Pinned recipe contains an invalid material requirement');
+            error.code = 'PLAN_RECIPE_INVALID';
+            throw error;
           }
         }
 
