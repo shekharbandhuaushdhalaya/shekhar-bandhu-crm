@@ -5,7 +5,7 @@ const {
   validateGstinWithState,
   formatPhoneWithCountryCode,
   toTitleCase
-} = require('../.test-dist/gst.js');
+} = require('../.test-dist/utils/gst.js');
 
 test('GSTIN validation allows an empty GSTIN for unregistered parties', () => {
   assert.deepEqual(validateGstinWithState('  '), { valid: true });
