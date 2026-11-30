@@ -1,5 +1,7 @@
 const express = require('express');
 const BatchProduction = require('../../models/BatchProduction');
+const ProductionPlan = require('../../models/ProductionPlan');
+const { transferPlanReservations } = require('../../services/productionPlanReservationService');
 const BillOfMaterials = require('../../models/BillOfMaterials');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -338,7 +340,13 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
 // POST /api/batch-productions — Start a new batch production run
 router.post('/', authorize('manufacturing:create'), validate(schemas.batchProductionSchema), async (req, res) => {
   try {
-    const { productId, plannedQty, batchNo, manufacturingUnitId, productionType, jobWorkMode, packagingMode, jobWorkerId, jobWorkerName, jobWorkerChallanRef, plannedYields, expiryDate } = req.body;
+    const { productId, plannedQty, batchNo, manufacturingUnitId, productionType, jobWorkMode, packagingMode, jobWorkerId, jobWorkerName, jobWorkerChallanRef, plannedYields, expiryDate, productionPlanId, plannedBatchIndex } = req.body;
+    if ((productionPlanId && !Number.isInteger(plannedBatchIndex)) || (!productionPlanId && plannedBatchIndex !== undefined)) {
+      return res.status(400).json({ error: 'productionPlanId and plannedBatchIndex must be supplied together' });
+    }
+    if (productionPlanId && plannedYields && plannedYields.length) {
+      return res.status(400).json({ error: 'Production-plan batches must use the pinned planned quantity, not ad-hoc yield variants' });
+    }
 
     // If multi-size yields are provided, compute total plannedQty from them
     let effectivePlannedQty = plannedQty;
@@ -385,6 +393,23 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       const prod = await Product.findById(productId).session(session);
       if (!prod) throw new Error('Finished product not found');
 
+      let linkedPlan = null;
+      let linkedPlannedBatch = null;
+      if (productionPlanId) {
+        linkedPlan = await ProductionPlan.findById(productionPlanId).session(session);
+        if (!linkedPlan) throw new Error('Production plan not found');
+        if (!['approved', 'in_production'].includes(linkedPlan.status)) throw new Error('Only an approved production plan can create its planned batches');
+        linkedPlannedBatch = (linkedPlan.plannedBatches || [])[plannedBatchIndex];
+        if (!linkedPlannedBatch) throw new Error('plannedBatchIndex does not exist on this production plan');
+        if (String(linkedPlannedBatch.productId) !== String(productId) || Number(linkedPlannedBatch.plannedQty) !== valPlanned ||
+            String(linkedPlan.manufacturingUnitId) !== String(manufacturingUnitId)) {
+          throw new Error('Batch product, quantity or manufacturing unit does not match the approved production plan');
+        }
+        if (linkedPlan.batchIds?.length >= linkedPlan.plannedBatches.length) throw new Error('All planned batches have already been created');
+        const existingPlannedBatch = await BatchProduction.findOne({ productionPlanId: linkedPlan._id, plannedBatchIndex }).session(session);
+        if (existingPlannedBatch) throw new Error('This planned batch has already been created');
+      }
+
       // If multi-size yields specified, validate each product belongs to this product family
       if (effectiveYields) {
         const yieldIds = effectiveYields.map(y => y.productId);
@@ -401,23 +426,34 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       }
 
       let bom;
-      if (req.body.bomId) {
-        bom = await BillOfMaterials.findById(req.body.bomId).session(session);
-        if (!bom) throw new Error('Selected recipe formulation was not found');
-      } else {
-        bom = await BillOfMaterials.findOne({ productId, isDefault: true }).session(session);
-        if (!bom) {
-          bom = await BillOfMaterials.findOne({ productId }).session(session);
+      if (linkedPlan) {
+        const snapshot = linkedPlannedBatch.bomSnapshot;
+        if (!linkedPlannedBatch.bomId || !snapshot || !Array.isArray(snapshot.ingredients) || !snapshot.ingredients.length) {
+          throw new Error('The planned batch has no valid pinned recipe snapshot');
         }
-      }
-      if (!bom) {
-        throw new Error(`No Bill of Materials configured for product: ${prod.name}`);
-      }
-      if (String(bom.productId) !== String(productId)) {
-        throw new Error('Selected recipe does not belong to the selected product');
-      }
-      if (bom.isActive === false) {
-        throw new Error(`The Bill of Materials recipe "${bom.recipeName}" for "${prod.name}" is currently inactive.`);
+        bom = {
+          _id: linkedPlannedBatch.bomId,
+          productId: linkedPlannedBatch.productId,
+          recipeName: snapshot.recipeName,
+          recipeVersion: snapshot.recipeUpdatedAt ? new Date(snapshot.recipeUpdatedAt).toISOString() : 'pinned',
+          formulationBasis: snapshot.formulationBasis,
+          formulationBasisUnit: snapshot.formulationBasisUnit,
+          ingredients: snapshot.ingredients,
+          stages: snapshot.stages || [],
+          overheadCost: snapshot.overheadCost || 0,
+          isActive: true
+        };
+      } else {
+        if (req.body.bomId) {
+          bom = await BillOfMaterials.findById(req.body.bomId).session(session);
+          if (!bom) throw new Error('Selected recipe formulation was not found');
+        } else {
+          bom = await BillOfMaterials.findOne({ productId, isDefault: true }).session(session);
+          if (!bom) bom = await BillOfMaterials.findOne({ productId }).session(session);
+        }
+        if (!bom) throw new Error(`No Bill of Materials configured for product: ${prod.name}`);
+        if (String(bom.productId) !== String(productId)) throw new Error('Selected recipe does not belong to the selected product');
+        if (bom.isActive === false) throw new Error(`The Bill of Materials recipe "${bom.recipeName}" for "${prod.name}" is currently inactive.`);
       }
 
       const isDirectPurchase = jobWorkMode === 'direct_purchase';
@@ -517,50 +553,63 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       let rawMaterialCost = 0;
 
       if (!isDirectPurchase) {
-        for (const item of blockGroup) {
-          const entries = await RawMaterialEntry.find({
-            rawMaterialId: item.rawMaterialId,
-            warehouseId: manufacturingWarehouse._id,
-            qcStatus: 'approved',
-            $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }]
-          }).session(session);
-
-          entries.sort((a, b) => {
-            if (a.expiryDate && b.expiryDate) return new Date(a.expiryDate) - new Date(b.expiryDate);
-            if (a.expiryDate && !b.expiryDate) return -1;
-            if (!a.expiryDate && b.expiryDate) return 1;
-            return new Date(a.createdAt) - new Date(b.createdAt);
-          });
-
-          const totalAvailable = entries.reduce((sum, entry) =>
-            sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
-          if (totalAvailable + 0.0001 < item.qtyNeeded) {
-            throw new Error('Insufficient available stock for raw material: ' + item.rmName +
-              '. Needed: ' + item.qtyNeeded.toFixed(2) + ' ' + item.unit +
-              ', Available: ' + totalAvailable.toFixed(2) + ' ' + item.unit +
-              ' (excluding stock reserved for other runs)');
+        if (linkedPlan) {
+          const transferred = transferPlanReservations(linkedPlan, blockGroup);
+          for (const reservation of transferred) {
+            const entry = await RawMaterialEntry.findById(reservation.rawMaterialEntryId).session(session);
+            if (!entry || String(entry.rawMaterialId) !== String(reservation.rawMaterialId) ||
+                String(entry.warehouseId) !== String(manufacturingWarehouse._id) ||
+                entry.qcStatus !== 'approved' || Number(entry.qty || 0) < reservation.qtyReserved ||
+                Number(entry.reservedQty || 0) < reservation.qtyReserved ||
+                (entry.expiryDate && new Date(entry.expiryDate) <= new Date())) {
+              throw new Error('A plan-reserved stock lot is no longer eligible or has an inconsistent reserved balance; no batch was created');
+            }
+            ingredientsReserved.push(reservation);
           }
-
-          let needed = item.qtyNeeded;
-          for (const entry of entries) {
-            if (needed <= 0.0001) break;
-            const available = Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0));
-            if (available <= 0.0001) continue;
-            const reserve = Number(Math.min(needed, available).toFixed(2));
-            if (reserve <= 0) continue;
-            entry.reservedQty = Number((Number(entry.reservedQty || 0) + reserve).toFixed(2));
-            await entry.save({ session });
-            ingredientsReserved.push({
+        } else {
+          for (const item of blockGroup) {
+            const entries = await RawMaterialEntry.find({
               rawMaterialId: item.rawMaterialId,
-              rawMaterialEntryId: entry._id,
-              qtyReserved: reserve,
-              batchNo: entry.batchNo,
-              stageName: item.stageName
+              warehouseId: manufacturingWarehouse._id,
+              qcStatus: 'approved',
+              $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }]
+            }).session(session);
+
+            entries.sort((a, b) => {
+              if (a.expiryDate && b.expiryDate) return new Date(a.expiryDate) - new Date(b.expiryDate);
+              if (a.expiryDate && !b.expiryDate) return -1;
+              if (!a.expiryDate && b.expiryDate) return 1;
+              return new Date(a.createdAt) - new Date(b.createdAt);
             });
-            needed = Number((needed - reserve).toFixed(2));
-          }
-          if (needed > 0.0001) {
-            throw new Error('Unable to reserve the full required quantity for raw material: ' + item.rmName);
+
+            const totalAvailable = entries.reduce((sum, entry) =>
+              sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
+            if (totalAvailable + 0.0001 < item.qtyNeeded) {
+              throw new Error('Insufficient available stock for raw material: ' + item.rmName +
+                '. Needed: ' + item.qtyNeeded.toFixed(2) + ' ' + item.unit +
+                ', Available: ' + totalAvailable.toFixed(2) + ' ' + item.unit +
+                ' (excluding stock reserved for other runs)');
+            }
+
+            let needed = item.qtyNeeded;
+            for (const entry of entries) {
+              if (needed <= 0.0001) break;
+              const available = Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0));
+              if (available <= 0.0001) continue;
+              const reserve = Number(Math.min(needed, available).toFixed(2));
+              if (reserve <= 0) continue;
+              entry.reservedQty = Number((Number(entry.reservedQty || 0) + reserve).toFixed(2));
+              await entry.save({ session });
+              ingredientsReserved.push({
+                rawMaterialId: item.rawMaterialId,
+                rawMaterialEntryId: entry._id,
+                qtyReserved: reserve,
+                batchNo: entry.batchNo,
+                stageName: item.stageName
+              });
+              needed = Number((needed - reserve).toFixed(2));
+            }
+            if (needed > 0.0001) throw new Error('Unable to reserve the full required quantity for raw material: ' + item.rmName);
           }
         }
       }
@@ -588,6 +637,8 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
       const [newBatchDoc] = await BatchProduction.create([{
         batchNo: batchNo.trim().toUpperCase(),
+        productionPlanId: linkedPlan ? linkedPlan._id : undefined,
+        plannedBatchIndex: linkedPlan ? plannedBatchIndex : undefined,
         productId,
         bomId: bom._id,
         bomSnapshot: {
@@ -618,6 +669,12 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         expiryDate: expiryDate ? new Date(expiryDate) : null,
         startDate: new Date()
       }], { session });
+
+      if (linkedPlan) {
+        linkedPlan.batchIds = [...(linkedPlan.batchIds || []), newBatchDoc._id];
+        if (linkedPlan.batchIds.length === linkedPlan.plannedBatches.length) linkedPlan.status = 'in_production';
+        await linkedPlan.save({ session });
+      }
 
       return newBatchDoc;
     });
