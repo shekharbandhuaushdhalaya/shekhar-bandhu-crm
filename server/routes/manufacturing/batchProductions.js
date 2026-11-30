@@ -380,6 +380,9 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
     const { runWithTransaction } = require('../../utils/transactionHelper');
 
     const newBatch = await runWithTransaction(async (session) => {
+      if (productionPlanId && !session) {
+        throw new Error('Production-plan reservation handoff requires MongoDB replica-set transactions; no batch was created');
+      }
       const ManufacturingUnit = require('../../models/ManufacturingUnit');
       const mfgUnit = await ManufacturingUnit.findById(manufacturingUnitId).session(session);
       if (!mfgUnit) throw new Error('Manufacturing unit not found');
@@ -395,6 +398,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
       let linkedPlan = null;
       let linkedPlannedBatch = null;
+      if (productionPlanId && jobWorkMode === 'direct_purchase') throw new Error('A reserved production-plan batch cannot use direct-purchase job-work mode');
       if (productionPlanId) {
         linkedPlan = await ProductionPlan.findById(productionPlanId).session(session);
         if (!linkedPlan) throw new Error('Production plan not found');
@@ -686,7 +690,8 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
     res.status(201).json(newBatch);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    const statusCode = err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : 500;
+    res.status(statusCode).json({ error: err.message, code: err.code });
   }
 });
 
