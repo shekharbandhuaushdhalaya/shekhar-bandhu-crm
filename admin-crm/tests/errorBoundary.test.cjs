@@ -55,6 +55,13 @@ test('renders a recoverable error message and retry control', () => {
   const tree = boundary.render();
   assert.ok(collectText(tree).includes('network failed'));
   const findRetry = node => {
+    if (Array.isArray(node)) {
+      for (const child of node) {
+        const found = findRetry(child);
+        if (found) return found;
+      }
+      return null;
+    }
     if (!React.isValidElement(node)) return null;
     if (node.type === 'PressableOpacity') return node;
     return findRetry(node.props.children);
