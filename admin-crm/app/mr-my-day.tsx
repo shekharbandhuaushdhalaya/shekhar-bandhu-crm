@@ -1,5 +1,5 @@
 import { AppText as Text } from './../components/AppText';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, Alert, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
@@ -23,19 +23,28 @@ export default function MrMyDay() {
   const [attr, setAttr] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const requestSequence = useRef(0);
 
   const loadRepresentatives = async () => {
+    const requestId = ++requestSequence.current;
     setLoading(true); setError('');
     try {
       const rows = await req<any[]>('/medical-reps?active=true');
+      if (requestId !== requestSequence.current) return;
       setMrs(rows);
       if (rows[0]) await load(rows[0]._id, true);
       else setLoading(false);
-    } catch (e: any) { setError(e.message || 'Unable to load representatives'); setLoading(false); }
+    } catch (e: any) {
+      if (requestId === requestSequence.current) {
+        setError(e.message || 'Unable to load representatives');
+        setLoading(false);
+      }
+    }
   };
   useEffect(() => { loadRepresentatives(); }, []);
 
   const load = async (mrId: string, keepLoading = false) => {
+    const requestId = ++requestSequence.current;
     setId(mrId);
     setError('');
     if (!keepLoading) setLoading(true);
@@ -46,13 +55,18 @@ export default function MrMyDay() {
         req(`/mr-field/${mrId}/focus-products`),
         req(`/mr-field/${mrId}/attribution`),
       ]);
+      if (requestId !== requestSequence.current) return;
       setDay(d);
       setCoverage(c);
       setFocus(f);
       setAttr(a);
     } catch (e: any) {
-      setError(e.message || 'Unable to load MR workboard');
-    } finally { setLoading(false); }
+      if (requestId === requestSequence.current) {
+        setError(e.message || 'Unable to load MR workboard');
+      }
+    } finally {
+      if (requestId === requestSequence.current) setLoading(false);
+    }
   };
 
   const selectedMr = mrs.find((m) => m._id === id);
