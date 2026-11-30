@@ -1,4 +1,6 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const Vendor = require('../../models/Vendor');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
@@ -16,9 +18,9 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
 
     if (search) {
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { company: { $regex: search, $options: 'i' } },
-        { productCategory: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
+        { company: { $regex: escapeRegex(search), $options: 'i' } },
+        { productCategory: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 
@@ -50,7 +52,7 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
 
     res.json(sanitized);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -133,7 +135,7 @@ router.delete('/:id', authorize('vendor:delete'), idempotency, async (req, res) 
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

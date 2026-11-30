@@ -1,4 +1,6 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
@@ -61,10 +63,10 @@ router.get('/', authorize('mr:view'), async (req, res) => {
     if (active === 'false') filter.isActive = false;
     if (search) {
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { code: { $regex: search, $options: 'i' } },
-        { territory: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
+        { phone: { $regex: escapeRegex(search), $options: 'i' } },
+        { code: { $regex: escapeRegex(search), $options: 'i' } },
+        { territory: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
     const mrs = await MedicalRepresentative.find(filter)
@@ -73,7 +75,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(mrs);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -108,7 +110,7 @@ router.get('/:id', authorize('mr:view'), async (req, res, next) => {
     if (!mr) return res.status(404).json({ error: 'MR not found' });
     res.json(mr);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -158,7 +160,7 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
     }
     res.json({ message: 'MR deleted and system user access revoked' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -175,7 +177,7 @@ router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
     if (territory) filter.territory = { $regex: String(territory).trim(), $options: 'i' };
     const data = await MrAssignment.find(filter).sort({ priority: 1, area: 1, entityName: 1 }).lean();
     res.json(data);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/:mrId/assignments', authorize('mr:edit'), idempotency, async (req, res) => {
@@ -202,14 +204,14 @@ router.delete('/assignments/:assignmentId', authorize('mr:edit'), idempotency, a
     const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, { isActive: false, endDate: new Date() }, { new: true });
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json({ message: 'Assignment ended', assignment });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), async (req, res) => {
   try {
     const data = await MrAssignment.find({ entityType: req.params.entityType, entityId: req.params.entityId, isActive: true }).populate('mrId', 'name code phone').lean();
     res.json(data);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // ─── Daily Attendance (Check-in / Check-out) ───
@@ -229,7 +231,7 @@ router.get('/:mrId/attendance', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(logs);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -328,7 +330,7 @@ router.get('/:mrId/visits', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(visits);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -505,7 +507,7 @@ router.delete('/visits/:visitId', authorize('mr:delete'), idempotency, async (re
     }
     res.json({ message: 'Visit deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -528,7 +530,7 @@ router.get('/:mrId/expenses', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(expenses);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -576,7 +578,7 @@ router.delete('/expenses/:expenseId', authorize('mr:delete'), idempotency, async
     }
     res.json({ message: 'Expense deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -595,7 +597,7 @@ router.get('/:mrId/tour-plans', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(tourPlans);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -676,7 +678,7 @@ router.get('/tour-plans/compliance', authorize('mr:view'), async (req, res) => {
     const report = await calculateTourPlanCompliance(mrId, month, year);
     res.json(report);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -738,7 +740,7 @@ router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), async (req
       doctors: suggestions
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -798,7 +800,7 @@ router.get('/doctors/matrix', authorize('mr:view'), async (req, res) => {
 
     res.json(report);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -836,7 +838,7 @@ router.get('/doctors/events', authorize('mr:view'), async (req, res) => {
     events.sort((a, b) => a.date.getTime() - b.date.getTime());
     res.json(events);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -880,7 +882,7 @@ router.get('/:mrId/sample-bag', authorize('mr:view'), async (req, res) => {
 
     res.json(enriched);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -931,7 +933,7 @@ router.post('/sample-otp/send', authorize('mr:visits'), idempotency, async (req,
       { upsert: true, new: true, runValidators: true }
     );
     res.json({ success: true, message: isMock ? 'Development sample OTP generated.' : 'Sample verification OTP sent to doctor.', otpKey, ...(isMock ? { otp } : {}) });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, async (req, res) => {
@@ -951,7 +953,7 @@ router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, async (re
     record.usedAt = new Date();
     await record.save();
     res.json({ verified: true, message: 'Doctor sample acknowledgment OTP verified successfully.' });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // ─── MR Field Bag Sample Stock API ───
@@ -962,7 +964,7 @@ router.get('/:mrId/sample-stock', authorize('mr:view'), async (req, res) => {
     if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
     const stock = await MrSampleBag.find({ mrId: req.params.mrId }).populate('productId', 'name sku productType packing stockLevel').lean();
     res.json(stock);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // POST /api/medical-reps/:mrId/sample-stock/issue — allocate approved warehouse stock into the canonical MR bag
@@ -1034,7 +1036,7 @@ router.get('/:mrId/dcr', authorize('mr:view'), async (req, res) => {
     if (!dcr) return res.status(404).json({ error: 'MR not found' });
     res.json(dcr);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1043,7 +1045,7 @@ router.get('/leaderboard', authorize('mr:view'), async (req, res) => {
     const result = await calculateMRLeaderboard(req.query.month, req.query.year);
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1127,7 +1129,7 @@ router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
 
     res.json({ mrs: summary, totals });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1149,7 +1151,7 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), async (req, res) =>
       .lean();
     res.json(expenses);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1171,7 +1173,7 @@ router.get('/visits/all', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(visits);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1184,7 +1186,7 @@ router.get('/samples/distribution', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(visits);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1254,7 +1256,7 @@ router.get('/commission/calculate', authorize('mr:view'), async (req, res) => {
       report
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1284,7 +1286,7 @@ router.get('/leaves', authorize('mr:view'), async (req, res) => {
     const leaves = await MrLeave.find(filter).populate('mrId', 'name code territory').sort({ startDate: -1 }).lean();
     res.json(leaves);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1387,7 +1389,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
       sampleIssuanceCount: issuances.length
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1397,7 +1399,7 @@ router.get('/roi-dashboard', authorize('mr:view'), async (req, res) => {
     const report = await calculateMRProfitability(mrId, month, year);
     res.json(report);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1440,7 +1442,7 @@ router.get('/analytics/leaderboard', authorize('mr:view'), async (req, res) => {
 
     res.json(rankedLeaderboard);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1484,7 +1486,7 @@ router.post('/visits/:id/check-out', authorize('mr:edit'), idempotency, async (r
     if (req.io) req.io.emit('medrep_updated', { type: 'check_out', id: visit._id });
     res.json(visit);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1514,7 +1516,7 @@ router.get('/analytics/territory-heatmap', authorize('mr:view'), async (req, res
 
     res.json(heatmapData);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1573,7 +1575,7 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), async (req, res) => {
     const pjps = await PermanentJourneyPlan.find(filter).sort({ plannedDate: -1 }).lean();
     res.json(date ? (pjps[0] || null) : pjps);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1655,7 +1657,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
       incentivePayout
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1686,7 +1688,7 @@ router.post('/assign-doctors', authorize('mr:edit'), idempotency, async (req, re
       totalAssigned
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1700,7 +1702,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => 
     const { dayOfWeek, areaName } = req.query;
     const filter = { assignedMrId: req.params.mrId };
     if (dayOfWeek) filter.preferredVisitDay = dayOfWeek;
-    if (areaName) filter.areaName = { $regex: areaName.trim(), $options: 'i' };
+    if (areaName) filter.areaName = { $regex: escapeRegex(areaName), $options: 'i' };
 
     const doctors = await Doctor.find(filter).lean();
 
@@ -1719,7 +1721,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => 
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1765,7 +1767,7 @@ router.post('/:mrId/location-ping', authorize('mr:attendance'), async (req, res)
     await log.save();
     res.json({ success: true, totalPings: log.locationHistory.length, gpsDistance: log.gpsDistance });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1819,7 +1821,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), async (req, res) => {
       }))
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1833,7 +1835,7 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), async (req, res) => {
     const { dayOfWeek, areaName, currentLat, currentLng } = req.body;
     const filter = { assignedMrId: req.params.mrId };
     if (dayOfWeek) filter.preferredVisitDay = dayOfWeek;
-    if (areaName) filter.areaName = { $regex: areaName.trim(), $options: 'i' };
+    if (areaName) filter.areaName = { $regex: escapeRegex(areaName), $options: 'i' };
 
     const rawDoctors = await Doctor.find(filter).lean();
 
@@ -1899,7 +1901,7 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), async (req, res) => {
       itinerary: optimizedSequence
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1935,7 +1937,7 @@ router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), id
       dispatchedAt: new Date()
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1966,7 +1968,7 @@ router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'),
       simulated: !!delivery.simulated,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1989,7 +1991,7 @@ router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), idem
       visit
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -2028,7 +2030,7 @@ router.get('/:mrId/sales-performance', authorize('mr:view'), async (req, res) =>
       orders
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -1,4 +1,6 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const mongoose = require('mongoose');
 const Challan = require('../../models/Challan');
 const Warehouse = require('../../models/Warehouse');
@@ -24,9 +26,9 @@ router.get('/', authorize('challan:view'), async (req, res) => {
 
     if (search) {
       filter.$or = [
-        { challanNo: { $regex: search, $options: 'i' } },
-        { partyName: { $regex: search, $options: 'i' } },
-        { status: { $regex: search, $options: 'i' } },
+        { challanNo: { $regex: escapeRegex(search), $options: 'i' } },
+        { partyName: { $regex: escapeRegex(search), $options: 'i' } },
+        { status: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 
@@ -52,7 +54,7 @@ router.get('/', authorize('challan:view'), async (req, res) => {
     ]);
     res.json({ data: challans, pagination: { page: pageNum, limit: limitNum, total, pages: Math.ceil(total / limitNum) } });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -460,7 +462,7 @@ router.patch('/:id/documents', authorize('challan:edit'), idempotency, async (re
 
     res.json(updatedChallan);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -475,7 +477,7 @@ router.delete('/:id/documents', authorize('challan:edit'), idempotency, async (r
 
     res.json(updatedChallan);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

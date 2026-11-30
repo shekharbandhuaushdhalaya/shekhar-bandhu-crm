@@ -1,4 +1,6 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const Invoice = require('../../models/Invoice');
 const Customer = require('../../models/Customer');
 const Vendor = require('../../models/Vendor');
@@ -54,9 +56,9 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
 
     if (search) {
       filter.$or = [
-        { invoiceNo: { $regex: search, $options: 'i' } },
-        { customerName: { $regex: search, $options: 'i' } },
-        { status: { $regex: search, $options: 'i' } },
+        { invoiceNo: { $regex: escapeRegex(search), $options: 'i' } },
+        { customerName: { $regex: escapeRegex(search), $options: 'i' } },
+        { status: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 
@@ -105,7 +107,7 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
 
     res.json(enrichedInvoices);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -117,9 +119,9 @@ router.get('/purchases', authorize('invoice:view'), async (req, res) => {
 
     if (search) {
       filter.$or = [
-        { invoiceNo: { $regex: search, $options: 'i' } },
-        { supplierName: { $regex: search, $options: 'i' } },
-        { status: { $regex: search, $options: 'i' } },
+        { invoiceNo: { $regex: escapeRegex(search), $options: 'i' } },
+        { supplierName: { $regex: escapeRegex(search), $options: 'i' } },
+        { status: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 
@@ -152,7 +154,7 @@ router.get('/purchases', authorize('invoice:view'), async (req, res) => {
 
     res.json(invoices);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -378,7 +380,7 @@ router.patch('/:id/documents', authorize('invoice:edit'), idempotency, async (re
 
     res.json(updatedInvoice);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -393,7 +395,7 @@ router.delete('/:id/documents', authorize('invoice:edit'), idempotency, async (r
 
     res.json(updatedInvoice);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

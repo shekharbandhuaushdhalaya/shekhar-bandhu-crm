@@ -1,4 +1,6 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
@@ -16,10 +18,10 @@ router.get('/', authorize('customer:view'), async (req, res) => {
 
     if (search) {
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { company: { $regex: search, $options: 'i' } },
-        { contactPerson: { $regex: search, $options: 'i' } },
-        { gstin: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
+        { company: { $regex: escapeRegex(search), $options: 'i' } },
+        { contactPerson: { $regex: escapeRegex(search), $options: 'i' } },
+        { gstin: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
     
@@ -60,7 +62,7 @@ router.get('/', authorize('customer:view'), async (req, res) => {
 
     res.json(sanitized);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -142,7 +144,7 @@ router.delete('/:id', authorize('customer:delete'), idempotency, async (req, res
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -169,7 +171,7 @@ router.get('/export-csv', authorize('customer:view'), async (req, res) => {
     res.setHeader('Content-Disposition', 'attachment; filename="customers_export.csv"');
     res.status(200).send(csv);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -200,7 +202,7 @@ router.post('/import-csv', authorize('customer:create'), idempotency, async (req
 
     res.status(201).json({ message: `Successfully imported ${createdCount} customer(s)` });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
