@@ -245,5 +245,20 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     expect(finalState.batch.status).toBe('cancelled');
     expect(finalState.batch.ingredientsReserved).toHaveLength(0);
     expect(finalState.ledger.map(item => item.type).sort()).toEqual(['IN', 'OUT']);
+
+    const cancelledPlan = await runWithTenant({ firmId: firm._id }, () =>
+      request(app)
+        .patch('/api/production-plans/' + seeded.plan._id + '/status')
+        .set('x-user-id', approverId.toString())
+        .set('x-user-name', 'Independent Plan Approver')
+        .send({ status: 'cancelled' })
+    );
+    expect(cancelledPlan.status).toBe(200);
+    expect(cancelledPlan.body.status).toBe('cancelled');
+    const finalPlan = await runWithTenant({ firmId: firm._id }, () =>
+      ProductionPlan.findById(seeded.plan._id).lean()
+    );
+    expect(finalPlan.materialReservations).toHaveLength(0);
+    expect(finalPlan.status).toBe('cancelled');
   });
 });
