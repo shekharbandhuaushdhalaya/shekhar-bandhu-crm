@@ -160,7 +160,7 @@ jobs:
             }
 
   deployment-gate-failure:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
+    if: github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out' || github.event.workflow_run.conclusion == 'action_required' || github.event.workflow_run.conclusion == 'startup_failure')
     name: Alert when production deployment checks fail
     runs-on: ubuntu-latest
     steps:
@@ -230,10 +230,12 @@ jobs:
             const { data } = await github.rest.checks.listForRef({
               owner, repo, ref: sha, per_page: 100
             });
-            const checksByName = new Map(data.check_runs.map(item => [item.name, item]));
             const pendingOrFailed = required.filter(name => {
-              const item = checksByName.get(name);
-              return !item || item.status !== "completed" || item.conclusion !== "success";
+              const matching = data.check_runs
+                .filter(item => item.name === name)
+                .sort((a, b) => Date.parse(b.started_at || b.created_at) - Date.parse(a.started_at || a.created_at));
+              const latest = matching[0];
+              return !latest || latest.status !== "completed" || latest.conclusion !== "success";
             });
             if (pendingOrFailed.length) {
               core.info("Keeping deployment alert open; checks not green: " + pendingOrFailed.join(", "));
