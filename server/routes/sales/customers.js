@@ -1,9 +1,12 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
+const idempotency = require('../../middleware/idempotency');
 
 const router = express.Router();
 
@@ -15,10 +18,10 @@ router.get('/', authorize('customer:view'), async (req, res) => {
 
     if (search) {
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { company: { $regex: search, $options: 'i' } },
-        { contactPerson: { $regex: search, $options: 'i' } },
-        { gstin: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
+        { company: { $regex: escapeRegex(search), $options: 'i' } },
+        { contactPerson: { $regex: escapeRegex(search), $options: 'i' } },
+        { gstin: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
     
@@ -59,12 +62,12 @@ router.get('/', authorize('customer:view'), async (req, res) => {
 
     res.json(sanitized);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // POST /api/customers — Create new customer
-router.post('/', authorize('customer:create'), validate(schemas.customerSchema), async (req, res) => {
+router.post('/', authorize('customer:create'), validate(schemas.customerSchema), idempotency, async (req, res) => {
   try {
     const data = { ...req.body };
     if (!req.user || !req.user.canAccessCash) {
@@ -92,7 +95,7 @@ router.post('/', authorize('customer:create'), validate(schemas.customerSchema),
 });
 
 // PUT /api/customers/:id — Update customer details
-router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.partial()), async (req, res) => {
+router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.partial()), idempotency, async (req, res) => {
   try {
     const data = { ...req.body };
     if (!req.user || !req.user.canAccessCash) {
@@ -125,7 +128,7 @@ router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.p
 });
 
 // DELETE /api/customers/:id — Remove customer
-router.delete('/:id', authorize('customer:delete'), async (req, res) => {
+router.delete('/:id', authorize('customer:delete'), idempotency, async (req, res) => {
   try {
     const customer = await Customer.findByIdAndDelete(req.params.id);
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
@@ -141,7 +144,7 @@ router.delete('/:id', authorize('customer:delete'), async (req, res) => {
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -168,12 +171,12 @@ router.get('/export-csv', authorize('customer:view'), async (req, res) => {
     res.setHeader('Content-Disposition', 'attachment; filename="customers_export.csv"');
     res.status(200).send(csv);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // POST /api/customers/import-csv — Import customers from JSON array of CSV rows
-router.post('/import-csv', authorize('customer:create'), async (req, res) => {
+router.post('/import-csv', authorize('customer:create'), idempotency, async (req, res) => {
   try {
     const { rows } = req.body;
     if (!rows || !Array.isArray(rows) || rows.length === 0) {
@@ -199,7 +202,7 @@ router.post('/import-csv', authorize('customer:create'), async (req, res) => {
 
     res.status(201).json({ message: `Successfully imported ${createdCount} customer(s)` });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -4,6 +4,8 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const Firm = require('../models/Firm');
 const UserFirm = require('../models/UserFirm');
+const SystemSettings = require('../models/SystemSettings');
+const { runWithTenant } = require('../utils/tenantContext');
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const email = (process.env.BOOTSTRAP_ADMIN_EMAIL || '').trim().toLowerCase();
@@ -32,6 +34,23 @@ if (process.env.NODE_ENV === 'production' && process.env.BOOTSTRAP_ADMIN_CONFIRM
     if (!firm) firm = await Firm.create({ name: firmName });
     const membership = await UserFirm.findOne({ userId: user._id, firmId: firm._id });
     if (!membership) await UserFirm.create({ userId: user._id, firmId: firm._id, role: 'admin', isDefault: true, active: true });
+    await runWithTenant({ firmId: String(firm._id) }, async () => {
+      const existingSettings = await SystemSettings.findOne({ key: 'company_config' });
+      if (!existingSettings) {
+        await SystemSettings.create({
+          key: 'company_config',
+          firmName: process.env.BOOTSTRAP_FIRM_NAME || firm.name,
+          firmAddress: process.env.BOOTSTRAP_FIRM_ADDRESS || '',
+          firmEmail: process.env.BOOTSTRAP_FIRM_EMAIL || '',
+          firmPhone: process.env.BOOTSTRAP_FIRM_PHONE || '',
+          firmGstin: process.env.BOOTSTRAP_FIRM_GSTIN || '',
+          bankName: process.env.BOOTSTRAP_BANK_NAME || '',
+          bankAccountNo: process.env.BOOTSTRAP_BANK_ACCOUNT_NO || '',
+          bankIfsc: process.env.BOOTSTRAP_BANK_IFSC || '',
+          bankBranch: process.env.BOOTSTRAP_BANK_BRANCH || '',
+        });
+      }
+    });
     console.log(`Admin is provisioned for firm: ${firm.name}`);
   } finally {
     await mongoose.disconnect();

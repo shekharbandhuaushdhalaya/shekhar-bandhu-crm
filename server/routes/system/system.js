@@ -6,6 +6,7 @@ const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const { publicTenant } = require('../../middleware/publicTenant');
 const schemas = require('../../validation/schemas');
+const idempotency = require('../../middleware/idempotency');
 
 const router = express.Router();
 
@@ -34,7 +35,7 @@ router.get('/settings', authenticateToken, authorize('settings:view'), async (re
 
     res.json(settings);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Unable to retrieve system settings' });
   }
 });
 
@@ -63,12 +64,12 @@ router.get('/settings/public', publicTenant, async (req, res) => {
 
     res.json(settings);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Unable to retrieve public company settings' });
   }
 });
 
 // PUT /api/system/settings
-router.put('/settings', authenticateToken, authorize('settings:edit'), validate(schemas.systemSettingsSchema), async (req, res) => {
+router.put('/settings', authenticateToken, authorize('settings:edit'), validate(schemas.systemSettingsSchema), idempotency, async (req, res) => {
   try {
     let settings = await SystemSettings.findOne({ key: 'company_config' });
     if (!settings) {
@@ -84,7 +85,7 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
     }
 
     // Update fields
-    if (process.env.NODE_ENV === 'production' && ['razorpayKeySecret','razorpayWebhookSecret','geminiApiKey'].some(k => Object.prototype.hasOwnProperty.call(req.body, k))) {
+    if (['razorpayKeySecret', 'razorpayWebhookSecret', 'geminiApiKey'].some(k => Object.prototype.hasOwnProperty.call(req.body, k))) {
       return res.status(400).json({ error: 'Integration secrets must be configured through the deployment secret manager/environment, not stored in the database.' });
     }
 
@@ -94,8 +95,7 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
       'invoicePrefix', 'quotationPrefix', 'challanPrefix', 'dispatchPrefix',
       'defaultTerms', 'defaultGstRate',
       'signatureBase64', 'signatureUrl', 'dscSignatoryName', 'dscCertificateName',
-      'paymentGatewayEnabled', 'razorpayKeyId', 'razorpayKeySecret', 'razorpayWebhookSecret',
-      'geminiApiKey', 'manufacturingLicenseNo',
+      'paymentGatewayEnabled', 'razorpayKeyId', 'manufacturingLicenseNo',
       'gmpCertificateNo', 'licenseValidTill', 'gmpValidTill',
       'qrImageBase64', 'qrImageUrl'
     ];
@@ -172,7 +172,7 @@ router.get('/audit-logs', authenticateToken, authorize('audit:view'), async (req
       currentPage: parsedPage
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Unable to retrieve audit logs' });
   }
 });
 
@@ -204,7 +204,7 @@ router.post('/reset-db', authenticateToken, authorize('settings:edit'), async (r
     }
     res.json({ message: 'Database reset successfully. Only users are retained.' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Unable to reset database' });
   }
 });
 
@@ -247,7 +247,7 @@ router.post('/upload', authenticateToken, authorize('settings:edit'), upload.sin
     });
   } catch (err) {
     console.error('File Upload Error:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Unable to upload supporting document' });
   }
 });
 

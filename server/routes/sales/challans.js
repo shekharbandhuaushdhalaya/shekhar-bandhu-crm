@@ -1,4 +1,6 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const mongoose = require('mongoose');
 const Challan = require('../../models/Challan');
 const Warehouse = require('../../models/Warehouse');
@@ -24,9 +26,9 @@ router.get('/', authorize('challan:view'), async (req, res) => {
 
     if (search) {
       filter.$or = [
-        { challanNo: { $regex: search, $options: 'i' } },
-        { partyName: { $regex: search, $options: 'i' } },
-        { status: { $regex: search, $options: 'i' } },
+        { challanNo: { $regex: escapeRegex(search), $options: 'i' } },
+        { partyName: { $regex: escapeRegex(search), $options: 'i' } },
+        { status: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 
@@ -52,12 +54,12 @@ router.get('/', authorize('challan:view'), async (req, res) => {
     ]);
     res.json({ data: challans, pagination: { page: pageNum, limit: limitNum, total, pages: Math.ceil(total / limitNum) } });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // POST /api/challans — Create new challan in DRAFT status (no inventory deduction yet)
-router.post('/', authorize('challan:create'), validate(schemas.challanSchema), async (req, res) => {
+router.post('/', authorize('challan:create'), validate(schemas.challanSchema), idempotency, async (req, res) => {
   try {
     let challanNo = req.body.challanNo;
     if (!challanNo) {
@@ -144,7 +146,7 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), a
 });
 
 // PUT /api/challans/:id — Update an existing draft challan
-router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.partial()), async (req, res) => {
+router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.partial()), idempotency, async (req, res) => {
   try {
     const challan = await Challan.findById(req.params.id);
     if (!challan) return res.status(404).json({ error: 'Challan not found' });
@@ -226,7 +228,7 @@ router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.par
 });
 
 // PATCH /api/challans/:id/finalize — post the authoritative physical-goods transaction
-router.patch('/:id/finalize', idempotency, authorize('challan:finalize'), async (req, res) => {
+router.patch('/:id/finalize', authorize('challan:finalize'), idempotency, async (req, res) => {
   try {
     const challan = await Challan.findById(req.params.id);
     if (!challan) return res.status(404).json({ error: 'Challan not found' });
@@ -265,7 +267,7 @@ router.patch('/:id/finalize', idempotency, authorize('challan:finalize'), async 
 });
 
 // POST /api/challans/:id/reverse — controlled compensating reversal for a posted Challan
-router.post('/:id/reverse', idempotency, authorize('challan:delete'), async (req, res) => {
+router.post('/:id/reverse', authorize('challan:delete'), idempotency, async (req, res) => {
   try {
     const challan = await Challan.findById(req.params.id);
     if (!challan) return res.status(404).json({ error: 'Challan not found', code: 'CHALLAN_NOT_FOUND' });
@@ -285,7 +287,7 @@ router.post('/:id/reverse', idempotency, authorize('challan:delete'), async (req
 });
 
 // DELETE /api/challans/:id — only drafts may be deleted; posted Challans are immutable truth documents
-router.delete('/:id', authorize('challan:delete'), async (req, res) => {
+router.delete('/:id', authorize('challan:delete'), idempotency, async (req, res) => {
   try {
     const challan = await Challan.findById(req.params.id);
     if (!challan) return res.status(404).json({ error: 'Challan not found' });
@@ -313,7 +315,7 @@ function getFinancialYearString(date = new Date()) {
 }
 
 // POST /api/challans/:id/convert — Create the financial invoice derived from a posted Sale Challan.
-router.post('/:id/convert', idempotency, authorize('invoice:create'), async (req, res) => {
+router.post('/:id/convert', authorize('invoice:create'), idempotency, async (req, res) => {
   try {
     const challan = await Challan.findById(req.params.id);
     if (!challan) return res.status(404).json({ error: 'Challan not found', code: 'CHALLAN_NOT_FOUND' });
@@ -446,7 +448,7 @@ router.post('/:id/convert', idempotency, authorize('invoice:create'), async (req
 });
 
 // PATCH /api/challans/:id/documents — Add a supporting document
-router.patch('/:id/documents', authorize('challan:edit'), async (req, res) => {
+router.patch('/:id/documents', authorize('challan:edit'), idempotency, async (req, res) => {
   try {
     const { name, url } = req.body;
     if (!name || !url) return res.status(400).json({ error: 'Document name and url are required' });
@@ -460,12 +462,12 @@ router.patch('/:id/documents', authorize('challan:edit'), async (req, res) => {
 
     res.json(updatedChallan);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // DELETE /api/challans/:id/documents — Remove a supporting document
-router.delete('/:id/documents', authorize('challan:edit'), async (req, res) => {
+router.delete('/:id/documents', authorize('challan:edit'), idempotency, async (req, res) => {
   try {
     const { url } = req.body;
     if (!url) return res.status(400).json({ error: 'Document URL is required' });
@@ -475,7 +477,7 @@ router.delete('/:id/documents', authorize('challan:edit'), async (req, res) => {
 
     res.json(updatedChallan);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -101,13 +101,19 @@ router.get('/consolidated', authorize('inventory:view'), async (req, res) => {
 });
 
 // POST /api/inventory-entries — Manual stock receipt. Inventory slot, aggregate stock and ledger post atomically.
-router.post('/', idempotency, authorize('inventory:create'), validate(schemas.inventoryEntrySchema), async (req, res) => {
+router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntrySchema), idempotency, async (req, res) => {
   try {
+    if (req.body.qcStatus && req.body.qcStatus !== 'under_test') {
+      throw Object.assign(
+        new Error('Manual stock receipts must enter QC hold; only the controlled QC release workflow can approve or reject stock'),
+        { statusCode: 409, code: 'INVENTORY_RECEIPT_QC_RELEASE_REQUIRED' }
+      );
+    }
+    const qcStatus = 'under_test';
     const result = await withTransaction(async (session) => {
       const { warehouseId, productId, note, reference, createdBy, vendorId, vendorName, batchNo, mfgDate, expiryDate } = req.body;
       const qtyBoxes = Number(req.body.qtyBoxes);
       const packing = Number(req.body.packing) || 1;
-      const qcStatus = req.body.qcStatus || 'under_test';
       if (!warehouseId || !productId || !(qtyBoxes > 0)) throw Object.assign(new Error('warehouseId, productId and positive qtyBoxes are required'), { code: 'INVALID_STOCK_RECEIPT' });
 
       const [warehouse, product] = await Promise.all([
@@ -143,11 +149,11 @@ router.post('/', idempotency, authorize('inventory:create'), validate(schemas.in
     if (req.io) req.io.emit('inventory_updated', { type: 'entry_created', id: result._id, productId: result.productId });
     await logAction({ action: 'INVENTORY_RECEIPT_CREATED', description: `Received ${result.qtyBoxes} boxes into ${result.warehouseName}`, details: { id: result._id, productId: result.productId, warehouseId: result.warehouseId }, req });
     res.status(201).json(result);
-  } catch (err) { res.status(['WAREHOUSE_NOT_FOUND','PRODUCT_NOT_FOUND'].includes(err.code) ? 404 : 400).json({ error: err.message, code: err.code }); }
+  } catch (err) { res.status(err.statusCode || (['WAREHOUSE_NOT_FOUND','PRODUCT_NOT_FOUND'].includes(err.code) ? 404 : 400)).json({ error: err.message, code: err.code }); }
 });
 
 // PUT /api/inventory-entries/:id — Manual adjustment. Slot, aggregate stock and ledger post atomically.
-router.put('/:id', idempotency, authorize('inventory:edit'), validate(schemas.inventoryEntrySchema.partial()), async (req, res) => {
+router.put('/:id', authorize('inventory:edit'), validate(schemas.inventoryEntrySchema.partial()), idempotency, async (req, res) => {
   try {
     const result = await withTransaction(async (session) => {
       const { type, note, reference, createdBy, createdAt } = req.body;
@@ -186,7 +192,7 @@ router.put('/:id', idempotency, authorize('inventory:edit'), validate(schemas.in
 });
 
 // PATCH /api/inventory-entries/:id — Update metadata fields (e.g. purchaseRate)
-router.patch('/:id', authorize('inventory:edit'), async (req, res) => {
+router.patch('/:id', authorize('inventory:edit'), idempotency, async (req, res) => {
   try {
     const allowed = ['purchaseRate', 'batchNo', 'mfgDate', 'expiryDate', 'vendorName', 'hsnCode'];
     const updates = {};

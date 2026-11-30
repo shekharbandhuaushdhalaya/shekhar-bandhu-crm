@@ -10,6 +10,7 @@ const compression = require('compression');
 const morgan = require('morgan');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const { createHealthHandlers } = require('./utils/healthChecks');
 const requestId = require('./middleware/requestId');
 const { authenticateJWT } = require('./middleware/authenticateJWT');
 const { publicTenant } = require('./middleware/publicTenant');
@@ -177,10 +178,11 @@ app.use('/uploads', express.static(path.join(__dirname, 'public/uploads'), {
   maxAge: config.isProduction ? '1d' : 0,
   dotfiles: 'deny',
 }));
-morgan.token('request-id', req => req.requestId || '-');
-morgan.token('request-path', req => req.path || '/');
-// Log paths, not raw URLs, to avoid leaking query-string credentials/codes into logs.
-app.use(morgan(':method :request-path :status :response-time ms req=:request-id', {
+const { formatRequestLog } = require('./utils/requestLogger');
+// Morgan does not provide request-path by default; register a query-free path token.
+morgan.token('request-path', req => req.path);
+// Emit structured request logs and paths only; raw URLs can contain credentials or codes.
+app.use(morgan((tokens, req, res) => formatRequestLog(tokens, req, res), {
   stream: { write: message => process.stdout.write(message) }
 }));
 
@@ -193,8 +195,9 @@ app.use(rateLimit({
   message: { error: 'Too many requests, please try again later.' },
 }));
 
-app.get('/api/health', (req, res) => { res.status(200).json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', uptime: process.uptime(), version: process.env.APP_VERSION || '1.0.0', requestId: req.requestId }); });
-app.get('/api/ready', (req, res) => { const db = mongoose.connection.readyState === 1; res.status(db ? 200 : 503).json({ ready: db, db: db ? 'connected' : 'disconnected', requestId: req.requestId }); });
+const { healthHandler, readinessHandler } = createHealthHandlers(mongoose);
+app.get('/api/health', healthHandler);
+app.get('/api/ready', readinessHandler);
 
 // ─── Public routes (no auth) ───
 app.use('/api/public/products', publicTenant, publicProductRoutes);
@@ -367,6 +370,7 @@ app.use((req, res) => {
 
 // Global error handler (must be after all routes)
 app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
   console.error(JSON.stringify({ level: 'error', requestId: req.requestId, path: req.path, method: req.method, error: err.message, stack: config.isProduction ? undefined : err.stack }));
   const status = err.status || 500;
   res.status(status).json({ error: status >= 500 && config.isProduction ? 'Internal server error' : (err.message || 'Internal server error'), requestId: req.requestId });
@@ -482,14 +486,6 @@ mongoose
   });
 
 // ─── Process-level error handling ───
-process.on('unhandledRejection', (reason) => {
-  console.error('UNHANDLED REJECTION:', reason);
-});
-
-process.on('uncaughtException', (err) => {
-  console.error('UNCAUGHT EXCEPTION:', err.message, err.stack);
-  process.exit(1);
-});
 let shuttingDown = false;
 async function gracefulShutdown(signal) {
   if (shuttingDown) return;
@@ -514,5 +510,9 @@ async function gracefulShutdown(signal) {
     process.exit(1);
   }
 }
+const { createProcessErrorHandlers } = require('./utils/processErrorHandlers');
+const processErrorHandlers = createProcessErrorHandlers(process, gracefulShutdown, console);
+process.on('unhandledRejection', processErrorHandlers.onUnhandledRejection);
+process.on('uncaughtException', processErrorHandlers.onUncaughtException);
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));

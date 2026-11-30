@@ -1,4 +1,6 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
@@ -21,6 +23,7 @@ const config = require('../../src/config');
 const { withTransaction } = require('../../utils/withTransaction');
 const { issueSamplesToMr, consumeSamplesFromMr } = require('../../services/mrSampleInventoryService');
 const requiredIdempotency = require('../../middleware/requiredIdempotency');
+const idempotency = require('../../middleware/idempotency');
 const MrSampleOtp = require('../../models/MrSampleOtp');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
@@ -60,10 +63,10 @@ router.get('/', authorize('mr:view'), async (req, res) => {
     if (active === 'false') filter.isActive = false;
     if (search) {
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { code: { $regex: search, $options: 'i' } },
-        { territory: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
+        { phone: { $regex: escapeRegex(search), $options: 'i' } },
+        { code: { $regex: escapeRegex(search), $options: 'i' } },
+        { territory: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
     const mrs = await MedicalRepresentative.find(filter)
@@ -72,11 +75,11 @@ router.get('/', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(mrs);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), async (req, res) => {
+router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), idempotency, async (req, res) => {
   try {
     const data = { ...req.body };
     if (!data.code || !data.code.trim()) {
@@ -107,11 +110,11 @@ router.get('/:id', authorize('mr:view'), async (req, res, next) => {
     if (!mr) return res.status(404).json({ error: 'MR not found' });
     res.json(mr);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.partial()), async (req, res) => {
+router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.partial()), idempotency, async (req, res) => {
   try {
     const mr = await MedicalRepresentative.findByIdAndUpdate(
       req.params.id, req.body, { new: true, runValidators: true }
@@ -135,7 +138,7 @@ router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.parti
   }
 });
 
-router.delete('/:id', authorize('mr:delete'), async (req, res) => {
+router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
   try {
     const mr = await MedicalRepresentative.findByIdAndDelete(req.params.id);
     if (!mr) return res.status(404).json({ error: 'MR not found' });
@@ -157,7 +160,7 @@ router.delete('/:id', authorize('mr:delete'), async (req, res) => {
     }
     res.json({ message: 'MR deleted and system user access revoked' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -174,10 +177,10 @@ router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
     if (territory) filter.territory = { $regex: String(territory).trim(), $options: 'i' };
     const data = await MrAssignment.find(filter).sort({ priority: 1, area: 1, entityName: 1 }).lean();
     res.json(data);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/:mrId/assignments', authorize('mr:edit'), async (req, res) => {
+router.post('/:mrId/assignments', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
     const { entityType, entityId, entityName, entityPhone, territory, area, role, priority, preferredVisitDays, preferredVisitTime, startDate, endDate, notes } = req.body;
@@ -188,7 +191,7 @@ router.post('/:mrId/assignments', authorize('mr:edit'), async (req, res) => {
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.put('/assignments/:assignmentId', authorize('mr:edit'), async (req, res) => {
+router.put('/assignments/:assignmentId', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, req.body, { new: true, runValidators: true });
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
@@ -196,19 +199,19 @@ router.put('/assignments/:assignmentId', authorize('mr:edit'), async (req, res) 
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.delete('/assignments/:assignmentId', authorize('mr:edit'), async (req, res) => {
+router.delete('/assignments/:assignmentId', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, { isActive: false, endDate: new Date() }, { new: true });
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json({ message: 'Assignment ended', assignment });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), async (req, res) => {
   try {
     const data = await MrAssignment.find({ entityType: req.params.entityType, entityId: req.params.entityId, isActive: true }).populate('mrId', 'name code phone').lean();
     res.json(data);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // ─── Daily Attendance (Check-in / Check-out) ───
@@ -228,11 +231,11 @@ router.get('/:mrId/attendance', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(logs);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-router.post('/:mrId/checkin', authorize('mr:attendance'), validate(schemas.mrCheckinSchema), async (req, res) => {
+router.post('/:mrId/checkin', authorize('mr:attendance'), validate(schemas.mrCheckinSchema), idempotency, async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -267,7 +270,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), validate(schemas.mrChe
 
 
 
-router.post('/:mrId/checkout', authorize('mr:attendance'), async (req, res) => {
+router.post('/:mrId/checkout', authorize('mr:attendance'), idempotency, async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -327,11 +330,11 @@ router.get('/:mrId/visits', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(visits);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSchema), async (req, res) => {
+router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSchema), idempotency, async (req, res) => {
   try {
     const data = { ...req.body, mrId: req.params.mrId };
     if (!data.date) data.date = new Date();
@@ -480,7 +483,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
   }
 });
 
-router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitSchema.partial()), async (req, res) => {
+router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
   try {
     const visit = await MrVisit.findByIdAndUpdate(
       req.params.visitId, req.body, { new: true, runValidators: true }
@@ -495,7 +498,7 @@ router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitS
   }
 });
 
-router.delete('/visits/:visitId', authorize('mr:delete'), async (req, res) => {
+router.delete('/visits/:visitId', authorize('mr:delete'), idempotency, async (req, res) => {
   try {
     const visit = await MrVisit.findByIdAndDelete(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
@@ -504,7 +507,7 @@ router.delete('/visits/:visitId', authorize('mr:delete'), async (req, res) => {
     }
     res.json({ message: 'Visit deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -527,11 +530,11 @@ router.get('/:mrId/expenses', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(expenses);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-router.post('/:mrId/expenses', authorize('mr:expenses'), validate(schemas.mrExpenseSchema), async (req, res) => {
+router.post('/:mrId/expenses', authorize('mr:expenses'), validate(schemas.mrExpenseSchema), idempotency, async (req, res) => {
   try {
     const data = { ...req.body, mrId: req.params.mrId };
     if (!data.date) data.date = new Date();
@@ -545,7 +548,7 @@ router.post('/:mrId/expenses', authorize('mr:expenses'), validate(schemas.mrExpe
   }
 });
 
-router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), async (req, res) => {
+router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), idempotency, async (req, res) => {
   try {
     const { status, rejectionReason } = req.body;
     if (!['approved', 'rejected'].includes(status)) {
@@ -566,7 +569,7 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), asyn
   }
 });
 
-router.delete('/expenses/:expenseId', authorize('mr:delete'), async (req, res) => {
+router.delete('/expenses/:expenseId', authorize('mr:delete'), idempotency, async (req, res) => {
   try {
     const expense = await MrExpense.findByIdAndDelete(req.params.expenseId);
     if (!expense) return res.status(404).json({ error: 'Expense not found' });
@@ -575,7 +578,7 @@ router.delete('/expenses/:expenseId', authorize('mr:delete'), async (req, res) =
     }
     res.json({ message: 'Expense deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -594,11 +597,11 @@ router.get('/:mrId/tour-plans', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(tourPlans);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-router.post('/:mrId/tour-plans', authorize('mr:visits'), validate(schemas.mrTourPlanSchema), async (req, res) => {
+router.post('/:mrId/tour-plans', authorize('mr:visits'), validate(schemas.mrTourPlanSchema), idempotency, async (req, res) => {
   try {
     const { month, year, entries, status = 'submitted' } = req.body;
     const mrId = req.params.mrId;
@@ -631,7 +634,7 @@ router.post('/:mrId/tour-plans', authorize('mr:visits'), validate(schemas.mrTour
   }
 });
 
-router.put('/tour-plans/:id/status', authorize('mr:edit'), async (req, res) => {
+router.put('/tour-plans/:id/status', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     const { status, rejectionReason } = req.body;
     if (!['approved', 'rejected'].includes(status)) {
@@ -675,7 +678,7 @@ router.get('/tour-plans/compliance', authorize('mr:view'), async (req, res) => {
     const report = await calculateTourPlanCompliance(mrId, month, year);
     res.json(report);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -737,7 +740,7 @@ router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), async (req
       doctors: suggestions
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -797,7 +800,7 @@ router.get('/doctors/matrix', authorize('mr:view'), async (req, res) => {
 
     res.json(report);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -835,7 +838,7 @@ router.get('/doctors/events', authorize('mr:view'), async (req, res) => {
     events.sort((a, b) => a.date.getTime() - b.date.getTime());
     res.json(events);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -879,11 +882,11 @@ router.get('/:mrId/sample-bag', authorize('mr:view'), async (req, res) => {
 
     res.json(enriched);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-router.post('/:mrId/sample-bag/issue', requiredIdempotency, authorize('mr:edit'), validate(schemas.mrSampleIssueSchema), async (req, res) => {
+router.post('/:mrId/sample-bag/issue', authorize('mr:edit'), validate(schemas.mrSampleIssueSchema), requiredIdempotency, async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
     const { productId, batchNo = '', qty, warehouseId } = req.body;
@@ -903,7 +906,7 @@ router.post('/:mrId/sample-bag/issue', requiredIdempotency, authorize('mr:edit')
 
 // ─── Doctor Sample OTP Acknowledgment ───
 
-router.post('/sample-otp/send', authorize('mr:visits'), async (req, res) => {
+router.post('/sample-otp/send', authorize('mr:visits'), idempotency, async (req, res) => {
   try {
     const { doctorId, doctorPhone, doctorName } = req.body;
     if (!doctorId && !doctorPhone && !doctorName) return res.status(400).json({ error: 'doctorId, doctorPhone, or doctorName is required' });
@@ -930,10 +933,10 @@ router.post('/sample-otp/send', authorize('mr:visits'), async (req, res) => {
       { upsert: true, new: true, runValidators: true }
     );
     res.json({ success: true, message: isMock ? 'Development sample OTP generated.' : 'Sample verification OTP sent to doctor.', otpKey, ...(isMock ? { otp } : {}) });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/sample-otp/verify', authorize('mr:visits'), async (req, res) => {
+router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, async (req, res) => {
   try {
     const { otpKey, otp } = req.body;
     if (!otpKey || !otp) return res.status(400).json({ error: 'otpKey and otp are required' });
@@ -950,7 +953,7 @@ router.post('/sample-otp/verify', authorize('mr:visits'), async (req, res) => {
     record.usedAt = new Date();
     await record.save();
     res.json({ verified: true, message: 'Doctor sample acknowledgment OTP verified successfully.' });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // ─── MR Field Bag Sample Stock API ───
@@ -961,11 +964,11 @@ router.get('/:mrId/sample-stock', authorize('mr:view'), async (req, res) => {
     if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
     const stock = await MrSampleBag.find({ mrId: req.params.mrId }).populate('productId', 'name sku productType packing stockLevel').lean();
     res.json(stock);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // POST /api/medical-reps/:mrId/sample-stock/issue — allocate approved warehouse stock into the canonical MR bag
-router.post('/:mrId/sample-stock/issue', requiredIdempotency, authorize('mr:edit'), async (req, res) => {
+router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requiredIdempotency, async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
     const { items, warehouseId } = req.body;
@@ -982,7 +985,7 @@ router.post('/:mrId/sample-stock/issue', requiredIdempotency, authorize('mr:edit
 });
 
 // POST /api/medical-reps/sample-stock/issue-to-doctor — backwards-compatible direct issuance using the same MR bag
-router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], requiredIdempotency, authorize('mr:visits'), async (req, res) => {
+router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr:visits'), requiredIdempotency, async (req, res) => {
   try {
     const MrSampleIssuance = require('../../models/MrSampleIssuance');
     const Product = require('../../models/Product');
@@ -1033,7 +1036,7 @@ router.get('/:mrId/dcr', authorize('mr:view'), async (req, res) => {
     if (!dcr) return res.status(404).json({ error: 'MR not found' });
     res.json(dcr);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1042,7 +1045,7 @@ router.get('/leaderboard', authorize('mr:view'), async (req, res) => {
     const result = await calculateMRLeaderboard(req.query.month, req.query.year);
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1126,7 +1129,7 @@ router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
 
     res.json({ mrs: summary, totals });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1148,7 +1151,7 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), async (req, res) =>
       .lean();
     res.json(expenses);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1170,7 +1173,7 @@ router.get('/visits/all', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(visits);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1183,7 +1186,7 @@ router.get('/samples/distribution', authorize('mr:view'), async (req, res) => {
       .lean();
     res.json(visits);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1253,14 +1256,14 @@ router.get('/commission/calculate', authorize('mr:view'), async (req, res) => {
       report
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // ─── MR Leave Management System ───
 
 // POST /api/medical-reps/leaves — Apply for planned/sick/casual leave
-router.post('/leaves', authorize('mr:attendance'), validate(schemas.mrLeaveSchema), async (req, res) => {
+router.post('/leaves', authorize('mr:attendance'), validate(schemas.mrLeaveSchema), idempotency, async (req, res) => {
   try {
     const leave = await MrLeave.create(req.body);
     if (req.io) {
@@ -1283,12 +1286,12 @@ router.get('/leaves', authorize('mr:view'), async (req, res) => {
     const leaves = await MrLeave.find(filter).populate('mrId', 'name code territory').sort({ startDate: -1 }).lean();
     res.json(leaves);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // PUT /api/medical-reps/leaves/:id/status — Approve or Reject MR Leave Application
-router.put('/leaves/:id/status', authorize('mr:edit'), async (req, res) => {
+router.put('/leaves/:id/status', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     const { status, rejectionReason } = req.body;
     if (!['approved', 'rejected'].includes(status)) {
@@ -1386,7 +1389,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
       sampleIssuanceCount: issuances.length
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1396,7 +1399,7 @@ router.get('/roi-dashboard', authorize('mr:view'), async (req, res) => {
     const report = await calculateMRProfitability(mrId, month, year);
     res.json(report);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1439,12 +1442,12 @@ router.get('/analytics/leaderboard', authorize('mr:view'), async (req, res) => {
 
     res.json(rankedLeaderboard);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // POST /api/medical-reps/visits/check-in — Geo-tagged check-in for MR visit
-router.post('/visits/check-in', authorize('mr:edit'), async (req, res) => {
+router.post('/visits/check-in', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     const { mrId, doctorName, latitude, longitude, photo } = req.body;
     if (!mrId || !doctorName) return res.status(400).json({ error: 'mrId and doctorName are required' });
@@ -1467,7 +1470,7 @@ router.post('/visits/check-in', authorize('mr:edit'), async (req, res) => {
 });
 
 // POST /api/medical-reps/visits/:id/check-out — Geo-tagged check-out for MR visit
-router.post('/visits/:id/check-out', authorize('mr:edit'), async (req, res) => {
+router.post('/visits/:id/check-out', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     const { photo, feedback, orderTaken, orderAmount } = req.body;
     const visit = await MrVisit.findById(req.params.id);
@@ -1483,7 +1486,7 @@ router.post('/visits/:id/check-out', authorize('mr:edit'), async (req, res) => {
     if (req.io) req.io.emit('medrep_updated', { type: 'check_out', id: visit._id });
     res.json(visit);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1513,14 +1516,14 @@ router.get('/analytics/territory-heatmap', authorize('mr:view'), async (req, res
 
     res.json(heatmapData);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // ─── Permanent Journey Plan (PJP) & Performance Scorecard ───
 
 // POST /api/medical-reps/:mrId/journey-plans — Create a PJP for a date
-router.post('/:mrId/journey-plans', authorize('mr:visits'), async (req, res) => {
+router.post('/:mrId/journey-plans', authorize('mr:visits'), idempotency, async (req, res) => {
   try {
     const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
     const { plannedDate, targetDoctors } = req.body;
@@ -1572,7 +1575,7 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), async (req, res) => {
     const pjps = await PermanentJourneyPlan.find(filter).sort({ plannedDate: -1 }).lean();
     res.json(date ? (pjps[0] || null) : pjps);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1654,14 +1657,14 @@ router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
       incentivePayout
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // ─── Doctor Portfolio Mapping, Area Turns & GPS Footprints ───
 
 // POST /api/medical-reps/assign-doctors — Bulk assign doctors to MR & area turn schedule
-router.post('/assign-doctors', authorize('mr:edit'), async (req, res) => {
+router.post('/assign-doctors', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay } = req.body;
     if (!mrId) return res.status(400).json({ error: 'mrId is required' });
@@ -1685,7 +1688,7 @@ router.post('/assign-doctors', authorize('mr:edit'), async (req, res) => {
       totalAssigned
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1699,7 +1702,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => 
     const { dayOfWeek, areaName } = req.query;
     const filter = { assignedMrId: req.params.mrId };
     if (dayOfWeek) filter.preferredVisitDay = dayOfWeek;
-    if (areaName) filter.areaName = { $regex: areaName.trim(), $options: 'i' };
+    if (areaName) filter.areaName = { $regex: escapeRegex(areaName), $options: 'i' };
 
     const doctors = await Doctor.find(filter).lean();
 
@@ -1718,7 +1721,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => 
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1764,7 +1767,7 @@ router.post('/:mrId/location-ping', authorize('mr:attendance'), async (req, res)
     await log.save();
     res.json({ success: true, totalPings: log.locationHistory.length, gpsDistance: log.gpsDistance });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1818,7 +1821,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), async (req, res) => {
       }))
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1832,7 +1835,7 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), async (req, res) => {
     const { dayOfWeek, areaName, currentLat, currentLng } = req.body;
     const filter = { assignedMrId: req.params.mrId };
     if (dayOfWeek) filter.preferredVisitDay = dayOfWeek;
-    if (areaName) filter.areaName = { $regex: areaName.trim(), $options: 'i' };
+    if (areaName) filter.areaName = { $regex: escapeRegex(areaName), $options: 'i' };
 
     const rawDoctors = await Doctor.find(filter).lean();
 
@@ -1898,12 +1901,12 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), async (req, res) => {
       itinerary: optimizedSequence
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // POST /api/medical-reps/visits/:visitId/send-summary-whatsapp — Automated Post-Visit Engagement & Digital Sample Receipt Dispatch
-router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), async (req, res) => {
+router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), idempotency, async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
@@ -1934,12 +1937,12 @@ router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), as
       dispatchedAt: new Date()
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // POST /api/medical-reps/visits/:visitId/send-sample-ack-whatsapp — Dispatch 1-tap sample acknowledgment link via WhatsApp
-router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), async (req, res) => {
+router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), idempotency, async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
@@ -1965,12 +1968,12 @@ router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'),
       simulated: !!delivery.simulated,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // POST /api/medical-reps/visits/:visitId/acknowledge-samples — Digitally confirm doctor sample receipt
-router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), async (req, res) => {
+router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), idempotency, async (req, res) => {
   try {
     const { doctorSignature } = req.body;
     const visit = await MrVisit.findById(req.params.visitId);
@@ -1988,7 +1991,7 @@ router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), asyn
       visit
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -2027,7 +2030,7 @@ router.get('/:mrId/sales-performance', authorize('mr:view'), async (req, res) =>
       orders
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

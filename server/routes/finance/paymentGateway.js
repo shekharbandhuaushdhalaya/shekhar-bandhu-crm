@@ -29,7 +29,7 @@ async function gatewaySettings() {
   };
 }
 
-router.post('/create-order', authorize('payment:create'), async (req, res) => {
+router.post('/create-order', authorize('payment:create'), idempotency, async (req, res) => {
   try {
     const invoice = await Invoice.findOne({ _id: req.body.invoiceId, type: 'sale', isFinalized: true });
     if (!invoice || !invoice.customerId) return res.status(404).json({ error: 'Finalized customer-linked Sale Invoice not found', code: 'INVALID_GATEWAY_INVOICE' });
@@ -51,7 +51,7 @@ router.post('/create-order', authorize('payment:create'), async (req, res) => {
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-router.post('/verify', idempotency, authorize('payment:create'), async (req, res) => {
+router.post('/verify', authorize('payment:create'), idempotency, async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, invoiceId } = req.body;
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !invoiceId) return res.status(400).json({ error: 'Missing payment verification fields' });
@@ -62,7 +62,10 @@ router.post('/verify', idempotency, authorize('payment:create'), async (req, res
     const invoice = await Invoice.findOne({ _id: invoiceId, type: 'sale', isFinalized: true });
     if (!invoice || !invoice.customerId) return res.status(404).json({ error: 'Eligible invoice not found', code: 'INVALID_GATEWAY_INVOICE' });
     if (!invoice.gatewayOrderId || invoice.gatewayOrderId !== razorpay_order_id) return res.status(409).json({ error: 'Gateway order does not belong to this CRM invoice', code: 'GATEWAY_ORDER_MISMATCH' });
-    const result = await postGatewayPayment({ invoice, transactionId: razorpay_payment_id, gatewayOrderId: razorpay_order_id, gatewayData: { razorpay_order_id, razorpay_payment_id, paidAt: new Date(), verified: true } });
+    const actorId = req.user?.id || req.user?._id;
+    const actorName = req.user?.name || req.user?.email;
+    if (!actorId || !actorName) return res.status(403).json({ error: 'Authenticated gateway payment operator identity is required', code: 'GATEWAY_OPERATOR_IDENTITY_REQUIRED' });
+    const result = await postGatewayPayment({ invoice, transactionId: razorpay_payment_id, gatewayOrderId: razorpay_order_id, createdByUserId: actorId, createdByName: actorName, gatewayData: { razorpay_order_id, razorpay_payment_id, paidAt: new Date(), verified: true } });
     if (req.io) { req.io.emit('payment_updated', { type: 'gateway_verified', invoiceId: invoice._id }); req.io.emit('invoice_updated', { type: 'payment_posted', id: invoice._id }); }
     res.json({ success: true, message: 'Payment verified successfully', invoice: result.invoice, payment: result.payment });
   } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'GATEWAY_VERIFY_FAILED' }); }
@@ -86,10 +89,18 @@ router.post('/webhook', async (req, res) => {
       const expected = crypto.createHmac('sha256', webhookSecret).update(raw).digest('hex');
       if (!secureEqualHex(expected, req.headers['x-razorpay-signature'])) throw Object.assign(new Error('Invalid webhook signature'), { code: 'INVALID_WEBHOOK_SIGNATURE' });
       try {
-        await WebhookEvent.create({ provider: 'razorpay', eventId, eventType: event, signatureValid: true, payload: req.body, status: 'received' });
+        await WebhookEvent.create({ provider: 'razorpay', eventId, eventType: event, signatureValid: true, payload: req.body, status: 'processing' });
       } catch (error) {
-        if (error.code === 11000) return { duplicate: true };
-        throw error;
+        if (error.code !== 11000) throw error;
+        // Only retry events whose prior processing attempt failed or was left
+        // in the initial received state. A conditional update makes the claim
+        // atomic so concurrent provider retries cannot process the same event.
+        const retry = await WebhookEvent.findOneAndUpdate(
+          { provider: 'razorpay', eventId, status: { $in: ['failed', 'received'] } },
+          { $set: { status: 'processing', lastError: '' }, $inc: { attempts: 1 } },
+          { new: true }
+        );
+        if (!retry) return { duplicate: true };
       }
       if (['payment.captured','order.paid'].includes(event) && invoiceId) {
         const invoice = await Invoice.findOne({ _id: invoiceId, type: 'sale', isFinalized: true });

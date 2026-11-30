@@ -71,7 +71,7 @@ async function getOrCreateDealerWarehouse(customerId, dealerName) {
 }
 
 // POST /api/inventories/consignment/dispatch — company-owned stock moves by Transfer Challan.
-router.post('/consignment/dispatch', authorize('inventory:create'), validate(schemas.consignmentDispatchSchema), async (req, res) => {
+router.post('/consignment/dispatch', authorize('inventory:create'), validate(schemas.consignmentDispatchSchema), idempotency, async (req, res) => {
   try {
     const { sourceWarehouseId, customerId, dealerName, items, notes } = req.body;
     const [sourceWh, customer] = await Promise.all([Warehouse.findById(sourceWarehouseId), Customer.findById(customerId)]);
@@ -109,7 +109,7 @@ router.get('/consignment/dealer-stock', authorize('inventory:view'), async (req,
     const dealerWarehouses = await Warehouse.find(filter).lean();
     const dealerWhIds = dealerWarehouses.map(w => w._id);
 
-    const entries = await InventoryEntry.find({ warehouseId: { $in: dealerWhIds }, qtyBoxes: { $gt: 0 } })
+    const entries = await InventoryEntry.find({ warehouseId: { $in: dealerWhIds }, qtyBoxes: { $gt: 0 }, qcStatus: 'approved', marketReleased: { $ne: false } })
       .populate('productId', 'name sku price mrp category unit')
       .sort({ warehouseName: 1 })
       .lean();
@@ -153,7 +153,7 @@ router.get('/consignment/dealer-stock', authorize('inventory:view'), async (req,
 });
 
 // POST /api/inventories/consignment/settle — returned goods use Transfer Challan; sold goods use Sale Challan.
-router.post('/consignment/settle', idempotency, authorize('inventory:edit', 'order:create', 'challan:create'), validate(schemas.consignmentSettleSchema), async (req, res) => {
+router.post('/consignment/settle', authorize('inventory:edit', 'order:create', 'challan:create'), validate(schemas.consignmentSettleSchema), idempotency, async (req, res) => {
   try {
     const { dealerWarehouseId, destinationWarehouseId, soldItems = [], returnedItems = [], notes } = req.body;
     if (soldItems.length && returnedItems.length) {

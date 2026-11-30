@@ -5,6 +5,7 @@ const Vendor = require('../../models/Vendor');
 const Invoice = require('../../models/Invoice');
 const SalesReturn = require('../../models/SalesReturn');
 const { authorize } = require('../../middleware/authorize');
+const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
@@ -16,6 +17,43 @@ async function generateNoteNo(type, session = null) {
 }
 
 function money(value) { return Number(Number(value || 0).toFixed(2)); }
+
+function validateFinalizableAmounts(note) {
+  const fields = ['baseAmount', 'cgst', 'sgst', 'igst', 'totalAmount'];
+  for (const field of fields) {
+    const value = Number(note[field]);
+    if (!Number.isFinite(value) || value < 0) {
+      throw Object.assign(new Error(`Credit/debit note ${field} must be a finite non-negative amount`), {
+        status: 400, code: 'INVALID_NOTE_AMOUNT_COMPONENT'
+      });
+    }
+  }
+  if (Number(note.cgst || 0) > 0 && Number(note.igst || 0) > 0 ||
+      Number(note.sgst || 0) > 0 && Number(note.igst || 0) > 0) {
+    throw Object.assign(new Error('A note cannot contain both IGST and CGST/SGST'), {
+      status: 400, code: 'INVALID_NOTE_TAX_SPLIT'
+    });
+  }
+  if (Number(note.cgst || 0) > 0 || Number(note.sgst || 0) > 0) {
+    if (Math.abs(Number(note.cgst || 0) - Number(note.sgst || 0)) > 0.01) {
+      throw Object.assign(new Error('CGST and SGST amounts must be equal'), {
+        status: 400, code: 'INVALID_NOTE_TAX_SPLIT'
+      });
+    }
+  }
+  const expectedTotal = money(Number(note.baseAmount || 0) + Number(note.cgst || 0) +
+    Number(note.sgst || 0) + Number(note.igst || 0));
+  if (Math.abs(expectedTotal - Number(note.totalAmount || 0)) > 0.01) {
+    throw Object.assign(new Error('Note total must equal taxable base plus recorded GST components'), {
+      status: 400, code: 'NOTE_TOTAL_MISMATCH'
+    });
+  }
+  if (String(note.reason || '').trim().length < 10) {
+    throw Object.assign(new Error('A substantive credit/debit note reason of at least 10 characters is required'), {
+      status: 400, code: 'NOTE_REASON_REQUIRED'
+    });
+  }
+}
 
 async function resolvePartyAndInvoice(note, session) {
   const isCustomer = note.partyType === 'Customer';
@@ -79,22 +117,22 @@ router.get('/:id', authorize('invoice:view'), async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.post('/', authorize('invoice:create'), validate(schemas.creditNoteSchema), async (req, res) => {
+router.post('/', authorize('invoice:create'), validate(schemas.creditNoteSchema), idempotency, async (req, res) => {
   try {
     const type = req.body.type || 'credit_note';
-    const data = { ...req.body, noteNo: req.body.noteNo || await generateNoteNo(type), type, status: 'draft' };
+    const data = { ...req.body, noteNo: req.body.noteNo || await generateNoteNo(type), type, status: 'draft', createdBy: req.user?.id || req.user?._id || null };
     const note = await CreditNote.create(data);
     if (req.io) req.io.emit('credit_note_updated', { type: 'created', id: note._id });
     res.status(201).json(note);
   } catch (err) { res.status(400).json({ error: err.message, code: err.code }); }
 });
 
-router.put('/:id', authorize('invoice:edit'), async (req, res) => {
+router.put('/:id', authorize('invoice:edit'), idempotency, async (req, res) => {
   try {
     const note = await CreditNote.findById(req.params.id);
     if (!note) return res.status(404).json({ error: 'Note not found' });
     if (note.status !== 'draft') return res.status(409).json({ error: 'Only draft notes can be edited' });
-    const protectedFields = ['noteNo', 'status'];
+    const protectedFields = ['noteNo', 'status', 'createdBy', 'finalizedBy', 'finalizedAt'];
     for (const field of protectedFields) delete req.body[field];
     Object.assign(note, req.body);
     await note.save();
@@ -103,15 +141,22 @@ router.put('/:id', authorize('invoice:edit'), async (req, res) => {
   } catch (err) { res.status(400).json({ error: err.message, code: err.code }); }
 });
 
-router.patch('/:id/finalize', authorize('invoice:finalize'), async (req, res) => {
+router.patch('/:id/finalize', authorize('invoice:finalize'), idempotency, async (req, res) => {
   try {
     const note = await withTransaction(async session => {
       const locked = await CreditNote.findById(req.params.id).session(session);
       if (!locked) throw Object.assign(new Error('Note not found'), { status: 404, code: 'NOTE_NOT_FOUND' });
       if (locked.status !== 'draft') throw Object.assign(new Error('Only draft notes can be finalized'), { status: 409, code: 'NOTE_NOT_DRAFT' });
+      const actorId = req.user?.id || req.user?._id;
+      if (locked.createdBy && actorId && String(locked.createdBy) === String(actorId)) {
+        throw Object.assign(new Error('The person who created the credit/debit note cannot independently finalize it'), { status: 403, code: 'NOTE_FINALIZATION_MAKER_CHECKER_REQUIRED' });
+      }
       if (!(Number(locked.totalAmount || 0) > 0)) throw Object.assign(new Error('Note amount must be greater than zero'), { status: 400, code: 'INVALID_NOTE_AMOUNT' });
+      validateFinalizableAmounts(locked);
       await applyNoteBalance(locked, 1, session);
       locked.status = 'finalized';
+      locked.finalizedBy = actorId || null;
+      locked.finalizedAt = new Date();
       await locked.save({ session });
       return locked;
     });
@@ -120,16 +165,29 @@ router.patch('/:id/finalize', authorize('invoice:finalize'), async (req, res) =>
   } catch (err) { res.status(err.status || 500).json({ error: err.message, code: err.code }); }
 });
 
-router.patch('/:id/cancel', authorize('invoice:delete'), async (req, res) => {
+router.patch('/:id/cancel', authorize('invoice:delete'), idempotency, async (req, res) => {
   try {
-    const linkedReturn = await SalesReturn.exists({ creditNoteId: req.params.id, status: { $in: ['posted', 'reversed'] } });
-    if (linkedReturn) return res.status(409).json({ error: 'This credit note is controlled by a Sales Return. Reverse the Sales Return instead.', code: 'SALES_RETURN_CONTROLS_NOTE' });
+    const actorId = req.user?.id || req.user?._id;
+    const actorName = String(req.user?.name || req.user?.email || '').trim();
+    const reason = String(req.body?.reason || '').trim();
+    if (!actorId || !actorName || reason.length < 10) {
+      return res.status(400).json({ error: 'Authenticated cancellation identity and a substantive reason of at least 10 characters are required', code: 'NOTE_CANCELLATION_EVIDENCE_REQUIRED' });
+    }
     const note = await withTransaction(async session => {
       const locked = await CreditNote.findById(req.params.id).session(session);
       if (!locked) throw Object.assign(new Error('Note not found'), { status: 404, code: 'NOTE_NOT_FOUND' });
       if (locked.status !== 'finalized') throw Object.assign(new Error('Only finalized notes can be cancelled'), { status: 409, code: 'NOTE_NOT_FINALIZED' });
+      if ([locked.createdBy, locked.finalizedBy].some(userId => userId && String(userId) === String(actorId))) {
+        throw Object.assign(new Error('The note creator or finalizer cannot independently cancel the same credit/debit note'), { status: 403, code: 'NOTE_CANCELLATION_MAKER_CHECKER_REQUIRED' });
+      }
+      const linkedReturn = await SalesReturn.exists({ creditNoteId: locked._id, status: { $in: ['posted', 'reversed'] } }).session(session);
+      if (linkedReturn) throw Object.assign(new Error('This credit note is controlled by a Sales Return. Reverse the Sales Return instead.'), { status: 409, code: 'SALES_RETURN_CONTROLS_NOTE' });
       await applyNoteBalance(locked, -1, session);
       locked.status = 'cancelled';
+      locked.cancelledBy = actorId;
+      locked.cancelledByName = actorName;
+      locked.cancelledAt = new Date();
+      locked.cancellationReason = reason.slice(0, 1000);
       await locked.save({ session });
       return locked;
     });

@@ -1,8 +1,11 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const Vendor = require('../../models/Vendor');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
+const idempotency = require('../../middleware/idempotency');
 const { logAction } = require('../../utils/auditLogger');
 
 const router = express.Router();
@@ -15,9 +18,9 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
 
     if (search) {
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { company: { $regex: search, $options: 'i' } },
-        { productCategory: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
+        { company: { $regex: escapeRegex(search), $options: 'i' } },
+        { productCategory: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 
@@ -49,12 +52,12 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
 
     res.json(sanitized);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 // POST /api/vendors — Create new vendor
-router.post('/', authorize('vendor:create'), validate(schemas.vendorSchema), async (req, res) => {
+router.post('/', authorize('vendor:create'), validate(schemas.vendorSchema), idempotency, async (req, res) => {
   try {
     const data = {
       ...req.body,
@@ -80,7 +83,7 @@ router.post('/', authorize('vendor:create'), validate(schemas.vendorSchema), asy
 });
 
 // PUT /api/vendors/:id — Update vendor details
-router.put('/:id', authorize('vendor:edit'), validate(schemas.vendorSchema.partial()), async (req, res) => {
+router.put('/:id', authorize('vendor:edit'), validate(schemas.vendorSchema.partial()), idempotency, async (req, res) => {
   try {
     const data = { ...req.body };
     if (req.body.displayName || req.body.name) {
@@ -116,7 +119,7 @@ router.put('/:id', authorize('vendor:edit'), validate(schemas.vendorSchema.parti
 });
 
 // DELETE /api/vendors/:id — Remove vendor
-router.delete('/:id', authorize('vendor:delete'), async (req, res) => {
+router.delete('/:id', authorize('vendor:delete'), idempotency, async (req, res) => {
   try {
     const vendor = await Vendor.findByIdAndDelete(req.params.id);
     if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
@@ -132,7 +135,7 @@ router.delete('/:id', authorize('vendor:delete'), async (req, res) => {
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

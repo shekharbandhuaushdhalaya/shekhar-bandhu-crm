@@ -1,0 +1,47 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /server
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - security
+    groups:
+      production-patch-and-minor:
+        dependency-type: production
+        update-types:
+          - patch
+          - minor
+      development-patch-and-minor:
+        dependency-type: development
+        update-types:
+          - patch
+          - minor
+
+  - package-ecosystem: npm
+    directory: /admin-crm
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:30"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - security
+    groups:
+      production-patch-and-minor:
+        dependency-type: production
+        update-types:
+          - patch
+          - minor
+      development-patch-and-minor:
+        dependency-type: development
+        update-types:
+          - patch
+          - minor

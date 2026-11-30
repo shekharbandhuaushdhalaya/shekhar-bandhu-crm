@@ -30,17 +30,91 @@ module.exports = function tenantPlugin(schema) {
     const firmId = getFirmId();
     if (!firmId) return;
     const query = this.getQuery ? this.getQuery() : {};
-    // Keep tenant scope as an independent predicate. Merging with object spread
-    // can replace an existing firmId condition and makes caller filters ambiguous.
-    // The $and guarantees that a caller-supplied tenant can never widen access.
     this.setQuery({ $and: [query, { firmId }] });
+  }
+
+  const hasFirmPath = key => typeof key === 'string' && (key === 'firmId' || key.startsWith('firmId.'));
+  function updatesTenantOwnership(update) {
+    if (!update || typeof update !== 'object' || Array.isArray(update)) return false;
+    return Object.entries(update).some(([operator, payload]) => {
+      if (operator.startsWith('$')) {
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+        const paths = Object.keys(payload);
+        if (paths.some(hasFirmPath)) return true;
+        // $rename names the destination in the value, not the source key.
+        return operator === '$rename' && Object.values(payload).some(hasFirmPath);
+      }
+      // A replacement document has ordinary top-level field names.
+      return hasFirmPath(operator);
+    });
+  }
+
+  // Use promise-style query middleware. Besides reliably propagating errors, this
+  // ensures ownership checks run in the same async tenant context as query execution.
+  function rejectTenantOwnershipMutation() {
+    if (!getFirmId()) return;
+    const update = this.getUpdate ? this.getUpdate() : null;
+    if (updatesTenantOwnership(update)) {
+      throw new Error('Tenant ownership is immutable; firmId updates are rejected');
+    }
   }
 
   [
     'find', 'findOne', 'findOneAndUpdate', 'findOneAndDelete', 'findOneAndReplace',
     'countDocuments', 'exists', 'distinct', 'deleteMany', 'deleteOne',
     'updateMany', 'updateOne', 'replaceOne'
-  ].forEach(hook => schema.pre(hook, addTenantFilter));
+  ].forEach(hook => {
+    schema.pre(hook, rejectTenantOwnershipMutation);
+    schema.pre(hook, addTenantFilter);
+  });
+
+  // Mongoose bulkWrite does not execute query middleware. Wrap it so tenant
+  // scope and immutable ownership are enforced for every supported bulk operation.
+  schema.statics.bulkWrite = async function (operations, options) {
+    const firmId = getFirmId();
+    if (!firmId) return mongoose.Model.bulkWrite.call(this, operations, options);
+    if (!Array.isArray(operations)) throw new Error('Tenant-scoped bulkWrite requires an operations array');
+
+    const scopedFilter = filter => ({ $and: [filter || {}, { firmId }] });
+
+    const scopedOperations = operations.map(operation => {
+      if (operation.insertOne) {
+        const document = { ...operation.insertOne.document };
+        if (document.firmId && String(document.firmId) !== String(firmId)) {
+          throw new Error('Cross-tenant write rejected');
+        }
+        document.firmId = firmId;
+        return { insertOne: { ...operation.insertOne, document } };
+      }
+      if (operation.updateOne || operation.updateMany) {
+        const key = operation.updateOne ? 'updateOne' : 'updateMany';
+        const item = operation[key];
+        if (updatesTenantOwnership(item.update)) {
+          throw new Error('Tenant ownership is immutable; firmId updates are rejected');
+        }
+        const update = { ...(item.update || {}) };
+        if (item.upsert) update.$setOnInsert = { ...(update.$setOnInsert || {}), firmId };
+        return { [key]: { ...item, filter: scopedFilter(item.filter), update } };
+      }
+      if (operation.replaceOne) {
+        const item = operation.replaceOne;
+        const replacement = { ...(item.replacement || {}) };
+        if (replacement.firmId && String(replacement.firmId) !== String(firmId)) {
+          throw new Error('Cross-tenant write rejected');
+        }
+        replacement.firmId = firmId;
+        return { replaceOne: { ...item, filter: scopedFilter(item.filter), replacement } };
+      }
+      if (operation.deleteOne || operation.deleteMany) {
+        const key = operation.deleteOne ? 'deleteOne' : 'deleteMany';
+        const item = operation[key];
+        return { [key]: { ...item, filter: scopedFilter(item.filter) } };
+      }
+      throw new Error('Unsupported bulkWrite operation in tenant context');
+    });
+
+    return mongoose.Model.bulkWrite.call(this, scopedOperations, options);
+  };
 
   schema.pre('aggregate', function () {
     const firmId = getFirmId();

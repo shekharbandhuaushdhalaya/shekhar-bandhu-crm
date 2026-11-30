@@ -25,7 +25,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 });
 
 // POST /api/stocktakes — Initiate cycle count / stocktake
-router.post('/', authorize('inventory:create'), async (req, res) => {
+router.post('/', authorize('inventory:create'), idempotency, async (req, res) => {
   try {
     const { warehouseId, warehouseName, items, notes } = req.body;
     if (!warehouseId || !warehouseName || !items || !Array.isArray(items) || items.length === 0) {
@@ -73,7 +73,7 @@ router.post('/', authorize('inventory:create'), async (req, res) => {
 // PATCH /api/stocktakes/:id/complete — Complete stocktake atomically.
 // The count can only post if stock has not moved since the expected quantity snapshot;
 // otherwise the operator must refresh/recount instead of overwriting newer movements.
-router.patch('/:id/complete', idempotency, authorize('inventory:edit'), async (req, res) => {
+router.patch('/:id/complete', authorize('inventory:edit'), idempotency, async (req, res) => {
   try {
     const completed = await withTransaction(async session => {
       const stocktake = await Stocktake.findById(req.params.id).session(session);
@@ -107,7 +107,7 @@ router.patch('/:id/complete', idempotency, authorize('inventory:edit'), async (r
             productId: product._id, productType: product.productType || '', size: product.size || '',
             colour: product.colour || '', shape: product.shape || '', weight: product.weight || '',
             hsnCode: product.hsnCode || '', vendorId: '', vendorName: '', packing: 1,
-            batchNo: item.batchNo || '', qcStatus: 'approved', qtyBoxes: 0,
+            batchNo: item.batchNo || '', qcStatus: 'under_test', marketReleased: false, qtyBoxes: 0,
           });
         }
         entry.qtyBoxes = countedQty;
