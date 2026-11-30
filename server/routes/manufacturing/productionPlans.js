@@ -209,7 +209,16 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
           const entries = await RawMaterialEntry.find({
             warehouseId: warehouse._id, rawMaterialId, qcStatus: 'approved',
             $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }]
-          }).sort({ expiryDate: 1, createdAt: 1, _id: 1 }).session(session).lean();
+          }).session(session).lean();
+          // FEFO: lots with the earliest actual expiry are consumed first;
+          // non-expiring lots are deliberately placed after expiring lots.
+          entries.sort((a, b) => {
+            if (a.expiryDate && b.expiryDate) return new Date(a.expiryDate) - new Date(b.expiryDate);
+            if (a.expiryDate && !b.expiryDate) return -1;
+            if (!a.expiryDate && b.expiryDate) return 1;
+            const createdOrder = new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+            return createdOrder || String(a._id).localeCompare(String(b._id));
+          });
           for (const entry of entries) {
             if (remaining <= 1e-9) break;
             const available = Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0));
