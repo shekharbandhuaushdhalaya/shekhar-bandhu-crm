@@ -18,12 +18,17 @@ try {
     compiler,
     '--target', 'ES2020',
     '--module', 'commonjs',
+    '--moduleResolution', 'node',
+    '--jsx', 'react',
+    '--esModuleInterop',
     '--strict',
     '--skipLibCheck',
     '--outDir', outputDir,
     'utils/gst.ts',
     'utils/string.ts',
-    'utils/ayurvedicHerbs.ts'
+    'utils/ayurvedicHerbs.ts',
+    'utils/status.ts',
+    'components/ErrorBoundary.tsx'
   ]);
 
   if (compileStatus !== 0) {
@@ -33,7 +38,9 @@ try {
       '--test',
       'tests/gst.test.cjs',
       'tests/string.test.cjs',
-      'tests/ayurvedicHerbs.test.cjs'
+      'tests/ayurvedicHerbs.test.cjs',
+      'tests/status.test.cjs',
+      'tests/errorBoundary.test.cjs'
     ]);
   }
 } finally {

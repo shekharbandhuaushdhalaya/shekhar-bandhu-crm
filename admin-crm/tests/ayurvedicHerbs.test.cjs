@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { lookupAyurvedicHerb } = require('../.test-dist/ayurvedicHerbs.js');
+const { lookupAyurvedicHerb } = require('../.test-dist/utils/ayurvedicHerbs.js');
 
 test('finds herbs by canonical common name without case sensitivity', () => {
   const result = lookupAyurvedicHerb('ashwagandha');
