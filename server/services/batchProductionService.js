@@ -1,6 +1,5 @@
 const RawMaterial = require('../models/RawMaterial');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
-const BillOfMaterials = require('../models/BillOfMaterials');
 const { calculateFormulationOutput } = require('../utils/productionFormula');
 
 /**
