@@ -218,8 +218,15 @@ router.put('/policy', authorize('pricing:edit'), idempotency, async (req, res) =
 
 router.get('/availability/:productId', authorize('inventory:view'), async (req, res) => {
   try {
-    const filter = { productId: req.params.productId, qtyBoxes: { $gt: 0 }, qcStatus: 'approved', ...nonExpiredFilter() };
-    if (req.query.warehouseId) filter.warehouseId = req.query.warehouseId;
+    // Never pass raw URL values into a MongoDB filter.
+    if (!mongoose.isValidObjectId(req.params.productId)) {
+      return res.status(400).json({ error: 'A valid product id is required' });
+    }
+    if (req.query.warehouseId !== undefined && !mongoose.isValidObjectId(req.query.warehouseId)) {
+      return res.status(400).json({ error: 'A valid warehouse id is required' });
+    }
+    const filter = { productId: new mongoose.Types.ObjectId(req.params.productId), qtyBoxes: { $gt: 0 }, qcStatus: 'approved', ...nonExpiredFilter() };
+    if (req.query.warehouseId) filter.warehouseId = new mongoose.Types.ObjectId(req.query.warehouseId);
     const rows = await InventoryEntry.find(filter).sort({ expiryDate: 1, mfgDate: 1, createdAt: 1 }).lean();
     res.json(rows.map(r => ({ _id: r._id, warehouseId: r.warehouseId, warehouseName: r.warehouseName, batchNo: r.batchNo || '', qtyBoxes: r.qtyBoxes, packing: r.packing || 1, mfgDate: r.mfgDate, expiryDate: r.expiryDate, qcStatus: r.qcStatus, vendorId: r.vendorId || '', vendorName: r.vendorName || '' })));
   } catch (error) { res.status(500).json({ error: error.message }); }
