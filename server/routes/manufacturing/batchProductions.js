@@ -501,10 +501,12 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         const rm = await RawMaterial.findById(ing.rawMaterialId).session(session);
         if (!rm) throw new Error('Raw material referenced by BOM was not found: ' + String(ing.rawMaterialId));
 
-        const isPackaging = ing.itemType === 'packaging' ||
-          rm.materialType === 'packaging' ||
-          rm.category === 'Packaging' ||
-          rm.category === 'Packaging Material';
+        const isPackaging = linkedPlan
+          ? (ing.itemType === 'packaging' || ing.isPrintedMaterial === true)
+          : (ing.itemType === 'packaging' ||
+            rm.materialType === 'packaging' ||
+            rm.category === 'Packaging' ||
+            rm.category === 'Packaging Material');
         const stageName = ing.stageName && ing.stageName.trim()
           ? ing.stageName.trim()
           : (isPackaging ? packagingStageName : firstStageName);
