@@ -5,7 +5,7 @@ import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Modal, ActivityIndicator, Pressable, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, getStatusTone , Shadows} from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows} from '../constants/theme';
 import { api, CreditNote, Customer, Vendor } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
@@ -292,7 +292,7 @@ export default function CreditNotesPage() {
 
                   <StatusPill  label={<>
                       {note.status.toUpperCase()}
-                    </>} tone={getStatusTone(note.status)} />
+                    </>} status={note.status} />
                 </View>
 
                 <Text style={styles.cardSub}>
