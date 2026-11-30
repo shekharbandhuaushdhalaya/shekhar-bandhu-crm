@@ -1,6 +1,7 @@
 const {
   transferPlanReservations,
-  getPlannedBatchIngredientRequirements
+  getPlannedBatchIngredientRequirements,
+  sortStockLotsFEFO
 } = require('../services/productionPlanReservationService');
 
 describe('production plan reservation handoff', () => {
@@ -54,5 +55,16 @@ describe('production plan reservation handoff', () => {
       ] }
     });
     expect(requirements.map(item => item.qtyNeeded)).toEqual([20, 200]);
+  });
+
+  test('sorts expiring lots by earliest expiry before non-expiring stock', () => {
+    const lots = [
+      { _id: 'no-expiry', createdAt: new Date('2026-01-01') },
+      { _id: 'later-expiry', expiryDate: new Date('2027-06-01') },
+      { _id: 'earlier-expiry', expiryDate: new Date('2027-01-01') }
+    ];
+    expect(sortStockLotsFEFO(lots).map(item => item._id)).toEqual([
+      'earlier-expiry', 'later-expiry', 'no-expiry'
+    ]);
   });
 });
