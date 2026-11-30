@@ -75,12 +75,11 @@ rawMaterialSchema.index({ name: 1 });
 rawMaterialSchema.index({ category: 1 });
 rawMaterialSchema.index({ materialType: 1, packagingType: 1 });
 
-// Pre-save hook: convert raw material name to uppercase & collapse whitespace to eliminate casing variations
-rawMaterialSchema.pre('save', function (next) {
+// Normalize names before persistence while preserving the existing uniqueness behavior.
+rawMaterialSchema.pre('save', function () {
   if (this.name) {
-    this.name = this.name.trim().replace(/\s+/g, ' ').toUpperCase();
+    this.name = this.name.trim().replace(/\\s+/g, ' ').toUpperCase();
   }
-  next();
 });
 
 // Compound unique index for name + unit + category (case-insensitive)
@@ -96,7 +95,7 @@ rawMaterialSchema.index(
 // Static helper to normalize raw material names (trim, collapse internal whitespace, lowercase)
 rawMaterialSchema.statics.normalizeName = function (name) {
   if (!name) return '';
-  return name.trim().replace(/\s+/g, ' ').toLowerCase();
+  return name.trim().replace(/\\s+/g, ' ').toLowerCase();
 };
 
 // Static helper to find duplicate raw material by case-insensitive name + unit + category
@@ -105,20 +104,20 @@ rawMaterialSchema.statics.findDuplicateByName = async function (name, { unit, ca
   const normalized = this.normalizeName(name);
 
   // Escape special regex characters
-  const escapedName = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escapedName = normalized.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&');
   // Construct regex pattern matching whitespace-collapsed name case-insensitively
-  const regexPattern = `^${escapedName.split(' ').join('\\s+')}$`;
+  const regexPattern = `^${escapedName.split(' ').join('\\\\s+')}$`;
 
   const query = {
     name: { $regex: regexPattern, $options: 'i' },
   };
 
   if (unit) {
-    const escapedUnit = unit.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escapedUnit = unit.trim().replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&');
     query.unit = { $regex: `^${escapedUnit}$`, $options: 'i' };
   }
   if (category) {
-    const escapedCat = category.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escapedCat = category.trim().replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&');
     query.category = { $regex: `^${escapedCat}$`, $options: 'i' };
   }
   if (excludeId) {
