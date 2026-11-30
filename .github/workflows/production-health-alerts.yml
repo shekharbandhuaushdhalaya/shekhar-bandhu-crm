@@ -33,7 +33,9 @@ jobs:
           ADMIN_URL: ${{ vars.PRODUCTION_ADMIN_URL || 'https://shekhar-bandhu-crm.vercel.app' }}
           PUBLIC_SITE_URL: ${{ vars.PRODUCTION_PUBLIC_SITE_URL || '' }}
         run: |
-          set +euo pipefail
+          set +e
+          set -u
+          set -o pipefail
           healthy=true
           report=""
           probe() {
