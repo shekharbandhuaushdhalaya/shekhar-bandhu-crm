@@ -58,7 +58,7 @@ describe('Batch production material reservation gate', () => {
     RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
     ManufacturingUnit.findById.mockReturnValue({ session: jest.fn().mockResolvedValue({ _id: unitId, name: 'Unit 1' }) });
     BatchProduction.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(null) });
-    Product.findById.mockReturnValue({ session: jest.fn().mockResolvedValue({ _id: productId, name: 'Test Product' }) });
+    Product.findById.mockReturnValue({ session: jest.fn().mockResolvedValue({ _id: productId, name: 'Test Product', size: '100 ml' }) });
     BillOfMaterials.findById.mockReturnValue({
       session: jest.fn().mockResolvedValue({
         _id: bomId, productId, isActive: true, recipeName: 'Pinned Formula',
@@ -83,7 +83,7 @@ describe('Batch production material reservation gate', () => {
     const entries = {
       [formulaMaterialId]: {
         _id: '507f1f77bcf86cd799439021', rawMaterialId: formulaMaterialId,
-        batchNo: 'HERB-LOT-01', qty: 100, reservedQty: 0, issuedQty: 0,
+        batchNo: 'HERB-LOT-01', qty: 2000, reservedQty: 0, issuedQty: 0,
         qcStatus: 'approved', warehouseId, purchaseRate: 2,
         expiryDate: new Date('2027-12-31T00:00:00.000Z'), createdAt: new Date('2026-01-01T00:00:00.000Z'),
         save: jest.fn().mockResolvedValue(true)
@@ -112,7 +112,7 @@ describe('Batch production material reservation gate', () => {
         productId, plannedQty: 100, bomId,
         bomSnapshot: {
           recipeName: 'Pinned Formula', recipeUpdatedAt: new Date('2026-01-01T00:00:00.000Z'),
-          formulationBasis: 100, formulationBasisUnit: 'ml', overheadCost: 0,
+          formulationBasis: 100, formulationBasisUnit: 'ml', formulationOutputQty: 100, formulationOutputUnit: 'ml', overheadCost: 0,
           stages: [{ name: 'Mixing', targetDurationHours: 2 }, { name: 'Packaging & Labeling', targetDurationHours: 2 }],
           ingredients: [
             { rawMaterialId: formulaMaterialId, qtyRequired: 10, itemType: 'formulation', stageName: 'Mixing' },
@@ -148,7 +148,7 @@ describe('Batch production material reservation gate', () => {
     expect(created.plannedBatchIndex).toBe(0);
     expect(created.ingredientsReserved).toHaveLength(2);
     expect(created.ingredientsReserved.map(item => item.qtyReserved)).toEqual([10, 100]);
-    expect(app.entries[formulaMaterialId].reservedQty).toBe(10);
+    expect(app.entries[formulaMaterialId].reservedQty).toBe(1000);
     expect(app.entries[packagingMaterialId].reservedQty).toBe(100);
     expect(plan.materialReservations).toEqual([]);
     expect(plan.batchIds).toEqual(['507f1f77bcf86cd799439060']);
@@ -168,10 +168,11 @@ describe('Batch production material reservation gate', () => {
     expect(created.ingredientsConsumed).toEqual([]);
     expect(created.rawMaterialCost).toBe(0);
     expect(created.ingredientsReserved).toHaveLength(2);
+    expect(created.ingredientsReserved[0].qtyReserved).toBe(1000);
     expect(created.ingredientsReserved[0].stageName).toBe('Mixing');
     expect(created.ingredientsReserved[1].stageName).toBe('Packaging & Labeling');
     expect(created.bomSnapshot.formulationBasisUnit).toBe('ml');
-    expect(created.bomSnapshot.ingredients.map(item => item.qtyRequiredForBatch)).toEqual([10, 100]);
+    expect(created.bomSnapshot.ingredients.map(item => item.qtyRequiredForBatch)).toEqual([1000, 100]);
     expect(created.bomSnapshot.ingredients.map(item => item.stageName)).toEqual(['Mixing', 'Packaging & Labeling']);
     expect(app.entries[formulaMaterialId].qty).toBe(100);
     expect(app.entries[formulaMaterialId].reservedQty).toBe(10);
