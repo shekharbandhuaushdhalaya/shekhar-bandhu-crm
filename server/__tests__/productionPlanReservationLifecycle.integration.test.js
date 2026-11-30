@@ -17,7 +17,6 @@ const RawMaterial = require('../models/RawMaterial');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
 const ProductionPlan = require('../models/ProductionPlan');
 const BatchProduction = require('../models/BatchProduction');
-const MaterialDispensing = require('../models/MaterialDispensing');
 const RawMaterialLedger = require('../models/RawMaterialLedger');
 const { runWithTenant } = require('../utils/tenantContext');
 const productionPlansRouter = require('../routes/manufacturing/productionPlans');
