@@ -49,6 +49,13 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
       if (!batch.productId || !Number.isFinite(quantity) || !Number.isInteger(quantity) || quantity < 1) {
         return res.status(400).json({ error: `plannedBatches[${index}] must include a productId and plannedQty of at least 1` });
       }
+      // ProductionPlan stores one pinned product quantity and formula snapshot per batch.
+      // Reject yield variants rather than silently dropping them and reserving the wrong formula quantity.
+      if (batch.plannedYields !== undefined && batch.plannedYields !== null) {
+        return res.status(400).json({
+          error: `plannedBatches[${index}] cannot include plannedYields; production-plan batches must use one pinned product size and quantity`
+        });
+      }
     }
 
     const fy = `${new Date().getFullYear() % 100}-${(new Date().getFullYear() + 1) % 100}`;
