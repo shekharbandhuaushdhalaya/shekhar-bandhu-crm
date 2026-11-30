@@ -45,7 +45,7 @@ jobs:
           report=""
           probe() {
             local name="$1" url="$2" kind="$3" code="000" rc=0 ok=false body
-            body="$(mktemp)" || { healthy=false; report+="$name: probe setup failed"$'\\n'; return 0; }
+            body="$(mktemp)" || { healthy=false; report+="$name: probe setup failed"$'\n'; return 0; }
             for attempt in 1 2 3; do
               if code="$(curl -sS --connect-timeout 5 --max-time 15 -o "$body" -w '%{http_code}' "$url" 2>/dev/null)"; then
                 rc=0
@@ -65,10 +65,10 @@ jobs:
             done
             rm -f "$body"
             if [[ "$ok" == "true" ]]; then
-              report+="$name: healthy (HTTP $code)"$'\\n'
+              report+="$name: healthy (HTTP $code)"$'\n'
             else
               healthy=false
-              report+="$name: FAILED (HTTP $code after 3 attempts)"$'\\n'
+              report+="$name: FAILED (HTTP $code after 3 attempts)"$'\n'
             fi
           }
           api="${API_BASE_URL%/}"
@@ -78,9 +78,9 @@ jobs:
           if [[ -n "$PUBLIC_SITE_URL" ]]; then
             probe "Public website" "${PUBLIC_SITE_URL%/}" http
           else
-            report+="Public website: skipped (PRODUCTION_PUBLIC_SITE_URL is not configured)"$'\\n'
+            report+="Public website: skipped (PRODUCTION_PUBLIC_SITE_URL is not configured)"$'\n'
           fi
-          printf 'healthy=%s\\n' "$healthy" >> "$GITHUB_OUTPUT"
+          printf 'healthy=%s\n' "$healthy" >> "$GITHUB_OUTPUT"
           {
             echo "details<<ALERT_DETAILS"
             printf '%s' "$report"
@@ -126,7 +126,7 @@ jobs:
                   "- Workflow run: " + runUrl,
                   "",
                   "Investigate the Render deployment, Vercel deployment, MongoDB connectivity and application logs. The alert is deduplicated and closes automatically after all configured probes recover."
-                ].join("\\n")
+                ].join("\n")
               });
             }
       - name: Close the production health alert after recovery
@@ -151,7 +151,7 @@ jobs:
                   "",
                   process.env.ALERT_DETAILS,
                   "Recovered at: " + new Date().toISOString()
-                ].join("\\n")
+                ].join("\n")
               });
               await github.rest.issues.update({
                 owner, repo, issue_number: existing.number, state: "closed",
@@ -203,7 +203,7 @@ jobs:
                   "- Run: " + process.env.FAILED_URL,
                   "",
                   "Investigate the failed checks before attempting a release."
-                ].join("\\n")
+                ].join("\n")
               });
             }
 
