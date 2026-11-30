@@ -182,6 +182,20 @@ describe('Batch production material reservation gate', () => {
     expect(app.entries[packagingMaterialId].issuedQty).toBe(0);
   });
 
+  test('rejects batch start when product size is incompatible with the BOM formulation unit', async () => {
+    Product.findById.mockReturnValue({
+      session: jest.fn().mockResolvedValue({ _id: productId, name: 'Test Product', size: '100 tablets' })
+    });
+
+    const res = await request(app).post('/api/batch-productions').send({
+      batchNo: 'BATCH-INVALID-UNIT-01', productId, bomId, plannedQty: 100, manufacturingUnitId: unitId
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/compatible with the BOM formulation basis/);
+    expect(BatchProduction.create).not.toHaveBeenCalled();
+  });
+
   test('does not start production without signed line clearance and pre-execution BMR approval', async () => {
     const batch = {
       _id: '507f1f77bcf86cd799439041', status: 'draft',
