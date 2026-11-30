@@ -1,5 +1,6 @@
 const express = require('express');
 const ProductionPlan = require('../../models/ProductionPlan');
+const BatchProduction = require('../../models/BatchProduction');
 const BillOfMaterials = require('../../models/BillOfMaterials');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
 const { resolveManufacturingWarehouse } = require('../../services/manufacturingWarehouseService');
@@ -248,9 +249,15 @@ router.patch('/:id/status', authorize('manufacturing:edit'), async (req, res) =>
       }
 
       if (status === 'cancelled' && Array.isArray(plan.batchIds) && plan.batchIds.length) {
-        const e = new Error('A production plan with instantiated batches cannot be cancelled here; cancel or reconcile each batch through the batch workflow first');
-        e.code = 'PLAN_BATCHES_ALREADY_CREATED';
-        throw e;
+        const linkedBatches = await BatchProduction.find({ _id: { $in: plan.batchIds } })
+          .select('status').session(session).lean();
+        const allBatchesCancelled = linkedBatches.length === plan.batchIds.length &&
+          linkedBatches.every(batch => batch.status === 'cancelled');
+        if (!allBatchesCancelled) {
+          const e = new Error('Cancel or reconcile every linked production batch before cancelling the production plan');
+          e.code = 'PLAN_BATCHES_ALREADY_CREATED';
+          throw e;
+        }
       }
 
       if (status === 'cancelled' && Array.isArray(plan.materialReservations) && plan.materialReservations.length) {
