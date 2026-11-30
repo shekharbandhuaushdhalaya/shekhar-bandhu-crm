@@ -6,7 +6,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import * as Print from 'expo-print';
 import { View, ScrollView, StyleSheet, RefreshControl, Modal, FlatList, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions, ActivityIndicator, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, getStatusTone , Shadows} from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows} from '../constants/theme';
 import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../utils/api';
 import { getStateStrWithCode } from '../utils/gst';
 import { useAuth } from '../utils/auth';
@@ -1638,7 +1638,7 @@ export default function QuotationsScreen() {
       title: 'Status',
       width: 130,
       render: (item) => (
-        <StatusPill  label={<>{item.status.charAt(0).toUpperCase() + item.status.slice(1)}</>} tone={getStatusTone(item.status)} />
+        <StatusPill label={<>{item.status.charAt(0).toUpperCase() + item.status.slice(1)}</>} status={item.status} />
       )
     },
     {
