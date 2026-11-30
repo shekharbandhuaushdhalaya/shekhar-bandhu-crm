@@ -612,10 +612,8 @@ export default function PaymentsScreen() {
   }, [params.search]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [activeTab, setActiveTab] = useListState<'all' | 'receive' | 'pay' | 'gateway'>('payments_tab', 'all');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   
-  const [page, setPage] = useListState('payments_page', 1);
   const [filterType, setFilterType] = useState<'all' | 'receive' | 'make'>('all');
 
   const load = useCallback(async () => {
