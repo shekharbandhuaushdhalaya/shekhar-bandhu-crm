@@ -5,7 +5,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, FlatList, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { View, ScrollView, StyleSheet, Modal, FlatList, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Shadows, STAGES, Stage, getStageColors, LightColors, Typography } from '../constants/theme';
 import { api, Contact } from '../utils/api';
@@ -465,11 +465,7 @@ export default function ContactsScreen() {
           />
         </View>
 
-        <ScrollView
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-          contentContainerStyle={{ flexGrow: 1 }}
-        >
-          <DataTable
+        <DataTable
             data={contacts || []}
             columns={[
               {
@@ -541,23 +537,12 @@ export default function ContactsScreen() {
             ]}
             keyExtractor={(item: any, index: number) => item._id || String(index)}
             minWidth={900}
-            embedded
             isLoading={loading}
+            isRefreshing={refreshing}
+            onRefresh={onRefresh}
+            onLoadMore={hasMore ? handleLoadMore : undefined}
             isLoadingMore={loadingMore}
           />
-
-          {hasMore && (
-            <TouchableOpacity
-              style={{ padding: 12, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}
-              disabled={loadingMore}
-              onPress={handleLoadMore}
-            >
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>
-                {loadingMore ? 'Loading More...' : `Load More Contacts (Page ${page + 1} of ${totalPages})`}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </ScrollView>
       </View>
 
       <ContactDetailModal contact={selectedContact} visible={detailVisible} onClose={() => { setDetailVisible(false); load(); }} onDeleted={load} />
