@@ -41,7 +41,8 @@
   },
   "private": true,
   "overrides": {
-    "qs": "6.16.0"
+    "qs": "6.16.1",
+    "minimatch@^10.2.1": "11.0.9"
   },
   "devDependencies": {
     "eslint": "^8.57.0",
