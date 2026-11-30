@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PageHeader as ScreenHeader } from '../components/PageHeader';
@@ -31,19 +31,24 @@ export default function SalesReturnsPage() {
   const [reviewIndex, setReviewIndex] = useState(0);
   const [disposition, setDisposition] = useState<'approved' | 'rejected'>('approved');
   const [reviewNotes, setReviewNotes] = useState('');
+  const loadRequestSequence = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestSequence.current;
     try {
       setLoading(true);
       setError('');
       const [rows, challanRows] = await Promise.all([api.getSalesReturns(), api.getChallans()]);
+      if (requestId !== loadRequestSequence.current) return;
       setReturns(Array.isArray(rows) ? rows : []);
       setChallans((Array.isArray(challanRows) ? challanRows : []).filter((c: any) =>
         c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted'
       ));
     } catch (e: any) {
-      setError(e?.message || 'Unable to load sales returns');
-    } finally { setLoading(false); }
+      if (requestId === loadRequestSequence.current) setError(e?.message || 'Unable to load sales returns');
+    } finally {
+      if (requestId === loadRequestSequence.current) setLoading(false);
+    }
   }, []);
 
   useEffect(() => { load(); }, [load]);
