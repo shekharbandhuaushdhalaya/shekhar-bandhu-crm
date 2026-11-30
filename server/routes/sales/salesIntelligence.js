@@ -110,27 +110,36 @@ router.post('/payment-promises', authorize('payment:create'), idempotency, async
     const customer = await Customer.findOne({ _id: new mongoose.Types.ObjectId(customerId) }).select('name').lean();
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
 
-    const allowedFields = ['invoiceId', 'invoiceNo', 'amount', 'promisedDate', 'assignedMrId', 'assignedMrName', 'notes'];
-    const input = {};
-    for (const field of allowedFields) {
-      if (Object.prototype.hasOwnProperty.call(body, field)) input[field] = body[field];
+    const invoiceId = body.invoiceId == null ? null : body.invoiceId;
+    const assignedMrId = body.assignedMrId == null ? null : body.assignedMrId;
+    if (invoiceId !== null && (typeof invoiceId !== 'string' || !/^[a-f0-9]{24}$/i.test(invoiceId))) {
+      return res.status(400).json({ error: 'A valid invoiceId is required' });
     }
-    if (input.invoiceId != null) {
-      if (typeof input.invoiceId !== 'string' || !/^[a-f0-9]{24}$/i.test(input.invoiceId)) {
-        return res.status(400).json({ error: 'A valid invoiceId is required' });
-      }
-      input.invoiceId = new mongoose.Types.ObjectId(input.invoiceId);
+    if (assignedMrId !== null && (typeof assignedMrId !== 'string' || !/^[a-f0-9]{24}$/i.test(assignedMrId))) {
+      return res.status(400).json({ error: 'A valid assignedMrId is required' });
     }
-    if (input.assignedMrId != null) {
-      if (typeof input.assignedMrId !== 'string' || !/^[a-f0-9]{24}$/i.test(input.assignedMrId)) {
-        return res.status(400).json({ error: 'A valid assignedMrId is required' });
+    if (typeof body.amount !== 'number' || !Number.isFinite(body.amount) || body.amount < 0) {
+      return res.status(400).json({ error: 'amount must be a non-negative number' });
+    }
+    const promisedDate = new Date(body.promisedDate);
+    if (Number.isNaN(promisedDate.getTime())) {
+      return res.status(400).json({ error: 'A valid promisedDate is required' });
+    }
+    for (const [field, max] of [['invoiceNo', 64], ['assignedMrName', 160], ['notes', 2000]]) {
+      if (body[field] !== undefined && (typeof body[field] !== 'string' || body[field].length > max)) {
+        return res.status(400).json({ error: field + ' must be a string of at most ' + max + ' characters' });
       }
-      input.assignedMrId = new mongoose.Types.ObjectId(input.assignedMrId);
     }
     const promise = await PaymentPromise.create({
-      ...input,
       customerId: new mongoose.Types.ObjectId(customerId),
       customerName: customer.name,
+      invoiceId: invoiceId === null ? null : new mongoose.Types.ObjectId(invoiceId),
+      invoiceNo: body.invoiceNo === undefined ? '' : body.invoiceNo,
+      amount: body.amount,
+      promisedDate,
+      assignedMrId: assignedMrId === null ? null : new mongoose.Types.ObjectId(assignedMrId),
+      assignedMrName: body.assignedMrName === undefined ? '' : body.assignedMrName,
+      notes: body.notes === undefined ? '' : body.notes,
       createdBy: req.user?.name || req.user?.email || '',
     });
     res.status(201).json(promise);
@@ -144,21 +153,45 @@ router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, 
       return res.status(400).json({ error: 'A valid payment promise id is required' });
     }
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
-    const allowedFields = ['promisedDate', 'amount', 'status', 'assignedMrId', 'assignedMrName', 'notes'];
     const update = {};
-    for (const field of allowedFields) {
-      if (Object.prototype.hasOwnProperty.call(body, field)) update[field] = body[field];
+    const allowedStatuses = ['pending', 'kept', 'missed', 'cancelled'];
+    if (body.promisedDate !== undefined) {
+      const promisedDate = new Date(body.promisedDate);
+      if (Number.isNaN(promisedDate.getTime())) return res.status(400).json({ error: 'A valid promisedDate is required' });
+      update.promisedDate = promisedDate;
     }
-    if (!Object.keys(update).length) return res.status(400).json({ error: 'No supported payment promise fields supplied' });
-    if (update.assignedMrId != null) {
-      if (typeof update.assignedMrId !== 'string' || !/^[a-f0-9]{24}$/i.test(update.assignedMrId)) {
+    if (body.amount !== undefined) {
+      if (typeof body.amount !== 'number' || !Number.isFinite(body.amount) || body.amount < 0) {
+        return res.status(400).json({ error: 'amount must be a non-negative number' });
+      }
+      update.amount = body.amount;
+    }
+    if (body.status !== undefined) {
+      if (typeof body.status !== 'string' || !allowedStatuses.includes(body.status)) {
+        return res.status(400).json({ error: 'A valid payment promise status is required' });
+      }
+      update.status = body.status;
+      if (['kept', 'missed', 'cancelled'].includes(body.status)) update.resolvedAt = new Date();
+    }
+    if (body.assignedMrId !== undefined) {
+      if (body.assignedMrId !== null &&
+          (typeof body.assignedMrId !== 'string' || !/^[a-f0-9]{24}$/i.test(body.assignedMrId))) {
         return res.status(400).json({ error: 'A valid assignedMrId is required' });
       }
-      update.assignedMrId = new mongoose.Types.ObjectId(update.assignedMrId);
+      update.assignedMrId = body.assignedMrId === null ? null : new mongoose.Types.ObjectId(body.assignedMrId);
     }
-    if (['kept', 'missed', 'cancelled'].includes(update.status)) update.resolvedAt = new Date();
+    for (const [field, max] of [['assignedMrName', 160], ['notes', 2000]]) {
+      if (body[field] !== undefined) {
+        if (typeof body[field] !== 'string' || body[field].length > max) {
+          return res.status(400).json({ error: field + ' must be a string of at most ' + max + ' characters' });
+        }
+        update[field] = body[field];
+      }
+    }
+    if (!Object.keys(update).length) return res.status(400).json({ error: 'No supported payment promise fields supplied' });
+    const promiseId = new mongoose.Types.ObjectId(req.params.id);
     const promise = await PaymentPromise.findOneAndUpdate(
-      { _id: new mongoose.Types.ObjectId(req.params.id) },
+      { _id: promiseId },
       { $set: update },
       { new: true, runValidators: true }
     );
