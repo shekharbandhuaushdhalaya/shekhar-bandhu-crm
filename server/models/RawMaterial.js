@@ -75,12 +75,11 @@ rawMaterialSchema.index({ name: 1 });
 rawMaterialSchema.index({ category: 1 });
 rawMaterialSchema.index({ materialType: 1, packagingType: 1 });
 
-// Pre-save hook: convert raw material name to uppercase & collapse whitespace to eliminate casing variations
-rawMaterialSchema.pre('save', function (next) {
+// Mongoose 9 pre hooks are promise-based and do not receive next().
+rawMaterialSchema.pre('save', function () {
   if (this.name) {
     this.name = this.name.trim().replace(/\s+/g, ' ').toUpperCase();
   }
-  next();
 });
 
 // Compound unique index for name + unit + category (case-insensitive)

@@ -12,16 +12,15 @@ const dispensingItemSchema = new mongoose.Schema({
   unit: { type: String, required: true, trim: true }
 }, { _id: false });
 
-dispensingItemSchema.pre('validate', function(next) {
+dispensingItemSchema.pre('validate', function () {
   const wasted = Number(this.qtyWasted || 0);
   const dispensed = Number(this.qtyDispensed || 0);
   if (!Number.isFinite(wasted) || wasted < 0 || wasted > dispensed) {
-    return next(new Error('Recorded dispensing wastage must be non-negative and cannot exceed the weighed quantity'));
+    throw new Error('Recorded dispensing wastage must be non-negative and cannot exceed the weighed quantity');
   }
   if (wasted > 0 && !String(this.wastageReason || '').trim()) {
-    return next(new Error('A documented reason is required for recorded dispensing wastage'));
+    throw new Error('A documented reason is required for recorded dispensing wastage');
   }
-  return next();
 });
 
 const schema = new mongoose.Schema({

@@ -125,23 +125,25 @@ module.exports = function tenantPlugin(schema) {
     else this.pipeline().unshift(stage);
   });
 
-  schema.pre('save', function (next) {
+  // Mongoose 9 pre hooks are promise-based and no longer receive next().
+  schema.pre('save', function () {
     const firmId = getFirmId();
-    if (!firmId) return next();
+    if (!firmId) return;
     if (!this.firmId) this.firmId = firmId;
     if (this.firmId && String(this.firmId) !== String(firmId)) {
-      return next(new Error('Cross-tenant write rejected'));
+      throw new Error('Cross-tenant write rejected');
     }
-    return next();
   });
 
-  schema.pre('insertMany', function (next, docs) {
+  // Model middleware receives the documents as its first argument in Mongoose 9.
+  schema.pre('insertMany', function (docs) {
     const firmId = getFirmId();
-    if (!firmId) return next();
+    if (!firmId) return;
     for (const doc of docs || []) {
       if (!doc.firmId) doc.firmId = firmId;
-      if (String(doc.firmId) !== String(firmId)) return next(new Error('Cross-tenant write rejected'));
+      if (String(doc.firmId) !== String(firmId)) {
+        throw new Error('Cross-tenant write rejected');
+      }
     }
-    return next();
   });
 };
