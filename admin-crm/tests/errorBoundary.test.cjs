@@ -11,7 +11,7 @@ Module._load = function(request, parent, isMain) {
     return { View: passthrough('View'), StyleSheet: { create: value => value } };
   }
   if (request === '@expo/vector-icons') return { Ionicons: passthrough('Ionicons') };
-  if (request === './PressableOpacity') return { PressableOpacity: passthrough('PressableOpacity') };
+  if (request === './PressableOpacity') return { PressableOpacity: 'PressableOpacity' };
   if (request === './AppText') return { AppText: passthrough('AppText') };
   if (request === './../constants/theme' || request === '../constants/theme') {
     return { Typography: { h2: {}, bodySm: {}, body: {} } };
