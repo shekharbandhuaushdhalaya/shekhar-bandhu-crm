@@ -1706,7 +1706,7 @@ export default function ManufacturingScreen() {
   // Legacy volume helper retained for stage-yield and packaging workflows.
   const parseSizeMl = (sizeStr: string): number => {
     const s = (sizeStr || '').toLowerCase().trim();
-    const numMatch = s.match(/([\\d.]+)/);
+    const numMatch = s.match(/([\d.]+)/);
     if (!numMatch) return 0;
     const numVal = parseFloat(numMatch[1]);
     if (isNaN(numVal) || numVal <= 0) return 0;
