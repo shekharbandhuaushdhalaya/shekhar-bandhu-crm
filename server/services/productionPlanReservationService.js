@@ -1,3 +1,5 @@
+const { normalizeUnit } = require('../utils/productionFormula');
+
 /**
  * Moves already-reserved plan stock into a batch reservation without changing
  * RawMaterialEntry.reservedQty. The stock balance remains reserved throughout;
@@ -58,7 +60,8 @@ function getPlannedBatchIngredientRequirements(plannedBatch) {
   if (!snapshot || !Array.isArray(snapshot.ingredients) || !Number.isFinite(basis) || basis <= 0 ||
       !Number.isFinite(plannedQty) || plannedQty <= 0 ||
       !Number.isFinite(formulationOutputQty) || formulationOutputQty <= 0 ||
-      !snapshot.formulationOutputUnit) {
+      !snapshot.formulationOutputUnit ||
+      normalizeUnit(snapshot.formulationOutputUnit) !== normalizeUnit(snapshot.formulationBasisUnit || 'ml')) {
     throw new Error('Production plan has an invalid pinned recipe or missing verified output-unit conversion; recreate the draft plan');
   }
   const formulationScale = formulationOutputQty / basis;
