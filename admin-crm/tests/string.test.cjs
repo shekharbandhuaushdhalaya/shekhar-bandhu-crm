@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { shortenPartyName } = require('../.test-dist/string.js');
+const { shortenPartyName } = require('../.test-dist/utils/string.js');
 
 test('shortens common company suffixes for mobile display', () => {
   assert.equal(shortenPartyName('Acme Pvt Ltd'), 'Acme...');
