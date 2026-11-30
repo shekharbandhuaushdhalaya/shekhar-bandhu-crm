@@ -2,9 +2,17 @@ const Payment = require('../models/Payment');
 const Invoice = require('../models/Invoice');
 const Customer = require('../models/Customer');
 const Vendor = require('../models/Vendor');
+const mongoose = require('mongoose');
 const { withTransaction } = require('../utils/withTransaction');
 
 const money = n => Number(Number(n || 0).toFixed(2));
+
+function paymentObjectId(value, fieldName) {
+  if (typeof value !== 'string' || !/^[a-f0-9]{24}$/i.test(value)) {
+    throw paymentError('INVALID_' + fieldName.toUpperCase(), fieldName + ' must be a valid identifier');
+  }
+  return new mongoose.Types.ObjectId(value);
+}
 
 function consolidateInvoiceAllocations(allocations = []) {
   const totals = new Map();
@@ -35,12 +43,12 @@ function paymentError(code, message) {
 
 async function loadParty({ partyType, partyId, session }) {
   if (partyType === 'Customer') {
-    const party = await Customer.findById(partyId).session(session);
+    const party = await Customer.findById(paymentObjectId(String(partyId), 'customerId')).session(session);
     if (!party) throw paymentError('CUSTOMER_NOT_FOUND', 'Customer not found');
     return party;
   }
   if (partyType === 'Vendor') {
-    const party = await Vendor.findById(partyId).session(session);
+    const party = await Vendor.findById(paymentObjectId(String(partyId), 'vendorId')).session(session);
     if (!party) throw paymentError('VENDOR_NOT_FOUND', 'Vendor not found');
     return party;
   }
@@ -131,14 +139,16 @@ async function createPaymentAndAllocate({ paymentData, allocations = [] }) {
 async function allocateExistingPayment({ paymentId, allocations = [], actor = {} }) {
   if (!actor.id || !actor.name) throw paymentError('PAYMENT_ALLOCATION_ACTOR_REQUIRED', 'Authenticated allocation reviewer identity is required');
   return withTransaction(async session => {
-    const payment = await Payment.findById(paymentId).session(session);
+    const safePaymentId = paymentObjectId(paymentId, 'paymentId');
+    const payment = await Payment.findById(safePaymentId).session(session);
     if (!payment) throw paymentError('PAYMENT_NOT_FOUND', 'Payment receipt record not found');
     if (payment.status === 'reversed') throw paymentError('PAYMENT_REVERSED', 'A reversed payment cannot be allocated');
     let remaining = money(payment.unallocatedAmount != null ? payment.unallocatedAmount : payment.amount);
     for (const row of consolidateInvoiceAllocations(allocations)) {
       const amount = row.amountApplied;
       if (amount > remaining + 0.01) throw paymentError('ALLOCATION_EXCEEDS_PAYMENT', 'Allocations exceed the unallocated payment amount');
-      const invoice = await Invoice.findById(row.invoiceId).session(session);
+      const safeInvoiceId = paymentObjectId(row.invoiceId, 'invoiceId');
+      const invoice = await Invoice.findById(safeInvoiceId).session(session);
       if (!invoice) throw paymentError('INVOICE_NOT_FOUND', `Invoice not found: ${row.invoiceId}`);
       assertAllocationOwnership(invoice, payment.partyType, payment.partyId, payment.type);
       const outstanding = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
@@ -163,8 +173,9 @@ async function reversePayment(paymentId, actor = {}, reason = '') {
   if (!actor.id || !actor.name || reversalReason.length < 10) {
     throw paymentError('PAYMENT_REVERSAL_EVIDENCE_REQUIRED', 'Authenticated reversal identity and a substantive reason are required');
   }
+  const safePaymentId = paymentObjectId(paymentId, 'paymentId');
   return withTransaction(async session => {
-    const payment = await Payment.findById(paymentId).session(session);
+    const payment = await Payment.findById(safePaymentId).session(session);
     if (!payment) throw paymentError('PAYMENT_NOT_FOUND', 'Payment not found');
     if (payment.status === 'reversed') throw paymentError('PAYMENT_ALREADY_REVERSED', 'Payment has already been reversed');
     if (payment.createdByUserId && String(payment.createdByUserId) === String(actor.id)) {
