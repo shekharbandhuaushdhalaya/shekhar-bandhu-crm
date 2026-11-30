@@ -1,4 +1,4 @@
-import { EmptyState, StatusPill } from './../components/WorkspacePrimitives';
+import { EmptyState, StatusPill, WorkspaceLoading } from './../components/WorkspacePrimitives';
 import { PageHeader } from './../components/PageHeader';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -141,7 +141,6 @@ export default function LeadsScreen() {
         subtitle="Manage and track potential opportunities."
       />
       {loadError ? <View style={{ paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={load}><Text style={{ color: colors.primary, fontWeight: '700', marginTop: 4 }}>Retry</Text></TouchableOpacity></View> : null}
-      {loading ? <View style={{ padding: Spacing.lg }}><Text style={{ color: colors.text.secondary }}>Loading leads…</Text></View> : null}
       {/* Summary Bar */}
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
@@ -175,11 +174,15 @@ export default function LeadsScreen() {
       />
 
       {/* Horizontal scrollable columns */}
-      <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
-        {STAGES.map(stage => (
-          <PipelineColumn key={stage} stage={stage} contacts={filteredContacts.filter(c => c.stage === stage)} onMoveContact={handleMove} onClickContact={(c) => { setSelectedContact(c); setDetailVisible(true); }} width={columnWidth} />
-        ))}
-      </ScrollView>
+      {loading && contacts.length === 0 ? (
+        <WorkspaceLoading />
+      ) : (
+        <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+          {STAGES.map(stage => (
+            <PipelineColumn key={stage} stage={stage} contacts={filteredContacts.filter(c => c.stage === stage)} onMoveContact={handleMove} onClickContact={(c) => { setSelectedContact(c); setDetailVisible(true); }} width={columnWidth} />
+          ))}
+        </ScrollView>
+      )}
 
       <AddContactModal visible={addVisible} onClose={() => setAddVisible(false)} onSaved={load} />
       <ContactDetailModal contact={selectedContact} visible={detailVisible} onClose={() => { setDetailVisible(false); load(); }} onDeleted={load} />
