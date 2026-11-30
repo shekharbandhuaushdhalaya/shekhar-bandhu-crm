@@ -64,7 +64,7 @@ The repository workflow `.github/workflows/production-health-alerts.yml` provide
 - Checks API liveness (`/api/health`), API readiness/MongoDB (`/api/ready`), the admin frontend, and the public website.
 - Retries each endpoint up to three times before declaring it unhealthy.
 - Opens one deduplicated GitHub issue labelled `production-alert` when any probe remains unhealthy; it comments on and closes that issue after all probes recover.
-- Watches the `Project quality checks` workflow on `main`. A failed production quality run opens a deployment-blocked alert; a later successful run resolves it. Render is configured with `autoDeployTrigger: checksPass`, so a failed quality gate must not be treated as a deployable release.
+- Watches `Project quality checks`, `Dependency and secret security checks`, and `CodeQL security analysis` on `main`. A failed release-gate workflow opens a deployment-blocked alert; a later successful run resolves it. Render is configured with `autoDeployTrigger: checksPass`, so a failed quality gate must not be treated as a deployable release.
 
 The monitor defaults to the backend and admin frontend URLs recorded in the repository's environment examples. The public website probe is opt-in because the configured custom hostname did not resolve from the GitHub-hosted monitor during the pre-release smoke test. Set repository variables to override defaults or enable the public-site probe without changing source:
 
