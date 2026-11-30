@@ -463,6 +463,8 @@ const plannedYieldSchema = z.object({
 
 const batchProductionSchema = z.object({
   batchNo: z.string().min(1),
+  productionPlanId: objectId.optional(),
+  plannedBatchIndex: z.number().int().nonnegative().optional(),
   productId: objectId,
   bomId: objectId.optional().nullable(),
   plannedQty: z.number().int().positive(),
