@@ -552,7 +552,7 @@ export default function ManufacturingScreen() {
   }, [debouncedMaterialSearch, fetchDataset, activeTab]);
 
   // Socket handlers — selective state updates
-  const inventoryDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const inventoryDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const sub1 = DeviceEventEmitter.addListener('mfg_stage_updated_event', (data) => {
