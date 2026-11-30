@@ -82,7 +82,7 @@ const paymentSchema = new mongoose.Schema({
   allocations: [paymentAllocationSchema]
 }, { timestamps: true });
 
-paymentSchema.pre('save', function (next) {
+paymentSchema.pre('save', function () {
   if (this.allocations && this.allocations.length > 0) {
     this.allocations.forEach(alloc => {
       if (alloc.amountApplied !== undefined && alloc.amountAllocated === undefined) {
@@ -92,7 +92,6 @@ paymentSchema.pre('save', function (next) {
       }
     });
   }
-  next();
 });
 
 // Index for easy searching
