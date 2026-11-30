@@ -113,7 +113,6 @@ export default function ProductsScreen() {
         return [...prev, ...nextItems];
       });
       setPage(nextPage);
-      setTotalPages(totalP);
       setHasMore(nextPage < totalP || list.length === 50);
     } catch (e: any) {
       if (requestId === loadRequestId.current) {
