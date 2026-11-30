@@ -4,7 +4,7 @@ import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Alert, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Shadows, Typography } from '../constants/theme';
@@ -22,31 +22,38 @@ export default function QueriesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const loadRequestSequence = useRef(0);
+  const refreshRequestSequence = useRef(0);
 
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
   const load = useCallback(async () => {
+    const requestId = ++loadRequestSequence.current;
     try {
       const data = await api.getQueries();
-      setQueries(data);
+      if (requestId === loadRequestSequence.current) setQueries(data);
     } catch (err: any) {
-      console.error(err);
-      alert('Failed to load queries: ' + err.message);
+      if (requestId === loadRequestSequence.current) {
+        console.error(err);
+        alert('Failed to load queries: ' + err.message);
+      }
     }
   }, []);
 
   useEffect(() => {
     load();
+    return () => { loadRequestSequence.current += 1; };
   }, [load]);
 
   const onRefresh = useCallback(async () => {
+    const refreshId = ++refreshRequestSequence.current;
     setRefreshing(true);
     api.clearCache();
     try {
       await load();
     } finally {
-      setRefreshing(false);
+      if (refreshId === refreshRequestSequence.current) setRefreshing(false);
     }
   }, [load]);
 
