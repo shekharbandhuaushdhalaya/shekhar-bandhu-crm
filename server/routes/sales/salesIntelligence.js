@@ -201,7 +201,13 @@ router.post('/lost-sales', authorize('customer:create'), idempotency, async (req
     res.status(400).json({ error: error.message });
   }
 });
-router.get('/lost-sales', authorize('customer:view'), async(req,res)=>{try{const from=req.query.from?new Date(req.query.from):new Date(new Date().getFullYear(),new Date().getMonth(),1);const rows=await LostSale.find({occurredAt:{$gte:from}}).sort({occurredAt:-1}).lean();const byReason={},byProduct={};for(const r of rows){byReason[r.reason]=money((byReason[r.reason]||0)+Number(r.estimatedValue||0));byProduct[r.productName]=money((byProduct[r.productName]||0)+Number(r.estimatedValue||0));}res.json({totalLostValue:money(rows.reduce((s,r)=>s+Number(r.estimatedValue||0),0)),rows,byReason,byProduct});}catch(e){res.status(500).json({error:e.message});}});
+router.get('/lost-sales', authorize('customer:view'), async(req,res)=>{
+  try {
+    const from = req.query.from === undefined
+      ? new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+      : new Date(String(req.query.from));
+    if (Number.isNaN(from.getTime())) return res.status(400).json({ error: 'A valid from date is required' });
+    const rows = await LostSale.find({ occurredAt: { $gte: from } }).sort({ occurredAt: -1 }).lean();const byReason={},byProduct={};for(const r of rows){byReason[r.reason]=money((byReason[r.reason]||0)+Number(r.estimatedValue||0));byProduct[r.productName]=money((byProduct[r.productName]||0)+Number(r.estimatedValue||0));}res.json({totalLostValue:money(rows.reduce((s,r)=>s+Number(r.estimatedValue||0),0)),rows,byReason,byProduct});}catch(e){res.status(500).json({error:e.message});}});
 
 router.get('/action-center', authorize('customer:view'), async(req,res)=>{
   try{
@@ -221,7 +227,12 @@ router.get('/action-center', authorize('customer:view'), async(req,res)=>{
 
 router.get('/margin-report', authorize('customer:view'), async(req,res)=>{
   try{
-    const orders=await Order.find({status:{$nin:['draft','cancelled']}}).sort({createdAt:-1}).limit(Number(req.query.limit||100)).lean(); const productIds=[...new Set(orders.flatMap(o=>(o.items||[]).map(i=>String(i.productId))))];
+    const rawLimit = req.query.limit === undefined ? '100' : String(req.query.limit);
+    if (!/^(?:[1-9]\d{0,2}|1000)$/.test(rawLimit)) {
+      return res.status(400).json({ error: 'limit must be an integer between 1 and 1000' });
+    }
+    const limit = Number(rawLimit);
+    const orders=await Order.find({status:{$nin:['draft','cancelled']}}).sort({createdAt:-1}).limit(limit).lean(); const productIds=[...new Set(orders.flatMap(o=>(o.items||[]).map(i=>String(i.productId))))];
     const entries=await InventoryEntry.find({productId:{$in:productIds}}).lean(); const cost={}; for(const e of entries){const id=String(e.productId); const c=Number(e.purchaseRate||e.rate||e.costPrice||0); if(c>0){cost[id]=cost[id]??{sum:0,n:0};cost[id].sum+=c;cost[id].n++;}}
     const rows=[]; for(const o of orders){let revenue=0,cogs=0;for(const i of o.items||[]){const q=Number(i.qty||0),r=Number(i.price||0),c=cost[String(i.productId)]?cost[String(i.productId)].sum/cost[String(i.productId)].n:0;revenue+=q*r;cogs+=q*c;}const margin=money(revenue-cogs);rows.push({orderId:o._id,orderNo:o.orderNo,customer:o.name,revenue:money(revenue),estimatedCogs:money(cogs),margin,marginPercent:revenue?money(margin/revenue*100):0});} res.json(rows);
   }catch(e){res.status(500).json({error:e.message});}
