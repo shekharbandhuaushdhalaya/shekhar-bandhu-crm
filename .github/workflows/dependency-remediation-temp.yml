@@ -21,6 +21,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Resolve lockfiles from declared compatible ranges
+        run: |
+          npm --prefix server install --package-lock-only --ignore-scripts
+          npm --prefix admin-crm install --package-lock-only --ignore-scripts
       - name: Apply non-breaking backend security updates
         working-directory: server
         run: |
@@ -31,11 +35,11 @@ jobs:
         run: |
           npm ci
           npm audit fix || true
-      - name: Commit compatible lockfile updates
+      - name: Commit compatible manifest and lockfile updates
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add server/package-lock.json admin-crm/package-lock.json
+          git add server/package.json server/package-lock.json admin-crm/package.json admin-crm/package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "fix(deps): apply compatible security updates"
             git push origin HEAD:work/dependency-security-remediation
