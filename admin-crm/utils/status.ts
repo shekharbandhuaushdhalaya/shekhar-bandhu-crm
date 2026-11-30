@@ -12,6 +12,7 @@ export function getStatusTone(status: string): StatusTone {
     case 'won':
     case 'active':
     case 'approved':
+    case 'released':
     case 'converted':
       return 'success';
     case 'processing':
