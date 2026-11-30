@@ -96,7 +96,8 @@ async function createPaymentInSession({ paymentData, allocations = [], session }
   let allocated = 0;
   for (const row of consolidateInvoiceAllocations(allocations)) {
     const allocationAmount = row.amountApplied;
-    const invoice = await Invoice.findById(row.invoiceId).session(session);
+    const safeInvoiceId = paymentObjectId(String(row.invoiceId), 'invoiceId');
+    const invoice = await Invoice.findById(safeInvoiceId).session(session);
     if (!invoice) throw paymentError('INVOICE_NOT_FOUND', `Invoice not found: ${row.invoiceId}`);
     assertAllocationOwnership(invoice, paymentData.partyType, paymentData.partyId, paymentData.type);
     const outstanding = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
@@ -182,7 +183,8 @@ async function reversePayment(paymentId, actor = {}, reason = '') {
       throw paymentError('PAYMENT_REVERSAL_MAKER_CHECKER_REQUIRED', 'The payment creator cannot independently reverse the same payment');
     }
     for (const alloc of payment.allocations || []) {
-      const invoice = await Invoice.findById(alloc.invoiceId).session(session);
+      const safeInvoiceId = paymentObjectId(String(alloc.invoiceId), 'invoiceId');
+      const invoice = await Invoice.findById(safeInvoiceId).session(session);
       if (!invoice) continue;
       const amount = money(alloc.amountApplied ?? alloc.amountAllocated);
       invoice.amountPaid = money(Math.max(0, Number(invoice.amountPaid || 0) - amount));
@@ -208,7 +210,8 @@ async function reversePayment(paymentId, actor = {}, reason = '') {
 
 async function createSplitPayments({ invoiceId, tenders = [], actorName = 'System' }) {
   return withTransaction(async session => {
-    const invoice = await Invoice.findOne({ _id: invoiceId, type: 'sale', isFinalized: true }).session(session);
+    const safeInvoiceId = paymentObjectId(String(invoiceId), 'invoiceId');
+    const invoice = await Invoice.findOne({ _id: safeInvoiceId, type: 'sale', isFinalized: true }).session(session);
     if (!invoice || !invoice.customerId) throw paymentError('INVOICE_NOT_FOUND', 'Finalized customer-linked Sale Invoice not found');
     const clean = (tenders || []).filter(t => Number(t.amount || 0) > 0);
     if (!clean.length) throw paymentError('TENDERS_REQUIRED', 'At least one payment tender is required');
