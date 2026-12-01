@@ -21,7 +21,7 @@ const configs = [
       // PUT /:id — update invoice
       { after: /res\.json\(invoice\);/, event: 'invoice_updated', payload: "{ type: 'updated', id: invoice._id }", matchContext: 'router.put' },
       // PATCH /sales/:id/finalize
-      { after: /res\.json\(invoice\);/, event: 'invoice_updated', payload: "{ type: 'sale_finalized', id: invoice._id }", matchContext: 'finalize' , skipIndex: 0},
+      { after: /res\.json\(invoice\);/, event: 'invoice_updated', payload: "{ type: 'sale_finalized', id: invoice._id }", matchContext: 'finalize', skipIndex: 0 },
       // PATCH /purchases/:id/finalize
       { after: /res\.json\(invoice\);/, event: 'invoice_updated', payload: "{ type: 'purchase_finalized', id: invoice._id }", matchContext: 'purchases.*finalize' },
       // DELETE /sales/:id
@@ -230,13 +230,9 @@ for (const config of configs) {
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      let matches = false;
-
-      if (typeof target === 'string') {
-        matches = line.includes(target);
-      } else {
-        matches = target.test(line);
-      }
+      const matches = typeof target === 'string'
+        ? line.includes(target)
+        : target.test(line);
 
       if (matches) {
         if (found === occurrenceIndex) {
