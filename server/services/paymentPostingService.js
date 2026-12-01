@@ -80,10 +80,12 @@ function assertAllocationOwnership(invoice, partyType, partyId, paymentType) {
 
 function adjustPartyBalance(party, { partyType, type, mode, amount, reverse = false }) {
   const key = mode === 'cash' ? 'cashBalance' : 'regularBalance';
-  let delta = 0;
-  if (partyType === 'Customer') delta = type === 'receive' ? -amount : amount;
-  else delta = type === 'make' ? -amount : amount;
-  if (reverse) delta *= -1;
+  const delta = (
+    partyType === 'Customer'
+      ? (type === 'receive' ? -amount : amount)
+      : (type === 'make' ? -amount : amount)
+  ) * (reverse ? -1 : 1);
+
   party[key] = money(Number(party[key] || 0) + delta);
 }
 
