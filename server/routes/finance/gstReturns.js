@@ -16,7 +16,7 @@ function resolveGstPeriod(req, res) {
   const year = /^\d{4}$/.test(yearText) ? Number(yearText) : NaN;
 
   if (!Number.isInteger(month) || month < 1 || month > 12 ||
-      !Number.isInteger(year) || year < 2017 || year > 9999) {
+    !Number.isInteger(year) || year < 2017 || year > 9999) {
     res.status(400).json({
       error: 'month must be 1–12 and year must be a four-digit year from 2017 onward',
       code: 'GST_REPORT_PERIOD_INVALID'
@@ -24,13 +24,20 @@ function resolveGstPeriod(req, res) {
     return null;
   }
 
-  return { month, year, start: new Date(year, month - 1, 1), end: new Date(year, month, 1) };
+  // GST reporting periods use Indian Standard Time (UTC+05:30),
+  // regardless of the server's local timezone.
+  return {
+    month,
+    year,
+    start: new Date(Date.UTC(year, month - 1, 1, -5, -30)),
+    end: new Date(Date.UTC(year, month, 1, -5, -30))
+  };
 }
 
 function sumRecordedBaseAmount(records) {
   return records.reduce((result, record) => {
     if (record.baseAmount === undefined || record.baseAmount === null ||
-        !Number.isFinite(Number(record.baseAmount)) || Number(record.baseAmount) < 0) {
+      !Number.isFinite(Number(record.baseAmount)) || Number(record.baseAmount) < 0) {
       result.unquantifiedCount += 1;
       return result;
     }
@@ -340,12 +347,12 @@ router.get('/gstr3b', authorize('report:view'), async (req, res) => {
       let csv = 'GST Table Section,Taxable Value (₹),Integrated Tax IGST (₹),Central Tax CGST (₹),State Tax SGST (₹),Total GST (₹)\n';
       csv += `3.1 (a) Outward Taxable Supplies,${outwardTaxable.toFixed(2)},${outwardIGST.toFixed(2)},${outwardCGST.toFixed(2)},${outwardSGST.toFixed(2)},${(outwardIGST + outwardCGST + outwardSGST).toFixed(2)}\n`;
       csv += `Recorded purchase GST (not eligibility-verified),${inwardTaxable.toFixed(2)},${inwardIGST.toFixed(2)},${inwardCGST.toFixed(2)},${inwardSGST.toFixed(2)},${(inwardIGST + inwardCGST + inwardSGST).toFixed(2)}\n`;
-      
+
       const netIGST = outwardIGST - inwardIGST;
       const netCGST = outwardCGST - inwardCGST;
       const netSGST = outwardSGST - inwardSGST;
       csv += `Indicative tax difference (before ITC eligibility review),${(outwardTaxable - inwardTaxable).toFixed(2)},${netIGST.toFixed(2)},${netCGST.toFixed(2)},${netSGST.toFixed(2)},${(netIGST + netCGST + netSGST).toFixed(2)}\n`;
-      
+
       res.setHeader('Content-Type', 'text/csv');
       res.setHeader('Content-Disposition', `attachment; filename=GSTR3B_${y}_${m}.csv`);
       return res.send(csv);
