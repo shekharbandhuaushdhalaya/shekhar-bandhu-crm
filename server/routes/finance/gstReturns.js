@@ -24,7 +24,7 @@ function resolveGstPeriod(req, res) {
     return null;
   }
 
-  return { month, year, start: new Date(year, month - 1, 1), end: new Date(year, month, 1) };
+  return { month, year, start: new Date(Date.UTC(year, month - 1, 1)), end: new Date(Date.UTC(year, month, 1)) };
 }
 
 function sumRecordedBaseAmount(records) {
