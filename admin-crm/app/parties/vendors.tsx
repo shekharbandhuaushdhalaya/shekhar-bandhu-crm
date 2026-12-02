@@ -543,19 +543,21 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose} disabled={saving}>
-            <Ionicons name="close" size={26} color={colors.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>{vendor ? 'Edit Vendor' : 'New Vendor'}</Text>
-          <TouchableOpacity onPress={handleSave} disabled={saving}>
-            {saving ? (
-              <ActivityIndicator size="small" color={colors.success} />
-            ) : (
-              <Ionicons name="checkmark-circle" size={26} color={colors.success} />
-            )}
-          </TouchableOpacity>
-        </View>
+        <PageHeader
+          title={vendor ? 'Edit Vendor' : 'New Vendor'}
+          backButton={onClose}
+          backDisabled={saving}
+          renderActions={() => (
+            <TouchableOpacity onPress={handleSave} disabled={saving} accessibilityRole="button" accessibilityLabel="Save vendor">
+              {saving ? (
+                <ActivityIndicator size="small" color={colors.success} />
+              ) : (
+                <Ionicons name="checkmark-circle" size={26} color={colors.success} />
+              )}
+            </TouchableOpacity>
+          )}
+          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
+        />
 
         <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General Profiles</Text></View>
