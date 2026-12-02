@@ -10,7 +10,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
-import { MetricTile, QuickActionGrid, Panel, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
+import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 
 function PipelineChart({ contacts }: { contacts: Contact[] }) {
@@ -95,8 +95,10 @@ function ActivityFeed({ activities }: { activities: Activity[] }) {
   return (
     <View style={[styles.chartCard, { marginBottom: 0 }]}>
       <Text style={styles.sectionTitle}>Audit Activities</Text>
-      {activities.slice(0, 5).map((a, i) => (
-        <View key={i} style={styles.activityItem}>
+      {activities.length === 0 ? (
+        <EmptyState icon="time-outline" title="No recent activity" message="Updates from your team will appear here." />
+      ) : activities.slice(0, 5).map((a, i) => (
+        <View key={a._id || `${a.type}-${a.date}-${i}`} style={styles.activityItem}>
           <View style={[styles.activityDot, { backgroundColor: dotColor(a.type) }]} />
           <View style={{ flex: 1 }}>
             <Text style={styles.activityText}>{a.text}</Text>
@@ -179,7 +181,7 @@ function LowStockAlerts({ products }: { products: Product[] }) {
         <Text style={styles.sectionTitle}>Reorder Level Alerts</Text>
       </View>
       {products.length === 0 ? (
-        <Text style={{ color: colors.text.muted }}>All products are optimally stocked.</Text>
+        <EmptyState icon="checkmark-circle-outline" title="Stock levels look good" message="No products are currently below their reorder level." />
       ) : (
         <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled>
           {products.map((p, i) => (
