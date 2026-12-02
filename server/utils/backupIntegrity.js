@@ -66,7 +66,9 @@ async function verifyBackupIntegrity(archivePath) {
   try {
     archiveStats = await fs.promises.stat(archivePath);
   } catch (error) {
-    if (error.code === 'ENOENT') throw new Error('Backup archive not found');
+    if (error.code === 'ENOENT') {
+      throw new Error('Backup archive not found', { cause: error });
+    }
     throw error;
   }
 
@@ -79,7 +81,10 @@ async function verifyBackupIntegrity(archivePath) {
     checksumContents = await fs.promises.readFile(checksumPath, 'utf8');
   } catch (error) {
     if (error.code === 'ENOENT') {
-      throw new Error('Backup checksum sidecar not found; refusing restore');
+      throw new Error(
+        'Backup checksum sidecar not found; refusing restore',
+        { cause: error }
+      );
     }
     throw error;
   }

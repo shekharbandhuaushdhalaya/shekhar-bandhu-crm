@@ -218,22 +218,66 @@ function buildUniqueMatch(fields, options) {
 async function preflightUniqueIndexes(report, blockers) {
   for (const name of mongoose.modelNames()) {
     const Model = mongoose.model(name);
+
     if (!Model.schema.path('firmId')) continue;
+
     for (const [fields, options] of Model.schema.indexes()) {
       if (!options?.unique) continue;
+
       const keys = Object.keys(fields);
-      const groupId = Object.fromEntries(keys.map(k => [k.replace(/\./g, '_'), `$${k}`]));
+
+      const groupId = Object.fromEntries(
+        keys.map(k => [k.replace(/\./g, '_'), `$${k}`])
+      );
+
       const pipeline = [];
       const match = buildUniqueMatch(fields, options);
+
       if (match) pipeline.push({ $match: match });
-      pipeline.push({ $group: { _id: groupId, count: { $sum: 1 }, ids: { $push: '$_id' } } }, { $match: { count: { $gt: 1 } } }, { $limit: 10 });
-      let duplicates = [];
-      try { duplicates = await Model.collection.aggregate(pipeline).toArray(); }
-      catch (error) { blockers.push({ type: 'UNIQUE_PREFLIGHT_ERROR', model: name, fields: keys, error: error.message }); continue; }
-      if (duplicates.length) blockers.push({ type: 'UNIQUE_INDEX_DUPLICATES', model: name, fields: keys, examples: duplicates });
+
+      pipeline.push(
+        {
+          $group: {
+            _id: groupId,
+            count: { $sum: 1 },
+            ids: { $push: '$_id' }
+          }
+        },
+        { $match: { count: { $gt: 1 } } },
+        { $limit: 10 }
+      );
+
+      try {
+        const duplicates = await Model.collection
+          .aggregate(pipeline)
+          .toArray();
+
+        if (duplicates.length) {
+          blockers.push({
+            type: 'UNIQUE_INDEX_DUPLICATES',
+            model: name,
+            fields: keys,
+            examples: duplicates
+          });
+        }
+      } catch (error) {
+        blockers.push({
+          type: 'UNIQUE_PREFLIGHT_ERROR',
+          model: name,
+          fields: keys,
+          error: error.message
+        });
+        continue;
+      }
     }
   }
-  report.push({ step: 'uniqueIndexPreflight', blockers: blockers.filter(b => String(b.type).startsWith('UNIQUE_')).length });
+
+  report.push({
+    step: 'uniqueIndexPreflight',
+    blockers: blockers.filter(
+      b => String(b.type).startsWith('UNIQUE_')
+    ).length
+  });
 }
 
 async function syncTenantIndexes(report) {

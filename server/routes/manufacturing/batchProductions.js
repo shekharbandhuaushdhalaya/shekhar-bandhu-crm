@@ -73,11 +73,11 @@ function getPackagingReconciliationIssues(batch, dispensingRecords = []) {
     const accountedUnissued = quantitiesValid
       ? Math.max(0, qtyIssued - qtyUsed - qtyDamaged - qtyReturned) : NaN;
     if (!record.reconciled || record.auditStatus !== 'passed' || record.discrepancyFlagged ||
-        !record.reconciledBy || !record.reconciledAt || !record.verifiedBy || !record.verifiedAt ||
-        String(record.reconciledBy) === String(record.verifiedBy) ||
-        !quantitiesValid || Math.abs(qtyIssued - issuedFromGenealogy) > 0.0001 ||
-        !Number.isFinite(accountedUnissued) || Math.abs(qtyUnaccounted - accountedUnissued) > 0.0001 ||
-        qtyUnaccounted > 0.01) {
+      !record.reconciledBy || !record.reconciledAt || !record.verifiedBy || !record.verifiedAt ||
+      String(record.reconciledBy) === String(record.verifiedBy) ||
+      !quantitiesValid || Math.abs(qtyIssued - issuedFromGenealogy) > 0.0001 ||
+      !Number.isFinite(accountedUnissued) || Math.abs(qtyUnaccounted - accountedUnissued) > 0.0001 ||
+      qtyUnaccounted > 0.01) {
       issues.push('Independent packaging reconciliation is incomplete, unreconciled or discrepant for formula material: ' + rawMaterialId);
     }
   }
@@ -114,7 +114,7 @@ function getMaterialGenealogyIssues(batch, dispensingRecords = []) {
     const stageIndex = Number(record.stageIndex);
     const stage = Number.isInteger(stageIndex) ? (batch.stages || [])[stageIndex] : null;
     if (!dispensingNo || !record.batchNo || String(record.batchNo) !== String(batch.batchNo) ||
-        !stage || String(stage.name || '') !== String(record.stageName || '')) {
+      !stage || String(stage.name || '') !== String(record.stageName || '')) {
       issues.push('Verified dispensing record has an invalid batch or manufacturing-stage reference: ' + (dispensingNo || String(record._id || 'Unknown')));
     }
     verifiedRecords.set(dispensingNo, record);
@@ -130,9 +130,9 @@ function getMaterialGenealogyIssues(batch, dispensingRecords = []) {
       const qtyWasted = Number(item.qtyWasted || 0);
       const wastageReason = String(item.wastageReason || '').trim();
       if (!entryId || !materialId || !item.lotNo ||
-          !Number.isFinite(qtyDispensed) || qtyDispensed <= 0 ||
-          !Number.isFinite(qtyWasted) || qtyWasted < 0 || qtyWasted > qtyDispensed ||
-          (qtyWasted > 0 && !wastageReason)) {
+        !Number.isFinite(qtyDispensed) || qtyDispensed <= 0 ||
+        !Number.isFinite(qtyWasted) || qtyWasted < 0 || qtyWasted > qtyDispensed ||
+        (qtyWasted > 0 && !wastageReason)) {
         issues.push('Verified dispensing record contains an incomplete or invalid weighed material line: ' + dispensingNo);
         continue;
       }
@@ -156,7 +156,7 @@ function getMaterialGenealogyIssues(batch, dispensingRecords = []) {
   for (const item of consumed) {
     const qty = Number(item.qtyConsumed), wasted = Number(item.qtyWasted || 0);
     if (!item.rawMaterialId || !item.rawMaterialEntryId || !item.batchNo ||
-        !Number.isFinite(qty) || qty <= 0 || !Number.isInteger(Number(item.stageIndex)) || !item.dispensingNo) {
+      !Number.isFinite(qty) || qty <= 0 || !Number.isInteger(Number(item.stageIndex)) || !item.dispensingNo) {
       issues.push('A consumed material line is missing its stock lot, dispensing, stage or quantity evidence');
       continue;
     }
@@ -176,20 +176,20 @@ function getMaterialGenealogyIssues(batch, dispensingRecords = []) {
       const materialId = item.rawMaterialId && item.rawMaterialId._id
         ? String(item.rawMaterialId._id) : String(item.rawMaterialId);
       if (materialId !== verifiedItem.materialId ||
-          Number(item.stageIndex) !== verifiedItem.stageIndex ||
-          String(item.batchNo) !== verifiedItem.lotNo) {
+        Number(item.stageIndex) !== verifiedItem.stageIndex ||
+        String(item.batchNo) !== verifiedItem.lotNo) {
         issues.push('Consumed material identity, stock lot or stage does not match its verified dispensing record: ' + String(item.rawMaterialId));
       }
       if (Math.abs(qty - verifiedItem.qtyDispensed) > 0.0001) {
         issues.push('Consumed quantity does not reconcile with independently verified dispensing quantity: ' + String(item.rawMaterialId));
       }
       if (Math.abs(wasted - verifiedItem.qtyWasted) > 0.0001 ||
-          (verifiedItem.qtyWasted > 0 && String(item.wastageReason || '').trim() !== verifiedItem.wastageReason)) {
+        (verifiedItem.qtyWasted > 0 && String(item.wastageReason || '').trim() !== verifiedItem.wastageReason)) {
         issues.push('Recorded wastage quantity or reason does not reconcile with independently verified dispensing evidence: ' + String(item.rawMaterialId));
       }
     }
     if (!Number.isFinite(wasted) || wasted < 0 || wasted > qty ||
-        (wasted > 0 && !String(item.wastageReason || '').trim())) {
+      (wasted > 0 && !String(item.wastageReason || '').trim())) {
       issues.push('Consumed material line has invalid or unexplained wastage: ' + String(item.rawMaterialId));
     }
   }
@@ -436,7 +436,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         linkedPlannedBatch = (linkedPlan.plannedBatches || [])[plannedBatchIndex];
         if (!linkedPlannedBatch) throw new Error('plannedBatchIndex does not exist on this production plan');
         if (String(linkedPlannedBatch.productId) !== String(productId) || Number(linkedPlannedBatch.plannedQty) !== valPlanned ||
-            String(linkedPlan.manufacturingUnitId) !== String(manufacturingUnitId)) {
+          String(linkedPlan.manufacturingUnitId) !== String(manufacturingUnitId)) {
           throw new Error('Batch product, quantity or manufacturing unit does not match the approved production plan');
         }
         if (linkedPlan.batchIds?.length >= linkedPlan.plannedBatches.length) throw new Error('All planned batches have already been created');
@@ -513,7 +513,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         const pinnedOutputQty = Number(linkedPlannedBatch.bomSnapshot.formulationOutputQty);
         const pinnedOutputUnit = linkedPlannedBatch.bomSnapshot.formulationOutputUnit;
         if (!Number.isFinite(pinnedOutputQty) || pinnedOutputQty <= 0 || !pinnedOutputUnit ||
-            normalizeUnit(pinnedOutputUnit) !== normalizeUnit(FORMULATION_BASIS_UNIT)) {
+          normalizeUnit(pinnedOutputUnit) !== normalizeUnit(FORMULATION_BASIS_UNIT)) {
           const error = new Error('This production plan uses an older or incompatible formula snapshot without a verified output-unit conversion. Recreate the draft plan before starting its batch.');
           error.code = 'INVALID_FORMULATION_CONVERSION';
           throw error;
@@ -567,15 +567,12 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         const stageName = ing.stageName && ing.stageName.trim()
           ? ing.stageName.trim()
           : (isPackaging ? packagingStageName : firstStageName);
-        let qtyNeeded = 0;
-
-        if (isPackaging) {
-          qtyNeeded = Number(ing.qtyRequired || 0) * valPlanned;
-        } else {
-          qtyNeeded = Number(ing.qtyRequired || 0) * formulationOutput.scale;
-        }
-
-        qtyNeeded = Number(qtyNeeded.toFixed(2));
+        const qtyNeeded = Number(
+          (
+            Number(ing.qtyRequired || 0) *
+            (isPackaging ? valPlanned : formulationOutput.scale)
+          ).toFixed(2)
+        );
         ingredientSnapshots.push({
           rawMaterialId: ing.rawMaterialId,
           itemType: isPackaging ? 'packaging' : 'formulation',
@@ -606,10 +603,10 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
           for (const reservation of transferred) {
             const entry = await RawMaterialEntry.findById(reservation.rawMaterialEntryId).session(session);
             if (!entry || String(entry.rawMaterialId) !== String(reservation.rawMaterialId) ||
-                String(entry.warehouseId) !== String(manufacturingWarehouse._id) ||
-                entry.qcStatus !== 'approved' || Number(entry.qty || 0) < reservation.qtyReserved ||
-                Number(entry.reservedQty || 0) < reservation.qtyReserved ||
-                (entry.expiryDate && new Date(entry.expiryDate) <= new Date())) {
+              String(entry.warehouseId) !== String(manufacturingWarehouse._id) ||
+              entry.qcStatus !== 'approved' || Number(entry.qty || 0) < reservation.qtyReserved ||
+              Number(entry.reservedQty || 0) < reservation.qtyReserved ||
+              (entry.expiryDate && new Date(entry.expiryDate) <= new Date())) {
               throw new Error('A plan-reserved stock lot is no longer eligible or has an inconsistent reserved balance; no batch was created');
             }
             ingredientsReserved.push(reservation);
@@ -753,7 +750,7 @@ router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency,
     if (!req.user || !req.user.id || !req.user.name) {
       return res.status(401).json({ error: 'Authenticated line-clearance operator identity is required' });
     }
-    if (!['manufacturing','filling','packing'].includes(phase)) {
+    if (!['manufacturing', 'filling', 'packing'].includes(phase)) {
       return res.status(400).json({ error: 'phase must be manufacturing, filling or packing' });
     }
     if (!checklist || !checklist.equipmentCleaned || !checklist.previousMaterialsRemoved ||
@@ -779,8 +776,10 @@ router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency,
       submittedBy: req.user.id, submittedByName: req.user.name, submittedAt: new Date()
     });
     if (req.io) req.io.emit('line_clearance_updated', record);
-    res.status(201).json({ record, status: 'PENDING_INDEPENDENT_VERIFICATION',
-      message: 'Line-clearance checklist submitted. Production cannot start until an independent verifier signs it.' });
+    res.status(201).json({
+      record, status: 'PENDING_INDEPENDENT_VERIFICATION',
+      message: 'Line-clearance checklist submitted. Production cannot start until an independent verifier signs it.'
+    });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -1017,10 +1016,10 @@ router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate
         if (!equipment || equipment.status !== 'active') return res.status(400).json({ error: 'Selected equipment is unavailable or not active' });
         const latestCalibration = (equipment.calibrationLogs || []).slice().sort((x, y) => new Date(y.calibratedOn || 0) - new Date(x.calibratedOn || 0))[0];
         if (!latestCalibration || latestCalibration.status !== 'verified' || !latestCalibration.verifiedBy ||
-            !latestCalibration.verifiedAt || String(latestCalibration.calibratedByUser) === String(latestCalibration.verifiedBy) ||
-            !latestCalibration.certificateNo || !latestCalibration.certificateRef || !latestCalibration.calibratedByUser ||
-            !latestCalibration.nextDue || new Date(latestCalibration.nextDue) <= now ||
-            !equipment.calibrationDueDate || new Date(equipment.calibrationDueDate) <= now) {
+          !latestCalibration.verifiedAt || String(latestCalibration.calibratedByUser) === String(latestCalibration.verifiedBy) ||
+          !latestCalibration.certificateNo || !latestCalibration.certificateRef || !latestCalibration.calibratedByUser ||
+          !latestCalibration.nextDue || new Date(latestCalibration.nextDue) <= now ||
+          !equipment.calibrationDueDate || new Date(equipment.calibrationDueDate) <= now) {
           return res.status(400).json({ error: 'Current, independently verified calibration certificate evidence is required before this stage can be completed' });
         }
         currentStage.equipmentName = equipment.name;
@@ -1047,7 +1046,7 @@ router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate
     if (req.body.actualYieldQty !== undefined) {
       const actualYieldVal = Number(req.body.actualYieldQty);
       batch.actualYieldQty = actualYieldVal;
-      
+
       if (batch.plannedYields && batch.plannedYields.length > 0) {
         if (batch.plannedYields.length === 1) {
           batch.yields = [{
@@ -1562,7 +1561,8 @@ router.patch('/:id/complete', authorize('manufacturing:complete'), validate(sche
       now,
       expectedUpdatedAt: batch.updatedAt || null,
       userId: req.user ? req.user.id : null,
-      createdBy: req.user && req.user.name ? req.user.name : 'System'    });
+      createdBy: req.user && req.user.name ? req.user.name : 'System'
+    });
     batch = completed.batch;
     challan = completed.challan;
     if (req.io) {
@@ -1684,10 +1684,10 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
       }
       const currentSpec = await ProductQualitySpecification.findById(spec._id).session(session).lean();
       if (!currentSpec || currentSpec.status !== 'approved' ||
-          String(currentSpec.productId) !== String(productId) ||
-          String(currentSpec.specificationVersion || '') !== String(spec.specificationVersion || '') ||
-          !currentSpec.approvedBy || !currentSpec.approvedAt ||
-          (currentSpec.effectiveDate && new Date(currentSpec.effectiveDate) > new Date())) {
+        String(currentSpec.productId) !== String(productId) ||
+        String(currentSpec.specificationVersion || '') !== String(spec.specificationVersion || '') ||
+        !currentSpec.approvedBy || !currentSpec.approvedAt ||
+        (currentSpec.effectiveDate && new Date(currentSpec.effectiveDate) > new Date())) {
         throw Object.assign(new Error('The approved QC specification changed while results were being recorded. Reload and retry against the current approved version.'), {
           statusCode: 409, code: 'QC_SPECIFICATION_CONFLICT'
         });
@@ -1862,9 +1862,9 @@ router.patch('/:id/qc-approval', authorize('manufacturing:qcApprove'), idempoten
       }
       const currentSpec = await ProductQualitySpecification.findById(current.qcSpecificationId).session(session).lean();
       if (!currentSpec || currentSpec.status !== 'approved' || !currentSpec.approvedBy || !currentSpec.approvedAt ||
-          String(currentSpec.productId) !== String(batchProductId) ||
-          String(currentSpec.specificationVersion || '') !== String(batch.qcSpecificationVersion || '') ||
-          (currentSpec.effectiveDate && new Date(currentSpec.effectiveDate) > new Date())) {
+        String(currentSpec.productId) !== String(batchProductId) ||
+        String(currentSpec.specificationVersion || '') !== String(batch.qcSpecificationVersion || '') ||
+        (currentSpec.effectiveDate && new Date(currentSpec.effectiveDate) > new Date())) {
         throw Object.assign(new Error('The approved QC specification changed during QA disposition review. Reload and retry.'), {
           statusCode: 409, code: 'QC_SPECIFICATION_CONFLICT'
         });
@@ -1990,7 +1990,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
         id: deviation._id, deviationNo: deviation.deviationNo, sourceTestCode: deviation.sourceTestCode || ''
       }))
     });
-    for (const phase of ['manufacturing','filling','packing']) {
+    for (const phase of ['manufacturing', 'filling', 'packing']) {
       const c = clearances.find(x => x.phase === phase);
       if (!c || !c.cleared || !c.submittedBy || !c.verifiedBy ||
         String(c.submittedBy) === String(c.verifiedBy) || !c.verifiedAt || !c.clearedBy || !c.clearedAt ||
@@ -2095,7 +2095,7 @@ router.patch('/:id/cancel', authorize('manufacturing:edit'), validate(schemas.ba
         const restoredQty = Number(item.qtyConsumed || 0);
         const issuedQty = Number(entry.issuedQty || 0);
         if (!Number.isFinite(restoredQty) || restoredQty < 0 ||
-            !Number.isFinite(issuedQty) || issuedQty + 0.0001 < restoredQty) {
+          !Number.isFinite(issuedQty) || issuedQty + 0.0001 < restoredQty) {
           throw Object.assign(new Error('Issued raw-material balance does not reconcile with consumed batch quantities; investigate before cancellation'), { status: 409, code: 'BATCH_ISSUED_BALANCE_CONFLICT' });
         }
         entry.qty = Number((Number(entry.qty || 0) + restoredQty).toFixed(2));
@@ -2411,7 +2411,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
         if (stage.status === 'completed' && (!stage.equipmentId || stage.equipmentCalibrationStatus !== 'valid')) missingEvidence.push('Verified equipment calibration evidence is missing: ' + stage.name);
         if (['completed', 'skipped'].includes(stage.status) &&
           (!stage.performedBy || !stage.verifiedBy || !stage.verifiedAt ||
-           String(stage.performedBy) === String(stage.verifiedBy))) {
+            String(stage.performedBy) === String(stage.verifiedBy))) {
           missingEvidence.push('Independent four-eye stage verification is missing: ' + stage.name);
         }
         if (stage.status === 'skipped' && !String(stage.notes || '').trim()) missingEvidence.push('Documented reason for skipped stage is missing: ' + stage.name);
@@ -2439,7 +2439,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       else if (!['pass', 'fail'].includes(String(recorded.status || '').toLowerCase()) ||
         !recorded.testedBy || !recorded.testedByName || !recorded.testedAt ||
         ((recorded.result === undefined || recorded.result === null || String(recorded.result).trim() === '') &&
-        (recorded.numericResult === undefined || recorded.numericResult === null))) {
+          (recorded.numericResult === undefined || recorded.numericResult === null))) {
         missingEvidence.push('Finished-product QC test evidence is incomplete: ' + specTest.code);
       }
     }
@@ -3034,7 +3034,7 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
     const idx = Number(req.params.stageIndex);
     if (!Number.isInteger(idx) || idx < 0 || idx >= batch.stages.length) return res.status(400).json({ error: 'Invalid BMR stage index' });
     if (!req.user?.id) return res.status(401).json({ error: 'Authenticated user is required for electronic signature' });
-    if (!['chemist','qa'].includes(role)) return res.status(400).json({ error: 'role must be chemist or qa' });
+    if (!['chemist', 'qa'].includes(role)) return res.status(400).json({ error: 'role must be chemist or qa' });
     const stage = batch.stages[idx];
     const now = new Date();
     const userId = req.user.id;
@@ -3057,9 +3057,9 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
       stage.verifiedAt = now;
     }
     await batch.save();
-    await AuditLog.create({ action: `BMR_STAGE_${role.toUpperCase()}_ESIGN`, module:'manufacturing', user:userId, userName, details:`${role} electronic signature recorded for Batch ${batch.batchNo}, Stage '${stage.name}'. Hash: ${hash}`, entityId:batch._id, entityType:'BatchProduction' }).catch(()=>{});
-    res.json({success:true, stage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${stage.name}' is now dual-signed.`});
-  } catch(e){ res.status(500).json({error:e.message}); }
+    await AuditLog.create({ action: `BMR_STAGE_${role.toUpperCase()}_ESIGN`, module: 'manufacturing', user: userId, userName, details: `${role} electronic signature recorded for Batch ${batch.batchNo}, Stage '${stage.name}'. Hash: ${hash}`, entityId: batch._id, entityType: 'BatchProduction' }).catch(() => { });
+    res.json({ success: true, stage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${stage.name}' is now dual-signed.` });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 module.exports = router;

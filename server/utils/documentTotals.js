@@ -21,9 +21,9 @@ function calculateItemTotals(items = [], isInterstate = false) {
     const discountAmount = (grossAmount * discount) / 100;
     const taxableAmount = grossAmount - discountAmount;
 
-    let cgstRate = 0;
-    let sgstRate = 0;
-    let igstRate = 0;
+    let cgstRate;
+    let sgstRate;
+    let igstRate;
     let cgstAmount = 0;
     let sgstAmount = 0;
     let igstAmount = 0;

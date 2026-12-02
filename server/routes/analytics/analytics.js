@@ -46,7 +46,7 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
         revenue: `₹${s.totalRevenue.toLocaleString('en-IN')}`,
         orders: s.orderCount
       })).reverse();
-      
+
       type = 'table';
       dbContextStr = `Sales Data Context: ${JSON.stringify(formattedData)}`;
     }
@@ -79,7 +79,7 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
         product: formatItemName(item),
         stock: `${item.totalStock} boxes`
       }));
-      
+
       type = 'table';
       dbContextStr = `Inventory Top Items Context: ${JSON.stringify(formattedData)}`;
     }
@@ -100,7 +100,7 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
         customer: c.company || c.name || 'Unknown',
         outstanding: `₹${c.totalOutstanding.toLocaleString('en-IN')}`
       }));
-      
+
       type = 'table';
       dbContextStr = `Outstanding Customers Context: ${JSON.stringify(formattedData)}`;
     }
@@ -120,7 +120,7 @@ If there is data context provided, reference it to give a helpful, accurate summ
 User Question: "${query}"
 
 ${dbContextStr}`;
-      
+
       const result = await model.generateContent(prompt);
       const response = await result.response;
       aiText = response.text();
@@ -254,7 +254,7 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
 
     // Always compute dynamically so inventory moves during the day are reflected
     const snapshotDate = new Date().toISOString().slice(0, 10);
-    
+
     // Calculate Raw Stock Valuation
     const rawEntries = await RawMaterialEntry.find({ qty: { $gt: 0 } }).lean();
     const netRawMaterialValue = rawEntries.reduce((sum, e) => sum + ((e.qty || 0) * (e.purchaseRate || 0)), 0);
@@ -381,7 +381,7 @@ router.get('/receivables-ageing', authorize('report:view'), async (req, res) => 
       const diffTime = now.getTime() - baseDate.getTime();
       const diffDays = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
 
-      let bracket = '0-30';
+      let bracket;
       if (diffDays <= 30) {
         brackets.b0_30 += outstanding;
         bracket = '0-30';

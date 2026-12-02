@@ -56,6 +56,28 @@ Do not use application startup as a substitute for controlled production migrati
 5. If a new release correlates with the incident, follow the approved rollback procedure and verify readiness after rollback.
 6. Escalate data-integrity, tenant-isolation, financial posting, QC or manufacturing genealogy issues to the designated domain owner. Do not manually edit production records to restore service.
 
+## Automated production deployment alerts
+
+The repository workflow `.github/workflows/production-health-alerts.yml` provides an automated baseline:
+
+- Runs every 5 minutes after the workflow is merged to the default branch, and supports manual runs. It does not run production probes from feature-branch pushes.
+- Checks API liveness (`/api/health`), API readiness/MongoDB (`/api/ready`), the admin frontend, and the public website.
+- Retries each endpoint up to three times before declaring it unhealthy.
+- Opens one deduplicated GitHub issue labelled `production-alert` when any probe remains unhealthy; it comments on and closes that issue after all probes recover.
+- Watches `Project quality checks`, `Dependency and secret security checks`, and `CodeQL security analysis` on `main`. A failed release-gate workflow opens a deployment-blocked alert; a later successful run resolves it. Render is configured with `autoDeployTrigger: checksPass`, so a failed quality gate must not be treated as a deployable release.
+
+The monitor defaults to the backend and admin frontend URLs recorded in the repository's environment examples. The public website probe is opt-in because the configured custom hostname did not resolve from the GitHub-hosted monitor during the pre-release smoke test. Set repository variables to override defaults or enable the public-site probe without changing source:
+
+| Repository variable | Default |
+|---|---|
+| `PRODUCTION_API_BASE_URL` | `https://shekhar-bandhu-crm-backend.onrender.com/api` |
+| `PRODUCTION_ADMIN_URL` | `https://shekhar-bandhu-crm.vercel.app` |
+| `PRODUCTION_PUBLIC_SITE_URL` | Optional; set only to the confirmed live public-site URL |
+
+GitHub issue notifications are the configured alert destination in this implementation. Ensure the production operator/on-call account is subscribed to repository issue notifications and that repository notification delivery is enabled. The monitor does not send email, SMS or phone pages, and it does not query the Render control-plane API; configure Render's native deploy notifications separately if those are required. A health probe detects an unhealthy deployed service, while the quality-workflow alert detects a release blocked before deployment.
+
 ## Configuration and ownership still required
+
+Before release, confirm the repository variables match the active production URLs, verify the on-call account receives GitHub issue notifications, record the named alert owner and rollback owner, and configure any required Render-native email/pager notifications. The repository workflow is an automated health/deployment-gate alert baseline, not a substitute for named human ownership or a separately managed paging service.
 
 Before release, record the actual hosting platform, probe paths/intervals/timeouts, restart policy, log destination/retention, alert thresholds, on-call contacts, incident channel and rollback owner in the deployment record. Those environment-specific settings are intentionally not guessed here.

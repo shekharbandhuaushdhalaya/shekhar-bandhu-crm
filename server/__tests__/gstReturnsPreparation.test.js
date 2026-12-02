@@ -125,7 +125,10 @@ describe('GST report preparation safeguards', () => {
     expect(Invoice.find).toHaveBeenCalledWith({
       type: 'sale',
       isFinalized: true,
-      date: { $gte: new Date('2026-09-01T00:00:00.000Z'), $lt: new Date('2026-10-01T00:00:00.000Z') }
+      date: {
+        $gte: new Date('2026-08-31T18:30:00.000Z'),
+        $lt: new Date('2026-09-30T18:30:00.000Z')
+      }
     });
   });
 });
