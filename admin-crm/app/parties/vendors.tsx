@@ -10,6 +10,7 @@ import { api, Vendor, Invoice } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
+import { getAvatarColor } from '../../utils/avatar';
 
 import { FIRM_DETAILS } from '../../constants/firm';
 import { AddPaymentModal } from '../payments';
@@ -22,20 +23,6 @@ import { FormField } from '../../components/FormField';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 
-
-const getAvatarColor = (name: string, colors: any) => {
-  const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const palettes = [
-    { bg: colors.primary + '15', text: colors.primary },
-    { bg: colors.success + '15', text: colors.success },
-    { bg: colors.warning + '15', text: colors.warning },
-    { bg: colors.danger + '15', text: colors.danger },
-    { bg: colors.info + '15', text: colors.info },
-    { bg: '#8A2BE215', text: '#8A2BE2' },
-    { bg: '#FF00FF15', text: '#FF00FF' },
-  ];
-  return palettes[hash % palettes.length];
-};
 
 function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
