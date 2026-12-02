@@ -12,7 +12,7 @@ import { api, Contact } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { ListToolbar } from '@/components/ListToolbar';
+import { ListToolbar } from '../components/ListToolbar';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
