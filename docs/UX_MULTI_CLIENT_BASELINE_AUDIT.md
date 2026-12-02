@@ -69,3 +69,4 @@ Audit baseline: `main` at `1a2ba6932442b0a513d475162dc400ee7d89c003` (2026-12-02
 - CI is being rerun against each branch head. The known admin dependency audit failure remains tracked separately from these UX changes.
 - The login screen now explains that users who need access should contact their workspace administrator; it does not expose a public signup path.
 - Sidebar preference restoration now accepts only known navigation-group keys with boolean values, ignoring malformed or stale stored entries.
+- Customer and vendor screens now share a typed avatar-colour utility (`admin-crm/utils/avatar.ts`) instead of maintaining duplicate palette/hash implementations; focused regression tests are included in the frontend test runner.
