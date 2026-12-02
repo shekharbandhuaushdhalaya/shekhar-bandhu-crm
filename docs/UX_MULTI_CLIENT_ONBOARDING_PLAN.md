@@ -34,8 +34,16 @@ These existing primitives should be extended rather than replaced. Before changi
 - Verify backup/restore readiness and define a rollback plan before any schema or data migration.
 - Add regression tests for existing single-firm login, multi-firm switching, authorization, and tenant isolation.
 
-### 1. Shared usability foundations
+### 1. Shared usability foundations and code refactoring
 
+- Audit route navigation and common page patterns.
+- Prefer the existing shared primitives: `PageHeader`, `WorkspaceButton`, `WorkspacePrimitives`, `FormField`, `AppTextInput`, `ListToolbar`, `DataTable`, `StatusPill`, `EmptyState`, `WorkspaceLoading`, `WorkspaceError`, `ConfirmDialog`, and `AppModal`.
+- Extend shared components when a repeated pattern is genuinely common; avoid creating one-off components that merely move duplication elsewhere.
+- Replace duplicated page-specific buttons, headers, quick actions, loading/empty/error states, status indicators, and form controls with shared components where behavior can remain identical.
+- Centralize repeated formatting, validation, status mapping, permission-aware navigation, and data-fetch lifecycle logic into typed utilities/hooks when this reduces drift.
+- Keep business rules in existing domain/service layers; presentation components must not calculate stock, GST, pricing, production formulas, or tenant authorization.
+- Remove dead styles/imports and consolidate duplicate helpers only after checking all call sites.
+- Keep component props typed, accessible, responsive, and theme-aware; avoid broad `any` types in new code.
 - Audit route navigation and common page patterns.
 - Standardize page titles, primary actions, form labels, validation, loading/error/empty states, tables, dialogs, and responsive layouts.
 - Use plain-language labels, contextual help, and accessible controls.
