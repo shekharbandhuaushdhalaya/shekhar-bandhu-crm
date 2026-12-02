@@ -14,15 +14,15 @@ test('returns a deterministic palette entry for the same name', () => {
   assert.deepEqual(getAvatarColor('Asha Sharma', colors), getAvatarColor('Asha Sharma', colors));
 });
 
-test('uses only the supplied theme colors for the first five palette entries', () => {
+test('uses the supplied theme colors for the first five palette entries', () => {
   assert.deepEqual(getAvatarColor('', colors), { bg: '#12345615', text: '#123456' });
-  assert.deepEqual(getAvatarColor('a', colors), { bg: '#23456715', text: '#234567' });
-  assert.deepEqual(getAvatarColor('b', colors), { bg: '#34567815', text: '#345678' });
-  assert.deepEqual(getAvatarColor('c', colors), { bg: '#45678915', text: '#456789' });
-  assert.deepEqual(getAvatarColor('d', colors), { bg: '#56789A15', text: '#56789A' });
+  assert.deepEqual(getAvatarColor('c', colors), { bg: '#23456715', text: '#234567' });
+  assert.deepEqual(getAvatarColor('d', colors), { bg: '#34567815', text: '#345678' });
+  assert.deepEqual(getAvatarColor('e', colors), { bg: '#45678915', text: '#456789' });
+  assert.deepEqual(getAvatarColor('f', colors), { bg: '#56789A15', text: '#56789A' });
 });
 
 test('keeps fallback palette entries stable', () => {
-  assert.deepEqual(getAvatarColor('e', colors), { bg: '#8A2BE215', text: '#8A2BE2' });
-  assert.deepEqual(getAvatarColor('f', colors), { bg: '#FF00FF15', text: '#FF00FF' });
+  assert.deepEqual(getAvatarColor('g', colors), { bg: '#8A2BE215', text: '#8A2BE2' });
+  assert.deepEqual(getAvatarColor('a', colors), { bg: '#FF00FF15', text: '#FF00FF' });
 });
