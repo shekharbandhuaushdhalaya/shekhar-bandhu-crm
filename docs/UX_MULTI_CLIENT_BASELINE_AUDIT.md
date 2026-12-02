@@ -24,6 +24,9 @@ Audit baseline: `main` at `1a2ba6932442b0a513d475162dc400ee7d89c003` (2026-12-02
 
 ## UX observations
 
+- The application already has a useful shared UI foundation: `PageHeader`, `WorkspaceButton`, `WorkspacePrimitives` (including `MetricTile`, `Panel`, `EmptyState`, `WorkspaceLoading`, `WorkspaceError`, and `StatusPill`), `FormField`, `AppTextInput`, `ListToolbar`, `DataTable`, `ConfirmDialog`, and `AppModal`.
+- The first dashboard refinement now reuses shared `MetricTile` and `QuickActionGrid` components rather than keeping separate dashboard-only KPI and shortcut implementations.
+- Future screen work should extend and reuse these components before introducing new one-off equivalents.
 - Navigation is generated from a central route registry and permission-filtered in the sidebar, which is a good foundation for consistent labels and role-aware visibility.
 - The sidebar initially collapses every group; the active route expands its group, but the dashboard has no active group. A first-time user on the dashboard can therefore encounter a list of collapsed sections without an obvious starting point.
 - The dashboard is feature-rich and contains many metrics, charts, and panels. It needs an audit of above-the-fold hierarchy, quick actions, and empty states before removing or rearranging business metrics.
