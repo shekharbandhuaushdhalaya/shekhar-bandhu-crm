@@ -1,0 +1,12 @@
+title = "Shekhar Bandhu CRM Gitleaks configuration"
+
+[[allowlists]]
+description = "Exact verified false positives in historical test fixtures and inventory aging labels; fingerprints only."
+fingerprints = [
+  "8a06d31ea717c43d1c6cada2d4ad73d25c28927c:scratch/ui-fixes/shekhar-bandhu-crm-main/server/__tests__/criticalSecurity.test.js:generic-api-key:58",
+  "8a06d31ea717c43d1c6cada2d4ad73d25c28927c:scratch/ui-fixes/shekhar-bandhu-crm-main/server/__tests__/criticalSecurity.test.js:generic-api-key:59",
+  "8a06d31ea717c43d1c6cada2d4ad73d25c28927c:scratch/ui-fixes/shekhar-bandhu-crm-main/server/routes/inventory/inventories.js:generic-api-key:382",
+  "02e3d10aacf641525a903e37bc9804382cf3677c:server/__tests__/criticalSecurity.test.js:generic-api-key:37",
+  "02e3d10aacf641525a903e37bc9804382cf3677c:server/__tests__/criticalSecurity.test.js:generic-api-key:38",
+  "0ed039030576e6377efd2a63b66eb3bcc741beb4:server/routes/inventory/inventories.js:generic-api-key:517",
+]
