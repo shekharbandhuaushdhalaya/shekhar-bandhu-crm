@@ -13,31 +13,6 @@ import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, R
 import { MetricTile, QuickActionGrid, Panel, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 
-function MetricCard({ title, value, icon, color, colorLight, trend }: { title: string; value: string; icon: string; color: string; colorLight: string; trend: string }) {
-  const { colors } = useTheme();
-  const styles = useStyles(createStyles);
-  return (
-    <Pressable 
-      style={({ pressed }) => [
-        styles.metricCard,
-        pressed && { backgroundColor: colors.bg.cardHover }
-      ]}
-    >
-      <View style={styles.metricHeader}>
-        <Text style={styles.metricTitle}>{title}</Text>
-        <View style={styles.iconCircle}>
-          <Ionicons name={icon as any} size={15} color={color} />
-        </View>
-      </View>
-      <Text style={styles.metricValue}>{value}</Text>
-      <View style={styles.metricFooter}>
-        <Text style={[styles.metricTrend, { color }]}>{trend}</Text>
-        <Text style={styles.metricSubtext}>vs last month</Text>
-      </View>
-    </Pressable>
-  );
-}
-
 function PipelineChart({ contacts }: { contacts: Contact[] }) {
   const { themeMode, colors } = useTheme();
   const { width: winWidth } = useWindowDimensions();
@@ -1379,14 +1354,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, width: '100%', maxWidth: 1200, alignSelf: 'center' },
   heading: { ...Typography.display, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
   subheading: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.lg },
-  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.md },
-  metricCard: { flexGrow: 1, flexShrink: 1, flexBasis: 240, maxWidth: 340, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0 },
-  metricHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  metricTitle: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
-  metricValue: { ...Typography.display, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
-  metricTrend: { ...Typography.bodySm, fontWeight: '600' },
-  metricFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Spacing.xs },
-  metricSubtext: { ...Typography.caption, color: colors.text.muted },
   summaryCard: { flexGrow: 1, flexShrink: 1, flexBasis: 240, maxWidth: 340, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0 },
   summaryCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
   summaryCardTitle: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted },
