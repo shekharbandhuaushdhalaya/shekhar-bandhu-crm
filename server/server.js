@@ -178,9 +178,9 @@ app.use('/uploads', express.static(path.join(__dirname, 'public/uploads'), {
   maxAge: config.isProduction ? '1d' : 0,
   dotfiles: 'deny',
 }));
-const { formatRequestLog } = require('./utils/requestLogger');
-// Morgan does not provide request-path by default; register a query-free path token.
-morgan.token('request-path', req => req.path);
+const { formatRequestLog, registerRequestLogTokens } = require('./utils/requestLogger');
+// Register query-free path and request-id tokens used by the structured request log.
+registerRequestLogTokens(morgan);
 // Emit structured request logs and paths only; raw URLs can contain credentials or codes.
 app.use(morgan((tokens, req, res) => formatRequestLog(tokens, req, res), {
   stream: { write: message => process.stdout.write(message) }
