@@ -20,6 +20,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { FormField } from '../../components/FormField';
+import { PageHeader } from '../../components/PageHeader';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 
@@ -1534,6 +1535,7 @@ export default function VendorsScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
+        <PageHeader title="Vendors" subtitle="Manage supplier details, purchases and account balances." />
         <ListToolbar
           searchValue={search}
           itemCount={vendors ? vendors.length : 0}
