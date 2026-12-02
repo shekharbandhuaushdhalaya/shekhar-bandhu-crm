@@ -20,13 +20,13 @@ export interface NavigationGroupMetadata {
 }
 
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
-  { key: 'sales', label: 'Sales & Orders', icon: 'cart-outline' },
-  { key: 'field-team', label: 'Customers & Field Team', icon: 'people-outline' },
-  { key: 'inventory', label: 'Inventory & Manufacturing', icon: 'cube-outline' },
-  { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline' },
-  { key: 'finance', label: 'Finance', icon: 'cash-outline' },
-  { key: 'reports', label: 'Reports & Analytics', icon: 'bar-chart-outline' },
-  { key: 'administration', label: 'Administration', icon: 'settings-outline' },
+  { key: 'sales', label: 'Sales', icon: 'cart-outline' },
+  { key: 'field-team', label: 'Customers & Team', icon: 'people-outline' },
+  { key: 'inventory', label: 'Stock & Production', icon: 'cube-outline' },
+  { key: 'purchasing', label: 'Purchases', icon: 'bag-handle-outline' },
+  { key: 'finance', label: 'Accounts & GST', icon: 'cash-outline' },
+  { key: 'reports', label: 'Reports', icon: 'bar-chart-outline' },
+  { key: 'administration', label: 'Settings & Users', icon: 'settings-outline' },
 ];
 
 /** Known application routes, with the longest/specific paths listed first. */
