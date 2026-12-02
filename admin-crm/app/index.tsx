@@ -110,66 +110,6 @@ function ActivityFeed({ activities }: { activities: Activity[] }) {
   );
 }
 
-function FinancialSummaryCard({ 
-  title, 
-  value, 
-  label, 
-  icon, 
-  color,
-  breakdown1Label,
-  breakdown1Value,
-  breakdown2Label,
-  breakdown2Value
-}: { 
-  title: string; 
-  value: string; 
-  label: string; 
-  icon: string; 
-  color: string;
-  breakdown1Label?: string;
-  breakdown1Value?: string;
-  breakdown2Label?: string;
-  breakdown2Value?: string;
-}) {
-  const styles = useStyles(createStyles);
-  return (
-    <Pressable 
-      style={({ pressed }) => [
-        styles.summaryCard,
-        pressed && { opacity: 0.9 }
-      ]}
-    >
-      <View style={styles.summaryCardHeader}>
-        <Text style={styles.summaryCardTitle}>{title}</Text>
-        <View style={styles.iconCircle}>
-          <Ionicons name={icon as any} size={15} color={color} />
-        </View>
-      </View>
-      <Text style={styles.summaryCardValue}>{value}</Text>
-      
-      {breakdown1Value || breakdown2Value ? (
-        <View style={styles.breakdownRow}>
-          {breakdown1Value ? (
-            <View style={styles.breakdownItem}>
-              {breakdown1Label ? <Text style={styles.breakdownLabel}>{breakdown1Label}</Text> : null}
-              <Text style={styles.breakdownValue}>{breakdown1Value}</Text>
-            </View>
-          ) : null}
-          {breakdown1Value && breakdown2Value ? <View style={styles.breakdownSeparator} /> : null}
-          {breakdown2Value ? (
-            <View style={styles.breakdownItem}>
-              {breakdown2Label ? <Text style={styles.breakdownLabel}>{breakdown2Label}</Text> : null}
-              <Text style={styles.breakdownValue}>{breakdown2Value}</Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
-
-      <Text style={styles.summaryCardLabel}>{label}</Text>
-    </Pressable>
-  );
-}
-
 function LowStockAlerts({ products }: { products: Product[] }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -1372,16 +1312,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, width: '100%', maxWidth: 1200, alignSelf: 'center' },
   heading: { ...Typography.display, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
   subheading: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.lg },
-  summaryCard: { flexGrow: 1, flexShrink: 1, flexBasis: 240, maxWidth: 340, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0 },
-  summaryCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  summaryCardTitle: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted },
-  summaryCardValue: { ...Typography.h1, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
-  summaryCardLabel: { ...Typography.caption, color: colors.text.secondary },
-  breakdownRow: { flexDirection: 'row', gap: 12, marginTop: 8, marginBottom: 8, alignItems: 'center' },
-  breakdownItem: { flex: 1 },
-  breakdownLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' },
-  breakdownValue: { ...Typography.body, fontWeight: '700', color: colors.text.primary, marginTop: 2 },
-  breakdownSeparator: { width: 1, backgroundColor: colors.border, alignSelf: 'stretch', marginVertical: 2 },
   chartLegend: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: Spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
