@@ -10,7 +10,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
-import { MetricTile, Panel, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
+import { QuickActionGrid, Panel, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 
 function MetricCard({ title, value, icon, color, colorLight, trend }: { title: string; value: string; icon: string; color: string; colorLight: string; trend: string }) {
@@ -1347,21 +1347,16 @@ export default function DashboardScreen() {
 
             <View style={styles.quickActionsBar}>
               <Text style={styles.quickActionsLabel}>Quick actions</Text>
-              <View style={styles.quickActionsRow}>
-                {[
-                  { label: 'Sales', icon: 'cart-outline', route: '/sales-workspace' },
-                  { label: 'Customers', icon: 'people-outline', route: '/parties/customers' },
-                  { label: 'Products & stock', icon: 'cube-outline', route: '/inventories', permission: 'inventory:view' },
-                  { label: 'Manufacturing', icon: 'construct-outline', route: '/manufacturing', permission: 'manufacturing:view' },
-                  { label: 'My field work', icon: 'today-outline', route: '/mr-my-day', permission: 'mr:view' },
-                  { label: 'Reports', icon: 'bar-chart-outline', route: '/reports', permission: 'report:view' },
-                ].filter((item) => !item.permission || perm.can(item.permission)).map((item) => (
-                  <Pressable key={item.label} style={({ pressed }) => [styles.quickAction, pressed && styles.quickActionPressed]} onPress={() => router.push(item.route as any)}>
-                    <Ionicons name={item.icon as any} size={16} color={colors.primary} />
-                    <Text style={styles.quickActionLabel}>{item.label}</Text>
-                  </Pressable>
-                ))}
-              </View>
+              <QuickActionGrid
+                items={[
+                  { label: 'Sales', icon: 'cart-outline', onPress: () => router.push('/sales-workspace') },
+                  { label: 'Customers', icon: 'people-outline', onPress: () => router.push('/parties/customers') },
+                  ...(perm.can('inventory:view') ? [{ label: 'Products & stock', icon: 'cube-outline' as const, onPress: () => router.push('/inventories') }] : []),
+                  ...(perm.can('manufacturing:view') ? [{ label: 'Manufacturing', icon: 'construct-outline' as const, onPress: () => router.push('/manufacturing') }] : []),
+                  ...(perm.can('mr:view') ? [{ label: 'My field work', icon: 'today-outline' as const, onPress: () => router.push('/mr-my-day') }] : []),
+                  ...(perm.can('report:view') ? [{ label: 'Reports', icon: 'bar-chart-outline' as const, onPress: () => router.push('/reports') }] : []),
+                ]}
+              />
             </View>
 
             <View style={styles.chartsFeedRow}>
