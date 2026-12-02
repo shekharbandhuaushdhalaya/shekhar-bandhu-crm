@@ -1719,6 +1719,7 @@ export default function CustomersScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
+        <PageHeader title="Customers" subtitle="Manage customer profiles, balances and account activity." />
         <View style={{ zIndex: 1100, position: 'relative' }}>
           <ListToolbar
             searchValue={search}
