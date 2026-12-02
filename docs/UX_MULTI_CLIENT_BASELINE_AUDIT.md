@@ -67,3 +67,5 @@ Audit baseline: `main` at `1a2ba6932442b0a513d475162dc400ee7d89c003` (2026-12-02
 - `FormField` now uses React Native's `StyleProp<ViewStyle>` rather than an untyped style prop.
 - These are presentation-layer changes only. No firm creation, user invitation, membership mutation, or tenant data migration has been introduced.
 - CI is being rerun against each branch head. The known admin dependency audit failure remains tracked separately from these UX changes.
+- The login screen now explains that users who need access should contact their workspace administrator; it does not expose a public signup path.
+- Sidebar preference restoration now accepts only known navigation-group keys with boolean values, ignoring malformed or stale stored entries.
