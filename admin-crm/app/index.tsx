@@ -1011,6 +1011,7 @@ export default function DashboardScreen() {
   const [consolidatedInv, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
+  const [hasLoadedWorkspaceSetupData, setHasLoadedWorkspaceSetupData] = useState(false);
   const [allSales, setAllSales] = useState<Invoice[]>([]);
   const [allChallans, setAllChallans] = useState<Challan[]>([]);
   const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlert[]>([]);
@@ -1136,6 +1137,7 @@ export default function DashboardScreen() {
         setConsolidatedInv(invs);
         setAllSales(sales);
         setAllChallans(challans);
+        setHasLoadedWorkspaceSetupData(true);
       } catch (err) {
         console.error('Error in deferred dashboard load:', err);
       }
@@ -1234,7 +1236,7 @@ export default function DashboardScreen() {
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
           <View style={{ gap: 28, paddingBottom: 40 }}>
-            {hasLoadedInitialData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
+            {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
               <Panel
                 title="Get your workspace ready"
                 subtitle="Start with the essentials. You can add more details and invite your team as your business grows."
