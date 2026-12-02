@@ -344,7 +344,12 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
         try {
           const saved = JSON.parse(val);
           if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-            setExpandedGroups((prev) => ({ ...prev, ...saved }));
+            const validPreferences = Object.fromEntries(
+              NAV_GROUPS
+                .filter((group) => typeof saved[group.key] === 'boolean')
+                .map((group) => [group.key, saved[group.key]])
+            );
+            setExpandedGroups((prev) => ({ ...prev, ...validPreferences }));
           }
         } catch {}
       }
