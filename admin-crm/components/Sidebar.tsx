@@ -98,6 +98,9 @@ function GroupHeader({
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={`${group.label} navigation group`}
+      accessibilityState={{ expanded }}
       style={[
         styles.groupHeader,
         expanded && styles.groupHeaderExpanded,
@@ -330,7 +333,8 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   const styles = useStyles(createSidebarStyles);
 
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
-    return Object.fromEntries(NAV_GROUPS.map((g) => [g.key, false])) as Record<string, boolean>;
+    // Give first-time users a visible starting point instead of a fully collapsed menu.
+    return Object.fromEntries(NAV_GROUPS.map((g) => [g.key, g.key === 'sales'])) as Record<string, boolean>;
   });
   const loadedRef = useRef(false);
 
@@ -339,7 +343,9 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
       if (val) {
         try {
           const saved = JSON.parse(val);
-          setExpandedGroups((prev) => ({ ...prev, ...saved }));
+          if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+            setExpandedGroups((prev) => ({ ...prev, ...saved }));
+          }
         } catch {}
       }
       loadedRef.current = true;
