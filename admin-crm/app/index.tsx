@@ -1303,6 +1303,7 @@ export default function DashboardScreen() {
                     { label: 'Add customers', icon: 'people-outline', onPress: () => router.push('/parties/customers') },
                     ...(perm.can('inventory:view') ? [{ label: 'Add products', icon: 'cube-outline' as const, onPress: () => router.push('/products') }] : []),
                     { label: 'Create a sale', icon: 'cart-outline', onPress: () => router.push('/sales-workspace') },
+                    ...(perm.can('rbac:manage') ? [{ label: 'Manage users', icon: 'people-circle-outline' as const, onPress: () => router.push('/rbac') }] : []),
                   ]}
                 />
               </Panel>
