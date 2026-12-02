@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../utils/themeContext';
 import { Typography, Spacing, Radius } from '../constants/theme';
 import { HelpTooltip } from './HelpTooltip';
@@ -10,7 +10,7 @@ export interface FormFieldProps {
   required?: boolean;
   error?: string;
   children: React.ReactNode;
-  style?: any;
+  style?: StyleProp<ViewStyle>;
   id?: string;
   /** Optional help tooltip shown inline next to the label */
   helpTooltip?: { title: string; description: string };
