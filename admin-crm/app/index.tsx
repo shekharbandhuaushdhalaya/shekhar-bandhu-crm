@@ -10,7 +10,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
-import { QuickActionGrid, Panel, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
+import { MetricTile, QuickActionGrid, Panel, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 
 function MetricCard({ title, value, icon, color, colorLight, trend }: { title: string; value: string; icon: string; color: string; colorLight: string; trend: string }) {
@@ -1315,22 +1315,11 @@ export default function DashboardScreen() {
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
           <View style={{ gap: 28, paddingBottom: 40 }}>
-            <View style={styles.dashboardKpiStrip}>
-              {[
-                { label: 'Sales revenue', value: `₹${totalRevenue.toLocaleString('en-IN')}`, helper: 'Finalized sales invoices', icon: 'trending-up-outline', color: colors.success },
-                { label: 'Receivables', value: `₹${recInvoice.toLocaleString('en-IN')}`, helper: 'Outstanding from customers', icon: 'wallet-outline', color: recInvoice > 0 ? colors.warning : colors.success },
-                { label: 'Active web orders', value: String(stats.activeWebOrdersCount || 0), helper: 'Awaiting sales processing', icon: 'cart-outline', color: stats.activeWebOrdersCount ? colors.info : colors.success },
-                { label: 'Stock alerts', value: String(lowStockProds.length), helper: 'At or below reorder level', icon: 'alert-circle-outline', color: lowStockProds.length ? colors.danger : colors.success },
-              ].map((metric, index, arr) => (
-                <View key={metric.label} style={[styles.dashboardKpiItem, index < arr.length - 1 && styles.dashboardKpiDivider]}>
-                  <View style={styles.dashboardKpiHeading}>
-                    <Text style={styles.dashboardKpiLabel}>{metric.label}</Text>
-                    <Ionicons name={metric.icon as any} size={15} color={metric.color} />
-                  </View>
-                  <Text style={styles.dashboardKpiValue}>{metric.value}</Text>
-                  <Text style={styles.dashboardKpiHelper}>{metric.helper}</Text>
-                </View>
-              ))}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+              <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" />
+              <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} />
+              <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} />
+              <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} />
             </View>
 
             <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
