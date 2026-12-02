@@ -57,3 +57,13 @@ Audit baseline: `main` at `1a2ba6932442b0a513d475162dc400ee7d89c003` (2026-12-02
 - Changing existing firm identifiers.
 - Replacing the current tenant isolation plugin or authorization model.
 - Public self-service signup, subscription/billing, or platform super-admin permissions before a threat model and operational ownership are agreed.
+## Implementation progress on the UX branch
+
+- The dashboard now uses shared `MetricTile`, `QuickActionGrid`, `Panel`, `PageHeader`, and `EmptyState` primitives for its main layout and first-run orientation.
+- A first-run setup panel appears only when the core dashboard data collections are all empty. Its shortcuts are permission-aware for product access and user/role administration; customer and sales shortcuts use existing routes.
+- Empty activity and healthy-stock states now use the shared `EmptyState` component, keeping dashboard messaging consistent with the rest of the app.
+- Removed an unused dashboard financial-summary component and its styles rather than maintaining dead presentation code.
+- The sidebar now opens the primary Sales group by default only when no saved navigation preference exists; saved preferences and active-route expansion remain intact.
+- `FormField` now uses React Native's `StyleProp<ViewStyle>` rather than an untyped style prop.
+- These are presentation-layer changes only. No firm creation, user invitation, membership mutation, or tenant data migration has been introduced.
+- CI is being rerun against each branch head. The known admin dependency audit failure remains tracked separately from these UX changes.
