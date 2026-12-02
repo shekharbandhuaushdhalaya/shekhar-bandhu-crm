@@ -28,6 +28,7 @@ try {
     'utils/string.ts',
     'utils/ayurvedicHerbs.ts',
     'utils/status.ts',
+    'utils/avatar.ts',
     'components/ErrorBoundary.tsx'
   ]);
 
@@ -40,6 +41,7 @@ try {
       'tests/string.test.cjs',
       'tests/ayurvedicHerbs.test.cjs',
       'tests/status.test.cjs',
+      'tests/avatar.test.cjs',
       'tests/errorBoundary.test.cjs'
     ]);
   }
