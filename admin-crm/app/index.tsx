@@ -1010,6 +1010,7 @@ export default function DashboardScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [consolidatedInv, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
   const [allSales, setAllSales] = useState<Invoice[]>([]);
   const [allChallans, setAllChallans] = useState<Challan[]>([]);
   const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlert[]>([]);
@@ -1036,6 +1037,7 @@ export default function DashboardScreen() {
     setActivities(a);
     setContacts(c);
     setProducts(prods);
+    setHasLoadedInitialData(true);
     setLowStockProds(prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder));
 
     // 2. Phase 2: Deferred Heavy Background Loading
@@ -1232,7 +1234,7 @@ export default function DashboardScreen() {
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
           <View style={{ gap: 28, paddingBottom: 40 }}>
-            {products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
+            {hasLoadedInitialData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
               <Panel
                 title="Get your workspace ready"
                 subtitle="Start with the essentials. You can add more details and invite your team as your business grows."
