@@ -98,7 +98,7 @@ function ActivityFeed({ activities }: { activities: Activity[] }) {
       {activities.length === 0 ? (
         <EmptyState icon="time-outline" title="No recent activity" message="Updates from your team will appear here." />
       ) : activities.slice(0, 5).map((a, i) => (
-        <View key={a._id || `${a.type}-${a.date}-${i}`} style={styles.activityItem}>
+        <View key={`${a.type}-${a.date}-${i}`} style={styles.activityItem}>
           <View style={[styles.activityDot, { backgroundColor: dotColor(a.type) }]} />
           <View style={{ flex: 1 }}>
             <Text style={styles.activityText}>{a.text}</Text>
