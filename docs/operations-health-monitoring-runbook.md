@@ -56,11 +56,6 @@ Do not use application startup as a substitute for controlled production migrati
 5. If a new release correlates with the incident, follow the approved rollback procedure and verify readiness after rollback.
 6. Escalate data-integrity, tenant-isolation, financial posting, QC or manufacturing genealogy issues to the designated domain owner. Do not manually edit production records to restore service.
 
-<<<<<<< /tmp/mg/rb.o
-## Configuration and ownership still required
-
-Before release, record the actual hosting platform, probe paths/intervals/timeouts, restart policy, log destination/retention, alert thresholds, on-call contacts, incident channel and rollback owner in the deployment record. Those environment-specific settings are intentionally not guessed here.
-=======
 ## Automated production deployment alerts
 
 The repository workflow `.github/workflows/production-health-alerts.yml` provides an automated baseline:
@@ -84,4 +79,5 @@ GitHub issue notifications are the configured alert destination in this implemen
 ## Configuration and ownership still required
 
 Before release, confirm the repository variables match the active production URLs, verify the on-call account receives GitHub issue notifications, record the named alert owner and rollback owner, and configure any required Render-native email/pager notifications. The repository workflow is an automated health/deployment-gate alert baseline, not a substitute for named human ownership or a separately managed paging service.
->>>>>>> /tmp/mg/rb.t
+
+Before release, record the actual hosting platform, probe paths/intervals/timeouts, restart policy, log destination/retention, alert thresholds, on-call contacts, incident channel and rollback owner in the deployment record. Those environment-specific settings are intentionally not guessed here.
