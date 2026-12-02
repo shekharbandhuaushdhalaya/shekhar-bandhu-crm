@@ -1292,6 +1292,22 @@ export default function DashboardScreen() {
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
           <View style={{ gap: 28, paddingBottom: 40 }}>
+            {products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
+              <Panel
+                title="Get your workspace ready"
+                subtitle="Start with the essentials. You can add more details and invite your team as your business grows."
+              >
+                <QuickActionGrid
+                  accessibilityLabel="First steps"
+                  items={[
+                    { label: 'Add customers', icon: 'people-outline', onPress: () => router.push('/parties/customers') },
+                    ...(perm.can('inventory:view') ? [{ label: 'Add products', icon: 'cube-outline' as const, onPress: () => router.push('/products') }] : []),
+                    { label: 'Create a sale', icon: 'cart-outline', onPress: () => router.push('/sales-workspace') },
+                    ...(perm.can('user:view') ? [{ label: 'Manage team', icon: 'person-add-outline' as const, onPress: () => router.push('/users') }] : []),
+                  ]}
+                />
+              </Panel>
+            ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
               <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" />
               <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} />
