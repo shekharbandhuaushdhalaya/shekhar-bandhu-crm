@@ -1349,11 +1349,13 @@ export default function DashboardScreen() {
               <Text style={styles.quickActionsLabel}>Quick actions</Text>
               <View style={styles.quickActionsRow}>
                 {[
-                  { label: 'Sales workspace', icon: 'cart-outline', route: '/sales-workspace' },
-                  { label: 'Challans', icon: 'document-text-outline', route: '/sales-workspace?tab=challans' },
-                  { label: 'MR My Day', icon: 'today-outline', route: '/mr-my-day' },
-                  { label: 'Sales intelligence', icon: 'flash-outline', route: '/sales-intelligence' },
-                ].map((item) => (
+                  { label: 'Sales', icon: 'cart-outline', route: '/sales-workspace' },
+                  { label: 'Customers', icon: 'people-outline', route: '/parties/customers' },
+                  { label: 'Products & stock', icon: 'cube-outline', route: '/inventories', permission: 'inventory:view' },
+                  { label: 'Manufacturing', icon: 'construct-outline', route: '/manufacturing', permission: 'manufacturing:view' },
+                  { label: 'My field work', icon: 'today-outline', route: '/mr-my-day', permission: 'mr:view' },
+                  { label: 'Reports', icon: 'bar-chart-outline', route: '/reports', permission: 'report:view' },
+                ].filter((item) => !item.permission || perm.can(item.permission)).map((item) => (
                   <Pressable key={item.label} style={({ pressed }) => [styles.quickAction, pressed && styles.quickActionPressed]} onPress={() => router.push(item.route as any)}>
                     <Ionicons name={item.icon as any} size={16} color={colors.primary} />
                     <Text style={styles.quickActionLabel}>{item.label}</Text>
