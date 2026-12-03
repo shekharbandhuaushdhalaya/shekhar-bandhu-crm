@@ -8,22 +8,36 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { logAction } = require('../../utils/auditLogger');
+const { escapeRegex } = require('../../utils/escapeRegex');
 
 // GET /api/manufacturing/quarantine — List raw material quarantine lots
 router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
     const { status, herbName, search } = req.query;
     const filter = {};
-    if (status) filter.quarantineStatus = status;
-    if (herbName) filter.herbName = { $regex: herbName.trim(), $options: 'i' };
-    if (search) filter.$or = [
-      { herbName: { $regex: search.trim(), $options: 'i' } },
-      { batchNo: { $regex: search.trim(), $options: 'i' } },
-      { botanicalName: { $regex: search.trim(), $options: 'i' } },
-    ];
-
-    const list = await RawMaterialQuarantine.find(filter).sort({ createdAt: -1 }).lean();
-    res.json(list);
+    const allowedStatuses = RawMaterialQuarantine.schema.path('quarantineStatus').enumValues;
+    if (typeof status === 'string' && status !== 'all' && allowedStatuses.includes(status)) filter.quarantineStatus = status;
+    const safeHerbName = typeof herbName === 'string' ? herbName.trim().slice(0, 100) : '';
+    if (safeHerbName) filter.herbName = { $regex: escapeRegex(safeHerbName), $options: 'i' };
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const searchPattern = escapeRegex(safeSearch);
+      filter.$or = [
+        { herbName: { $regex: searchPattern, $options: 'i' } },
+        { batchNo: { $regex: searchPattern, $options: 'i' } },
+        { botanicalName: { $regex: searchPattern, $options: 'i' } },
+      ];
+    }
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const query = RawMaterialQuarantine.find(filter).sort({ createdAt: -1 });
+    if (!paginated) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      RawMaterialQuarantine.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
