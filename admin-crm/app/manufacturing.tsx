@@ -10,6 +10,7 @@ import AyurvedicLoader from '../components/AyurvedicLoader';
 import { useToast } from '../utils/ToastContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import {
   api,
   RawMaterial,
@@ -517,6 +518,8 @@ export default function ManufacturingScreen() {
     }
   };
 
+  const handleLoadMoreBatches = useInfiniteScrollTrigger(loadMoreBatches, loading, batchesPage < batchesTotalPages);
+  const handleLoadMoreMaterials = useInfiniteScrollTrigger(handleLoadMoreMaterials, loading || loadingMoreMaterials, hasMoreMaterials);
   const fetchTabDataBackground = useCallback((tab: string) => {
     const needs = tabDataRequirements[tab] || [];
     needs.forEach(key => {
@@ -2013,7 +2016,7 @@ export default function ManufacturingScreen() {
         onScroll={({ nativeEvent }) => {
           const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
           const isCloseToBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - 160;
-          if (isCloseToBottom && activeTab === 'batches') loadMoreBatches();
+          if (isCloseToBottom && activeTab === 'batches') handleLoadMoreBatches();
           if (isCloseToBottom && activeTab === 'materials') handleLoadMoreMaterials();
         }}
       >
