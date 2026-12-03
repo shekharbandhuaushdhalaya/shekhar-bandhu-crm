@@ -167,11 +167,11 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
         <View style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
           {/* Desktop table headings; mobile rows use a stacked layout */}
           {isDesktop && (
-            <View style={{ flexDirection: 'row', paddingVertical: 6, paddingHorizontal: 8, backgroundColor: colors.bg.secondary, borderTopLeftRadius: 6, borderTopRightRadius: 6 }}>
-              <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '700', color: colors.text.secondary }}>Material (SKU)</Text>
-              <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '700', color: colors.text.secondary, textAlign: 'right' }}>Stock</Text>
-              <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '700', color: colors.text.secondary, textAlign: 'right' }}>Min</Text>
-              <Text style={{ ...Typography.eyebrow, width: 210, fontWeight: '700', color: colors.text.secondary, textAlign: 'center' }}>Actions</Text>
+            <View style={{ flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 8, backgroundColor: colors.bg.secondary, borderTopLeftRadius: 6, borderTopRightRadius: 6, alignItems: 'center' }}>
+              <Text style={{ ...Typography.eyebrow, flex: 2, minWidth: 0, fontWeight: '700', color: colors.text.secondary }}>Material (SKU)</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 1.2, minWidth: 0, fontWeight: '700', color: colors.text.secondary, textAlign: 'right' }}>Stock</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 1.2, minWidth: 0, fontWeight: '700', color: colors.text.secondary, textAlign: 'right' }}>Min</Text>
+              <Text style={{ ...Typography.eyebrow, width: 224, flexShrink: 0, fontWeight: '700', color: colors.text.secondary, textAlign: 'center' }}>Actions</Text>
             </View>
           )}
           {/* Body */}
@@ -182,9 +182,9 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
             return (
               <View key={rm._id} style={{ borderBottomWidth: idx === filteredMaterials.length - 1 ? 0 : 1, borderBottomColor: colors.border, paddingVertical: 3 }}>
                 <View style={{ flexDirection: isDesktop ? 'row' : 'column', alignItems: isDesktop ? 'center' : 'stretch', gap: isDesktop ? 0 : 10, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 8, backgroundColor: idx % 2 === 0 ? colors.bg.secondary + '55' : 'transparent' }}>
-                  <View style={{ flex: 2, paddingLeft: 4 }}>
+                  <View style={{ flex: 2, minWidth: 0, paddingLeft: 4, paddingRight: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{rm.name}</Text>
+                      <Text numberOfLines={1} ellipsizeMode="tail" style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, flexShrink: 1, minWidth: 0 }}>{rm.name}</Text>
                       <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, borderWidth: 0.5, borderColor: colors.border }}>
                         <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary }}>
                           {(rm as any).materialType === 'packaging' || rm.category === 'Packaging' || rm.category === 'Packaging Material' ? ' Pkg' : (rm.category === 'Excipient' ? ' Base' : (rm.category === 'General' ? ' Gen' : ' ' + (rm.category || 'Herb')))}
@@ -215,7 +215,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       {rm.sku ? <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>SKU: {rm.sku}</Text> : null}
                     </View>
                   </View>
-                  <View style={{ flex: isDesktop ? 2.4 : undefined, flexDirection: 'row', alignItems: 'center', justifyContent: isDesktop ? 'flex-end' : 'flex-start', gap: 16, paddingLeft: isDesktop ? 0 : 4 }}>
+                  <View style={{ flex: isDesktop ? 2.4 : undefined, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: isDesktop ? 'flex-end' : 'flex-start', gap: 16, paddingLeft: isDesktop ? 0 : 4 }}>
                     <View style={{ flex: isDesktop ? 1.2 : undefined, alignItems: isDesktop ? 'flex-end' : 'flex-start' }}>
                       {!isDesktop && <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>CURRENT STOCK</Text>}
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: lowStock ? colors.danger + '12' : colors.success + '12' }}>
@@ -230,7 +230,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{rm.minReorder} {rm.unit}</Text>
                     </View>
                   </View>
-                  <View style={{ width: isDesktop ? 210 : '100%', flexDirection: 'row', justifyContent: isDesktop ? 'center' : 'flex-end', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                  <View style={{ width: isDesktop ? 224 : '100%', flexShrink: 0, flexDirection: 'row', justifyContent: isDesktop ? 'center' : 'flex-end', flexWrap: 'nowrap', gap: 5, alignItems: 'center' }}>
                     <TouchableOpacity
                       onPress={() => onEditMaterial(rm)}
                       style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4, paddingHorizontal: 8, borderRadius: 4, backgroundColor: colors.primary + '10', borderWidth: 0.5, borderColor: colors.primary + '30' }}
