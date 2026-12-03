@@ -63,8 +63,9 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
-    if (status && status !== 'all') filter.status = status;
-    if (search) { const safeSearch = new RegExp(escapeRegex(search), 'i'); filter.$or = [
+    if (typeof status === 'string' && status !== 'all' && status.length <= 40) filter.status = status;
+    const safeSearchText = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearchText) { const safeSearch = new RegExp(escapeRegex(safeSearchText), 'i'); filter.$or = [
       { customerName: safeSearch }, { dispatchNo: safeSearch }, { invoiceNo: safeSearch },
       { challanNo: safeSearch }, { lrNo: safeSearch }, { trackingId: safeSearch },
     ]; }
