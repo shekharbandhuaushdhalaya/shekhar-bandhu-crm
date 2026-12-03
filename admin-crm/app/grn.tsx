@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { PageHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';
+import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { StatusPill, EmptyState } from '../components/WorkspacePrimitives';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
@@ -233,15 +234,16 @@ export default function GoodsReceivedNotesScreen() {
       />
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
       {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
-        <FlatList
+        <InfiniteScrollList
           data={items}
           keyExtractor={item => item._id}
           contentContainerStyle={styles.listContent}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setPage(1); setRefreshing(true); }} />}
-          onEndReached={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
-          onEndReachedThreshold={0.45}
+          onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
+          loadMoreThreshold={0.45}
           ListEmptyComponent={<EmptyState title="No GRNs found" message="No goods received notes match the selected filter." />}
-          ListFooterComponent={loadingMore ? <View style={{ padding: 16, alignItems: 'center' }}><ActivityIndicator color={colors.primary} /><Text style={styles.meta}>Loading more GRNs…</Text></View> : null}
+          isLoadingMore={loadingMore}
+          loadingMessage="Loading more GRNs…"
           renderItem={({ item }) => (
           
             <Pressable key={item._id} onPress={() => openDetail(item)} style={styles.card}>
