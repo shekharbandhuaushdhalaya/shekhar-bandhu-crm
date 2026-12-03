@@ -316,7 +316,10 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           );
           if (visibleItems.length === 0) return null;
 
-          const destination = group.defaultPath.slice(1);
+          const preferredDestination = group.defaultPath.slice(1);
+          const destination = visibleItems.some((item) => item.route === preferredDestination)
+            ? preferredDestination
+            : visibleItems[0].route;
           const workspaceItem: NavItem = {
             label: group.label,
             route: destination,
