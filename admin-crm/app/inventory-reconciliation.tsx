@@ -3,7 +3,6 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
-import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { EmptyState, Panel, StatusPill, WorkspaceError, WorkspaceLoading } from '../components/WorkspacePrimitives';
 import { LightColors, Spacing, Typography } from '../constants/theme';
 import { api } from '../utils/api';
@@ -49,7 +48,7 @@ export default function InventoryReconciliationScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Inventory Reconciliation" subtitle="Read-only integrity check for stock and posted Challans" />
+
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
         <Panel title="Integrity status" subtitle="No records are repaired automatically by this report.">
           <View style={styles.statusRow}>
