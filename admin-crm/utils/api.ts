@@ -1807,12 +1807,21 @@ class ApiClient {
   }
 
   // --- Stock Movements ---
-  async getStockMovements(params?: { direction?: string; type?: string; status?: string; search?: string }): Promise<StockMovement[]> {
+  async getStockMovements(params?: {
+    direction?: string;
+    type?: string;
+    status?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<StockMovement[] | { items: StockMovement[]; total: number; page: number; limit: number; totalPages: number }> {
     const q = new URLSearchParams();
     if (params?.direction) q.set('direction', params.direction);
     if (params?.type) q.set('type', params.type);
     if (params?.status) q.set('status', params.status);
     if (params?.search) q.set('search', params.search);
+    if (params?.page) q.set('page', String(params.page));
+    if (params?.limit) q.set('limit', String(params.limit));
     const res = await this.request(`${API_BASE}/stock-movements?${q.toString()}`);
     return res.json();
   }
