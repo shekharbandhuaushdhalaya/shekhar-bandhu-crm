@@ -1,8 +1,6 @@
-import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { PageHeader } from '../components/PageHeader';
 import { DataTable, Column } from '../components/DataTable';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
@@ -323,7 +321,7 @@ export default function OrdersScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title="Orders" subtitle="Review customer orders, fulfillment and delivery status." />
+
       {/* Integrated Search & Filter Header */}
       <ListToolbar
         searchValue={search}
