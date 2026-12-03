@@ -1065,10 +1065,18 @@ class ApiClient {
   }
 
   // --- Credit / Debit Notes ---
-  async getCreditNotes(search?: string, type?: string): Promise<CreditNote[]> {
+  async getCreditNotes(
+    search?: string,
+    type?: string,
+    pagination?: { page: number; limit: number },
+  ): Promise<CreditNote[] | { items: CreditNote[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
     if (type && type !== 'all') params.set('type', type);
+    if (pagination) {
+      params.set('page', String(pagination.page));
+      params.set('limit', String(pagination.limit));
+    }
     const res = await this.request(`${API_BASE}/credit-notes?${params}`);
     return res.json();
   }
