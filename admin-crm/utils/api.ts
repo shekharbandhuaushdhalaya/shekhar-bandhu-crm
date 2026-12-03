@@ -936,9 +936,15 @@ class ApiClient {
     return res.json();
   }
 
-  async getQuarantineLots(status?: string): Promise<any[]> {
-    const suffix = status ? `?status=${encodeURIComponent(status)}` : '';
-    const res = await this.request(`${API_BASE}/manufacturing/quarantine${suffix}`);
+  async getQuarantineLots(status?: string): Promise<any[]>;
+  async getQuarantineLots(status: string | undefined, page: number, limit: number): Promise<{ items: any[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getQuarantineLots(status?: string, page?: number, limit?: number): Promise<any[] | { items: any[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams();
+    if (status) params.set('status', status);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/manufacturing/quarantine${query}`);
     return res.json();
   }
   async registerQuarantineLot(data: {
@@ -1342,8 +1348,15 @@ class ApiClient {
   }
 
   // --- Raw Material Entries ---
-  async getRawMaterialEntries(): Promise<RawMaterialEntry[]> {
-    const res = await this.request(`${API_BASE}/raw-materials/entries`);
+  async getRawMaterialEntries(): Promise<RawMaterialEntry[]>;
+  async getRawMaterialEntries(page: number, limit: number, eligibleForQuarantine?: boolean): Promise<{ items: RawMaterialEntry[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getRawMaterialEntries(page?: number, limit?: number, eligibleForQuarantine = false): Promise<RawMaterialEntry[] | { items: RawMaterialEntry[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    if (eligibleForQuarantine) params.set('eligibleForQuarantine', 'true');
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/raw-materials/entries${query}`);
     return res.json();
   }
   async inwardRawMaterial(data: { rawMaterialId: string; batchNo: string; qty: number; purchaseRate: number; vendorId?: string; vendorName?: string; expiryDate?: string }, idempotencyKey?: string): Promise<RawMaterialEntry> {
