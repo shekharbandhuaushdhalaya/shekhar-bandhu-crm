@@ -16,6 +16,7 @@ import { CustomDatePicker } from '../components/CustomDatePicker';
 import { useConfirm } from '../utils/ConfirmContext';
 import { updateActiveFirmDetails } from '../constants/firm';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
+import { PageHeader } from '../components/PageHeader';
 import AyurvedicLoader from '../components/AyurvedicLoader';
 
 export default function ProfileScreen() {
@@ -1772,7 +1773,10 @@ export default function ProfileScreen() {
       contentContainerStyle={styles.scrollContent}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
     >
-
+      <PageHeader 
+        title="Settings & Profile" 
+        subtitle="Manage credentials, workspace preferences, and application settings."
+      />
       {/* Tab Selectors with Visual Status Badges */}
       <View style={styles.tabContainer}>
         <TouchableOpacity
