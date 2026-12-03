@@ -339,6 +339,7 @@ export default function CreditNotesPage() {
           contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 80, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={loading && !loadingMore} onRefresh={() => fetchNotes(1)} tintColor={colors.primary} />}
           onLoadMore={loadMoreNotes}
+          isLoading={loading}
           isLoadingMore={loadingMore}
           ListEmptyComponent={!loading ? <EmptyState title="No Credit / Debit Notes recorded." /> : null}
         />
