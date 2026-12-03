@@ -58,6 +58,9 @@ async function verifyMrAccess(req, targetMrId) {
 router.get('/', authorize('mr:view'), async (req, res) => {
   try {
     const { search, active } = req.query;
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
     if (active === 'true') filter.isActive = true;
     if (active === 'false') filter.isActive = false;
@@ -69,11 +72,16 @@ router.get('/', authorize('mr:view'), async (req, res) => {
         { territory: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
-    const mrs = await MedicalRepresentative.find(filter)
+    const query = MedicalRepresentative.find(filter)
       .populate('reportingTo', 'name email')
-      .sort({ createdAt: -1 })
-      .lean();
-    res.json(mrs);
+      .sort({ createdAt: -1 });
+    if (!hasPagination) return res.json(await query.lean());
+
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      MedicalRepresentative.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     sendInternalError(err, req, res);
   }
