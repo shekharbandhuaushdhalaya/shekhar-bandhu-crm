@@ -60,7 +60,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/stockmovements', title: 'Delivery Challans', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'stockmovement:view', navigationGroup: 'inventory' },
   // Canonical page entry (page title, permission guard, global search). Not listed in the sidebar itself;
   // its tabs below are, so each Manufacturing area is one click away.
-  { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', permission: 'manufacturing:view' },
+  { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', permission: 'manufacturing:view', navigationGroup: 'inventory' },
   ...MANUFACTURING_TABS.map(tab => ({
     path: '/manufacturing',
     title: tab.label,
