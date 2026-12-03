@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from './WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import { Spacing, Radius, STAGES, Stage, getStageColors } from '../constants/theme';
+import { Spacing, Radius, STAGES, Stage, getStageColors, Typography } from '../constants/theme';
 import { Contact } from '../utils/api';
 import { useTheme } from '../utils/themeContext';
 
@@ -36,11 +36,11 @@ export function LeadPipelineColumn({
     <View style={{ width, flexShrink: 0, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, borderTopColor: stageColor, paddingBottom: Spacing.md, marginTop: Spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 14, fontWeight: '800', color: colors.text.primary }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
-          <Text style={{ fontSize: 11, color: colors.text.muted, marginTop: 2 }}>{stageCount} deals · ₹{(stageValue / 1000).toFixed(0)}k</Text>
+          <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
+          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{stageCount} deals · ₹{(stageValue / 1000).toFixed(0)}k</Text>
         </View>
         <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: stageColor + '25' }}>
-          <Text style={{ fontSize: 12, fontWeight: '800', color: stageColor }}>{stageCount}</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '800', color: stageColor }}>{stageCount}</Text>
         </View>
       </View>
       <ScrollView
@@ -57,27 +57,27 @@ export function LeadPipelineColumn({
             <View style={{ backgroundColor: colors.bg.primary, borderRadius: Radius.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: stageColor, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary }}>
-                  <Text style={{ fontSize: 13, fontWeight: '800', color: colors.text.primary }}>{contact.name.charAt(0)}</Text>
+                  <Text style={{ ...Typography.body, fontWeight: '800', color: colors.text.primary }}>{contact.name.charAt(0)}</Text>
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: colors.text.primary }} numberOfLines={1}>{contact.name}</Text>
-                  <Text style={{ fontSize: 11, color: colors.text.secondary }} numberOfLines={1}>{contact.company}</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }} numberOfLines={1}>{contact.name}</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.secondary }} numberOfLines={1}>{contact.company}</Text>
                 </View>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 8 }}>
                 <Ionicons name="cash-outline" size={12} color={colors.success} />
-                <Text style={{ fontSize: 12, color: colors.success, fontWeight: '700' }}>₹{contact.dealValue.toLocaleString('en-IN')}</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '700' }}>₹{contact.dealValue.toLocaleString('en-IN')}</Text>
               </View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 {stageIdx > 0 ? (
                   <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx - 1])}>
                     <Ionicons name="arrow-back" size={14} color={colors.text.muted} />
-                    <Text style={{ fontSize: 10, fontWeight: '800', color: colors.text.muted }}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
+                    <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.text.muted }}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
                   </TouchableOpacity>
                 ) : <View />}
                 {stageIdx < STAGES.length - 1 ? (
                   <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx + 1])}>
-                    <Text style={{ fontSize: 10, fontWeight: '800', color: stageColors[STAGES[stageIdx + 1]] }}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
+                    <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: stageColors[STAGES[stageIdx + 1]] }}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
                     <Ionicons name="arrow-forward" size={14} color={stageColors[STAGES[stageIdx + 1]]} />
                   </TouchableOpacity>
                 ) : null}
@@ -91,7 +91,7 @@ export function LeadPipelineColumn({
           );
         })}
         {contacts.length === 0 && !loadingMore ? <EmptyState title="No deals" /> : null}
-        {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><Text style={{ fontSize: 11, color: colors.text.muted }}>Loading more deals…</Text></View> : null}
+        {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more deals…</Text></View> : null}
       </ScrollView>
     </View>
   );
