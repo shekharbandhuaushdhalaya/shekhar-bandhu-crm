@@ -34,6 +34,7 @@ export default function SalesReturnsPage() {
   const [disposition, setDisposition] = useState<'approved' | 'rejected'>('approved');
   const [reviewNotes, setReviewNotes] = useState('');
   const loadRequestSequence = useRef(0);
+  const loadMoreLock = useRef(false);
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestSequence.current;
@@ -51,7 +52,7 @@ export default function SalesReturnsPage() {
     } catch (e: any) {
       if (requestId === loadRequestSequence.current) setError(e?.message || 'Unable to load sales returns');
     } finally {
-      if (requestId === loadRequestSequence.current) { setLoading(false); setLoadingMore(false); }
+      if (requestId === loadRequestSequence.current) { setLoading(false); setLoadingMore(false); loadMoreLock.current = false; }
     }
   }, [page]);
 
@@ -157,7 +158,7 @@ export default function SalesReturnsPage() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { setPage(1); if (page === 1) load(); }} tintColor={colors.primary} />}
         scrollEventThrottle={300}
-        onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160 && !loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}>
+        onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160 && !loading && !loadingMore && !loadMoreLock.current && page < totalPages) { loadMoreLock.current = true; setPage(value => value + 1); } }}>
         {loading && returns.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {!loading && returns.length === 0 ? <Text style={styles.empty}>No sales returns recorded yet.</Text> : null}
