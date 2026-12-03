@@ -4,74 +4,21 @@ import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, STAGES, Stage, getStageColors, LightColors, Typography } from '../constants/theme';
+import { Spacing, Radius, STAGES, LightColors, Typography } from '../constants/theme';
 import { api, Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
-
-function PipelineColumn({ stage, contacts, onMoveContact, width }: { stage: Stage; contacts: Contact[]; onMoveContact: (id: string, newStage: string) => void; width: number }) {
-  const { colors } = useTheme();
-  const styles = useStyles(createStyles);
-  const stageColors = getStageColors(colors);
-  
-  const stageColor = stageColors[stage];
-  const totalValue = contacts.reduce((s, c) => s + c.dealValue, 0);
-  const stageIdx = STAGES.indexOf(stage);
-
-  return (
-    <View style={[styles.column, { borderTopColor: stageColor, width }]}>
-      <View style={styles.columnHeader}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.columnTitle}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
-          <Text style={styles.columnSub}>{contacts.length} deals · ₹{(totalValue / 1000).toFixed(0)}k</Text>
-        </View>
-        <View style={[styles.columnCount, { backgroundColor: stageColor + '25' }]}>
-          <Text style={[styles.columnCountText, { color: stageColor }]}>{contacts.length}</Text>
-        </View>
-      </View>
-
-      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-        {contacts.map(c => (
-          <View key={c._id} style={styles.dealCard}>
-            <View style={styles.dealTop}>
-              <View style={[styles.dealAvatar, { borderColor: stageColor }]}>
-                <Text style={styles.dealAvatarText}>{c.name.charAt(0)}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.dealName} numberOfLines={1}>{c.name}</Text>
-                <Text style={styles.dealCompany} numberOfLines={1}>{c.company}</Text>
-              </View>
-            </View>
-            <View style={styles.dealMid}>
-              <Ionicons name="cash-outline" size={12} color={colors.success} />
-              <Text style={styles.dealValue}>₹{c.dealValue.toLocaleString()}</Text>
-            </View>
-            {/* Stage move buttons */}
-            <View style={styles.moveRow}>
-              {stageIdx > 0 && (
-                <TouchableOpacity style={styles.moveBtn} onPress={() => onMoveContact(c._id, STAGES[stageIdx - 1])}>
-                  <Ionicons name="arrow-back" size={14} color={colors.text.muted} />
-                  <Text style={styles.moveBtnText}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
-                </TouchableOpacity>
-              )}
-              {stageIdx < STAGES.length - 1 && (
-                <TouchableOpacity style={[styles.moveBtn, { marginLeft: 'auto' }]} onPress={() => onMoveContact(c._id, STAGES[stageIdx + 1])}>
-                  <Text style={[styles.moveBtnText, { color: stageColors[STAGES[stageIdx + 1]] }]}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
-                  <Ionicons name="arrow-forward" size={14} color={stageColors[STAGES[stageIdx + 1]]} />
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-        ))}
-        {contacts.length === 0 && (
-          <EmptyState title={<>No deals</>}  />
-        )}
-      </ScrollView>
-    </View>
-  );
-}
+import { LeadPipelineColumn } from '../components/LeadPipelineColumn';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export default function PipelineScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [summary, setSummary] = useState<any>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
+  const [loadError, setLoadError] = useState('');
+  const requestSequence = useRef(0);
   const [refreshing, setRefreshing] = useState(false);
   const refreshRequestRef = useRef(0);
   const { width: winWidth } = useWindowDimensions();
@@ -83,11 +30,47 @@ export default function PipelineScreen() {
   const columnWidth = winWidth > 1100 ? (winWidth - 32 - (Spacing.md * 5)) / 6 : 280;
 
   const load = useCallback(async () => {
-    const c = await api.getContacts();
-    setContacts(c);
+    const requestId = ++requestSequence.current;
+    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1); setLoadError('');
+    try {
+      const result = await api.getContacts('', 'all', 1, 50);
+      if (requestId === requestSequence.current) {
+        setContacts(result.data || []);
+        setSummary(result.summary || { totalLeads: result.total || 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
+        setPage(result.page || 1);
+        setHasMore((result.page || 1) < (result.totalPages || 1));
+      }
+    } catch (err: any) {
+      if (requestId === requestSequence.current) setLoadError(err.message || 'Unable to load pipeline deals.');
+    } finally {
+      if (requestId === requestSequence.current) setLoading(false);
+    }
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  const loadMore = useCallback(async () => {
+    if (!hasMore || loadingMore || loading) return;
+    const requestId = requestSequence.current;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const result = await api.getContacts('', 'all', nextPage, 50);
+      if (requestId !== requestSequence.current) return;
+      setContacts(previous => {
+        const ids = new Set(previous.map(contact => contact._id));
+        return [...previous, ...(result.data || []).filter((contact: Contact) => !ids.has(contact._id))];
+      });
+      setPage(nextPage);
+      setHasMore(nextPage < (result.totalPages || nextPage));
+      if (result.summary) setSummary(result.summary);
+    } catch (err: any) {
+      if (requestId === requestSequence.current) setLoadError(err.message || 'Unable to load more deals.');
+    } finally {
+      if (requestId === requestSequence.current) setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, loading, page]);
+
+  const handleLoadMore = useInfiniteScrollTrigger(loadMore, loading || loadingMore, hasMore);
 
   const onRefresh = useCallback(async () => {
     const refreshId = ++refreshRequestRef.current;
@@ -106,8 +89,8 @@ export default function PipelineScreen() {
   };
 
   // Pipeline summary bar
-  const totalPipeline = contacts.filter(c => c.stage !== 'won' && c.stage !== 'lost').reduce((s, c) => s + c.dealValue, 0);
-  const wonTotal = contacts.filter(c => c.stage === 'won').reduce((s, c) => s + c.dealValue, 0);
+  const totalPipeline = summary.totalPipeline ?? contacts.filter(c => c.stage !== 'won' && c.stage !== 'lost').reduce((s, c) => s + c.dealValue, 0);
+  const wonTotal = summary.wonTotal ?? contacts.filter(c => c.stage === 'won').reduce((s, c) => s + c.dealValue, 0);
 
   return (
     <View style={styles.screen}>
@@ -126,14 +109,16 @@ export default function PipelineScreen() {
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Total Deals</Text>
-          <Text style={styles.summaryValue}>{contacts.length}</Text>
+          <Text style={styles.summaryValue}>{summary.totalLeads || contacts.length}</Text>
         </View>
       </View>
 
+      {loadError ? <Text style={{ color: colors.danger, paddingHorizontal: Spacing.lg }}>{loadError}</Text> : null}
       {/* Horizontal scrollable columns */}
+      {loading && contacts.length === 0 ? <WorkspaceLoading /> : null}
       <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         {STAGES.map(stage => (
-          <PipelineColumn key={stage} stage={stage} contacts={contacts.filter(c => c.stage === stage)} onMoveContact={handleMove} width={columnWidth} />
+          <LeadPipelineColumn key={stage} stage={stage} contacts={contacts.filter(c => c.stage === stage)} onMoveContact={handleMove} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={handleLoadMore} />
         ))}
       </ScrollView>
     </View>
