@@ -21,13 +21,23 @@ router.get('/', authorize('quality:view'), async (req, res) => {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
-    if (status && status !== 'all') filter.status = status;
+    if (typeof status === 'string' && status !== 'all' && status.length <= 40) filter.status = status;
+    if (typeof type === 'string' && type !== 'all' && type.length <= 40) filter.type = type;
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const searchPattern = new RegExp(safeSearch.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\    if (status && status !== 'all') filter.status = status;
     if (type && type !== 'all') filter.type = type;
     if (search) filter.$or = [
       { customerName: new RegExp(search, 'i') },
       { complaintNo: new RegExp(search, 'i') },
       { invoiceNo: new RegExp(search, 'i') },
-    ];
+    ];'), 'i');
+      filter.$or = [
+        { customerName: searchPattern },
+        { complaintNo: searchPattern },
+        { invoiceNo: searchPattern },
+      ];
+    }
     const query = Complaint.find(filter).sort({ createdAt: -1 });
     if (!hasPagination) return res.json(await query.lean());
     const [items, total] = await Promise.all([
