@@ -1234,14 +1234,19 @@ class ApiClient {
   }
 
   // --- Payments ---
-  async getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string): Promise<Payment[]> {
-    let url = `${API_BASE}/payments?`;
-    if (partyId) url += `partyId=${encodeURIComponent(partyId)}&`;
-    if (mode) url += `mode=${encodeURIComponent(mode)}&`;
-    if (partyType) url += `partyType=${encodeURIComponent(partyType)}&`;
-    if (type) url += `type=${encodeURIComponent(type)}&`;
-    if (search) url += `search=${encodeURIComponent(search)}`;
-    const res = await this.request(url);
+  async getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string): Promise<Payment[]>;
+  async getPayments(partyId: string | undefined, mode: string | undefined, partyType: string | undefined, type: string | undefined, search: string | undefined, page: number, limit: number): Promise<{ items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }>;
+  async getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string, page?: number, limit?: number): Promise<Payment[] | { items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }> {
+    const params = new URLSearchParams();
+    if (partyId) params.set('partyId', partyId);
+    if (mode) params.set('mode', mode);
+    if (partyType) params.set('partyType', partyType);
+    if (type) params.set('type', type);
+    if (search) params.set('search', search);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/payments${query}`);
     return res.json();
   }
   async createPayment(data: Partial<Payment>, idempotencyKey?: string): Promise<Payment> {
