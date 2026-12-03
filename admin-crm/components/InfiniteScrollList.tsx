@@ -26,9 +26,13 @@ export function InfiniteScrollList<T>({
 }: InfiniteScrollListProps<T>) {
   const { colors } = useTheme();
   const loadMoreLock = useRef(false);
+  const loadMoreStarted = useRef(false);
   useEffect(() => {
-    if (isLoadingMore) loadMoreLock.current = true;
-    else if (loadMoreLock.current) loadMoreLock.current = false;
+    if (isLoadingMore) loadMoreStarted.current = true;
+    else if (loadMoreStarted.current) {
+      loadMoreLock.current = false;
+      loadMoreStarted.current = false;
+    }
   }, [isLoadingMore]);
   const footer = isLoadingMore ? (
     <View style={{ padding: 14, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
