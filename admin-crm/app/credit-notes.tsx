@@ -276,11 +276,11 @@ export default function CreditNotesPage() {
         {/* Summary Stats */}
         <View style={styles.summaryRow}>
           <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
-            <Text style={[styles.statLabel, { color: colors.success }]}>Credit notes</Text>
+            <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
             <Text style={[styles.statValue, { color: colors.success }]}>₹{totalCreditAmt.toLocaleString('en-IN')}</Text>
           </View>
           <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
-            <Text style={[styles.statLabel, { color: colors.danger }]}>Debit notes</Text>
+            <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
             <Text style={[styles.statValue, { color: colors.danger }]}>₹{totalDebitAmt.toLocaleString('en-IN')}</Text>
           </View>
         </View>
