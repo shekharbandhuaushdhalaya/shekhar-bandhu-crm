@@ -207,15 +207,15 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               onPress={() => setViewTab('unverified')}
               style={{
                 paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 2,
-                borderBottomColor: viewTab === 'unverified' ? colors.warning || '#f59e0b' : 'transparent',
+                borderBottomColor: viewTab === 'unverified' ? colors.warning : 'transparent',
                 flexDirection: 'row', alignItems: 'center', gap: 6
               }}
             >
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: viewTab === 'unverified' ? (colors.warning || '#f59e0b') : colors.text.secondary }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: viewTab === 'unverified' ? colors.warning : colors.text.secondary }}>
                  Pending Review
               </Text>
-              <View style={{ backgroundColor: (colors.warning || '#f59e0b') + '20', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 10 }}>
-                <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.warning || '#f59e0b' }}>
+              <View style={{ backgroundColor: colors.warning + '20', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 10 }}>
+                <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.warning }}>
                   {unverifiedCount}
                 </Text>
               </View>
@@ -320,7 +320,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 monographs.map(m => (
                   <View key={m._id} style={{
                     backgroundColor: colors.bg.card, borderRadius: 8, borderWidth: 1,
-                    borderColor: m.verified === false ? (colors.warning || '#f59e0b') + '60' : colors.border, padding: 14, gap: 8
+                    borderColor: m.verified === false ? colors.warning + '60' : colors.border, padding: 14, gap: 8
                   }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
                       <View style={{ flex: 1, minWidth: 240 }}>
@@ -334,8 +334,8 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                             </Text>
                           </View>
                           {m.verified === false ? (
-                            <View style={{ backgroundColor: (colors.warning || '#f59e0b') + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, borderWidth: 0.5, borderColor: (colors.warning || '#f59e0b') + '50' }}>
-                              <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.warning || '#d97706' }}>
+                            <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, borderWidth: 0.5, borderColor: colors.warning + '50' }}>
+                              <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.warning }}>
                                  Pending Review (AI-generated)
                               </Text>
                             </View>

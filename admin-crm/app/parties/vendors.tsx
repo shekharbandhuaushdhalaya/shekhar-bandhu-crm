@@ -10,6 +10,7 @@ import { api, Vendor, Invoice } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
+import { getAvatarColor } from '../../utils/avatar';
 
 import { FIRM_DETAILS } from '../../constants/firm';
 import { AddPaymentModal } from '../payments';
@@ -19,23 +20,10 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { FormField } from '../../components/FormField';
+import { PageHeader } from '../../components/PageHeader';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 
-
-const getAvatarColor = (name: string, colors: any) => {
-  const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const palettes = [
-    { bg: colors.primary + '15', text: colors.primary },
-    { bg: colors.success + '15', text: colors.success },
-    { bg: colors.warning + '15', text: colors.warning },
-    { bg: colors.danger + '15', text: colors.danger },
-    { bg: colors.info + '15', text: colors.info },
-    { bg: '#8A2BE215', text: '#8A2BE2' },
-    { bg: '#FF00FF15', text: '#FF00FF' },
-  ];
-  return palettes[hash % palettes.length];
-};
 
 function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
@@ -79,13 +67,11 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
       <View style={styles.modalContainer}>
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
-            <Ionicons name="close" size={26} color={colors.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>Vendor Details</Text>
-          <View style={{ width: 26 }} />
-        </View>
+        <PageHeader
+          title="Vendor Details"
+          backButton={onClose}
+          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
+        />
 
         <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
           <View style={styles.profileHeader}>
@@ -555,19 +541,21 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose} disabled={saving}>
-            <Ionicons name="close" size={26} color={colors.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>{vendor ? 'Edit Vendor' : 'New Vendor'}</Text>
-          <TouchableOpacity onPress={handleSave} disabled={saving}>
-            {saving ? (
-              <ActivityIndicator size="small" color={colors.success} />
-            ) : (
-              <Ionicons name="checkmark-circle" size={26} color={colors.success} />
-            )}
-          </TouchableOpacity>
-        </View>
+        <PageHeader
+          title={vendor ? 'Edit Vendor' : 'New Vendor'}
+          backButton={onClose}
+          backDisabled={saving}
+          renderActions={() => (
+            <TouchableOpacity onPress={handleSave} disabled={saving} accessibilityRole="button" accessibilityLabel="Save vendor">
+              {saving ? (
+                <ActivityIndicator size="small" color={colors.success} />
+              ) : (
+                <Ionicons name="checkmark-circle" size={26} color={colors.success} />
+              )}
+            </TouchableOpacity>
+          )}
+          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
+        />
 
         <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General Profiles</Text></View>
@@ -1283,12 +1271,7 @@ function VendorLedgerModal({
                       <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100 }]}>{d}</Text>
                       <Text style={[styles.ledgerCell, { width: 160, fontWeight: '600' }]} numberOfLines={1}>{row.no}</Text>
                       <View style={[{ width: 80, paddingRight: 8, justifyContent: 'center' }]}>
-                        <Text style={[styles.modeBadge,
-                        row.mode === 'regular'
-                          ? { backgroundColor: colors.primary + '18', color: colors.primary }
-                          : { backgroundColor: colors.warning + '18', color: colors.warning }]}>
-                          {row.mode === 'regular' ? 'GST' : 'Cash'}
-                        </Text>
+                        <StatusPill tone={row.mode === 'regular' ? 'primary' : 'warning'} label={row.mode === 'regular' ? 'GST' : 'Cash'} />
                       </View>
                       <Text style={[styles.ledgerCell, {
                         ...Typography.caption, width: 80, fontWeight: isOverdue ? 'bold' : 'normal', color: row.status === 'paid' ? colors.success
@@ -1547,6 +1530,7 @@ export default function VendorsScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
+        <PageHeader title="Vendors" subtitle="Manage supplier details, purchases and account balances." />
         <ListToolbar
           searchValue={search}
           itemCount={vendors ? vendors.length : 0}
@@ -1643,8 +1627,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Modals
   modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 650, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: 20, marginTop: 10 },
   profileAvatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.purple + '15', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   profileAvatarText: { ...Typography.display, fontWeight: '800', color: colors.purple },
@@ -1683,7 +1665,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerHeaderCell: { ...Typography.caption, fontWeight: '800', color: colors.text.muted, paddingRight: 8 },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '80', paddingVertical: 10, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: 8 },
-  modeBadge: { ...Typography.eyebrow, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, alignSelf: 'flex-start' },
   ledgerFooter: { padding: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary },
   closeBtn: { alignItems: 'center', padding: 12, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   tabBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },

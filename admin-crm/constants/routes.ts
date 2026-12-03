@@ -4,6 +4,8 @@
  * Page titles, searchable destinations and the desktop sidebar/mobile drawer
  * are derived from this registry so labels, paths and permission guards stay aligned.
  */
+import { MANUFACTURING_TABS } from './manufacturingTabs';
+
 export interface RouteMetadata {
   path: string;
   title: string;
@@ -11,6 +13,8 @@ export interface RouteMetadata {
   activeIcon?: string;
   permission?: string;
   navigationGroup?: string;
+  /** Query parameters to open this entry with (e.g. a workspace tab). */
+  params?: Record<string, string>;
 }
 
 export interface NavigationGroupMetadata {
@@ -20,13 +24,13 @@ export interface NavigationGroupMetadata {
 }
 
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
-  { key: 'sales', label: 'Sales & Orders', icon: 'cart-outline' },
-  { key: 'field-team', label: 'Customers & Field Team', icon: 'people-outline' },
-  { key: 'inventory', label: 'Inventory & Manufacturing', icon: 'cube-outline' },
-  { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline' },
-  { key: 'finance', label: 'Finance', icon: 'cash-outline' },
-  { key: 'reports', label: 'Reports & Analytics', icon: 'bar-chart-outline' },
-  { key: 'administration', label: 'Administration', icon: 'settings-outline' },
+  { key: 'sales', label: 'Sales', icon: 'cart-outline' },
+  { key: 'field-team', label: 'Customers & Team', icon: 'people-outline' },
+  { key: 'inventory', label: 'Stock & Production', icon: 'cube-outline' },
+  { key: 'purchasing', label: 'Purchases', icon: 'bag-handle-outline' },
+  { key: 'finance', label: 'Accounts & GST', icon: 'cash-outline' },
+  { key: 'reports', label: 'Reports', icon: 'bar-chart-outline' },
+  { key: 'administration', label: 'Settings & Users', icon: 'settings-outline' },
 ];
 
 /** Known application routes, with the longest/specific paths listed first. */
@@ -54,7 +58,18 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/inventorydispatch', title: 'Inventory Dispatch', icon: 'cube-outline', activeIcon: 'cube', permission: 'dispatch:view', navigationGroup: 'inventory' },
   { path: '/incoming-qc', title: 'Incoming Material QC', icon: 'flask-outline', activeIcon: 'flask', permission: 'manufacturing:view', navigationGroup: 'inventory' },
   { path: '/stockmovements', title: 'Delivery Challans', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'stockmovement:view', navigationGroup: 'inventory' },
-  { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', permission: 'manufacturing:view', navigationGroup: 'inventory' },
+  // Canonical page entry (page title, permission guard, global search). Not listed in the sidebar itself;
+  // its tabs below are, so each Manufacturing area is one click away.
+  { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', permission: 'manufacturing:view' },
+  ...MANUFACTURING_TABS.map(tab => ({
+    path: '/manufacturing',
+    title: tab.label,
+    icon: tab.icon,
+    activeIcon: tab.activeIcon,
+    permission: 'manufacturing:view',
+    navigationGroup: 'inventory',
+    params: { tab: tab.id },
+  })),
   { path: '/compliance', title: 'GMP & Compliance', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'quality:view', navigationGroup: 'inventory' },
   { path: '/inventories', title: 'Inventories & Warehouses', icon: 'home-outline', activeIcon: 'home', permission: 'inventory:view', navigationGroup: 'inventory' },
   { path: '/products', title: 'Products', icon: 'pricetag-outline', activeIcon: 'pricetag', navigationGroup: 'inventory' },
@@ -93,6 +108,7 @@ export const APP_NAV_GROUPS = NAVIGATION_GROUPS.map(group => ({
 export function getRouteTitle(pathname: string): string {
   if (pathname === '/' || pathname === '') return 'Dashboard';
   const match = APP_ROUTES
+    .filter(route => !route.params)
     .filter(route => pathname === route.path || pathname.startsWith(`${route.path}/`))
     .sort((a, b) => b.path.length - a.path.length)[0];
   return match?.title || '';

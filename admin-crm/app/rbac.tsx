@@ -5,12 +5,13 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppText as Text } from './../components/AppText';
 import { FormField } from './../components/FormField';
 import { useEffect, useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, Switch, Modal, ActivityIndicator, useWindowDimensions, RefreshControl, Pressable, Alert, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, Switch, Modal, ActivityIndicator, useWindowDimensions, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { api, RolePermissionConfig } from '../utils/api';
 import { useConfirm } from '../utils/ConfirmContext';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
+import { AppModal } from '../components/AppModal';
 
 type UserItem = {
   _id: string;
@@ -709,25 +710,24 @@ export default function RbacScreen() {
       </ScrollView>
 
       {/* Register User Modal */}
-      <Modal visible={isUserModalOpen} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setIsUserModalOpen(false)} />
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Register New User</Text>
-              <TouchableOpacity onPress={() => setIsUserModalOpen(false)} style={styles.modalCloseBtn}>
-                <Ionicons name="close" size={20} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-
+      <AppModal
+        visible={isUserModalOpen}
+        onClose={() => setIsUserModalOpen(false)}
+        title="Register New User"
+        size="md"
+        loading={modalSubmitting}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setIsUserModalOpen(false) },
+          { label: 'Create Account', variant: 'primary', onPress: handleCreateUser, loading: modalSubmitting },
+        ]}
+      >
             {modalError ? (
               <View style={styles.errorAlert}>
                 <Ionicons name="alert-circle-outline" size={16} color={colors.danger} />
                 <Text style={styles.errorAlertText}>{modalError}</Text>
               </View>
             ) : null}
-
-            <ScrollView style={styles.modalForm}>
+        <View style={styles.modalForm}>
               <FormField label="Full Name" required>
                 <TextInput style={styles.input} placeholder="Enter user name" placeholderTextColor={colors.text.muted} value={newName} onChangeText={setNewName} />
               </FormField>
@@ -766,40 +766,28 @@ export default function RbacScreen() {
                 <Switch value={newCanAccessCash} onValueChange={setNewCanAccessCash} disabled={newUserRole === 'admin'}
                   trackColor={{ false: colors.border, true: colors.success + '40' }} thumbColor={newCanAccessCash ? colors.success : colors.text.muted} />
               </View>
-            </ScrollView>
-
-            <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setIsUserModalOpen(false)} disabled={modalSubmitting}>
-                <Text style={styles.cancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.submitBtn} onPress={handleCreateUser} disabled={modalSubmitting}>
-                {modalSubmitting ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.submitBtnText}>Create Account</Text>}
-              </TouchableOpacity>
-            </View>
-          </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* Create Role Modal */}
-      <Modal visible={isRoleModalOpen} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setIsRoleModalOpen(false)} />
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Create Custom Role</Text>
-              <TouchableOpacity onPress={() => setIsRoleModalOpen(false)} style={styles.modalCloseBtn}>
-                <Ionicons name="close" size={20} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-
+      <AppModal
+        visible={isRoleModalOpen}
+        onClose={() => setIsRoleModalOpen(false)}
+        title="Create Custom Role"
+        size="md"
+        loading={roleModalSubmitting}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setIsRoleModalOpen(false) },
+          { label: 'Create Role', variant: 'primary', onPress: handleCreateRole, loading: roleModalSubmitting },
+        ]}
+      >
             {roleModalError ? (
               <View style={styles.errorAlert}>
                 <Ionicons name="alert-circle-outline" size={16} color={colors.danger} />
                 <Text style={styles.errorAlertText}>{roleModalError}</Text>
               </View>
             ) : null}
-
-            <ScrollView style={styles.modalForm}>
+        <View style={styles.modalForm}>
               <FormField 
                 label="Role Name" 
                 required 
@@ -815,19 +803,8 @@ export default function RbacScreen() {
               <FormField label="Description" description="Optional role description">
                 <TextInput style={styles.input} placeholder="Describe what this role can do..." placeholderTextColor={colors.text.muted} value={newRoleDesc} onChangeText={setNewRoleDesc} />
               </FormField>
-            </ScrollView>
-
-            <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setIsRoleModalOpen(false)} disabled={roleModalSubmitting}>
-                <Text style={styles.cancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.submitBtn} onPress={handleCreateRole} disabled={roleModalSubmitting}>
-                {roleModalSubmitting ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.submitBtnText}>Create Role</Text>}
-              </TouchableOpacity>
-            </View>
-          </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }
@@ -889,12 +866,6 @@ const createStyles = (colors: typeof LightColors) =>
     savePermBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: Radius.lg, borderWidth: 1 },
 
     // --- Modal Styles ---
-    modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    modalBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)' },
-    modalContainer: { width: '90%', maxWidth: 480, maxHeight: '90%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...Shadows.modal },
-    modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-    modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
-    modalCloseBtn: { padding: 4 },
     modalForm: { padding: Spacing.lg },
     inputLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
     input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 16 },
@@ -905,11 +876,6 @@ const createStyles = (colors: typeof LightColors) =>
     modalCashAccessRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, borderWidth: 1, borderColor: colors.border, marginBottom: 10 },
     modalCashLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 2 },
     modalCashDesc: { ...Typography.caption, color: colors.text.muted },
-    modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, gap: 8, backgroundColor: colors.bg.card },
-    cancelBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
-    cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '700' },
-    submitBtn: { backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center', minWidth: 110 },
-    submitBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
     errorAlert: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: 10 },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
   });

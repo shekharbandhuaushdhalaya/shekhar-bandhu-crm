@@ -323,6 +323,11 @@ export default function LoginScreen() {
                 </>
               )}
 
+              {!mfaStep ? (
+                <Text style={{ ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.md }}>
+                  Need access to a workspace? Contact your workspace administrator.
+                </Text>
+              ) : null}
             </View>
 
             <Text style={styles.footerText}>

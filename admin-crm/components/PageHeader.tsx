@@ -25,6 +25,7 @@ export type PageHeaderProps = {
   actions?: Action[];
   renderActions?: () => React.ReactNode;
   backButton?: boolean | (() => void);
+  backDisabled?: boolean;
   style?: ViewStyle;
 };
 
@@ -103,7 +104,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
 });
 
-export function PageHeader({ title, subtitle, eyebrow, breadcrumbs, actions, renderActions, backButton, style }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, eyebrow, breadcrumbs, actions, renderActions, backButton, backDisabled = false, style }: PageHeaderProps) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { width } = useWindowDimensions();
@@ -121,7 +122,7 @@ export function PageHeader({ title, subtitle, eyebrow, breadcrumbs, actions, ren
     <View style={[styles.container, width < 768 && { flexDirection: 'column', alignItems: 'stretch', paddingHorizontal: Spacing.md, paddingTop: Spacing.md, paddingBottom: Spacing.md }, style]}>
       <View style={styles.leftGroup}>
         {backButton ? (
-          <TouchableOpacity style={styles.backButton} onPress={handleBack} accessibilityRole="button" accessibilityLabel="Go back">
+          <TouchableOpacity style={styles.backButton} onPress={handleBack} disabled={backDisabled} accessibilityRole="button" accessibilityLabel="Go back">
             <Ionicons name="arrow-back" size={20} color={colors.text.secondary} />
           </TouchableOpacity>
         ) : null}

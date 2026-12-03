@@ -12,7 +12,7 @@ import { api, Contact } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { ListToolbar } from '@/components/ListToolbar';
+import { ListToolbar } from '../components/ListToolbar';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
@@ -61,15 +61,16 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
       <View style={styles.modalContainer}>
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
-            <Ionicons name="close" size={26} color={colors.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>Contact Profile</Text>
-          <TouchableOpacity onPress={() => setLogVisible(true)}>
-            <Ionicons name="add-circle" size={26} color={colors.primary} />
-          </TouchableOpacity>
-        </View>
+        <PageHeader
+          title="Contact Profile"
+          backButton={onClose}
+          renderActions={() => (
+            <TouchableOpacity onPress={() => setLogVisible(true)} accessibilityRole="button" accessibilityLabel="Log interaction">
+              <Ionicons name="add-circle" size={26} color={colors.primary} />
+            </TouchableOpacity>
+          )}
+          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
+        />
 
         <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
           {/* Profile Header */}
@@ -239,15 +240,16 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
-            <Ionicons name="close" size={26} color={colors.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>New Contact</Text>
-          <TouchableOpacity onPress={handleSave}>
-            <Ionicons name="checkmark-circle" size={26} color={colors.success} />
-          </TouchableOpacity>
-        </View>
+        <PageHeader
+          title="New Contact"
+          backButton={onClose}
+          renderActions={() => (
+            <TouchableOpacity onPress={handleSave} accessibilityRole="button" accessibilityLabel="Save contact">
+              <Ionicons name="checkmark-circle" size={26} color={colors.success} />
+            </TouchableOpacity>
+          )}
+          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
+        />
         <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
           {[
             { label: 'Full Name', value: name, set: setName, icon: 'person', ph: 'e.g. Bruce Wayne' },
@@ -583,8 +585,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Modal Styles
   modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 650, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: 20 },
   profileAvatar: { width: 72, height: 72, borderRadius: 36, borderWidth: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: 10 },
   profileAvatarText: { ...Typography.display, fontWeight: '800', color: colors.text.primary },

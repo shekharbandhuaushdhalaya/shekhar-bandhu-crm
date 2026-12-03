@@ -136,6 +136,31 @@ export function WorkspaceError({ message, onRetry }: { message: string; onRetry?
   );
 }
 
+export type QuickActionItem = {
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+};
+
+export function QuickActionGrid({ items, accessibilityLabel = 'Quick actions' }: {
+  items: QuickActionItem[];
+  accessibilityLabel?: string;
+}) {
+  return (
+    <View accessibilityLabel={accessibilityLabel} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
+      {items.map((item) => (
+        <WorkspaceButton
+          key={item.label}
+          label={item.label}
+          icon={item.icon}
+          onPress={item.onPress}
+          variant="ghost"
+        />
+      ))}
+    </View>
+  );
+}
+
 export function StatusPill({ label, status, tone, color, style, textStyle }: { textStyle?: StyleProp<TextStyle>; label: ReactNode; status?: string; tone?: StatusTone; color?: string; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);

@@ -648,7 +648,7 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
                       type: 'date',
                       value: mfgDate,
                       onChange: (e: any) => setMfgDate(e.target.value),
-                      style: { ...Typography.body, padding: 8, borderRadius: 6, border: '1px solid #ccc' }
+                      style: { ...Typography.body, padding: 8, borderRadius: 6, border: `1px solid ${colors.border}` }
                     })
                   ) : (
                     <TextInput
@@ -668,7 +668,7 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
                       type: 'date',
                       value: expiryDate,
                       onChange: (e: any) => setExpiryDate(e.target.value),
-                      style: { ...Typography.body, padding: 8, borderRadius: 6, border: '1px solid #ccc' }
+                      style: { ...Typography.body, padding: 8, borderRadius: 6, border: `1px solid ${colors.border}` }
                     })
                   ) : (
                     <TextInput
@@ -689,7 +689,7 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
                     type: 'date',
                     value: date,
                     onChange: (e: any) => setDate(e.target.value),
-                    style: { ...Typography.body, padding: 8, borderRadius: 6, border: '1px solid #ccc' }
+                    style: { ...Typography.body, padding: 8, borderRadius: 6, border: `1px solid ${colors.border}` }
                   })
                 ) : (
                   <TextInput
@@ -898,7 +898,7 @@ function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visi
                     type: 'date',
                     value: date,
                     onChange: (e: any) => setDate(e.target.value),
-                    style: { ...Typography.body, padding: 8, borderRadius: 6, border: '1px solid #ccc' }
+                    style: { ...Typography.body, padding: 8, borderRadius: 6, border: `1px solid ${colors.border}` }
                   })
                 ) : (
                   <TextInput

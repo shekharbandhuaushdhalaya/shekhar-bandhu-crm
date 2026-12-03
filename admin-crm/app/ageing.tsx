@@ -4,11 +4,12 @@ import { WorkspaceLoading, StatusPill } from './../components/WorkspacePrimitive
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, ActivityIndicator, Alert, Platform, useWindowDimensions } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Modal, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Shadows, Typography } from '../constants/theme';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { AppModal } from '../components/AppModal';
 
 export default function AgeingScreen() {
   const { colors } = useTheme();
@@ -259,19 +260,18 @@ export default function AgeingScreen() {
       )}
 
       {/* Bill-Wise Allocation Modal */}
-      <Modal animationType="slide" presentationStyle="formSheet" visible={allocationModalVisible} onRequestClose={() => setAllocationModalVisible(false)}>
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <TouchableOpacity onPress={() => { allocationRequestRef.current += 1; setAllocationModalVisible(false); }}>
-              <Ionicons name="close" size={24} color={colors.text.primary} />
-            </TouchableOpacity>
-            <Text style={styles.modalTitle}>Bill-Wise Matching</Text>
-            <TouchableOpacity onPress={handleSaveAllocation} disabled={savingAllocation}>
-              <Ionicons name="checkmark" size={24} color={colors.success} />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
+      <AppModal
+        visible={allocationModalVisible}
+        onClose={() => { allocationRequestRef.current += 1; setAllocationModalVisible(false); }}
+        title="Bill-Wise Matching"
+        size="md"
+        loading={savingAllocation}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => { allocationRequestRef.current += 1; setAllocationModalVisible(false); } },
+          { label: 'Save Allocation', variant: 'primary', onPress: handleSaveAllocation, loading: savingAllocation },
+        ]}
+      >
+        <View style={{ padding: Spacing.lg }}>
             <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '800' }}>Customer</Text>
             <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: 14 }}>{selectedCustomer?.customerName}</Text>
 
@@ -330,9 +330,8 @@ export default function AgeingScreen() {
                 })}
               </>
             )}
-          </ScrollView>
         </View>
-      </Modal>
+      </AppModal>
     </ScrollView>
   );
 }
@@ -430,12 +429,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2
   },
-  modalContainer: {
-    flex: 1,
-    backgroundColor: colors.bg.primary
-  },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
   paymentSelectCard: {
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,

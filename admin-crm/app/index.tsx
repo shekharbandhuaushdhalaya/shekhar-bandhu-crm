@@ -10,33 +10,8 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
-import { MetricTile, Panel, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
+import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
-
-function MetricCard({ title, value, icon, color, colorLight, trend }: { title: string; value: string; icon: string; color: string; colorLight: string; trend: string }) {
-  const { colors } = useTheme();
-  const styles = useStyles(createStyles);
-  return (
-    <Pressable 
-      style={({ pressed }) => [
-        styles.metricCard,
-        pressed && { backgroundColor: colors.bg.cardHover }
-      ]}
-    >
-      <View style={styles.metricHeader}>
-        <Text style={styles.metricTitle}>{title}</Text>
-        <View style={styles.iconCircle}>
-          <Ionicons name={icon as any} size={15} color={color} />
-        </View>
-      </View>
-      <Text style={styles.metricValue}>{value}</Text>
-      <View style={styles.metricFooter}>
-        <Text style={[styles.metricTrend, { color }]}>{trend}</Text>
-        <Text style={styles.metricSubtext}>vs last month</Text>
-      </View>
-    </Pressable>
-  );
-}
 
 function PipelineChart({ contacts }: { contacts: Contact[] }) {
   const { themeMode, colors } = useTheme();
@@ -120,8 +95,10 @@ function ActivityFeed({ activities }: { activities: Activity[] }) {
   return (
     <View style={[styles.chartCard, { marginBottom: 0 }]}>
       <Text style={styles.sectionTitle}>Audit Activities</Text>
-      {activities.slice(0, 5).map((a, i) => (
-        <View key={i} style={styles.activityItem}>
+      {activities.length === 0 ? (
+        <EmptyState icon="time-outline" title="No recent activity" message="Updates from your team will appear here." />
+      ) : activities.slice(0, 5).map((a, i) => (
+        <View key={`${a.type}-${a.date}-${i}`} style={styles.activityItem}>
           <View style={[styles.activityDot, { backgroundColor: dotColor(a.type) }]} />
           <View style={{ flex: 1 }}>
             <Text style={styles.activityText}>{a.text}</Text>
@@ -130,66 +107,6 @@ function ActivityFeed({ activities }: { activities: Activity[] }) {
         </View>
       ))}
     </View>
-  );
-}
-
-function FinancialSummaryCard({ 
-  title, 
-  value, 
-  label, 
-  icon, 
-  color,
-  breakdown1Label,
-  breakdown1Value,
-  breakdown2Label,
-  breakdown2Value
-}: { 
-  title: string; 
-  value: string; 
-  label: string; 
-  icon: string; 
-  color: string;
-  breakdown1Label?: string;
-  breakdown1Value?: string;
-  breakdown2Label?: string;
-  breakdown2Value?: string;
-}) {
-  const styles = useStyles(createStyles);
-  return (
-    <Pressable 
-      style={({ pressed }) => [
-        styles.summaryCard,
-        pressed && { opacity: 0.9 }
-      ]}
-    >
-      <View style={styles.summaryCardHeader}>
-        <Text style={styles.summaryCardTitle}>{title}</Text>
-        <View style={styles.iconCircle}>
-          <Ionicons name={icon as any} size={15} color={color} />
-        </View>
-      </View>
-      <Text style={styles.summaryCardValue}>{value}</Text>
-      
-      {breakdown1Value || breakdown2Value ? (
-        <View style={styles.breakdownRow}>
-          {breakdown1Value ? (
-            <View style={styles.breakdownItem}>
-              {breakdown1Label ? <Text style={styles.breakdownLabel}>{breakdown1Label}</Text> : null}
-              <Text style={styles.breakdownValue}>{breakdown1Value}</Text>
-            </View>
-          ) : null}
-          {breakdown1Value && breakdown2Value ? <View style={styles.breakdownSeparator} /> : null}
-          {breakdown2Value ? (
-            <View style={styles.breakdownItem}>
-              {breakdown2Label ? <Text style={styles.breakdownLabel}>{breakdown2Label}</Text> : null}
-              <Text style={styles.breakdownValue}>{breakdown2Value}</Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
-
-      <Text style={styles.summaryCardLabel}>{label}</Text>
-    </Pressable>
   );
 }
 
@@ -204,7 +121,7 @@ function LowStockAlerts({ products }: { products: Product[] }) {
         <Text style={styles.sectionTitle}>Reorder Level Alerts</Text>
       </View>
       {products.length === 0 ? (
-        <Text style={{ color: colors.text.muted }}>All products are optimally stocked.</Text>
+        <EmptyState icon="checkmark-circle-outline" title="Stock levels look good" message="No products are currently below their reorder level." />
       ) : (
         <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled>
           {products.map((p, i) => (
@@ -1093,6 +1010,8 @@ export default function DashboardScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [consolidatedInv, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
+  const [hasLoadedWorkspaceSetupData, setHasLoadedWorkspaceSetupData] = useState(false);
   const [allSales, setAllSales] = useState<Invoice[]>([]);
   const [allChallans, setAllChallans] = useState<Challan[]>([]);
   const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlert[]>([]);
@@ -1119,6 +1038,7 @@ export default function DashboardScreen() {
     setActivities(a);
     setContacts(c);
     setProducts(prods);
+    setHasLoadedInitialData(true);
     setLowStockProds(prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder));
 
     // 2. Phase 2: Deferred Heavy Background Loading
@@ -1217,6 +1137,7 @@ export default function DashboardScreen() {
         setConsolidatedInv(invs);
         setAllSales(sales);
         setAllChallans(challans);
+        setHasLoadedWorkspaceSetupData(true);
       } catch (err) {
         console.error('Error in deferred dashboard load:', err);
       }
@@ -1315,22 +1236,27 @@ export default function DashboardScreen() {
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
           <View style={{ gap: 28, paddingBottom: 40 }}>
-            <View style={styles.dashboardKpiStrip}>
-              {[
-                { label: 'Sales revenue', value: `₹${totalRevenue.toLocaleString('en-IN')}`, helper: 'Finalized sales invoices', icon: 'trending-up-outline', color: colors.success },
-                { label: 'Receivables', value: `₹${recInvoice.toLocaleString('en-IN')}`, helper: 'Outstanding from customers', icon: 'wallet-outline', color: recInvoice > 0 ? colors.warning : colors.success },
-                { label: 'Active web orders', value: String(stats.activeWebOrdersCount || 0), helper: 'Awaiting sales processing', icon: 'cart-outline', color: stats.activeWebOrdersCount ? colors.info : colors.success },
-                { label: 'Stock alerts', value: String(lowStockProds.length), helper: 'At or below reorder level', icon: 'alert-circle-outline', color: lowStockProds.length ? colors.danger : colors.success },
-              ].map((metric, index, arr) => (
-                <View key={metric.label} style={[styles.dashboardKpiItem, index < arr.length - 1 && styles.dashboardKpiDivider]}>
-                  <View style={styles.dashboardKpiHeading}>
-                    <Text style={styles.dashboardKpiLabel}>{metric.label}</Text>
-                    <Ionicons name={metric.icon as any} size={15} color={metric.color} />
-                  </View>
-                  <Text style={styles.dashboardKpiValue}>{metric.value}</Text>
-                  <Text style={styles.dashboardKpiHelper}>{metric.helper}</Text>
-                </View>
-              ))}
+            {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
+              <Panel
+                title="Get your workspace ready"
+                subtitle="Start with the essentials. You can add more details and invite your team as your business grows."
+              >
+                <QuickActionGrid
+                  accessibilityLabel="First steps"
+                  items={[
+                    { label: 'Add customers', icon: 'people-outline', onPress: () => router.push('/parties/customers') },
+                    ...(perm.can('inventory:view') ? [{ label: 'Add products', icon: 'cube-outline' as const, onPress: () => router.push('/products') }] : []),
+                    { label: 'Create a sale', icon: 'cart-outline', onPress: () => router.push('/sales-workspace') },
+                    ...(perm.can('rbac:manage') ? [{ label: 'Manage users', icon: 'people-circle-outline' as const, onPress: () => router.push('/rbac') }] : []),
+                  ]}
+                />
+              </Panel>
+            ) : null}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+              <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" />
+              <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} />
+              <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} />
+              <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} />
             </View>
 
             <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
@@ -1347,19 +1273,16 @@ export default function DashboardScreen() {
 
             <View style={styles.quickActionsBar}>
               <Text style={styles.quickActionsLabel}>Quick actions</Text>
-              <View style={styles.quickActionsRow}>
-                {[
-                  { label: 'Sales workspace', icon: 'cart-outline', route: '/sales-workspace' },
-                  { label: 'Challans', icon: 'document-text-outline', route: '/sales-workspace?tab=challans' },
-                  { label: 'MR My Day', icon: 'today-outline', route: '/mr-my-day' },
-                  { label: 'Sales intelligence', icon: 'flash-outline', route: '/sales-intelligence' },
-                ].map((item) => (
-                  <Pressable key={item.label} style={({ pressed }) => [styles.quickAction, pressed && styles.quickActionPressed]} onPress={() => router.push(item.route as any)}>
-                    <Ionicons name={item.icon as any} size={16} color={colors.primary} />
-                    <Text style={styles.quickActionLabel}>{item.label}</Text>
-                  </Pressable>
-                ))}
-              </View>
+              <QuickActionGrid
+                items={[
+                  { label: 'Sales', icon: 'cart-outline', onPress: () => router.push('/sales-workspace') },
+                  { label: 'Customers', icon: 'people-outline', onPress: () => router.push('/parties/customers') },
+                  ...(perm.can('inventory:view') ? [{ label: 'Products & stock', icon: 'cube-outline' as const, onPress: () => router.push('/inventories') }] : []),
+                  ...(perm.can('manufacturing:view') ? [{ label: 'Manufacturing', icon: 'construct-outline' as const, onPress: () => router.push('/manufacturing') }] : []),
+                  ...(perm.can('mr:view') ? [{ label: 'My field work', icon: 'today-outline' as const, onPress: () => router.push('/mr-my-day') }] : []),
+                  ...(perm.can('report:view') ? [{ label: 'Reports', icon: 'bar-chart-outline' as const, onPress: () => router.push('/reports') }] : []),
+                ]}
+              />
             </View>
 
             <View style={styles.chartsFeedRow}>
@@ -1393,24 +1316,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, width: '100%', maxWidth: 1200, alignSelf: 'center' },
   heading: { ...Typography.display, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
   subheading: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.lg },
-  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.md },
-  metricCard: { flexGrow: 1, flexShrink: 1, flexBasis: 240, maxWidth: 340, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0 },
-  metricHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  metricTitle: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
-  metricValue: { ...Typography.display, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
-  metricTrend: { ...Typography.bodySm, fontWeight: '600' },
-  metricFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Spacing.xs },
-  metricSubtext: { ...Typography.caption, color: colors.text.muted },
-  summaryCard: { flexGrow: 1, flexShrink: 1, flexBasis: 240, maxWidth: 340, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0 },
-  summaryCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  summaryCardTitle: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted },
-  summaryCardValue: { ...Typography.h1, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
-  summaryCardLabel: { ...Typography.caption, color: colors.text.secondary },
-  breakdownRow: { flexDirection: 'row', gap: 12, marginTop: 8, marginBottom: 8, alignItems: 'center' },
-  breakdownItem: { flex: 1 },
-  breakdownLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' },
-  breakdownValue: { ...Typography.body, fontWeight: '700', color: colors.text.primary, marginTop: 2 },
-  breakdownSeparator: { width: 1, backgroundColor: colors.border, alignSelf: 'stretch', marginVertical: 2 },
   chartLegend: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: Spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
@@ -1428,19 +1333,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   pulseValue: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
   pulseLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 3 },
   pulseDivider: { width: 1, minHeight: 38, backgroundColor: colors.border, alignSelf: 'center' },
-  dashboardKpiStrip: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: 14, paddingHorizontal: 6 },
-  dashboardKpiItem: { flexGrow: 1, flexShrink: 1, flexBasis: 190, minWidth: 170, paddingHorizontal: 16, paddingVertical: 4 },
-  dashboardKpiDivider: { borderRightWidth: 1, borderRightColor: colors.border },
-  dashboardKpiHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  dashboardKpiLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
-  dashboardKpiValue: { ...Typography.h1, fontWeight: '700', color: colors.text.primary, marginTop: 7 },
-  dashboardKpiHelper: { ...Typography.caption, color: colors.text.muted, fontWeight: '500', marginTop: 2 },
   quickActionsBar: { gap: 8 },
   quickActionsLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
-  quickActionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  quickAction: { minHeight: 36, borderRadius: Radius.sm, backgroundColor: 'transparent', paddingHorizontal: 10, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  quickActionPressed: { backgroundColor: colors.bg.cardHover },
-  quickActionLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   chartsFeedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, width: '100%' },
   chartWrapper: { flexGrow: 2, flexShrink: 1, flexBasis: 500 },
   feedWrapper: { flexGrow: 1, flexShrink: 1, flexBasis: 350 },
