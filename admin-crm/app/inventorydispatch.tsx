@@ -376,11 +376,18 @@ export default function InventoryDispatchScreen() {
                 </TouchableOpacity>
               ))}
               {challans.length === 0 && !challanLoading ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, padding: 12 }}>No eligible posted Sale Challans found.</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, padding: 12 }}>
+                  {challanHasMore ? 'No eligible Challans on this page. Load more to continue.' : 'No eligible posted Sale Challans found.'}
+                </Text>
               ) : null}
             </ScrollView>
           </View>
           {challanLoading ? <Text style={{ ...Typography.caption, color: colors.text.secondary, paddingBottom: 8 }}>Loading Challans…</Text> : null}
+          {challanHasMore ? (
+            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12, borderRadius: 8, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Load more Challans</Text>
+            </TouchableOpacity>
+          ) : null}
 
           <Text style={styles.inputLabel}>Transporter Name</Text>
           <TextInput style={styles.input} value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />
