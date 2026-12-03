@@ -84,6 +84,7 @@ export default function ManufacturingScreen() {
   const [loadingMoreMaterials, setLoadingMoreMaterials] = useState(false);
   const [hasMoreMaterials, setHasMoreMaterials] = useState(false);
   const loadingMoreMaterialsRef = useRef(false);
+  const materialsRequestRef = useRef(0);
   const [entries, setEntries] = useState<RawMaterialEntry[]>([]);
   const [boms, setBoms] = useState<BillOfMaterials[]>([]);
   const [batches, setBatches] = useState<BatchProduction[]>([]);
@@ -372,9 +373,11 @@ export default function ManufacturingScreen() {
   const fetchDataset = useCallback(async (key: string) => {
     if (loadedRef.current.has(key)) return;
     loadedRef.current.add(key);
+    let materialsRequestId = 0;
     try {
       switch (key) {
         case 'materials': {
+          materialsRequestId = ++materialsRequestRef.current;
           const res = await api.getRawMaterials(
             mfgUnitFilter === 'all' ? undefined : mfgUnitFilter,
             undefined,
@@ -382,6 +385,7 @@ export default function ManufacturingScreen() {
             1,
             50
           );
+          if (materialsRequestId !== materialsRequestRef.current) return;
           const list = Array.isArray(res) ? res : (res?.data || []);
           const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
           setMaterials(list);
@@ -458,6 +462,7 @@ export default function ManufacturingScreen() {
         }
       }
     } catch (err: any) {
+      if (key === 'materials' && materialsRequestId !== materialsRequestRef.current) return;
       loadedRef.current.delete(key); // allow retry on failure
       showToast(err?.message || `Unable to load manufacturing data: ${key}`, 'error');
     }
@@ -492,6 +497,7 @@ export default function ManufacturingScreen() {
   const handleLoadMoreMaterials = async () => {
     if (loadingMoreMaterialsRef.current || !hasMoreMaterials) return;
     loadingMoreMaterialsRef.current = true;
+    const requestId = materialsRequestRef.current;
     setLoadingMoreMaterials(true);
     try {
       const nextPage = materialsPage + 1;
@@ -502,6 +508,7 @@ export default function ManufacturingScreen() {
         nextPage,
         50
       );
+      if (requestId !== materialsRequestRef.current) return;
       const list = Array.isArray(res) ? res : (res?.data || []);
       const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
       setMaterials(prev => {
@@ -586,14 +593,9 @@ export default function ManufacturingScreen() {
         loadedRef.current.delete('materials');
         loadedRef.current.delete('entries');
         Promise.all([
-          api.getRawMaterials(mfgUnitFilter === 'all' ? undefined : mfgUnitFilter),
-          api.getRawMaterialEntries(),
-        ]).then(([rms, ents]) => {
-          setMaterials(rms);
-          setEntries(ents);
-        }).catch((err: any) => {
-          showToast(err?.message || 'Unable to refresh manufacturing inventory data.', 'error');
-        });
+          fetchDataset('materials'),
+          fetchDataset('entries'),
+        ]);
       }, 800);
     });
 
@@ -602,7 +604,7 @@ export default function ManufacturingScreen() {
       sub4.remove(); sub5.remove(); sub6.remove();
       if (inventoryDebounceRef.current) clearTimeout(inventoryDebounceRef.current);
     };
-  }, [mfgUnitFilter, showToast]);
+  }, [mfgUnitFilter, showToast, fetchDataset]);
 
   const refreshCurrentTab = useCallback(() => {
     loadedRef.current.clear();
