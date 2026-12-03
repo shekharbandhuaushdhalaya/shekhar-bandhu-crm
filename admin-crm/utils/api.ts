@@ -833,8 +833,13 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/inventories?search=${encodeURIComponent(search)}`);
     return res.json();
   }
-  async getConsolidatedInventory(search = ''): Promise<ConsolidatedInventory[]> {
-    const res = await this.request(`${API_BASE}/inventory-entries/consolidated?search=${encodeURIComponent(search)}`);
+  async getConsolidatedInventory(search?: string): Promise<ConsolidatedInventory[]>;
+  async getConsolidatedInventory(search: string, page: number, limit: number): Promise<{ items: ConsolidatedInventory[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getConsolidatedInventory(search = '', page?: number, limit?: number): Promise<ConsolidatedInventory[] | { items: ConsolidatedInventory[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ search });
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/inventory-entries/consolidated?${params.toString()}`);
     return res.json();
   }
   async getInventoryReconciliation(filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<any> {
@@ -1190,11 +1195,15 @@ class ApiClient {
   }
 
   // --- Inventory Entries (Direct Stock adjustments) ---
-  async getInventoryEntries(warehouseId?: string, search = "", showZero = false): Promise<InventoryEntry[]> {
-    let url = `${API_BASE}/inventory-entries?search=${encodeURIComponent(search)}`;
-    if (warehouseId && warehouseId !== "all") url += `&warehouseId=${encodeURIComponent(warehouseId)}`;
-    if (showZero) url += `&showZero=true`;
-    const res = await this.request(url);
+  async getInventoryEntries(warehouseId?: string, search?: string, showZero?: boolean): Promise<InventoryEntry[]>;
+  async getInventoryEntries(warehouseId: string | undefined, search: string, showZero: boolean, page: number, limit: number): Promise<{ items: InventoryEntry[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getInventoryEntries(warehouseId?: string, search = '', showZero = false, page?: number, limit?: number): Promise<InventoryEntry[] | { items: InventoryEntry[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ search });
+    if (warehouseId && warehouseId !== 'all') params.set('warehouseId', warehouseId);
+    if (showZero) params.set('showZero', 'true');
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/inventory-entries?${params.toString()}`);
     return res.json();
   }
   async getFinishedGoodsExpiryAlerts(days = 30): Promise<{ alerts: ExpiryAlert[]; total: number; expiredCount: number; expiringSoonCount: number }> {
