@@ -240,6 +240,7 @@ export default function GoodsReceivedNotesScreen() {
           contentContainerStyle={styles.listContent}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setPage(1); setRefreshing(true); }} />}
           onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
+            hasMore={page < totalPages}
           loadMoreThreshold={0.45}
           ListEmptyComponent={<EmptyState title="No GRNs found" message="No goods received notes match the selected filter." />}
           isLoadingMore={loadingMore}
