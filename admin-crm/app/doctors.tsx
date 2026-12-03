@@ -43,6 +43,7 @@ export default function DoctorsScreen() {
   const [totalDoctors, setTotalDoctors] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const requestSequence = useRef(0);
+  const loadMoreLock = useRef(false);
   const refreshRequestSequence = useRef(0);
 
   // Classification Matrix & Events
@@ -119,7 +120,7 @@ export default function DoctorsScreen() {
     } catch (err: any) {
       if (requestId === requestSequence.current) showToast(err.message || 'Failed to load doctors', 'error');
     } finally {
-      if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); }
+      if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); loadMoreLock.current = false; }
     }
   }, [debouncedSearch, selectedCategory, showToast]);
 
@@ -169,7 +170,8 @@ export default function DoctorsScreen() {
   }, [activeTab, loadDoctors, loadMatrix, loadEvents]);
 
   const handleLoadMore = () => {
-    if (!loadingMore && page < totalPages) {
+    if (!loadingMore && !loadMoreLock.current && page < totalPages) {
+      loadMoreLock.current = true;
       loadDoctors(page + 1, true);
     }
   };
