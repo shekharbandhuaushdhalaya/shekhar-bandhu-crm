@@ -93,7 +93,6 @@ export default function SalesIntelligence() {
           icon="refresh"
           onPress={load}
           variant="secondary"
-          loading={loading}
         />
       </View>
       <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
