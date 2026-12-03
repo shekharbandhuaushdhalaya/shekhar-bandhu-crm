@@ -1757,8 +1757,11 @@ class ApiClient {
   }
 
   // --- Complaints & Returns ---
-  async getComplaints(status = 'all', type = 'all', search = ''): Promise<Complaint[]> {
-    const res = await this.request(`${API_BASE}/complaints?status=${status}&type=${type}&search=${encodeURIComponent(search)}`);
+  async getComplaints(status = 'all', type = 'all', search = '', page?: number, limit?: number): Promise<Complaint[] | { items: Complaint[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ status, type, search });
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/complaints?${params.toString()}`);
     return res.json();
   }
   async createComplaint(data: Partial<Complaint>): Promise<Complaint> {
@@ -1775,8 +1778,11 @@ class ApiClient {
   }
 
   // --- Samples ---
-  async getSamples(status = 'all', search = ''): Promise<Sample[]> {
-    const res = await this.request(`${API_BASE}/samples?status=${status}&search=${encodeURIComponent(search)}`);
+  async getSamples(status = 'all', search = '', page?: number, limit?: number): Promise<Sample[] | { items: Sample[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ status, search });
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/samples?${params.toString()}`);
     return res.json();
   }
   async createSample(data: Partial<Sample>): Promise<Sample> {
