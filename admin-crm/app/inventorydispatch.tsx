@@ -12,6 +12,7 @@ import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../c
 import { ListToolbar } from '../components/ListToolbar';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { AppModal } from '../components/AppModal';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -28,7 +29,6 @@ export default function InventoryDispatchScreen() {
   const [dispatchHasMore, setDispatchHasMore] = useState(true);
   const [dispatchLoadingMore, setDispatchLoadingMore] = useState(false);
   const [dispatchStatusCounts, setDispatchStatusCounts] = useState<Record<string, number>>({});
-  const dispatchPageLockRef = useRef(false);
   const dispatchPageSize = 25;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -63,7 +63,6 @@ export default function InventoryDispatchScreen() {
     const requestId = ++loadRequestRef.current;
     setLoadError('');
     try {
-      dispatchPageLockRef.current = false;
       setDispatchPage(1);
       setDispatchHasMore(true);
       const [dispatchResult, dead, allChallans] = await Promise.all([
@@ -88,8 +87,7 @@ export default function InventoryDispatchScreen() {
   }, [dispStatusFilter, debouncedDispSearch]);
 
   const loadMoreDispatches = useCallback(async () => {
-    if (dispatchPageLockRef.current || !dispatchHasMore || loading || dispatchLoadingMore) return;
-    dispatchPageLockRef.current = true;
+    if (!dispatchHasMore || loading || dispatchLoadingMore) return;
     const requestId = loadRequestRef.current;
     const nextPage = dispatchPage + 1;
     setDispatchLoadingMore(true);
@@ -108,13 +106,18 @@ export default function InventoryDispatchScreen() {
       if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load more dispatches');
     } finally {
       if (requestId === loadRequestRef.current) {
-        dispatchPageLockRef.current = false;
         setDispatchLoadingMore(false);
       }
     }
   }, [dispatchHasMore, loading, dispatchLoadingMore, dispatchPage, dispStatusFilter, debouncedDispSearch]);
 
   useEffect(() => { load(); }, [load]);
+
+  const handleLoadMoreDispatches = useInfiniteScrollTrigger(
+    loadMoreDispatches,
+    loading || dispatchLoadingMore,
+    dispatchHasMore,
+  );
   const onRefresh = useCallback(async () => {
     const requestId = ++refreshRequestRef.current;
     api.clearCache();
@@ -184,7 +187,7 @@ export default function InventoryDispatchScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-          if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) loadMoreDispatches();
+          if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) handleLoadMoreDispatches();
         }}
         scrollEventThrottle={300}>
 
