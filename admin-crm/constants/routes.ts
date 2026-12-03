@@ -28,7 +28,6 @@ export interface NavigationGroupMetadata {
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
   { key: 'sales', label: 'Sales & Orders', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence'] },
   { key: 'field-team', label: 'CRM & Field Operations', icon: 'people-outline', defaultPath: '/parties/customers', routePaths: ['/parties/customers', '/leads', '/contacts', '/doctors', '/medicalreps', '/mr-my-day', '/campaigns', '/queries', '/salescrm', '/pipeline'] },
-  { key: 'manufacturing', label: 'Manufacturing & BMR', icon: 'hammer-outline', defaultPath: '/manufacturing', routePaths: ['/manufacturing'] },
   { key: 'inventory', label: 'Inventory Operations', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing'] },
   { key: 'purchasing', label: 'Procurement', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/grn', '/invoices/purchase'] },
   { key: 'finance', label: 'Finance & GST', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/credit-notes', '/gst-returns', '/ageing'] },
