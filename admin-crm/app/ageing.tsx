@@ -9,6 +9,7 @@ import { Spacing, Radius, LightColors, Shadows, Typography } from '../constants/
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { AppModal } from '../components/AppModal';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export default function AgeingScreen() {
   const { colors } = useTheme();
@@ -18,8 +19,12 @@ export default function AgeingScreen() {
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [totalCustomers, setTotalCustomers] = useState(0);
   const [data, setData] = useState<{ summary: any; customers: any[] }>({
-    summary: { b0_30: 0, b31_60: 0, b61_90: 0, b90_plus: 0 },
+    summary: { notDue: 0, b0_30: 0, b31_60: 0, b61_90: 0, b90_plus: 0, totalOutstanding: 0 },
     customers: []
   });
 
@@ -35,19 +40,45 @@ export default function AgeingScreen() {
 
   const loadData = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
-    setLoading(true);
+    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
     try {
-      const res = await api.getReceivableAgeing();
-      if (requestId === loadRequestRef.current) setData(res);
-    } catch (err: any) {
+      const res = await api.getReceivableAgeing(1, 50);
       if (requestId === loadRequestRef.current) {
-        alert(err.message || 'Failed to load ageing report');
+        setData({ summary: res.summary, customers: res.customers || [] });
+        setTotalCustomers(res.total ?? (res.customers || []).length);
+        setPage(res.page || 1);
+        setHasMore((res.page || 1) < (res.totalPages || 1));
       }
+    } catch (err: any) {
+      if (requestId === loadRequestRef.current) alert(err.message || 'Failed to load ageing report');
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, []);
 
+  const loadMoreCustomers = useCallback(async () => {
+    if (!hasMore || loadingMore || loading) return;
+    const requestId = loadRequestRef.current;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const res = await api.getReceivableAgeing(nextPage, 50);
+      if (requestId !== loadRequestRef.current) return;
+      setData(previous => {
+        const existing = new Set(previous.customers.map(customer => customer.customerName));
+        return { ...previous, customers: [...previous.customers, ...(res.customers || []).filter((customer: any) => !existing.has(customer.customerName))] };
+      });
+      setPage(nextPage);
+      setHasMore(nextPage < (res.totalPages || nextPage));
+      setTotalCustomers(res.total ?? totalCustomers);
+    } catch (err: any) {
+      if (requestId === loadRequestRef.current) alert(err.message || 'Failed to load more customers');
+    } finally {
+      if (requestId === loadRequestRef.current) setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, loading, page, totalCustomers]);
+
+  const handleLoadMore = useInfiniteScrollTrigger(loadMoreCustomers, loading || loadingMore, hasMore);
   useEffect(() => {
     loadData();
     return () => {
@@ -182,6 +213,8 @@ export default function AgeingScreen() {
     <ScrollView
       style={styles.container}
       contentContainerStyle={{ padding: Spacing.lg }}
+      scrollEventThrottle={300}
+      onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) handleLoadMore(); }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: Spacing.sm }}>
@@ -232,7 +265,7 @@ export default function AgeingScreen() {
       </View>
 
       {/* Customer Wise breakdown */}
-      <Text style={styles.sectionTitle}>Breakdown By Customer ({data.customers.length})</Text>
+      <Text style={styles.sectionTitle}>Breakdown By Customer ({totalCustomers})</Text>
       
       {data.customers.map((cust, idx) => (
         <View key={idx} style={styles.customerBlock}>
@@ -267,6 +300,8 @@ export default function AgeingScreen() {
           <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>No outstanding invoices found.</Text>
         </View>
       )}
+
+      {loadingMore ? <View style={{ padding: 14, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more customers…</Text></View> : null}
 
       {/* Bill-Wise Allocation Modal */}
       <AppModal
