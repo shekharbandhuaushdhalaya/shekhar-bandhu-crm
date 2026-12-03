@@ -40,8 +40,9 @@ interface DataTableProps<T> {
   containerStyle?: ViewStyle;
   
   // Lazy Loading Props
-  onLoadMore?: () => void;
+  onLoadMore?: () => void | Promise<unknown>;
   isLoadingMore?: boolean;
+  hasMore?: boolean;
 
   // Empty State Action
   emptyStateActionLabel?: string;
@@ -68,12 +69,13 @@ function DataTableInner<T>({
   containerStyle,
   onLoadMore,
   isLoadingMore = false,
+  hasMore = true,
   emptyStateActionLabel,
   onEmptyStateAction,
 }: DataTableProps<T>) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore || isLoading);
+  const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore || isLoading, hasMore);
   const isMobile = width < 768;
   
   const visibleColumns = React.useMemo(() => {
