@@ -100,15 +100,15 @@ export default function GoodsReceivedNotesScreen() {
   const load = useCallback(async (showRefresh = false) => {
     const requestId = ++loadRequestSequence.current;
     if (!canView) { setLoading(false); setRefreshing(false); return; }
-    if (showRefresh) setRefreshing(true);
+    if (showRefresh) { setRefreshing(true); if (page !== 1) setPage(1); }
     if (page === 1 && !showRefresh) setLoading(true);
     if (page > 1) setLoadingMore(true);
     setError('');
     try {
-      const result = await api.getGoodsReceivedNotes({ search: search.trim(), status, page, limit: 20 });
+      const result = await api.getGoodsReceivedNotes({ search: search.trim(), status, page: showRefresh ? 1 : page, limit: 20 });
       if (requestId !== loadRequestSequence.current) return;
       setItems(previous => {
-        if (page === 1) return result.items || [];
+        if (showRefresh || page === 1) return result.items || [];
         const merged = new Map(previous.map(item => [item._id, item]));
         (result.items || []).forEach(item => merged.set(item._id, item));
         return Array.from(merged.values());
