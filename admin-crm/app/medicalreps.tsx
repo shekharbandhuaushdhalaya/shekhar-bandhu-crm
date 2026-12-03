@@ -211,7 +211,7 @@ export default function MedicalRepsScreen() {
   const loadAttendance = useCallback(async (mrId: string) => {
     if (!mrId) return;
     const requestId = ++activityRequestRef.current;
-    activityPageLockRef.current = false;
+
     setAttendancePage(1);
     setAttendanceHasMore(false);
     try {
@@ -225,7 +225,7 @@ export default function MedicalRepsScreen() {
   const loadVisits = useCallback(async (mrId: string) => {
     if (!mrId) return;
     const requestId = ++activityRequestRef.current;
-    activityPageLockRef.current = false;
+
     setVisitsPage(1);
     setVisitsHasMore(false);
     try {
@@ -239,7 +239,7 @@ export default function MedicalRepsScreen() {
   const loadExpenses = useCallback(async (mrId: string) => {
     if (!mrId) return;
     const requestId = ++activityRequestRef.current;
-    activityPageLockRef.current = false;
+
     setExpensesPage(1);
     setExpensesHasMore(false);
     try {
