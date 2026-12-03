@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const SalesReturn = require('../../models/SalesReturn');
 const {
   createSalesReturn, postSalesReturn, reverseSalesReturn, dispositionSalesReturnItem
@@ -25,9 +26,26 @@ function statusFor(error) {
 router.get('/', authorize('salesreturn:view'), async (req, res) => {
   try {
     const filter = {};
-    if (req.query.status && req.query.status !== 'all') filter.status = req.query.status;
-    if (req.query.challanId) filter.challanId = req.query.challanId;
-    if (req.query.customerId) filter.customerId = req.query.customerId;
+    const allowedStatuses = ['draft', 'posted', 'reversed', 'cancelled'];
+    const status = typeof req.query.status === 'string' ? req.query.status : '';
+    if (status && status !== 'all') {
+      if (!allowedStatuses.includes(status)) {
+        return res.status(400).json({ error: 'Invalid sales return status filter' });
+      }
+      filter.status = status;
+    }
+
+    // Convert user-supplied identifiers to validated ObjectIds before they enter
+    // the MongoDB filter. This prevents query operators or objects being supplied.
+    for (const field of ['challanId', 'customerId']) {
+      const value = req.query[field];
+      if (value !== undefined && value !== '') {
+        if (typeof value !== 'string' || !/^[a-fA-F0-9]{24}$/.test(value) || !mongoose.Types.ObjectId.isValid(value)) {
+          return res.status(400).json({ error: `Invalid ${field} filter` });
+        }
+        filter[field] = new mongoose.Types.ObjectId(value);
+      }
+    }
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const [items, total] = await Promise.all([
