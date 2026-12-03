@@ -267,15 +267,20 @@ export default function RawMaterialModal({
         <View style={[styles.modalContainer, { maxWidth: 640 }]}>
           {/* Header */}
           <View style={styles.modalHeader}>
-            <View>
+            <View style={{ flex: 1, minWidth: 0, paddingRight: 8 }}>
               <Text style={styles.modalTitle}>
                 {editingMaterialId ? 'Edit Material / Item' : 'Define New Material / Item'}
               </Text>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
+              <Text numberOfLines={2} ellipsizeMode="tail" style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
                 Raw Materials Master • Supports Herbs, Packaging (Boxes/Bottles/Labels), Excipients (Sugar/Salt), Oils & Minerals
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Close material form"
+              style={{ width: 40, height: 40, minWidth: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md }}
+            >
               <Ionicons name="close" size={22} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
