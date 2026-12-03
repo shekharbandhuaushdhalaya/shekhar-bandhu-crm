@@ -5,7 +5,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, Modal, ActivityIndicator, useWindowDimensions, RefreshControl, Pressable, Platform, Alert, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import AyurvedicLoader from '../components/AyurvedicLoader';
 import { useToast } from '../utils/ToastContext';
 import { useConfirm } from '../utils/ConfirmContext';
@@ -36,6 +36,8 @@ import CoAModal from './manufacturing/modals/CoAModal';
 import PharmacopoeiaModal from './manufacturing/modals/PharmacopoeiaModal';
 import ManufacturingUnitModal from './manufacturing/modals/ManufacturingUnitModal';
 import { createStyles } from './manufacturing/manufacturingStyles';
+import { WorkspaceTabs } from '../components/WorkspacePrimitives';
+import { MANUFACTURING_TABS, parseManufacturingTab, type ManufacturingTab } from '../constants/manufacturingTabs';
 
 import RawMaterialsTab from './manufacturing/components/RawMaterialsTab';
 import BatchProductionsTab from './manufacturing/components/BatchProductionsTab';
@@ -64,7 +66,11 @@ export default function ManufacturingScreen() {
   const isDesktop = winWidth > 768;
   const { showToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<'materials' | 'batches' | 'scheduler' | 'units' | 'mrp'>('materials');
+  // The active tab lives in the URL (/manufacturing?tab=batches) so it can be linked, bookmarked,
+  // opened from the sidebar, and restored with the browser Back button.
+  const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
+  const activeTab: ManufacturingTab = parseManufacturingTab(tabParam);
+  const setActiveTab = useCallback((id: ManufacturingTab) => router.setParams({ tab: id }), [router]);
   const [mrpData, setMrpData] = useState<MrpResponse | null>(null);
   const [mrpLoading, setMrpLoading] = useState(false);
   const [mrpCreatingPlan, setMrpCreatingPlan] = useState(false);
@@ -1946,27 +1952,11 @@ export default function ManufacturingScreen() {
         title="Manufacturing"
         subtitle="Manage BOMs, production batches, MRP, and manufacturing units."
       />
-      {/* Sub tabs Row */}
-      <View style={styles.tabRow}>
-        {[
-          { id: 'materials', label: 'Raw Materials & Batches', icon: 'leaf-outline' },
-          { id: 'batches', label: 'Production Runs (BMR)', icon: 'hammer-outline' },
-          { id: 'scheduler', label: 'Production Timeline', icon: 'calendar-outline' },
-          { id: 'mrp', label: 'Material Requirements Plan (MRP)', icon: 'cart-outline' },
-          { id: 'units', label: 'Manufacturing Units', icon: 'business-outline' },
-        ].map(t => (
-          <TouchableOpacity
-            key={t.id}
-            style={[styles.tabButton, activeTab === t.id && { borderBottomColor: colors.primary, borderBottomWidth: 3 }]}
-            onPress={() => setActiveTab(t.id as any)}
-          >
-            <Ionicons name={t.icon as any} size={15} color={activeTab === t.id ? colors.primary : colors.text.secondary} />
-            <Text style={[styles.tabText, activeTab === t.id && { color: colors.primary, fontWeight: '700' }]}>
-              {t.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <WorkspaceTabs
+        tabs={MANUFACTURING_TABS.map(tab => ({ id: tab.id, label: tab.label, icon: tab.icon as any }))}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
       {/* Trace Lookup Bar */}
       <View style={[styles.card, { margin: Spacing.lg, marginBottom: 0, padding: 10, flexDirection: 'row', gap: 8, alignItems: 'center' }]}>

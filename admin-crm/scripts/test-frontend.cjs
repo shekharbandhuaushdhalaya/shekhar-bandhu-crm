@@ -29,6 +29,8 @@ try {
     'utils/ayurvedicHerbs.ts',
     'utils/status.ts',
     'utils/avatar.ts',
+    'constants/manufacturingTabs.ts',
+    'constants/routes.ts',
     'components/ErrorBoundary.tsx'
   ]);
 
@@ -42,6 +44,7 @@ try {
       'tests/ayurvedicHerbs.test.cjs',
       'tests/status.test.cjs',
       'tests/avatar.test.cjs',
+      'tests/manufacturingTabs.test.cjs',
       'tests/errorBoundary.test.cjs'
     ]);
   }
