@@ -489,6 +489,8 @@ export default function ManufacturingScreen() {
         });
         setBatchesPage(nextPage);
       }
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to load more production batches.', 'error');
     } finally {
       loadingBatchesRef.current = false;
     }
