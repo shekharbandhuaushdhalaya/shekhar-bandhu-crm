@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: security-${{ github.workflow }}-${{ github.ref }}
@@ -29,30 +29,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: ${{ matrix.directory }}/package-lock.json
-      - name: Regenerate Admin lockfile candidate
-        if: matrix.directory == 'admin-crm'
-        working-directory: admin-crm
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Commit regenerated Admin lockfile to staging branch
-        if: matrix.directory == 'admin-crm' && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'integration/ui-consolidation-2026-12' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add admin-crm/package-lock.json
-          if git diff --cached --quiet; then
-            echo "Generated lockfile is already committed."
-          else
-            git commit -m "fix(admin): commit regenerated dependency lockfile"
-            git push origin HEAD:integration/ui-consolidation-2026-12
-          fi
       - name: Install locked dependencies
         working-directory: ${{ matrix.directory }}
         run: npm ci
@@ -67,14 +49,6 @@ jobs:
           npm run typecheck
           npm test
           npm run build
-      - name: Upload generated Admin lockfile candidate
-        if: always() && matrix.directory == 'admin-crm'
-        uses: actions/upload-artifact@v4
-        with:
-          name: admin-lockfile-candidate
-          path: admin-crm/package-lock.json
-          if-no-files-found: error
-          retention-days: 2
 
   secret-scan:
     name: Gitleaks secret scan
