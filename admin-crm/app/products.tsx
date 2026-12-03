@@ -76,6 +76,7 @@ export default function ProductsScreen() {
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestId.current;
+    setLoadingMore(false);
     try {
       const res = await api.getProducts(search, '', 1, 50);
       if (requestId !== loadRequestId.current) return;
@@ -119,7 +120,7 @@ export default function ProductsScreen() {
         showToast(e?.message || 'Unable to load more products. Please retry.', 'error');
       }
     } finally {
-      setLoadingMore(false);
+      if (requestId === loadRequestId.current) setLoadingMore(false);
     }
   };
 
