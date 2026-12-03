@@ -1,4 +1,5 @@
 import { ListToolbar } from '../components/ListToolbar';
+import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
@@ -261,17 +262,20 @@ function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: 
   };
 
   return (
-    <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.dialogSheet}>
-          <Pressable style={styles.dialogContainer}>
-            <View style={styles.dialogHeader}>
-              <Text style={styles.dialogTitle}>{warehouse ? 'Edit Warehouse' : 'Add New Warehouse'}</Text>
-              <TouchableOpacity onPress={onClose}>
-                <Ionicons name="close" size={24} color={colors.text.muted} />
-              </TouchableOpacity>
-            </View>
-
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title={warehouse ? 'Edit Warehouse' : 'Add New Warehouse'}
+      size="md"
+      scrollable={false}
+      loading={loading}
+      footer={[
+        ...(warehouse?._id ? [{ label: 'Delete', variant: 'danger' as const, onPress: handleDelete, disabled: loading }] : []),
+        { label: 'Cancel', variant: 'secondary' as const, onPress: onClose, disabled: loading },
+        { label: loading ? 'Saving...' : 'Save', variant: 'primary' as const, onPress: handleSave, loading },
+      ]}
+    >
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
             <ScrollView style={{ maxHeight: 400, marginVertical: Spacing.sm }} showsVerticalScrollIndicator={true}>
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
@@ -318,23 +322,8 @@ function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: 
               </View>
             </ScrollView>
 
-            <View style={styles.dialogActions}>
-              {warehouse && warehouse._id ? (
-                <TouchableOpacity style={[styles.dialogCancel, { borderColor: colors.danger, marginRight: 'auto' }]} onPress={handleDelete} disabled={loading}>
-                  <Text style={{ color: colors.danger }}>Delete</Text>
-                </TouchableOpacity>
-              ) : null}
-              <TouchableOpacity style={styles.dialogCancel} onPress={onClose} disabled={loading}>
-                <Text style={{ color: colors.text.secondary }}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{loading ? 'Saving...' : 'Save'}</Text>
-              </TouchableOpacity>
-            </View>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </Pressable>
-    </Modal>
+          </KeyboardAvoidingView>
+    </AppModal>
   );
 }
 
@@ -1581,7 +1570,6 @@ export default function InventoriesScreen() {
 
   return (
     <View style={styles.screen}>
-
       <View style={styles.innerContainer}>
         {/* Metrics Cards Bar */}
         <View style={styles.summaryBar}>
