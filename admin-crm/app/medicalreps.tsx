@@ -761,10 +761,6 @@ export default function MedicalRepsScreen() {
   const renderMrList = () => (
     <View style={{ flex: 1 }}>
       <View style={{ marginBottom: Spacing.md }}>
-        <View style={{ marginBottom: Spacing.sm }}>
-          <Text style={styles.pageSectionTitle}>Medical Representatives</Text>
-          <Text style={styles.pageSectionSubtitle}>Manage your field team and sales targets.</Text>
-        </View>
         <ListToolbar
           containerStyle={{ paddingHorizontal: 0, paddingBottom: 0 }}
           searchPlaceholder="Search name, phone or territory"
