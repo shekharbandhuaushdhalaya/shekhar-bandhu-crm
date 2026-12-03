@@ -11,6 +11,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { useToast } from '../utils/ToastContext';
 import { useConfirm } from '../utils/ConfirmContext';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { AppModal } from '../components/AppModal';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
@@ -38,7 +39,6 @@ export default function SalesCRMScreen() {
   const [samplePage, setSamplePage] = useState(1);
   const [sampleHasMore, setSampleHasMore] = useState(true);
   const [sampleLoadingMore, setSampleLoadingMore] = useState(false);
-  const listPageLockRef = useRef(false);
   const listPageSize = 25;
   const [cmpStatusFilter, setCmpStatusFilter] = useState('all');
   const [cmpTypeFilter, setCmpTypeFilter] = useState('all');
@@ -91,7 +91,6 @@ export default function SalesCRMScreen() {
   const refreshRequestRef = useRef(0);
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
-    listPageLockRef.current = false;
     setComplaintPage(1);
     setSamplePage(1);
     setComplaintLoadingMore(false);
@@ -132,12 +131,10 @@ export default function SalesCRMScreen() {
   }, [cmpStatusFilter, cmpTypeFilter, targetMonth, targetYear, commissionRate, showToast]);
 
   const loadMoreActiveList = useCallback(async () => {
-    if (listPageLockRef.current) return;
     const isComplaints = activeTab === 'complaints';
     const hasMore = isComplaints ? complaintHasMore : sampleHasMore;
     const isLoadingMore = isComplaints ? complaintLoadingMore : sampleLoadingMore;
     if (!hasMore || isLoadingMore) return;
-    listPageLockRef.current = true;
     const requestId = loadRequestRef.current;
     const nextPage = (isComplaints ? complaintPage : samplePage) + 1;
     if (isComplaints) setComplaintLoadingMore(true);
@@ -165,11 +162,14 @@ export default function SalesCRMScreen() {
     } catch (error: any) {
       showToast(error?.message || 'Unable to load more records', 'error');
     } finally {
-      listPageLockRef.current = false;
       if (isComplaints) setComplaintLoadingMore(false);
       else setSampleLoadingMore(false);
     }
   }, [activeTab, complaintHasMore, sampleHasMore, complaintLoadingMore, sampleLoadingMore, complaintPage, samplePage, cmpStatusFilter, cmpTypeFilter, showToast]);
+
+  const activeListHasMore = activeTab === 'complaints' ? complaintHasMore : activeTab === 'samples' ? sampleHasMore : false;
+  const activeListLoadingMore = activeTab === 'complaints' ? complaintLoadingMore : sampleLoadingMore;
+  const handleLoadMoreActiveList = useInfiniteScrollTrigger(loadMoreActiveList, activeListLoadingMore, activeListHasMore);
 
   useEffect(() => { load(); }, [load]);
   const onRefresh = useCallback(async () => {
@@ -322,7 +322,7 @@ export default function SalesCRMScreen() {
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
           if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320 &&
-              (activeTab === 'complaints' || activeTab === 'samples')) loadMoreActiveList();
+              (activeTab === 'complaints' || activeTab === 'samples')) handleLoadMoreActiveList();
         }}
         scrollEventThrottle={300}>
 
