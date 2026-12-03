@@ -130,6 +130,7 @@ export default function PurchaseRequisitionsScreen() {
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setPage(1); setRefreshing(true); }} />}
         onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
+            hasMore={page < totalPages}
         loadMoreThreshold={0.45}
         ListEmptyComponent={<EmptyState title="No requisitions found" message="There are no requisitions in this status." />}
         isLoadingMore={loadingMore}
