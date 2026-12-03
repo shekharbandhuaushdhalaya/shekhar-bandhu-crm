@@ -9,7 +9,6 @@ const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { logAction } = require('../../utils/auditLogger');
 const { escapeRegex } = require('../../utils/escapeRegex');
-const { escapeRegex } = require('../../utils/escapeRegex');
 
 // GET /api/manufacturing/quarantine — List raw material quarantine lots
 router.get('/', authorize('inventory:view'), async (req, res) => {
