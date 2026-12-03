@@ -191,8 +191,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // below) — producing a large blank gap above the tabs. Pin it to its content
   // height instead.
   tabsScrollView: { flexGrow: 0, flexShrink: 0 },
-  tabs: { paddingHorizontal: Spacing.lg, paddingBottom: 1, gap: 4, minHeight: 42, alignItems: 'flex-end' },
-  tab: { minHeight: 44, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tabs: { paddingHorizontal: Spacing.lg, paddingBottom: 1, gap: 12, minHeight: 48, alignItems: 'center' },
+  tab: { minHeight: 44, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
   tabText: { ...Typography.bodySm, fontSize: 12, fontWeight: '600', color: colors.text.secondary },
   tabTextActive: { color: colors.text.primary, fontWeight: '700' },
