@@ -5,7 +5,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
-import { api, Dispatch, DeadStockItem, Challan } from '../utils/api';
+import { api, Dispatch, Challan } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
@@ -55,8 +55,6 @@ export default function InventoryDispatchScreen() {
   const [updatingDisp, setUpdatingDisp] = useState<Dispatch | null>(null);
   const [statusVal, setStatusVal] = useState<Dispatch['status']>('dispatched');
 
-  // ── Dead Stock ──
-  const [deadStock, setDeadStock] = useState<DeadStockItem[]>([]);
   const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
@@ -65,9 +63,8 @@ export default function InventoryDispatchScreen() {
     try {
       setDispatchPage(1);
       setDispatchHasMore(true);
-      const [dispatchResult, dead, allChallans] = await Promise.all([
+      const [dispatchResult, allChallans] = await Promise.all([
         api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize),
-        api.getDeadStock(),
         api.getChallans('', 'all'),
       ]);
       if (requestId !== loadRequestRef.current) return;
@@ -76,7 +73,6 @@ export default function InventoryDispatchScreen() {
       setDispatchPage(1);
       setDispatchHasMore((paginated.page || 1) < (paginated.totalPages || 1));
       setDispatchStatusCounts(paginated.statusCounts || {});
-      setDeadStock(dead);
       const dispatchedChallanIds = new Set(paginated.dispatchedChallanIds || []);
       setChallans(allChallans.filter(c => c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted' && !dispatchedChallanIds.has(c._id)));
     } catch (e: any) {
