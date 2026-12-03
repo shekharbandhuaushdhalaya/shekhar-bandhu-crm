@@ -18,6 +18,9 @@ const router = express.Router();
 router.get('/', authorize('quotation:view'), async (req, res) => {
   try {
     const { search } = req.query;
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
 
     if (search) {
@@ -28,8 +31,17 @@ router.get('/', authorize('quotation:view'), async (req, res) => {
       ];
     }
 
-    const quotations = await Quotation.find(filter).sort({ date: -1, createdAt: -1 }).lean();
-    res.json(quotations);
+    const query = Quotation.find(filter).sort({ date: -1, createdAt: -1 });
+    if (!hasPagination) {
+      const quotations = await query.lean();
+      return res.json(quotations);
+    }
+
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Quotation.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
