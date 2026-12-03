@@ -1719,6 +1719,7 @@ export default function QuotationsScreen() {
             isRefreshing={refreshing}
             onRefresh={onRefresh}
             onLoadMore={loadMore}
+            hasMore={hasMore}
             isLoadingMore={loadingMore}
             onRowPress={(item) => { setSelectedInv(item); setDetailVisible(true); }}
             ListEmptyComponent={
