@@ -2,6 +2,7 @@ const express = require('express');
 const { authorize } = require('../../middleware/authorize');
 const router = express.Router();
 const Complaint = require('../../models/Complaint');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
@@ -25,13 +26,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
     if (typeof type === 'string' && type !== 'all' && type.length <= 40) filter.type = type;
     const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
     if (safeSearch) {
-      const searchPattern = new RegExp(safeSearch.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\    if (status && status !== 'all') filter.status = status;
-    if (type && type !== 'all') filter.type = type;
-    if (search) filter.$or = [
-      { customerName: new RegExp(search, 'i') },
-      { complaintNo: new RegExp(search, 'i') },
-      { invoiceNo: new RegExp(search, 'i') },
-    ];'), 'i');
+      const searchPattern = new RegExp(escapeRegex(safeSearch), 'i');
       filter.$or = [
         { customerName: searchPattern },
         { complaintNo: searchPattern },
