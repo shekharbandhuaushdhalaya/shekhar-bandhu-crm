@@ -12,7 +12,6 @@ import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useToast } from '../utils/ToastContext';
 import { DataTable, Column } from '../components/DataTable';
-import { PageHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
@@ -306,10 +305,6 @@ export default function PricingScreen() {
 
   return (
     <View style={styles.container}>
-      <PageHeader
-        title="Pricing & Discounts"
-        subtitle="Manage product pricing, discount logic, and promos."
-      />
       {/* Stats Strip with Integrated Save All Button */}
       <View style={styles.statsStrip}>
         <View style={styles.statCard}>
