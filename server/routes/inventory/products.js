@@ -37,7 +37,7 @@ router.get('/', authorize('product:view'), async (req, res) => {
     }
 
     const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
     const isPaginated = !isNaN(pageNum) && pageNum > 0;
 
     const rolePerms = await getRolePermissions(req.user.firmRole || req.user.role, req.user.firmId || null);
