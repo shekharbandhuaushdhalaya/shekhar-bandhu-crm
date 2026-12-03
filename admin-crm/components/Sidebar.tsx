@@ -316,7 +316,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           );
           if (visibleItems.length === 0) return null;
 
-          const destination = group.defaultPath.replace(/^\\//, '');
+          const destination = group.defaultPath.slice(1);
           const workspaceItem: NavItem = {
             label: group.label,
             route: destination,
