@@ -148,7 +148,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
 
   const handleSelect = (item: any) => {
     onClose();
-    if (item._type === 'route') router.push(item.path as any);
+    if (item._type === 'route') router.push((item.params ? { pathname: item.path, params: item.params } : item.path) as any);
     else if (item._type === 'customer') router.push({ pathname: '/parties/customers', params: { search: item.name || item.companyName } });
     else if (item._type === 'vendor') router.push({ pathname: '/parties/vendors', params: { search: item.name || item.companyName } });
     else if (item._type === 'product') router.push({ pathname: '/products', params: { search: item.name } });

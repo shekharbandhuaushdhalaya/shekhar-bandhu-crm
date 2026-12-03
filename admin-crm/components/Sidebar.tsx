@@ -1,6 +1,6 @@
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import { useRouter, usePathname } from 'expo-router';
+import { useRouter, usePathname, useGlobalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { useEffect, useState, useRef } from 'react';
@@ -9,6 +9,7 @@ import { usePermission } from '../utils/permissions';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
 import { authStorage } from '../utils/storage';
 import { APP_NAV_GROUPS } from '../constants/routes';
+import { parseManufacturingTab } from '../constants/manufacturingTabs';
 
 const SIDEBAR_EXPANDED_KEY = 'vp_sidebar_expanded_v2';
 
@@ -20,6 +21,7 @@ type NavItem = {
   icon: keyof typeof Ionicons.glyphMap;
   activeIcon: keyof typeof Ionicons.glyphMap;
   permission?: string;
+  params?: Record<string, string>;
 };
 
 type NavGroup = {
@@ -39,6 +41,7 @@ const NAV_GROUPS: NavGroup[] = APP_NAV_GROUPS.map(group => ({
     icon: route.icon as keyof typeof Ionicons.glyphMap,
     activeIcon: (route.activeIcon || route.icon) as keyof typeof Ionicons.glyphMap,
     permission: route.permission,
+    params: route.params,
   })),
 }));
 
@@ -328,6 +331,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
 function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; isOnline?: boolean; logout?: () => void }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useGlobalSearchParams<{ tab?: string }>();
   const { colors, themeMode, toggleTheme } = useTheme();
   const perm = usePermission();
   const styles = useStyles(createSidebarStyles);
@@ -381,13 +385,18 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
       return next;
     });
 
-  const isActive = (route: string) => {
+  const isActive = (route: string, params?: Record<string, string>) => {
     if (route === 'index') return pathname === '/';
-    return pathname.startsWith(`/${route}`);
+    if (!pathname.startsWith(`/${route}`)) return false;
+    // Entries that open a workspace tab are active only for that tab.
+    if (params?.tab) return parseManufacturingTab(searchParams.tab) === params.tab;
+    return true;
   };
 
-  const navigate = (route: string) => {
-    router.push(route === 'index' ? '/' : `/${route}`);
+  const navigate = (route: string, params?: Record<string, string>) => {
+    if (route === 'index') router.push('/');
+    else if (params) router.push({ pathname: `/${route}`, params } as any);
+    else router.push(`/${route}`);
     if (onNavigate) onNavigate();
   };
 
@@ -434,10 +443,10 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
                 <View style={styles.childGroup}>
                   {visibleItems.map((item) => (
                     <NavItemRow
-                      key={item.route}
+                      key={`${item.route}:${item.params?.tab ?? ''}`}
                       item={item}
-                      isActive={isActive(item.route)}
-                      onPress={() => navigate(item.route)}
+                      isActive={isActive(item.route, item.params)}
+                      onPress={() => navigate(item.route, item.params)}
                       colors={colors}
                       styles={styles}
                     />
