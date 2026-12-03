@@ -11,7 +11,6 @@ import { api, Campaign } from '../utils/api';
 import { usePermission } from '../utils/permissions';
 import { useConfirm } from '../utils/ConfirmContext';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
-import { PageHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -291,10 +290,7 @@ export default function CampaignsScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader 
-        title="Marketing Campaigns" 
-        subtitle="Manage email, social media, and Google Ads campaigns."
-      />
+
       {loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={fetchCampaigns}><Text style={{ color: colors.primary, fontWeight: '700', marginTop: 4 }}>Retry</Text></TouchableOpacity></View> : null}
       {/* Stats Bar */}
       <View style={styles.statsRow}>
