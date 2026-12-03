@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { PageHeader } from '../components/PageHeader';
@@ -87,6 +87,7 @@ export default function GoodsReceivedNotesScreen() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [decision, setDecision] = useState<'verified' | 'rejected'>('verified');
   const [notes, setNotes] = useState('');
@@ -98,12 +99,19 @@ export default function GoodsReceivedNotesScreen() {
   const load = useCallback(async (showRefresh = false) => {
     const requestId = ++loadRequestSequence.current;
     if (!canView) { setLoading(false); setRefreshing(false); return; }
-    if (showRefresh) setRefreshing(true); else setLoading(true);
+    if (showRefresh) setRefreshing(true);
+    if (page === 1 && !refreshing && !showRefresh) setLoading(true);
+    if (page > 1) setLoadingMore(true);
     setError('');
     try {
       const result = await api.getGoodsReceivedNotes({ search: search.trim(), status, page, limit: 20 });
       if (requestId !== loadRequestSequence.current) return;
-      setItems(result.items || []);
+      setItems(previous => {
+        if (page === 1) return result.items || [];
+        const merged = new Map(previous.map(item => [item._id, item]));
+        (result.items || []).forEach(item => merged.set(item._id, item));
+        return Array.from(merged.values());
+      });
       setTotal(result.total || 0);
       setTotalPages(Math.max(1, result.totalPages || 1));
     } catch (err: any) {
@@ -112,9 +120,10 @@ export default function GoodsReceivedNotesScreen() {
       if (requestId === loadRequestSequence.current) {
         setLoading(false);
         setRefreshing(false);
+        setLoadingMore(false);
       }
     }
-  }, [canView, search, status, page]);
+  }, [canView, search, status, page, refreshing]);
 
   useEffect(() => {
     const timer = setTimeout(() => { load(); }, 250);
@@ -224,8 +233,17 @@ export default function GoodsReceivedNotesScreen() {
       />
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
       {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
-        <ScrollView contentContainerStyle={styles.listContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}>
-          {items.length === 0 ? <EmptyState title="No GRNs found" message="No goods received notes match the selected filter." /> : items.map(item => (
+        <FlatList
+          data={items}
+          keyExtractor={item => item._id}
+          contentContainerStyle={styles.listContent}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setPage(1); setRefreshing(true); }} />}
+          onEndReached={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
+          onEndReachedThreshold={0.45}
+          ListEmptyComponent={<EmptyState title="No GRNs found" message="No goods received notes match the selected filter." />}
+          ListFooterComponent={loadingMore ? <View style={{ padding: 16, alignItems: 'center' }}><ActivityIndicator color={colors.primary} /><Text style={styles.meta}>Loading more GRNs…</Text></View> : null}
+          renderItem={({ item }) => (
+          
             <Pressable key={item._id} onPress={() => openDetail(item)} style={styles.card}>
               <View style={styles.cardTop}>
                 <View style={{ flex: 1 }}>
@@ -240,13 +258,8 @@ export default function GoodsReceivedNotesScreen() {
               </View>
               <Text style={styles.meta}>Received by: {item.receivedByName || 'Not recorded'}</Text>
             </Pressable>
-          ))}
-          <View style={styles.pagination}>
-            <Pressable disabled={page <= 1} onPress={() => setPage(value => Math.max(1, value - 1))} style={[styles.pageButton, page <= 1 && styles.disabled]}><Text style={styles.pageButtonText}>Previous</Text></Pressable>
-            <Text style={styles.meta}>Page {page} of {totalPages}</Text>
-            <Pressable disabled={page >= totalPages} onPress={() => setPage(value => Math.min(totalPages, value + 1))} style={[styles.pageButton, page >= totalPages && styles.disabled]}><Text style={styles.pageButtonText}>Next</Text></Pressable>
-          </View>
-        </ScrollView>
+          )}
+        />
       )}
 
       <Modal visible={Boolean(selected)} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSelected(null)}>
