@@ -1035,8 +1035,11 @@ class ApiClient {
   }
 
   // --- Quotations ---
-  async getQuotations(search = "", filter = "all"): Promise<Quotation[]> {
-    const res = await this.request(`${API_BASE}/quotations?search=${encodeURIComponent(search)}&filter=${encodeURIComponent(filter)}`);
+  async getQuotations(search = "", filter = "all", page?: number, limit?: number): Promise<Quotation[] | { items: Quotation[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ search, filter });
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/quotations?${params.toString()}`);
     return res.json();
   }
   async getQuotation(id: string): Promise<Quotation | null> {
