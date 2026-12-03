@@ -348,6 +348,7 @@ export default function ProductsScreen() {
                 isRefreshing={refreshing}
                 onRefresh={onRefresh}
                 onLoadMore={hasMore ? handleLoadMore : undefined}
+                hasMore={hasMore}
                 isLoadingMore={loadingMore}
                 ListEmptyComponent={
                   <EmptyState title={<>No products found</>} actionLabel="Add Product" onAction={() => { setSelectedProd(null); setIsEditing(false); setAddVisible(true); }} />
