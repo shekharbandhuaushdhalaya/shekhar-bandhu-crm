@@ -72,13 +72,15 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
     if (!hasPagination) {
       return res.json(await query.lean());
     }
+    const statsFilter = { ...filter };
+    delete statsFilter.status;
     const [items, total, dispatchedChallanIds, statusCounts] = await Promise.all([
       query.skip((page - 1) * limit).limit(limit).lean(),
       Dispatch.countDocuments(filter),
       Dispatch.distinct('challanId'),
       Promise.all(['dispatched', 'in_transit', 'delivered', 'returned'].map(async value => ({
         status: value,
-        count: await Dispatch.countDocuments({ ...filter, status: value }),
+        count: await Dispatch.countDocuments({ ...statsFilter, status: value }),
       }))),
     ]);
     res.json({
