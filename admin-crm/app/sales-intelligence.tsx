@@ -8,7 +8,7 @@ import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError, WorkspaceBreadcrumbs } from '../components/WorkspacePrimitives';
-import { PageHeader as WorkspaceHeader } from '../components/PageHeader';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 
 const req = <T = any,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
 
@@ -87,12 +87,15 @@ export default function SalesIntelligence() {
 
   return (
     <View style={styles.screen}>
-      <WorkspaceHeader
-        eyebrow="Decision support"
-        title="Sales Intelligence"
-        subtitle="A focused view of what needs attention, customer health, collections and profitability."
-        actions={[{ label: loading ? 'Refreshing…' : 'Refresh', icon: 'refresh', onPress: load, variant: 'secondary' }]}
-      />
+      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' }}>
+        <WorkspaceButton
+          label={loading ? 'Refreshing…' : 'Refresh'}
+          icon="refresh"
+          onPress={load}
+          variant="secondary"
+          loading={loading}
+        />
+      </View>
       <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
 
       {loading ? <WorkspaceLoading title="Loading Sales Intelligence…" message="Fetching action items, collections, customer health and profitability." /> : null}
