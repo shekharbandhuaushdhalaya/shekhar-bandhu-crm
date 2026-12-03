@@ -1,6 +1,7 @@
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, StyleSheet, ScrollView, Modal, RefreshControl, useWindowDimensions, Platform, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
