@@ -1065,6 +1065,12 @@ class ApiClient {
   }
 
   // --- Credit / Debit Notes ---
+  async getCreditNotes(search?: string, type?: string): Promise<CreditNote[]>;
+  async getCreditNotes(
+    search: string | undefined,
+    type: string | undefined,
+    pagination: { page: number; limit: number },
+  ): Promise<{ items: CreditNote[]; total: number; page: number; limit: number; totalPages: number }>;
   async getCreditNotes(
     search?: string,
     type?: string,
