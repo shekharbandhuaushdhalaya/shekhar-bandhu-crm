@@ -31,6 +31,8 @@ export default function InventoryDispatchScreen() {
   const [challanHasMore, setChallanHasMore] = useState(false);
   const [challanLoading, setChallanLoading] = useState(false);
   const challanRequestRef = useRef(0);
+  const challanPageRef = useRef(1);
+  const challanLoadingRef = useRef(false);
   const dispatchedChallanIdsRef = useRef<Set<string>>(new Set());
   const [dispatchPage, setDispatchPage] = useState(1);
   const [dispatchHasMore, setDispatchHasMore] = useState(true);
@@ -127,9 +129,10 @@ export default function InventoryDispatchScreen() {
   }, [load]);
 
   const loadEligibleChallans = useCallback(async (reset = false) => {
-    if (challanLoading && !reset) return;
+    if (challanLoadingRef.current && !reset) return;
     const requestId = ++challanRequestRef.current;
-    const page = reset ? 1 : challanPage + 1;
+    const page = reset ? 1 : challanPageRef.current + 1;
+    challanLoadingRef.current = true;
     setChallanLoading(true);
     try {
       const result = await api.getChallansPage(debouncedChallanSearch, 'all', page, 30, {
@@ -144,20 +147,26 @@ export default function InventoryDispatchScreen() {
         const ids = new Set(previous.map(challan => challan._id));
         return [...previous, ...available.filter(challan => !ids.has(challan._id))];
       });
+      challanPageRef.current = page;
       setChallanPage(page);
       setChallanHasMore(page < (result.pagination?.pages || 1));
     } catch (error: any) {
       if (requestId === challanRequestRef.current) setDispError(error?.message || 'Unable to load posted Sale Challans.');
     } finally {
-      if (requestId === challanRequestRef.current) setChallanLoading(false);
+      if (requestId === challanRequestRef.current) {
+        challanLoadingRef.current = false;
+        setChallanLoading(false);
+      }
     }
-  }, [challanLoading, challanPage, debouncedChallanSearch]);
+  }, [debouncedChallanSearch]);
 
   useEffect(() => {
     if (showDispModal) {
       loadEligibleChallans(true);
     } else {
       challanRequestRef.current += 1;
+      challanLoadingRef.current = false;
+      setChallanLoading(false);
     }
   }, [showDispModal, debouncedChallanSearch, loadEligibleChallans]);
 
