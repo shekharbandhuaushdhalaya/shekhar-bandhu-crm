@@ -1,5 +1,6 @@
 const express = require('express');
 const StockMovement = require('../../models/StockMovement');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const { authorize } = require('../../middleware/authorize');
 
 const router = express.Router();
@@ -14,10 +15,14 @@ router.get('/', authorize('stockmovement:view'), async (req, res) => {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 30));
     const filter = {};
-    if (direction) filter.direction = direction;
-    if (type) filter.type = type;
-    if (status) filter.status = status;
-    if (search) filter.$or = [{ docNo: { $regex: search, $options: 'i' } }, { partyName: { $regex: search, $options: 'i' } }];
+    if (typeof direction === 'string' && direction.length <= 40) filter.direction = direction;
+    if (typeof type === 'string' && type.length <= 40) filter.type = type;
+    if (typeof status === 'string' && status.length <= 40) filter.status = status;
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const searchPattern = escapeRegex(safeSearch);
+      filter.$or = [{ docNo: { $regex: searchPattern, $options: 'i' } }, { partyName: { $regex: searchPattern, $options: 'i' } }];
+    }
     if (startDate || endDate) {
       filter.date = {};
       if (startDate) filter.date.$gte = new Date(startDate);
