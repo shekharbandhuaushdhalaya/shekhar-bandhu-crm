@@ -1182,12 +1182,6 @@ export default function MedicalRepsScreen() {
               <EmptyState title={<>No Attendance Records</>} message={<>Selected MR has not submitted any field check-ins yet.</>} />
             )}
           </View>
-        </ScrollView>
-      ) : (          </View>
-        </ScrollView>
-      ) : (          </View>
-        </ScrollView>
-      ) : (          </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more attendance…" /> : null}
         </ScrollView>
       ) : (
@@ -1409,6 +1403,7 @@ export default function MedicalRepsScreen() {
               <EmptyState title={<>No Doctor Visits Recorded</>} message={<>No doctor calls or clinic visits logged for this Medical Representative.</>} />
             )}
           </View>
+          {activityLoadingMore ? <WorkspaceLoading title="Loading more visits…" /> : null}
         </ScrollView>
       ) : (
         <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from above to view their recorded clinic visits.</>} />
@@ -1499,8 +1494,6 @@ export default function MedicalRepsScreen() {
                       </Text>
                     </TouchableOpacity>
                   ))}
-                  {activityLoadingMore ? <WorkspaceLoading title="Loading more visits…" /> : null}
-        </ScrollView>
               </View>
             )}
           </View>
