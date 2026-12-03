@@ -1,8 +1,8 @@
 name: Generate Admin lockfile candidate
 
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches: [fix/admin-tar-audit-lockfile]
     paths:
       - 'admin-crm/package.json'
       - '.github/workflows/admin-lockfile-candidate.yml'
