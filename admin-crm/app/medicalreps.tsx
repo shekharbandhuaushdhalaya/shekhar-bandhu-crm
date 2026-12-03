@@ -56,6 +56,8 @@ export default function MedicalRepsScreen() {
 
   // Flexible MR portfolio assignments
   const [assignments, setAssignments] = useState<MrAssignment[]>([]);
+  const [assignmentPage, setAssignmentPage] = useState(1);
+  const [assignmentHasMore, setAssignmentHasMore] = useState(false);
   const [assignmentModal, setAssignmentModal] = useState(false);
   const [assignmentForm, setAssignmentForm] = useState<Partial<MrAssignment>>({ entityType: 'doctor', entityName: '', area: '', territory: '', role: 'primary', priority: 'normal', preferredVisitDays: [], notes: '' });
 
@@ -198,7 +200,16 @@ export default function MedicalRepsScreen() {
 
   const loadAssignments = useCallback(async (mrId: string) => {
     if (!mrId) return;
-    try { setAssignments(await api.getMrAssignments(mrId)); } catch (err: any) { setAssignments([]); showToast(err?.message || 'Unable to load portfolio assignments', 'error'); }
+    const requestId = ++activityRequestRef.current;
+    activityPageLockRef.current = false;
+    setAssignmentPage(1);
+    setAssignmentHasMore(false);
+    try {
+      const result = await api.getMrAssignments(mrId, undefined, 'true', 1, mrPageSize) as { items: MrAssignment[]; page: number; totalPages: number };
+      if (requestId !== activityRequestRef.current) return;
+      setAssignments(result.items || []);
+      setAssignmentHasMore((result.page || 1) < (result.totalPages || 1));
+    } catch (err: any) { setAssignments([]); showToast(err?.message || 'Unable to load portfolio assignments', 'error'); }
   }, []);
 
   const loadAttendance = useCallback(async (mrId: string) => {
@@ -246,12 +257,12 @@ export default function MedicalRepsScreen() {
   const loadMoreMrActivity = useCallback(async () => {
     if (!selectedMrId || activityPageLockRef.current || activityLoadingMore) return;
     const activity = activeTab;
-    const hasMore = activity === 'attendance' ? attendanceHasMore : activity === 'visits' ? visitsHasMore : activity === 'expenses' ? expensesHasMore : false;
-    if (!hasMore || !['attendance', 'visits', 'expenses'].includes(activity)) return;
+    const hasMore = activity === 'attendance' ? attendanceHasMore : activity === 'visits' ? visitsHasMore : activity === 'expenses' ? expensesHasMore : activity === 'portfolio' ? assignmentHasMore : false;
+    if (!hasMore || !['attendance', 'visits', 'expenses', 'portfolio'].includes(activity)) return;
     activityPageLockRef.current = true;
     const requestId = activityRequestRef.current;
     const mrId = selectedMrId;
-    const nextPage = (activity === 'attendance' ? attendancePage : activity === 'visits' ? visitsPage : expensesPage) + 1;
+    const nextPage = (activity === 'attendance' ? attendancePage : activity === 'visits' ? visitsPage : activity === 'expenses' ? expensesPage : assignmentPage) + 1;
     setActivityLoadingMore(true);
     try {
       if (activity === 'attendance') {
@@ -266,12 +277,18 @@ export default function MedicalRepsScreen() {
         setVisits(prev => { const ids = new Set(prev.map(x => x._id)); return [...prev, ...(result.items || []).filter(x => !ids.has(x._id))]; });
         setVisitsPage(nextPage);
         setVisitsHasMore(nextPage < (result.totalPages || nextPage));
-      } else {
+      } else if (activity === 'expenses') {
         const result = await api.getMrExpenses(mrId, undefined, undefined, undefined, nextPage, mrPageSize) as { items: MrExpense[]; totalPages: number };
         if (requestId !== activityRequestRef.current || mrId !== selectedMrId) return;
         setExpenses(prev => { const ids = new Set(prev.map(x => x._id)); return [...prev, ...(result.items || []).filter(x => !ids.has(x._id))]; });
         setExpensesPage(nextPage);
         setExpensesHasMore(nextPage < (result.totalPages || nextPage));
+      } else {
+        const result = await api.getMrAssignments(mrId, undefined, 'true', nextPage, mrPageSize) as { items: MrAssignment[]; totalPages: number };
+        if (requestId !== activityRequestRef.current || mrId !== selectedMrId) return;
+        setAssignments(prev => { const ids = new Set(prev.map(x => x._id)); return [...prev, ...(result.items || []).filter(x => !ids.has(x._id))]; });
+        setAssignmentPage(nextPage);
+        setAssignmentHasMore(nextPage < (result.totalPages || nextPage));
       }
     } catch (err: any) {
       showToast(err?.message || 'Unable to load more activity', 'error');
@@ -281,7 +298,7 @@ export default function MedicalRepsScreen() {
         setActivityLoadingMore(false);
       }
     }
-  }, [selectedMrId, activeTab, activityLoadingMore, attendanceHasMore, visitsHasMore, expensesHasMore, attendancePage, visitsPage, expensesPage, showToast]);
+  }, [selectedMrId, activeTab, activityLoadingMore, attendanceHasMore, visitsHasMore, expensesHasMore, assignmentHasMore, attendancePage, visitsPage, expensesPage, assignmentPage, showToast]);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -1626,7 +1643,12 @@ export default function MedicalRepsScreen() {
     if (!selectedMrId || !selectedMr) return <EmptyState title="No MR Selected" />;
     const grouped = assignments.reduce<Record<string, MrAssignment[]>>((acc, a) => { (acc[a.entityType] ||= []).push(a); return acc; }, {});
     return (
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}
+        onScroll={(event: any) => {
+          const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+          if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
+        }}
+        scrollEventThrottle={300}>
         <View style={styles.sectionHeaderRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.pageSectionTitle}>MR Portfolio & Assignments</Text>
@@ -1660,6 +1682,7 @@ export default function MedicalRepsScreen() {
             <TouchableOpacity style={styles.modalSubmitBtn} onPress={async()=>{if(!selectedMrId || !assignmentForm.entityName?.trim()){showToast('Enter an account name','error');return;} try{await api.createMrAssignment(selectedMrId,assignmentForm);showToast('Assignment added','success');setAssignmentModal(false);loadAssignments(selectedMrId);}catch(e:any){showToast(e.message||'Could not add assignment','error');}}}><Text style={styles.modalSubmitBtnText}>Save Assignment</Text></TouchableOpacity>
           </ScrollView></View></View>
         </Modal>
+        {activityLoadingMore ? <WorkspaceLoading title="Loading more assignments…" /> : null}
       </ScrollView>
     );
   };
