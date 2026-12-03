@@ -47,7 +47,7 @@ router.get('/', authorize('challan:view'), async (req, res) => {
 
     if (!filter.mode) filter.mode = { $in: ['regular', 'pakka', 'cash'] };
     if (challanType) {
-      if (!['sale', 'transfer'].includes(challanType)) {
+      if (!['sale', 'transfer', 'production_transfer'].includes(challanType)) {
         return res.status(400).json({ error: 'Invalid Challan type', code: 'INVALID_CHALLAN_TYPE' });
       }
       filter.challanType = challanType;
@@ -59,7 +59,7 @@ router.get('/', authorize('challan:view'), async (req, res) => {
       filter.status = status;
     }
     if (inventoryPostingStatus) {
-      if (!['not_posted', 'posted', 'reversed'].includes(inventoryPostingStatus)) {
+      if (!['not_posted', 'posting', 'posted', 'reversed'].includes(inventoryPostingStatus)) {
         return res.status(400).json({ error: 'Invalid inventory posting status', code: 'INVALID_INVENTORY_POSTING_STATUS' });
       }
       filter.inventoryPostingStatus = inventoryPostingStatus;
