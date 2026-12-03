@@ -132,6 +132,15 @@ export default function MedicalRepsScreen() {
   const mrPageLockRef = useRef(false);
   const mrRequestRef = useRef(0);
   const mrPageSize = 25;
+  const [attendancePage, setAttendancePage] = useState(1);
+  const [attendanceHasMore, setAttendanceHasMore] = useState(false);
+  const [visitsPage, setVisitsPage] = useState(1);
+  const [visitsHasMore, setVisitsHasMore] = useState(false);
+  const [expensesPage, setExpensesPage] = useState(1);
+  const [expensesHasMore, setExpensesHasMore] = useState(false);
+  const [activityLoadingMore, setActivityLoadingMore] = useState(false);
+  const activityPageLockRef = useRef(false);
+  const activityRequestRef = useRef(0);
   const [dateRange, setDateRange] = useState('thisMonth');
 
   const loadProducts = useCallback(async () => {
@@ -194,18 +203,85 @@ export default function MedicalRepsScreen() {
 
   const loadAttendance = useCallback(async (mrId: string) => {
     if (!mrId) return;
-    try { setAttendanceLogs(await api.getMrAttendance(mrId)); } catch (err: any) { showToast(err?.message || 'Unable to load attendance records', 'error'); }
+    const requestId = ++activityRequestRef.current;
+    activityPageLockRef.current = false;
+    setAttendancePage(1);
+    setAttendanceHasMore(false);
+    try {
+      const result = await api.getMrAttendance(mrId, undefined, undefined, 1, mrPageSize) as { items: MrDailyLog[]; page: number; totalPages: number };
+      if (requestId !== activityRequestRef.current) return;
+      setAttendanceLogs(result.items || []);
+      setAttendanceHasMore((result.page || 1) < (result.totalPages || 1));
+    } catch (err: any) { showToast(err?.message || 'Unable to load attendance records', 'error'); }
   }, []);
 
   const loadVisits = useCallback(async (mrId: string) => {
     if (!mrId) return;
-    try { setVisits(await api.getMrVisits(mrId)); } catch (err: any) { showToast(err?.message || 'Unable to load visit records', 'error'); }
+    const requestId = ++activityRequestRef.current;
+    activityPageLockRef.current = false;
+    setVisitsPage(1);
+    setVisitsHasMore(false);
+    try {
+      const result = await api.getMrVisits(mrId, undefined, undefined, 1, mrPageSize) as { items: MrVisit[]; page: number; totalPages: number };
+      if (requestId !== activityRequestRef.current) return;
+      setVisits(result.items || []);
+      setVisitsHasMore((result.page || 1) < (result.totalPages || 1));
+    } catch (err: any) { showToast(err?.message || 'Unable to load visit records', 'error'); }
   }, []);
 
   const loadExpenses = useCallback(async (mrId: string) => {
     if (!mrId) return;
-    try { setExpenses(await api.getMrExpenses(mrId)); } catch (err: any) { showToast(err?.message || 'Unable to load expense claims', 'error'); }
+    const requestId = ++activityRequestRef.current;
+    activityPageLockRef.current = false;
+    setExpensesPage(1);
+    setExpensesHasMore(false);
+    try {
+      const result = await api.getMrExpenses(mrId, undefined, undefined, undefined, 1, mrPageSize) as { items: MrExpense[]; page: number; totalPages: number };
+      if (requestId !== activityRequestRef.current) return;
+      setExpenses(result.items || []);
+      setExpensesHasMore((result.page || 1) < (result.totalPages || 1));
+    } catch (err: any) { showToast(err?.message || 'Unable to load expense claims', 'error'); }
   }, []);
+
+  const loadMoreMrActivity = useCallback(async () => {
+    if (!selectedMrId || activityPageLockRef.current || activityLoadingMore) return;
+    const activity = activeTab;
+    const hasMore = activity === 'attendance' ? attendanceHasMore : activity === 'visits' ? visitsHasMore : activity === 'expenses' ? expensesHasMore : false;
+    if (!hasMore || !['attendance', 'visits', 'expenses'].includes(activity)) return;
+    activityPageLockRef.current = true;
+    const requestId = activityRequestRef.current;
+    const mrId = selectedMrId;
+    const nextPage = (activity === 'attendance' ? attendancePage : activity === 'visits' ? visitsPage : expensesPage) + 1;
+    setActivityLoadingMore(true);
+    try {
+      if (activity === 'attendance') {
+        const result = await api.getMrAttendance(mrId, undefined, undefined, nextPage, mrPageSize) as { items: MrDailyLog[]; totalPages: number };
+        if (requestId !== activityRequestRef.current || mrId !== selectedMrId) return;
+        setAttendanceLogs(prev => { const ids = new Set(prev.map(x => x._id)); return [...prev, ...(result.items || []).filter(x => !ids.has(x._id))]; });
+        setAttendancePage(nextPage);
+        setAttendanceHasMore(nextPage < (result.totalPages || nextPage));
+      } else if (activity === 'visits') {
+        const result = await api.getMrVisits(mrId, undefined, undefined, nextPage, mrPageSize) as { items: MrVisit[]; totalPages: number };
+        if (requestId !== activityRequestRef.current || mrId !== selectedMrId) return;
+        setVisits(prev => { const ids = new Set(prev.map(x => x._id)); return [...prev, ...(result.items || []).filter(x => !ids.has(x._id))]; });
+        setVisitsPage(nextPage);
+        setVisitsHasMore(nextPage < (result.totalPages || nextPage));
+      } else {
+        const result = await api.getMrExpenses(mrId, undefined, undefined, undefined, nextPage, mrPageSize) as { items: MrExpense[]; totalPages: number };
+        if (requestId !== activityRequestRef.current || mrId !== selectedMrId) return;
+        setExpenses(prev => { const ids = new Set(prev.map(x => x._id)); return [...prev, ...(result.items || []).filter(x => !ids.has(x._id))]; });
+        setExpensesPage(nextPage);
+        setExpensesHasMore(nextPage < (result.totalPages || nextPage));
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to load more activity', 'error');
+    } finally {
+      if (requestId === activityRequestRef.current) {
+        activityPageLockRef.current = false;
+        setActivityLoadingMore(false);
+      }
+    }
+  }, [selectedMrId, activeTab, activityLoadingMore, attendanceHasMore, visitsHasMore, expensesHasMore, attendancePage, visitsPage, expensesPage, showToast]);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -640,7 +716,12 @@ export default function MedicalRepsScreen() {
     }
     const { mrs: mrData, totals } = dashboard;
     return (
-      <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+      <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+          onScroll={(event: any) => {
+            const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+            if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
+          }}
+          scrollEventThrottle={300}>
         {/* Hero Filter Controls */}
         <View style={styles.heroFilterBar}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -959,7 +1040,12 @@ export default function MedicalRepsScreen() {
     <View style={{ flex: 1 }}>
       {mrSelector(setSelectedMrId, selectedMrId)}
       {selectedMrId ? (
-        <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+          onScroll={(event: any) => {
+            const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+            if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
+          }}
+          scrollEventThrottle={300}>
           {/* Action Header for Field Attendance */}
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, backgroundColor: colors.bg.card, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
             <View>
@@ -1101,6 +1187,15 @@ export default function MedicalRepsScreen() {
               <EmptyState title={<>No Attendance Records</>} message={<>Selected MR has not submitted any field check-ins yet.</>} />
             )}
           </View>
+          {activityLoadingMore ? <WorkspaceLoading title="Loading more attendance…" /> : null}
+        </ScrollView>
+      ) : (          </View>
+          {activityLoadingMore ? <WorkspaceLoading title="Loading more visits…" /> : null}
+        </ScrollView>
+      ) : (          </View>
+          {activityLoadingMore ? <WorkspaceLoading title="Loading more expenses…" /> : null}
+        </ScrollView>
+      ) : (          </View>
         </ScrollView>
       ) : (
         <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from the chips above to inspect field attendance.</>} />
@@ -1244,7 +1339,12 @@ export default function MedicalRepsScreen() {
       </View>
 
       {selectedMrId ? (
-        <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+          onScroll={(event: any) => {
+            const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+            if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
+          }}
+          scrollEventThrottle={300}>
           <View style={{ gap: 10 }}>
             {visits.map(v => (
               <View key={v._id} style={styles.visitCard}>
