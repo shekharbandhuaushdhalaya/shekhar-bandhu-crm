@@ -96,6 +96,9 @@ const router = express.Router();
 router.get('/', authorize('invoice:view'), async (req, res) => {
   try {
     const { search, type, partyType, status } = req.query;
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 30));
     const filter = {};
     if (search) filter.$or = [
       { noteNo: { $regex: search, $options: 'i' } },
@@ -105,7 +108,15 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
     if (type && type !== 'all') filter.type = type;
     if (partyType && partyType !== 'all') filter.partyType = partyType;
     if (status && status !== 'all') filter.status = status;
-    res.json(await CreditNote.find(filter).sort({ date: -1, createdAt: -1 }).lean());
+    const query = CreditNote.find(filter).sort({ date: -1, createdAt: -1 });
+    if (paginated) {
+      const [items, total] = await Promise.all([
+        query.skip((page - 1) * limit).limit(limit).lean(),
+        CreditNote.countDocuments(filter),
+      ]);
+      return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+    }
+    res.json(await query.lean());
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
