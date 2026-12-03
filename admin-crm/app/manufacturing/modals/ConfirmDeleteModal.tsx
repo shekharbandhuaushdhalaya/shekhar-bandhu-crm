@@ -1,10 +1,11 @@
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
-import { Typography , Shadows} from './../../../constants/theme';
+import { Typography } from './../../../constants/theme';
 import React, { useState } from 'react';
-import { View, Modal, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../utils/themeContext';
+import { AppModal } from '../../../components/AppModal';
 
 interface ConfirmDeleteModalProps {
   visible: boolean;
@@ -43,31 +44,47 @@ export default function ConfirmDeleteModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={[styles.modalCard, { backgroundColor: colors.bg.card, borderColor: colors.border }]}>
-          
-          {/* Modal Header */}
-          <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={[styles.iconContainer, { backgroundColor: isBlocked ? colors.warning + '15' : colors.danger + '15' }]}>
-                <Ionicons
-                  name={isBlocked ? 'warning' : 'trash-bin'}
-                  size={20}
-                  color={isBlocked ? colors.warning : colors.danger}
-                />
-              </View>
-              <Text style={[styles.headerTitle, { color: colors.text.primary }]}>
-                {isBlocked ? 'Cannot Delete Ingredient' : 'Double Check Deletion'}
-              </Text>
-            </View>
-            <TouchableOpacity onPress={onClose} disabled={submitting}>
-              <Ionicons name="close" size={20} color={colors.text.muted} />
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title={isBlocked ? 'Cannot Delete Ingredient' : 'Double Check Deletion'}
+      size="sm"
+      scrollable={false}
+      dismissOnBackdrop={false}
+      loading={submitting}
+      footer={(
+        <View style={styles.footer}>
+          <TouchableOpacity
+            onPress={onClose}
+            disabled={submitting}
+            style={[styles.btnCancel, { borderColor: colors.border, backgroundColor: colors.bg.secondary }]}
+          >
+            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>
+              {isBlocked ? 'Close' : 'Cancel'}
+            </Text>
+          </TouchableOpacity>
+          {!isBlocked && (
+            <TouchableOpacity
+              onPress={handleDelete}
+              disabled={submitting}
+              style={[styles.btnDelete, { backgroundColor: colors.danger }]}
+            >
+              {submitting ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <>
+                  <Ionicons name="trash" size={14} color="#fff" style={{ marginRight: 4 }} />
+                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: '#fff' }}>
+                    Yes, Delete Material
+                  </Text>
+                </>
+              )}
             </TouchableOpacity>
-          </View>
-
-          {/* Modal Content */}
-          <View style={{ padding: 16 }}>
+          )}
+        </View>
+      )}
+    >
+      <View style={{ padding: 16 }}>
             {/* Raw Material Info Summary Card */}
             <View style={[styles.infoCard, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
               <Text style={{ ...Typography.body, fontWeight: '700', color: colors.text.primary }}>
@@ -136,80 +153,11 @@ export default function ConfirmDeleteModal({
             )}
           </View>
 
-          {/* Modal Footer Actions */}
-          <View style={[styles.footer, { borderTopColor: colors.border }]}>
-            <TouchableOpacity
-              onPress={onClose}
-              disabled={submitting}
-              style={[styles.btnCancel, { borderColor: colors.border, backgroundColor: colors.bg.secondary }]}
-            >
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>
-                {isBlocked ? 'Close' : 'Cancel'}
-              </Text>
-            </TouchableOpacity>
-
-            {!isBlocked && (
-              <TouchableOpacity
-                onPress={handleDelete}
-                disabled={submitting}
-                style={[styles.btnDelete, { backgroundColor: colors.danger }]}
-              >
-                {submitting ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <>
-                    <Ionicons name="trash" size={14} color="#fff" style={{ marginRight: 4 }} />
-                    <Text style={{ ...Typography.bodySm, fontWeight: '800', color: '#fff' }}>
-                      Yes, Delete Material
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            )}
-          </View>
-
-        </View>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 480,
-    borderRadius: 12,
-    borderWidth: 1,
-    ...Shadows.floating,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    overflow: 'hidden'
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1
-  },
-  headerTitle: { ...Typography.body, fontWeight: '800' },
-  iconContainer: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
   infoCard: {
     padding: 12,
     borderRadius: 8,
@@ -230,25 +178,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1
   },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderTopWidth: 1
-  },
-  btnCancel: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 6,
-    borderWidth: 1
-  },
-  btnDelete: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 6
-  }
+
+  footer: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
+  btnCancel: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6, borderWidth: 1 },
+  btnDelete: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 },
 });
