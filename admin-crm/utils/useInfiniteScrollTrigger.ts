@@ -3,10 +3,10 @@ import { useCallback, useEffect, useRef } from 'react';
 /**
  * Shared end-of-list request guard used by all paginated list surfaces.
  * The parent owns page state and data fetching; this hook prevents repeated
- * onEndReached events from scheduling duplicate requests.
+ * end-reached events from scheduling duplicate requests.
  */
 export function useInfiniteScrollTrigger(
-  onLoadMore?: () => void,
+  onLoadMore?: () => void | Promise<unknown>,
   isLoadingMore = false,
   hasMore = true,
 ) {
@@ -25,6 +25,18 @@ export function useInfiniteScrollTrigger(
   return useCallback(() => {
     if (!onLoadMore || !hasMore || isLoadingMore || requestLock.current) return;
     requestLock.current = true;
-    onLoadMore();
+    try {
+      const request = onLoadMore();
+      if (request && typeof request.then === 'function') {
+        request.then(
+          () => { requestLock.current = false; requestStarted.current = false; },
+          () => { requestLock.current = false; requestStarted.current = false; },
+        );
+      }
+    } catch (error) {
+      requestLock.current = false;
+      requestStarted.current = false;
+      throw error;
+    }
   }, [onLoadMore, isLoadingMore, hasMore]);
 }
