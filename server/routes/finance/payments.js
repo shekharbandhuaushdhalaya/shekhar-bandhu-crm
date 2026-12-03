@@ -20,33 +20,47 @@ function escapeRegex(value) {
 router.get('/', authorize('payment:view'), async (req, res) => {
   try {
     const { search, type, partyType, partyId, mode, includeReversed } = req.query;
+    if ([search, type, partyType, partyId, mode, includeReversed].some(value => value !== undefined && typeof value !== 'string')) {
+      return res.status(400).json({ error: 'Invalid payment filter values' });
+    }
+    if (type !== undefined && type !== 'all' && type !== 'receive' && type !== 'make') {
+      return res.status(400).json({ error: 'Invalid payment type filter' });
+    }
+    if (partyType !== undefined && partyType !== 'all' && partyType !== 'Customer' && partyType !== 'Vendor') {
+      return res.status(400).json({ error: 'Invalid party type filter' });
+    }
+    if (mode !== undefined && mode !== 'all' && mode !== 'regular' && mode !== 'cash') {
+      return res.status(400).json({ error: 'Invalid payment mode filter' });
+    }
+    if (includeReversed !== undefined && includeReversed !== 'true' && includeReversed !== 'false') {
+      return res.status(400).json({ error: 'Invalid reversed-payment filter' });
+    }
     const filter = {};
-
-    if (search) {
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const pattern = escapeRegex(safeSearch);
       filter.$or = [
-        { partyName: { $regex: escapeRegex(search), $options: 'i' } },
-        { referenceNo: { $regex: escapeRegex(search), $options: 'i' } }
+        { partyName: { $regex: pattern, $options: 'i' } },
+        { referenceNo: { $regex: pattern, $options: 'i' } },
       ];
     }
-    if (type && type !== 'all') filter.type = type;
-    if (partyType && partyType !== 'all') filter.partyType = partyType;
+    if (type === 'receive' || type === 'make') filter.type = type === 'receive' ? 'receive' : 'make';
+    if (partyType === 'Customer' || partyType === 'Vendor') filter.partyType = partyType === 'Customer' ? 'Customer' : 'Vendor';
     if (includeReversed !== 'true') filter.status = { $ne: 'reversed' };
-    
-    if (partyId) {
-      if (mongoose.Types.ObjectId.isValid(partyId)) {
-        filter.partyId = partyId;
+    if (typeof partyId === 'string' && partyId.trim()) {
+      const safePartyId = partyId.trim().slice(0, 64);
+      if (mongoose.Types.ObjectId.isValid(safePartyId)) {
+        filter.partyId = new mongoose.Types.ObjectId(safePartyId);
       } else {
-        filter.partyName = { $regex: escapeRegex(partyId), $options: 'i' };
+        filter.partyName = { $regex: escapeRegex(safePartyId), $options: 'i' };
       }
     }
-
     // Cash access gating — restrict non-cash users to regular payments only
     if (!req.user || !req.user.canAccessCash) {
       filter.mode = 'regular';
-    } else if (mode && mode !== 'all') {
-      filter.mode = mode;
+    } else if (mode === 'regular' || mode === 'cash') {
+      filter.mode = mode === 'cash' ? 'cash' : 'regular';
     }
-
     const paginated = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
