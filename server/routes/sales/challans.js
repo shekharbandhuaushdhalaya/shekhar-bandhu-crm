@@ -53,7 +53,7 @@ router.get('/', authorize('challan:view'), async (req, res) => {
       filter.challanType = challanType;
     }
     if (status) {
-      if (!['draft', 'finalized'].includes(status)) {
+      if (typeof status !== 'string' || status.length > 40) {
         return res.status(400).json({ error: 'Invalid Challan status', code: 'INVALID_CHALLAN_STATUS' });
       }
       filter.status = status;
