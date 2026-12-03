@@ -2,7 +2,7 @@ import { usePathname, useRouter } from 'expo-router';
 import { View, StyleSheet } from 'react-native';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Spacing } from '../constants/theme';
+import { LightColors } from '../constants/theme';
 import { APP_NAV_GROUPS } from '../constants/routes';
 import { WorkspaceTabs } from './WorkspacePrimitives';
 
