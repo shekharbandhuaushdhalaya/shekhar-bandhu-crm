@@ -126,6 +126,12 @@ export default function MedicalRepsScreen() {
 
   // Dashboard
   const [dashboard, setDashboard] = useState<MrDashboardSummary | null>(null);
+  const [mrPage, setMrPage] = useState(1);
+  const [mrHasMore, setMrHasMore] = useState(true);
+  const [mrLoadingMore, setMrLoadingMore] = useState(false);
+  const mrPageLockRef = useRef(false);
+  const mrRequestRef = useRef(0);
+  const mrPageSize = 25;
   const [dateRange, setDateRange] = useState('thisMonth');
 
   const loadProducts = useCallback(async () => {
@@ -133,11 +139,19 @@ export default function MedicalRepsScreen() {
   }, []);
 
   const loadMrs = useCallback(async () => {
+    const requestId = ++mrRequestRef.current;
+    mrPageLockRef.current = false;
+    setMrPage(1);
+    setMrHasMore(true);
     try {
-      const res = await api.getMRs(mrSearch);
-      setMrs(res);
-      // Auto-select logged-in MR by matching email, otherwise first active MR
-      const active = res.filter(m => m.isActive);
+      const response = await api.getMRs(mrSearch, undefined, 1, mrPageSize) as {
+        items: MedicalRepresentative[]; page: number; totalPages: number;
+      };
+      if (requestId !== mrRequestRef.current) return;
+      const items = response.items || [];
+      setMrs(items);
+      setMrHasMore((response.page || 1) < (response.totalPages || 1));
+      const active = items.filter(m => m.isActive);
       if (active.length > 0) {
         const loggedInMr = user?.email ? active.find(m => m.email?.toLowerCase() === user.email.toLowerCase()) : null;
         const defaultMrId = loggedInMr ? loggedInMr._id : active[0]._id;
@@ -145,6 +159,33 @@ export default function MedicalRepsScreen() {
       }
     } catch (err: any) { showToast(err?.message || 'Unable to load medical representatives', 'error'); } finally { setLoading(false); }
   }, [mrSearch, user]);
+
+  const loadMoreMrs = useCallback(async () => {
+    if (mrPageLockRef.current || !mrHasMore || loading || mrLoadingMore) return;
+    mrPageLockRef.current = true;
+    const requestId = mrRequestRef.current;
+    const nextPage = mrPage + 1;
+    setMrLoadingMore(true);
+    try {
+      const response = await api.getMRs(mrSearch, undefined, nextPage, mrPageSize) as {
+        items: MedicalRepresentative[]; page: number; totalPages: number;
+      };
+      if (requestId !== mrRequestRef.current) return;
+      setMrs(previous => {
+        const ids = new Set(previous.map(item => item._id));
+        return [...previous, ...(response.items || []).filter(item => !ids.has(item._id))];
+      });
+      setMrPage(nextPage);
+      setMrHasMore(nextPage < (response.totalPages || nextPage));
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to load more medical representatives', 'error');
+    } finally {
+      if (requestId === mrRequestRef.current) {
+        mrPageLockRef.current = false;
+        setMrLoadingMore(false);
+      }
+    }
+  }, [mrHasMore, loading, mrLoadingMore, mrPage, mrSearch, showToast]);
 
   const loadAssignments = useCallback(async (mrId: string) => {
     if (!mrId) return;
@@ -775,6 +816,9 @@ export default function MedicalRepsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.cardsGrid}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        onEndReached={loadMoreMrs}
+        onEndReachedThreshold={0.45}
+        ListFooterComponent={mrLoadingMore ? <WorkspaceLoading /> : null}
         renderItem={({ item: m }) => (
             <View key={m._id} style={[styles.mrDirectoryCard, !m.isActive && { opacity: 0.7 }]}> 
               <View style={styles.directoryCardHeader}>
