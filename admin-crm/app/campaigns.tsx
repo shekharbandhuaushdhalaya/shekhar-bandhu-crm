@@ -1,4 +1,5 @@
 import { WorkspaceLoading, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { AppModal } from '../components/AppModal';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -872,66 +873,61 @@ export default function CampaignsScreen() {
       </Modal>
 
       {/* Detail Modal */}
-      <Modal visible={!!detailCampaign} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setDetailCampaign(null)} />
-          <View style={[styles.modalContainer, { maxWidth: 560 }]}>
-            {detailCampaign && (
-              <>
-                <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle} numberOfLines={1}>{detailCampaign.name}</Text>
-                  <TouchableOpacity onPress={() => setDetailCampaign(null)} style={styles.modalCloseBtn}>
-                    <Ionicons name="close" size={20} color={colors.text.primary} />
-                  </TouchableOpacity>
-                </View>
-                <ScrollView style={styles.modalForm}>
-                  <StatusPill  label={<>{detailCampaign.status.toUpperCase()}</>} status={detailCampaign.status} />
-                  <DetailRow label="Platform" value={PLATFORM_LABELS[detailCampaign.platform] || detailCampaign.platform} />
-                  <DetailRow label="Period" value={`${formatDate(detailCampaign.startDate)} — ${formatDate(detailCampaign.endDate)}`} />
-                  <DetailRow label="Budget" value={formatCurrency(detailCampaign.budget)} />
-                  <DetailRow label="Spent" value={formatCurrency(detailCampaign.spent)} />
-                  {detailCampaign.targetAudience ? <DetailRow label="Target Audience" value={detailCampaign.targetAudience} /> : null}
-                  {detailCampaign.content ? <DetailRow label="Content" value={detailCampaign.content} /> : null}
-                  {detailCampaign.notes ? <DetailRow label="Notes" value={detailCampaign.notes} /> : null}
-                  {detailCampaign.createdBy ? <DetailRow label="Created By" value={detailCampaign.createdBy.name} /> : null}
-                  {detailCampaign.launchedAt ? <DetailRow label="Launched At" value={formatDate(detailCampaign.launchedAt)} /> : null}
+      <AppModal
+        visible={!!detailCampaign}
+        onClose={() => setDetailCampaign(null)}
+        title={detailCampaign?.name || 'Campaign details'}
+        size="md"
+        scrollable={false}
+      >
+        {detailCampaign && (
+          <>
+            <ScrollView style={styles.modalForm}>
+              <StatusPill label={<>{detailCampaign.status.toUpperCase()}</>} status={detailCampaign.status} />
+              <DetailRow label="Platform" value={PLATFORM_LABELS[detailCampaign.platform] || detailCampaign.platform} />
+              <DetailRow label="Period" value={`${formatDate(detailCampaign.startDate)} — ${formatDate(detailCampaign.endDate)}`} />
+              <DetailRow label="Budget" value={formatCurrency(detailCampaign.budget)} />
+              <DetailRow label="Spent" value={formatCurrency(detailCampaign.spent)} />
+              {detailCampaign.targetAudience ? <DetailRow label="Target Audience" value={detailCampaign.targetAudience} /> : null}
+              {detailCampaign.content ? <DetailRow label="Content" value={detailCampaign.content} /> : null}
+              {detailCampaign.notes ? <DetailRow label="Notes" value={detailCampaign.notes} /> : null}
+              {detailCampaign.createdBy ? <DetailRow label="Created By" value={detailCampaign.createdBy.name} /> : null}
+              {detailCampaign.launchedAt ? <DetailRow label="Launched At" value={formatDate(detailCampaign.launchedAt)} /> : null}
 
-                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary, marginTop: 16, marginBottom: 8 }}>Analytics</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {[
-                      { label: 'Impressions', value: detailCampaign.analytics.impressions },
-                      { label: 'Clicks', value: detailCampaign.analytics.clicks },
-                      { label: 'Leads', value: detailCampaign.analytics.leads },
-                      { label: 'Conversions', value: detailCampaign.analytics.conversions },
-                      { label: 'Revenue', value: formatCurrency(detailCampaign.analytics.revenue) },
-                    ].map(a => (
-                      <View key={a.label} style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, minWidth: 100, flex: 1 }}>
-                        <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>{a.value}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>{a.label}</Text>
-                      </View>
-                    ))}
+              <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary, marginTop: 16, marginBottom: 8 }}>Analytics</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {[
+                  { label: 'Impressions', value: detailCampaign.analytics.impressions },
+                  { label: 'Clicks', value: detailCampaign.analytics.clicks },
+                  { label: 'Leads', value: detailCampaign.analytics.leads },
+                  { label: 'Conversions', value: detailCampaign.analytics.conversions },
+                  { label: 'Revenue', value: formatCurrency(detailCampaign.analytics.revenue) },
+                ].map(a => (
+                  <View key={a.label} style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, minWidth: 100, flex: 1 }}>
+                    <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>{a.value}</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>{a.label}</Text>
                   </View>
-                </ScrollView>
-                <View style={styles.modalFooter}>
-                  {perm.can('campaign:edit') && (
-                    <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.warning }]} onPress={() => { const c = detailCampaign; setDetailCampaign(null); openEditModal(c); }}>
-                      <Text style={styles.submitBtnText}>Edit</Text>
-                    </TouchableOpacity>
-                  )}
-                  {perm.can('campaign:delete') && (
-                    <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.danger }]} onPress={() => { handleDelete(detailCampaign._id, detailCampaign.name); setDetailCampaign(null); }}>
-                      <Text style={styles.submitBtnText}>Delete</Text>
-                    </TouchableOpacity>
-                  )}
-                  <TouchableOpacity style={styles.cancelBtn} onPress={() => setDetailCampaign(null)}>
-                    <Text style={styles.cancelBtnText}>Close</Text>
-                  </TouchableOpacity>
-                </View>
-              </>
-            )}
-          </View>
-        </View>
-      </Modal>
+                ))}
+              </View>
+            </ScrollView>
+            <View style={styles.modalFooter}>
+              {perm.can('campaign:edit') && (
+                <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.warning }]} onPress={() => { const c = detailCampaign; setDetailCampaign(null); openEditModal(c); }}>
+                  <Text style={styles.submitBtnText}>Edit</Text>
+                </TouchableOpacity>
+              )}
+              {perm.can('campaign:delete') && (
+                <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.danger }]} onPress={() => { handleDelete(detailCampaign._id, detailCampaign.name); setDetailCampaign(null); }}>
+                  <Text style={styles.submitBtnText}>Delete</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity style={styles.cancelBtn} onPress={() => setDetailCampaign(null)}>
+                <Text style={styles.cancelBtnText}>Close</Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
+      </AppModal>
     </View>
   );
 }
