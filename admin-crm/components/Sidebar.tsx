@@ -183,7 +183,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       backgroundColor: 'transparent',
     },
     groupIconBoxExpanded: { backgroundColor: 'transparent' },
-    groupLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 9 },
+    groupLabel: { ...Typography.caption, fontSize: 12, fontWeight: '600', color: colors.text.secondary, marginLeft: 9 },
     groupLabelExpanded: {
       color: colors.text.primary,
     },
@@ -216,7 +216,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     navItemActive: {
       backgroundColor: colors.primaryLight,
     },
-    navItemText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },
+    navItemText: { ...Typography.caption, fontSize: 12, fontWeight: '500', color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },
     navItemTextActive: {
       color: colors.text.primary,
       fontWeight: '700',
