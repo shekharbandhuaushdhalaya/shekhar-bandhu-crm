@@ -59,13 +59,37 @@ async function hydrateDispatchSource(challanId) {
 router.get('/', authorize('dispatch:view'), async (req, res) => {
   try {
     const { status, search } = req.query;
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
     if (status && status !== 'all') filter.status = status;
     if (search) { const safeSearch = new RegExp(escapeRegex(search), 'i'); filter.$or = [
       { customerName: safeSearch }, { dispatchNo: safeSearch }, { invoiceNo: safeSearch },
       { challanNo: safeSearch }, { lrNo: safeSearch }, { trackingId: safeSearch },
     ]; }
-    res.json(await Dispatch.find(filter).sort({ createdAt: -1 }).lean());
+    const query = Dispatch.find(filter).sort({ createdAt: -1 });
+    if (!hasPagination) {
+      return res.json(await query.lean());
+    }
+    const [items, total, dispatchedChallanIds, statusCounts] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Dispatch.countDocuments(filter),
+      Dispatch.distinct('challanId'),
+      Promise.all(['dispatched', 'in_transit', 'delivered', 'returned'].map(async value => ({
+        status: value,
+        count: await Dispatch.countDocuments({ ...filter, status: value }),
+      }))),
+    ]);
+    res.json({
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      dispatchedChallanIds: dispatchedChallanIds.map(id => String(id)),
+      statusCounts: Object.fromEntries(statusCounts.map(entry => [entry.status, entry.count])),
+    });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
