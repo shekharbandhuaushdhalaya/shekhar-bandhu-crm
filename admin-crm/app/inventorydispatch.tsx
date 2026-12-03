@@ -355,7 +355,16 @@ export default function InventoryDispatchScreen() {
             </View>
           ) : null}
           <View style={{ maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginBottom: 12 }}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              scrollEventThrottle={250}
+              onScroll={(event: any) => {
+                const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+                if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 48) {
+                  loadEligibleChallans(false);
+                }
+              }}
+            >
               {challans.map(challan => (
                 <TouchableOpacity
                   key={challan._id}
@@ -372,11 +381,6 @@ export default function InventoryDispatchScreen() {
             </ScrollView>
           </View>
           {challanLoading ? <Text style={{ ...Typography.caption, color: colors.text.secondary, paddingBottom: 8 }}>Loading Challans…</Text> : null}
-          {challanHasMore ? (
-            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12, borderRadius: 8, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Load more Challans</Text>
-            </TouchableOpacity>
-          ) : null}
 
           <Text style={styles.inputLabel}>Transporter Name</Text>
           <TextInput style={styles.input} value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />
