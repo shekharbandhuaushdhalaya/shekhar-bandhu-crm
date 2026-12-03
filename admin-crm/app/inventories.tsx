@@ -1207,6 +1207,9 @@ export default function InventoriesScreen() {
   const [deadStockItems, setDeadStockItems] = useState<DeadStockItem[]>([]);
   const [showTransfers, setShowTransfers] = useState(false);
   const [transfers, setTransfers] = useState<any[]>([]);
+  const [transferPage, setTransferPage] = useState(1);
+  const [transferHasMore, setTransferHasMore] = useState(false);
+  const [transferLoadingMore, setTransferLoadingMore] = useState(false);
   const [addTransferVisible, setAddTransferVisible] = useState(false);
 
   const loadRequestRef = useRef(0);
@@ -1214,6 +1217,9 @@ export default function InventoriesScreen() {
     setPage(1);
     setInventoryHasMore(true);
     setInventoryLoadingMore(false);
+    setTransferPage(1);
+    setTransferHasMore(true);
+    setTransferLoadingMore(false);
     const requestId = ++loadRequestRef.current;
     setLoading(true);
     try {
@@ -1226,9 +1232,9 @@ export default function InventoriesScreen() {
           showToast(err?.message || 'Unable to load dead-stock report.', 'error');
           return [];
         }),
-        api.getStockTransfers().catch((err: any) => {
+        api.getStockTransfers(1, 50).catch((err: any) => {
           showToast(err?.message || 'Unable to load stock transfers.', 'error');
-          return [];
+          return { items: [], page: 1, totalPages: 1 };
         })
       ]);
       if (requestId !== loadRequestRef.current) return;
@@ -1236,7 +1242,9 @@ export default function InventoriesScreen() {
       setProducts(prods);
       setVendors(vends);
       setDeadStockItems(dead);
-      setTransfers(trs);
+      setTransfers(trs.items || []);
+      setTransferPage(trs.page || 1);
+      setTransferHasMore((trs.page || 1) < (trs.totalPages || 1));
 
       // 2. Fetch inventory based on selected godown and current search.
       if (selectedWarehouseId === 'all') {
@@ -1297,6 +1305,28 @@ export default function InventoriesScreen() {
   }, [loading, inventoryLoadingMore, inventoryHasMore, page, selectedWarehouseId, debouncedSearch, showToast]);
 
   const handleLoadMoreInventory = useInfiniteScrollTrigger(loadMoreInventory, loading || inventoryLoadingMore, inventoryHasMore);
+  const loadMoreTransfers = useCallback(async () => {
+    if (loading || transferLoadingMore || !transferHasMore) return;
+    const requestId = loadRequestRef.current;
+    const nextPage = transferPage + 1;
+    setTransferLoadingMore(true);
+    try {
+      const result = await api.getStockTransfers(nextPage, 50);
+      if (requestId !== loadRequestRef.current) return;
+      setTransfers(previous => {
+        const ids = new Set(previous.map(item => item._id));
+        return [...previous, ...(result.items || []).filter(item => !ids.has(item._id))];
+      });
+      setTransferPage(nextPage);
+      setTransferHasMore(nextPage < (result.totalPages || nextPage));
+    } catch (err: any) {
+      if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more stock transfers.', 'error');
+    } finally {
+      if (requestId === loadRequestRef.current) setTransferLoadingMore(false);
+    }
+  }, [loading, transferLoadingMore, transferHasMore, transferPage, showToast]);
+
+  const handleLoadMoreTransfers = useInfiniteScrollTrigger(loadMoreTransfers, loading || transferLoadingMore, transferHasMore);
   useEffect(() => {
     loadData();
     return () => {
@@ -1913,6 +1943,9 @@ export default function InventoriesScreen() {
                 isRefreshing={refreshing}
                 isLoading={loading}
                 onRefresh={onRefresh}
+                onLoadMore={handleLoadMoreTransfers}
+                hasMore={transferHasMore}
+                isLoadingMore={transferLoadingMore}
                 columns={[
                   {
                     key: 'transferNo',
