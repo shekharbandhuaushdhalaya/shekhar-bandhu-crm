@@ -1254,8 +1254,16 @@ class ApiClient {
   }
 
   // --- Product Queries ---
-  async getQueries(): Promise<ProductQuery[]> {
-    const res = await this.request(`${API_BASE}/queries`);
+  async getQueries(): Promise<ProductQuery[]>;
+  async getQueries(page: number, limit: number, search?: string, status?: string): Promise<{ items: ProductQuery[]; total: number; page: number; limit: number; totalPages: number; statusCounts: Record<string, number> }>;
+  async getQueries(page?: number, limit?: number, search?: string, status?: string): Promise<ProductQuery[] | { items: ProductQuery[]; total: number; page: number; limit: number; totalPages: number; statusCounts: Record<string, number> }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    if (search) params.set('search', search);
+    if (status) params.set('status', status);
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/queries${query}`);
     return res.json();
   }
   async updateQueryStatus(id: string, status: string): Promise<ProductQuery> {
