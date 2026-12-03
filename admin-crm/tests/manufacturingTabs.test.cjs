@@ -27,19 +27,21 @@ test('tab ids and labels are unique', () => {
   assert.equal(new Set(MANUFACTURING_TABS.map(t => t.label)).size, MANUFACTURING_TABS.length);
 });
 
-test('manufacturing tabs stay available as deep links but are not duplicated in the sidebar', () => {
+test('manufacturing tabs stay available as deep links with one canonical sidebar entry', () => {
   const group = APP_NAV_GROUPS.find(g => g.key === 'inventory');
   const sidebarEntries = group.items.filter(r => r.path === '/manufacturing');
-  assert.deepEqual(sidebarEntries, []);
+  assert.equal(sidebarEntries.length, 1);
+  assert.equal(sidebarEntries[0].title, 'Manufacturing & BMR');
+  assert.equal(sidebarEntries[0].params, undefined);
 
   const deepLinks = APP_ROUTES.filter(r => r.path === '/manufacturing' && r.params?.tab);
   assert.deepEqual(deepLinks.map(r => r.params.tab).sort(), MANUFACTURING_TABS.map(t => t.id).sort());
   for (const entry of deepLinks) assert.equal(entry.permission, 'manufacturing:view');
 });
 
-test('the canonical manufacturing page entry stays out of the sidebar and keeps the page title', () => {
+test('the canonical manufacturing page entry belongs to Stock & Production and keeps the page title', () => {
   const canonical = APP_ROUTES.filter(r => r.path === '/manufacturing' && !r.params);
   assert.equal(canonical.length, 1);
-  assert.equal(canonical[0].navigationGroup, undefined);
+  assert.equal(canonical[0].navigationGroup, 'inventory');
   assert.equal(getRouteTitle('/manufacturing'), 'Manufacturing & BMR');
 });
