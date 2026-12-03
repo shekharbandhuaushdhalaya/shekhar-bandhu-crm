@@ -2,7 +2,6 @@ import { WorkspaceLoading } from './../components/WorkspacePrimitives';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, STAGES, LightColors, Typography } from '../constants/theme';
 import { api, Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
