@@ -24,6 +24,12 @@ export default function InventoryDispatchScreen() {
   // ── Dispatches ──
   const [dispatches, setDispatches] = useState<Dispatch[]>([]);
   const [challans, setChallans] = useState<Challan[]>([]);
+  const [dispatchPage, setDispatchPage] = useState(1);
+  const [dispatchHasMore, setDispatchHasMore] = useState(true);
+  const [dispatchLoadingMore, setDispatchLoadingMore] = useState(false);
+  const [dispatchStatusCounts, setDispatchStatusCounts] = useState<Record<string, number>>({});
+  const dispatchPageLockRef = useRef(false);
+  const dispatchPageSize = 25;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -57,15 +63,22 @@ export default function InventoryDispatchScreen() {
     const requestId = ++loadRequestRef.current;
     setLoadError('');
     try {
-      const [disps, dead, allChallans] = await Promise.all([
-        api.getDispatches(dispStatusFilter, debouncedDispSearch),
+      dispatchPageLockRef.current = false;
+      setDispatchPage(1);
+      setDispatchHasMore(true);
+      const [dispatchResult, dead, allChallans] = await Promise.all([
+        api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize),
         api.getDeadStock(),
         api.getChallans('', 'all'),
       ]);
       if (requestId !== loadRequestRef.current) return;
-      setDispatches(disps);
+      const paginated = dispatchResult as { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> };
+      setDispatches(paginated.items || []);
+      setDispatchPage(1);
+      setDispatchHasMore((paginated.page || 1) < (paginated.totalPages || 1));
+      setDispatchStatusCounts(paginated.statusCounts || {});
       setDeadStock(dead);
-      const dispatchedChallanIds = new Set(disps.map(d => d.challanId).filter(Boolean));
+      const dispatchedChallanIds = new Set(paginated.dispatchedChallanIds || []);
       setChallans(allChallans.filter(c => c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted' && !dispatchedChallanIds.has(c._id)));
     } catch (e: any) {
       if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load dispatch workspace');
@@ -73,6 +86,33 @@ export default function InventoryDispatchScreen() {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [dispStatusFilter, debouncedDispSearch]);
+
+  const loadMoreDispatches = useCallback(async () => {
+    if (dispatchPageLockRef.current || !dispatchHasMore || loading || dispatchLoadingMore) return;
+    dispatchPageLockRef.current = true;
+    const requestId = loadRequestRef.current;
+    const nextPage = dispatchPage + 1;
+    setDispatchLoadingMore(true);
+    try {
+      const result = await api.getDispatches(dispStatusFilter, debouncedDispSearch, nextPage, dispatchPageSize) as {
+        items: Dispatch[]; total: number; page: number; limit: number; totalPages: number;
+      };
+      if (requestId !== loadRequestRef.current) return;
+      setDispatches(prev => {
+        const ids = new Set(prev.map(item => item._id));
+        return [...prev, ...(result.items || []).filter(item => !ids.has(item._id))];
+      });
+      setDispatchPage(nextPage);
+      setDispatchHasMore(nextPage < (result.totalPages || nextPage));
+    } catch (e: any) {
+      if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load more dispatches');
+    } finally {
+      if (requestId === loadRequestRef.current) {
+        dispatchPageLockRef.current = false;
+        setDispatchLoadingMore(false);
+      }
+    }
+  }, [dispatchHasMore, loading, dispatchLoadingMore, dispatchPage, dispStatusFilter, debouncedDispSearch]);
 
   useEffect(() => { load(); }, [load]);
   const onRefresh = useCallback(async () => {
@@ -141,16 +181,21 @@ export default function InventoryDispatchScreen() {
       {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans, logistics records and dead stock." /> : null}
       {!loading && loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
       {!loading && !loadError ? <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        onScroll={(event: any) => {
+          const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+          if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) loadMoreDispatches();
+        }}
+        scrollEventThrottle={300}>
 
           <View>
             {/* Stats Row */}
             <View style={styles.statsRow}>
               {[
-                { label: 'Dispatched', val: dispatches.filter(d => d.status === 'dispatched').length, color: colors.primary },
-                { label: 'In Transit', val: dispatches.filter(d => d.status === 'in_transit').length, color: colors.info },
-                { label: 'Delivered', val: dispatches.filter(d => d.status === 'delivered').length, color: colors.success },
-                { label: 'Returned', val: dispatches.filter(d => d.status === 'returned').length, color: colors.danger },
+                { label: 'Dispatched', val: dispatchStatusCounts.dispatched || 0, color: colors.primary },
+                { label: 'In Transit', val: dispatchStatusCounts.in_transit || 0, color: colors.info },
+                { label: 'Delivered', val: dispatchStatusCounts.delivered || 0, color: colors.success },
+                { label: 'Returned', val: dispatchStatusCounts.returned || 0, color: colors.danger },
               ].map(s => (
                 <View key={s.label} style={styles.statCard}>
                   <Text style={[styles.statValue, { color: s.color }]}>{s.val}</Text>
@@ -227,6 +272,7 @@ export default function InventoryDispatchScreen() {
               </View>
             ))}
           </View>
+          {dispatchLoadingMore ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: 16 }}>Loading more dispatches…</Text> : null}
 
         <View style={{ height: 40 }} />
       </ScrollView> : null}
