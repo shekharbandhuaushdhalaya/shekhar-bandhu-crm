@@ -1,5 +1,4 @@
 import { EmptyState, StatusPill, WorkspaceLoading } from './../components/WorkspacePrimitives';
-import { PageHeader } from './../components/PageHeader';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -142,10 +141,7 @@ export default function LeadsScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader 
-        title="Lead Management" 
-        subtitle="Manage and track potential opportunities."
-      />
+
       {loadError ? <View style={{ paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={load}><Text style={{ color: colors.primary, fontWeight: '700', marginTop: 4 }}>Retry</Text></TouchableOpacity></View> : null}
       {/* Summary Bar */}
       <View style={styles.summaryBar}>
