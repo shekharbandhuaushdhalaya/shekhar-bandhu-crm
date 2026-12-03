@@ -337,6 +337,11 @@ export default function DoctorsScreen() {
             <ScrollView
               contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+              scrollEventThrottle={300}
+              onScroll={({ nativeEvent }) => {
+                const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+                if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore();
+              }}
             >
               <View style={styles.gridContainer}>
                 {doctors.map(doc => {
@@ -430,20 +435,7 @@ export default function DoctorsScreen() {
                 })}
               </View>
 
-              {/* Load More Control */}
-              {page < totalPages && (
-                <TouchableOpacity
-                  style={styles.loadMoreBtn}
-                  onPress={handleLoadMore}
-                  disabled={loadingMore}
-                >
-                  {loadingMore ? (
-                    <ActivityIndicator size="small" color={colors.primary} />
-                  ) : (
-                    <Text style={styles.loadMoreText}>Load More Doctors ({doctors.length} of {totalDoctors})</Text>
-                  )}
-                </TouchableOpacity>
-              )}
+              {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.loadMoreText}>Loading more doctors…</Text></View> : null}
             </ScrollView>
           )}
         </View>
