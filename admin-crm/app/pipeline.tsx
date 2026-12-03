@@ -1,4 +1,4 @@
-import { EmptyState, StatusPill } from './../components/WorkspacePrimitives';
+import { EmptyState, StatusPill, WorkspaceLoading } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
