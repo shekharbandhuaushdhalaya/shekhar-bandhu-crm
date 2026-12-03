@@ -2002,10 +2002,12 @@ class ApiClient {
   async deleteMR(id: string): Promise<void> {
     await this.request(`${API_BASE}/medical-reps/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-delete-${id}`) } });
   }
-  async getMrAssignments(mrId: string, entityType?: string, active: string = 'true'): Promise<MrAssignment[]> {
+  async getMrAssignments(mrId: string, entityType?: string, active: string = 'true', page?: number, limit?: number): Promise<MrAssignment[] | { items: MrAssignment[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (entityType) params.set('entityType', entityType);
     params.set('active', active);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/assignments?${params}`);
     return res.json();
   }
