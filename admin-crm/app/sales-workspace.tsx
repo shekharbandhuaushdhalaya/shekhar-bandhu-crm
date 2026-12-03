@@ -47,6 +47,8 @@ export default function SalesWorkspace() {
   const [orderHasMore, setOrderHasMore] = useState(true);
   const [challanPage, setChallanPage] = useState(1);
   const [challanHasMore, setChallanHasMore] = useState(true);
+  const [returnPage, setReturnPage] = useState(1);
+  const [returnHasMore, setReturnHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const pageLockRef = useRef(false);
   const pageSize = 25;
@@ -76,7 +78,7 @@ export default function SalesWorkspace() {
         request('/orders?page=1&limit=25'),
         request('/challans?page=1&limit=25'),
         request('/sales-workflow/schemes'),
-        request('/sales-workflow/returns'),
+        request('/sales-workflow/returns?page=1&limit=25'),
         request('/sales-workflow/commissions'),
         request('/customers?page=1&limit=300'),
         request('/products?page=1&limit=500'),
@@ -94,7 +96,10 @@ export default function SalesWorkspace() {
       setChallanHasMore(Array.isArray(ch) ? false : (ch.pagination?.page || 1) < (ch.pagination?.pages || 1));
       pageLockRef.current = false;
       setSchemes(Array.isArray(s) ? s : []);
-      setReturns(Array.isArray(r) ? r : []);
+      const returnItems = Array.isArray(r) ? r : r.items || [];
+      setReturns(returnItems);
+      setReturnPage(1);
+      setReturnHasMore(Array.isArray(r) ? false : (r.page || 1) < (r.totalPages || 1));
       setCommissions(c);
       setCustomers(Array.isArray(cu) ? cu : cu.data || cu.customers || []);
       setProducts(Array.isArray(pr) ? pr : pr.data || pr.products || []);
@@ -112,11 +117,13 @@ export default function SalesWorkspace() {
     if (pageLockRef.current || loadingMore) return;
     if (tab === 'orders' && !orderHasMore) return;
     if (tab === 'challans' && !challanHasMore) return;
-    if (tab !== 'orders' && tab !== 'challans') return;
+    if (tab === 'returns' && !returnHasMore) return;
+    if (tab !== 'orders' && tab !== 'challans' && tab !== 'returns') return;
     pageLockRef.current = true;
     const requestId = loadRequestRef.current;
     const isOrders = tab === 'orders';
-    const nextPage = (isOrders ? orderPage : challanPage) + 1;
+    const isChallans = tab === 'challans';
+    const nextPage = (isOrders ? orderPage : isChallans ? challanPage : returnPage) + 1;
     setLoadingMore(true);
     try {
       if (isOrders) {
@@ -129,7 +136,7 @@ export default function SalesWorkspace() {
         });
         setOrderPage(nextPage);
         setOrderHasMore(nextPage < (result.totalPages || nextPage));
-      } else {
+      } else if (isChallans) {
         const result = await request<any>(`/challans?page=${nextPage}&limit=${pageSize}`);
         if (requestId !== loadRequestRef.current) return;
         const items = result.data || [];
@@ -139,6 +146,16 @@ export default function SalesWorkspace() {
         });
         setChallanPage(nextPage);
         setChallanHasMore(nextPage < (result.pagination?.pages || nextPage));
+      } else {
+        const result = await request<any>(`/sales-workflow/returns?page=${nextPage}&limit=${pageSize}`);
+        if (requestId !== loadRequestRef.current) return;
+        const items = result.items || [];
+        setReturns(previous => {
+          const ids = new Set(previous.map(item => item._id));
+          return [...previous, ...items.filter((item: any) => !ids.has(item._id))];
+        });
+        setReturnPage(nextPage);
+        setReturnHasMore(nextPage < (result.totalPages || nextPage));
       }
     } catch (error: any) {
       if (requestId === loadRequestRef.current) setLoadError(error.message || 'Unable to load more sales records');
@@ -148,7 +165,7 @@ export default function SalesWorkspace() {
         setLoadingMore(false);
       }
     }
-  }, [tab, loadingMore, orderHasMore, challanHasMore, orderPage, challanPage]);
+  }, [tab, loadingMore, orderHasMore, challanHasMore, returnHasMore, orderPage, challanPage, returnPage]);
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -477,7 +494,7 @@ export default function SalesWorkspace() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-          if (tab === 'challans' && contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) loadMoreSalesRecords();
+          if ((tab === 'challans' || tab === 'returns') && contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) loadMoreSalesRecords();
         }}
         scrollEventThrottle={300}
       ><WorkspaceTransition value={tab}>
@@ -601,6 +618,7 @@ export default function SalesWorkspace() {
                 <Text style={styles.money}>{formatMoney(r.totalAmount)}</Text>
               </View>
             ))}
+            {loadingMore ? <WorkspaceLoading title="Loading more returns…" /> : null}
           </Panel>
         ) : null}
 
