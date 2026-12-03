@@ -100,7 +100,7 @@ export default function GoodsReceivedNotesScreen() {
     const requestId = ++loadRequestSequence.current;
     if (!canView) { setLoading(false); setRefreshing(false); return; }
     if (showRefresh) setRefreshing(true);
-    if (page === 1 && !refreshing && !showRefresh) setLoading(true);
+    if (page === 1 && !showRefresh) setLoading(true);
     if (page > 1) setLoadingMore(true);
     setError('');
     try {
@@ -123,7 +123,7 @@ export default function GoodsReceivedNotesScreen() {
         setLoadingMore(false);
       }
     }
-  }, [canView, search, status, page, refreshing]);
+  }, [canView, search, status, page]);
 
   useEffect(() => {
     const timer = setTimeout(() => { load(); }, 250);
