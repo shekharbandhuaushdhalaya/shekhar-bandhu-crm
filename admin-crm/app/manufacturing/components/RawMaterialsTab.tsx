@@ -215,7 +215,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       {rm.sku ? <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>SKU: {rm.sku}</Text> : null}
                     </View>
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: isDesktop ? 'flex-end' : 'flex-start', gap: 16, paddingLeft: isDesktop ? 0 : 4 }}>
+                  <View style={{ flex: isDesktop ? 2.4 : undefined, flexDirection: 'row', alignItems: 'center', justifyContent: isDesktop ? 'flex-end' : 'flex-start', gap: 16, paddingLeft: isDesktop ? 0 : 4 }}>
                     <View style={{ flex: isDesktop ? 1.2 : undefined, alignItems: isDesktop ? 'flex-end' : 'flex-start' }}>
                       {!isDesktop && <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>CURRENT STOCK</Text>}
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: lowStock ? colors.danger + '12' : colors.success + '12' }}>
