@@ -184,7 +184,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                 <View style={{ flexDirection: isDesktop ? 'row' : 'column', alignItems: isDesktop ? 'center' : 'stretch', gap: isDesktop ? 0 : 10, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 8, backgroundColor: idx % 2 === 0 ? colors.bg.secondary + '55' : 'transparent' }}>
                   <View style={{ flex: 2, minWidth: 0, paddingLeft: 4, paddingRight: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <Text numberOfLines={1} ellipsizeMode="tail" style={{ ...Typography.caption, fontSize: 12, fontWeight: '700', color: colors.text.primary, flexShrink: 1, minWidth: 0 }}>{rm.name}</Text>
+                      <Text numberOfLines={1} ellipsizeMode="tail" style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary, flexShrink: 1, minWidth: 0 }}>{rm.name}</Text>
                       <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, borderWidth: 0.5, borderColor: colors.border }}>
                         <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary }}>
                           {(rm as any).materialType === 'packaging' || rm.category === 'Packaging' || rm.category === 'Packaging Material' ? ' Pkg' : (rm.category === 'Excipient' ? ' Base' : (rm.category === 'General' ? ' Gen' : ' ' + (rm.category || 'Herb')))}
@@ -227,7 +227,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                     </View>
                     <View style={{ flex: isDesktop ? 1.2 : undefined, alignItems: isDesktop ? 'flex-end' : 'flex-start' }}>
                       {!isDesktop && <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>REORDER LEVEL</Text>}
-                      <Text style={{ ...Typography.eyebrow, fontSize: 11, color: colors.text.secondary }}>{rm.minReorder} {rm.unit}</Text>
+                      <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>{rm.minReorder} {rm.unit}</Text>
                     </View>
                   </View>
                   <View style={{ width: isDesktop ? 224 : '100%', flexShrink: 0, flexDirection: 'row', justifyContent: isDesktop ? 'center' : 'flex-end', flexWrap: 'nowrap', gap: 5, alignItems: 'center' }}>
