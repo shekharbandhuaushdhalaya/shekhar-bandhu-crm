@@ -1,5 +1,4 @@
 import { EmptyState, MetricTile, StatusPill } from '../components/WorkspacePrimitives';
-import { PageHeader } from '../components/PageHeader';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -569,10 +568,7 @@ export default function ReportsScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader
-        title="Business Reports"
-        subtitle="Accounting, tax filings, ledgers, stock audits, and analytics."
-      />
+
       {/* Content Area */}
       <ScrollView
         style={{ flex: 1 }}
