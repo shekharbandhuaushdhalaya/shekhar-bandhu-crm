@@ -71,7 +71,7 @@ export default function PricingScreen() {
       if (requestId !== loadRequestSequence.current) return;
       const firstPage = (result.data || []).map(toPricingRow);
       setRows(previous => {
-        const merged = new Map(firstPage.map((row: PricingRow) => [row._id, row]));
+        const merged = new Map<string, PricingRow>(firstPage.map((row: PricingRow) => [row._id, row] as [string, PricingRow]));
         previous.filter(row => row.dirty).forEach(row => merged.set(row._id, row));
         return Array.from(merged.values());
       });
@@ -101,7 +101,7 @@ export default function PricingScreen() {
       const result = await api.getProducts(debouncedSearch, '', nextPage, 50);
       if (requestId !== loadRequestSequence.current) return;
       setRows(previous => {
-        const merged = new Map(previous.map(row => [row._id, row]));
+        const merged = new Map<string, PricingRow>(previous.map(row => [row._id, row] as [string, PricingRow]));
         (result.data || []).map(toPricingRow).forEach((row: PricingRow) => { if (!merged.get(row._id)?.dirty) merged.set(row._id, row); });
         return Array.from(merged.values());
       });
