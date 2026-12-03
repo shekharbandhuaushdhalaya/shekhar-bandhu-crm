@@ -1892,8 +1892,14 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/dispatches/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`dispatch-delete-${id}`) } });
     return res.ok;
   }
-  async getDeadStock(): Promise<DeadStockItem[]> {
-    const res = await this.request(`${API_BASE}/dispatches/dead-stock`);
+  async getDeadStock(): Promise<DeadStockItem[]>;
+  async getDeadStock(page: number, limit: number): Promise<{ items: DeadStockItem[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getDeadStock(page?: number, limit?: number): Promise<DeadStockItem[] | { items: DeadStockItem[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/dispatches/dead-stock${query}`);
     return res.json();
   }
 
