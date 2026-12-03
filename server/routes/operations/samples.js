@@ -68,6 +68,9 @@ async function consumeWarehouseStock({ warehouse, item, sampleNo, givenTo, actor
 router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
     const { status, search } = req.query;
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
     if (status && status !== 'all') filter.status = status;
     if (search) filter.$or = [
@@ -75,7 +78,13 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
       { sampleNo: new RegExp(String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
       { location: new RegExp(String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
     ];
-    res.json(await Sample.find(filter).sort({ createdAt: -1 }).lean());
+    const query = Sample.find(filter).sort({ createdAt: -1 });
+    if (!hasPagination) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Sample.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
