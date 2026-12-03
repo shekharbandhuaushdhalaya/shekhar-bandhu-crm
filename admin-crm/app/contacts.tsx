@@ -13,6 +13,7 @@ import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { ListToolbar } from '../components/ListToolbar';
+import { AppModal } from '../components/AppModal';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
@@ -238,18 +239,18 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
   };
 
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="New Contact"
+      size="lg"
+      scrollable={false}
+      footer={[
+        { label: 'Cancel', variant: 'secondary', onPress: onClose },
+        { label: 'Save Contact', variant: 'primary', onPress: handleSave },
+      ]}
+    >
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
-        <PageHeader
-          title="New Contact"
-          backButton={onClose}
-          renderActions={() => (
-            <TouchableOpacity onPress={handleSave} accessibilityRole="button" accessibilityLabel="Save contact">
-              <Ionicons name="checkmark-circle" size={26} color={colors.success} />
-            </TouchableOpacity>
-          )}
-          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
-        />
         <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
           {[
             { label: 'Full Name', value: name, set: setName, icon: 'person', ph: 'e.g. Bruce Wayne' },
@@ -307,7 +308,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </Modal>
+    </AppModal>
   );
 }
 
