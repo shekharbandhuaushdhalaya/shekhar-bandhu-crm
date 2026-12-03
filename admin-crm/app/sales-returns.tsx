@@ -16,6 +16,9 @@ export default function SalesReturnsPage() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [returns, setReturns] = useState<any[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [challans, setChallans] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -35,20 +38,22 @@ export default function SalesReturnsPage() {
   const load = useCallback(async () => {
     const requestId = ++loadRequestSequence.current;
     try {
-      setLoading(true);
+      if (page === 1) setLoading(true); else setLoadingMore(true);
       setError('');
-      const [rows, challanRows] = await Promise.all([api.getSalesReturns(), api.getChallans()]);
+      const [result, challanRows] = await Promise.all([api.getSalesReturns('all', page, 25), api.getChallans()]);
       if (requestId !== loadRequestSequence.current) return;
-      setReturns(Array.isArray(rows) ? rows : []);
+      const rows = result?.items || [];
+      setReturns(previous => page === 1 ? rows : [...previous, ...rows.filter((row: any) => !previous.some(existing => existing._id === row._id))]);
+      setTotalPages(Math.max(1, result?.totalPages || 1));
       setChallans((Array.isArray(challanRows) ? challanRows : []).filter((c: any) =>
         c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted'
       ));
     } catch (e: any) {
       if (requestId === loadRequestSequence.current) setError(e?.message || 'Unable to load sales returns');
     } finally {
-      if (requestId === loadRequestSequence.current) setLoading(false);
+      if (requestId === loadRequestSequence.current) { setLoading(false); setLoadingMore(false); }
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -144,13 +149,15 @@ export default function SalesReturnsPage() {
           <Ionicons name="add" size={18} color="#fff" />
           <Text style={styles.primaryButtonText}>New return</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.secondaryButton} onPress={load}>
+        <TouchableOpacity style={styles.secondaryButton} onPress={() => { setPage(1); if (page === 1) load(); }}>
           <Ionicons name="refresh" size={17} color={colors.text.primary} />
           <Text style={styles.secondaryButtonText}>Refresh</Text>
         </TouchableOpacity>
       </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}>
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { setPage(1); if (page === 1) load(); }} tintColor={colors.primary} />}
+        scrollEventThrottle={300}
+        onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160 && !loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}>
         {loading && returns.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {!loading && returns.length === 0 ? <Text style={styles.empty}>No sales returns recorded yet.</Text> : null}
@@ -189,6 +196,7 @@ export default function SalesReturnsPage() {
             ) : null}
           </View>
         ))}
+        {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><ActivityIndicator color={colors.primary} /><Text style={styles.muted}>Loading more returns…</Text></View> : null}
       </ScrollView>
 
       <AppModal
