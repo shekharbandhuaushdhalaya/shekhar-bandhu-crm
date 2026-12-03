@@ -1,0 +1,30 @@
+name: Generate Admin lockfile candidate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'admin-crm/package.json'
+      - '.github/workflows/admin-lockfile-candidate.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  generate-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: admin-crm/package-lock.json
+      - name: Regenerate lockfile without running package scripts
+        working-directory: admin-crm
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - uses: actions/upload-artifact@v4
+        with:
+          name: admin-crm-lockfile-candidate
+          path: admin-crm/package-lock.json
+          if-no-files-found: error
