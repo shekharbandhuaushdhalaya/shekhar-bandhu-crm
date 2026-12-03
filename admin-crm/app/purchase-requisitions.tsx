@@ -65,7 +65,7 @@ export default function PurchaseRequisitionsScreen() {
         setItems(previous => {
           if (refresh || page === 1) return result.items || [];
           const merged = new Map(previous.map(item => [item._id, item]));
-          (result.items || []).forEach(item => merged.set(item._id, item));
+          (result.items || []).forEach((item: Requisition) => merged.set(item._id, item));
           return Array.from(merged.values());
         });
         setTotalPages(Math.max(1, result.totalPages || 1));
