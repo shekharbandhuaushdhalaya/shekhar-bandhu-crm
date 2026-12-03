@@ -73,9 +73,13 @@ function DataTableInner<T>({
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const loadMoreLock = React.useRef(false);
+  const loadMoreStarted = React.useRef(false);
   React.useEffect(() => {
-    if (isLoadingMore) loadMoreLock.current = true;
-    else if (loadMoreLock.current) loadMoreLock.current = false;
+    if (isLoadingMore) loadMoreStarted.current = true;
+    else if (loadMoreStarted.current) {
+      loadMoreLock.current = false;
+      loadMoreStarted.current = false;
+    }
   }, [isLoadingMore]);
   const isMobile = width < 768;
   
