@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, FlatList, FlatListProps, Text, View } from 'react-native';
 import { Typography } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
@@ -25,6 +25,11 @@ export function InfiniteScrollList<T>({
   ...listProps
 }: InfiniteScrollListProps<T>) {
   const { colors } = useTheme();
+  const loadMoreLock = useRef(false);
+  useEffect(() => {
+    if (isLoadingMore) loadMoreLock.current = true;
+    else if (loadMoreLock.current) loadMoreLock.current = false;
+  }, [isLoadingMore]);
   const footer = isLoadingMore ? (
     <View style={{ padding: 14, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
       <ActivityIndicator size="small" color={colors.primary} />
@@ -35,7 +40,11 @@ export function InfiniteScrollList<T>({
   return (
     <FlatList<T>
       {...listProps}
-      onEndReached={onLoadMore}
+      onEndReached={() => {
+        if (!onLoadMore || isLoadingMore || loadMoreLock.current) return;
+        loadMoreLock.current = true;
+        onLoadMore();
+      }}
       onEndReachedThreshold={loadMoreThreshold}
       ListFooterComponent={footer || ListFooterComponent || null}
     />
