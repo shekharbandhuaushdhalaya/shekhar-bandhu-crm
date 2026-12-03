@@ -119,6 +119,7 @@ export default function StockMovementsArchive() {
             isLoading={loading}
             isLoadingMore={loadingMore}
             onLoadMore={loadMore}
+            hasMore={hasMore}
             isRefreshing={refreshing}
             onRefresh={() => load(true, 1)}
             ListEmptyComponent={<EmptyState icon="archive-outline" title="No historical stock movements" message="New physical transactions are recorded in their authoritative modules instead." />}
