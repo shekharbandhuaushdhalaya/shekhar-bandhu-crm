@@ -72,9 +72,8 @@ test('business pages are grouped into focused workspaces while Manufacturing kee
   assert.equal(groupFor('/inventory-reconciliation'), 'inventory');
   assert.equal(groupFor('/parties/vendors'), 'purchasing');
   assert.equal(groupFor('/gst-returns'), 'finance');
-  assert.equal(groupFor('/manufacturing'), 'manufacturing');
+  assert.equal(groupFor('/manufacturing'), 'inventory');
 
-  const manufacturing = APP_NAV_GROUPS.find(group => group.key === 'manufacturing');
-  assert.deepEqual(manufacturing.routePaths, ['/manufacturing']);
+  assert.equal(APP_NAV_GROUPS.some(group => group.key === 'manufacturing'), false);
   assert.equal(APP_ROUTES.filter(route => route.path === '/manufacturing' && route.params?.tab).length, MANUFACTURING_TABS.length);
 });
