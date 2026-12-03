@@ -27,11 +27,14 @@ test('tab ids and labels are unique', () => {
   assert.equal(new Set(MANUFACTURING_TABS.map(t => t.label)).size, MANUFACTURING_TABS.length);
 });
 
-test('every manufacturing tab appears once in the sidebar group with its tab parameter', () => {
+test('manufacturing tabs stay available as deep links but are not duplicated in the sidebar', () => {
   const group = APP_NAV_GROUPS.find(g => g.key === 'inventory');
-  const entries = group.items.filter(r => r.path === '/manufacturing');
-  assert.deepEqual(entries.map(r => r.params.tab).sort(), MANUFACTURING_TABS.map(t => t.id).sort());
-  for (const entry of entries) assert.equal(entry.permission, 'manufacturing:view');
+  const sidebarEntries = group.items.filter(r => r.path === '/manufacturing');
+  assert.deepEqual(sidebarEntries, []);
+
+  const deepLinks = APP_ROUTES.filter(r => r.path === '/manufacturing' && r.params?.tab);
+  assert.deepEqual(deepLinks.map(r => r.params.tab).sort(), MANUFACTURING_TABS.map(t => t.id).sort());
+  for (const entry of deepLinks) assert.equal(entry.permission, 'manufacturing:view');
 });
 
 test('the canonical manufacturing page entry stays out of the sidebar and keeps the page title', () => {

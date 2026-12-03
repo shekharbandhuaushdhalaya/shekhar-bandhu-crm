@@ -41,6 +41,14 @@ jobs:
       - name: Audit dependencies
         working-directory: ${{ matrix.directory }}
         run: npm audit --audit-level=high
+      - name: Verify Expo tooling and Admin app
+        if: matrix.directory == 'admin-crm'
+        working-directory: admin-crm
+        run: |
+          npx expo --version
+          npm run typecheck
+          npm test
+          npm run build
 
   secret-scan:
     name: Gitleaks secret scan

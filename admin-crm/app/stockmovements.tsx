@@ -7,7 +7,6 @@ import { useFocusEffect } from 'expo-router';
 import { api, StockMovement } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Spacing, Radius, Typography } from '../constants/theme';
-import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { DataTable, Column } from '../components/DataTable';
 import { EmptyState, WorkspaceError, StatusPill, WorkspaceTabs, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { ListToolbar } from '../components/ListToolbar';
@@ -64,7 +63,7 @@ export default function StockMovementsArchive() {
 
   if (tab === 'dispatches') return (
     <View style={styles.screen}>
-      <ScreenHeader title="Logistics" subtitle="Dispatches are created only from posted authoritative Challans." />
+
       <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement Archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
       <WorkspaceTransition value={tab} style={{ flex: 1 }}><InventoryDispatchScreen /></WorkspaceTransition>
     </View>
@@ -72,10 +71,7 @@ export default function StockMovementsArchive() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader
-        title="Stock Movement Archive"
-        subtitle="Read-only history from the retired StockMovement engine. New sales/transfers use Challans; samples, production, returns and write-offs use their dedicated workflows."
-      />
+
       <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement Archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
       <WorkspaceTransition value={tab} style={styles.toolbar}>
         <ListToolbar

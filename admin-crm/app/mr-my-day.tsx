@@ -6,7 +6,6 @@ import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceLoading, WorkspaceError } from '../components/WorkspacePrimitives';
-import { PageHeader as WorkspaceHeader } from '../components/PageHeader';
 
 const req = <T = any,>(path: string) => api.requestJson<T>(path);
 
@@ -75,12 +74,7 @@ export default function MrMyDay() {
 
   return (
     <View style={styles.screen}>
-      <WorkspaceHeader
-        eyebrow="Field execution"
-        title="MR My Day"
-        subtitle={selectedMr ? `Today’s priorities for ${selectedMr.name}. Calls, follow-ups, collections and focus products in one view.` : 'Today’s calls, follow-ups, collections and focus products.'}
-        actions={Platform.OS === 'web' ? [] : undefined}
-      />
+
       <View style={styles.selectorRow}>
         <View style={styles.selectorLabelWrap}>
           <Ionicons name="person-outline" size={16} color={colors.primary} />

@@ -1,7 +1,7 @@
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import React from 'react';
-import { View, ScrollView, Modal, Image } from 'react-native';
+import { View, ScrollView, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography } from '../../../constants/theme';
 import { api, Product, getImageUrl } from '../../../utils/api';
@@ -10,6 +10,7 @@ import { usePermission } from '../../../utils/permissions';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../productsStyles';
+import { AppModal } from '../../../components/AppModal';
 
 interface Props {
   product: Product | null;
@@ -57,17 +58,15 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
   };
 
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
-      <View style={styles.modalContainer}>
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
-            <Ionicons name="close" size={26} color={colors.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>Product Specifications</Text>
-          <View style={{ width: 26 }} />
-        </View>
-
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Product Specifications"
+      size="lg"
+      scrollable={false}
+      dismissOnBackdrop={false}
+    >
+      <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
           {/* Image Gallery */}
           <View style={{ marginBottom: Spacing.lg }}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexDirection: 'row', gap: 10, alignSelf: 'center', paddingVertical: 5 }}>
@@ -275,8 +274,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
               </TouchableOpacity>
             )}
           </View>
-        </ScrollView>
-      </View>
-    </Modal>
+      </ScrollView>
+    </AppModal>
   );
 }

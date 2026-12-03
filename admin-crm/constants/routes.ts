@@ -67,7 +67,7 @@ export const APP_ROUTES: RouteMetadata[] = [
     icon: tab.icon,
     activeIcon: tab.activeIcon,
     permission: 'manufacturing:view',
-    navigationGroup: 'inventory',
+    // Keep deep links and global search, but use the in-page tab bar for navigation.
     params: { tab: tab.id },
   })),
   { path: '/compliance', title: 'GMP & Compliance', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'quality:view', navigationGroup: 'inventory' },

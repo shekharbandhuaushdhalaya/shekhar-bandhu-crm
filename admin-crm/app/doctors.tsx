@@ -1,5 +1,5 @@
 import { WorkspaceLoading, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
-import { PageHeader } from './../components/PageHeader';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -275,12 +275,11 @@ export default function DoctorsScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Page Header */}
-      <PageHeader
-        title="Doctor Directory"
-        subtitle={`${totalDoctors} Doctors Managed | Classification & Field Promotion Portfolio`}
-        actions={perm.can('mr:create') ? [{ label: 'New Doctor', icon: 'add-circle', onPress: handleOpenAddModal, variant: 'primary' }] : undefined}
-      />
+      {perm.can('mr:create') ? (
+        <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' }}>
+          <WorkspaceButton label="New Doctor" icon="add-circle" onPress={handleOpenAddModal} />
+        </View>
+      ) : null}
 
       {/* Tabs */}
       <View style={styles.tabBar}>

@@ -1,4 +1,3 @@
-import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
 import { WorkspaceLoading } from './../components/WorkspacePrimitives';
@@ -79,7 +78,7 @@ function GstReturnsPage() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title="GST returns" subtitle="Review the selected period and manage filing records." />
+
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: Spacing.lg }} refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchData} tintColor={colors.primary} />}>
         {/* Top Controls: Return Type Tabs & Month Navigation */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: Spacing.lg }}>

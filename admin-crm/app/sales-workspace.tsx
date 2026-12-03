@@ -9,7 +9,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { api } from '../utils/api';
 import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../components/WorkspacePrimitives';
-import { PageHeader as WorkspaceHeader } from '../components/PageHeader';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 import { ListToolbar } from '../components/ListToolbar';
 import { HelpTooltip } from '../components/HelpTooltip';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
@@ -300,12 +300,13 @@ export default function SalesWorkspace() {
 
   return (
     <View style={styles.screen}>
-      <WorkspaceHeader
-        eyebrow="Sales operations"
-        title="Sales Workspace"
-        subtitle="A cleaner operating view for orders, fulfillment, schemes, returns and commissions."
-        actions={[{ label: showQuickSale ? 'Close quick sale' : 'New sale', icon: showQuickSale ? 'close' : 'add', onPress: () => setShowQuickSale((v) => !v) }]}
-      />
+      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' }}>
+        <WorkspaceButton
+          label={showQuickSale ? 'Close quick sale' : 'New sale'}
+          icon={showQuickSale ? 'close' : 'add'}
+          onPress={() => setShowQuickSale((v) => !v)}
+        />
+      </View>
 
       {showQuickSale ? (
         <View style={styles.inlinePanelWrap}>

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
-import { PageHeader } from '../components/PageHeader';
 import { StatusPill, EmptyState } from '../components/WorkspacePrimitives';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
@@ -100,10 +99,10 @@ export default function PurchaseRequisitionsScreen() {
     finally { setCreateBusy(false); }
   };
   const ownRequest = Boolean(user?.id && selected?.requestedByUserId && String(user.id) === String(selected.requestedByUserId));
-  if (!canView && permission.permissions !== null) return <View style={styles.container}><PageHeader title="Purchase Requisitions" subtitle="You do not have permission to view requisitions." /></View>;
+  if (!canView && permission.permissions !== null) return <View style={styles.container}><EmptyState title="Access restricted" message="You do not have permission to view requisitions." /></View>;
 
   return <View style={styles.container}>
-    <PageHeader title="Purchase Requisitions" subtitle="Department requests, independent approval and supplier quotation review" />
+
     {canCreate ? <Pressable onPress={openCreate} style={styles.primary}><Text style={styles.primaryText}>+ Create requisition</Text></Pressable> : null}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
       {STATUSES.map(option => <Pressable key={option.value} onPress={() => setStatus(option.value)} style={[styles.chip, status === option.value && styles.chipActive]}><Text style={[styles.chipText, status === option.value && styles.chipTextActive]}>{option.label}</Text></Pressable>)}
