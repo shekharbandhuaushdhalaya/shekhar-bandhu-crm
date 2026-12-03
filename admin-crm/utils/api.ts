@@ -2184,8 +2184,14 @@ class ApiClient {
   }
 
   // ─── Stock Transfers ───
-  async getStockTransfers(): Promise<StockTransfer[]> {
-    const res = await this.request(`${API_BASE}/inventory/transfers`);
+  async getStockTransfers(): Promise<StockTransfer[]>;
+  async getStockTransfers(page: number, limit: number): Promise<{ items: StockTransfer[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getStockTransfers(page?: number, limit?: number): Promise<StockTransfer[] | { items: StockTransfer[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/inventory/transfers${query}`);
     return res.json();
   }
   async createStockTransfer(data: Partial<StockTransfer>): Promise<StockTransfer> {
