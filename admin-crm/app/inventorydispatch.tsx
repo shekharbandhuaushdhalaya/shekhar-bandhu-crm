@@ -27,7 +27,6 @@ export default function InventoryDispatchScreen() {
   const [challans, setChallans] = useState<Challan[]>([]);
   const [challanSearch, setChallanSearch] = useState('');
   const debouncedChallanSearch = useDebouncedValue(challanSearch, 300);
-  const [challanPage, setChallanPage] = useState(1);
   const [challanHasMore, setChallanHasMore] = useState(false);
   const [challanLoading, setChallanLoading] = useState(false);
   const challanRequestRef = useRef(0);
@@ -148,7 +147,6 @@ export default function InventoryDispatchScreen() {
         return [...previous, ...available.filter(challan => !ids.has(challan._id))];
       });
       challanPageRef.current = page;
-      setChallanPage(page);
       setChallanHasMore(page < (result.pagination?.pages || 1));
     } catch (error: any) {
       if (requestId === challanRequestRef.current) setDispError(error?.message || 'Unable to load posted Sale Challans.');
