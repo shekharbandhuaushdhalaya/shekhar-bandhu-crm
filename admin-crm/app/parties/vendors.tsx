@@ -1554,6 +1554,7 @@ export default function VendorsScreen() {
             onLoadMore={page < totalPages ? () => {
               if (!loadingMore) setPage(p => p + 1);
             } : undefined}
+            hasMore={page < totalPages}
             isLoadingMore={loadingMore}
             onRowPress={(v) => { setSelectedVend(v); setLedgerVisible(true); }}
             ListEmptyComponent={
