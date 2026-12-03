@@ -2170,12 +2170,17 @@ class ApiClient {
   }
 
   // ─── Campaigns ───
-  async getCampaigns(search?: string, status?: string, platform?: string): Promise<Campaign[]> {
+  async getCampaigns(search?: string, status?: string, platform?: string): Promise<Campaign[]>;
+  async getCampaigns(search: string | undefined, status: string | undefined, platform: string | undefined, page: number, limit: number): Promise<{ items: Campaign[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getCampaigns(search?: string, status?: string, platform?: string, page?: number, limit?: number): Promise<Campaign[] | { items: Campaign[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
     if (status) params.set('status', status);
     if (platform) params.set('platform', platform);
-    const res = await this.request(`${API_BASE}/campaigns?${params}`);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/campaigns${query}`);
     return res.json();
   }
   async getCampaign(id: string): Promise<Campaign> {
