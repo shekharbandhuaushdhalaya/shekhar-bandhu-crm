@@ -1,4 +1,3 @@
-import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { DataTable, Column } from '../components/DataTable';
 import { ListToolbar } from '../components/ListToolbar';
 import { StatusPill, WorkspaceLoading, EmptyState } from './../components/WorkspacePrimitives';
@@ -211,7 +210,7 @@ export default function AuditLogsScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title="Audit log" subtitle="Review activity and changes across your workspace." />
+
       {/* Filter and Search Bar */}
       <ListToolbar
         searchValue={searchText}
