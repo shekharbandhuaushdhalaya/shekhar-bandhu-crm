@@ -17,7 +17,6 @@ import { LOGO_BASE64 } from '../utils/logo';
 import { FIRM_DETAILS } from '../constants/firm';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
-import { PageHeader } from '../components/PageHeader';
 import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
@@ -1656,10 +1655,7 @@ export default function QuotationsScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader
-        title="Quotations"
-        subtitle="Create and manage draft quotations and convert them to orders."
-      />
+
       <View style={styles.innerContainer}>
         <ListToolbar
           searchPlaceholder="Search quotations by number, customer..."

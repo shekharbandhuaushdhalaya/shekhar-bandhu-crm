@@ -16,7 +16,6 @@ import { useListState } from '../utils/useListState';
 import { DataTable, Column } from '../components/DataTable';
 import { useLocalSearchParams } from 'expo-router';
 import { ListToolbar } from '../components/ListToolbar';
-import { PageHeader } from '../components/PageHeader';
 import PricingScreen from './pricing';
 import { createStyles } from './products/productsStyles';
 import ProductDetailModal from './products/modals/ProductDetailModal';
@@ -246,10 +245,7 @@ export default function ProductsScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader
-        title="Products & Pricing"
-        subtitle="Manage product catalog, variants, and pricing rules."
-      />
+
       {/* Top Sub-tab pills */}
       <View style={{ flexDirection: 'row', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 4, marginHorizontal: Spacing.lg, marginTop: Spacing.md }}>
         <TouchableOpacity
