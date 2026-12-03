@@ -1266,11 +1266,13 @@ export default function InventoriesScreen() {
 
   const loadMoreInventory = useCallback(async () => {
     if (loading || inventoryLoadingMore || !inventoryHasMore) return;
+    const requestId = loadRequestRef.current;
     const nextPage = page + 1;
     setInventoryLoadingMore(true);
     try {
       if (selectedWarehouseId === 'all') {
         const result = await api.getConsolidatedInventory(debouncedSearch, nextPage, 50) as { items: ConsolidatedInventory[]; totalPages: number };
+        if (requestId !== loadRequestRef.current) return;
         setConsolidatedItems(previous => {
           const keyOf = (item: ConsolidatedInventory) => [item.productId, item.vendorId, item.packing, item.batchNo || ''].join(':');
           const ids = new Set(previous.map(keyOf));
@@ -1279,6 +1281,7 @@ export default function InventoriesScreen() {
         setInventoryHasMore(nextPage < (result.totalPages || nextPage));
       } else {
         const result = await api.getInventoryEntries(selectedWarehouseId, debouncedSearch, false, nextPage, 50) as { items: InventoryEntry[]; totalPages: number };
+        if (requestId !== loadRequestRef.current) return;
         setWarehouseEntries(previous => {
           const ids = new Set(previous.map(item => item._id));
           return [...previous, ...(result.items || []).filter(item => !ids.has(item._id))];
@@ -1289,7 +1292,7 @@ export default function InventoriesScreen() {
     } catch (err: any) {
       showToast(err?.message || 'Unable to load more inventory records.', 'error');
     } finally {
-      setInventoryLoadingMore(false);
+      if (requestId === loadRequestRef.current) setInventoryLoadingMore(false);
     }
   }, [loading, inventoryLoadingMore, inventoryHasMore, page, selectedWarehouseId, debouncedSearch, showToast]);
 
@@ -2306,7 +2309,7 @@ export default function InventoriesScreen() {
               <DataTable 
                 data={processedItems} 
                 columns={[]} 
-                keyExtractor={(item: any) => item.productId} 
+                keyExtractor={(item: any) => [item.productId, item.vendorId, item.packing, item.batchNo || ''].join(':')} 
                 minWidth={900} 
                 isRefreshing={refreshing}
                 isLoading={loading}
