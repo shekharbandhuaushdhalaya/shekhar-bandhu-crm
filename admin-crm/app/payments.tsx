@@ -1,5 +1,4 @@
 import { DataTable, Column } from '../components/DataTable';
-import { PageHeader } from './../components/PageHeader';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
@@ -741,10 +740,7 @@ export default function PaymentsScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader 
-        title="Payments & Clearings" 
-        subtitle="Manage incoming receipts and outgoing payments."
-      />
+
       <View style={styles.innerContainer}>
         {/* Header Actions & Filters */}
         <View style={{ zIndex: 1100, position: 'relative', marginBottom: Spacing.xs }}>
