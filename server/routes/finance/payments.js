@@ -119,6 +119,9 @@ router.delete('/:id', authorize('payment:create'), idempotency, async (req, res)
 router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
     const unpaidInvoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
@@ -182,9 +185,16 @@ router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async 
       });
     });
 
+    const customers = Object.values(customerMap).sort((a, b) => b.totalOutstanding - a.totalOutstanding);
+    if (!paginated) return res.json({ summary: brackets, customers });
+    const total = customers.length;
     res.json({
       summary: brackets,
-      customers: Object.values(customerMap).sort((a, b) => b.totalOutstanding - a.totalOutstanding)
+      customers: customers.slice((page - 1) * limit, page * limit),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
