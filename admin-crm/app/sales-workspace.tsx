@@ -14,6 +14,7 @@ import { ListToolbar } from '../components/ListToolbar';
 import { HelpTooltip } from '../components/HelpTooltip';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 import { useConfirm } from '../utils/ConfirmContext';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -50,7 +51,6 @@ export default function SalesWorkspace() {
   const [returnPage, setReturnPage] = useState(1);
   const [returnHasMore, setReturnHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const pageLockRef = useRef(false);
   const pageSize = 25;
 
   const [customers, setCustomers] = useState<any[]>([]);
@@ -94,7 +94,6 @@ export default function SalesWorkspace() {
       setOrderHasMore(Array.isArray(o) ? false : (o.page || 1) < (o.totalPages || 1));
       setChallanPage(1);
       setChallanHasMore(Array.isArray(ch) ? false : (ch.pagination?.page || 1) < (ch.pagination?.pages || 1));
-      pageLockRef.current = false;
       setSchemes(Array.isArray(s) ? s : []);
       const returnItems = Array.isArray(r) ? r : r.items || [];
       setReturns(returnItems);
@@ -114,12 +113,11 @@ export default function SalesWorkspace() {
   }, []);
 
   const loadMoreSalesRecords = useCallback(async () => {
-    if (pageLockRef.current || loadingMore) return;
+    if (loadingMore) return;
     if (tab === 'orders' && !orderHasMore) return;
     if (tab === 'challans' && !challanHasMore) return;
     if (tab === 'returns' && !returnHasMore) return;
     if (tab !== 'orders' && tab !== 'challans' && tab !== 'returns') return;
-    pageLockRef.current = true;
     const requestId = loadRequestRef.current;
     const isOrders = tab === 'orders';
     const isChallans = tab === 'challans';
@@ -161,11 +159,13 @@ export default function SalesWorkspace() {
       if (requestId === loadRequestRef.current) setLoadError(error.message || 'Unable to load more sales records');
     } finally {
       if (requestId === loadRequestRef.current) {
-        pageLockRef.current = false;
         setLoadingMore(false);
       }
     }
   }, [tab, loadingMore, orderHasMore, challanHasMore, returnHasMore, orderPage, challanPage, returnPage]);
+
+  const activeListHasMore = tab === 'orders' ? orderHasMore : tab === 'challans' ? challanHasMore : tab === 'returns' ? returnHasMore : false;
+  const handleLoadMoreSalesRecords = useInfiniteScrollTrigger(loadMoreSalesRecords, loadingMore, activeListHasMore);
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -480,7 +480,7 @@ export default function SalesWorkspace() {
           ListHeaderComponent={<View style={styles.orderListHeader}><Text style={styles.panelListTitle}>Order pipeline</Text><Text style={styles.panelListSubtitle}>Review fulfillment, approvals and remaining quantities from one place.</Text></View>}
           renderItem={renderOrderCard}
           ListEmptyComponent={<EmptyState icon="cart-outline" title="No sales orders" message="New and website orders will appear here." />}
-          onEndReached={loadMoreSalesRecords}
+          onEndReached={handleLoadMoreSalesRecords}
           onEndReachedThreshold={0.45}
           ListFooterComponent={loadingMore ? <WorkspaceLoading title="Loading more orders…" /> : null}
           initialNumToRender={12}
@@ -494,7 +494,7 @@ export default function SalesWorkspace() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-          if ((tab === 'challans' || tab === 'returns') && contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) loadMoreSalesRecords();
+          if ((tab === 'challans' || tab === 'returns') && contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) handleLoadMoreSalesRecords();
         }}
         scrollEventThrottle={300}
       ><WorkspaceTransition value={tab}>
