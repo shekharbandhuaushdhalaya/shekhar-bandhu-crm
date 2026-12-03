@@ -716,12 +716,7 @@ export default function MedicalRepsScreen() {
     }
     const { mrs: mrData, totals } = dashboard;
     return (
-      <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-          onScroll={(event: any) => {
-            const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-            if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
-          }}
-          scrollEventThrottle={300}>
+      <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         {/* Hero Filter Controls */}
         <View style={styles.heroFilterBar}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -1187,15 +1182,13 @@ export default function MedicalRepsScreen() {
               <EmptyState title={<>No Attendance Records</>} message={<>Selected MR has not submitted any field check-ins yet.</>} />
             )}
           </View>
+        </ScrollView>
+      ) : (          </View>
+        </ScrollView>
+      ) : (          </View>
+        </ScrollView>
+      ) : (          </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more attendance…" /> : null}
-        </ScrollView>
-      ) : (          </View>
-          {activityLoadingMore ? <WorkspaceLoading title="Loading more visits…" /> : null}
-        </ScrollView>
-      ) : (          </View>
-          {activityLoadingMore ? <WorkspaceLoading title="Loading more expenses…" /> : null}
-        </ScrollView>
-      ) : (          </View>
         </ScrollView>
       ) : (
         <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from the chips above to inspect field attendance.</>} />
@@ -1506,7 +1499,8 @@ export default function MedicalRepsScreen() {
                       </Text>
                     </TouchableOpacity>
                   ))}
-                </ScrollView>
+                  {activityLoadingMore ? <WorkspaceLoading title="Loading more visits…" /> : null}
+        </ScrollView>
               </View>
             )}
           </View>
@@ -1686,7 +1680,12 @@ export default function MedicalRepsScreen() {
       </View>
 
       {selectedMrId ? (
-        <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+          onScroll={(event: any) => {
+            const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+            if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
+          }}
+          scrollEventThrottle={300}>
           {/* Expense Summary Metric Cards */}
           {(() => {
             const total = expenses.reduce((a, b) => a + (b.amount || 0), 0);
@@ -1786,6 +1785,7 @@ export default function MedicalRepsScreen() {
               <EmptyState title={<>No Expense Claims</>} message={<>No travel or field expenses logged for this Medical Representative.</>} />
             )}
           </View>
+          {activityLoadingMore ? <WorkspaceLoading title="Loading more expenses…" /> : null}
         </ScrollView>
       ) : (
         <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from above to inspect their submitted expense claims.</>} />
