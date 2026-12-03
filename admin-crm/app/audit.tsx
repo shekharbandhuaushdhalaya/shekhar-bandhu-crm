@@ -238,14 +238,14 @@ export default function AuditLogsScreen() {
               placeholder="From date"
               placeholderTextColor={colors.text.muted}
               value={dateFrom}
-              onChangeText={setDateFrom}
+              onChangeText={(value: string) => { setDateFrom(value); setPage(1); }}
             />
             <TextInput
               style={styles.dateInput}
               placeholder="To date"
               placeholderTextColor={colors.text.muted}
               value={dateTo}
-              onChangeText={setDateTo}
+              onChangeText={(value: string) => { setDateTo(value); setPage(1); }}
             />
           </View>
         )}
