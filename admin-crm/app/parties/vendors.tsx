@@ -1530,7 +1530,7 @@ export default function VendorsScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
-        <PageHeader title="Vendors" subtitle="Manage supplier details, purchases and account balances." />
+
         <ListToolbar
           searchValue={search}
           itemCount={vendors ? vendors.length : 0}
