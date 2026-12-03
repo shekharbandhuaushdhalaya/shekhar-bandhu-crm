@@ -372,11 +372,30 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
 // GET /api/raw-materials/entries — List all raw material stock entries (batches)
 router.get('/entries', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const entries = await RawMaterialEntry.find({})
+    const filter = {};
+    if (req.query.eligibleForQuarantine === 'true') {
+      filter.qcStatus = 'under_test';
+      filter.qty = { $gt: 0 };
+      filter.reservedQty = 0;
+      filter.expiryDate = { $ne: null };
+      filter.vendorName = { $nin: ['', null] };
+      const quarantinedEntries = await RawMaterialQuarantine.find({ rawMaterialEntryId: { $ne: null } })
+        .select('rawMaterialEntryId').lean();
+      const quarantinedIds = quarantinedEntries.map(item => item.rawMaterialEntryId).filter(Boolean);
+      if (quarantinedIds.length) filter._id = { $nin: quarantinedIds };
+    }
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const query = RawMaterialEntry.find(filter)
       .populate('rawMaterialId', 'name sku unit category')
-      .sort({ createdAt: -1 })
-      .lean();
-    res.json(entries);
+      .sort({ createdAt: -1 });
+    if (!paginated) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      RawMaterialEntry.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
