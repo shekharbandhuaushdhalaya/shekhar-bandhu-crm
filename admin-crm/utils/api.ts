@@ -1751,8 +1751,12 @@ class ApiClient {
     return res.json();
   }
 
-  async getReceivableAgeing(): Promise<{ summary: { b0_30: number, b31_60: number, b61_90: number, b90_plus: number }, customers: any[] }> {
-    const res = await this.request(`${API_BASE}/payments/ageing`);
+  async getReceivableAgeing(page?: number, limit?: number): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/payments/ageing${query}`);
     return res.json();
   }
 
