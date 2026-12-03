@@ -2,7 +2,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, StyleSheet, ScrollView, ActivityIndicator, Modal, RefreshControl, useWindowDimensions, Platform, Pressable, FlatList } from 'react-native';
+import { View, StyleSheet, ScrollView, Modal, RefreshControl, useWindowDimensions, Platform, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -18,6 +18,7 @@ import { FormField } from './../components/FormField';
 import { ListToolbar } from '../components/ListToolbar';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
+import { AppModal } from '../components/AppModal';
 
 type Tab = 'dashboard' | 'mrs' | 'portfolio' | 'attendance' | 'visits' | 'expenses';
 
@@ -843,81 +844,73 @@ export default function MedicalRepsScreen() {
       />
 
       {/* Modal: Add/Edit MR */}
-      <Modal visible={mrModal} animationType="fade" transparent onRequestClose={() => setMrModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitleText}>{editMr ? 'Edit representative' : 'Add representative'}</Text>
-              <TouchableOpacity onPress={() => setMrModal(false)}>
-                <Ionicons name="close" size={22} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-            <ScrollView style={{ padding: Spacing.lg }}>
-              {[
-                ['name', 'Full Name', 'Enter name...', true],
-                ['phone', 'Phone Number', 'Enter phone...', true],
-                ['email', 'Email Address', 'Enter email...', false],
-                ['code', 'MR Code / Badge ID', 'e.g. MR-001', false],
-                ['territory', 'Territory / Area Headquarters', 'e.g. Varanasi North', false],
-              ].map(([k, label, ph, required]) => {
-                 let errorMsg;
-                 if (showErrors && required && !(mrForm as any)[k as string].trim()) errorMsg = `${label} is required`;
-                 if (showErrors && k === 'email' && (mrForm as any)[k].trim() && !/^\S+@\S+\.\S+$/.test((mrForm as any)[k])) errorMsg = 'Invalid email address';
-                 
-                 return (
-                  <FormField key={k as string} label={label as string} required={required as boolean} error={errorMsg}>
-                    <TextInput
-                      style={styles.fieldInput}
-                      value={(mrForm as any)[k as string]}
-                      onChangeText={v => setMrForm({ ...mrForm, [k as string]: v })}
-                      placeholder={ph as string}
-                      placeholderTextColor={colors.text.muted}
-                    />
-                  </FormField>
-                 );
-              })}
-              <FormField label="Monthly Sales Target (₹)" error={showErrors && (mrForm.monthlyTarget < 0 || !Number.isFinite(mrForm.monthlyTarget)) ? 'Monthly target must be 0 or more' : undefined}>
+      <AppModal
+        visible={mrModal}
+        onClose={() => setMrModal(false)}
+        title={editMr ? 'Edit representative' : 'Add representative'}
+        size="md"
+        loading={mrSaving}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setMrModal(false) },
+          { label: editMr ? 'Save changes' : 'Create representative', variant: 'primary', onPress: handleSaveMr, loading: mrSaving },
+        ]}
+      >
+        <View style={{ padding: Spacing.lg }}>
+          {[
+            ['name', 'Full Name', 'Enter name...', true],
+            ['phone', 'Phone Number', 'Enter phone...', true],
+            ['email', 'Email Address', 'Enter email...', false],
+            ['code', 'MR Code / Badge ID', 'e.g. MR-001', false],
+            ['territory', 'Territory / Area Headquarters', 'e.g. Varanasi North', false],
+          ].map(([k, label, ph, required]) => {
+             let errorMsg;
+             if (showErrors && required && !(mrForm as any)[k as string].trim()) errorMsg = `${label} is required`;
+             if (showErrors && k === 'email' && (mrForm as any)[k].trim() && !/^\S+@\S+\.\S+$/.test((mrForm as any)[k])) errorMsg = 'Invalid email address';
+             
+             return (
+              <FormField key={k as string} label={label as string} required={required as boolean} error={errorMsg}>
                 <TextInput
                   style={styles.fieldInput}
-                  value={mrForm.monthlyTarget.toString()}
-                  onChangeText={v => setMrForm({ ...mrForm, monthlyTarget: Number(v) || 0 })}
-                  keyboardType="numeric"
-                  placeholder="0"
+                  value={(mrForm as any)[k as string]}
+                  onChangeText={v => setMrForm({ ...mrForm, [k as string]: v })}
+                  placeholder={ph as string}
                   placeholderTextColor={colors.text.muted}
                 />
               </FormField>
-              <FormField label="Address">
-                <TextInput
-                  style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]}
-                  value={mrForm.address}
-                  onChangeText={v => setMrForm({ ...mrForm, address: v })}
-                  placeholder="Residential address..."
-                  placeholderTextColor={colors.text.muted}
-                  multiline
-                />
-              </FormField>
-              <FormField label="Notes">
-                <TextInput
-                  style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]}
-                  value={mrForm.notes}
-                  onChangeText={v => setMrForm({ ...mrForm, notes: v })}
-                  placeholder="Additional notes..."
-                  placeholderTextColor={colors.text.muted}
-                  multiline
-                />
-              </FormField>
-            </ScrollView>
-            <View style={styles.modalFooterRow}>
-              <TouchableOpacity style={styles.modalCancelBtn} onPress={() => setMrModal(false)}>
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.modalSubmitBtn, mrSaving && { opacity: 0.65 }]} onPress={handleSaveMr} disabled={mrSaving}>
-                <>{mrSaving ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.modalSubmitBtnText}>{editMr ? 'Save changes' : 'Create representative'}</Text>}</>
-              </TouchableOpacity>
-            </View>
-          </View>
+             );
+          })}
+          <FormField label="Monthly Sales Target (₹)" error={showErrors && (mrForm.monthlyTarget < 0 || !Number.isFinite(mrForm.monthlyTarget)) ? 'Monthly target must be 0 or more' : undefined}>
+            <TextInput
+              style={styles.fieldInput}
+              value={mrForm.monthlyTarget.toString()}
+              onChangeText={v => setMrForm({ ...mrForm, monthlyTarget: Number(v) || 0 })}
+              keyboardType="numeric"
+              placeholder="0"
+              placeholderTextColor={colors.text.muted}
+            />
+          </FormField>
+          <FormField label="Address">
+            <TextInput
+              style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]}
+              value={mrForm.address}
+              onChangeText={v => setMrForm({ ...mrForm, address: v })}
+              placeholder="Residential address..."
+              placeholderTextColor={colors.text.muted}
+              multiline
+            />
+          </FormField>
+          <FormField label="Notes">
+            <TextInput
+              style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]}
+              value={mrForm.notes}
+              onChangeText={v => setMrForm({ ...mrForm, notes: v })}
+              placeholder="Additional notes..."
+              placeholderTextColor={colors.text.muted}
+              multiline
+            />
+          </FormField>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 
@@ -1299,223 +1292,214 @@ export default function MedicalRepsScreen() {
       )}
 
       {/* Modal: Add Visit */}
-      <Modal visible={visitModal} animationType="fade" transparent onRequestClose={() => setVisitModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitleText}>Record Doctor Visit</Text>
-              <TouchableOpacity onPress={() => setVisitModal(false)}>
-                <Ionicons name="close" size={22} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-            <ScrollView style={{ padding: Spacing.lg }}>
-              {/* Mandatory GPS Location Capture Section */}
-              <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '10' : colors.primary + '10', padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: 16 }}>
-                <Text style={{ ...Typography.caption, fontWeight: '700', color: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary, marginBottom: 4 }}>
-                  CLINIC GPS LOCATION *
-                </Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: 10 }}>
-                  Doctor visit records cannot be saved without logging physical GPS coordinates.
-                </Text>
+      <AppModal
+        visible={visitModal}
+        onClose={() => setVisitModal(false)}
+        title="Record Doctor Visit"
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setVisitModal(false) },
+          { label: 'Save Visit', variant: 'primary', onPress: handleSaveVisit },
+        ]}
+      >
+        <View style={{ padding: Spacing.lg }}>
+          {/* Mandatory GPS Location Capture Section */}
+          <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '10' : colors.primary + '10', padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: 16 }}>
+            <Text style={{ ...Typography.caption, fontWeight: '700', color: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary, marginBottom: 4 }}>
+              CLINIC GPS LOCATION *
+            </Text>
+            <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: 10 }}>
+              Doctor visit records cannot be saved without logging physical GPS coordinates.
+            </Text>
 
-                <TouchableOpacity
-                  style={{
-                    height: 40,
-                    borderRadius: Radius.md,
-                    backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 6
-                  }}
-                  onPress={handleLogVisitLocation}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons
-                    name={(visitForm.latitude && visitForm.longitude) ? "checkmark-circle" : "location-outline"}
-                    size={18}
-                    color="#fff"
-                  />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: '#fff' }}>
-                    {(visitForm.latitude && visitForm.longitude)
-                      ? `GPS logged: ${visitForm.latitude.toFixed(4)}, ${visitForm.longitude.toFixed(4)}`
-                      : 'Log GPS clinic location *'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+            <TouchableOpacity
+              style={{
+                height: 40,
+                borderRadius: Radius.md,
+                backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6
+              }}
+              onPress={handleLogVisitLocation}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name={(visitForm.latitude && visitForm.longitude) ? "checkmark-circle" : "location-outline"}
+                size={18}
+                color="#fff"
+              />
+              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: '#fff' }}>
+                {(visitForm.latitude && visitForm.longitude)
+                  ? `GPS logged: ${visitForm.latitude.toFixed(4)}, ${visitForm.longitude.toFixed(4)}`
+                  : 'Log GPS clinic location *'}
+              </Text>
+            </TouchableOpacity>
+          </View>
 
-              <View style={[styles.formField, { zIndex: 10 }]}>
-                <Text style={styles.fieldLabelText}>Doctor Name *</Text>
-                <TextInput
-                  style={styles.fieldInput}
-                  value={visitForm.doctorName}
-                  onChangeText={handleDoctorNameChange}
-                  placeholder="e.g. Dr. A. K. Sharma"
-                  placeholderTextColor={colors.text.muted}
-                  onFocus={() => { if (doctorSuggestions.length > 0) setShowDoctorSuggestions(true); }}
-                />
-                {showDoctorSuggestions && doctorSuggestions.length > 0 && (
-                  <View style={{
-                    backgroundColor: colors.bg.card,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    borderRadius: Radius.md,
-                    marginTop: 4,
-                    maxHeight: 180,
-                    ...Shadows.card, 
-                  }}>
-                    <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
-                      {doctorSuggestions.map((doc) => (
-                        <TouchableOpacity
-                          key={doc._id}
-                          style={{
-                            paddingHorizontal: 12,
-                            paddingVertical: 8,
-                            borderBottomWidth: 1,
-                            borderBottomColor: colors.border,
-                          }}
-                          onPress={() => handleSelectDoctorSuggestion(doc)}
-                        >
-                          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{doc.name}</Text>
-                          <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                            {[doc.clinicName, doc.specialization, doc.city].filter(Boolean).join(' • ')}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>Clinic / Hospital Name</Text>
-                <TextInput style={styles.fieldInput} value={visitForm.clinicName} onChangeText={v => setVisitForm({ ...visitForm, clinicName: v })} placeholder="e.g. City Health Clinic" placeholderTextColor={colors.text.muted} />
-              </View>
-
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <View style={[styles.formField, { flex: 1 }]}>
-                  <Text style={styles.fieldLabelText}>Specialization</Text>
-                  <TextInput style={styles.fieldInput} value={visitForm.specialization} onChangeText={v => setVisitForm({ ...visitForm, specialization: v })} placeholder="e.g. Physician" placeholderTextColor={colors.text.muted} />
-                </View>
-                <View style={[styles.formField, { flex: 1 }]}>
-                  <Text style={styles.fieldLabelText}>City</Text>
-                  <TextInput style={styles.fieldInput} value={visitForm.city} onChangeText={v => setVisitForm({ ...visitForm, city: v })} placeholder="e.g. Varanasi" placeholderTextColor={colors.text.muted} />
-                </View>
-              </View>
-
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>Visit Purpose</Text>
-                <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-                  {['promotion', 'sampling', 'collection', 'followup', 'meeting'].map(p => (
-                    <TouchableOpacity key={p} style={[styles.chipPill, visitForm.purpose === p && styles.chipPillActive]} onPress={() => setVisitForm({ ...visitForm, purpose: p })}>
-                      <Text style={[styles.chipPillText, visitForm.purpose === p && styles.chipPillTextActive]}>{p.toUpperCase()}</Text>
+          <View style={[styles.formField, { zIndex: 10 }]}>
+            <Text style={styles.fieldLabelText}>Doctor Name *</Text>
+            <TextInput
+              style={styles.fieldInput}
+              value={visitForm.doctorName}
+              onChangeText={handleDoctorNameChange}
+              placeholder="e.g. Dr. A. K. Sharma"
+              placeholderTextColor={colors.text.muted}
+              onFocus={() => { if (doctorSuggestions.length > 0) setShowDoctorSuggestions(true); }}
+            />
+            {showDoctorSuggestions && doctorSuggestions.length > 0 && (
+              <View style={{
+                backgroundColor: colors.bg.card,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: Radius.md,
+                marginTop: 4,
+                maxHeight: 180,
+                ...Shadows.card, 
+              }}>
+                <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
+                  {doctorSuggestions.map((doc) => (
+                    <TouchableOpacity
+                      key={doc._id}
+                      style={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 8,
+                        borderBottomWidth: 1,
+                        borderBottomColor: colors.border,
+                      }}
+                      onPress={() => handleSelectDoctorSuggestion(doc)}
+                    >
+                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{doc.name}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                        {[doc.clinicName, doc.specialization, doc.city].filter(Boolean).join(' • ')}
+                      </Text>
                     </TouchableOpacity>
                   ))}
-                </View>
+                </ScrollView>
               </View>
+            )}
+          </View>
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>Clinic / Hospital Name</Text>
+            <TextInput style={styles.fieldInput} value={visitForm.clinicName} onChangeText={v => setVisitForm({ ...visitForm, clinicName: v })} placeholder="e.g. City Health Clinic" placeholderTextColor={colors.text.muted} />
+          </View>
 
-              {/* Free Samples Distribution Dropdown Selector */}
-              <View style={[styles.formField, { backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }]}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, marginBottom: 8 }}>
-                  Add free samples (creates sample challan & deducts inventory)
-                </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      style={{ ...Typography.bodySm, flex: 1, minWidth: 180, height: 38, borderRadius: Radius.md, borderColor: colors.border, borderWidth: 1, backgroundColor: colors.bg.card, color: colors.text.primary, paddingLeft: 10, outline: 'none' }}
-                      value={sampleProdId}
-                      onChange={(e) => setSampleProdId(e.target.value)}
-                    >
-                      <option value="">-- Select Sample Product --</option>
-                      {products.map(prod => (
-                        <option key={prod._id} value={prod._id}>
-                          {prod.name} (Stock: {prod.stockLevel || 0})
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <View style={{ flex: 1, minWidth: 180 }}>
-                      <TextInput
-                        style={styles.fieldInput}
-                        value={sampleProdId}
-                        onChangeText={setSampleProdId}
-                        placeholder="Product ID or select..."
-                        placeholderTextColor={colors.text.muted}
-                      />
-                    </View>
-                  )}
-                  <TextInput
-                    style={[styles.fieldInput, { width: 75, height: 38, textAlign: 'center' }]}
-                    value={sampleQty}
-                    onChangeText={v => setSampleQty(v)}
-                    keyboardType="numeric"
-                    placeholder="Qty"
-                  />
-                  <TouchableOpacity
-                    style={[styles.primaryCtaBtn, { height: 38, paddingHorizontal: 12 }]}
-                    onPress={handleAddSampleProduct}
-                    activeOpacity={0.8}
-                  >
-                    <Ionicons name="add-circle-outline" size={16} color="#fff" />
-                    <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Add Sample</Text>
-                  </TouchableOpacity>
-                </View>
-
-                {visitForm.sampleDetails.length > 0 && (
-                  <View style={{ gap: 6, marginTop: 12 }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.muted }}>ADDED SAMPLES LIST:</Text>
-                    {visitForm.sampleDetails.map((s, idx) => (
-                      <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm }}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, flex: 1 }}>{s.name}</Text>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                          <TouchableOpacity style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }} onPress={() => handleUpdateSampleQty(s.productId, -1)}>
-                            <Ionicons name="remove" size={14} color={colors.text.primary} />
-                          </TouchableOpacity>
-                          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, minWidth: 20, textAlign: 'center' }}>{s.qty}</Text>
-                          <TouchableOpacity style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }} onPress={() => handleUpdateSampleQty(s.productId, 1)}>
-                            <Ionicons name="add" size={14} color={colors.text.primary} />
-                          </TouchableOpacity>
-                          <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={{ marginLeft: 6 }}>
-                            <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    ))}
-                  </View>
-                )}
-              </View>
-
-              <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: 10, borderRadius: Radius.md }]}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>Was an order booked during this call?</Text>
-                <TouchableOpacity style={[styles.chipPill, visitForm.orderTaken && { backgroundColor: colors.success }]} onPress={() => setVisitForm({ ...visitForm, orderTaken: !visitForm.orderTaken })}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: visitForm.orderTaken ? '#fff' : colors.text.primary }}>
-                    {visitForm.orderTaken ? ' YES, ORDER BOOKED' : 'NO ORDER'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {visitForm.orderTaken && (
-                <View style={styles.formField}>
-                  <Text style={styles.fieldLabelText}>Booked Order Amount (₹)</Text>
-                  <TextInput style={styles.fieldInput} value={visitForm.orderAmount.toString()} onChangeText={v => setVisitForm({ ...visitForm, orderAmount: Number(v) || 0 })} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
-                </View>
-              )}
-
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>Doctor Feedback</Text>
-                <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]} value={visitForm.feedback} onChangeText={v => setVisitForm({ ...visitForm, feedback: v })} placeholder="Doctor response / product feedback..." placeholderTextColor={colors.text.muted} multiline />
-              </View>
-            </ScrollView>
-            <View style={styles.modalFooterRow}>
-              <TouchableOpacity style={styles.modalCancelBtn} onPress={() => setVisitModal(false)}>
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.modalSubmitBtn} onPress={handleSaveVisit}>
-                <Text style={styles.modalSubmitBtnText}>Save Visit</Text>
-              </TouchableOpacity>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={[styles.formField, { flex: 1 }]}>
+              <Text style={styles.fieldLabelText}>Specialization</Text>
+              <TextInput style={styles.fieldInput} value={visitForm.specialization} onChangeText={v => setVisitForm({ ...visitForm, specialization: v })} placeholder="e.g. Physician" placeholderTextColor={colors.text.muted} />
+            </View>
+            <View style={[styles.formField, { flex: 1 }]}>
+              <Text style={styles.fieldLabelText}>City</Text>
+              <TextInput style={styles.fieldInput} value={visitForm.city} onChangeText={v => setVisitForm({ ...visitForm, city: v })} placeholder="e.g. Varanasi" placeholderTextColor={colors.text.muted} />
             </View>
           </View>
+
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>Visit Purpose</Text>
+            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+              {['promotion', 'sampling', 'collection', 'followup', 'meeting'].map(p => (
+                <TouchableOpacity key={p} style={[styles.chipPill, visitForm.purpose === p && styles.chipPillActive]} onPress={() => setVisitForm({ ...visitForm, purpose: p })}>
+                  <Text style={[styles.chipPillText, visitForm.purpose === p && styles.chipPillTextActive]}>{p.toUpperCase()}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          {/* Free Samples Distribution Dropdown Selector */}
+          <View style={[styles.formField, { backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }]}>
+            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, marginBottom: 8 }}>
+              Add free samples (creates sample challan & deducts inventory)
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              {Platform.OS === 'web' ? (
+                <select
+                  style={{ ...Typography.bodySm, flex: 1, minWidth: 180, height: 38, borderRadius: Radius.md, borderColor: colors.border, borderWidth: 1, backgroundColor: colors.bg.card, color: colors.text.primary, paddingLeft: 10, outline: 'none' }}
+                  value={sampleProdId}
+                  onChange={(e) => setSampleProdId(e.target.value)}
+                >
+                  <option value="">-- Select Sample Product --</option>
+                  {products.map(prod => (
+                    <option key={prod._id} value={prod._id}>
+                      {prod.name} (Stock: {prod.stockLevel || 0})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <View style={{ flex: 1, minWidth: 180 }}>
+                  <TextInput
+                    style={styles.fieldInput}
+                    value={sampleProdId}
+                    onChangeText={setSampleProdId}
+                    placeholder="Product ID or select..."
+                    placeholderTextColor={colors.text.muted}
+                  />
+                </View>
+              )}
+              <TextInput
+                style={[styles.fieldInput, { width: 75, height: 38, textAlign: 'center' }]}
+                value={sampleQty}
+                onChangeText={v => setSampleQty(v)}
+                keyboardType="numeric"
+                placeholder="Qty"
+              />
+              <TouchableOpacity
+                style={[styles.primaryCtaBtn, { height: 38, paddingHorizontal: 12 }]}
+                onPress={handleAddSampleProduct}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="add-circle-outline" size={16} color="#fff" />
+                <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Add Sample</Text>
+              </TouchableOpacity>
+            </View>
+
+            {visitForm.sampleDetails.length > 0 && (
+              <View style={{ gap: 6, marginTop: 12 }}>
+                <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.muted }}>ADDED SAMPLES LIST:</Text>
+                {visitForm.sampleDetails.map((s, idx) => (
+                  <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, flex: 1 }}>{s.name}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <TouchableOpacity style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }} onPress={() => handleUpdateSampleQty(s.productId, -1)}>
+                        <Ionicons name="remove" size={14} color={colors.text.primary} />
+                      </TouchableOpacity>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, minWidth: 20, textAlign: 'center' }}>{s.qty}</Text>
+                      <TouchableOpacity style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }} onPress={() => handleUpdateSampleQty(s.productId, 1)}>
+                        <Ionicons name="add" size={14} color={colors.text.primary} />
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={{ marginLeft: 6 }}>
+                        <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
+          <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: 10, borderRadius: Radius.md }]}>
+            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>Was an order booked during this call?</Text>
+            <TouchableOpacity style={[styles.chipPill, visitForm.orderTaken && { backgroundColor: colors.success }]} onPress={() => setVisitForm({ ...visitForm, orderTaken: !visitForm.orderTaken })}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: visitForm.orderTaken ? '#fff' : colors.text.primary }}>
+                {visitForm.orderTaken ? ' YES, ORDER BOOKED' : 'NO ORDER'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {visitForm.orderTaken && (
+            <View style={styles.formField}>
+              <Text style={styles.fieldLabelText}>Booked Order Amount (₹)</Text>
+              <TextInput style={styles.fieldInput} value={visitForm.orderAmount.toString()} onChangeText={v => setVisitForm({ ...visitForm, orderAmount: Number(v) || 0 })} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
+            </View>
+          )}
+
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>Doctor Feedback</Text>
+            <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]} value={visitForm.feedback} onChangeText={v => setVisitForm({ ...visitForm, feedback: v })} placeholder="Doctor response / product feedback..." placeholderTextColor={colors.text.muted} multiline />
+          </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 
@@ -1678,48 +1662,39 @@ export default function MedicalRepsScreen() {
       )}
 
       {/* Modal: Add Expense */}
-      <Modal visible={expenseModal} animationType="fade" transparent onRequestClose={() => setExpenseModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitleText}>Submit Expense Claim</Text>
-              <TouchableOpacity onPress={() => setExpenseModal(false)}>
-                <Ionicons name="close" size={22} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-            <ScrollView style={{ padding: Spacing.lg }}>
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>Expense Category *</Text>
-                <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-                  {['travel', 'food', 'stay', 'conveyance', 'stationery', 'mobile', 'misc'].map(c => (
-                    <TouchableOpacity key={c} style={[styles.chipPill, expenseForm.category === c && styles.chipPillActive]} onPress={() => setExpenseForm({ ...expenseForm, category: c })}>
-                      <Text style={[styles.chipPillText, expenseForm.category === c && styles.chipPillTextActive]}>{c.toUpperCase()}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>Amount (₹) *</Text>
-                <TextInput style={styles.fieldInput} value={expenseForm.amount > 0 ? expenseForm.amount.toString() : ''} onChangeText={v => setExpenseForm({ ...expenseForm, amount: Number(v) || 0 })} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
-              </View>
-
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>Description / Purpose</Text>
-                <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]} value={expenseForm.description} onChangeText={v => setExpenseForm({ ...expenseForm, description: v })} placeholder="Details of expense..." placeholderTextColor={colors.text.muted} multiline />
-              </View>
-            </ScrollView>
-            <View style={styles.modalFooterRow}>
-              <TouchableOpacity style={styles.modalCancelBtn} onPress={() => setExpenseModal(false)}>
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.modalSubmitBtn} onPress={handleSaveExpense}>
-                <Text style={styles.modalSubmitBtnText}>Submit Claim</Text>
-              </TouchableOpacity>
+      <AppModal
+        visible={expenseModal}
+        onClose={() => setExpenseModal(false)}
+        title="Submit Expense Claim"
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setExpenseModal(false) },
+          { label: 'Submit Claim', variant: 'primary', onPress: handleSaveExpense },
+        ]}
+      >
+        <View style={{ padding: Spacing.lg }}>
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>Expense Category *</Text>
+            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+              {['travel', 'food', 'stay', 'conveyance', 'stationery', 'mobile', 'misc'].map(c => (
+                <TouchableOpacity key={c} style={[styles.chipPill, expenseForm.category === c && styles.chipPillActive]} onPress={() => setExpenseForm({ ...expenseForm, category: c })}>
+                  <Text style={[styles.chipPillText, expenseForm.category === c && styles.chipPillTextActive]}>{c.toUpperCase()}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
           </View>
+
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>Amount (₹) *</Text>
+            <TextInput style={styles.fieldInput} value={expenseForm.amount > 0 ? expenseForm.amount.toString() : ''} onChangeText={v => setExpenseForm({ ...expenseForm, amount: Number(v) || 0 })} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
+          </View>
+
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>Description / Purpose</Text>
+            <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]} value={expenseForm.description} onChangeText={v => setExpenseForm({ ...expenseForm, description: v })} placeholder="Details of expense..." placeholderTextColor={colors.text.muted} multiline />
+          </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 
