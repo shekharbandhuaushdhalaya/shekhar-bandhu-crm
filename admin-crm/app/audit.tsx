@@ -7,7 +7,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useListState } from '../utils/useListState';
-import { View, StyleSheet, ScrollView, Modal, ActivityIndicator, useWindowDimensions, RefreshControl, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, useWindowDimensions, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
@@ -16,6 +16,7 @@ import { api } from '../utils/api';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import UnauthorizedScreen from '../components/UnauthorizedScreen';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
+import { AppModal } from '../components/AppModal';
 
 type AuditLogItem = {
   _id: string;
@@ -318,23 +319,9 @@ export default function AuditLogsScreen() {
       )}
 
       {/* Audit Detail Modal */}
-      <Modal
-        visible={!!selectedLog}
-        animationType="fade"
-        transparent
-        onRequestClose={() => setSelectedLog(null)}
-      >
-        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setSelectedLog(null)}>
-          <View style={styles.modalContent} onStartShouldSetResponder={() => true}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Log Details</Text>
-              <TouchableOpacity onPress={() => setSelectedLog(null)}>
-                <Ionicons name="close" size={24} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-            
-            {selectedLog && (
-              <ScrollView contentContainerStyle={styles.modalScroll}>
+      <AppModal visible={!!selectedLog} onClose={() => setSelectedLog(null)} title="Log Details" size="md">
+        {selectedLog && (
+          <View style={styles.modalScroll}>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Timestamp</Text>
                   <Text style={styles.detailVal}>
@@ -376,11 +363,9 @@ export default function AuditLogsScreen() {
                     </View>
                   </View>
                 )}
-              </ScrollView>
-            )}
-          </View>
-        </TouchableOpacity>
-      </Modal>
+              </View>
+        )}
+      </AppModal>
     </View>
   );
 }
@@ -543,25 +528,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   pagerText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
   pageLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.lg,
-  },
-  modalContent: {
-    width: '100%',
-    maxWidth: 600,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    maxHeight: '80%',
-    overflow: 'hidden',
-  },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
   modalScroll: {
     padding: Spacing.lg,
   },
