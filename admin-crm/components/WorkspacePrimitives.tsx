@@ -46,7 +46,7 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange }: { tab
         const active = tab.id === value;
         return (
           <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
-            {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={18} color={active ? colors.primary : colors.text.muted} /> : null}
+            {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={16} color={active ? colors.primary : colors.text.muted} /> : null}
             <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
             {typeof tab.badge === 'number' && tab.badge > 0 ? (
               <View style={[styles.tabBadge, active && styles.tabBadgeActive]}><Text style={[styles.tabBadgeText, active && styles.tabBadgeTextActive]}>{tab.badge}</Text></View>
@@ -194,7 +194,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabs: { paddingHorizontal: Spacing.lg, paddingBottom: 1, gap: 4, minHeight: 42, alignItems: 'flex-end' },
   tab: { minHeight: 44, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
-  tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  tabText: { ...Typography.bodySm, fontSize: 12, fontWeight: '600', color: colors.text.secondary },
   tabTextActive: { color: colors.text.primary, fontWeight: '700' },
   tabBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   tabBadgeActive: { backgroundColor: colors.primaryLight },
