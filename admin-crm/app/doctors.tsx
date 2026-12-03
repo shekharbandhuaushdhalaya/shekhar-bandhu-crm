@@ -4,7 +4,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, StyleSheet, ScrollView, ActivityIndicator, Modal, RefreshControl, useWindowDimensions, Platform, FlatList } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -15,6 +15,7 @@ import { api, Doctor, MedicalRepresentative } from '../utils/api';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
 import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
+import { AppModal } from '../components/AppModal';
 
 type ViewTab = 'directory' | 'matrix' | 'events';
 
@@ -508,17 +509,17 @@ export default function DoctorsScreen() {
       )}
 
       {/* ── CREATE / EDIT DOCTOR MODAL ─────────────────────────────────────── */}
-      <Modal visible={doctorModal} animationType="fade" transparent onRequestClose={() => setDoctorModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitleText}>{editingDoctor ? 'Edit Doctor Record' : 'Add New Doctor'}</Text>
-              <TouchableOpacity onPress={() => setDoctorModal(false)}>
-                <Ionicons name="close" size={22} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView style={{ padding: Spacing.lg }}>
+      <AppModal
+        visible={doctorModal}
+        onClose={() => setDoctorModal(false)}
+        title={editingDoctor ? 'Edit Doctor Record' : 'Add New Doctor'}
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setDoctorModal(false) },
+          { label: editingDoctor ? 'Save Changes' : 'Create Doctor', variant: 'primary', onPress: handleSaveDoctor },
+        ]}
+      >
+        <View style={{ padding: Spacing.lg }}>
               <View style={styles.formGroup}>
                 <Text style={styles.label}>Doctor Full Name *</Text>
                 <TextInput
@@ -697,14 +698,8 @@ export default function DoctorsScreen() {
                   onChangeText={v => setDoctorForm({ ...doctorForm, notes: v })}
                 />
               </View>
-
-              <TouchableOpacity style={styles.submitBtn} onPress={handleSaveDoctor} activeOpacity={0.8}>
-                <Text style={styles.submitBtnText}>{editingDoctor ? 'Save Changes' : 'Create Doctor'}</Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }
@@ -926,23 +921,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.md,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 580,
-    maxHeight: '90%',
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.lg,
-    overflow: 'hidden',
-  },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitleText: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
   formGroup: {
     marginBottom: 12,
   },
@@ -987,13 +965,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     color: colors.primary,
     fontWeight: '700',
   },
-  submitBtn: {
-    backgroundColor: colors.primary,
-    paddingVertical: 12,
-    borderRadius: Radius.md,
-    alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 20,
-  },
-  submitBtnText: { ...Typography.body, color: '#fff', fontWeight: '800' },
 });
