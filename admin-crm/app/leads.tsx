@@ -4,75 +4,15 @@ import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, STAGES, Stage, getStageColors, LightColors, Typography } from '../constants/theme';
+import { Spacing, Radius, STAGES, LightColors, Typography } from '../constants/theme';
 import { api, Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
 import { AddContactModal, ContactDetailModal } from './contacts';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
-
-function PipelineColumn({ stage, contacts, onMoveContact, onClickContact, width }: { stage: Stage; contacts: Contact[]; onMoveContact: (id: string, newStage: string) => void; onClickContact: (c: Contact) => void; width: number }) {
-  const { colors } = useTheme();
-  const styles = useStyles(createStyles);
-  const stageColors = getStageColors(colors);
-  
-  const stageColor = stageColors[stage];
-  const totalValue = contacts.reduce((s, c) => s + c.dealValue, 0);
-  const stageIdx = STAGES.indexOf(stage);
-
-  return (
-    <View style={[styles.column, { borderTopColor: stageColor, width }]}>
-      <View style={styles.columnHeader}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.columnTitle}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
-          <Text style={styles.columnSub}>{contacts.length} deals · ₹{(totalValue / 1000).toFixed(0)}k</Text>
-        </View>
-        <View style={[styles.columnCount, { backgroundColor: stageColor + '25' }]}>
-          <Text style={[styles.columnCountText, { color: stageColor }]}>{contacts.length}</Text>
-        </View>
-      </View>
-
-      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-        {contacts.map(c => (
-          <TouchableOpacity key={c._id} style={styles.dealCard} onPress={() => onClickContact(c)}>
-            <View style={styles.dealTop}>
-              <View style={[styles.dealAvatar, { borderColor: stageColor }]}>
-                <Text style={styles.dealAvatarText}>{c.name.charAt(0)}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.dealName} numberOfLines={1}>{c.name}</Text>
-                <Text style={styles.dealCompany} numberOfLines={1}>{c.company}</Text>
-              </View>
-            </View>
-            <View style={styles.dealMid}>
-              <Ionicons name="cash-outline" size={12} color={colors.success} />
-              <Text style={styles.dealValue}>₹{c.dealValue.toLocaleString()}</Text>
-            </View>
-            {/* Stage move buttons */}
-            <View style={styles.moveRow}>
-              {stageIdx > 0 && (
-                <TouchableOpacity style={styles.moveBtn} onPress={() => onMoveContact(c._id, STAGES[stageIdx - 1])}>
-                  <Ionicons name="arrow-back" size={14} color={colors.text.muted} />
-                  <Text style={styles.moveBtnText}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
-                </TouchableOpacity>
-              )}
-              {stageIdx < STAGES.length - 1 && (
-                <TouchableOpacity style={[styles.moveBtn, { marginLeft: 'auto' }]} onPress={() => onMoveContact(c._id, STAGES[stageIdx + 1])}>
-                  <Text style={[styles.moveBtnText, { color: stageColors[STAGES[stageIdx + 1]] }]}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
-                  <Ionicons name="arrow-forward" size={14} color={stageColors[STAGES[stageIdx + 1]]} />
-                </TouchableOpacity>
-              )}
-            </View>
-          </TouchableOpacity>
-        ))}
-        {contacts.length === 0 && (
-          <EmptyState title={<>No leads</>}  />
-        )}
-      </ScrollView>
-    </View>
-  );
-}
+import { LeadPipelineColumn } from '../components/LeadPipelineColumn';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export default function LeadsScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -80,6 +20,10 @@ export default function LeadsScreen() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [summary, setSummary] = useState<any>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
   const [loadError, setLoadError] = useState('');
   const [movingLeadId, setMovingLeadId] = useState<string | null>(null);
   const requestSequence = useRef(0);
@@ -98,16 +42,44 @@ export default function LeadsScreen() {
 
   const load = useCallback(async () => {
     const requestId = ++requestSequence.current;
-    setLoading(true); setLoadError('');
+    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1); setLoadError('');
     try {
-      const result = await api.getContacts();
-      if (requestId === requestSequence.current) setContacts(Array.isArray(result) ? result : []);
+      const result = await api.getContacts(debouncedSearch, 'all', 1, 50);
+      if (requestId === requestSequence.current) {
+        setContacts(result.data || []);
+        setSummary(result.summary || { totalLeads: result.total || 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
+        setPage(result.page || 1);
+        setHasMore((result.page || 1) < (result.totalPages || 1));
+      }
     } catch (err: any) {
       if (requestId === requestSequence.current) setLoadError(err.message || 'Failed to load leads. Please retry.');
     } finally { if (requestId === requestSequence.current) setLoading(false); }
-  }, []);
+  }, [debouncedSearch]);
 
   useEffect(() => { load(); }, [load]);
+  const loadMore = useCallback(async () => {
+    if (!hasMore || loadingMore || loading) return;
+    const requestId = requestSequence.current;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const result = await api.getContacts(debouncedSearch, 'all', nextPage, 50);
+      if (requestId !== requestSequence.current) return;
+      setContacts(previous => {
+        const ids = new Set(previous.map(contact => contact._id));
+        return [...previous, ...(result.data || []).filter((contact: Contact) => !ids.has(contact._id))];
+      });
+      setPage(nextPage);
+      setHasMore(nextPage < (result.totalPages || nextPage));
+      if (result.summary) setSummary(result.summary);
+    } catch (err: any) {
+      if (requestId === requestSequence.current) setLoadError(err.message || 'Failed to load more leads.');
+    } finally {
+      if (requestId === requestSequence.current) setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, loading, page, debouncedSearch]);
+
+  const handleLoadMore = useInfiniteScrollTrigger(loadMore, loading || loadingMore, hasMore);
 
   const onRefresh = useCallback(async () => {
     const refreshId = ++refreshRequestRef.current;
@@ -136,8 +108,8 @@ export default function LeadsScreen() {
   });
 
   // Pipeline summary bar
-  const totalPipeline = filteredContacts.filter(c => c.stage !== 'won' && c.stage !== 'lost').reduce((s, c) => s + c.dealValue, 0);
-  const wonTotal = filteredContacts.filter(c => c.stage === 'won').reduce((s, c) => s + c.dealValue, 0);
+  const totalPipeline = summary.totalPipeline ?? filteredContacts.filter(c => c.stage !== 'won' && c.stage !== 'lost').reduce((s, c) => s + c.dealValue, 0);
+  const wonTotal = summary.wonTotal ?? filteredContacts.filter(c => c.stage === 'won').reduce((s, c) => s + c.dealValue, 0);
 
   return (
     <View style={styles.screen}>
@@ -157,7 +129,7 @@ export default function LeadsScreen() {
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Total Leads</Text>
-          <Text style={styles.summaryValue}>{filteredContacts.length}</Text>
+          <Text style={styles.summaryValue}>{summary.totalLeads || filteredContacts.length}</Text>
         </View>
       </View>
 
@@ -165,7 +137,7 @@ export default function LeadsScreen() {
         searchValue={search}
         onSearchChange={setSearch}
         itemCount={filteredContacts ? filteredContacts.length : 0}
-        totalCount={contacts ? contacts.length : 0}
+        totalCount={summary.totalLeads || contacts.length}
         searchPlaceholder="Search leads..."
         primaryAction={perm.can('contact:create') ? {
           label: 'Add Lead',
@@ -181,7 +153,7 @@ export default function LeadsScreen() {
       ) : (
         <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           {STAGES.map(stage => (
-            <PipelineColumn key={stage} stage={stage} contacts={filteredContacts.filter(c => c.stage === stage)} onMoveContact={handleMove} onClickContact={(c) => { setSelectedContact(c); setDetailVisible(true); }} width={columnWidth} />
+            <LeadPipelineColumn key={stage} stage={stage} contacts={filteredContacts.filter(c => c.stage === stage)} onMoveContact={handleMove} onClickContact={(c) => { setSelectedContact(c); setDetailVisible(true); }} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={handleLoadMore} />
           ))}
         </ScrollView>
       )}
