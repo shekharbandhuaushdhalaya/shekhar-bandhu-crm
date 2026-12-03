@@ -1978,10 +1978,12 @@ class ApiClient {
   }
 
   // ─── MR API Methods ───
-  async getMRs(search?: string, active?: string): Promise<MedicalRepresentative[]> {
+  async getMRs(search?: string, active?: string, page?: number, limit?: number): Promise<MedicalRepresentative[] | { items: MedicalRepresentative[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
     if (active !== undefined) params.set('active', active);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps?${params}`);
     return res.json();
   }
