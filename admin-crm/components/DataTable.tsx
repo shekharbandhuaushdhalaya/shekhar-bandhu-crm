@@ -73,7 +73,7 @@ function DataTableInner<T>({
 }: DataTableProps<T>) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore);
+  const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore || isLoading);
   const isMobile = width < 768;
   
   const visibleColumns = React.useMemo(() => {
