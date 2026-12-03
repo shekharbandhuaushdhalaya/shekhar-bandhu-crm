@@ -2,7 +2,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, Pressable, useWindowDimensions, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api, Dispatch, DeadStockItem, Challan } from '../utils/api';
@@ -18,8 +18,6 @@ export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
-  const { width: winWidth } = useWindowDimensions();
-  const isDesktop = winWidth > 768;
 
   const [refreshing, setRefreshing] = useState(false);
   const refreshRequestRef = useRef(0);
@@ -238,69 +236,66 @@ export default function InventoryDispatchScreen() {
       </ScrollView> : null}
 
       {/* ===== MODAL: CREATE DISPATCH ===== */}
-      <Modal visible={showDispModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setShowDispModal(false)} />
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Create Dispatch Record</Text>
-              <TouchableOpacity onPress={() => setShowDispModal(false)}><Ionicons name="close" size={20} color={colors.text.primary} /></TouchableOpacity>
+      <AppModal
+        visible={showDispModal}
+        onClose={() => setShowDispModal(false)}
+        title="Create Dispatch Record"
+        size="md"
+        loading={submitting}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setShowDispModal(false) },
+          { label: 'Dispatch Out', variant: 'primary', onPress: handleCreateDispatch, loading: submitting },
+        ]}
+      >
+        {dispError ? <Text style={styles.modalError}>{dispError}</Text> : null}
+        <View style={styles.modalForm}>
+          <Text style={styles.inputLabel}>Posted Sale Challan *</Text>
+          <Text style={[styles.metaText, { marginBottom: 8 }]}>Dispatch can only be created from an authoritative posted Sale Challan.</Text>
+          {Platform.OS === 'web' ? (
+            <select value={selectedChallan?._id || ''} onChange={(e: any) => setSelectedChallan(challans.find(c => c._id === e.target.value) || null)} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: 12, width: '100%' }}>
+              <option value="">-- Select posted Sale Challan --</option>
+              {challans.map(c => <option key={c._id} value={c._id}>{c.challanNo} - {c.partyName} ({c.items?.reduce((n, x) => n + Number(x.qty || 0), 0) || 0} boxes)</option>)}
+            </select>
+          ) : (
+            <TextInput style={styles.input} value={selectedChallan?.challanNo || ''} placeholder="Select posted Sale Challan" placeholderTextColor={colors.text.muted} />
+          )}
+
+          <Text style={styles.inputLabel}>Transporter Name</Text>
+          <TextInput style={styles.input} value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />
+
+          <Text style={styles.inputLabel}>LR / GR Number (Lorry Receipt)</Text>
+          <TextInput style={styles.input} value={lrNo} onChangeText={setLrNo} placeholder="e.g. LR-98765" placeholderTextColor={colors.text.muted} />
+
+          <Text style={styles.inputLabel}>Vehicle Number</Text>
+          <TextInput style={styles.input} value={vehicleNo} onChangeText={setVehicleNo} placeholder="e.g. MH-12-PQ-4567" placeholderTextColor={colors.text.muted} />
+
+          <Text style={styles.inputLabel}>Courier Service Name</Text>
+          <TextInput style={styles.input} value={courierName} onChangeText={setCourierName} placeholder="e.g. Delhivery, BlueDart" placeholderTextColor={colors.text.muted} />
+
+          <Text style={styles.inputLabel}>Courier Tracking ID</Text>
+          <TextInput style={styles.input} value={trackingId} onChangeText={setTrackingId} placeholder="Tracking Number" placeholderTextColor={colors.text.muted} />
+
+          <Text style={styles.inputLabel}>Courier Tracking Link</Text>
+          <TextInput style={styles.input} value={trackingUrl} onChangeText={setTrackingUrl} placeholder="https://..." placeholderTextColor={colors.text.muted} />
+
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.inputLabel}>Total Boxes</Text>
+              <TextInput style={styles.input} value={totalBoxes} onChangeText={setTotalBoxes} keyboardType="numeric" placeholder="1" placeholderTextColor={colors.text.muted} />
             </View>
-            {dispError ? <Text style={styles.modalError}>{dispError}</Text> : null}
-            <ScrollView style={styles.modalForm}>
-              <Text style={styles.inputLabel}>Posted Sale Challan *</Text>
-              <Text style={[styles.metaText, { marginBottom: 8 }]}>Dispatch can only be created from an authoritative posted Sale Challan.</Text>
-              {Platform.OS === 'web' ? (
-                <select value={selectedChallan?._id || ''} onChange={(e: any) => setSelectedChallan(challans.find(c => c._id === e.target.value) || null)} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: 12, width: '100%' }}>
-                  <option value="">-- Select posted Sale Challan --</option>
-                  {challans.map(c => <option key={c._id} value={c._id}>{c.challanNo} - {c.partyName} ({c.items?.reduce((n, x) => n + Number(x.qty || 0), 0) || 0} boxes)</option>)}
-                </select>
-              ) : (
-                <TextInput style={styles.input} value={selectedChallan?.challanNo || ''} placeholder="Select posted Sale Challan" placeholderTextColor={colors.text.muted} />
-              )}
-
-              <Text style={styles.inputLabel}>Transporter Name</Text>
-              <TextInput style={styles.input} value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />
-
-              <Text style={styles.inputLabel}>LR / GR Number (Lorry Receipt)</Text>
-              <TextInput style={styles.input} value={lrNo} onChangeText={setLrNo} placeholder="e.g. LR-98765" placeholderTextColor={colors.text.muted} />
-
-              <Text style={styles.inputLabel}>Vehicle Number</Text>
-              <TextInput style={styles.input} value={vehicleNo} onChangeText={setVehicleNo} placeholder="e.g. MH-12-PQ-4567" placeholderTextColor={colors.text.muted} />
-
-              <Text style={styles.inputLabel}>Courier Service Name</Text>
-              <TextInput style={styles.input} value={courierName} onChangeText={setCourierName} placeholder="e.g. Delhivery, BlueDart" placeholderTextColor={colors.text.muted} />
-
-              <Text style={styles.inputLabel}>Courier Tracking ID</Text>
-              <TextInput style={styles.input} value={trackingId} onChangeText={setTrackingId} placeholder="Tracking Number" placeholderTextColor={colors.text.muted} />
-
-              <Text style={styles.inputLabel}>Courier Tracking Link</Text>
-              <TextInput style={styles.input} value={trackingUrl} onChangeText={setTrackingUrl} placeholder="https://..." placeholderTextColor={colors.text.muted} />
-
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Total Boxes</Text>
-                  <TextInput style={styles.input} value={totalBoxes} onChangeText={setTotalBoxes} keyboardType="numeric" placeholder="1" placeholderTextColor={colors.text.muted} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Total Weight</Text>
-                  <TextInput style={styles.input} value={totalWeight} onChangeText={setTotalWeight} placeholder="e.g. 15 kg" placeholderTextColor={colors.text.muted} />
-                </View>
-              </View>
-
-              <Text style={styles.inputLabel}>Freight Charge (₹)</Text>
-              <TextInput style={styles.input} value={freightCharge} onChangeText={setFreightCharge} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
-
-              <Text style={styles.inputLabel}>Dispatch Notes</Text>
-              <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} value={dispNotes} onChangeText={setDispNotes} placeholder="Any delivery instructions..." placeholderTextColor={colors.text.muted} multiline />
-            </ScrollView>
-            <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowDispModal(false)}><Text style={styles.cancelBtnText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={[styles.submitBtn, submitting && { opacity: 0.55 }]} disabled={submitting} onPress={handleCreateDispatch}><Text style={styles.submitBtnText}>{submitting ? 'Creating…' : 'Dispatch Out'}</Text></TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.inputLabel}>Total Weight</Text>
+              <TextInput style={styles.input} value={totalWeight} onChangeText={setTotalWeight} placeholder="e.g. 15 kg" placeholderTextColor={colors.text.muted} />
             </View>
           </View>
+
+          <Text style={styles.inputLabel}>Freight Charge (₹)</Text>
+          <TextInput style={styles.input} value={freightCharge} onChangeText={setFreightCharge} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
+
+          <Text style={styles.inputLabel}>Dispatch Notes</Text>
+          <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} value={dispNotes} onChangeText={setDispNotes} placeholder="Any delivery instructions..." placeholderTextColor={colors.text.muted} multiline />
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ===== MODAL: UPDATE DISPATCH STATUS ===== */}
       <AppModal
