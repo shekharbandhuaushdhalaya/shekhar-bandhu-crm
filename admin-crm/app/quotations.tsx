@@ -1557,7 +1557,6 @@ export default function QuotationsScreen() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const loadRequestRef = useRef(0);
   const pageLockRef = useRef(false);
   const pageSize = 25;
 
