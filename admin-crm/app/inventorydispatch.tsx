@@ -177,7 +177,7 @@ export default function InventoryDispatchScreen() {
   return (
     <View style={styles.screen}>
 
-      {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans, logistics records and dead stock." /> : null}
+      {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans and logistics records." /> : null}
       {!loading && loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
       {!loading && !loadError ? <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
