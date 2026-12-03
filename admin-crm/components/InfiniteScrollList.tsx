@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { ActivityIndicator, FlatList, FlatListProps, Text, View } from 'react-native';
 import { Typography } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
@@ -25,15 +26,7 @@ export function InfiniteScrollList<T>({
   ...listProps
 }: InfiniteScrollListProps<T>) {
   const { colors } = useTheme();
-  const loadMoreLock = useRef(false);
-  const loadMoreStarted = useRef(false);
-  useEffect(() => {
-    if (isLoadingMore) loadMoreStarted.current = true;
-    else if (loadMoreStarted.current) {
-      loadMoreLock.current = false;
-      loadMoreStarted.current = false;
-    }
-  }, [isLoadingMore]);
+  const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore);
   const footer = isLoadingMore ? (
     <View style={{ padding: 14, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
       <ActivityIndicator size="small" color={colors.primary} />
@@ -44,11 +37,7 @@ export function InfiniteScrollList<T>({
   return (
     <FlatList<T>
       {...listProps}
-      onEndReached={() => {
-        if (!onLoadMore || isLoadingMore || loadMoreLock.current) return;
-        loadMoreLock.current = true;
-        onLoadMore();
-      }}
+      onEndReached={handleLoadMore}
       onEndReachedThreshold={loadMoreThreshold}
       ListFooterComponent={footer || ListFooterComponent || null}
     />
