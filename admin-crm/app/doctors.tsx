@@ -14,6 +14,7 @@ import { useConfirm } from '../utils/ConfirmContext';
 import { api, Doctor, MedicalRepresentative } from '../utils/api';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
 import { AppModal } from '../components/AppModal';
 
@@ -43,7 +44,6 @@ export default function DoctorsScreen() {
   const [totalDoctors, setTotalDoctors] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const requestSequence = useRef(0);
-  const loadMoreLock = useRef(false);
   const refreshRequestSequence = useRef(0);
 
   // Classification Matrix & Events
@@ -120,7 +120,7 @@ export default function DoctorsScreen() {
     } catch (err: any) {
       if (requestId === requestSequence.current) showToast(err.message || 'Failed to load doctors', 'error');
     } finally {
-      if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); loadMoreLock.current = false; }
+      if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); }
     }
   }, [debouncedSearch, selectedCategory, showToast]);
 
@@ -169,12 +169,11 @@ export default function DoctorsScreen() {
     }
   }, [activeTab, loadDoctors, loadMatrix, loadEvents]);
 
-  const handleLoadMore = () => {
-    if (!loadingMore && !loadMoreLock.current && page < totalPages) {
-      loadMoreLock.current = true;
-      loadDoctors(page + 1, true);
-    }
-  };
+  const handleLoadMore = useInfiniteScrollTrigger(
+    () => loadDoctors(page + 1, true),
+    loading || loadingMore,
+    page < totalPages,
+  );
 
   const handleOpenAddModal = () => {
     setEditingDoctor(null);
