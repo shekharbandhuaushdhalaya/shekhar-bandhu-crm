@@ -20,10 +20,12 @@ export default function WorkspaceNavigation() {
 
   const group = APP_NAV_GROUPS.find((candidate) =>
     candidate.key !== 'manufacturing' &&
-    candidate.items.some((item) => item.path === pathname)
+    candidate.items.some((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))
   );
 
   if (!group) return null;
+
+  const activePath = group.routePaths.find((path) => pathname === path || pathname.startsWith(`${path}/`)) || pathname;
 
   const tabs = group.routePaths
     .map((path) => group.items.find((item) => item.path === path))
@@ -41,7 +43,7 @@ export default function WorkspaceNavigation() {
     <View style={styles.container} accessibilityRole="tablist" accessibilityLabel={group.label}>
       <WorkspaceTabs
         tabs={tabs}
-        value={pathname}
+        value={activePath}
         onChange={(path) => router.push(path as any)}
       />
     </View>
