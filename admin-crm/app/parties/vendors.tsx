@@ -1271,12 +1271,7 @@ function VendorLedgerModal({
                       <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100 }]}>{d}</Text>
                       <Text style={[styles.ledgerCell, { width: 160, fontWeight: '600' }]} numberOfLines={1}>{row.no}</Text>
                       <View style={[{ width: 80, paddingRight: 8, justifyContent: 'center' }]}>
-                        <Text style={[styles.modeBadge,
-                        row.mode === 'regular'
-                          ? { backgroundColor: colors.primary + '18', color: colors.primary }
-                          : { backgroundColor: colors.warning + '18', color: colors.warning }]}>
-                          {row.mode === 'regular' ? 'GST' : 'Cash'}
-                        </Text>
+                        <StatusPill tone={row.mode === 'regular' ? 'primary' : 'warning'} label={row.mode === 'regular' ? 'GST' : 'Cash'} />
                       </View>
                       <Text style={[styles.ledgerCell, {
                         ...Typography.caption, width: 80, fontWeight: isOverdue ? 'bold' : 'normal', color: row.status === 'paid' ? colors.success
@@ -1670,7 +1665,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerHeaderCell: { ...Typography.caption, fontWeight: '800', color: colors.text.muted, paddingRight: 8 },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '80', paddingVertical: 10, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: 8 },
-  modeBadge: { ...Typography.eyebrow, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, alignSelf: 'flex-start' },
   ledgerFooter: { padding: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary },
   closeBtn: { alignItems: 'center', padding: 12, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   tabBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },

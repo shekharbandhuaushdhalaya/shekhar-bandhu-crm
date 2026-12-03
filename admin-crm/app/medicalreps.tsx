@@ -967,12 +967,7 @@ export default function MedicalRepsScreen() {
                         {new Date(log.date).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
                       </Text>
                     </View>
-                    <View style={[styles.statusBadgePill, { backgroundColor: isCheckedIn ? colors.successLight : colors.primaryLight }]}>
-                      <View style={[styles.statusDot, { backgroundColor: isCheckedIn ? colors.success : colors.primary }]} />
-                      <Text style={[styles.statusBadgePillText, { color: isCheckedIn ? colors.success : colors.primary }]}>
-                        {isCheckedIn ? 'ON FIELD (CHECKED IN)' : 'CHECKED OUT'}
-                      </Text>
-                    </View>
+                    <StatusPill tone={isCheckedIn ? 'success' : 'primary'} label={isCheckedIn ? 'ON FIELD (CHECKED IN)' : 'CHECKED OUT'} />
                   </View>
 
                   <View style={styles.timeTimelineGrid}>
@@ -1252,12 +1247,7 @@ export default function MedicalRepsScreen() {
                   ) : null}
 
                   {v.orderTaken ? (
-                    <View style={[styles.statusBadgePill, { backgroundColor: colors.successLight }]}>
-                      <Ionicons name="checkmark-circle" size={12} color={colors.success} />
-                      <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.success }}>
-                        Order: ₹{(v.orderAmount || 0).toLocaleString('en-IN')}
-                      </Text>
-                    </View>
+                    <StatusPill tone="success" label={`Order: ₹${(v.orderAmount || 0).toLocaleString('en-IN')}`} />
                   ) : (
                     <StatusPill  label={<>No Order Taken</>} textStyle={{ ...Typography.caption, fontWeight: '600', color: colors.text.muted }} />
                   )}
