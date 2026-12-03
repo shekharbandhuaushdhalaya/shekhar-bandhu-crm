@@ -33,7 +33,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
   expiryAlerts, manufacturingUnits, mfgUnitFilter, setMfgUnitFilter,
   materialSearch, setMaterialSearch, stockFilter, setStockFilter,
   filteredMaterials, isDesktop, isIntegerQty, onEditMaterial, onTraceMaterial, onDeleteMaterial,
-  hasMore, loadingMore, materialsPage, materialsTotalPages, onLoadMore
+  loadingMore
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -184,7 +184,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                 <View style={{ flexDirection: isDesktop ? 'row' : 'column', alignItems: isDesktop ? 'center' : 'stretch', gap: isDesktop ? 0 : 10, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 8, backgroundColor: idx % 2 === 0 ? colors.bg.secondary + '55' : 'transparent' }}>
                   <View style={{ flex: 2, minWidth: 0, paddingLeft: 4, paddingRight: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <Text numberOfLines={1} ellipsizeMode="tail" style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, flexShrink: 1, minWidth: 0 }}>{rm.name}</Text>
+                      <Text numberOfLines={1} ellipsizeMode="tail" style={{ ...Typography.caption, fontSize: 12, fontWeight: '700', color: colors.text.primary, flexShrink: 1, minWidth: 0 }}>{rm.name}</Text>
                       <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, borderWidth: 0.5, borderColor: colors.border }}>
                         <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary }}>
                           {(rm as any).materialType === 'packaging' || rm.category === 'Packaging' || rm.category === 'Packaging Material' ? ' Pkg' : (rm.category === 'Excipient' ? ' Base' : (rm.category === 'General' ? ' Gen' : ' ' + (rm.category || 'Herb')))}
@@ -220,14 +220,14 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       {!isDesktop && <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>CURRENT STOCK</Text>}
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: lowStock ? colors.danger + '12' : colors.success + '12' }}>
                         <Ionicons name={lowStock ? 'alert-circle' : 'checkmark-circle'} size={13} color={lowStock ? colors.danger : colors.success} />
-                        <Text style={{ ...Typography.bodySm, fontWeight: '800', color: lowStock ? colors.danger : colors.success }}>
+                        <Text style={{ ...Typography.caption, fontSize: 12, fontWeight: '700', color: lowStock ? colors.danger : colors.success }}>
                           {rm.stockLevel !== undefined ? (isIntegerQty(rm.unit, rm.category) ? rm.stockLevel.toFixed(0) : rm.stockLevel.toFixed(1)) : (isIntegerQty(rm.unit, rm.category) ? '0' : '0.0')} {rm.unit}
                         </Text>
                       </View>
                     </View>
                     <View style={{ flex: isDesktop ? 1.2 : undefined, alignItems: isDesktop ? 'flex-end' : 'flex-start' }}>
                       {!isDesktop && <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>REORDER LEVEL</Text>}
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{rm.minReorder} {rm.unit}</Text>
+                      <Text style={{ ...Typography.eyebrow, fontSize: 11, color: colors.text.secondary }}>{rm.minReorder} {rm.unit}</Text>
                     </View>
                   </View>
                   <View style={{ width: isDesktop ? 224 : '100%', flexShrink: 0, flexDirection: 'row', justifyContent: isDesktop ? 'center' : 'flex-end', flexWrap: 'nowrap', gap: 5, alignItems: 'center' }}>
@@ -259,19 +259,10 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
           })}
         </View>
         {filteredMaterials.length === 0 && <Text style={styles.emptyText}>No matching materials found.</Text>}
-        {hasMore && onLoadMore && (
-          <TouchableOpacity
-            style={{
-              padding: 10, borderRadius: 6, backgroundColor: colors.bg.secondary,
-              borderWidth: 1, borderColor: colors.border, alignItems: 'center', marginTop: 12
-            }}
-            disabled={loadingMore}
-            onPress={onLoadMore}
-          >
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>
-              {loadingMore ? 'Loading More Materials...' : `Load More Materials (Page ${(materialsPage || 1) + 1} of ${materialsTotalPages || 1})`}
-            </Text>
-          </TouchableOpacity>
+        {loadingMore && (
+          <View style={{ padding: 12, alignItems: 'center', marginTop: 8 }}>
+            <Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more materials…</Text>
+          </View>
         )}
       </View>
     </View>
