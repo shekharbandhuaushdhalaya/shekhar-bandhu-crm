@@ -72,6 +72,11 @@ function DataTableInner<T>({
 }: DataTableProps<T>) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
+  const loadMoreLock = React.useRef(false);
+  React.useEffect(() => {
+    if (isLoadingMore) loadMoreLock.current = true;
+    else if (loadMoreLock.current) loadMoreLock.current = false;
+  }, [isLoadingMore]);
   const isMobile = width < 768;
   
   const visibleColumns = React.useMemo(() => {
@@ -252,8 +257,12 @@ function DataTableInner<T>({
     contentContainerStyle: data.length === 0 ? { flex: 1 } : (useCardLayout ? { paddingBottom: Spacing.xl } : undefined),
     ListEmptyComponent: ListEmptyComponent || <EmptyState title="No records to display" message="Try adjusting your filters or add your first record." actionLabel={emptyStateActionLabel} onAction={onEmptyStateAction} />,
     refreshControl: onRefresh ? <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined,
-    onEndReached: onLoadMore,
-    onEndReachedThreshold: 0.5,
+    onEndReached: () => {
+      if (!onLoadMore || isLoadingMore || loadMoreLock.current) return;
+      loadMoreLock.current = true;
+      onLoadMore();
+    },
+    onEndReachedThreshold: 0.45,
     initialNumToRender: 12,
     maxToRenderPerBatch: 10,
     updateCellsBatchingPeriod: 50,
