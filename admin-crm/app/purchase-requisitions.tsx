@@ -55,7 +55,7 @@ export default function PurchaseRequisitionsScreen() {
   const load = useCallback(async (refresh = false) => {
     const requestId = ++loadRequestSequence.current;
     if (!canView) { setLoading(false); setRefreshing(false); return; }
-    if (refresh) setRefreshing(true);
+    if (refresh) { setRefreshing(true); if (page !== 1) setPage(1); }
     if (page === 1 && !refresh) setLoading(true);
     if (page > 1 && !refresh) setLoadingMore(true);
     setError('');
