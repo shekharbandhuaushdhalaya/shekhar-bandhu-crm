@@ -166,7 +166,7 @@ export default function PricingScreen() {
   };
 
   const saveAll = async () => {
-    const dirtyRows = filteredRows.filter(r => r.dirty);
+    const dirtyRows = rows.filter(r => r.dirty);
     if (!dirtyRows.length) {
       showToast('No unsaved changes detected.', 'info');
       return;
@@ -194,7 +194,7 @@ export default function PricingScreen() {
     r.size.toLowerCase().includes(search.toLowerCase())
   );
 
-  const dirtyCount = filteredRows.filter(r => r.dirty).length;
+  const dirtyCount = rows.filter(r => r.dirty).length;
   const activePromoCount = rows.filter(r => r.websitePromoActive).length;
 
   const columns: Column<PricingRow>[] = [
