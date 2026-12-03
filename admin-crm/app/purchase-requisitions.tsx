@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { StatusPill, EmptyState } from '../components/WorkspacePrimitives';
+import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -123,15 +124,16 @@ export default function PurchaseRequisitionsScreen() {
     <Text style={styles.count}>{items.length} requisition{items.length === 1 ? '' : 's'} shown</Text>
     {error ? <Text style={styles.error}>{error}</Text> : null}
     {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> :
-      <FlatList
+      <InfiniteScrollList
         data={items}
         keyExtractor={item => item._id}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setPage(1); setRefreshing(true); }} />}
-        onEndReached={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
-        onEndReachedThreshold={0.45}
+        onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
+        loadMoreThreshold={0.45}
         ListEmptyComponent={<EmptyState title="No requisitions found" message="There are no requisitions in this status." />}
-        ListFooterComponent={loadingMore ? <View style={{ padding: 16, alignItems: 'center' }}><ActivityIndicator color={colors.primary} /><Text style={styles.meta}>Loading more requisitions…</Text></View> : null}
+        isLoadingMore={loadingMore}
+        loadingMessage="Loading more requisitions…"
         renderItem={({ item }) => (
           <Pressable onPress={() => setSelected(item)} style={styles.card}>
             <View style={styles.cardTop}><View style={{ flex: 1 }}><Text style={styles.number}>{item.requisitionNo}</Text><Text style={styles.department}>{item.department}</Text></View><StatusPill label={item.status.replaceAll('_', ' ')} status={item.status} /></View>
