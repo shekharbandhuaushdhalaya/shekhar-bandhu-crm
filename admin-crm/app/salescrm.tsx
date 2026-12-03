@@ -3,7 +3,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, Pressable, useWindowDimensions, Platform, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Modal, useWindowDimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api, Complaint, Sample, SampleItem, SalesTarget, CommissionReport, Product } from '../utils/api';
@@ -12,6 +12,7 @@ import { useAuth } from '../utils/auth';
 import { useToast } from '../utils/ToastContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { PageHeader } from '../components/PageHeader';
+import { AppModal } from '../components/AppModal';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -526,190 +527,174 @@ export default function SalesCRMScreen() {
       </ScrollView>
 
       {/* ===== MODAL: ADD COMPLAINT ===== */}
-      <Modal visible={showCmpModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setShowCmpModal(false)} />
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Log Complaint / Return</Text>
-              <TouchableOpacity onPress={() => setShowCmpModal(false)}><Ionicons name="close" size={20} color={colors.text.primary} /></TouchableOpacity>
-            </View>
+      <AppModal
+        visible={showCmpModal}
+        onClose={() => setShowCmpModal(false)}
+        title="Log Complaint / Return"
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setShowCmpModal(false) },
+          { label: 'Save', variant: 'primary', onPress: handleSaveComplaint },
+        ]}
+      >
             {cmpError ? <Text style={styles.modalError}>{cmpError}</Text> : null}
-            <ScrollView style={styles.modalForm}>
-              <Text style={styles.inputLabel}>Type *</Text>
-              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-                {(['complaint','return','exchange'] as const).map(t => (
-                  <TouchableOpacity key={t} style={[styles.filterChip, cmpType === t && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setCmpType(t)}>
-                    <Text style={[styles.filterChipText, cmpType === t && { color: '#fff' }]}>{t}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <Text style={styles.inputLabel}>Customer Name *</Text>
-              <TextInput style={styles.input} value={cmpCustomerName} onChangeText={setCmpCustomerName} placeholder="Customer name" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Phone</Text>
-              <TextInput style={styles.input} value={cmpCustomerPhone} onChangeText={setCmpCustomerPhone} placeholder="Phone number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
-              <Text style={styles.inputLabel}>Invoice No.</Text>
-              <TextInput style={styles.input} value={cmpInvoiceNo} onChangeText={setCmpInvoiceNo} placeholder="e.g. INV-001" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Product</Text>
-              <TextInput style={styles.input} value={cmpProductName} onChangeText={setCmpProductName} placeholder="Product name" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Priority</Text>
-              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-                {(['low','medium','high'] as const).map(p => (
-                  <TouchableOpacity key={p} style={[styles.filterChip, cmpPriority === p && { backgroundColor: priorityColors[p], borderColor: priorityColors[p] }]} onPress={() => setCmpPriority(p)}>
-                    <Text style={[styles.filterChipText, cmpPriority === p && { color: '#fff' }]}>{p}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <Text style={styles.inputLabel}>Description *</Text>
-              <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={cmpDescription} onChangeText={setCmpDescription} placeholder="Describe the issue..." placeholderTextColor={colors.text.muted} multiline />
-            </ScrollView>
-            <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowCmpModal(false)}><Text style={styles.cancelBtnText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.submitBtn} onPress={handleSaveComplaint}><Text style={styles.submitBtnText}>Save</Text></TouchableOpacity>
-            </View>
+        <View style={styles.modalForm}>
+          <Text style={styles.inputLabel}>Type *</Text>
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+            {(['complaint','return','exchange'] as const).map(t => (
+              <TouchableOpacity key={t} style={[styles.filterChip, cmpType === t && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setCmpType(t)}>
+                <Text style={[styles.filterChipText, cmpType === t && { color: '#fff' }]}>{t}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
+          <Text style={styles.inputLabel}>Customer Name *</Text>
+          <TextInput style={styles.input} value={cmpCustomerName} onChangeText={setCmpCustomerName} placeholder="Customer name" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Phone</Text>
+          <TextInput style={styles.input} value={cmpCustomerPhone} onChangeText={setCmpCustomerPhone} placeholder="Phone number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
+          <Text style={styles.inputLabel}>Invoice No.</Text>
+          <TextInput style={styles.input} value={cmpInvoiceNo} onChangeText={setCmpInvoiceNo} placeholder="e.g. INV-001" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Product</Text>
+          <TextInput style={styles.input} value={cmpProductName} onChangeText={setCmpProductName} placeholder="Product name" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Priority</Text>
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+            {(['low','medium','high'] as const).map(p => (
+              <TouchableOpacity key={p} style={[styles.filterChip, cmpPriority === p && { backgroundColor: priorityColors[p], borderColor: priorityColors[p] }]} onPress={() => setCmpPriority(p)}>
+                <Text style={[styles.filterChipText, cmpPriority === p && { color: '#fff' }]}>{p}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text style={styles.inputLabel}>Description *</Text>
+          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={cmpDescription} onChangeText={setCmpDescription} placeholder="Describe the issue..." placeholderTextColor={colors.text.muted} multiline />
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ===== MODAL: RESOLVE COMPLAINT ===== */}
-      <Modal visible={showResolveModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setShowResolveModal(false)} />
-          <View style={[styles.modalContainer, { maxHeight: 400 }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Resolve {resolvingCmp?.complaintNo}</Text>
-              <TouchableOpacity onPress={() => setShowResolveModal(false)}><Ionicons name="close" size={20} color={colors.text.primary} /></TouchableOpacity>
-            </View>
-            <ScrollView style={styles.modalForm}>
-              <Text style={styles.inputLabel}>Resolution Details *</Text>
-              <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={resolutionText} onChangeText={setResolutionText} placeholder="What action was taken?" placeholderTextColor={colors.text.muted} multiline />
-              <Text style={styles.inputLabel}>Resolved By</Text>
-              <TextInput style={styles.input} value={resolvedBy} onChangeText={setResolvedBy} placeholder="Staff name" placeholderTextColor={colors.text.muted} />
-            </ScrollView>
-            <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowResolveModal(false)}><Text style={styles.cancelBtnText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.success }]} onPress={handleResolve}><Text style={styles.submitBtnText}>Mark Resolved</Text></TouchableOpacity>
-            </View>
-          </View>
+      <AppModal
+        visible={showResolveModal}
+        onClose={() => setShowResolveModal(false)}
+        title={`Resolve ${resolvingCmp?.complaintNo}`}
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setShowResolveModal(false) },
+          { label: 'Mark Resolved', variant: 'primary', onPress: handleResolve },
+        ]}
+      >
+        <View style={styles.modalForm}>
+          <Text style={styles.inputLabel}>Resolution Details *</Text>
+          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={resolutionText} onChangeText={setResolutionText} placeholder="What action was taken?" placeholderTextColor={colors.text.muted} multiline />
+          <Text style={styles.inputLabel}>Resolved By</Text>
+          <TextInput style={styles.input} value={resolvedBy} onChangeText={setResolvedBy} placeholder="Staff name" placeholderTextColor={colors.text.muted} />
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ===== MODAL: ADD SAMPLE ===== */}
-      <Modal visible={showSampleModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setShowSampleModal(false)} />
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Log Sample Distribution</Text>
-              <TouchableOpacity onPress={() => setShowSampleModal(false)}><Ionicons name="close" size={20} color={colors.text.primary} /></TouchableOpacity>
-            </View>
+      <AppModal
+        visible={showSampleModal}
+        onClose={() => setShowSampleModal(false)}
+        title="Log Sample Distribution"
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setShowSampleModal(false) },
+          { label: 'Save Sample', variant: 'primary', onPress: handleSaveSample },
+        ]}
+      >
             {smpError ? <Text style={styles.modalError}>{smpError}</Text> : null}
-            <ScrollView style={styles.modalForm}>
-              <Text style={styles.inputLabel}>Given To *</Text>
-              <TextInput style={styles.input} value={smpGivenTo} onChangeText={setSmpGivenTo} placeholder="Doctor/Distributor name" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Designation</Text>
-              <TextInput style={styles.input} value={smpDesignation} onChangeText={setSmpDesignation} placeholder="e.g. Doctor, Distributor" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Phone</Text>
-              <TextInput style={styles.input} value={smpPhone} onChangeText={setSmpPhone} placeholder="Contact number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
-              <Text style={styles.inputLabel}>Location</Text>
-              <TextInput style={styles.input} value={smpLocation} onChangeText={setSmpLocation} placeholder="City / Area" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Purpose</Text>
-              <TextInput style={styles.input} value={smpPurpose} onChangeText={setSmpPurpose} placeholder="e.g. Demo, Trial, New Launch" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Given By</Text>
-              <TextInput style={styles.input} value={smpGivenBy} onChangeText={setSmpGivenBy} placeholder="Your name" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Date</Text>
-              <TextInput style={styles.input} value={smpDate} onChangeText={setSmpDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Follow-up Date (optional)</Text>
-              <TextInput style={styles.input} value={smpFollowUp} onChangeText={setSmpFollowUp} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
-              <Text style={styles.inputLabel}>Notes</Text>
-              <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} value={smpNotes} onChangeText={setSmpNotes} placeholder="Additional notes..." placeholderTextColor={colors.text.muted} multiline />
-              <Text style={[styles.inputLabel, { marginTop: 8 }]}>Products Given:</Text>
-              {smpItems.map((item, idx) => (
-                <View key={idx} style={{ marginBottom: 8 }}>
-                  <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
-                    <View style={{ flex: 2 }}>
-                      <TextInput style={[styles.input, { marginBottom: 0 }]} value={item.productName} onChangeText={v => {
-                        const n = [...smpItems];
-                        n[idx].productName = v;
-                        n[idx].productId = undefined;
-                        n[idx].mrp = 0;
-                        n[idx].size = undefined;
-                        setSmpItems(n);
-                        if (v.length >= 2) {
-                          api.getProducts(v).then(res => { setSmpProductResults(res); setSmpProductDropdownIdx(idx); }).catch(() => {});
-                        } else { setSmpProductResults([]); setSmpProductDropdownIdx(null); }
-                      }} placeholder="Search product..." placeholderTextColor={colors.text.muted} />
-                      {smpProductDropdownIdx === idx && smpProductResults.length > 0 && (
-                        <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, marginTop: 2 }}>
-                          {smpProductResults.slice(0, 8).map(p => (
-                            <TouchableOpacity key={p._id} style={{ paddingHorizontal: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border }}
-                              onPress={() => {
-                                const n = [...smpItems];
-                                n[idx].productName = p.name;
-                                n[idx].productId = p._id;
-                                n[idx].mrp = p.price;
-                                n[idx].size = p.size;
-                                setSmpItems(n);
-                                setSmpProductResults([]);
-                                setSmpProductDropdownIdx(null);
-                              }}>
-                              <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{p.name}</Text>
-                              <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MRP: ₹{p.price} | {p.size || 'N/A'}</Text>
-                            </TouchableOpacity>
-                          ))}
-                        </View>
-                      )}
+        <View style={styles.modalForm}>
+          <Text style={styles.inputLabel}>Given To *</Text>
+          <TextInput style={styles.input} value={smpGivenTo} onChangeText={setSmpGivenTo} placeholder="Doctor/Distributor name" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Designation</Text>
+          <TextInput style={styles.input} value={smpDesignation} onChangeText={setSmpDesignation} placeholder="e.g. Doctor, Distributor" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Phone</Text>
+          <TextInput style={styles.input} value={smpPhone} onChangeText={setSmpPhone} placeholder="Contact number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
+          <Text style={styles.inputLabel}>Location</Text>
+          <TextInput style={styles.input} value={smpLocation} onChangeText={setSmpLocation} placeholder="City / Area" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Purpose</Text>
+          <TextInput style={styles.input} value={smpPurpose} onChangeText={setSmpPurpose} placeholder="e.g. Demo, Trial, New Launch" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Given By</Text>
+          <TextInput style={styles.input} value={smpGivenBy} onChangeText={setSmpGivenBy} placeholder="Your name" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Date</Text>
+          <TextInput style={styles.input} value={smpDate} onChangeText={setSmpDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Follow-up Date (optional)</Text>
+          <TextInput style={styles.input} value={smpFollowUp} onChangeText={setSmpFollowUp} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
+          <Text style={styles.inputLabel}>Notes</Text>
+          <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} value={smpNotes} onChangeText={setSmpNotes} placeholder="Additional notes..." placeholderTextColor={colors.text.muted} multiline />
+          <Text style={[styles.inputLabel, { marginTop: 8 }]}>Products Given:</Text>
+          {smpItems.map((item, idx) => (
+            <View key={idx} style={{ marginBottom: 8 }}>
+              <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
+                <View style={{ flex: 2 }}>
+                  <TextInput style={[styles.input, { marginBottom: 0 }]} value={item.productName} onChangeText={v => {
+                    const n = [...smpItems];
+                    n[idx].productName = v;
+                    n[idx].productId = undefined;
+                    n[idx].mrp = 0;
+                    n[idx].size = undefined;
+                    setSmpItems(n);
+                    if (v.length >= 2) {
+                      api.getProducts(v).then(res => { setSmpProductResults(res); setSmpProductDropdownIdx(idx); }).catch(() => {});
+                    } else { setSmpProductResults([]); setSmpProductDropdownIdx(null); }
+                  }} placeholder="Search product..." placeholderTextColor={colors.text.muted} />
+                  {smpProductDropdownIdx === idx && smpProductResults.length > 0 && (
+                    <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, marginTop: 2 }}>
+                      {smpProductResults.slice(0, 8).map(p => (
+                        <TouchableOpacity key={p._id} style={{ paddingHorizontal: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                          onPress={() => {
+                            const n = [...smpItems];
+                            n[idx].productName = p.name;
+                            n[idx].productId = p._id;
+                            n[idx].mrp = p.price;
+                            n[idx].size = p.size;
+                            setSmpItems(n);
+                            setSmpProductResults([]);
+                            setSmpProductDropdownIdx(null);
+                          }}>
+                          <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{p.name}</Text>
+                          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MRP: ₹{p.price} | {p.size || 'N/A'}</Text>
+                        </TouchableOpacity>
+                      ))}
                     </View>
-                    <TextInput style={[styles.input, { flex: 0.6, marginBottom: 0 }]} value={String(item.qty)} onChangeText={v => { const n = [...smpItems]; n[idx].qty = parseInt(v) || 1; setSmpItems(n); }} placeholder="Qty" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
-                    <TextInput style={[styles.input, { flex: 0.8, marginBottom: 0 }]} value={String(item.mrp)} onChangeText={v => { const n = [...smpItems]; n[idx].mrp = parseFloat(v) || 0; setSmpItems(n); }} placeholder="MRP" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
-                    {smpItems.length > 1 && <TouchableOpacity onPress={() => { setSmpItems(smpItems.filter((_, i) => i !== idx)); setSmpProductDropdownIdx(null); }}><Ionicons name="remove-circle" size={20} color={colors.danger} /></TouchableOpacity>}
-                  </View>
+                  )}
                 </View>
-              ))}
-              <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }} onPress={() => setSmpItems([...smpItems, { productName: '', qty: 1, mrp: 0 }])}>
-                <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
-                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Add Product</Text>
-              </TouchableOpacity>
-            </ScrollView>
-            <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowSampleModal(false)}><Text style={styles.cancelBtnText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.submitBtn} onPress={handleSaveSample}><Text style={styles.submitBtnText}>Save Sample</Text></TouchableOpacity>
+                <TextInput style={[styles.input, { flex: 0.6, marginBottom: 0 }]} value={String(item.qty)} onChangeText={v => { const n = [...smpItems]; n[idx].qty = parseInt(v) || 1; setSmpItems(n); }} placeholder="Qty" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
+                <TextInput style={[styles.input, { flex: 0.8, marginBottom: 0 }]} value={String(item.mrp)} onChangeText={v => { const n = [...smpItems]; n[idx].mrp = parseFloat(v) || 0; setSmpItems(n); }} placeholder="MRP" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
+                {smpItems.length > 1 && <TouchableOpacity onPress={() => { setSmpItems(smpItems.filter((_, i) => i !== idx)); setSmpProductDropdownIdx(null); }}><Ionicons name="remove-circle" size={20} color={colors.danger} /></TouchableOpacity>}
+              </View>
             </View>
-          </View>
+          ))}
+          <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }} onPress={() => setSmpItems([...smpItems, { productName: '', qty: 1, mrp: 0 }])}>
+            <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
+            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Add Product</Text>
+          </TouchableOpacity>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ===== MODAL: SET TARGET ===== */}
-      <Modal visible={showTargetModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setShowTargetModal(false)} />
-          <View style={[styles.modalContainer, { maxHeight: 400 }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Set Sales Target</Text>
-              <TouchableOpacity onPress={() => setShowTargetModal(false)}><Ionicons name="close" size={20} color={colors.text.primary} /></TouchableOpacity>
-            </View>
+      <AppModal
+        visible={showTargetModal}
+        onClose={() => setShowTargetModal(false)}
+        title="Set Sales Target"
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setShowTargetModal(false) },
+          { label: 'Save Target', variant: 'primary', onPress: handleSaveTarget },
+        ]}
+      >
             {tgtError ? <Text style={styles.modalError}>{tgtError}</Text> : null}
-            <ScrollView style={styles.modalForm}>
-              <Text style={styles.inputLabel}>Select Agent *</Text>
-              {Platform.OS === 'web' ? (
-                <select value={tgtAgentId} onChange={(e: any) => { setTgtAgentId(e.target.value); setTgtAgentName(users.find(u => u._id === e.target.value)?.name || ''); }} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: 12, width: '100%' }}>
-                  <option value="">-- Select Agent --</option>
-                  {users.map(u => <option key={u._id} value={u._id}>{u.name} ({u.role})</option>)}
-                </select>
-              ) : (
-                <TextInput style={styles.input} value={tgtAgentName} onChangeText={setTgtAgentName} placeholder="Agent name" placeholderTextColor={colors.text.muted} />
-              )}
-              <Text style={styles.inputLabel}>Target Amount (₹) *</Text>
-              <TextInput style={styles.input} value={tgtAmount} onChangeText={setTgtAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Period: {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
-            </ScrollView>
-            <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowTargetModal(false)}><Text style={styles.cancelBtnText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.submitBtn} onPress={handleSaveTarget}><Text style={styles.submitBtnText}>Save Target</Text></TouchableOpacity>
-            </View>
-          </View>
+        <View style={styles.modalForm}>
+          <Text style={styles.inputLabel}>Select Agent *</Text>
+          {Platform.OS === 'web' ? (
+            <select value={tgtAgentId} onChange={(e: any) => { setTgtAgentId(e.target.value); setTgtAgentName(users.find(u => u._id === e.target.value)?.name || ''); }} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: 12, width: '100%' }}>
+              <option value="">-- Select Agent --</option>
+              {users.map(u => <option key={u._id} value={u._id}>{u.name} ({u.role})</option>)}
+            </select>
+          ) : (
+            <TextInput style={styles.input} value={tgtAgentName} onChangeText={setTgtAgentName} placeholder="Agent name" placeholderTextColor={colors.text.muted} />
+          )}
+          <Text style={styles.inputLabel}>Target Amount (₹) *</Text>
+          <TextInput style={styles.input} value={tgtAmount} onChangeText={setTgtAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
+          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Period: {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }
@@ -753,18 +738,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   td: { ...Typography.bodySm, color: colors.text.secondary },
   smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, color: colors.text.primary, width: 100 },
   // Modal styles
-  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.45)' },
-  modalContainer: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, width: '90%', maxWidth: 520, maxHeight: '85%', zIndex: 10, borderWidth: 1, borderColor: colors.border },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
   modalForm: { padding: 16, maxHeight: 420 },
-  modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.card },
   modalError: { ...Typography.bodySm, margin: 12, padding: 10, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
   inputLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 12 },
-  cancelBtn: { flex: 1, paddingVertical: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
-  cancelBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  submitBtn: { flex: 2, paddingVertical: 12, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center' },
-  submitBtnText: { ...Typography.bodySm, fontWeight: '700', color: '#fff' },
 });

@@ -2,7 +2,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, Pressable, useWindowDimensions, Platform, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Modal, Pressable, useWindowDimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api, Dispatch, DeadStockItem, Challan } from '../utils/api';
@@ -12,6 +12,7 @@ import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../c
 import { PageHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
+import { AppModal } from '../components/AppModal';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -302,33 +303,29 @@ export default function InventoryDispatchScreen() {
       </Modal>
 
       {/* ===== MODAL: UPDATE DISPATCH STATUS ===== */}
-      <Modal visible={showStatusModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setShowStatusModal(false)} />
-          <View style={[styles.modalContainer, { maxHeight: 350 }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Update Status: {updatingDisp?.dispatchNo}</Text>
-              <TouchableOpacity onPress={() => setShowStatusModal(false)}><Ionicons name="close" size={20} color={colors.text.primary} /></TouchableOpacity>
-            </View>
-            <ScrollView style={styles.modalForm}>
-              <Text style={styles.inputLabel}>Status *</Text>
-              {Platform.OS === 'web' ? (
-                <select value={statusVal} onChange={(e: any) => setStatusVal(e.target.value)} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, width: '100%' }}>
-                  {(['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'] as const).map(s => (
-                    <option key={s} value={s}>{s.replace('_',' ').toUpperCase()}</option>
-                  ))}
-                </select>
-              ) : (
-                <TextInput style={styles.input} value={statusVal} onChangeText={(v: any) => setStatusVal(v)} placeholder="Status" />
-              )}
-            </ScrollView>
-            <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowStatusModal(false)}><Text style={styles.cancelBtnText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.submitBtn} onPress={handleUpdateStatus}><Text style={styles.submitBtnText}>Update</Text></TouchableOpacity>
-            </View>
-          </View>
+      <AppModal
+        visible={showStatusModal}
+        onClose={() => setShowStatusModal(false)}
+        title={`Update Status: ${updatingDisp?.dispatchNo}`}
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setShowStatusModal(false) },
+          { label: 'Update', variant: 'primary', onPress: handleUpdateStatus },
+        ]}
+      >
+        <View style={styles.modalForm}>
+          <Text style={styles.inputLabel}>Status *</Text>
+          {Platform.OS === 'web' ? (
+            <select value={statusVal} onChange={(e: any) => setStatusVal(e.target.value)} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, width: '100%' }}>
+              {(['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'] as const).map(s => (
+                <option key={s} value={s}>{s.replace('_',' ').toUpperCase()}</option>
+              ))}
+            </select>
+          ) : (
+            <TextInput style={styles.input} value={statusVal} onChangeText={(v: any) => setStatusVal(v)} placeholder="Status" />
+          )}
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }
