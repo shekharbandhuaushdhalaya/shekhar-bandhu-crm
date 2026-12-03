@@ -91,6 +91,11 @@ export default function SalesCRMScreen() {
   const refreshRequestRef = useRef(0);
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
+    listPageLockRef.current = false;
+    setComplaintPage(1);
+    setSamplePage(1);
+    setComplaintLoadingMore(false);
+    setSampleLoadingMore(false);
     const results = await Promise.allSettled([
       api.getComplaints(cmpStatusFilter, cmpTypeFilter, '', 1, listPageSize),
       api.getSamples('all', '', 1, listPageSize),
