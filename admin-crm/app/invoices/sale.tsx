@@ -1982,6 +1982,7 @@ export default function SaleInvoicesScreen() {
             onLoadMore={() => {
               if (page < totalPages && !loadingMore) setPage(p => p + 1);
             }}
+            hasMore={page < totalPages}
             isLoadingMore={loadingMore}
             onRowPress={(item) => { setSelectedInv(item); setDetailVisible(true); }}
             ListEmptyComponent={
