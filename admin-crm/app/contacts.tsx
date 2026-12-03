@@ -540,6 +540,7 @@ export default function ContactsScreen() {
             isRefreshing={refreshing}
             onRefresh={onRefresh}
             onLoadMore={hasMore ? handleLoadMore : undefined}
+            hasMore={hasMore}
             isLoadingMore={loadingMore}
           />
       </View>
