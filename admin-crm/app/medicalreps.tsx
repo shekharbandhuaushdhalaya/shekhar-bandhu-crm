@@ -131,7 +131,6 @@ export default function MedicalRepsScreen() {
   const [mrPage, setMrPage] = useState(1);
   const [mrHasMore, setMrHasMore] = useState(true);
   const [mrLoadingMore, setMrLoadingMore] = useState(false);
-  const mrPageLockRef = useRef(false);
   const mrRequestRef = useRef(0);
   const mrPageSize = 25;
   const [attendancePage, setAttendancePage] = useState(1);
@@ -141,7 +140,6 @@ export default function MedicalRepsScreen() {
   const [expensesPage, setExpensesPage] = useState(1);
   const [expensesHasMore, setExpensesHasMore] = useState(false);
   const [activityLoadingMore, setActivityLoadingMore] = useState(false);
-  const activityPageLockRef = useRef(false);
   const activityRequestRef = useRef(0);
   const [dateRange, setDateRange] = useState('thisMonth');
 
@@ -151,7 +149,6 @@ export default function MedicalRepsScreen() {
 
   const loadMrs = useCallback(async () => {
     const requestId = ++mrRequestRef.current;
-    mrPageLockRef.current = false;
     setMrPage(1);
     setMrHasMore(true);
     try {
@@ -172,8 +169,7 @@ export default function MedicalRepsScreen() {
   }, [mrSearch, user]);
 
   const loadMoreMrs = useCallback(async () => {
-    if (mrPageLockRef.current || !mrHasMore || loading || mrLoadingMore) return;
-    mrPageLockRef.current = true;
+    if (!mrHasMore || loading || mrLoadingMore) return;
     const requestId = mrRequestRef.current;
     const nextPage = mrPage + 1;
     setMrLoadingMore(true);
@@ -192,16 +188,16 @@ export default function MedicalRepsScreen() {
       showToast(err?.message || 'Unable to load more medical representatives', 'error');
     } finally {
       if (requestId === mrRequestRef.current) {
-        mrPageLockRef.current = false;
         setMrLoadingMore(false);
       }
     }
   }, [mrHasMore, loading, mrLoadingMore, mrPage, mrSearch, showToast]);
 
+  const handleLoadMoreMrs = useInfiniteScrollTrigger(loadMoreMrs, loading || mrLoadingMore, mrHasMore);
+
   const loadAssignments = useCallback(async (mrId: string) => {
     if (!mrId) return;
     const requestId = ++activityRequestRef.current;
-    activityPageLockRef.current = false;
     setAssignmentPage(1);
     setAssignmentHasMore(false);
     try {
@@ -255,11 +251,10 @@ export default function MedicalRepsScreen() {
   }, []);
 
   const loadMoreMrActivity = useCallback(async () => {
-    if (!selectedMrId || activityPageLockRef.current || activityLoadingMore) return;
+    if (!selectedMrId || activityLoadingMore) return;
     const activity = activeTab;
     const hasMore = activity === 'attendance' ? attendanceHasMore : activity === 'visits' ? visitsHasMore : activity === 'expenses' ? expensesHasMore : activity === 'portfolio' ? assignmentHasMore : false;
     if (!hasMore || !['attendance', 'visits', 'expenses', 'portfolio'].includes(activity)) return;
-    activityPageLockRef.current = true;
     const requestId = activityRequestRef.current;
     const mrId = selectedMrId;
     const nextPage = (activity === 'attendance' ? attendancePage : activity === 'visits' ? visitsPage : activity === 'expenses' ? expensesPage : assignmentPage) + 1;
@@ -294,11 +289,13 @@ export default function MedicalRepsScreen() {
       showToast(err?.message || 'Unable to load more activity', 'error');
     } finally {
       if (requestId === activityRequestRef.current) {
-        activityPageLockRef.current = false;
         setActivityLoadingMore(false);
       }
     }
   }, [selectedMrId, activeTab, activityLoadingMore, attendanceHasMore, visitsHasMore, expensesHasMore, assignmentHasMore, attendancePage, visitsPage, expensesPage, assignmentPage, showToast]);
+
+  const activeActivityHasMore = activeTab === 'attendance' ? attendanceHasMore : activeTab === 'visits' ? visitsHasMore : activeTab === 'expenses' ? expensesHasMore : activeTab === 'portfolio' ? assignmentHasMore : false;
+  const handleLoadMoreMrActivity = useInfiniteScrollTrigger(loadMoreMrActivity, activityLoadingMore, activeActivityHasMore);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -909,7 +906,7 @@ export default function MedicalRepsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.cardsGrid}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-        onEndReached={loadMoreMrs}
+        onEndReached={handleLoadMoreMrs}
         onEndReachedThreshold={0.45}
         ListFooterComponent={mrLoadingMore ? <WorkspaceLoading /> : null}
         renderItem={({ item: m }) => (
@@ -1055,7 +1052,7 @@ export default function MedicalRepsScreen() {
         <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
           onScroll={(event: any) => {
             const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-            if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
+            if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) handleLoadMoreMrActivity();
           }}
           scrollEventThrottle={300}>
           {/* Action Header for Field Attendance */}
