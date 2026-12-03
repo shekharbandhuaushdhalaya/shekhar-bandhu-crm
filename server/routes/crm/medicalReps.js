@@ -177,14 +177,22 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
 router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
-    const { entityType, active = 'true', area, territory } = req.query;
+    const { entityType, active = 'true', area, territory, page } = req.query;
+    const hasPagination = page !== undefined;
+    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = { mrId: req.params.mrId };
     if (active !== 'all') filter.isActive = active === 'true';
     if (entityType) filter.entityType = entityType;
     if (area) filter.area = { $regex: String(area).trim(), $options: 'i' };
     if (territory) filter.territory = { $regex: String(territory).trim(), $options: 'i' };
-    const data = await MrAssignment.find(filter).sort({ priority: 1, area: 1, entityName: 1 }).lean();
-    res.json(data);
+    const query = MrAssignment.find(filter).sort({ priority: 1, area: 1, entityName: 1 });
+    if (!hasPagination) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((pageNum - 1) * limitNum).limit(limitNum).lean(),
+      MrAssignment.countDocuments(filter)
+    ]);
+    res.json({ items, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
   } catch (err) { sendInternalError(err, req, res); }
 });
 
