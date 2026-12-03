@@ -196,26 +196,50 @@ router.delete('/:id', authorize('dispatch:delete'), idempotency, async (req, res
 
 router.get('/dead-stock', authorize('inventory:view'), async (req, res) => {
   try {
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
     const cutoff = new Date(Date.now() - 90 * 86400000);
-    const entries = await InventoryEntry.find({ qtyBoxes: { $gt: 0 }, qcStatus: 'approved' })
-      .populate('productId', 'name sku price size')
-      .populate('warehouseId', 'name')
-      .lean();
-    const StockLedger = require('../../models/StockLedger');
+    const [entries, latestMovements] = await Promise.all([
+      InventoryEntry.find({ qtyBoxes: { $gt: 0 }, qcStatus: 'approved' })
+        .populate('productId', 'name sku price size')
+        .populate('warehouseId', 'name')
+        .lean(),
+      require('../../models/StockLedger').aggregate([
+        { $sort: { createdAt: -1 } },
+        { $group: {
+          _id: { productId: '$productId', warehouseId: '$warehouseId' },
+          lastMovementDate: { $first: { $ifNull: ['$date', '$createdAt'] } },
+        } },
+      ]),
+    ]);
+    const lastMovementBySlot = new Map(latestMovements.map(item => [
+      `${String(item._id.productId)}:${String(item._id.warehouseId)}`,
+      item.lastMovementDate,
+    ]));
     const deadStock = [];
     for (const entry of entries) {
-      const lastMovement = await StockLedger.findOne({ productId: entry.productId?._id || entry.productId, warehouseId: entry.warehouseId?._id || entry.warehouseId }).sort({ createdAt: -1 }).select('createdAt date').lean();
-      const lastDate = lastMovement?.date || lastMovement?.createdAt || entry.updatedAt || entry.createdAt;
+      const productId = entry.productId?._id || entry.productId;
+      const warehouseId = entry.warehouseId?._id || entry.warehouseId;
+      const lastDate = lastMovementBySlot.get(`${String(productId)}:${String(warehouseId)}`) || entry.updatedAt || entry.createdAt;
       if (new Date(lastDate) < cutoff) deadStock.push({
-        productId: entry.productId?._id || entry.productId,
-        productName: entry.productId?.name || 'Unknown', productSku: entry.productId?.sku || '', price: entry.productId?.price || 0, size: entry.productId?.size || '',
-        warehouseId: entry.warehouseId?._id || entry.warehouseId, warehouseName: entry.warehouseId?.name || 'Default', qtyBoxes: entry.qtyBoxes,
-        stockValue: Number(entry.qtyBoxes || 0) * Number(entry.productId?.price || 0), lastMovementDate: lastDate,
+        productId,
+        productName: entry.productId?.name || 'Unknown',
+        productSku: entry.productId?.sku || '',
+        price: entry.productId?.price || 0,
+        size: entry.productId?.size || '',
+        warehouseId,
+        warehouseName: entry.warehouseId?.name || 'Default',
+        qtyBoxes: entry.qtyBoxes,
+        stockValue: Number(entry.qtyBoxes || 0) * Number(entry.productId?.price || 0),
+        lastMovementDate: lastDate,
         daysSinceMovement: Math.floor((Date.now() - new Date(lastDate).getTime()) / 86400000),
       });
     }
-    deadStock.sort((a,b) => b.daysSinceMovement - a.daysSinceMovement);
-    res.json(deadStock);
+    deadStock.sort((a, b) => b.daysSinceMovement - a.daysSinceMovement);
+    if (!paginated) return res.json(deadStock);
+    const total = deadStock.length;
+    res.json({ items: deadStock.slice((page - 1) * limit, page * limit), total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
