@@ -215,7 +215,6 @@ export default function GoodsReceivedNotesScreen() {
 
   return (
     <View style={styles.container}>
-      <PageHeader title="Goods Received Notes" subtitle="Incoming receipt register and independent supplier-document verification" />
       <ListToolbar
         searchValue={search}
         onSearchChange={value => { setSearch(value); setPage(1); }}
