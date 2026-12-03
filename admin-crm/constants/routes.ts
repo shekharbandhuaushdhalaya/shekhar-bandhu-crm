@@ -28,8 +28,8 @@ export interface NavigationGroupMetadata {
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
   { key: 'sales', label: 'Sales & Orders', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence'] },
   { key: 'field-team', label: 'CRM & Field Operations', icon: 'people-outline', defaultPath: '/parties/customers', routePaths: ['/parties/customers', '/leads', '/contacts', '/doctors', '/medicalreps', '/mr-my-day', '/campaigns', '/queries', '/salescrm', '/pipeline'] },
-  { key: 'inventory', label: 'Inventory Operations', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements'] },
   { key: 'manufacturing', label: 'Manufacturing & BMR', icon: 'hammer-outline', defaultPath: '/manufacturing', routePaths: ['/manufacturing'] },
+  { key: 'inventory', label: 'Inventory Operations', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing'] },
   { key: 'purchasing', label: 'Procurement', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/grn', '/invoices/purchase'] },
   { key: 'finance', label: 'Finance & GST', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/credit-notes', '/gst-returns', '/ageing'] },
   { key: 'quality', label: 'GMP & Compliance', icon: 'shield-checkmark-outline', defaultPath: '/compliance', routePaths: ['/compliance'] },
@@ -62,9 +62,8 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/inventorydispatch', title: 'Inventory Dispatch', icon: 'cube-outline', activeIcon: 'cube', permission: 'dispatch:view', navigationGroup: 'inventory' },
   { path: '/incoming-qc', title: 'Incoming Material QC', icon: 'flask-outline', activeIcon: 'flask', permission: 'manufacturing:view', navigationGroup: 'inventory' },
   { path: '/stockmovements', title: 'Delivery Challans', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'stockmovement:view', navigationGroup: 'inventory' },
-  // Canonical page entry (page title, permission guard, global search). Not listed in the sidebar itself;
-  // its tabs below are, so each Manufacturing area is one click away.
-  { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', permission: 'manufacturing:view', navigationGroup: 'manufacturing' },
+  // Canonical page entry is shown once under Inventory Operations; its own tab bar handles Manufacturing navigation.
+  { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', permission: 'manufacturing:view', navigationGroup: 'inventory' },
   ...MANUFACTURING_TABS.map(tab => ({
     path: '/manufacturing',
     title: tab.label,
