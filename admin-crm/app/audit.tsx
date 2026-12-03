@@ -1,4 +1,5 @@
 import { DataTable, Column } from '../components/DataTable';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { ListToolbar } from '../components/ListToolbar';
 import { StatusPill, WorkspaceLoading, EmptyState } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -44,7 +45,6 @@ export default function AuditLogsScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState('');
   const requestSequence = useRef(0);
-  const loadMoreLock = useRef(false);
   const [searchText, setSearchText] = useListState('auditSearchText', '');
   const debouncedSearchText = useDebouncedValue(searchText, 300);
   const [searchVal, setSearchVal] = useListState('auditSearchVal', '');
@@ -97,11 +97,17 @@ export default function AuditLogsScreen() {
         setLoadError(err instanceof Error ? err.message : 'Failed to load audit records. Please retry.');
       }
     } finally {
-      if (requestId === requestSequence.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); loadMoreLock.current = false; }
+      if (requestId === requestSequence.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); }
     }
   }, [dateFrom, dateTo]);
 
   const activeSearch = debouncedSearchText || searchVal;
+
+  const handleLoadMore = useInfiniteScrollTrigger(
+    () => setPage(value => value + 1),
+    loading || loadingMore,
+    page < totalPages,
+  );
 
   useEffect(() => {
     if (perm.can('audit:view')) {
@@ -264,10 +270,7 @@ export default function AuditLogsScreen() {
           scrollEventThrottle={300}
           onScroll={({ nativeEvent }) => {
             const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
-            if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160 && !loading && !loadingMore && !loadMoreLock.current && page < totalPages) {
-              loadMoreLock.current = true;
-              setPage(value => value + 1);
-            }
+            if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore();
           }}
         >
           {logs.length === 0 ? (
