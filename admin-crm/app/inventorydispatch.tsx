@@ -25,6 +25,13 @@ export default function InventoryDispatchScreen() {
   // ── Dispatches ──
   const [dispatches, setDispatches] = useState<Dispatch[]>([]);
   const [challans, setChallans] = useState<Challan[]>([]);
+  const [challanSearch, setChallanSearch] = useState('');
+  const debouncedChallanSearch = useDebouncedValue(challanSearch, 300);
+  const [challanPage, setChallanPage] = useState(1);
+  const [challanHasMore, setChallanHasMore] = useState(false);
+  const [challanLoading, setChallanLoading] = useState(false);
+  const challanRequestRef = useRef(0);
+  const dispatchedChallanIdsRef = useRef<Set<string>>(new Set());
   const [dispatchPage, setDispatchPage] = useState(1);
   const [dispatchHasMore, setDispatchHasMore] = useState(true);
   const [dispatchLoadingMore, setDispatchLoadingMore] = useState(false);
@@ -63,18 +70,14 @@ export default function InventoryDispatchScreen() {
     try {
       setDispatchPage(1);
       setDispatchHasMore(true);
-      const [dispatchResult, allChallans] = await Promise.all([
-        api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize),
-        api.getChallans('', 'all'),
-      ]);
+      const dispatchResult = await api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize);
       if (requestId !== loadRequestRef.current) return;
       const paginated = dispatchResult as { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> };
       setDispatches(paginated.items || []);
       setDispatchPage(1);
       setDispatchHasMore((paginated.page || 1) < (paginated.totalPages || 1));
       setDispatchStatusCounts(paginated.statusCounts || {});
-      const dispatchedChallanIds = new Set(paginated.dispatchedChallanIds || []);
-      setChallans(allChallans.filter(c => c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted' && !dispatchedChallanIds.has(c._id)));
+      dispatchedChallanIdsRef.current = new Set(paginated.dispatchedChallanIds || []);
     } catch (e: any) {
       if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load dispatch workspace');
     } finally {
@@ -122,6 +125,41 @@ export default function InventoryDispatchScreen() {
       if (requestId === refreshRequestRef.current) setRefreshing(false);
     }
   }, [load]);
+
+  const loadEligibleChallans = useCallback(async (reset = false) => {
+    if (challanLoading && !reset) return;
+    const requestId = ++challanRequestRef.current;
+    const page = reset ? 1 : challanPage + 1;
+    setChallanLoading(true);
+    try {
+      const result = await api.getChallansPage(debouncedChallanSearch, 'all', page, 30, {
+        challanType: 'sale',
+        status: 'finalized',
+        inventoryPostingStatus: 'posted',
+      });
+      if (requestId !== challanRequestRef.current) return;
+      const available = (result.data || []).filter(challan => !dispatchedChallanIdsRef.current.has(challan._id));
+      setChallans(previous => {
+        if (reset) return available;
+        const ids = new Set(previous.map(challan => challan._id));
+        return [...previous, ...available.filter(challan => !ids.has(challan._id))];
+      });
+      setChallanPage(page);
+      setChallanHasMore(page < (result.pagination?.pages || 1));
+    } catch (error: any) {
+      if (requestId === challanRequestRef.current) setDispError(error?.message || 'Unable to load posted Sale Challans.');
+    } finally {
+      if (requestId === challanRequestRef.current) setChallanLoading(false);
+    }
+  }, [challanLoading, challanPage, debouncedChallanSearch]);
+
+  useEffect(() => {
+    if (showDispModal) {
+      loadEligibleChallans(true);
+    } else {
+      challanRequestRef.current += 1;
+    }
+  }, [showDispModal, debouncedChallanSearch, loadEligibleChallans]);
 
   // Dispatch creation
   const handleCreateDispatch = async () => {
@@ -292,14 +330,46 @@ export default function InventoryDispatchScreen() {
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Posted Sale Challan *</Text>
           <Text style={[styles.metaText, { marginBottom: 8 }]}>Dispatch can only be created from an authoritative posted Sale Challan.</Text>
-          {Platform.OS === 'web' ? (
-            <select value={selectedChallan?._id || ''} onChange={(e: any) => setSelectedChallan(challans.find(c => c._id === e.target.value) || null)} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: 12, width: '100%' }}>
-              <option value="">-- Select posted Sale Challan --</option>
-              {challans.map(c => <option key={c._id} value={c._id}>{c.challanNo} - {c.partyName} ({c.items?.reduce((n, x) => n + Number(x.qty || 0), 0) || 0} boxes)</option>)}
-            </select>
-          ) : (
-            <TextInput style={styles.input} value={selectedChallan?.challanNo || ''} placeholder="Select posted Sale Challan" placeholderTextColor={colors.text.muted} />
-          )}
+          <TextInput
+            style={styles.input}
+            value={challanSearch}
+            onChangeText={setChallanSearch}
+            placeholder="Search challan number or customer"
+            placeholderTextColor={colors.text.muted}
+          />
+          {selectedChallan ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, marginBottom: 8, borderRadius: 8, backgroundColor: colors.primary + '12' }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.primary, flex: 1 }}>
+                Selected: {selectedChallan.challanNo} — {selectedChallan.partyName}
+              </Text>
+              <TouchableOpacity onPress={() => setSelectedChallan(null)}>
+                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Change</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+          <View style={{ maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginBottom: 12 }}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {challans.map(challan => (
+                <TouchableOpacity
+                  key={challan._id}
+                  onPress={() => setSelectedChallan(challan)}
+                  style={{ paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: selectedChallan?._id === challan._id ? colors.primary + '12' : 'transparent' }}
+                >
+                  <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{challan.challanNo}</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{challan.partyName}</Text>
+                </TouchableOpacity>
+              ))}
+              {challans.length === 0 && !challanLoading ? (
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, padding: 12 }}>No eligible posted Sale Challans found.</Text>
+              ) : null}
+            </ScrollView>
+          </View>
+          {challanLoading ? <Text style={{ ...Typography.caption, color: colors.text.secondary, paddingBottom: 8 }}>Loading Challans…</Text> : null}
+          {challanHasMore ? (
+            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12, borderRadius: 8, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Load more Challans</Text>
+            </TouchableOpacity>
+          ) : null}
 
           <Text style={styles.inputLabel}>Transporter Name</Text>
           <TextInput style={styles.input} value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />
