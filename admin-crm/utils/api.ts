@@ -2021,10 +2021,12 @@ class ApiClient {
     await this.request(`${API_BASE}/medical-reps/assignments/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-assignment-delete-${id}`) } });
   }
 
-  async getMrAttendance(mrId: string, from?: string, to?: string): Promise<MrDailyLog[]> {
+  async getMrAttendance(mrId: string, from?: string, to?: string, page?: number, limit?: number): Promise<MrDailyLog[] | { items: MrDailyLog[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (from) params.set('from', from);
     if (to) params.set('to', to);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/attendance?${params}`);
     return res.json();
   }
@@ -2036,10 +2038,12 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/checkout`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-checkout-${mrId}`) }, body: JSON.stringify(data) });
     return res.json();
   }
-  async getMrVisits(mrId: string, from?: string, to?: string): Promise<MrVisit[]> {
+  async getMrVisits(mrId: string, from?: string, to?: string, page?: number, limit?: number): Promise<MrVisit[] | { items: MrVisit[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (from) params.set('from', from);
     if (to) params.set('to', to);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/visits?${params}`);
     return res.json();
   }
@@ -2062,10 +2066,12 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/medical-reps/visits/all?${params}`);
     return res.json();
   }
-  async getMrExpenses(mrId: string, from?: string, to?: string, status?: string): Promise<MrExpense[]> {
+  async getMrExpenses(mrId: string, from?: string, to?: string, status?: string, page?: number, limit?: number): Promise<MrExpense[] | { items: MrExpense[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (from) params.set('from', from);
     if (to) params.set('to', to);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     if (status) params.set('status', status);
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/expenses?${params}`);
     return res.json();
