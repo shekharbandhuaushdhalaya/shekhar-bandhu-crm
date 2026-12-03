@@ -65,10 +65,27 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
         </View>
       )}
 
-      {/* Single Unified Raw Material Stock & Batch Breakdown List */}
-      <View style={[styles.card, { padding: 10 }]}>
-        <View style={{ flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'stretch', gap: 8, marginBottom: 12 }}>
-          <Text style={[styles.cardSubTitle, { marginBottom: 0 }]}>Raw Stocks & Reorder Status (Click to view active batches)</Text>
+      {/* At-a-glance stock health; values follow the active unit/search/status filters. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+        {[
+          { label: 'Materials', value: filteredMaterials.length, icon: 'layers-outline', color: colors.primary },
+          { label: 'Low stock', value: filteredMaterials.filter(rm => (rm.stockLevel || 0) < (rm.minReorder || 0)).length, icon: 'alert-circle-outline', color: colors.warning },
+          { label: 'In stock', value: filteredMaterials.filter(rm => (rm.stockLevel || 0) > 0).length, icon: 'checkmark-circle-outline', color: colors.success },
+          { label: 'Near expiry', value: expiryAlerts.length, icon: 'time-outline', color: expiryAlerts.length ? colors.danger : colors.text.muted },
+        ].map(item => (
+          <View key={item.label} style={{ flexGrow: 1, flexBasis: isDesktop ? 145 : '42%', minWidth: 125, padding: 12, borderRadius: 10, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name={item.icon as any} size={15} color={item.color} />
+              <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '700' }}>{item.label}</Text>
+            </View>
+            <Text style={{ ...Typography.h2, color: item.color, fontWeight: '800', marginTop: 5 }}>{item.value}</Text>
+          </View>
+        ))}
+      </View>
+
+      {/* Unified raw-material stock and batch breakdown */}
+      <View style={[styles.card, { padding: 12 }]}>
+        <View style={{ flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'flex-end', alignItems: isDesktop ? 'center' : 'stretch', gap: 8, marginBottom: 12 }}>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {/* Manufacturing Unit Filter Dropdown */}
@@ -163,8 +180,8 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
             const hasStock = (rm.stockLevel || 0) > 0;
 
             return (
-              <View key={rm._id} style={{ borderBottomWidth: idx === filteredMaterials.length - 1 ? 0 : 0.5, borderBottomColor: colors.border, paddingVertical: 4 }}>
-                <View style={{ flexDirection: isDesktop ? 'row' : 'column', alignItems: isDesktop ? 'center' : 'stretch', gap: isDesktop ? 0 : 10, paddingVertical: 10, paddingHorizontal: 8 }}>
+              <View key={rm._id} style={{ borderBottomWidth: idx === filteredMaterials.length - 1 ? 0 : 1, borderBottomColor: colors.border, paddingVertical: 3 }}>
+                <View style={{ flexDirection: isDesktop ? 'row' : 'column', alignItems: isDesktop ? 'center' : 'stretch', gap: isDesktop ? 0 : 10, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 8, backgroundColor: idx % 2 === 0 ? colors.bg.secondary + '55' : 'transparent' }}>
                   <View style={{ flex: 2, paddingLeft: 4 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{rm.name}</Text>
@@ -201,9 +218,12 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: isDesktop ? 'flex-end' : 'flex-start', gap: 16, paddingLeft: isDesktop ? 0 : 4 }}>
                     <View style={{ flex: isDesktop ? 1.2 : undefined, alignItems: isDesktop ? 'flex-end' : 'flex-start' }}>
                       {!isDesktop && <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>CURRENT STOCK</Text>}
-                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: lowStock ? colors.danger : colors.text.primary }}>
-                        {rm.stockLevel !== undefined ? (isIntegerQty(rm.unit, rm.category) ? rm.stockLevel.toFixed(0) : rm.stockLevel.toFixed(1)) : (isIntegerQty(rm.unit, rm.category) ? '0' : '0.0')} {rm.unit}
-                      </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: lowStock ? colors.danger + '12' : colors.success + '12' }}>
+                        <Ionicons name={lowStock ? 'alert-circle' : 'checkmark-circle'} size={13} color={lowStock ? colors.danger : colors.success} />
+                        <Text style={{ ...Typography.bodySm, fontWeight: '800', color: lowStock ? colors.danger : colors.success }}>
+                          {rm.stockLevel !== undefined ? (isIntegerQty(rm.unit, rm.category) ? rm.stockLevel.toFixed(0) : rm.stockLevel.toFixed(1)) : (isIntegerQty(rm.unit, rm.category) ? '0' : '0.0')} {rm.unit}
+                        </Text>
+                      </View>
                     </View>
                     <View style={{ flex: isDesktop ? 1.2 : undefined, alignItems: isDesktop ? 'flex-end' : 'flex-start' }}>
                       {!isDesktop && <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>REORDER LEVEL</Text>}
