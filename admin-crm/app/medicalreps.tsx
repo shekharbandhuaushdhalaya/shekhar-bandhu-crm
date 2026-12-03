@@ -12,7 +12,7 @@ import { useConfirm } from '../utils/ConfirmContext';
 import { api, MedicalRepresentative, MrDailyLog, MrVisit, MrAssignment, Doctor, MrExpense, MrDashboardSummary, Product } from '../utils/api';
 import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
 import { WorkspaceTabs, WorkspaceLoading, StatusPill, EmptyState, WorkspaceTransition } from './../components/WorkspacePrimitives';
-import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 import { ResponsiveSelect } from './../components/ResponsiveSelect';
 import { FormField } from './../components/FormField';
 import { ListToolbar } from '../components/ListToolbar';
@@ -761,10 +761,6 @@ export default function MedicalRepsScreen() {
   const renderMrList = () => (
     <View style={{ flex: 1 }}>
       <View style={{ marginBottom: Spacing.md }}>
-        <View style={{ marginBottom: Spacing.sm }}>
-          <Text style={styles.pageSectionTitle}>Medical Representatives</Text>
-          <Text style={styles.pageSectionSubtitle}>Manage your field team and sales targets.</Text>
-        </View>
         <ListToolbar
           containerStyle={{ paddingHorizontal: 0, paddingBottom: 0 }}
           searchPlaceholder="Search name, phone or territory"
@@ -1690,16 +1686,13 @@ export default function MedicalRepsScreen() {
 
   return (
     <View style={styles.screen}>
-      <WorkspaceHeader
-        eyebrow="Field sales"
-        title="Medical Representatives"
-        subtitle="Manage the field team, account portfolio, attendance, visits and expenses from one consistent workspace."
-        actions={[
-          ...(activeTab === 'mrs' && perm.can('mr:create') ? [{ label: 'New MR', icon: 'add' as const, onPress: handleOpenNewMrModal }] : []),
-          ...(activeTab === 'visits' && selectedMrId && perm.can('mr:visits') ? [{ label: 'Record visit', icon: 'add' as const, onPress: () => setVisitModal(true) }] : []),
-          ...(activeTab === 'expenses' && selectedMrId && perm.can('mr:expenses') ? [{ label: 'Claim expense', icon: 'add' as const, onPress: () => setExpenseModal(true) }] : []),
-        ]}
-      />
+      {(activeTab === 'mrs' && perm.can('mr:create')) || (activeTab === 'visits' && selectedMrId && perm.can('mr:visits')) || (activeTab === 'expenses' && selectedMrId && perm.can('mr:expenses')) ? (
+        <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, flexWrap: 'wrap' }}>
+          {activeTab === 'mrs' && perm.can('mr:create') ? <WorkspaceButton label="New MR" icon="add" onPress={handleOpenNewMrModal} /> : null}
+          {activeTab === 'visits' && selectedMrId && perm.can('mr:visits') ? <WorkspaceButton label="Record visit" icon="add" onPress={() => setVisitModal(true)} /> : null}
+          {activeTab === 'expenses' && selectedMrId && perm.can('mr:expenses') ? <WorkspaceButton label="Claim expense" icon="add" onPress={() => setExpenseModal(true)} /> : null}
+        </View>
+      ) : null}
       <WorkspaceTabs
         tabs={TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon }))}
         value={activeTab}
