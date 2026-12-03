@@ -21,7 +21,7 @@ type NavItem = {
   params?: Record<string, string>;
 };
 
-const NAV_GROUPS: NavGroup[] = APP_NAV_GROUPS.map(group => ({
+const NAV_GROUPS = APP_NAV_GROUPS.map(group => ({
   key: group.key,
   label: group.label,
   icon: group.icon as keyof typeof Ionicons.glyphMap,
