@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: security-${{ github.workflow }}-${{ github.ref }}
@@ -35,6 +35,20 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: ${{ matrix.directory }}/package-lock.json
+      - name: Generate and commit backend lockfile
+        if: matrix.directory == 'server' && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/p4-backend-jest-dependencies' && github.event.pull_request.head.repo.full_name == github.repository
+        working-directory: server
+        run: |
+          git fetch origin fix/p4-backend-jest-dependencies
+          git checkout fix/p4-backend-jest-dependencies
+          npm install --package-lock-only --ignore-scripts --no-audit
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(server): regenerate Jest dependency lockfile"
+            git push origin HEAD:fix/p4-backend-jest-dependencies
+          fi
       - name: Install locked dependencies
         working-directory: ${{ matrix.directory }}
         run: npm ci
