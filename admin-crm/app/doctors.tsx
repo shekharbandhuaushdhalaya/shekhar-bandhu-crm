@@ -82,7 +82,7 @@ export default function DoctorsScreen() {
   const loadMRs = useCallback(async () => {
     try {
       const data = await api.getMRs('', 'true');
-      setMrs(data);
+      setMrs(Array.isArray(data) ? data : data.items);
     } catch (err: any) {
       showToast(err?.message || 'Unable to load medical representatives. Please retry.', 'error');
     }
