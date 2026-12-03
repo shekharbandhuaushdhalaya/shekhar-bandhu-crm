@@ -41,6 +41,7 @@ export default function AuditLogsScreen() {
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState('');
   const requestSequence = useRef(0);
   const [searchText, setSearchText] = useListState('auditSearchText', '');
@@ -77,11 +78,16 @@ export default function AuditLogsScreen() {
   const fetchLogs = useCallback(async (pageNum: number, searchString: string) => {
     const requestId = ++requestSequence.current;
     try {
-      setLoading(true);
+      if (pageNum === 1) setLoading(true); else setLoadingMore(true);
       setLoadError('');
       const data = await api.getAuditLogs(searchString, pageNum, 20, dateFrom || undefined, dateTo || undefined);
       if (requestId !== requestSequence.current) return;
-      setLogs(data.logs || []);
+      setLogs(previous => {
+        if (pageNum === 1) return data.logs || [];
+        const merged = new Map(previous.map(item => [item._id, item]));
+        (data.logs || []).forEach((item: AuditLogItem) => merged.set(item._id, item));
+        return Array.from(merged.values());
+      });
       setTotalPages(data.pages || 1);
       setTotalItems(data.total || 0);
     } catch (err) {
@@ -90,7 +96,7 @@ export default function AuditLogsScreen() {
         setLoadError(err instanceof Error ? err.message : 'Failed to load audit records. Please retry.');
       }
     } finally {
-      if (requestId === requestSequence.current) { setLoading(false); setRefreshing(false); }
+      if (requestId === requestSequence.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); }
     }
   }, [dateFrom, dateTo]);
 
@@ -254,6 +260,13 @@ export default function AuditLogsScreen() {
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingBottom: Spacing.xl }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+          scrollEventThrottle={300}
+          onScroll={({ nativeEvent }) => {
+            const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+            if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160 && !loading && !loadingMore && page < totalPages) {
+              setPage(value => value + 1);
+            }
+          }}
         >
           {logs.length === 0 ? (
             <EmptyState title={<>No audit log entries found</>}  />
@@ -288,32 +301,7 @@ export default function AuditLogsScreen() {
             </View>
           )}
 
-          {/* Pagination Controls */}
-          {totalPages > 1 && (
-            <View style={styles.pagination}>
-              <TouchableOpacity
-                style={[styles.pagerBtn, page === 1 && styles.pagerBtnDisabled]}
-                disabled={page === 1}
-                onPress={() => setPage(prev => Math.max(1, prev - 1))}
-              >
-                <Ionicons name="arrow-back" size={16} color={page === 1 ? colors.text.muted : colors.primary} />
-                <Text style={[styles.pagerText, page === 1 && { color: colors.text.muted }]}>Prev</Text>
-              </TouchableOpacity>
-
-              <Text style={styles.pageLabel}>
-                Page {page} of {totalPages} ({totalItems} items)
-              </Text>
-
-              <TouchableOpacity
-                style={[styles.pagerBtn, page === totalPages && styles.pagerBtnDisabled]}
-                disabled={page === totalPages}
-                onPress={() => setPage(prev => Math.min(totalPages, prev + 1))}
-              >
-                <Text style={[styles.pagerText, page === totalPages && { color: colors.text.muted }]}>Next</Text>
-                <Ionicons name="arrow-forward" size={16} color={page === totalPages ? colors.text.muted : colors.primary} />
-              </TouchableOpacity>
-            </View>
-          )}
+          {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more audit records…</Text></View> : null}
         </ScrollView>
       )}
 
