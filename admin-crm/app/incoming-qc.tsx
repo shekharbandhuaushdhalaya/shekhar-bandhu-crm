@@ -1,15 +1,15 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
-import { PageHeader } from '../components/PageHeader';
 import { WorkspaceLoading, StatusPill } from '../components/WorkspacePrimitives';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { Spacing, Typography, Radius } from '../constants/theme';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
@@ -44,7 +44,15 @@ export default function IncomingQcScreen() {
   const canRegister = permission.can('inventory:create');
   const canInspect = permission.can('quality:approve');
   const [lots, setLots] = useState<QuarantineLot[]>([]);
+  const [lotsPage, setLotsPage] = useState(1);
+  const [lotsHasMore, setLotsHasMore] = useState(false);
+  const [lotsLoadingMore, setLotsLoadingMore] = useState(false);
+  const [lotsTotal, setLotsTotal] = useState(0);
   const [entries, setEntries] = useState<RawEntry[]>([]);
+  const [entriesPage, setEntriesPage] = useState(1);
+  const [entriesHasMore, setEntriesHasMore] = useState(false);
+  const [entriesLoadingMore, setEntriesLoadingMore] = useState(false);
+  const [entriesTotal, setEntriesTotal] = useState(0);
   const [materials, setMaterials] = useState<any[]>([]);
   const [specifications, setSpecifications] = useState<any[]>([]);
   const [specModal, setSpecModal] = useState(false);
@@ -63,39 +71,79 @@ export default function IncomingQcScreen() {
   const [inspectionLot, setInspectionLot] = useState<QuarantineLot | null>(null);
   const [inspection, setInspection] = useState<Record<string, InspectionValue>>({});
   const [dispositionLot, setDispositionLot] = useState<QuarantineLot | null>(null);
+  const loadRequestRef = useRef(0);
   const [reportNo, setReportNo] = useState('');
   const [remarks, setRemarks] = useState('');
 
   const load = useCallback(async (refresh = false) => {
     if (!canView) { setLoading(false); return; }
+    const requestId = ++loadRequestRef.current;
     if (refresh) setRefreshing(true); else setLoading(true);
+    setLotsLoadingMore(false); setEntriesLoadingMore(false);
+    setLotsHasMore(true); setEntriesHasMore(true); setLotsPage(1); setEntriesPage(1);
     setError('');
     try {
       const [nextLots, nextEntries, nextSpecs, nextMaterials] = await Promise.all([
-        api.getQuarantineLots(),
-        api.getRawMaterialEntries(),
+        api.getQuarantineLots(undefined, 1, 50),
+        api.getRawMaterialEntries(1, 50, true),
         canViewSpecs ? api.getRawMaterialQualitySpecifications() : Promise.resolve([]),
         api.getRawMaterials(undefined, true)
       ]);
-      setLots(Array.isArray(nextLots) ? nextLots : []);
-      setEntries(Array.isArray(nextEntries) ? nextEntries : []);
+      if (requestId !== loadRequestRef.current) return;
+      setLots(nextLots.items || []);
+      setLotsPage(nextLots.page || 1);
+      setLotsTotal(nextLots.total || 0);
+      setLotsHasMore((nextLots.page || 1) < (nextLots.totalPages || 1));
+      setEntries(nextEntries.items || []);
+      setEntriesPage(nextEntries.page || 1);
+      setEntriesTotal(nextEntries.total || 0);
+      setEntriesHasMore((nextEntries.page || 1) < (nextEntries.totalPages || 1));
       setSpecifications(Array.isArray(nextSpecs) ? nextSpecs : []);
       setMaterials(Array.isArray(nextMaterials) ? nextMaterials : []);
     } catch (err: any) {
-      setError(err?.message || 'Unable to load incoming QC records');
+      if (requestId === loadRequestRef.current) setError(err?.message || 'Unable to load incoming QC records');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (requestId === loadRequestRef.current) { setLoading(false); setRefreshing(false); }
     }
   }, [canView, canViewSpecs]);
 
   useEffect(() => { load(); }, [load]);
+  const loadMoreLots = useCallback(async () => {
+    if (!lotsHasMore || lotsLoadingMore || loading) return;
+    const requestId = loadRequestRef.current;
+    const nextPage = lotsPage + 1;
+    setLotsLoadingMore(true);
+    try {
+      const result = await api.getQuarantineLots(undefined, nextPage, 50);
+      if (requestId !== loadRequestRef.current) return;
+      setLots(previous => { const ids = new Set(previous.map(item => item._id)); return [...previous, ...(result.items || []).filter((item: QuarantineLot) => !ids.has(item._id))]; });
+      setLotsPage(nextPage); setLotsTotal(result.total || lotsTotal); setLotsHasMore(nextPage < (result.totalPages || nextPage));
+    } catch (err: any) { if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more quarantine lots', 'error'); }
+    finally { if (requestId === loadRequestRef.current) setLotsLoadingMore(false); }
+  }, [lotsHasMore, lotsLoadingMore, loading, lotsPage, lotsTotal, showToast]);
+
+  const loadMoreEntries = useCallback(async () => {
+    if (!entriesHasMore || entriesLoadingMore || loading) return;
+    const requestId = loadRequestRef.current;
+    const nextPage = entriesPage + 1;
+    setEntriesLoadingMore(true);
+    try {
+      const result = await api.getRawMaterialEntries(nextPage, 50, true);
+      if (requestId !== loadRequestRef.current) return;
+      setEntries(previous => { const ids = new Set(previous.map(item => item._id)); return [...previous, ...(result.items || []).filter((item: RawEntry) => !ids.has(item._id))]; });
+      setEntriesPage(nextPage); setEntriesTotal(result.total || entriesTotal); setEntriesHasMore(nextPage < (result.totalPages || nextPage));
+    } catch (err: any) { if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more eligible entries', 'error'); }
+    finally { if (requestId === loadRequestRef.current) setEntriesLoadingMore(false); }
+  }, [entriesHasMore, entriesLoadingMore, loading, entriesPage, entriesTotal, showToast]);
+
+  const handleLoadMoreLots = useInfiniteScrollTrigger(loadMoreLots, loading || lotsLoadingMore, lotsHasMore);
+  const handleLoadMoreEntries = useInfiniteScrollTrigger(loadMoreEntries, loading || entriesLoadingMore, entriesHasMore);
 
   const eligibleEntries = useMemo(() => entries.filter(entry =>
     entry.qcStatus === 'under_test' && Number(entry.qty) > 0 && Number(entry.reservedQty || 0) === 0 &&
     Boolean(entry.expiryDate) && Boolean(entry.vendorName?.trim()) &&
     !lots.some(lot => String(lot.rawMaterialEntryId) === String(entry._id))
-  ), [entries, lots]);
+  ), [entries]);
 
   const openSpecModal = () => {
     setSpecMaterialId(specMaterialId || String(materials[0]?._id || ''));
@@ -246,13 +294,12 @@ export default function IncomingQcScreen() {
   };
 
   if (!canView && permission.permissions !== null) {
-    return <View style={styles.screen}><PageHeader title="Incoming Material QC" subtitle="Access requires inventory view permission." /></View>;
+    return <View style={styles.screen}><Text style={styles.muted}>Access requires inventory view permission.</Text></View>;
   }
 
   return (
     <View style={styles.screen}>
-      <PageHeader title="Incoming Material QC" subtitle="Quarantine, specification-linked inspection and independent lot disposition." />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} scrollEventThrottle={300} onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) { handleLoadMoreEntries(); handleLoadMoreLots(); } }}>
         {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         <View style={styles.sectionHeader}>
           <View style={styles.row}>
@@ -288,7 +335,7 @@ export default function IncomingQcScreen() {
         }) : <Text style={styles.muted}>No incoming QC specifications found. Create a material-specific draft to begin.</Text>) : <Text style={styles.muted}>Specification visibility requires quality view permission.</Text>}
 
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Stock awaiting quarantine registration</Text>
+          <Text style={styles.sectionTitle}>Stock awaiting quarantine registration ({entriesTotal})</Text>
           <Text style={styles.muted}>Only unreserved stock under test with supplier and expiry evidence is eligible.</Text>
         </View>
         {loading ? <WorkspaceLoading /> : eligibleEntries.length ? eligibleEntries.map(entry => {
@@ -310,7 +357,7 @@ export default function IncomingQcScreen() {
         }) : !loading ? <Text style={styles.muted}>No eligible raw-material entries are waiting for quarantine registration.</Text> : null}
 
         <View style={[styles.sectionHeader, { marginTop: Spacing.lg }]}>
-          <Text style={styles.sectionTitle}>Quarantine lots</Text>
+          <Text style={styles.sectionTitle}>Quarantine lots ({lotsTotal})</Text>
           <Text style={styles.muted}>Each lot is tied to its approved incoming specification version.</Text>
         </View>
         {loading ? null : lots.length ? lots.map(lot => {
@@ -343,6 +390,7 @@ export default function IncomingQcScreen() {
             </View>
           );
         }) : <Text style={styles.muted}>No quarantine lots found.</Text>}
+        {entriesLoadingMore || lotsLoadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><Text style={styles.muted}>Loading more QC records…</Text></View> : null}
       </ScrollView>
 
       <Modal visible={specModal} transparent animationType="slide" onRequestClose={() => setSpecModal(false)}>
