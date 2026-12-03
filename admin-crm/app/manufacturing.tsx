@@ -2011,13 +2011,10 @@ export default function ManufacturingScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
         scrollEventThrottle={400}
         onScroll={({ nativeEvent }) => {
-          if (activeTab === 'batches') {
-            const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
-            const isCloseToBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - 50;
-            if (isCloseToBottom) {
-              loadMoreBatches();
-            }
-          }
+          const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+          const isCloseToBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - 160;
+          if (isCloseToBottom && activeTab === 'batches') loadMoreBatches();
+          if (isCloseToBottom && activeTab === 'materials') handleLoadMoreMaterials();
         }}
       >
         {/* ======================================================== */}
