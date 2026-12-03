@@ -796,6 +796,24 @@ class ApiClient {
     const body = await res.json();
     return Array.isArray(body) ? body : (body.data || []);
   }
+  async getChallansPage(
+    search = "",
+    modeFilter = "all",
+    page = 1,
+    limit = 30,
+    filters: { challanType?: string; status?: string; inventoryPostingStatus?: string } = {}
+  ): Promise<{ data: Challan[]; pagination: { page: number; limit: number; total: number; pages: number } }> {
+    const params = new URLSearchParams({ search, mode: modeFilter, page: String(page), limit: String(limit) });
+    if (filters.challanType) params.set('challanType', filters.challanType);
+    if (filters.status) params.set('status', filters.status);
+    if (filters.inventoryPostingStatus) params.set('inventoryPostingStatus', filters.inventoryPostingStatus);
+    const res = await this.request(`${API_BASE}/challans?${params.toString()}`);
+    const body = await res.json();
+    return {
+      data: Array.isArray(body) ? body : (body.data || []),
+      pagination: body.pagination || { page, limit, total: Array.isArray(body) ? body.length : (body.data || []).length, pages: 1 },
+    };
+  }
   async getChallan(id: string): Promise<Challan | null> {
     const res = await this.request(`${API_BASE}/challans/${id}`);
     return res.json();
