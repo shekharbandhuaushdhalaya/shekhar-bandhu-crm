@@ -35,12 +35,32 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: ${{ matrix.directory }}/package-lock.json
+      - name: Regenerate Admin lockfile candidate
+        if: matrix.directory == 'admin-crm'
+        working-directory: admin-crm
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install locked dependencies
         working-directory: ${{ matrix.directory }}
         run: npm ci
       - name: Audit dependencies
         working-directory: ${{ matrix.directory }}
         run: npm audit --audit-level=high
+      - name: Verify Expo tooling and Admin app
+        if: matrix.directory == 'admin-crm'
+        working-directory: admin-crm
+        run: |
+          npx expo --version
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Upload generated Admin lockfile candidate
+        if: always() && matrix.directory == 'admin-crm'
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-lockfile-candidate
+          path: admin-crm/package-lock.json
+          if-no-files-found: error
+          retention-days: 2
 
   secret-scan:
     name: Gitleaks secret scan
