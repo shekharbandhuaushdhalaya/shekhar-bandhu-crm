@@ -32,6 +32,14 @@ export default function SalesCRMScreen() {
 
   // ── Complaints ──
   const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [complaintPage, setComplaintPage] = useState(1);
+  const [complaintHasMore, setComplaintHasMore] = useState(true);
+  const [complaintLoadingMore, setComplaintLoadingMore] = useState(false);
+  const [samplePage, setSamplePage] = useState(1);
+  const [sampleHasMore, setSampleHasMore] = useState(true);
+  const [sampleLoadingMore, setSampleLoadingMore] = useState(false);
+  const listPageLockRef = useRef(false);
+  const listPageSize = 25;
   const [cmpStatusFilter, setCmpStatusFilter] = useState('all');
   const [cmpTypeFilter, setCmpTypeFilter] = useState('all');
   const [showCmpModal, setShowCmpModal] = useState(false);
@@ -84,8 +92,8 @@ export default function SalesCRMScreen() {
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     const results = await Promise.allSettled([
-      api.getComplaints(cmpStatusFilter, cmpTypeFilter),
-      api.getSamples(),
+      api.getComplaints(cmpStatusFilter, cmpTypeFilter, '', 1, listPageSize),
+      api.getSamples('all', '', 1, listPageSize),
       api.getSalesTargets(targetMonth, targetYear),
       api.getUsers(),
       api.getCommissionReport(targetMonth, targetYear, parseFloat(commissionRate) || 5),
@@ -99,14 +107,64 @@ export default function SalesCRMScreen() {
       }
     });
 
-    if (results[0].status === 'fulfilled') setComplaints(results[0].value);
-    if (results[1].status === 'fulfilled') setSamples(results[1].value);
+    if (results[0].status === 'fulfilled') {
+      const pageResult = results[0].value as { items: Complaint[]; totalPages: number; page: number };
+      setComplaints(pageResult.items || []);
+      setComplaintPage(1);
+      setComplaintHasMore((pageResult.page || 1) < (pageResult.totalPages || 1));
+    }
+    if (results[1].status === 'fulfilled') {
+      const pageResult = results[1].value as { items: Sample[]; totalPages: number; page: number };
+      setSamples(pageResult.items || []);
+      setSamplePage(1);
+      setSampleHasMore((pageResult.page || 1) < (pageResult.totalPages || 1));
+    }
     if (results[2].status === 'fulfilled') setTargets(results[2].value);
     if (results[3].status === 'fulfilled') {
       setUsers(results[3].value.filter((u: any) => u.role === 'agent' || u.role === 'manager'));
     }
     if (results[4].status === 'fulfilled') setCommission(results[4].value);
   }, [cmpStatusFilter, cmpTypeFilter, targetMonth, targetYear, commissionRate, showToast]);
+
+  const loadMoreActiveList = useCallback(async () => {
+    if (listPageLockRef.current) return;
+    const isComplaints = activeTab === 'complaints';
+    const hasMore = isComplaints ? complaintHasMore : sampleHasMore;
+    const isLoadingMore = isComplaints ? complaintLoadingMore : sampleLoadingMore;
+    if (!hasMore || isLoadingMore) return;
+    listPageLockRef.current = true;
+    const requestId = loadRequestRef.current;
+    const nextPage = (isComplaints ? complaintPage : samplePage) + 1;
+    if (isComplaints) setComplaintLoadingMore(true);
+    else setSampleLoadingMore(true);
+    try {
+      if (isComplaints) {
+        const result = await api.getComplaints(cmpStatusFilter, cmpTypeFilter, '', nextPage, listPageSize) as { items: Complaint[]; totalPages: number };
+        if (requestId !== loadRequestRef.current) return;
+        setComplaints(prev => {
+          const ids = new Set(prev.map(item => item._id));
+          return [...prev, ...(result.items || []).filter(item => !ids.has(item._id))];
+        });
+        setComplaintPage(nextPage);
+        setComplaintHasMore(nextPage < (result.totalPages || nextPage));
+      } else {
+        const result = await api.getSamples('all', '', nextPage, listPageSize) as { items: Sample[]; totalPages: number };
+        if (requestId !== loadRequestRef.current) return;
+        setSamples(prev => {
+          const ids = new Set(prev.map(item => item._id));
+          return [...prev, ...(result.items || []).filter(item => !ids.has(item._id))];
+        });
+        setSamplePage(nextPage);
+        setSampleHasMore(nextPage < (result.totalPages || nextPage));
+      }
+    } catch (error: any) {
+      showToast(error?.message || 'Unable to load more records', 'error');
+    } finally {
+      listPageLockRef.current = false;
+      if (isComplaints) setComplaintLoadingMore(false);
+      else setSampleLoadingMore(false);
+    }
+  }, [activeTab, complaintHasMore, sampleHasMore, complaintLoadingMore, sampleLoadingMore, complaintPage, samplePage, cmpStatusFilter, cmpTypeFilter, showToast]);
 
   useEffect(() => { load(); }, [load]);
   const onRefresh = useCallback(async () => {
@@ -255,7 +313,13 @@ export default function SalesCRMScreen() {
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        onScroll={(event: any) => {
+          const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+          if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320 &&
+              (activeTab === 'complaints' || activeTab === 'samples')) loadMoreActiveList();
+        }}
+        scrollEventThrottle={300}>
 
         {/* ===== TAB 1: COMPLAINTS ===== */}
         {activeTab === 'complaints' && (
@@ -520,6 +584,7 @@ export default function SalesCRMScreen() {
         )}
 
         <View style={{ height: 40 }} />
+        {(activeTab === 'complaints' && complaintLoadingMore) || (activeTab === 'samples' && sampleLoadingMore) ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: 16 }}>Loading more…</Text> : null}
       </ScrollView>
 
       {/* ===== MODAL: ADD COMPLAINT ===== */}
