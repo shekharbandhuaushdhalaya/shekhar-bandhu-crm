@@ -519,7 +519,7 @@ export default function ManufacturingScreen() {
   };
 
   const handleLoadMoreBatches = useInfiniteScrollTrigger(loadMoreBatches, loading, batchesPage < batchesTotalPages);
-  const handleLoadMoreMaterials = useInfiniteScrollTrigger(handleLoadMoreMaterials, loading || loadingMoreMaterials, hasMoreMaterials);
+  const triggerLoadMoreMaterials = useInfiniteScrollTrigger(handleLoadMoreMaterials, loading || loadingMoreMaterials, hasMoreMaterials);
   const fetchTabDataBackground = useCallback((tab: string) => {
     const needs = tabDataRequirements[tab] || [];
     needs.forEach(key => {
@@ -2017,7 +2017,7 @@ export default function ManufacturingScreen() {
           const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
           const isCloseToBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - 160;
           if (isCloseToBottom && activeTab === 'batches') handleLoadMoreBatches();
-          if (isCloseToBottom && activeTab === 'materials') handleLoadMoreMaterials();
+          if (isCloseToBottom && activeTab === 'materials') triggerLoadMoreMaterials();
         }}
       >
         {/* ======================================================== */}
