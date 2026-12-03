@@ -6,6 +6,7 @@ import { useTheme } from '../utils/themeContext';
 
 export type InfiniteScrollListProps<T> = Omit<FlatListProps<T>, 'onEndReached' | 'ListFooterComponent'> & {
   onLoadMore?: () => void;
+  isLoading?: boolean;
   isLoadingMore?: boolean;
   loadingMessage?: string;
   loadMoreThreshold?: number;
@@ -19,6 +20,7 @@ export type InfiniteScrollListProps<T> = Omit<FlatListProps<T>, 'onEndReached' |
  */
 export function InfiniteScrollList<T>({
   onLoadMore,
+  isLoading = false,
   isLoadingMore = false,
   loadingMessage = 'Loading more…',
   loadMoreThreshold = 0.45,
@@ -26,7 +28,7 @@ export function InfiniteScrollList<T>({
   ...listProps
 }: InfiniteScrollListProps<T>) {
   const { colors } = useTheme();
-  const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore);
+  const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore || isLoading);
   const footer = isLoadingMore ? (
     <View style={{ padding: 14, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
       <ActivityIndicator size="small" color={colors.primary} />
