@@ -28,7 +28,13 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
     if (req.query.status && req.query.status !== 'all') filter.status = req.query.status;
     if (req.query.challanId) filter.challanId = req.query.challanId;
     if (req.query.customerId) filter.customerId = req.query.customerId;
-    res.json(await SalesReturn.find(filter).sort({ createdAt: -1 }).lean());
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const [items, total] = await Promise.all([
+      SalesReturn.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      SalesReturn.countDocuments(filter)
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
