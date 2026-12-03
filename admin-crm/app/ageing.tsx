@@ -1,4 +1,3 @@
-import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { DataTable } from '../components/DataTable';
 import { WorkspaceLoading, StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -185,7 +184,17 @@ export default function AgeingScreen() {
       contentContainerStyle={{ padding: Spacing.lg }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
     >
-      <ScreenHeader title="Receivable ageing" subtitle="Outstanding sales invoices grouped by age." style={{ paddingHorizontal: 0, paddingTop: 0 }} actions={[{ key: 'refresh', label: 'Refresh', icon: 'refresh-outline', onPress: loadData }]} />
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: Spacing.sm }}>
+        <TouchableOpacity
+          onPress={loadData}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md }}
+          accessibilityRole="button"
+          accessibilityLabel="Refresh receivable ageing"
+        >
+          <Ionicons name="refresh-outline" size={16} color={colors.text.secondary} />
+          <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Refresh</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Summary Widget */}
       <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: 12, marginBottom: 20 }]}>
