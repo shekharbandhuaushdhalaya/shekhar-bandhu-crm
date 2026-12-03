@@ -44,6 +44,7 @@ export default function AuditLogsScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState('');
   const requestSequence = useRef(0);
+  const loadMoreLock = useRef(false);
   const [searchText, setSearchText] = useListState('auditSearchText', '');
   const debouncedSearchText = useDebouncedValue(searchText, 300);
   const [searchVal, setSearchVal] = useListState('auditSearchVal', '');
@@ -96,7 +97,7 @@ export default function AuditLogsScreen() {
         setLoadError(err instanceof Error ? err.message : 'Failed to load audit records. Please retry.');
       }
     } finally {
-      if (requestId === requestSequence.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); }
+      if (requestId === requestSequence.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); loadMoreLock.current = false; }
     }
   }, [dateFrom, dateTo]);
 
@@ -263,7 +264,8 @@ export default function AuditLogsScreen() {
           scrollEventThrottle={300}
           onScroll={({ nativeEvent }) => {
             const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
-            if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160 && !loading && !loadingMore && page < totalPages) {
+            if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160 && !loading && !loadingMore && !loadMoreLock.current && page < totalPages) {
+              loadMoreLock.current = true;
               setPage(value => value + 1);
             }
           }}
