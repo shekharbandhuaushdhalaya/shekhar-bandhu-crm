@@ -3,7 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
-import { EmptyState, Panel, StatusPill, WorkspaceError, WorkspaceLoading } from '../components/WorkspacePrimitives';
+import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceError, WorkspaceLoading } from '../components/WorkspacePrimitives';
 import { LightColors, Spacing, Typography } from '../constants/theme';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -48,8 +48,13 @@ export default function InventoryReconciliationScreen() {
 
   return (
     <View style={styles.container}>
-
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
+        <View style={styles.metrics}>
+          <MetricTile label="Product variances" value={String(report?.discrepancies?.length || 0)} icon="cube-outline" tone={report?.discrepancies?.length ? 'warning' : 'success'} helper="Finished-goods stock" />
+          <MetricTile label="Raw-material variances" value={String(report?.rawMaterialDiscrepancies?.length || 0)} icon="flask-outline" tone={report?.rawMaterialDiscrepancies?.length ? 'warning' : 'success'} helper="Raw-material stock" />
+          <MetricTile label="Unlinked Challans" value={String(report?.orphanPostedChallans?.length || 0)} icon="document-text-outline" tone={report?.orphanPostedChallans?.length ? 'danger' : 'success'} helper="Posted without ledger link" />
+          <MetricTile label="Ledger rows checked" value={String(report?.checkedLedgerRows || 0)} icon="list-outline" tone="info" helper={`${report?.checkedInventorySlots || 0} inventory slots checked`} />
+        </View>
         <Panel title="Integrity status" subtitle="No records are repaired automatically by this report.">
           <View style={styles.statusRow}>
             <Ionicons name={report?.ok ? 'checkmark-circle' : 'warning'} size={28} color={report?.ok ? colors.success : colors.danger} />
@@ -103,6 +108,7 @@ export default function InventoryReconciliationScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.lg, gap: Spacing.md },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   statusTitle: { ...Typography.h3, color: colors.text.primary },
   statusCopy: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 },
