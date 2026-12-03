@@ -8,6 +8,7 @@ import { useTheme } from '../utils/themeContext';
 import { Radius, Spacing, Typography } from '../constants/theme';
 import { TableSkeleton } from './TableSkeleton';
 import { Ionicons } from '@expo/vector-icons';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export interface Column<T> {
   key: string;
@@ -72,15 +73,7 @@ function DataTableInner<T>({
 }: DataTableProps<T>) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const loadMoreLock = React.useRef(false);
-  const loadMoreStarted = React.useRef(false);
-  React.useEffect(() => {
-    if (isLoadingMore) loadMoreStarted.current = true;
-    else if (loadMoreStarted.current) {
-      loadMoreLock.current = false;
-      loadMoreStarted.current = false;
-    }
-  }, [isLoadingMore]);
+  const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore);
   const isMobile = width < 768;
   
   const visibleColumns = React.useMemo(() => {
@@ -261,11 +254,7 @@ function DataTableInner<T>({
     contentContainerStyle: data.length === 0 ? { flex: 1 } : (useCardLayout ? { paddingBottom: Spacing.xl } : undefined),
     ListEmptyComponent: ListEmptyComponent || <EmptyState title="No records to display" message="Try adjusting your filters or add your first record." actionLabel={emptyStateActionLabel} onAction={onEmptyStateAction} />,
     refreshControl: onRefresh ? <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined,
-    onEndReached: () => {
-      if (!onLoadMore || isLoadingMore || loadMoreLock.current) return;
-      loadMoreLock.current = true;
-      onLoadMore();
-    },
+    onEndReached: handleLoadMore,
     onEndReachedThreshold: 0.45,
     initialNumToRender: 12,
     maxToRenderPerBatch: 10,
