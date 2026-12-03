@@ -45,6 +45,7 @@ try {
       'tests/status.test.cjs',
       'tests/avatar.test.cjs',
       'tests/manufacturingTabs.test.cjs',
+      'tests/inventoryReconciliation.test.cjs',
       'tests/errorBoundary.test.cjs'
     ]);
   }
