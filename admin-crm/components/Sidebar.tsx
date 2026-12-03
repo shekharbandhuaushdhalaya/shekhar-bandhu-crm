@@ -3,15 +3,12 @@ import { AppText as Text } from './AppText';
 import { useRouter, usePathname, useGlobalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { useEffect, useState, useRef } from 'react';
+import { useState } from 'react';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
-import { authStorage } from '../utils/storage';
 import { APP_NAV_GROUPS } from '../constants/routes';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
-
-const SIDEBAR_EXPANDED_KEY = 'vp_sidebar_expanded_v2';
 
 export const SIDEBAR_WIDTH = 232;
 
@@ -29,12 +26,14 @@ type NavGroup = {
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
   items: NavItem[];
+  defaultPath: string;
 };
 
 const NAV_GROUPS: NavGroup[] = APP_NAV_GROUPS.map(group => ({
   key: group.key,
   label: group.label,
   icon: group.icon as keyof typeof Ionicons.glyphMap,
+  defaultPath: group.defaultPath,
   items: group.items.map(route => ({
     label: route.title,
     route: route.path.slice(1),
@@ -336,55 +335,6 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   const perm = usePermission();
   const styles = useStyles(createSidebarStyles);
 
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
-    // Give first-time users a visible starting point instead of a fully collapsed menu.
-    return Object.fromEntries(NAV_GROUPS.map((g) => [g.key, g.key === 'sales'])) as Record<string, boolean>;
-  });
-  const loadedRef = useRef(false);
-
-  useEffect(() => {
-    authStorage.getItem(SIDEBAR_EXPANDED_KEY).then((val) => {
-      if (val) {
-        try {
-          const saved = JSON.parse(val);
-          if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-            const validPreferences = Object.fromEntries(
-              NAV_GROUPS
-                .filter((group) => typeof saved[group.key] === 'boolean')
-                .map((group) => [group.key, saved[group.key]])
-            );
-            setExpandedGroups((prev) => ({ ...prev, ...validPreferences }));
-          }
-        } catch {}
-      }
-      loadedRef.current = true;
-    });
-  }, []);
-
-  useEffect(() => {
-    const activeGroup = NAV_GROUPS.find((g) =>
-      g.items.some((i) => pathname.startsWith(`/${i.route}`))
-    );
-    if (!activeGroup) return;
-    setExpandedGroups((prev) => {
-      const next = Object.fromEntries(
-        NAV_GROUPS.map((g) => [g.key, g.key === activeGroup.key])
-      ) as Record<string, boolean>;
-      if (loadedRef.current) authStorage.setItem(SIDEBAR_EXPANDED_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, [pathname]);
-
-  const toggleGroup = (key: string) =>
-    setExpandedGroups((prev) => {
-      const willOpen = !prev[key];
-      const next = Object.fromEntries(
-        NAV_GROUPS.map((g) => [g.key, willOpen && g.key === key])
-      ) as Record<string, boolean>;
-      authStorage.setItem(SIDEBAR_EXPANDED_KEY, JSON.stringify(next));
-      return next;
-    });
-
   const isActive = (route: string, params?: Record<string, string>) => {
     if (route === 'index') return pathname === '/';
     if (!pathname.startsWith(`/${route}`)) return false;
@@ -427,33 +377,24 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           );
           if (visibleItems.length === 0) return null;
 
-          const expanded = expandedGroups[group.key] ?? false;
+          const destination = group.defaultPath.replace(/^\\//, '');
+          const workspaceItem: NavItem = {
+            label: group.label,
+            route: destination,
+            icon: group.icon,
+            activeIcon: group.icon.replace(/-outline$/, '') as keyof typeof Ionicons.glyphMap,
+          };
+          const active = group.items.some((item) => isActive(item.route, item.params));
 
           return (
-            <View key={group.key}>
-              <GroupHeader
-                group={group}
-                expanded={expanded}
-                onToggle={() => toggleGroup(group.key)}
-                colors={colors}
-                styles={styles}
-              />
-
-              {expanded && (
-                <View style={styles.childGroup}>
-                  {visibleItems.map((item) => (
-                    <NavItemRow
-                      key={`${item.route}:${item.params?.tab ?? ''}`}
-                      item={item}
-                      isActive={isActive(item.route, item.params)}
-                      onPress={() => navigate(item.route, item.params)}
-                      colors={colors}
-                      styles={styles}
-                    />
-                  ))}
-                </View>
-              )}
-            </View>
+            <NavItemRow
+              key={group.key}
+              item={workspaceItem}
+              isActive={active}
+              onPress={() => navigate(destination)}
+              colors={colors}
+              styles={styles}
+            />
           );
         })}
       </ScrollView>
