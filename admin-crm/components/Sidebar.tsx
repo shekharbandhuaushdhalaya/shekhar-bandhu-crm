@@ -21,14 +21,6 @@ type NavItem = {
   params?: Record<string, string>;
 };
 
-type NavGroup = {
-  key: string;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  items: NavItem[];
-  defaultPath: string;
-};
-
 const NAV_GROUPS: NavGroup[] = APP_NAV_GROUPS.map(group => ({
   key: group.key,
   label: group.label,
@@ -79,59 +71,6 @@ function DashboardItem({
       <Text style={[styles.dashboardText, (isActive || hovered) && styles.dashboardTextActive]}>
         Dashboard
       </Text>
-    </TouchableOpacity>
-  );
-}
-
-function GroupHeader({
-  group,
-  expanded,
-  onToggle,
-  colors,
-  styles,
-}: {
-  group: NavGroup;
-  expanded: boolean;
-  onToggle: () => void;
-  colors: typeof LightColors;
-  styles: ReturnType<typeof createSidebarStyles>;
-}) {
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <TouchableOpacity
-      accessibilityRole="button"
-      accessibilityLabel={`${group.label} navigation group`}
-      accessibilityState={{ expanded }}
-      style={[
-        styles.groupHeader,
-        expanded && styles.groupHeaderExpanded,
-        !expanded && hovered && styles.itemHovered,
-      ]}
-      onPress={onToggle}
-      activeOpacity={0.75}
-      // @ts-ignore
-      onMouseEnter={() => setHovered(true)}
-      // @ts-ignore
-      onMouseLeave={() => setHovered(false)}
-    >
-      <View style={styles.groupHeaderLeft}>
-        <View style={styles.groupIconBox}>
-          <Ionicons
-            name={(expanded ? group.icon.toString().replace('-outline', '') : group.icon) as any}
-            size={16}
-            color={expanded || hovered ? colors.primary : colors.text.secondary}
-          />
-        </View>
-        <Text style={[styles.groupLabel, (expanded || hovered) && styles.groupLabelExpanded]}>
-          {group.label}
-        </Text>
-      </View>
-      <Ionicons
-        name={expanded ? 'chevron-down' : 'chevron-forward'}
-        size={14}
-        color={expanded || hovered ? colors.primary : colors.text.muted}
-      />
     </TouchableOpacity>
   );
 }
