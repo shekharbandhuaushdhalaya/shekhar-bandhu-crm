@@ -10,6 +10,9 @@ const router = express.Router();
 router.get('/', authorize('stockmovement:view'), async (req, res) => {
   try {
     const { direction, type, status, search, startDate, endDate } = req.query;
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 30));
     const filter = {};
     if (direction) filter.direction = direction;
     if (type) filter.type = type;
@@ -20,7 +23,15 @@ router.get('/', authorize('stockmovement:view'), async (req, res) => {
       if (startDate) filter.date.$gte = new Date(startDate);
       if (endDate) { const d = new Date(endDate); d.setHours(23, 59, 59, 999); filter.date.$lte = d; }
     }
-    res.json(await StockMovement.find(filter).sort({ createdAt: -1 }).lean());
+    const query = StockMovement.find(filter).sort({ createdAt: -1 });
+    if (paginated) {
+      const [items, total] = await Promise.all([
+        query.skip((page - 1) * limit).limit(limit).lean(),
+        StockMovement.countDocuments(filter),
+      ]);
+      return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+    }
+    res.json(await query.lean());
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
