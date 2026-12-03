@@ -183,9 +183,11 @@ router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = { mrId: req.params.mrId };
     if (active !== 'all') filter.isActive = active === 'true';
-    if (entityType) filter.entityType = entityType;
-    if (area) filter.area = { $regex: String(area).trim(), $options: 'i' };
-    if (territory) filter.territory = { $regex: String(territory).trim(), $options: 'i' };
+    if (typeof entityType === 'string' && entityType.length <= 40) filter.entityType = entityType;
+    const safeArea = typeof area === 'string' ? area.trim().slice(0, 100) : '';
+    const safeTerritory = typeof territory === 'string' ? territory.trim().slice(0, 100) : '';
+    if (safeArea) filter.area = { $regex: escapeRegex(safeArea), $options: 'i' };
+    if (safeTerritory) filter.territory = { $regex: escapeRegex(safeTerritory), $options: 'i' };
     const query = MrAssignment.find(filter).sort({ priority: 1, area: 1, entityName: 1 });
     if (!hasPagination) return res.json(await query.lean());
     const [items, total] = await Promise.all([
