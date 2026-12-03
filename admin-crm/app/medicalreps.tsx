@@ -1511,6 +1511,7 @@ export default function MedicalRepsScreen() {
                       </Text>
                     </TouchableOpacity>
                   ))}
+                </ScrollView>
               </View>
             )}
           </View>
