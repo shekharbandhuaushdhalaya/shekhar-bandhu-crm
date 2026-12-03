@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { AppModal } from '../components/AppModal';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
@@ -139,7 +138,7 @@ export default function SalesReturnsPage() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title="Sales returns" subtitle="Trace returns to posted Challans, hold returned goods for QA, and retain credit/reversal evidence." />
+
       <View style={styles.toolbar}>
         <TouchableOpacity style={styles.primaryButton} onPress={startCreate}>
           <Ionicons name="add" size={18} color="#fff" />

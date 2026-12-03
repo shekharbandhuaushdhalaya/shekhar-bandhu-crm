@@ -393,10 +393,7 @@ export default function ContactsScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader 
-        title="Contacts" 
-        subtitle="Manage leads, prospects, and established customers."
-      />
+
       <View style={styles.innerContainer}>
         {loadError ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, marginBottom: 10, borderRadius: 10, backgroundColor: colors.dangerLight }}>
