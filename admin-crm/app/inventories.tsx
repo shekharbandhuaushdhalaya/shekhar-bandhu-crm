@@ -1,5 +1,4 @@
 import { ListToolbar } from '../components/ListToolbar';
-import { PageHeader } from '../components/PageHeader';
 import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
@@ -1582,10 +1581,7 @@ export default function InventoriesScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader
-        title="Inventory Management"
-        subtitle="Track stock levels, warehouse transfers, and ledgers."
-      />
+
       <View style={styles.innerContainer}>
         {/* Metrics Cards Bar */}
         <View style={styles.summaryBar}>
