@@ -1205,6 +1205,9 @@ export default function InventoriesScreen() {
   const [showZero, setShowZero] = useState(false);
   const [showDeadStock, setShowDeadStock] = useState(false);
   const [deadStockItems, setDeadStockItems] = useState<DeadStockItem[]>([]);
+  const [deadStockPage, setDeadStockPage] = useState(1);
+  const [deadStockHasMore, setDeadStockHasMore] = useState(false);
+  const [deadStockLoadingMore, setDeadStockLoadingMore] = useState(false);
   const [showTransfers, setShowTransfers] = useState(false);
   const [transfers, setTransfers] = useState<any[]>([]);
   const [transferPage, setTransferPage] = useState(1);
@@ -1220,6 +1223,9 @@ export default function InventoriesScreen() {
     setTransferPage(1);
     setTransferHasMore(true);
     setTransferLoadingMore(false);
+    setDeadStockPage(1);
+    setDeadStockHasMore(true);
+    setDeadStockLoadingMore(false);
     const requestId = ++loadRequestRef.current;
     setLoading(true);
     try {
@@ -1228,9 +1234,9 @@ export default function InventoriesScreen() {
         api.getWarehouses(),
         api.getProducts(),
         api.getVendors(),
-        api.getDeadStock().catch((err: any) => {
+        api.getDeadStock(1, 50).catch((err: any) => {
           showToast(err?.message || 'Unable to load dead-stock report.', 'error');
-          return [];
+          return { items: [], page: 1, totalPages: 1 };
         }),
         api.getStockTransfers(1, 50).catch((err: any) => {
           showToast(err?.message || 'Unable to load stock transfers.', 'error');
@@ -1241,7 +1247,9 @@ export default function InventoriesScreen() {
       setWarehouses(ws);
       setProducts(prods);
       setVendors(vends);
-      setDeadStockItems(dead);
+      setDeadStockItems(dead.items || []);
+      setDeadStockPage(dead.page || 1);
+      setDeadStockHasMore((dead.page || 1) < (dead.totalPages || 1));
       setTransfers(trs.items || []);
       setTransferPage(trs.page || 1);
       setTransferHasMore((trs.page || 1) < (trs.totalPages || 1));
@@ -1327,6 +1335,28 @@ export default function InventoriesScreen() {
   }, [loading, transferLoadingMore, transferHasMore, transferPage, showToast]);
 
   const handleLoadMoreTransfers = useInfiniteScrollTrigger(loadMoreTransfers, loading || transferLoadingMore, transferHasMore);
+  const loadMoreDeadStock = useCallback(async () => {
+    if (loading || deadStockLoadingMore || !deadStockHasMore) return;
+    const requestId = loadRequestRef.current;
+    const nextPage = deadStockPage + 1;
+    setDeadStockLoadingMore(true);
+    try {
+      const result = await api.getDeadStock(nextPage, 50);
+      if (requestId !== loadRequestRef.current) return;
+      setDeadStockItems(previous => {
+        const ids = new Set(previous.map(item => `${item.productId}:${item.warehouseId}`));
+        return [...previous, ...(result.items || []).filter(item => !ids.has(`${item.productId}:${item.warehouseId}`))];
+      });
+      setDeadStockPage(nextPage);
+      setDeadStockHasMore(nextPage < (result.totalPages || nextPage));
+    } catch (err: any) {
+      if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more dead-stock records.', 'error');
+    } finally {
+      if (requestId === loadRequestRef.current) setDeadStockLoadingMore(false);
+    }
+  }, [loading, deadStockLoadingMore, deadStockHasMore, deadStockPage, showToast]);
+
+  const handleLoadMoreDeadStock = useInfiniteScrollTrigger(loadMoreDeadStock, loading || deadStockLoadingMore, deadStockHasMore);
   useEffect(() => {
     loadData();
     return () => {
@@ -2182,11 +2212,14 @@ export default function InventoriesScreen() {
             <View style={{ flex: 1, marginTop: Spacing.md }}>
               <DataTable 
                 data={deadStockItems} 
-                keyExtractor={(item: any, index: number) => String(index)} 
+                keyExtractor={(item: any) => `${item.productId}:${item.warehouseId}`} 
                 minWidth={900} 
                 isRefreshing={refreshing}
                 isLoading={loading}
                 onRefresh={onRefresh}
+                onLoadMore={handleLoadMoreDeadStock}
+                hasMore={deadStockHasMore}
+                isLoadingMore={deadStockLoadingMore}
                 columns={[
                   {
                     key: 'product',
