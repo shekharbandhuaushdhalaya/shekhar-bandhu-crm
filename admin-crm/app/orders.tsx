@@ -399,6 +399,7 @@ export default function OrdersScreen() {
           onLoadMore={page < totalPages ? () => {
             if (!loading && !loadingMore) setPage(p => p + 1);
           } : undefined}
+          hasMore={page < totalPages}
           isLoadingMore={loadingMore}
           ListEmptyComponent={
             <EmptyState 
