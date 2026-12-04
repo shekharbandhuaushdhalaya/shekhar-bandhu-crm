@@ -174,7 +174,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <Pressable style={styles.modalBackdrop} onPress={onClose} />
         <View style={[styles.modalContainer, { maxWidth: 880, width: '94%', height: '90%' }]}>
@@ -186,7 +186,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 Official Ayurvedic Ingredients Master Monograph Database & Verification Review
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog">
               <Ionicons name="close" size={22} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
