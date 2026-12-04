@@ -35,6 +35,17 @@ describe('Purchase requisition maker-checker workflow', () => {
     expect(PurchaseRequisition.create).not.toHaveBeenCalled();
   });
 
+  test('rejects unknown and non-string status filters before querying requisitions', async () => {
+    const unknown = await request(app).get('/api/purchase-requisitions?status=archived');
+    expect(unknown.status).toBe(400);
+    expect(unknown.body.error).toBe('Invalid purchase requisition status filter');
+    expect(PurchaseRequisition.find).not.toHaveBeenCalled();
+
+    const operator = await request(app).get('/api/purchase-requisitions?status[$ne]=draft');
+    expect(operator.status).toBe(400);
+    expect(PurchaseRequisition.find).not.toHaveBeenCalled();
+  });
+
   test('creates draft requisition with requester identity and generated number', async () => {
     PurchaseRequisition.create.mockImplementation(async docs => docs);
     const response = await request(app).post('/api/purchase-requisitions').send({
