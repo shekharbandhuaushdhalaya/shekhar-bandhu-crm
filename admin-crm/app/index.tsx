@@ -1453,7 +1453,7 @@ export default function DashboardScreen() {
                   accessibilityLabel={`Website enquiries ${stats.webQueriesCount || 0}`}
                   onPress={canViewContacts ? () => router.push('/salescrm') : undefined}
                 />
-                {perm.can('report:view') ? <>
+                {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
                   <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${grossProfit.toLocaleString('en-IN')}`} onPress={() => router.push('/reports')} />
                 </> : null}
