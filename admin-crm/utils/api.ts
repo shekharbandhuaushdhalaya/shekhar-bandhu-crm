@@ -1724,10 +1724,11 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/mr-tour-plans/suggest?${params}`);
     return res.json();
   }
-  async getManufacturingAnalytics(from?: string, to?: string): Promise<ManufacturingAnalytics> {
+  async getManufacturingAnalytics(from?: string, to?: string, snapshotDate?: string): Promise<ManufacturingAnalytics> {
     const params = new URLSearchParams();
     if (from) params.set('from', from);
     if (to) params.set('to', to);
+    if (snapshotDate) params.set('snapshotDate', snapshotDate);
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/analytics/manufacturing${query}`);
     return res.json();
