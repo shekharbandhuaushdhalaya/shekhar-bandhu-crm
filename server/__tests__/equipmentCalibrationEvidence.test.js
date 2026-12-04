@@ -38,6 +38,23 @@ describe('Equipment calibration evidence verification', () => {
     expect(Equipment.findById).not.toHaveBeenCalled();
   });
 
+  test('returns conflict when another calibration update wins optimistic concurrency', async () => {
+    const calibratedOn = new Date(Date.now() - 86400000);
+    const nextDue = new Date(Date.now() + 180 * 86400000);
+    const versionError = new Error('Document version changed');
+    versionError.name = 'VersionError';
+    item.save.mockRejectedValue(versionError);
+    const res = await request(app).post('/api/manufacturing/equipment/equipment-1/calibrate')
+      .send({
+        certificateNo: 'LAB-CERT-2026-0091',
+        certificateRef: 'documents/calibration/LAB-CERT-2026-0091.pdf',
+        calibratedOn: calibratedOn.toISOString(),
+        nextCalibrationDue: nextDue.toISOString()
+      });
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('EQUIPMENT_CONCURRENT_UPDATE');
+  });
+
   test('keeps equipment unavailable until a different user verifies the calibration record', async () => {
     const calibratedOn = new Date(Date.now() - 86400000);
     const nextDue = new Date(Date.now() + 180 * 86400000);
