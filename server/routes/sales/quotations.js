@@ -1,5 +1,6 @@
 const express = require('express');
 const Quotation = require('../../models/Quotation');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
@@ -27,11 +28,13 @@ router.get('/', authorize('quotation:view'), async (req, res) => {
       filter.mode = mode;
     }
 
-    if (search) {
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const pattern = escapeRegex(safeSearch);
       filter.$or = [
-        { quotationNo: { $regex: search, $options: 'i' } },
-        { customerName: { $regex: search, $options: 'i' } },
-        { status: { $regex: search, $options: 'i' } },
+        { quotationNo: { $regex: pattern, $options: 'i' } },
+        { customerName: { $regex: pattern, $options: 'i' } },
+        { status: { $regex: pattern, $options: 'i' } },
       ];
     }
 
