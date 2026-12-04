@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { assertCanRejectStockTransfer } = require('../utils/stockTransferLifecycle');
+const { assertCanRejectStockTransfer, getStockTransferRejectionReason } = require('../utils/stockTransferLifecycle');
 
 const transferRoute = fs.readFileSync(
   path.join(__dirname, '../routes/inventory/transfers.js'),
@@ -32,6 +32,12 @@ describe('stock transfer rejection lifecycle', () => {
     }
   );
 
+  test('accepts the API client's reason field and the legacy rejectionReason field', () => {
+    expect(getStockTransferRejectionReason({ reason: '  Incorrect destination  ' })).toBe('Incorrect destination');
+    expect(getStockTransferRejectionReason({ rejectionReason: 'Wrong quantity' })).toBe('Wrong quantity');
+    expect(getStockTransferRejectionReason({})).toBe('');
+  });
+
   test('rejects a missing transfer record', () => {
     const error = captureError(() => assertCanRejectStockTransfer(null));
     expect(error).toMatchObject({
@@ -48,5 +54,6 @@ describe('stock transfer rejection lifecycle', () => {
     expect(handler.indexOf('assertCanRejectStockTransfer(transfer)'))
       .toBeLessThan(handler.indexOf("transfer.status = 'cancelled'"));
     expect(handler).toContain('err.statusCode || 500');
+    expect(handler).toContain('getStockTransferRejectionReason(req.body)');
   });
 });
