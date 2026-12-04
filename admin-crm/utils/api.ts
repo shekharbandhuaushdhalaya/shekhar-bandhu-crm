@@ -1325,6 +1325,11 @@ class ApiClient {
     }, { receive: 0, make: 0 });
     return { ...normalizePaginatedArray(payload, page, limit || 50), summary };
   }
+  async getPaymentSummary(startDate: string, endDate: string): Promise<{ received: number; made: number }> {
+    const params = new URLSearchParams({ startDate, endDate });
+    const res = await this.request(`${API_BASE}/payments/summary?${params.toString()}`);
+    return res.json();
+  }
   async createPayment(data: Partial<Payment>, idempotencyKey?: string): Promise<Payment> {
     const res = await this.request(`${API_BASE}/payments`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('payment') }, body: JSON.stringify(data) });
     return res.json();
