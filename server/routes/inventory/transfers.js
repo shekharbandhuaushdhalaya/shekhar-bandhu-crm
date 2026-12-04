@@ -12,8 +12,16 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 // GET /api/inventory/transfers — List all stock transfers
 router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
-    const transfers = await StockTransfer.find({}).sort({ createdAt: -1 }).lean();
-    res.json(transfers);
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const query = StockTransfer.find({}).sort({ createdAt: -1 });
+    if (!paginated) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      StockTransfer.countDocuments({}),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

@@ -4,6 +4,7 @@ const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
+const { escapeRegex } = require('../../utils/escapeRegex');
 
 const router = express.Router();
 
@@ -12,14 +13,20 @@ router.get('/', authorize('campaign:view'), async (req, res) => {
   try {
     const { search, status, platform } = req.query;
     const filter = {};
-    if (search) filter.name = { $regex: search, $options: 'i' };
-    if (status) filter.status = status;
-    if (platform) filter.platform = platform;
-    const campaigns = await Campaign.find(filter)
-      .populate('createdBy', 'name email')
-      .sort({ createdAt: -1 })
-      .lean();
-    res.json(campaigns);
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) filter.name = { $regex: escapeRegex(safeSearch), $options: 'i' };
+    if (typeof status === 'string' && status) filter.status = status;
+    if (typeof platform === 'string' && platform) filter.platform = platform;
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const query = Campaign.find(filter).populate('createdBy', 'name email').sort({ createdAt: -1 });
+    if (!paginated) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Campaign.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

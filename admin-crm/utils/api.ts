@@ -62,6 +62,15 @@ export function createMutationKey(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
+function normalizePaginatedArray<T>(value: any, page: number, limit: number): any {
+  if (!Array.isArray(value)) return value;
+  const safePage = Math.max(1, Number.parseInt(String(page), 10) || 1);
+  const safeLimit = Math.max(1, Number.parseInt(String(limit), 10) || 50);
+  const total = value.length;
+  const start = (safePage - 1) * safeLimit;
+  return { items: value.slice(start, start + safeLimit), total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
+}
+
 export const getImageUrl = (imagePath: string | undefined): string => {
   if (!imagePath) return '';
   if (imagePath.startsWith('http') || imagePath.startsWith('data:')) return imagePath;
@@ -478,7 +487,18 @@ class ApiClient {
     if (limit !== undefined) params.append('limit', limit.toString());
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/contacts${query}`);
-    return res.json();
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const normalized = normalizePaginatedArray(payload, page, limit || 50);
+    const byStage: Record<string, { count: number; dealValue: number }> = {};
+    payload.forEach((contact: any) => {
+      const stage = String(contact.stage || 'new');
+      if (!byStage[stage]) byStage[stage] = { count: 0, dealValue: 0 };
+      byStage[stage].count += 1;
+      byStage[stage].dealValue += Number(contact.dealValue || 0);
+    });
+    const totalPipeline = Object.entries(byStage).reduce((sum, [stage, value]) => sum + (stage !== 'won' && stage !== 'lost' ? value.dealValue : 0), 0);
+    return { data: normalized.items, total: normalized.total, page: normalized.page, limit: normalized.limit, totalPages: normalized.totalPages, summary: { totalLeads: normalized.total, totalPipeline, wonTotal: byStage.won?.dealValue || 0, byStage } };
   }
   async getContact(id: string): Promise<Contact | null> {
     const res = await this.request(`${API_BASE}/contacts/${id}`);
@@ -624,7 +644,13 @@ class ApiClient {
     if (actualLimit !== undefined) params.append('limit', actualLimit.toString());
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/products${query}`);
-    return res.json();
+    const payload = await res.json();
+    if (actualPage === undefined || !Array.isArray(payload)) return payload;
+    const safePage = Math.max(1, actualPage);
+    const safeLimit = Math.max(1, actualLimit || 50);
+    const total = payload.length;
+    const startIndex = (safePage - 1) * safeLimit;
+    return { data: payload.slice(startIndex, startIndex + safeLimit), total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
   }
   async getProduct(id: string): Promise<Product | null> {
     const res = await this.request(`${API_BASE}/products/${id}`);
@@ -796,6 +822,24 @@ class ApiClient {
     const body = await res.json();
     return Array.isArray(body) ? body : (body.data || []);
   }
+  async getChallansPage(
+    search = "",
+    modeFilter = "all",
+    page = 1,
+    limit = 30,
+    filters: { challanType?: string; status?: string; inventoryPostingStatus?: string } = {}
+  ): Promise<{ data: Challan[]; pagination: { page: number; limit: number; total: number; pages: number } }> {
+    const params = new URLSearchParams({ search, mode: modeFilter, page: String(page), limit: String(limit) });
+    if (filters.challanType) params.set('challanType', filters.challanType);
+    if (filters.status) params.set('status', filters.status);
+    if (filters.inventoryPostingStatus) params.set('inventoryPostingStatus', filters.inventoryPostingStatus);
+    const res = await this.request(`${API_BASE}/challans?${params.toString()}`);
+    const body = await res.json();
+    return {
+      data: Array.isArray(body) ? body : (body.data || []),
+      pagination: body.pagination || { page, limit, total: Array.isArray(body) ? body.length : (body.data || []).length, pages: 1 },
+    };
+  }
   async getChallan(id: string): Promise<Challan | null> {
     const res = await this.request(`${API_BASE}/challans/${id}`);
     return res.json();
@@ -833,9 +877,15 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/inventories?search=${encodeURIComponent(search)}`);
     return res.json();
   }
-  async getConsolidatedInventory(search = ''): Promise<ConsolidatedInventory[]> {
-    const res = await this.request(`${API_BASE}/inventory-entries/consolidated?search=${encodeURIComponent(search)}`);
-    return res.json();
+  async getConsolidatedInventory(search?: string): Promise<ConsolidatedInventory[]>;
+  async getConsolidatedInventory(search: string, page: number, limit: number): Promise<{ items: ConsolidatedInventory[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getConsolidatedInventory(search = '', page?: number, limit?: number): Promise<ConsolidatedInventory[] | { items: ConsolidatedInventory[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ search });
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/inventory-entries/consolidated?${params.toString()}`);
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async getInventoryReconciliation(filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<any> {
     const params = new URLSearchParams();
@@ -931,10 +981,17 @@ class ApiClient {
     return res.json();
   }
 
-  async getQuarantineLots(status?: string): Promise<any[]> {
-    const suffix = status ? `?status=${encodeURIComponent(status)}` : '';
-    const res = await this.request(`${API_BASE}/manufacturing/quarantine${suffix}`);
-    return res.json();
+  async getQuarantineLots(status?: string): Promise<any[]>;
+  async getQuarantineLots(status: string | undefined, page: number, limit: number): Promise<{ items: any[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getQuarantineLots(status?: string, page?: number, limit?: number): Promise<any[] | { items: any[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams();
+    if (status) params.set('status', status);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/manufacturing/quarantine${query}`);
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async registerQuarantineLot(data: {
     herbName: string; botanicalName?: string; batchNo: string; supplierName: string;
@@ -1035,9 +1092,15 @@ class ApiClient {
   }
 
   // --- Quotations ---
-  async getQuotations(search = "", filter = "all"): Promise<Quotation[]> {
-    const res = await this.request(`${API_BASE}/quotations?search=${encodeURIComponent(search)}&filter=${encodeURIComponent(filter)}`);
-    return res.json();
+  async getQuotations(search = "", filter = "all", page?: number, limit?: number): Promise<Quotation[] | { items: Quotation[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ search, filter });
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/quotations?${params.toString()}`);
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const filtered = filter && filter !== 'all' ? payload.filter((item: any) => item.mode === filter) : payload;
+    return normalizePaginatedArray(filtered, page, limit || 25);
   }
   async getQuotation(id: string): Promise<Quotation | null> {
     const res = await this.request(`${API_BASE}/quotations/${id}`);
@@ -1062,10 +1125,24 @@ class ApiClient {
   }
 
   // --- Credit / Debit Notes ---
-  async getCreditNotes(search?: string, type?: string): Promise<CreditNote[]> {
+  async getCreditNotes(search?: string, type?: string): Promise<CreditNote[]>;
+  async getCreditNotes(
+    search: string | undefined,
+    type: string | undefined,
+    pagination: { page: number; limit: number },
+  ): Promise<{ items: CreditNote[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getCreditNotes(
+    search?: string,
+    type?: string,
+    pagination?: { page: number; limit: number },
+  ): Promise<CreditNote[] | { items: CreditNote[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
     if (type && type !== 'all') params.set('type', type);
+    if (pagination) {
+      params.set('page', String(pagination.page));
+      params.set('limit', String(pagination.limit));
+    }
     const res = await this.request(`${API_BASE}/credit-notes?${params}`);
     return res.json();
   }
@@ -1083,11 +1160,14 @@ class ApiClient {
   }
 
   // --- Sales Returns ---
-  async getSalesReturns(status = 'all'): Promise<any[]> {
+  async getSalesReturns(status = 'all', page = 1, limit = 25): Promise<any> {
     const params = new URLSearchParams();
     if (status !== 'all') params.set('status', status);
+    params.set('page', String(page));
+    params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/sales-returns?${params.toString()}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createSalesReturn(data: any, idempotencyKey?: string): Promise<any> {
     const res = await this.request(`${API_BASE}/sales-returns`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('sales-return') }, body: JSON.stringify(data) });
@@ -1171,12 +1251,17 @@ class ApiClient {
   }
 
   // --- Inventory Entries (Direct Stock adjustments) ---
-  async getInventoryEntries(warehouseId?: string, search = "", showZero = false): Promise<InventoryEntry[]> {
-    let url = `${API_BASE}/inventory-entries?search=${encodeURIComponent(search)}`;
-    if (warehouseId && warehouseId !== "all") url += `&warehouseId=${encodeURIComponent(warehouseId)}`;
-    if (showZero) url += `&showZero=true`;
-    const res = await this.request(url);
-    return res.json();
+  async getInventoryEntries(warehouseId?: string, search?: string, showZero?: boolean): Promise<InventoryEntry[]>;
+  async getInventoryEntries(warehouseId: string | undefined, search: string, showZero: boolean, page: number, limit: number): Promise<{ items: InventoryEntry[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getInventoryEntries(warehouseId?: string, search = '', showZero = false, page?: number, limit?: number): Promise<InventoryEntry[] | { items: InventoryEntry[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ search });
+    if (warehouseId && warehouseId !== 'all') params.set('warehouseId', warehouseId);
+    if (showZero) params.set('showZero', 'true');
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/inventory-entries?${params.toString()}`);
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async getFinishedGoodsExpiryAlerts(days = 30): Promise<{ alerts: ExpiryAlert[]; total: number; expiredCount: number; expiringSoonCount: number }> {
     const res = await this.request(`${API_BASE}/inventory-entries/expiry-alerts?days=${days}`);
@@ -1200,15 +1285,27 @@ class ApiClient {
   }
 
   // --- Payments ---
-  async getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string): Promise<Payment[]> {
-    let url = `${API_BASE}/payments?`;
-    if (partyId) url += `partyId=${encodeURIComponent(partyId)}&`;
-    if (mode) url += `mode=${encodeURIComponent(mode)}&`;
-    if (partyType) url += `partyType=${encodeURIComponent(partyType)}&`;
-    if (type) url += `type=${encodeURIComponent(type)}&`;
-    if (search) url += `search=${encodeURIComponent(search)}`;
-    const res = await this.request(url);
-    return res.json();
+  async getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string): Promise<Payment[]>;
+  async getPayments(partyId: string | undefined, mode: string | undefined, partyType: string | undefined, type: string | undefined, search: string | undefined, page: number, limit: number): Promise<{ items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }>;
+  async getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string, page?: number, limit?: number): Promise<Payment[] | { items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }> {
+    const params = new URLSearchParams();
+    if (partyId) params.set('partyId', partyId);
+    if (mode) params.set('mode', mode);
+    if (partyType) params.set('partyType', partyType);
+    if (type) params.set('type', type);
+    if (search) params.set('search', search);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/payments${query}`);
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const summary = payload.reduce((totals: { receive: number; make: number }, payment: any) => {
+      if (payment.type === 'receive') totals.receive += Number(payment.amount || 0);
+      if (payment.type === 'make') totals.make += Number(payment.amount || 0);
+      return totals;
+    }, { receive: 0, make: 0 });
+    return { ...normalizePaginatedArray(payload, page, limit || 50), summary };
   }
   async createPayment(data: Partial<Payment>, idempotencyKey?: string): Promise<Payment> {
     const res = await this.request(`${API_BASE}/payments`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('payment') }, body: JSON.stringify(data) });
@@ -1220,9 +1317,24 @@ class ApiClient {
   }
 
   // --- Product Queries ---
-  async getQueries(): Promise<ProductQuery[]> {
-    const res = await this.request(`${API_BASE}/queries`);
-    return res.json();
+  async getQueries(): Promise<ProductQuery[]>;
+  async getQueries(page: number, limit: number, search?: string, status?: string): Promise<{ items: ProductQuery[]; total: number; page: number; limit: number; totalPages: number; statusCounts: Record<string, number> }>;
+  async getQueries(page?: number, limit?: number, search?: string, status?: string): Promise<ProductQuery[] | { items: ProductQuery[]; total: number; page: number; limit: number; totalPages: number; statusCounts: Record<string, number> }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    if (search) params.set('search', search);
+    if (status) params.set('status', status);
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/queries${query}`);
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const needle = (search || '').trim().toLowerCase();
+    const searched = payload.filter((item: any) => !needle || [item.name, item.email, item.phone, item.productName, item.query].some(value => String(value || '').toLowerCase().includes(needle)));
+    const statusCounts: Record<string, number> = { all: searched.length, pending: 0, contacted: 0, converted: 0, closed: 0 };
+    searched.forEach((item: any) => { if (typeof item.status === 'string' && item.status in statusCounts && item.status !== 'all') statusCounts[item.status] += 1; });
+    const filtered = status && status !== 'all' ? searched.filter((item: any) => item.status === status) : searched;
+    return { ...normalizePaginatedArray(filtered, page, limit || 50), statusCounts };
   }
   async updateQueryStatus(id: string, status: string): Promise<ProductQuery> {
     const res = await this.request(`${API_BASE}/queries/${id}/status`, {
@@ -1314,9 +1426,17 @@ class ApiClient {
   }
 
   // --- Raw Material Entries ---
-  async getRawMaterialEntries(): Promise<RawMaterialEntry[]> {
-    const res = await this.request(`${API_BASE}/raw-materials/entries`);
-    return res.json();
+  async getRawMaterialEntries(): Promise<RawMaterialEntry[]>;
+  async getRawMaterialEntries(page: number, limit: number, eligibleForQuarantine?: boolean): Promise<{ items: RawMaterialEntry[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getRawMaterialEntries(page?: number, limit?: number, eligibleForQuarantine = false): Promise<RawMaterialEntry[] | { items: RawMaterialEntry[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    if (eligibleForQuarantine) params.set('eligibleForQuarantine', 'true');
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/raw-materials/entries${query}`);
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async inwardRawMaterial(data: { rawMaterialId: string; batchNo: string; qty: number; purchaseRate: number; vendorId?: string; vendorName?: string; expiryDate?: string }, idempotencyKey?: string): Promise<RawMaterialEntry> {
     const res = await this.request(`${API_BASE}/raw-materials/entries`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('raw-material-entry') }, body: JSON.stringify(data) });
@@ -1723,8 +1843,12 @@ class ApiClient {
     return res.json();
   }
 
-  async getReceivableAgeing(): Promise<{ summary: { b0_30: number, b31_60: number, b61_90: number, b90_plus: number }, customers: any[] }> {
-    const res = await this.request(`${API_BASE}/payments/ageing`);
+  async getReceivableAgeing(page?: number, limit?: number): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/payments/ageing${query}`);
     return res.json();
   }
 
@@ -1752,9 +1876,13 @@ class ApiClient {
   }
 
   // --- Complaints & Returns ---
-  async getComplaints(status = 'all', type = 'all', search = ''): Promise<Complaint[]> {
-    const res = await this.request(`${API_BASE}/complaints?status=${status}&type=${type}&search=${encodeURIComponent(search)}`);
-    return res.json();
+  async getComplaints(status = 'all', type = 'all', search = '', page?: number, limit?: number): Promise<Complaint[] | { items: Complaint[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ status, type, search });
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/complaints?${params.toString()}`);
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createComplaint(data: Partial<Complaint>): Promise<Complaint> {
     const res = await this.request(`${API_BASE}/complaints`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('complaint-create') }, body: JSON.stringify(data) });
@@ -1770,9 +1898,13 @@ class ApiClient {
   }
 
   // --- Samples ---
-  async getSamples(status = 'all', search = ''): Promise<Sample[]> {
-    const res = await this.request(`${API_BASE}/samples?status=${status}&search=${encodeURIComponent(search)}`);
-    return res.json();
+  async getSamples(status = 'all', search = '', page?: number, limit?: number): Promise<Sample[] | { items: Sample[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams({ status, search });
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/samples?${params.toString()}`);
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createSample(data: Partial<Sample>): Promise<Sample> {
     const res = await this.request(`${API_BASE}/samples`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('sample-create') }, body: JSON.stringify(data) });
@@ -1788,12 +1920,21 @@ class ApiClient {
   }
 
   // --- Stock Movements ---
-  async getStockMovements(params?: { direction?: string; type?: string; status?: string; search?: string }): Promise<StockMovement[]> {
+  async getStockMovements(params?: {
+    direction?: string;
+    type?: string;
+    status?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<StockMovement[] | { items: StockMovement[]; total: number; page: number; limit: number; totalPages: number }> {
     const q = new URLSearchParams();
     if (params?.direction) q.set('direction', params.direction);
     if (params?.type) q.set('type', params.type);
     if (params?.status) q.set('status', params.status);
     if (params?.search) q.set('search', params.search);
+    if (params?.page) q.set('page', String(params.page));
+    if (params?.limit) q.set('limit', String(params.limit));
     const res = await this.request(`${API_BASE}/stock-movements?${q.toString()}`);
     return res.json();
   }
@@ -1826,9 +1967,17 @@ class ApiClient {
   }
 
   // --- Dispatches ---
-  async getDispatches(status = 'all', search = ''): Promise<Dispatch[]> {
-    const res = await this.request(`${API_BASE}/dispatches?status=${status}&search=${encodeURIComponent(search)}`);
-    return res.json();
+  async getDispatches(status = 'all', search = '', page?: number, limit?: number): Promise<Dispatch[] | { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> }> {
+    const params = new URLSearchParams({ status, search });
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const res = await this.request(`${API_BASE}/dispatches?${params.toString()}`);
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const statusCounts: Record<string, number> = { dispatched: 0, in_transit: 0, delivered: 0, returned: 0 };
+    payload.forEach((item: any) => { if (typeof item.status === 'string' && item.status in statusCounts) statusCounts[item.status] += 1; });
+    const dispatchedChallanIds = Array.from(new Set(payload.map((item: any) => item.challanId?._id || item.challanId).filter(Boolean).map(String)));
+    return { ...normalizePaginatedArray(payload, page, limit || 25), dispatchedChallanIds, statusCounts };
   }
   async createDispatch(data: Partial<Dispatch>, idempotencyKey?: string): Promise<Dispatch> {
     const res = await this.request(`${API_BASE}/dispatches`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('dispatch') }, body: JSON.stringify(data) });
@@ -1842,9 +1991,16 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/dispatches/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`dispatch-delete-${id}`) } });
     return res.ok;
   }
-  async getDeadStock(): Promise<DeadStockItem[]> {
-    const res = await this.request(`${API_BASE}/dispatches/dead-stock`);
-    return res.json();
+  async getDeadStock(): Promise<DeadStockItem[]>;
+  async getDeadStock(page: number, limit: number): Promise<{ items: DeadStockItem[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getDeadStock(page?: number, limit?: number): Promise<DeadStockItem[] | { items: DeadStockItem[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/dispatches/dead-stock${query}`);
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
 
   // ─── Doctor API Methods ───
@@ -1964,12 +2120,15 @@ class ApiClient {
   }
 
   // ─── MR API Methods ───
-  async getMRs(search?: string, active?: string): Promise<MedicalRepresentative[]> {
+  async getMRs(search?: string, active?: string, page?: number, limit?: number): Promise<MedicalRepresentative[] | { items: MedicalRepresentative[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
     if (active !== undefined) params.set('active', active);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createMR(data: Partial<MedicalRepresentative>): Promise<MedicalRepresentative> {
     const res = await this.request(`${API_BASE}/medical-reps`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('mr-create') }, body: JSON.stringify(data) });
@@ -1986,12 +2145,15 @@ class ApiClient {
   async deleteMR(id: string): Promise<void> {
     await this.request(`${API_BASE}/medical-reps/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-delete-${id}`) } });
   }
-  async getMrAssignments(mrId: string, entityType?: string, active: string = 'true'): Promise<MrAssignment[]> {
+  async getMrAssignments(mrId: string, entityType?: string, active: string = 'true', page?: number, limit?: number): Promise<MrAssignment[] | { items: MrAssignment[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (entityType) params.set('entityType', entityType);
     params.set('active', active);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/assignments?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createMrAssignment(mrId: string, data: Partial<MrAssignment>): Promise<MrAssignment> {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/assignments`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-assignment-create-${mrId}`) }, body: JSON.stringify(data) });
@@ -2005,12 +2167,15 @@ class ApiClient {
     await this.request(`${API_BASE}/medical-reps/assignments/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-assignment-delete-${id}`) } });
   }
 
-  async getMrAttendance(mrId: string, from?: string, to?: string): Promise<MrDailyLog[]> {
+  async getMrAttendance(mrId: string, from?: string, to?: string, page?: number, limit?: number): Promise<MrDailyLog[] | { items: MrDailyLog[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (from) params.set('from', from);
     if (to) params.set('to', to);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/attendance?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async mrCheckIn(mrId: string, data: { latitude?: number; longitude?: number; photo?: string; location?: string; startKmReading?: number }): Promise<MrDailyLog> {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/checkin`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-checkin-${mrId}`) }, body: JSON.stringify(data) });
@@ -2020,12 +2185,15 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/checkout`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-checkout-${mrId}`) }, body: JSON.stringify(data) });
     return res.json();
   }
-  async getMrVisits(mrId: string, from?: string, to?: string): Promise<MrVisit[]> {
+  async getMrVisits(mrId: string, from?: string, to?: string, page?: number, limit?: number): Promise<MrVisit[] | { items: MrVisit[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (from) params.set('from', from);
     if (to) params.set('to', to);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/visits?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 100) : payload;
   }
   async createMrVisit(mrId: string, data: Partial<MrVisit>): Promise<MrVisit> {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/visits`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-visit-create-${mrId}`) }, body: JSON.stringify(data) });
@@ -2046,13 +2214,16 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/medical-reps/visits/all?${params}`);
     return res.json();
   }
-  async getMrExpenses(mrId: string, from?: string, to?: string, status?: string): Promise<MrExpense[]> {
+  async getMrExpenses(mrId: string, from?: string, to?: string, status?: string, page?: number, limit?: number): Promise<MrExpense[] | { items: MrExpense[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (from) params.set('from', from);
     if (to) params.set('to', to);
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
     if (status) params.set('status', status);
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/expenses?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 100) : payload;
   }
   async createMrExpense(mrId: string, data: Partial<MrExpense>): Promise<MrExpense> {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/expenses`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-create-${mrId}`) }, body: JSON.stringify(data) });
@@ -2083,13 +2254,19 @@ class ApiClient {
   }
 
   // ─── Campaigns ───
-  async getCampaigns(search?: string, status?: string, platform?: string): Promise<Campaign[]> {
+  async getCampaigns(search?: string, status?: string, platform?: string): Promise<Campaign[]>;
+  async getCampaigns(search: string | undefined, status: string | undefined, platform: string | undefined, page: number, limit: number): Promise<{ items: Campaign[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getCampaigns(search?: string, status?: string, platform?: string, page?: number, limit?: number): Promise<Campaign[] | { items: Campaign[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
     if (status) params.set('status', status);
     if (platform) params.set('platform', platform);
-    const res = await this.request(`${API_BASE}/campaigns?${params}`);
-    return res.json();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/campaigns${query}`);
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async getCampaign(id: string): Promise<Campaign> {
     const res = await this.request(`${API_BASE}/campaigns/${id}`);
@@ -2124,9 +2301,16 @@ class ApiClient {
   }
 
   // ─── Stock Transfers ───
-  async getStockTransfers(): Promise<StockTransfer[]> {
-    const res = await this.request(`${API_BASE}/inventory/transfers`);
-    return res.json();
+  async getStockTransfers(): Promise<StockTransfer[]>;
+  async getStockTransfers(page: number, limit: number): Promise<{ items: StockTransfer[]; total: number; page: number; limit: number; totalPages: number }>;
+  async getStockTransfers(page?: number, limit?: number): Promise<StockTransfer[] | { items: StockTransfer[]; total: number; page: number; limit: number; totalPages: number }> {
+    const params = new URLSearchParams();
+    if (page !== undefined) params.set('page', String(page));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/inventory/transfers${query}`);
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async createStockTransfer(data: Partial<StockTransfer>): Promise<StockTransfer> {
     const res = await this.request(`${API_BASE}/inventory/transfers`, {

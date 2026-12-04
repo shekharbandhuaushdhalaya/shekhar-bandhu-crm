@@ -5,7 +5,7 @@ const {
   DEFAULT_MANUFACTURING_TAB,
   parseManufacturingTab,
 } = require('../.test-dist/constants/manufacturingTabs.js');
-const { APP_ROUTES, APP_NAV_GROUPS, getRouteTitle } = require('../.test-dist/constants/routes.js');
+const { APP_ROUTES, APP_NAV_GROUPS, NAVIGATION_GROUPS, getRouteTitle } = require('../.test-dist/constants/routes.js');
 
 test('parseManufacturingTab accepts every known tab', () => {
   for (const tab of MANUFACTURING_TABS) assert.equal(parseManufacturingTab(tab.id), tab.id);
@@ -44,4 +44,36 @@ test('the canonical manufacturing page entry belongs to Stock & Production and k
   assert.equal(canonical.length, 1);
   assert.equal(canonical[0].navigationGroup, 'inventory');
   assert.equal(getRouteTitle('/manufacturing'), 'Manufacturing & BMR');
+});
+
+
+test('workspace navigation groups cover every grouped route exactly once', () => {
+  const groupedRoutes = NAVIGATION_GROUPS.flatMap(group => group.routePaths);
+  assert.equal(new Set(groupedRoutes).size, groupedRoutes.length, 'workspace route paths must not be duplicated');
+
+  for (const group of NAVIGATION_GROUPS) {
+    assert.ok(group.routePaths.includes(group.defaultPath), `${group.label} default route must be one of its tabs`);
+    for (const path of group.routePaths) {
+      assert.ok(
+        APP_ROUTES.some(route => route.path === path && route.navigationGroup === group.key && !route.params),
+        `${path} must resolve to a canonical route in ${group.label}`
+      );
+    }
+  }
+});
+
+test('business pages are grouped into focused workspaces while Manufacturing keeps its own tabs', () => {
+  const groupFor = path => NAVIGATION_GROUPS.find(group => group.routePaths.includes(path))?.key;
+  assert.equal(groupFor('/sales-workspace'), 'sales');
+  assert.equal(groupFor('/orders'), 'sales');
+  assert.equal(groupFor('/contacts'), 'field-team');
+  assert.equal(groupFor('/mr-my-day'), 'field-team');
+  assert.equal(groupFor('/inventories'), 'inventory');
+  assert.equal(groupFor('/inventory-reconciliation'), 'inventory');
+  assert.equal(groupFor('/parties/vendors'), 'purchasing');
+  assert.equal(groupFor('/gst-returns'), 'finance');
+  assert.equal(groupFor('/manufacturing'), 'inventory');
+
+  assert.equal(APP_NAV_GROUPS.some(group => group.key === 'manufacturing'), false);
+  assert.equal(APP_ROUTES.filter(route => route.path === '/manufacturing' && route.params?.tab).length, MANUFACTURING_TABS.length);
 });

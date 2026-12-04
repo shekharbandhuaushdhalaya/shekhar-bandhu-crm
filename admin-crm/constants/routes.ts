@@ -21,16 +21,19 @@ export interface NavigationGroupMetadata {
   key: string;
   label: string;
   icon: string;
+  defaultPath: string;
+  routePaths: string[];
 }
 
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
-  { key: 'sales', label: 'Sales', icon: 'cart-outline' },
-  { key: 'field-team', label: 'Customers & Team', icon: 'people-outline' },
-  { key: 'inventory', label: 'Stock & Production', icon: 'cube-outline' },
-  { key: 'purchasing', label: 'Purchases', icon: 'bag-handle-outline' },
-  { key: 'finance', label: 'Accounts & GST', icon: 'cash-outline' },
-  { key: 'reports', label: 'Reports', icon: 'bar-chart-outline' },
-  { key: 'administration', label: 'Settings & Users', icon: 'settings-outline' },
+  { key: 'sales', label: 'Sales & Orders', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence'] },
+  { key: 'field-team', label: 'CRM & Field Operations', icon: 'people-outline', defaultPath: '/parties/customers', routePaths: ['/parties/customers', '/leads', '/contacts', '/doctors', '/medicalreps', '/mr-my-day', '/campaigns', '/queries', '/salescrm', '/pipeline'] },
+  { key: 'inventory', label: 'Inventory Operations', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing'] },
+  { key: 'purchasing', label: 'Procurement', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/grn', '/invoices/purchase'] },
+  { key: 'finance', label: 'Finance & GST', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/credit-notes', '/gst-returns', '/ageing'] },
+  { key: 'quality', label: 'GMP & Compliance', icon: 'shield-checkmark-outline', defaultPath: '/compliance', routePaths: ['/compliance'] },
+  { key: 'reports', label: 'Reports & Analytics', icon: 'bar-chart-outline', defaultPath: '/reports', routePaths: ['/reports', '/ai-analytics'] },
+  { key: 'administration', label: 'Settings & Users', icon: 'settings-outline', defaultPath: '/profile', routePaths: ['/profile', '/rbac', '/audit', '/pricing'] },
 ];
 
 /** Known application routes, with the longest/specific paths listed first. */
@@ -58,8 +61,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/inventorydispatch', title: 'Inventory Dispatch', icon: 'cube-outline', activeIcon: 'cube', permission: 'dispatch:view', navigationGroup: 'inventory' },
   { path: '/incoming-qc', title: 'Incoming Material QC', icon: 'flask-outline', activeIcon: 'flask', permission: 'manufacturing:view', navigationGroup: 'inventory' },
   { path: '/stockmovements', title: 'Delivery Challans', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'stockmovement:view', navigationGroup: 'inventory' },
-  // Canonical page entry (page title, permission guard, global search). Not listed in the sidebar itself;
-  // its tabs below are, so each Manufacturing area is one click away.
+  // Canonical page entry is shown once under Inventory Operations; its own tab bar handles Manufacturing navigation.
   { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', permission: 'manufacturing:view', navigationGroup: 'inventory' },
   ...MANUFACTURING_TABS.map(tab => ({
     path: '/manufacturing',
@@ -70,7 +72,7 @@ export const APP_ROUTES: RouteMetadata[] = [
     // Keep deep links and global search, but use the in-page tab bar for navigation.
     params: { tab: tab.id },
   })),
-  { path: '/compliance', title: 'GMP & Compliance', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'quality:view', navigationGroup: 'inventory' },
+  { path: '/compliance', title: 'GMP & Compliance', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'quality:view', navigationGroup: 'quality' },
   { path: '/inventories', title: 'Inventories & Warehouses', icon: 'home-outline', activeIcon: 'home', permission: 'inventory:view', navigationGroup: 'inventory' },
   { path: '/products', title: 'Products', icon: 'pricetag-outline', activeIcon: 'pricetag', navigationGroup: 'inventory' },
 
@@ -95,8 +97,8 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/audit', title: 'System Audit Logs', icon: 'shield-outline', activeIcon: 'shield', permission: 'audit:view', navigationGroup: 'administration' },
   { path: '/profile', title: 'My Details', icon: 'person-outline', activeIcon: 'person', navigationGroup: 'administration' },
   { path: '/pricing', title: 'Pricing', icon: 'pricetag-outline', activeIcon: 'pricetag', permission: 'pricing:view', navigationGroup: 'administration' },
-  { path: '/salescrm', title: 'Sales CRM', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'contact:view', navigationGroup: 'administration' },
-  { path: '/pipeline', title: 'Sales Pipeline', icon: 'git-branch-outline', activeIcon: 'git-branch', navigationGroup: 'administration' },
+  { path: '/salescrm', title: 'Sales CRM', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'contact:view', navigationGroup: 'field-team' },
+  { path: '/pipeline', title: 'Sales Pipeline', icon: 'git-branch-outline', activeIcon: 'git-branch', navigationGroup: 'field-team' },
 ];
 
 /** Navigation groups with routes, derived from the canonical route registry. */

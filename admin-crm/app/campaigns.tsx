@@ -13,6 +13,7 @@ import { usePermission } from '../utils/permissions';
 import { useConfirm } from '../utils/ConfirmContext';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { ListToolbar } from '../components/ListToolbar';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 const STATUS_COLORS: Record<string, string> = {
   draft: '#6b7280',
@@ -23,6 +24,17 @@ const STATUS_COLORS: Record<string, string> = {
   cancelled: '#ef4444',
 };
 
+const toSocialPosts = (items: Campaign[]) => items
+  .filter((campaign: any) => campaign.platform === 'social_media' || campaign.content)
+  .map((campaign: any) => ({
+    id: campaign._id || campaign.id,
+    text: campaign.content || campaign.notes || campaign.name || 'Ayurvedic Wellness Campaign',
+    image: campaign.imageUrl || 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80',
+    platforms: campaign.selectedPlatforms ? Object.keys(campaign.selectedPlatforms).filter(key => campaign.selectedPlatforms[key]) : ['facebook', 'instagram'],
+    status: campaign.status ? campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1) : 'Active',
+    publishedAt: campaign.startDate || campaign.createdAt || new Date().toISOString(),
+    metrics: campaign.metrics || { reach: '0', clicks: '0', likes: 0, comments: 0 },
+  }));
 const PLATFORM_LABELS: Record<string, string> = {
   social_media: 'Social Media',
   email: 'Email',
@@ -41,6 +53,10 @@ export default function CampaignsScreen() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [totalCampaigns, setTotalCampaigns] = useState(0);
   const [loadError, setLoadError] = useState('');
   const requestSequence = useRef(0);
   const [search, setSearch] = useListState('campSearch', '');
@@ -82,30 +98,16 @@ export default function CampaignsScreen() {
 
   const fetchCampaigns = useCallback(async () => {
     const requestId = ++requestSequence.current;
+    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
     try {
       setLoadError('');
-      const data = await api.getCampaigns(search || undefined, statusFilter || undefined);
+      const result = await api.getCampaigns(search || undefined, statusFilter || undefined, undefined, 1, 50);
       if (requestId !== requestSequence.current) return;
-      setCampaigns(data);
-
-      // Derive active social posts from social_media campaigns dynamically
-      const socialMediaCampaigns = data.filter((c: any) => c.platform === 'social_media' || c.content);
-      if (socialMediaCampaigns.length > 0) {
-        const derivedPosts = socialMediaCampaigns.map((c: any) => ({
-          id: c._id || c.id || `sp_${Math.random()}`,
-          text: c.content || c.notes || c.name || 'Ayurvedic Wellness Campaign',
-          image: c.imageUrl || 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80',
-          platforms: c.selectedPlatforms 
-            ? Object.keys(c.selectedPlatforms).filter(k => c.selectedPlatforms[k]) 
-            : ['facebook', 'instagram'],
-          status: c.status ? (c.status.charAt(0).toUpperCase() + c.status.slice(1)) : 'Active',
-          publishedAt: c.startDate || c.createdAt || new Date().toISOString(),
-          metrics: c.metrics || { reach: '0', clicks: '0', likes: 0, comments: 0 }
-        }));
-        setSocialPosts(derivedPosts);
-      } else {
-        setSocialPosts([]);
-      }
+      setCampaigns(result.items || []);
+      setTotalCampaigns(result.total || 0);
+      setPage(result.page || 1);
+      setHasMore((result.page || 1) < (result.totalPages || 1));
+      setSocialPosts(toSocialPosts(result.items || []));
     } catch (err) {
       if (requestId === requestSequence.current) {
         console.error('Failed to fetch campaigns:', err);
@@ -119,6 +121,33 @@ export default function CampaignsScreen() {
   useEffect(() => {
     fetchCampaigns();
   }, [fetchCampaigns]);
+  const loadMoreCampaigns = useCallback(async () => {
+    if (!hasMore || loadingMore || loading) return;
+    const requestId = requestSequence.current;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const result = await api.getCampaigns(search || undefined, statusFilter || undefined, undefined, nextPage, 50);
+      if (requestId !== requestSequence.current) return;
+      setCampaigns(previous => {
+        const ids = new Set(previous.map(campaign => campaign._id));
+        return [...previous, ...(result.items || []).filter((campaign: Campaign) => !ids.has(campaign._id))];
+      });
+      setSocialPosts(previous => {
+        const ids = new Set(previous.map(post => post.id));
+        return [...previous, ...toSocialPosts(result.items || []).filter(post => !ids.has(post.id))];
+      });
+      setPage(nextPage);
+      setHasMore(nextPage < (result.totalPages || nextPage));
+      setTotalCampaigns(result.total || totalCampaigns);
+    } catch (err) {
+      if (requestId === requestSequence.current) setLoadError(err instanceof Error ? err.message : 'Failed to load more campaigns.');
+    } finally {
+      if (requestId === requestSequence.current) setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, loading, page, search, statusFilter, totalCampaigns]);
+
+  const handleLoadMore = useInfiniteScrollTrigger(loadMoreCampaigns, loading || loadingMore, hasMore);
 
   const onRefresh = useCallback(() => {
     api.clearCache();
@@ -314,6 +343,7 @@ export default function CampaignsScreen() {
           searchValue={search}
           onSearchChange={setSearch}
           itemCount={campaigns.length}
+          totalCount={totalCampaigns}
           searchPlaceholder="Search campaigns..."
           primaryAction={perm.can('campaign:create') ? {
             label: 'New Campaign',
@@ -395,6 +425,8 @@ export default function CampaignsScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        scrollEventThrottle={300}
+        onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) handleLoadMore(); }}
       >
 
         {campaigns.map(c => (
@@ -534,6 +566,7 @@ export default function CampaignsScreen() {
           ))
         )}
 
+        {loadingMore ? <View style={{ padding: 14, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 6 }}>Loading more campaigns…</Text></View> : null}
         <View style={{ height: 40 }} />
       </ScrollView>
 

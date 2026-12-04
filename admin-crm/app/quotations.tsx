@@ -1554,13 +1554,25 @@ export default function QuotationsScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const pageLockRef = useRef(false);
+  const pageSize = 25;
+
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
+    pageLockRef.current = false;
+    setPage(1);
+    setHasMore(true);
     setLoading(true);
     try {
-      const res = await api.getQuotations(debouncedSearch, modeFilter);
+      const res = await api.getQuotations(debouncedSearch, modeFilter, 1, pageSize) as {
+        items: Quotation[]; total: number; page: number; limit: number; totalPages: number;
+      };
       if (requestId === loadRequestRef.current) {
-        setQuotations(res);
+        setQuotations(res.items || []);
+        setHasMore((res.page || 1) < (res.totalPages || 1));
         setLoadError('');
       }
     } catch (err: any) {
@@ -1573,6 +1585,33 @@ export default function QuotationsScreen() {
     }
   }, [debouncedSearch, modeFilter]);
 
+  const loadMore = useCallback(async () => {
+    if (pageLockRef.current || loading || loadingMore || !hasMore) return;
+    pageLockRef.current = true;
+    const requestId = loadRequestRef.current;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const res = await api.getQuotations(debouncedSearch, modeFilter, nextPage, pageSize) as {
+        items: Quotation[]; total: number; page: number; limit: number; totalPages: number;
+      };
+      if (requestId !== loadRequestRef.current) return;
+      setQuotations(prev => {
+        const ids = new Set(prev.map(item => item._id));
+        return [...prev, ...(res.items || []).filter(item => !ids.has(item._id))];
+      });
+      setPage(nextPage);
+      setHasMore(nextPage < (res.totalPages || nextPage));
+    } catch (err: any) {
+      setLoadError(err.message || 'Unable to load more quotations.');
+    } finally {
+      if (requestId === loadRequestRef.current) {
+        pageLockRef.current = false;
+        setLoadingMore(false);
+      }
+    }
+  }, [debouncedSearch, modeFilter, page, hasMore, loading, loadingMore]);
+
   useEffect(() => {
     load();
     return () => { loadRequestRef.current += 1; };
@@ -1581,11 +1620,7 @@ export default function QuotationsScreen() {
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     api.clearCache();
-    try {
-      await load();
-    } finally {
-      setRefreshing(false);
-    }
+    try { await load(); } finally { setRefreshing(false); }
   }, [load]);
 
   const columns: Column<Quotation>[] = [
@@ -1683,6 +1718,9 @@ export default function QuotationsScreen() {
             isLoading={loading}
             isRefreshing={refreshing}
             onRefresh={onRefresh}
+            onLoadMore={loadMore}
+            hasMore={hasMore}
+            isLoadingMore={loadingMore}
             onRowPress={(item) => { setSelectedInv(item); setDetailVisible(true); }}
             ListEmptyComponent={
               <EmptyState title={<>No quotations found</>}  />

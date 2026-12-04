@@ -3,6 +3,7 @@ import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { ListToolbar } from '../components/ListToolbar';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { useConfirm } from '../utils/ConfirmContext';
@@ -593,6 +594,10 @@ export default function PaymentsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   // Initial-load flag so DataTable can show its skeleton instead of an empty table.
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [paymentSummary, setPaymentSummary] = useState({ receive: 0, make: 0 });
   const [loadError, setLoadError] = useState('');
   const loadRequestRef = useRef(0);
   const [addVisible, setAddVisible] = useState(false);
@@ -617,15 +622,14 @@ export default function PaymentsScreen() {
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
-    setLoading(true);
+    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
     try {
-      const res = await api.getPayments(undefined, undefined, undefined, filterType);
+      const result = await api.getPayments(undefined, undefined, undefined, filterType, debouncedSearch, 1, 50);
       if (requestId !== loadRequestRef.current) return;
-      const filtered = res.filter(p =>
-        p.partyName.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-        (p.referenceNo && p.referenceNo.toLowerCase().includes(debouncedSearch.toLowerCase()))
-      );
-      setPayments(filtered);
+      setPayments(result.items || []);
+      setPaymentSummary(result.summary || { receive: 0, make: 0 });
+      setPage(result.page || 1);
+      setHasMore((result.page || 1) < (result.totalPages || 1));
       setLoadError('');
     } catch (err: any) {
       if (requestId === loadRequestRef.current) {
@@ -637,6 +641,29 @@ export default function PaymentsScreen() {
     }
   }, [debouncedSearch, filterType]);
 
+  const loadMorePayments = useCallback(async () => {
+    if (!hasMore || loadingMore || loading) return;
+    const requestId = loadRequestRef.current;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const result = await api.getPayments(undefined, undefined, undefined, filterType, debouncedSearch, nextPage, 50);
+      if (requestId !== loadRequestRef.current) return;
+      setPayments(previous => {
+        const ids = new Set(previous.map(payment => payment._id));
+        return [...previous, ...(result.items || []).filter((payment: Payment) => !ids.has(payment._id))];
+      });
+      setPage(nextPage);
+      setHasMore(nextPage < (result.totalPages || nextPage));
+      if (result.summary) setPaymentSummary(result.summary);
+    } catch (err: any) {
+      if (requestId === loadRequestRef.current) setLoadError(err.message || 'Unable to load more payments.');
+    } finally {
+      if (requestId === loadRequestRef.current) setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, loading, page, filterType, debouncedSearch]);
+
+  const handleLoadMorePayments = useInfiniteScrollTrigger(loadMorePayments, loading || loadingMore, hasMore);
   useEffect(() => {
     load();
     const sub = DeviceEventEmitter.addListener('payment_updated_event', () => load());
@@ -819,8 +846,8 @@ export default function PaymentsScreen() {
 
         {/* Financial Summary Cards */}
         {(() => {
-          const totalReceived = payments.filter(p => p.type === 'receive').reduce((sum, p) => sum + (p.amount || 0), 0);
-          const totalPaid = payments.filter(p => p.type === 'make').reduce((sum, p) => sum + (p.amount || 0), 0);
+          const totalReceived = paymentSummary.receive;
+          const totalPaid = paymentSummary.make;
           const netFlow = totalReceived - totalPaid;
           return (
             <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: Spacing.md, marginTop: 4, marginBottom: 8, flexWrap: 'wrap' }}>
@@ -855,6 +882,9 @@ export default function PaymentsScreen() {
             isLoading={loading}
             isRefreshing={refreshing}
             onRefresh={onRefresh}
+            onLoadMore={handleLoadMorePayments}
+            hasMore={hasMore}
+            isLoadingMore={loadingMore}
             onRowPress={(p) => { setSelectedPayment(p); setDetailVisible(true); }}
             ListEmptyComponent={
               <EmptyState 

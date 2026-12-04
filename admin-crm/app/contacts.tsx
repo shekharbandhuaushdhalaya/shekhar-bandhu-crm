@@ -340,6 +340,7 @@ export default function ContactsScreen() {
     const targetPage = resetPage ? 1 : page;
     setLoadError('');
     setLoading(true);
+    if (resetPage) setLoadingMore(false);
     try {
       const res = await api.getContacts(search, filterStage, targetPage, 25);
       if (requestId !== loadRequestRef.current) return;
@@ -363,21 +364,26 @@ export default function ContactsScreen() {
   useEffect(() => { load(true); }, [search, filterStage]);
 
   const handleLoadMore = async () => {
-    if (loadingMore || !hasMore) return;
+    if (loading || loadingMore || !hasMore) return;
+    const requestId = loadRequestRef.current;
     setLoadingMore(true);
     try {
       const nextPage = page + 1;
       const res = await api.getContacts(search, filterStage, nextPage, 25);
+      if (requestId !== loadRequestRef.current) return;
       const list = Array.isArray(res) ? res : (res?.data || []);
       const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
-      setContacts(prev => [...prev, ...list]);
+      setContacts(prev => {
+        const existingIds = new Set(prev.map(contact => contact._id));
+        return [...prev, ...list.filter((contact: Contact) => !existingIds.has(contact._id))];
+      });
       setPage(nextPage);
       setHasMore(nextPage < totalP || list.length === 25);
       setLoadError('');
     } catch (err: any) {
-      setLoadError(err?.message || 'Unable to load more contacts. Please try again.');
+      if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load more contacts. Please try again.');
     } finally {
-      setLoadingMore(false);
+      if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
   };
 
@@ -540,6 +546,7 @@ export default function ContactsScreen() {
             isRefreshing={refreshing}
             onRefresh={onRefresh}
             onLoadMore={hasMore ? handleLoadMore : undefined}
+            hasMore={hasMore}
             isLoadingMore={loadingMore}
           />
       </View>

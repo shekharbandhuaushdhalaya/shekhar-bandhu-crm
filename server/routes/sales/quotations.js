@@ -1,5 +1,6 @@
 const express = require('express');
 const Quotation = require('../../models/Quotation');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
@@ -17,19 +18,37 @@ const router = express.Router();
 // GET /api/quotations — List quotations
 router.get('/', authorize('quotation:view'), async (req, res) => {
   try {
-    const { search } = req.query;
+    const { search, filter: mode } = req.query;
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
+    if (typeof mode === 'string' && mode !== 'all') {
+      if (!['regular', 'pakka', 'cash'].includes(mode)) return res.status(400).json({ error: 'Invalid quotation mode filter' });
+      filter.mode = mode;
+    }
 
-    if (search) {
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const pattern = escapeRegex(safeSearch);
       filter.$or = [
-        { quotationNo: { $regex: search, $options: 'i' } },
-        { customerName: { $regex: search, $options: 'i' } },
-        { status: { $regex: search, $options: 'i' } },
+        { quotationNo: { $regex: pattern, $options: 'i' } },
+        { customerName: { $regex: pattern, $options: 'i' } },
+        { status: { $regex: pattern, $options: 'i' } },
       ];
     }
 
-    const quotations = await Quotation.find(filter).sort({ date: -1, createdAt: -1 }).lean();
-    res.json(quotations);
+    const query = Quotation.find(filter).sort({ date: -1, createdAt: -1 });
+    if (!hasPagination) {
+      const quotations = await query.lean();
+      return res.json(quotations);
+    }
+
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Quotation.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

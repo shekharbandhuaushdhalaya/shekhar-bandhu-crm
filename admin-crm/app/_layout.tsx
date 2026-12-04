@@ -19,6 +19,7 @@ import { ConfirmProvider } from '../utils/ConfirmContext';
 import LoginScreen from './login';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Sidebar, { SIDEBAR_WIDTH } from '../components/Sidebar';
+import WorkspaceNavigation from '../components/WorkspaceNavigation';
 import AyurvedicLoader from '../components/AyurvedicLoader';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getSocket } from '../utils/socket';
@@ -378,6 +379,8 @@ function MainLayout() {
       <TopHeader user={user} isOnline={isOnline} logout={logout} toggleSidebar={openSidebar} />
       
       <GlobalSearchModal visible={isSearchVisible} onClose={() => setIsSearchVisible(false)} />
+
+      <WorkspaceNavigation />
       
       <View style={[styles.mainContainer, { flexDirection: isDesktop ? 'row' : 'column' }]}>
         {isDesktop && (

@@ -1,4 +1,3 @@
-import { PageHeader } from './../components/PageHeader';
 import { DataTable, Column } from '../components/DataTable';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -13,6 +12,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export default function QueriesScreen() {
   const [queries, setQueries] = useState<ProductQuery[]>([]);
@@ -20,6 +20,12 @@ export default function QueriesScreen() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useState<'all' | 'pending' | 'contacted' | 'converted' | 'closed'>('all');
   const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [totalQueries, setTotalQueries] = useState(0);
+  const [statusCounts, setStatusCounts] = useState<Record<string, number>>({ all: 0, pending: 0, contacted: 0, converted: 0, closed: 0 });
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const loadRequestSequence = useRef(0);
@@ -30,21 +36,54 @@ export default function QueriesScreen() {
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestSequence.current;
+    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
     try {
-      const data = await api.getQueries();
-      if (requestId === loadRequestSequence.current) setQueries(data);
+      const result = await api.getQueries(1, 50, debouncedSearch, activeTab);
+      if (requestId === loadRequestSequence.current) {
+        setQueries(result.items || []);
+        setTotalQueries(result.total || 0);
+        setPage(result.page || 1);
+        setHasMore((result.page || 1) < (result.totalPages || 1));
+        setStatusCounts(result.statusCounts || { all: result.total || 0, pending: 0, contacted: 0, converted: 0, closed: 0 });
+      }
     } catch (err: any) {
       if (requestId === loadRequestSequence.current) {
         console.error(err);
         alert('Failed to load queries: ' + err.message);
       }
+    } finally {
+      if (requestId === loadRequestSequence.current) setLoading(false);
     }
-  }, []);
+  }, [debouncedSearch, activeTab]);
 
   useEffect(() => {
     load();
     return () => { loadRequestSequence.current += 1; };
   }, [load]);
+  const loadMore = useCallback(async () => {
+    if (!hasMore || loadingMore || loading) return;
+    const requestId = loadRequestSequence.current;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const result = await api.getQueries(nextPage, 50, debouncedSearch, activeTab);
+      if (requestId !== loadRequestSequence.current) return;
+      setQueries(previous => {
+        const ids = new Set(previous.map(query => query._id));
+        return [...previous, ...(result.items || []).filter((query: ProductQuery) => !ids.has(query._id))];
+      });
+      setPage(nextPage);
+      setHasMore(nextPage < (result.totalPages || nextPage));
+      setTotalQueries(result.total || totalQueries);
+      if (result.statusCounts) setStatusCounts(result.statusCounts);
+    } catch (err: any) {
+      if (requestId === loadRequestSequence.current) alert('Failed to load more queries: ' + err.message);
+    } finally {
+      if (requestId === loadRequestSequence.current) setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, loading, page, debouncedSearch, activeTab, totalQueries]);
+
+  const handleLoadMore = useInfiniteScrollTrigger(loadMore, loading || loadingMore, hasMore);
 
   const onRefresh = useCallback(async () => {
     const refreshId = ++refreshRequestSequence.current;
@@ -111,16 +150,12 @@ export default function QueriesScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader 
-        title="Customer Queries" 
-        subtitle="Manage leads, inquiries, and customer support tickets."
-      />
       {/* Search Bar Container with Status Dropdown Inside */}
       <ListToolbar
         searchValue={search}
         onSearchChange={setSearch}
-        itemCount={filteredQueries ? filteredQueries.length : 0}
-        totalCount={queries ? queries.length : 0}
+        itemCount={filteredQueries.length}
+        totalCount={totalQueries}
         searchPlaceholder="Search queries by name, product, text..."
         renderFilters={() => (
           Platform.OS === 'web' ? (
@@ -129,11 +164,11 @@ export default function QueriesScreen() {
               onChange={(e: any) => setActiveTab(e.target.value)}
               style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: 6, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', height: 34, cursor: 'pointer' } as any}
             >
-              <option value="all">All Statuses ({queries.length})</option>
-              <option value="pending">Pending ({queries.filter(q => q.status === 'pending').length})</option>
-              <option value="contacted">Contacted ({queries.filter(q => q.status === 'contacted').length})</option>
-              <option value="converted">Converted ({queries.filter(q => q.status === 'converted').length})</option>
-              <option value="closed">Closed ({queries.filter(q => q.status === 'closed').length})</option>
+              <option value="all">All Statuses ({statusCounts.all || 0})</option>
+              <option value="pending">Pending ({statusCounts.pending || 0})</option>
+              <option value="contacted">Contacted ({statusCounts.contacted || 0})</option>
+              <option value="converted">Converted ({statusCounts.converted || 0})</option>
+              <option value="closed">Closed ({statusCounts.closed || 0})</option>
             </select>
           ) : (
             <View style={{ width: 180 }}>
@@ -159,6 +194,8 @@ export default function QueriesScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        scrollEventThrottle={300}
+        onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) handleLoadMore(); }}
       >
         {filteredQueries.map(q => (
           <View key={q._id} style={[styles.queryCard, { borderLeftColor: getStatusColor(q.status), borderLeftWidth: 4 }]}>
@@ -269,7 +306,9 @@ export default function QueriesScreen() {
           </View>
         ))}
 
-        {filteredQueries.length === 0 && (
+        {loading && queries.length === 0 ? <View style={{ padding: 24, alignItems: 'center' }}><ActivityIndicator color={colors.primary} /><Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 8 }}>Loading queries…</Text></View> : null}
+        {loadingMore ? <View style={{ padding: 14, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 6 }}>Loading more queries…</Text></View> : null}
+        {!loading && filteredQueries.length === 0 && (
           <EmptyState title={<>No Queries Found</>} message={<>
               {activeTab === 'all' 
                 ? 'No inquiries have been submitted yet.' 

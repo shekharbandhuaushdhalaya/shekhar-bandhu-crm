@@ -15,6 +15,7 @@ import { ListToolbar } from '../components/ListToolbar';
 import { useConfirm } from '../utils/ConfirmContext';
 import { usePermission } from '../utils/permissions';
 import { AppModal } from '../components/AppModal';
+import { InfiniteScrollList } from '../components/InfiniteScrollList';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote) => {
@@ -149,30 +150,48 @@ export default function CreditNotesPage() {
   const [notes, setNotes] = useState<CreditNote[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const fetchRequestRef = useRef(0);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
   const [filterType, setFilterType] = useState('all');
   const [showModal, setShowModal] = useState(false);
 
-  const fetchNotes = useCallback(async () => {
+  const fetchNotes = useCallback(async (requestedPage = 1) => {
     const requestId = ++fetchRequestRef.current;
+    if (requestedPage === 1) setLoading(true);
+    else setLoadingMore(true);
     try {
-      setLoading(true);
-      const res = await api.getCreditNotes(debouncedSearch, filterType);
-      if (requestId === fetchRequestRef.current) {
-        setNotes(res || []);
-        setLoadError('');
-      }
+      const response = await api.getCreditNotes(debouncedSearch, filterType, { page: requestedPage, limit: 30 });
+      if (requestId !== fetchRequestRef.current) return;
+      const result = Array.isArray(response)
+        ? { items: response, total: response.length, totalPages: 1 }
+        : response;
+      setNotes(current => requestedPage === 1 ? result.items : [
+        ...current,
+        ...result.items.filter(item => !current.some(existing => existing._id === item._id)),
+      ]);
+      setPage(requestedPage);
+      setHasMore(requestedPage < result.totalPages);
+      setLoadError('');
     } catch (err: any) {
       if (requestId === fetchRequestRef.current) {
         setLoadError(err.message || 'Unable to load credit/debit notes. Please retry.');
         console.error('Error fetching credit notes:', err);
       }
     } finally {
-      if (requestId === fetchRequestRef.current) setLoading(false);
+      if (requestId === fetchRequestRef.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   }, [debouncedSearch, filterType]);
+
+  const loadMoreNotes = useCallback(() => {
+    if (!loadingMore && hasMore && !loading) fetchNotes(page + 1);
+  }, [fetchNotes, hasMore, loading, loadingMore, page]);
 
   useEffect(() => {
     fetchNotes();
@@ -257,11 +276,11 @@ export default function CreditNotesPage() {
         {/* Summary Stats */}
         <View style={styles.summaryRow}>
           <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
-            <Text style={[styles.statLabel, { color: colors.success }]}>Credit notes</Text>
+            <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
             <Text style={[styles.statValue, { color: colors.success }]}>₹{totalCreditAmt.toLocaleString('en-IN')}</Text>
           </View>
           <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
-            <Text style={[styles.statLabel, { color: colors.danger }]}>Debit notes</Text>
+            <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
             <Text style={[styles.statValue, { color: colors.danger }]}>₹{totalDebitAmt.toLocaleString('en-IN')}</Text>
           </View>
         </View>
@@ -269,47 +288,33 @@ export default function CreditNotesPage() {
         {loadError ? (
           <View style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <Text style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-            <TouchableOpacity onPress={fetchNotes}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => fetchNotes(1)}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text></TouchableOpacity>
           </View>
         ) : null}
 
         {/* Notes List */}
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 80 }}
-          refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchNotes} tintColor={colors.primary} />}
-        >
-          {notes.map(note => {
+        <InfiniteScrollList
+          data={notes}
+          keyExtractor={(note) => note._id}
+          renderItem={({ item: note }) => {
             const isCredit = note.type === 'credit_note';
             return (
-              <View key={note._id} style={[styles.card, { borderLeftColor: isCredit ? colors.success : colors.danger }]}>
+              <View style={[styles.card, { borderLeftColor: isCredit ? colors.success : colors.danger }]}>
                 <View style={styles.cardHeader}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Text style={styles.cardTitle}>{note.noteNo}</Text>
-                    <StatusPill  label={<>
-                        {isCredit ? 'CREDIT NOTE' : 'DEBIT NOTE'}
-                      </>} tone={isCredit ? 'success' : 'danger'} />
+                    <StatusPill label={isCredit ? 'CREDIT NOTE' : 'DEBIT NOTE'} tone={isCredit ? 'success' : 'danger'} />
                   </View>
-
-                  <StatusPill  label={<>
-                      {note.status.toUpperCase()}
-                    </>} status={note.status} />
+                  <StatusPill label={note.status.toUpperCase()} status={note.status} />
                 </View>
-
                 <Text style={styles.cardSub}>
                   Party: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{note.partyName}</Text> ({note.partyType})
                 </Text>
-
-                {!!note.invoiceNo && (
-                  <Text style={styles.metaText}>Linked Invoice: {note.invoiceNo}</Text>
-                )}
-
+                {!!note.invoiceNo && <Text style={styles.metaText}>Linked Invoice: {note.invoiceNo}</Text>}
                 <Text style={[styles.cardAmount, { color: isCredit ? colors.success : colors.danger }]}>
                   {isCredit ? '- ' : '+ '}₹{(note.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </Text>
-
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
-
                 <View style={styles.cardActions}>
                   <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => printCreditNote(note)}>
                     <Ionicons name="print-outline" size={14} color="#fff" />
@@ -330,12 +335,15 @@ export default function CreditNotesPage() {
                 </View>
               </View>
             );
-          })}
-
-          {!loading && notes.length === 0 && (
-            <EmptyState title={<>No Credit / Debit Notes recorded.</>}  />
-          )}
-        </ScrollView>
+          }}
+          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 80, flexGrow: 1 }}
+          refreshControl={<RefreshControl refreshing={loading && !loadingMore} onRefresh={() => fetchNotes(1)} tintColor={colors.primary} />}
+          onLoadMore={loadMoreNotes}
+            hasMore={hasMore}
+          isLoading={loading}
+          isLoadingMore={loadingMore}
+          ListEmptyComponent={!loading ? <EmptyState title="No Credit / Debit Notes recorded." /> : null}
+        />
 
         {/* Pinned FAB */}
         <TouchableOpacity style={styles.fab} onPress={() => setShowModal(true)}>

@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleS
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { StatusPill, EmptyState } from '../components/WorkspacePrimitives';
+import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -29,6 +30,8 @@ export default function PurchaseRequisitionsScreen() {
   const canView = permission.can('vendor:view'); const canReview = permission.can('vendor:edit');
   const [items, setItems] = useState<Requisition[]>([]); const [status, setStatus] = useState('pending_approval');
   const [loading, setLoading] = useState(true); const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1); const [totalPages, setTotalPages] = useState(1);
   const [error, setError] = useState(''); const [selected, setSelected] = useState<Requisition | null>(null);
   const loadRequestSequence = useRef(0);
   const quoteRequestSequence = useRef(0);
@@ -52,16 +55,27 @@ export default function PurchaseRequisitionsScreen() {
   const load = useCallback(async (refresh = false) => {
     const requestId = ++loadRequestSequence.current;
     if (!canView) { setLoading(false); setRefreshing(false); return; }
-    refresh ? setRefreshing(true) : setLoading(true); setError('');
+    if (refresh) { setRefreshing(true); if (page !== 1) setPage(1); }
+    if (page === 1 && !refresh) setLoading(true);
+    if (page > 1 && !refresh) setLoadingMore(true);
+    setError('');
     try {
-      const result = await api.getPurchaseRequisitions({ status, page: 1, limit: 50 });
-      if (requestId === loadRequestSequence.current) setItems(result.items || []);
+      const result = await api.getPurchaseRequisitions({ status, page: refresh ? 1 : page, limit: 50 });
+      if (requestId === loadRequestSequence.current) {
+        setItems(previous => {
+          if (refresh || page === 1) return result.items || [];
+          const merged = new Map(previous.map(item => [item._id, item]));
+          (result.items || []).forEach((item: Requisition) => merged.set(item._id, item));
+          return Array.from(merged.values());
+        });
+        setTotalPages(Math.max(1, result.totalPages || 1));
+      }
     } catch (e: any) {
       if (requestId === loadRequestSequence.current) setError(e?.message || 'Unable to load purchase requisitions');
     } finally {
-      if (requestId === loadRequestSequence.current) { setLoading(false); setRefreshing(false); }
+      if (requestId === loadRequestSequence.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); }
     }
-  }, [canView, status]);
+  }, [canView, status, page]);
   useEffect(() => { load(); }, [load]);
 
   const runAction = async (action: () => Promise<any>) => {
@@ -105,14 +119,24 @@ export default function PurchaseRequisitionsScreen() {
 
     {canCreate ? <Pressable onPress={openCreate} style={styles.primary}><Text style={styles.primaryText}>+ Create requisition</Text></Pressable> : null}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-      {STATUSES.map(option => <Pressable key={option.value} onPress={() => setStatus(option.value)} style={[styles.chip, status === option.value && styles.chipActive]}><Text style={[styles.chipText, status === option.value && styles.chipTextActive]}>{option.label}</Text></Pressable>)}
+      {STATUSES.map(option => <Pressable key={option.value} onPress={() => { setStatus(option.value); setPage(1); }} style={[styles.chip, status === option.value && styles.chipActive]}><Text style={[styles.chipText, status === option.value && styles.chipTextActive]}>{option.label}</Text></Pressable>)}
     </ScrollView>
     <Text style={styles.count}>{items.length} requisition{items.length === 1 ? '' : 's'} shown</Text>
     {error ? <Text style={styles.error}>{error}</Text> : null}
     {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> :
-      <ScrollView contentContainerStyle={styles.list} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}>
-        {items.length === 0 ? <EmptyState title="No requisitions found" message="There are no requisitions in this status." /> : items.map(item =>
-          <Pressable key={item._id} onPress={() => setSelected(item)} style={styles.card}>
+      <InfiniteScrollList
+        data={items}
+        keyExtractor={item => item._id}
+        contentContainerStyle={styles.list}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setPage(1); setRefreshing(true); }} />}
+        onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
+            hasMore={page < totalPages}
+        loadMoreThreshold={0.45}
+        ListEmptyComponent={<EmptyState title="No requisitions found" message="There are no requisitions in this status." />}
+        isLoadingMore={loadingMore}
+        loadingMessage="Loading more requisitions…"
+        renderItem={({ item }) => (
+          <Pressable onPress={() => setSelected(item)} style={styles.card}>
             <View style={styles.cardTop}><View style={{ flex: 1 }}><Text style={styles.number}>{item.requisitionNo}</Text><Text style={styles.department}>{item.department}</Text></View><StatusPill label={item.status.replaceAll('_', ' ')} status={item.status} /></View>
             <Text style={styles.meta}>Requested by: {item.requestedByName || '—'} · {item.items?.length || 0} line(s)</Text>
             <Text style={styles.meta}>Required by: {dateLabel(item.requiredByDate)}</Text>
@@ -122,8 +146,9 @@ export default function PurchaseRequisitionsScreen() {
               {item.status === 'pending_approval' && canReview && (!user?.id || String(item.requestedByUserId) !== String(user.id)) ? <Pressable disabled={reviewBusy} onPress={() => { setSelected(item); setRejectReason(''); setRejectOpen(true); }} style={[styles.action, styles.rejectAction]}><Text style={styles.rejectText}>Reject</Text></Pressable> : null}
               {item.status === 'approved' ? <Pressable onPress={() => openQuotes(item)} style={styles.action}><Text style={styles.actionText}>Compare quotations</Text></Pressable> : null}
             </View>
-          </Pressable>)}
-      </ScrollView>}
+          </Pressable>
+        )}
+      />}
     <Modal visible={createOpen} animationType="slide" onRequestClose={() => setCreateOpen(false)}>
       <View style={styles.modal}>
         <View style={styles.modalHeader}><Text style={styles.modalTitle}>New purchase requisition</Text><Pressable onPress={() => setCreateOpen(false)}><Ionicons name="close" size={24} color={colors.text.primary} /></Pressable></View>

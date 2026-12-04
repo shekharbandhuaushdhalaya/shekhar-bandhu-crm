@@ -1,5 +1,6 @@
 const express = require('express');
 const CreditNote = require('../../models/CreditNote');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const Customer = require('../../models/Customer');
 const Vendor = require('../../models/Vendor');
 const Invoice = require('../../models/Invoice');
@@ -96,16 +97,31 @@ const router = express.Router();
 router.get('/', authorize('invoice:view'), async (req, res) => {
   try {
     const { search, type, partyType, status } = req.query;
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 30));
     const filter = {};
-    if (search) filter.$or = [
-      { noteNo: { $regex: search, $options: 'i' } },
-      { partyName: { $regex: search, $options: 'i' } },
-      { invoiceNo: { $regex: search, $options: 'i' } },
-    ];
-    if (type && type !== 'all') filter.type = type;
-    if (partyType && partyType !== 'all') filter.partyType = partyType;
-    if (status && status !== 'all') filter.status = status;
-    res.json(await CreditNote.find(filter).sort({ date: -1, createdAt: -1 }).lean());
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const searchPattern = escapeRegex(safeSearch);
+      filter.$or = [
+        { noteNo: { $regex: searchPattern, $options: 'i' } },
+        { partyName: { $regex: searchPattern, $options: 'i' } },
+        { invoiceNo: { $regex: searchPattern, $options: 'i' } },
+      ];
+    }
+    if (typeof type === 'string' && type !== 'all' && type.length <= 40) filter.type = type;
+    if (typeof partyType === 'string' && partyType !== 'all' && partyType.length <= 40) filter.partyType = partyType;
+    if (typeof status === 'string' && status !== 'all' && status.length <= 40) filter.status = status;
+    const query = CreditNote.find(filter).sort({ date: -1, createdAt: -1 });
+    if (paginated) {
+      const [items, total] = await Promise.all([
+        query.skip((page - 1) * limit).limit(limit).lean(),
+        CreditNote.countDocuments(filter),
+      ]);
+      return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+    }
+    res.json(await query.lean());
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

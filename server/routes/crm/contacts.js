@@ -6,6 +6,7 @@ const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
+const { escapeRegex } = require('../../utils/escapeRegex');
 
 const router = express.Router();
 
@@ -14,45 +15,43 @@ router.get('/', authorize('contact:view'), async (req, res) => {
   try {
     const { search, stage, page, limit } = req.query;
     const filter = {};
-
-    if (search) {
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const searchPattern = escapeRegex(safeSearch);
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { company: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
+        { name: { $regex: searchPattern, $options: 'i' } },
+        { company: { $regex: searchPattern, $options: 'i' } },
+        { email: { $regex: searchPattern, $options: 'i' } },
       ];
     }
-
-    if (stage && stage !== 'all') {
-      filter.stage = stage;
-    }
-
-    const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
-    const isPaginated = !isNaN(pageNum) && pageNum > 0;
-
+    const allowedStages = Contact.schema.path('stage').enumValues;
+    if (typeof stage === 'string' && stage !== 'all' && allowedStages.includes(stage)) filter.stage = stage;
+    const isPaginated = page !== undefined || limit !== undefined;
+    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 50));
     let query = Contact.find(filter)
       .select('name company email phone stage dealValue interactions createdAt updatedAt')
       .sort({ createdAt: -1 });
-
-    if (isPaginated) {
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    }
-
-    const contacts = await query.lean();
-
-    if (isPaginated) {
-      const total = await Contact.countDocuments(filter);
-      return res.json({
-        data: contacts,
-        total,
-        page: pageNum,
-        limit: limitNum,
-        totalPages: Math.ceil(total / limitNum)
-      });
-    }
-
-    res.json(contacts);
+    if (!isPaginated) return res.json(await query.lean());
+    query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
+    const [contacts, total, stageRows] = await Promise.all([
+      query.lean(),
+      Contact.countDocuments(filter),
+      Contact.aggregate([
+        { $match: filter },
+        { $group: { _id: '$stage', count: { $sum: 1 }, dealValue: { $sum: '$dealValue' } } },
+      ]),
+    ]);
+    const byStage = Object.fromEntries(stageRows.map(row => [row._id, { count: row.count, dealValue: row.dealValue }]));
+    const totalPipeline = Object.entries(byStage).reduce((sum, [key, value]) => sum + (key !== 'won' && key !== 'lost' ? value.dealValue : 0), 0);
+    res.json({
+      data: contacts,
+      total,
+      page: pageNum,
+      limit: limitNum,
+      totalPages: Math.ceil(total / limitNum),
+      summary: { totalLeads: total, totalPipeline, wonTotal: byStage.won?.dealValue || 0, byStage },
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

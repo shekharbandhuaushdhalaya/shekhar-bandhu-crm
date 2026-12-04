@@ -2,6 +2,7 @@ const express = require('express');
 const { authorize } = require('../../middleware/authorize');
 const router = express.Router();
 const Complaint = require('../../models/Complaint');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
@@ -17,16 +18,28 @@ async function nextComplaintNo() {
 router.get('/', authorize('quality:view'), async (req, res) => {
   try {
     const { status, type, search } = req.query;
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
-    if (status && status !== 'all') filter.status = status;
-    if (type && type !== 'all') filter.type = type;
-    if (search) filter.$or = [
-      { customerName: new RegExp(search, 'i') },
-      { complaintNo: new RegExp(search, 'i') },
-      { invoiceNo: new RegExp(search, 'i') },
-    ];
-    const complaints = await Complaint.find(filter).sort({ createdAt: -1 });
-    res.json(complaints);
+    if (typeof status === 'string' && status !== 'all' && status.length <= 40) filter.status = status;
+    if (typeof type === 'string' && type !== 'all' && type.length <= 40) filter.type = type;
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const searchPattern = new RegExp(escapeRegex(safeSearch), 'i');
+      filter.$or = [
+        { customerName: searchPattern },
+        { complaintNo: searchPattern },
+        { invoiceNo: searchPattern },
+      ];
+    }
+    const query = Complaint.find(filter).sort({ createdAt: -1 });
+    if (!hasPagination) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Complaint.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

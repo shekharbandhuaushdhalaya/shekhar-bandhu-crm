@@ -1714,7 +1714,7 @@ export default function CustomersScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
-        <PageHeader title="Customers" subtitle="Manage customer profiles, balances and account activity." />
+
         <View style={{ zIndex: 1100, position: 'relative' }}>
           <ListToolbar
             searchValue={search}
@@ -1785,6 +1785,7 @@ export default function CustomersScreen() {
             onLoadMore={page < totalPages ? () => {
               if (!loadingMore) setPage(p => p + 1);
             } : undefined}
+            hasMore={page < totalPages}
             isLoadingMore={loadingMore}
             onRowPress={(c) => { setSelectedCust(c); setLedgerVisible(true); }}
             ListEmptyComponent={

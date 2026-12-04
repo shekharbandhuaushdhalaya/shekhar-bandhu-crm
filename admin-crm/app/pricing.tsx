@@ -12,8 +12,9 @@ import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useToast } from '../utils/ToastContext';
 import { DataTable, Column } from '../components/DataTable';
-import { PageHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
+import { useDebouncedValue } from '../utils/useDebouncedValue';
 
 type PricingRow = {
   _id: string;
@@ -34,6 +35,12 @@ type PricingRow = {
   saving: boolean;
 };
 
+const toPricingRow = (p: any): PricingRow => ({
+  _id: p._id, name: p.name, sku: p.sku, size: p.size || '', category: p.category || 'General',
+  price: p.price ?? 0, discount: p.discount ?? 0, discountLabel: p.discountLabel ?? '', websitePromoActive: p.websitePromoActive ?? false,
+  editPrice: String(p.price ?? 0), editDiscount: String(p.discount ?? 0), editLabel: p.discountLabel ?? '', editPromo: p.websitePromoActive ?? false,
+  dirty: false, saving: false,
+});
 export default function PricingScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -45,6 +52,11 @@ export default function PricingScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [totalProducts, setTotalProducts] = useState(0);
   const [saveAllLoading, setSaveAllLoading] = useState(false);
   const loadRequestSequence = useRef(0);
 
@@ -52,26 +64,19 @@ export default function PricingScreen() {
 
   const fetchProducts = useCallback(async () => {
     const requestId = ++loadRequestSequence.current;
+    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
     try {
-      const products: any[] = await api.getProducts();
+      const result = await api.getProducts(debouncedSearch, '', 1, 50);
       if (requestId !== loadRequestSequence.current) return;
-      setRows(products.map(p => ({
-        _id: p._id,
-        name: p.name,
-        sku: p.sku,
-        size: p.size || '',
-        category: p.category || 'General',
-        price: p.price ?? 0,
-        discount: p.discount ?? 0,
-        discountLabel: p.discountLabel ?? '',
-        websitePromoActive: p.websitePromoActive ?? false,
-        editPrice: String(p.price ?? 0),
-        editDiscount: String(p.discount ?? 0),
-        editLabel: p.discountLabel ?? '',
-        editPromo: p.websitePromoActive ?? false,
-        dirty: false,
-        saving: false,
-      })));
+      const firstPage = (result.data || []).map(toPricingRow);
+      setRows(previous => {
+        const merged = new Map<string, PricingRow>(firstPage.map((row: PricingRow) => [row._id, row] as [string, PricingRow]));
+        previous.filter(row => row.dirty).forEach(row => merged.set(row._id, row));
+        return Array.from(merged.values());
+      });
+      setTotalProducts(result.total || 0);
+      setPage(result.page || 1);
+      setHasMore((result.page || 1) < (result.totalPages || 1));
     } catch (e: any) {
       if (requestId === loadRequestSequence.current) showToast(e.message || 'Failed to load products', 'error');
     } finally {
@@ -80,12 +85,36 @@ export default function PricingScreen() {
         setRefreshing(false);
       }
     }
-  }, []);
+  }, [debouncedSearch, showToast]);
 
   useEffect(() => {
     fetchProducts();
     return () => { loadRequestSequence.current += 1; };
   }, [fetchProducts]);
+  const loadMoreProducts = useCallback(async () => {
+    if (!hasMore || loadingMore || loading) return;
+    const requestId = loadRequestSequence.current;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const result = await api.getProducts(debouncedSearch, '', nextPage, 50);
+      if (requestId !== loadRequestSequence.current) return;
+      setRows(previous => {
+        const merged = new Map<string, PricingRow>(previous.map(row => [row._id, row] as [string, PricingRow]));
+        (result.data || []).map(toPricingRow).forEach((row: PricingRow) => { if (!merged.get(row._id)?.dirty) merged.set(row._id, row); });
+        return Array.from(merged.values());
+      });
+      setPage(nextPage);
+      setHasMore(nextPage < (result.totalPages || nextPage));
+      setTotalProducts(result.total || totalProducts);
+    } catch (e: any) {
+      if (requestId === loadRequestSequence.current) showToast(e.message || 'Failed to load more products', 'error');
+    } finally {
+      if (requestId === loadRequestSequence.current) setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, loading, page, debouncedSearch, totalProducts, showToast]);
+
+  const handleLoadMoreProducts = useInfiniteScrollTrigger(loadMoreProducts, loading || loadingMore, hasMore);
 
   const onRefresh = () => { api.clearCache(); setRefreshing(true); fetchProducts(); };
 
@@ -276,10 +305,6 @@ export default function PricingScreen() {
 
   return (
     <View style={styles.container}>
-      <PageHeader
-        title="Pricing & Discounts"
-        subtitle="Manage product pricing, discount logic, and promos."
-      />
       {/* Stats Strip with Integrated Save All Button */}
       <View style={styles.statsStrip}>
         <View style={styles.statCard}>
@@ -321,6 +346,7 @@ export default function PricingScreen() {
           searchValue={search}
           onSearchChange={setSearch}
           itemCount={filteredRows.length}
+          totalCount={totalProducts}
           searchPlaceholder="Search by name, SKU or category..."
         />
       </View>
@@ -333,6 +359,9 @@ export default function PricingScreen() {
           isLoading={loading}
           isRefreshing={refreshing}
           onRefresh={onRefresh}
+          onLoadMore={handleLoadMoreProducts}
+          hasMore={hasMore}
+          isLoadingMore={loadingMore}
           rowStyle={(item) => item.dirty ? { borderLeftWidth: 3, borderLeftColor: colors.warning } : {}}
           ListEmptyComponent={
             <EmptyState title={<>No products match your search.</>}  />

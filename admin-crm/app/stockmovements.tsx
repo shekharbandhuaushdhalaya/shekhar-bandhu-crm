@@ -25,26 +25,51 @@ export default function StockMovementsArchive() {
   const [rows, setRows] = useState<StockMovement[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const loadRequestRef = useRef(0);
 
-  const load = useCallback(async (refresh = false) => {
+  const load = useCallback(async (refresh = false, requestedPage = 1) => {
     const requestId = ++loadRequestRef.current;
-    if (refresh) setRefreshing(true); else setLoading(true);
+    if (requestedPage === 1) {
+      if (refresh) setRefreshing(true); else setLoading(true);
+    } else {
+      setLoadingMore(true);
+    }
     setError('');
     try {
-      const result = await api.getStockMovements({ search: search.trim() || undefined });
-      if (requestId === loadRequestRef.current) setRows(result);
+      const response = await api.getStockMovements({
+        search: search.trim() || undefined,
+        page: requestedPage,
+        limit: 30,
+      });
+      if (requestId !== loadRequestRef.current) return;
+      const result = Array.isArray(response)
+        ? { items: response, totalPages: 1 }
+        : response;
+      setRows(current => requestedPage === 1 ? result.items : [
+        ...current,
+        ...result.items.filter(item => !current.some(existing => existing._id === item._id)),
+      ]);
+      setPage(requestedPage);
+      setHasMore(requestedPage < result.totalPages);
     } catch (e: any) {
       if (requestId === loadRequestRef.current) setError(e.message || 'Unable to load historical stock movements');
     } finally {
       if (requestId === loadRequestRef.current) {
         setLoading(false);
+        setLoadingMore(false);
         setRefreshing(false);
       }
     }
   }, [search]);
+
+  const loadMore = useCallback(() => {
+    if (!loading && !loadingMore && hasMore) load(false, page + 1);
+  }, [hasMore, load, loading, loadingMore, page]);
 
   useFocusEffect(useCallback(() => {
     load(false);
@@ -92,8 +117,11 @@ export default function StockMovementsArchive() {
             columns={columns}
             keyExtractor={(item) => item._id}
             isLoading={loading}
+            isLoadingMore={loadingMore}
+            onLoadMore={loadMore}
+            hasMore={hasMore}
             isRefreshing={refreshing}
-            onRefresh={() => load(true)}
+            onRefresh={() => load(true, 1)}
             ListEmptyComponent={<EmptyState icon="archive-outline" title="No historical stock movements" message="New physical transactions are recorded in their authoritative modules instead." />}
           />
         </View>

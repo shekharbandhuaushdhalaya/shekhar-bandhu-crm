@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const router = express.Router();
 const Sample = require('../../models/Sample');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
 const Warehouse = require('../../models/Warehouse');
@@ -68,14 +69,27 @@ async function consumeWarehouseStock({ warehouse, item, sampleNo, givenTo, actor
 router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
     const { status, search } = req.query;
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
-    if (status && status !== 'all') filter.status = status;
-    if (search) filter.$or = [
-      { givenTo: new RegExp(String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
-      { sampleNo: new RegExp(String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
-      { location: new RegExp(String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') },
-    ];
-    res.json(await Sample.find(filter).sort({ createdAt: -1 }).lean());
+    if (typeof status === 'string' && status !== 'all' && status.length <= 40) filter.status = status;
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const searchPattern = new RegExp(escapeRegex(safeSearch), 'i');
+      filter.$or = [
+        { givenTo: searchPattern },
+        { sampleNo: searchPattern },
+        { location: searchPattern },
+      ];
+    }
+    const query = Sample.find(filter).sort({ createdAt: -1 });
+    if (!hasPagination) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Sample.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

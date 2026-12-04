@@ -113,8 +113,18 @@ router.post('/returns/:id/reverse', authorize('salesreturn:reverse'), idempotenc
   } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'RETURN_REVERSE_FAILED' }); }
 });
 router.get('/returns', authorize('salesreturn:view'), async (req, res) => {
-  try { res.json(await SalesReturn.find({}).sort({ createdAt: -1 }).limit(200).lean()); }
-  catch (error) { res.status(500).json({ error: error.message }); }
+  try {
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const query = SalesReturn.find({}).sort({ createdAt: -1 });
+    if (!hasPagination) return res.json(await query.limit(200).lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      SalesReturn.countDocuments({})
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+  } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
 router.get('/schemes', authorize('pricing:view'), async (req, res) => res.json(await SalesScheme.find({}).sort({ createdAt: -1 }).lean()));

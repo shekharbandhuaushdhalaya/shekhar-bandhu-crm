@@ -58,6 +58,9 @@ async function verifyMrAccess(req, targetMrId) {
 router.get('/', authorize('mr:view'), async (req, res) => {
   try {
     const { search, active } = req.query;
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
     if (active === 'true') filter.isActive = true;
     if (active === 'false') filter.isActive = false;
@@ -69,11 +72,16 @@ router.get('/', authorize('mr:view'), async (req, res) => {
         { territory: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
-    const mrs = await MedicalRepresentative.find(filter)
+    const query = MedicalRepresentative.find(filter)
       .populate('reportingTo', 'name email')
-      .sort({ createdAt: -1 })
-      .lean();
-    res.json(mrs);
+      .sort({ createdAt: -1 });
+    if (!hasPagination) return res.json(await query.lean());
+
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      MedicalRepresentative.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -169,14 +177,24 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
 router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
-    const { entityType, active = 'true', area, territory } = req.query;
+    const { entityType, active = 'true', area, territory, page } = req.query;
+    const hasPagination = page !== undefined;
+    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = { mrId: req.params.mrId };
     if (active !== 'all') filter.isActive = active === 'true';
-    if (entityType) filter.entityType = entityType;
-    if (area) filter.area = { $regex: String(area).trim(), $options: 'i' };
-    if (territory) filter.territory = { $regex: String(territory).trim(), $options: 'i' };
-    const data = await MrAssignment.find(filter).sort({ priority: 1, area: 1, entityName: 1 }).lean();
-    res.json(data);
+    if (typeof entityType === 'string' && entityType.length <= 40) filter.entityType = entityType;
+    const safeArea = typeof area === 'string' ? area.trim().slice(0, 100) : '';
+    const safeTerritory = typeof territory === 'string' ? territory.trim().slice(0, 100) : '';
+    if (safeArea) filter.area = { $regex: escapeRegex(safeArea), $options: 'i' };
+    if (safeTerritory) filter.territory = { $regex: escapeRegex(safeTerritory), $options: 'i' };
+    const query = MrAssignment.find(filter).sort({ priority: 1, area: 1, entityName: 1 });
+    if (!hasPagination) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((pageNum - 1) * limitNum).limit(limitNum).lean(),
+      MrAssignment.countDocuments(filter)
+    ]);
+    res.json({ items, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
   } catch (err) { sendInternalError(err, req, res); }
 });
 
@@ -218,18 +236,24 @@ router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), as
 
 router.get('/:mrId/attendance', authorize('mr:view'), async (req, res) => {
   try {
-    const { from, to, limit = 50 } = req.query;
+    const { from, to, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
     if (from || to) {
       filter.date = {};
       if (from) filter.date.$gte = new Date(from);
       if (to) filter.date.$lte = new Date(to);
     }
-    const logs = await MrDailyLog.find(filter)
-      .sort({ date: -1 })
-      .limit(parseInt(limit))
-      .lean();
-    res.json(logs);
+    const hasPagination = page !== undefined;
+    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
+    let query = MrDailyLog.find(filter).sort({ date: -1 });
+    
+    if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
+    else query = query.limit(Number.parseInt(limit, 10) || 50); // legacy un-paginated behaviour
+    const items = await query.lean();
+    if (!hasPagination) return res.json(items);
+    const total = await MrDailyLog.countDocuments(filter);
+    res.json({ items, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -316,19 +340,24 @@ router.post('/:mrId/checkout', authorize('mr:attendance'), idempotency, async (r
 
 router.get('/:mrId/visits', authorize('mr:view'), async (req, res) => {
   try {
-    const { from, to, limit = 100 } = req.query;
+    const { from, to, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
     if (from || to) {
       filter.date = {};
       if (from) filter.date.$gte = new Date(from);
       if (to) filter.date.$lte = new Date(to);
     }
-    const visits = await MrVisit.find(filter)
-      .sort({ date: -1, 'checkIn.time': -1 })
-      .limit(parseInt(limit))
-      .populate('sampleDetails.productId', 'name sku')
-      .lean();
-    res.json(visits);
+    const hasPagination = page !== undefined;
+    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
+    let query = MrVisit.find(filter).sort({ date: -1, 'checkIn.time': -1 });
+    query = query.populate('sampleDetails.productId', 'name sku');
+    if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
+    else query = query.limit(Number.parseInt(limit, 10) || 100); // legacy un-paginated behaviour
+    const items = await query.lean();
+    if (!hasPagination) return res.json(items);
+    const total = await MrVisit.countDocuments(filter);
+    res.json({ items, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -515,20 +544,24 @@ router.delete('/visits/:visitId', authorize('mr:delete'), idempotency, async (re
 
 router.get('/:mrId/expenses', authorize('mr:view'), async (req, res) => {
   try {
-    const { from, to, status, limit = 100 } = req.query;
+    const { from, to, status, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
     if (from || to) {
       filter.date = {};
       if (from) filter.date.$gte = new Date(from);
       if (to) filter.date.$lte = new Date(to);
     }
-    if (status) filter.status = status;
-    const expenses = await MrExpense.find(filter)
-      .sort({ date: -1 })
-      .limit(parseInt(limit))
-      .populate('approvedBy', 'name')
-      .lean();
-    res.json(expenses);
+    if (typeof status === 'string' && status) filter.status = status; // string only: blocks operator objects
+    const hasPagination = page !== undefined;
+    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
+    let query = MrExpense.find(filter).sort({ date: -1 }).populate('approvedBy', 'name');
+    if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
+    else query = query.limit(Number.parseInt(limit, 10) || 100); // legacy un-paginated behaviour
+    const items = await query.lean();
+    if (!hasPagination) return res.json(items);
+    const total = await MrExpense.countDocuments(filter);
+    res.json({ items, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
   } catch (err) {
     sendInternalError(err, req, res);
   }

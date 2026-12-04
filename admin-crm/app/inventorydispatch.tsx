@@ -5,13 +5,14 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
-import { api, Dispatch, DeadStockItem, Challan } from '../utils/api';
+import { api, Dispatch, Challan } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { ListToolbar } from '../components/ListToolbar';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { AppModal } from '../components/AppModal';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -24,6 +25,19 @@ export default function InventoryDispatchScreen() {
   // ── Dispatches ──
   const [dispatches, setDispatches] = useState<Dispatch[]>([]);
   const [challans, setChallans] = useState<Challan[]>([]);
+  const [challanSearch, setChallanSearch] = useState('');
+  const debouncedChallanSearch = useDebouncedValue(challanSearch, 300);
+  const [challanHasMore, setChallanHasMore] = useState(false);
+  const [challanLoading, setChallanLoading] = useState(false);
+  const challanRequestRef = useRef(0);
+  const challanPageRef = useRef(1);
+  const challanLoadingRef = useRef(false);
+  const dispatchedChallanIdsRef = useRef<Set<string>>(new Set());
+  const [dispatchPage, setDispatchPage] = useState(1);
+  const [dispatchHasMore, setDispatchHasMore] = useState(true);
+  const [dispatchLoadingMore, setDispatchLoadingMore] = useState(false);
+  const [dispatchStatusCounts, setDispatchStatusCounts] = useState<Record<string, number>>({});
+  const dispatchPageSize = 25;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -49,24 +63,22 @@ export default function InventoryDispatchScreen() {
   const [updatingDisp, setUpdatingDisp] = useState<Dispatch | null>(null);
   const [statusVal, setStatusVal] = useState<Dispatch['status']>('dispatched');
 
-  // ── Dead Stock ──
-  const [deadStock, setDeadStock] = useState<DeadStockItem[]>([]);
   const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     setLoadError('');
     try {
-      const [disps, dead, allChallans] = await Promise.all([
-        api.getDispatches(dispStatusFilter, debouncedDispSearch),
-        api.getDeadStock(),
-        api.getChallans('', 'all'),
-      ]);
+      setDispatchPage(1);
+      setDispatchHasMore(true);
+      const dispatchResult = await api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize);
       if (requestId !== loadRequestRef.current) return;
-      setDispatches(disps);
-      setDeadStock(dead);
-      const dispatchedChallanIds = new Set(disps.map(d => d.challanId).filter(Boolean));
-      setChallans(allChallans.filter(c => c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted' && !dispatchedChallanIds.has(c._id)));
+      const paginated = dispatchResult as { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> };
+      setDispatches(paginated.items || []);
+      setDispatchPage(1);
+      setDispatchHasMore((paginated.page || 1) < (paginated.totalPages || 1));
+      setDispatchStatusCounts(paginated.statusCounts || {});
+      dispatchedChallanIdsRef.current = new Set(paginated.dispatchedChallanIds || []);
     } catch (e: any) {
       if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load dispatch workspace');
     } finally {
@@ -74,7 +86,38 @@ export default function InventoryDispatchScreen() {
     }
   }, [dispStatusFilter, debouncedDispSearch]);
 
+  const loadMoreDispatches = useCallback(async () => {
+    if (!dispatchHasMore || loading || dispatchLoadingMore) return;
+    const requestId = loadRequestRef.current;
+    const nextPage = dispatchPage + 1;
+    setDispatchLoadingMore(true);
+    try {
+      const result = await api.getDispatches(dispStatusFilter, debouncedDispSearch, nextPage, dispatchPageSize) as {
+        items: Dispatch[]; total: number; page: number; limit: number; totalPages: number;
+      };
+      if (requestId !== loadRequestRef.current) return;
+      setDispatches(prev => {
+        const ids = new Set(prev.map(item => item._id));
+        return [...prev, ...(result.items || []).filter(item => !ids.has(item._id))];
+      });
+      setDispatchPage(nextPage);
+      setDispatchHasMore(nextPage < (result.totalPages || nextPage));
+    } catch (e: any) {
+      if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load more dispatches');
+    } finally {
+      if (requestId === loadRequestRef.current) {
+        setDispatchLoadingMore(false);
+      }
+    }
+  }, [dispatchHasMore, loading, dispatchLoadingMore, dispatchPage, dispStatusFilter, debouncedDispSearch]);
+
   useEffect(() => { load(); }, [load]);
+
+  const handleLoadMoreDispatches = useInfiniteScrollTrigger(
+    loadMoreDispatches,
+    loading || dispatchLoadingMore,
+    dispatchHasMore,
+  );
   const onRefresh = useCallback(async () => {
     const requestId = ++refreshRequestRef.current;
     api.clearCache();
@@ -83,6 +126,47 @@ export default function InventoryDispatchScreen() {
       if (requestId === refreshRequestRef.current) setRefreshing(false);
     }
   }, [load]);
+
+  const loadEligibleChallans = useCallback(async (reset = false) => {
+    if (challanLoadingRef.current && !reset) return;
+    const requestId = ++challanRequestRef.current;
+    const page = reset ? 1 : challanPageRef.current + 1;
+    challanLoadingRef.current = true;
+    setChallanLoading(true);
+    try {
+      const result = await api.getChallansPage(debouncedChallanSearch, 'all', page, 30, {
+        challanType: 'sale',
+        status: 'finalized',
+        inventoryPostingStatus: 'posted',
+      });
+      if (requestId !== challanRequestRef.current) return;
+      const available = (result.data || []).filter(challan => !dispatchedChallanIdsRef.current.has(challan._id));
+      setChallans(previous => {
+        if (reset) return available;
+        const ids = new Set(previous.map(challan => challan._id));
+        return [...previous, ...available.filter(challan => !ids.has(challan._id))];
+      });
+      challanPageRef.current = page;
+      setChallanHasMore(page < (result.pagination?.pages || 1));
+    } catch (error: any) {
+      if (requestId === challanRequestRef.current) setDispError(error?.message || 'Unable to load posted Sale Challans.');
+    } finally {
+      if (requestId === challanRequestRef.current) {
+        challanLoadingRef.current = false;
+        setChallanLoading(false);
+      }
+    }
+  }, [debouncedChallanSearch]);
+
+  useEffect(() => {
+    if (showDispModal) {
+      loadEligibleChallans(true);
+    } else {
+      challanRequestRef.current += 1;
+      challanLoadingRef.current = false;
+      setChallanLoading(false);
+    }
+  }, [showDispModal, debouncedChallanSearch, loadEligibleChallans]);
 
   // Dispatch creation
   const handleCreateDispatch = async () => {
@@ -138,19 +222,24 @@ export default function InventoryDispatchScreen() {
   return (
     <View style={styles.screen}>
 
-      {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans, logistics records and dead stock." /> : null}
+      {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans and logistics records." /> : null}
       {!loading && loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
       {!loading && !loadError ? <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        onScroll={(event: any) => {
+          const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+          if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) handleLoadMoreDispatches();
+        }}
+        scrollEventThrottle={300}>
 
           <View>
             {/* Stats Row */}
             <View style={styles.statsRow}>
               {[
-                { label: 'Dispatched', val: dispatches.filter(d => d.status === 'dispatched').length, color: colors.primary },
-                { label: 'In Transit', val: dispatches.filter(d => d.status === 'in_transit').length, color: colors.info },
-                { label: 'Delivered', val: dispatches.filter(d => d.status === 'delivered').length, color: colors.success },
-                { label: 'Returned', val: dispatches.filter(d => d.status === 'returned').length, color: colors.danger },
+                { label: 'Dispatched', val: dispatchStatusCounts.dispatched || 0, color: colors.primary },
+                { label: 'In Transit', val: dispatchStatusCounts.in_transit || 0, color: colors.info },
+                { label: 'Delivered', val: dispatchStatusCounts.delivered || 0, color: colors.success },
+                { label: 'Returned', val: dispatchStatusCounts.returned || 0, color: colors.danger },
               ].map(s => (
                 <View key={s.label} style={styles.statCard}>
                   <Text style={[styles.statValue, { color: s.color }]}>{s.val}</Text>
@@ -227,6 +316,7 @@ export default function InventoryDispatchScreen() {
               </View>
             ))}
           </View>
+          {dispatchLoadingMore ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: 16 }}>Loading more dispatches…</Text> : null}
 
         <View style={{ height: 40 }} />
       </ScrollView> : null}
@@ -247,14 +337,57 @@ export default function InventoryDispatchScreen() {
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Posted Sale Challan *</Text>
           <Text style={[styles.metaText, { marginBottom: 8 }]}>Dispatch can only be created from an authoritative posted Sale Challan.</Text>
-          {Platform.OS === 'web' ? (
-            <select value={selectedChallan?._id || ''} onChange={(e: any) => setSelectedChallan(challans.find(c => c._id === e.target.value) || null)} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: 12, width: '100%' }}>
-              <option value="">-- Select posted Sale Challan --</option>
-              {challans.map(c => <option key={c._id} value={c._id}>{c.challanNo} - {c.partyName} ({c.items?.reduce((n, x) => n + Number(x.qty || 0), 0) || 0} boxes)</option>)}
-            </select>
-          ) : (
-            <TextInput style={styles.input} value={selectedChallan?.challanNo || ''} placeholder="Select posted Sale Challan" placeholderTextColor={colors.text.muted} />
-          )}
+          <TextInput
+            style={styles.input}
+            value={challanSearch}
+            onChangeText={setChallanSearch}
+            placeholder="Search challan number or customer"
+            placeholderTextColor={colors.text.muted}
+          />
+          {selectedChallan ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, marginBottom: 8, borderRadius: 8, backgroundColor: colors.primary + '12' }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.primary, flex: 1 }}>
+                Selected: {selectedChallan.challanNo} — {selectedChallan.partyName}
+              </Text>
+              <TouchableOpacity onPress={() => setSelectedChallan(null)}>
+                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Change</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+          <View style={{ maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginBottom: 12 }}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              scrollEventThrottle={250}
+              onScroll={(event: any) => {
+                const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+                if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 48) {
+                  loadEligibleChallans(false);
+                }
+              }}
+            >
+              {challans.map(challan => (
+                <TouchableOpacity
+                  key={challan._id}
+                  onPress={() => setSelectedChallan(challan)}
+                  style={{ paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: selectedChallan?._id === challan._id ? colors.primary + '12' : 'transparent' }}
+                >
+                  <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{challan.challanNo}</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{challan.partyName}</Text>
+                </TouchableOpacity>
+              ))}
+              {challans.length === 0 && !challanLoading ? (
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, padding: 12 }}>
+                  {challanHasMore ? 'No eligible Challans on this page. Load more to continue.' : 'No eligible posted Sale Challans found.'}
+                </Text>
+              ) : null}
+            </ScrollView>
+          </View>
+          {challanLoading ? <Text style={{ ...Typography.caption, color: colors.text.secondary, paddingBottom: 8 }}>Loading Challans…</Text> : null}
+          {challanHasMore ? (
+            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12, borderRadius: 8, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Load more Challans</Text>
+            </TouchableOpacity>
+          ) : null}
 
           <Text style={styles.inputLabel}>Transporter Name</Text>
           <TextInput style={styles.input} value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />

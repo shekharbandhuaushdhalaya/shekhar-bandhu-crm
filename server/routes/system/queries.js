@@ -5,6 +5,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { escapeRegex } = require('../../utils/escapeRegex');
 
 const router = express.Router();
 
@@ -18,8 +19,28 @@ const router = express.Router();
 // GET /api/queries — List all queries (Authenticated)
 router.get('/', authorize('contact:view'), async (req, res) => {
   try {
-    const queries = await ProductQuery.find({}).sort({ createdAt: -1 }).lean();
-    res.json(queries);
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined || req.query.search !== undefined || req.query.status !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const filter = {};
+    const allowedStatuses = ['pending', 'contacted', 'converted', 'closed'];
+    const status = typeof req.query.status === 'string' ? req.query.status : '';
+    if (status && status !== 'all' && allowedStatuses.includes(status)) filter.status = status;
+    const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
+    if (search) {
+      const pattern = escapeRegex(search);
+      filter.$or = ['name', 'email', 'phone', 'productName', 'query'].map(field => ({ [field]: { $regex: pattern, $options: 'i' } }));
+    }
+    const query = ProductQuery.find(filter).sort({ createdAt: -1 });
+    if (!paginated) return res.json(await query.lean());
+    const [items, total, counts] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      ProductQuery.countDocuments(filter),
+      Promise.all(['pending', 'contacted', 'converted', 'closed'].map(async value => [value, await ProductQuery.countDocuments({ ...(search ? { $or: ['name', 'email', 'phone', 'productName', 'query'].map(field => ({ [field]: { $regex: escapeRegex(search), $options: 'i' } })) } : {}), status: value })])),
+    ]);
+    const statusCounts = Object.fromEntries(counts);
+    statusCounts.all = Object.values(statusCounts).reduce((sum, count) => sum + count, 0);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit), statusCounts });
   } catch (err) {
     res.status(500).json({ error: 'Unable to retrieve queries' });
   }

@@ -21,7 +21,7 @@ const router = express.Router();
 // GET /api/challans — List challans with search and mode filters
 router.get('/', authorize('challan:view'), async (req, res) => {
   try {
-    const { search, customerId, mode, page = 1, limit = 50 } = req.query;
+    const { search, customerId, mode, challanType, status, inventoryPostingStatus, page = 1, limit = 50 } = req.query;
     const filter = {};
 
     if (search) {
@@ -46,6 +46,24 @@ router.get('/', authorize('challan:view'), async (req, res) => {
     }
 
     if (!filter.mode) filter.mode = { $in: ['regular', 'pakka', 'cash'] };
+    if (challanType) {
+      if (!['sale', 'transfer', 'production_transfer'].includes(challanType)) {
+        return res.status(400).json({ error: 'Invalid Challan type', code: 'INVALID_CHALLAN_TYPE' });
+      }
+      filter.challanType = challanType;
+    }
+    if (status) {
+      if (typeof status !== 'string' || status.length > 40) {
+        return res.status(400).json({ error: 'Invalid Challan status', code: 'INVALID_CHALLAN_STATUS' });
+      }
+      filter.status = status;
+    }
+    if (inventoryPostingStatus) {
+      if (!['not_posted', 'posting', 'posted', 'reversed'].includes(inventoryPostingStatus)) {
+        return res.status(400).json({ error: 'Invalid inventory posting status', code: 'INVALID_INVENTORY_POSTING_STATUS' });
+      }
+      filter.inventoryPostingStatus = inventoryPostingStatus;
+    }
     const pageNum = Math.max(1, Number(page) || 1);
     const limitNum = Math.min(200, Math.max(1, Number(limit) || 50));
     const [challans, total] = await Promise.all([

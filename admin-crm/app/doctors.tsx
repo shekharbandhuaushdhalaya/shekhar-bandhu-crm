@@ -14,6 +14,7 @@ import { useConfirm } from '../utils/ConfirmContext';
 import { api, Doctor, MedicalRepresentative } from '../utils/api';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
+import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
 import { AppModal } from '../components/AppModal';
 
@@ -81,7 +82,7 @@ export default function DoctorsScreen() {
   const loadMRs = useCallback(async () => {
     try {
       const data = await api.getMRs('', 'true');
-      setMrs(data);
+      setMrs(Array.isArray(data) ? data : data.items);
     } catch (err: any) {
       showToast(err?.message || 'Unable to load medical representatives. Please retry.', 'error');
     }
@@ -168,11 +169,11 @@ export default function DoctorsScreen() {
     }
   }, [activeTab, loadDoctors, loadMatrix, loadEvents]);
 
-  const handleLoadMore = () => {
-    if (!loadingMore && page < totalPages) {
-      loadDoctors(page + 1, true);
-    }
-  };
+  const handleLoadMore = useInfiniteScrollTrigger(
+    () => loadDoctors(page + 1, true),
+    loading || loadingMore,
+    page < totalPages,
+  );
 
   const handleOpenAddModal = () => {
     setEditingDoctor(null);
@@ -337,6 +338,11 @@ export default function DoctorsScreen() {
             <ScrollView
               contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+              scrollEventThrottle={300}
+              onScroll={({ nativeEvent }) => {
+                const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+                if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore();
+              }}
             >
               <View style={styles.gridContainer}>
                 {doctors.map(doc => {
@@ -430,20 +436,7 @@ export default function DoctorsScreen() {
                 })}
               </View>
 
-              {/* Load More Control */}
-              {page < totalPages && (
-                <TouchableOpacity
-                  style={styles.loadMoreBtn}
-                  onPress={handleLoadMore}
-                  disabled={loadingMore}
-                >
-                  {loadingMore ? (
-                    <ActivityIndicator size="small" color={colors.primary} />
-                  ) : (
-                    <Text style={styles.loadMoreText}>Load More Doctors ({doctors.length} of {totalDoctors})</Text>
-                  )}
-                </TouchableOpacity>
-              )}
+              {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.loadMoreText}>Loading more doctors…</Text></View> : null}
             </ScrollView>
           )}
         </View>

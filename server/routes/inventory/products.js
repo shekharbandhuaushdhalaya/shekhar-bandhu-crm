@@ -11,6 +11,7 @@ const schemas = require('../../validation/schemas');
 const { z } = require('zod');
 const { logAction } = require('../../utils/auditLogger');
 const idempotency = require('../../middleware/idempotency');
+const { escapeRegex } = require('../../utils/escapeRegex');
 
 const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, cb) => cb(null, ALLOWED_IMAGE_MIME_TYPES.includes(file.mimetype)) });
@@ -21,18 +22,22 @@ const router = express.Router();
 router.get('/', authorize('product:view'), async (req, res) => {
   try {
     const { search, page, limit } = req.query;
+    if (search !== undefined && typeof search !== 'string') return res.status(400).json({ error: 'Invalid product search filter' });
     const filter = {};
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
 
-    if (search) {
+    if (safeSearch) {
+      const pattern = escapeRegex(safeSearch);
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { sku: { $regex: search, $options: 'i' } },
-        { category: { $regex: search, $options: 'i' } },
+        { name: { $regex: pattern, $options: 'i' } },
+        { sku: { $regex: pattern, $options: 'i' } },
+        { category: { $regex: pattern, $options: 'i' } },
+        { size: { $regex: pattern, $options: 'i' } },
       ];
     }
 
     const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
     const isPaginated = !isNaN(pageNum) && pageNum > 0;
 
     const rolePerms = await getRolePermissions(req.user.firmRole || req.user.role, req.user.firmId || null);

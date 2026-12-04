@@ -194,7 +194,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabs: { paddingHorizontal: Spacing.lg, paddingBottom: 1, gap: 12, minHeight: 48, alignItems: 'center' },
   tab: { minHeight: 44, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
-  tabText: { ...Typography.bodySm, fontSize: 12, fontWeight: '600', color: colors.text.secondary },
+  tabText: { ...Typography.caption, fontSize: 11, fontWeight: '600', color: colors.text.secondary },
   tabTextActive: { color: colors.text.primary, fontWeight: '700' },
   tabBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   tabBadgeActive: { backgroundColor: colors.primaryLight },

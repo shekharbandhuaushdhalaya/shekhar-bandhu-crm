@@ -20,35 +20,60 @@ function escapeRegex(value) {
 router.get('/', authorize('payment:view'), async (req, res) => {
   try {
     const { search, type, partyType, partyId, mode, includeReversed } = req.query;
+    if ([search, type, partyType, partyId, mode, includeReversed].some(value => value !== undefined && typeof value !== 'string')) {
+      return res.status(400).json({ error: 'Invalid payment filter values' });
+    }
+    if (type !== undefined && type !== 'all' && type !== 'receive' && type !== 'make') {
+      return res.status(400).json({ error: 'Invalid payment type filter' });
+    }
+    if (partyType !== undefined && partyType !== 'all' && partyType !== 'Customer' && partyType !== 'Vendor') {
+      return res.status(400).json({ error: 'Invalid party type filter' });
+    }
+    if (mode !== undefined && mode !== 'all' && mode !== 'regular' && mode !== 'cash') {
+      return res.status(400).json({ error: 'Invalid payment mode filter' });
+    }
+    if (includeReversed !== undefined && includeReversed !== 'true' && includeReversed !== 'false') {
+      return res.status(400).json({ error: 'Invalid reversed-payment filter' });
+    }
     const filter = {};
-
-    if (search) {
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const pattern = escapeRegex(safeSearch);
       filter.$or = [
-        { partyName: { $regex: escapeRegex(search), $options: 'i' } },
-        { referenceNo: { $regex: escapeRegex(search), $options: 'i' } }
+        { partyName: { $regex: pattern, $options: 'i' } },
+        { referenceNo: { $regex: pattern, $options: 'i' } },
       ];
     }
-    if (type && type !== 'all') filter.type = type;
-    if (partyType && partyType !== 'all') filter.partyType = partyType;
+    if (type === 'receive' || type === 'make') filter.type = type === 'receive' ? 'receive' : 'make';
+    if (partyType === 'Customer' || partyType === 'Vendor') filter.partyType = partyType === 'Customer' ? 'Customer' : 'Vendor';
     if (includeReversed !== 'true') filter.status = { $ne: 'reversed' };
-    
-    if (partyId) {
-      if (mongoose.Types.ObjectId.isValid(partyId)) {
-        filter.partyId = partyId;
+    if (typeof partyId === 'string' && partyId.trim()) {
+      const safePartyId = partyId.trim().slice(0, 64);
+      if (mongoose.Types.ObjectId.isValid(safePartyId)) {
+        filter.partyId = new mongoose.Types.ObjectId(safePartyId);
       } else {
-        filter.partyName = { $regex: escapeRegex(partyId), $options: 'i' };
+        filter.partyName = { $regex: escapeRegex(safePartyId), $options: 'i' };
       }
     }
-
     // Cash access gating — restrict non-cash users to regular payments only
     if (!req.user || !req.user.canAccessCash) {
       filter.mode = 'regular';
-    } else if (mode && mode !== 'all') {
-      filter.mode = mode;
+    } else if (mode === 'regular' || mode === 'cash') {
+      filter.mode = mode === 'cash' ? 'cash' : 'regular';
     }
-
-    const payments = await Payment.find(filter).sort({ date: -1, createdAt: -1 }).lean();
-    res.json(payments);
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const query = Payment.find(filter).sort({ date: -1, createdAt: -1 });
+    if (!paginated) return res.json(await query.lean());
+    const [items, total, totals] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Payment.countDocuments(filter),
+      Payment.aggregate([{ $match: filter }, { $group: { _id: '$type', amount: { $sum: '$amount' } } }]),
+    ]);
+    const summary = { receive: 0, make: 0 };
+    totals.forEach(row => { if (row._id === 'receive' || row._id === 'make') summary[row._id] = Number(row.amount || 0); });
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit), summary });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -119,6 +144,9 @@ router.delete('/:id', authorize('payment:create'), idempotency, async (req, res)
 router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
     const unpaidInvoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
@@ -182,9 +210,16 @@ router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async 
       });
     });
 
+    const customers = Object.values(customerMap).sort((a, b) => b.totalOutstanding - a.totalOutstanding);
+    if (!paginated) return res.json({ summary: brackets, customers });
+    const total = customers.length;
     res.json({
       summary: brackets,
-      customers: Object.values(customerMap).sort((a, b) => b.totalOutstanding - a.totalOutstanding)
+      customers: customers.slice((page - 1) * limit, page * limit),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

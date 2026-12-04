@@ -10,6 +10,7 @@ const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { getFirmId } = require('../../utils/tenantContext');
+const { escapeRegex } = require('../../utils/escapeRegex');
 
 const router = express.Router();
 
@@ -18,23 +19,36 @@ const router = express.Router();
 router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
     const { warehouseId, search, showZero } = req.query;
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
     const filter = {};
-    if (showZero !== 'true') {
-      filter.qtyBoxes = { $gt: 0 };
-    } // hide zero-stock entries
-    if (warehouseId) filter.warehouseId = warehouseId;
-    if (search) {
+    if (showZero !== 'true') filter.qtyBoxes = { $gt: 0 };
+    if (warehouseId !== undefined && warehouseId !== '') {
+      if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) {
+        return res.status(400).json({ error: 'Invalid warehouseId filter' });
+      }
+      filter.warehouseId = warehouseId;
+    }
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const searchPattern = escapeRegex(safeSearch);
       filter.$or = [
-        { productType: { $regex: search, $options: 'i' } },
-        { size: { $regex: search, $options: 'i' } },
-        { colour: { $regex: search, $options: 'i' } },
-        { shape: { $regex: search, $options: 'i' } },
-        { vendorName: { $regex: search, $options: 'i' } },
-        { batchNo: { $regex: search, $options: 'i' } },
+        { productType: { $regex: searchPattern, $options: 'i' } },
+        { size: { $regex: searchPattern, $options: 'i' } },
+        { colour: { $regex: searchPattern, $options: 'i' } },
+        { shape: { $regex: searchPattern, $options: 'i' } },
+        { vendorName: { $regex: searchPattern, $options: 'i' } },
+        { batchNo: { $regex: searchPattern, $options: 'i' } },
       ];
     }
-    const entries = await InventoryEntry.find(filter).sort({ updatedAt: -1 }).lean();
-    res.json(entries);
+    const query = InventoryEntry.find(filter).sort({ updatedAt: -1 });
+    if (!paginated) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      InventoryEntry.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -45,56 +59,58 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 router.get('/consolidated', authorize('inventory:view'), async (req, res) => {
   try {
     const { search, showZero } = req.query;
-    const matchStage = {}; // By default include everything, frontend handles the zero filter or we can apply it conditionally
-    if (showZero !== 'true') {
-      matchStage.qtyBoxes = { $gt: 0 };
-    }
-    if (search) {
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const matchStage = {};
+    if (showZero !== 'true') matchStage.qtyBoxes = { $gt: 0 };
+    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    if (safeSearch) {
+      const searchPattern = escapeRegex(safeSearch);
       matchStage.$or = [
-        { productType: { $regex: search, $options: 'i' } },
-        { size: { $regex: search, $options: 'i' } },
-        { colour: { $regex: search, $options: 'i' } },
-        { shape: { $regex: search, $options: 'i' } },
-        { vendorName: { $regex: search, $options: 'i' } },
-        { batchNo: { $regex: search, $options: 'i' } },
+        { productType: { $regex: searchPattern, $options: 'i' } },
+        { size: { $regex: searchPattern, $options: 'i' } },
+        { colour: { $regex: searchPattern, $options: 'i' } },
+        { shape: { $regex: searchPattern, $options: 'i' } },
+        { vendorName: { $regex: searchPattern, $options: 'i' } },
+        { batchNo: { $regex: searchPattern, $options: 'i' } },
       ];
     }
-
     const pipeline = [
       { $match: matchStage },
-      {
-        $group: {
-          // Group by product + vendor + packing + batchNo so each batch is tracked separately
-          _id: { productId: '$productId', vendorId: '$vendorId', packing: '$packing', batchNo: '$batchNo' },
-          productId:   { $first: '$productId' },
-          vendorId:    { $first: '$vendorId' },
-          packing:     { $first: '$packing' },
-          batchNo:     { $first: '$batchNo' },
-          mfgDate:     { $first: '$mfgDate' },
-          expiryDate:  { $first: '$expiryDate' },
-          manufacturingUnitId:   { $first: '$manufacturingUnitId' },
-          manufacturingUnitName: { $first: '$manufacturingUnitName' },
-          productType: { $first: '$productType' },
-          size:        { $first: '$size' },
-          colour:      { $first: '$colour' },
-          shape:       { $first: '$shape' },
-          weight:      { $first: '$weight' },
-          hsnCode:     { $first: '$hsnCode' },
-          vendorName:  { $first: '$vendorName' },
-          totalBoxes:  { $sum: '$qtyBoxes' },
-          warehouses:  { $push: { warehouseId: '$warehouseId', warehouseName: '$warehouseName', qtyBoxes: '$qtyBoxes' } },
-        },
-      },
-      { $sort: { productType: 1, colour: 1, vendorName: 1, packing: 1 } },
+      { $group: {
+        _id: { productId: '$productId', vendorId: '$vendorId', packing: '$packing', batchNo: '$batchNo' },
+        productId: { $first: '$productId' },
+        vendorId: { $first: '$vendorId' },
+        packing: { $first: '$packing' },
+        batchNo: { $first: '$batchNo' },
+        mfgDate: { $first: '$mfgDate' },
+        expiryDate: { $first: '$expiryDate' },
+        manufacturingUnitId: { $first: '$manufacturingUnitId' },
+        manufacturingUnitName: { $first: '$manufacturingUnitName' },
+        productType: { $first: '$productType' },
+        size: { $first: '$size' },
+        colour: { $first: '$colour' },
+        shape: { $first: '$shape' },
+        weight: { $first: '$weight' },
+        hsnCode: { $first: '$hsnCode' },
+        vendorName: { $first: '$vendorName' },
+        totalBoxes: { $sum: '$qtyBoxes' },
+        warehouses: { $push: { warehouseId: '$warehouseId', warehouseName: '$warehouseName', qtyBoxes: '$qtyBoxes' } },
+      } },
     ];
-
-    // Conditionally exclude groups whose total has dropped to zero
-    if (showZero !== 'true') {
-      pipeline.splice(pipeline.length - 1, 0, { $match: { totalBoxes: { $gt: 0 } } });
-    }
-
-    const consolidated = await InventoryEntry.aggregate(pipeline);
-    res.json(consolidated);
+    if (showZero !== 'true') pipeline.push({ $match: { totalBoxes: { $gt: 0 } } });
+    pipeline.push({ $sort: { productType: 1, colour: 1, vendorName: 1, packing: 1 } });
+    if (!paginated) return res.json(await InventoryEntry.aggregate(pipeline));
+    const [result] = await InventoryEntry.aggregate([
+      ...pipeline,
+      { $facet: {
+        items: [{ $skip: (page - 1) * limit }, { $limit: limit }],
+        metadata: [{ $count: 'total' }],
+      } },
+    ]);
+    const total = result?.metadata?.[0]?.total || 0;
+    res.json({ items: result?.items || [], total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
