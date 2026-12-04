@@ -37,7 +37,7 @@ describe('raw-material cleaning quantity controls', () => {
     expect(handler).toContain("type: 'ADJUSTMENT'");
     expect(handler).toContain('qty: -adjustment.loss');
     expect(handler).toContain('RawMaterialLedger.create');
-    expect(handler).toContain('}, { session })');
+    expect(handler).toContain('}], { session });');
     expect(handler).toContain('reservedQty: entry.reservedQty || 0');
   });
 });
