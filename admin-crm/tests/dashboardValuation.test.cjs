@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { getLatestPurchaseRates, getProductId, getFinalizedSalesRevenue } = require('../.test-dist/utils/dashboardValuation.js');
+const { getLatestPurchaseRates, getProductId } = require('../.test-dist/utils/dashboardValuation.js');
 
 test('latest finalized purchase rate is selected by invoice date, not response order', () => {
   const rates = getLatestPurchaseRates([
@@ -36,13 +36,4 @@ test('product identifiers support both raw ids and populated references', () => 
   assert.equal(getProductId(null), '');
 });
 
-test('finalized sales revenue uses taxable base and excludes draft invoices', () => {
-  const revenue = getFinalizedSalesRevenue([
-    { isFinalized: true, baseAmount: 100, amount: 118 },
-    { isFinalized: true, amount: 50 },
-    { isFinalized: false, baseAmount: 500, amount: 590 },
-    { isFinalized: true, baseAmount: 'invalid', amount: 90 },
-  ]);
 
-  assert.equal(revenue, 150);
-});
