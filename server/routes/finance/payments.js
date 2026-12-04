@@ -12,6 +12,39 @@ const { getInvoiceAgeMetrics } = require('../../services/invoiceAgingService');
 
 const router = express.Router();
 
+router.get('/summary', authorize('payment:view'), async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+    if (typeof startDate !== 'string' || typeof endDate !== 'string') {
+      return res.status(400).json({ error: 'A valid startDate and endDate are required' });
+    }
+    const from = new Date(startDate);
+    const to = new Date(endDate);
+    if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime()) || from > to) {
+      return res.status(400).json({ error: 'Invalid payment summary date range' });
+    }
+
+    const match = {
+      status: { $ne: 'reversed' },
+      date: { $gte: from, $lte: to },
+    };
+    if (!req.user || !req.user.canAccessCash) match.mode = 'regular';
+
+    const totals = await Payment.aggregate([
+      { $match: match },
+      { $group: { _id: '$type', amount: { $sum: '$amount' } } },
+    ]);
+    const summary = { received: 0, made: 0 };
+    totals.forEach((row) => {
+      if (row._id === 'receive') summary.received = Number(row.amount || 0);
+      if (row._id === 'make') summary.made = Number(row.amount || 0);
+    });
+    return res.json(summary);
+  } catch (err) {
+    return res.status(500).json({ error: 'Unable to load payment summary' });
+  }
+});
+
 function escapeRegex(value) {
   return String(value || '').slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
