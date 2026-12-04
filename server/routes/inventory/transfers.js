@@ -266,7 +266,12 @@ router.patch('/:id/cancel', authorize('inventory:edit'), idempotency, async (req
 
     try {
       const challan = await Challan.findById(claimed.challanId);
-      if (!challan) return res.status(404).json({ error: 'Authoritative Transfer Challan not found', code: 'CHALLAN_NOT_FOUND' });
+      if (!challan) {
+        const missing = new Error('Authoritative Transfer Challan not found');
+        missing.code = 'CHALLAN_NOT_FOUND';
+        missing.statusCode = 404;
+        throw missing;
+      }
       if (challan.inventoryPostingStatus !== 'reversed') {
         await reverseChallanInventory(challan, { userId: req.user?.id || null, createdBy: req.user?.name || 'System' });
       }
