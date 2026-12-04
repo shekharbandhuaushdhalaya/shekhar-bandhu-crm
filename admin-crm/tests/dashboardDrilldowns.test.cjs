@@ -87,7 +87,7 @@ test('dashboard collections and vendor payments use the selected period and paym
   assert.match(source, /api\.getPaymentSummary\(from!, to!\)/);
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Collections"/);
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Vendor payments"/);
-  assert.match(source, /Financial period:/);
+  assert.match(source, /Financial period \(sales & payments\):/);
 });
 
 test('dashboard distinguishes current party balances from period-scoped sales and payments', () => {
