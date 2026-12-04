@@ -44,8 +44,8 @@ router.get('/stats', authorize('analytics:query'), async (req, res) => {
           }
         }
       ]),
-      Order.countDocuments({ status: { $in: ['pending', 'processing'] } }),
-      Order.countDocuments({ status: { $in: ['shipped', 'delivered'] } }),
+      Order.countDocuments({ orderChannel: 'website', status: { $in: ['pending', 'processing', 'partially_fulfilled'] } }),
+      Order.countDocuments({ orderChannel: 'website', status: 'delivered' }),
       ProductQuery.countDocuments()
     ]);
 
