@@ -13,6 +13,8 @@ import { ListToolbar } from '../components/ListToolbar';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { AppModal } from '../components/AppModal';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
+import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
+import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -42,6 +44,8 @@ export default function InventoryDispatchScreen() {
   const [loadError, setLoadError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [dispStatusFilter, setDispStatusFilter] = useState('all');
+  const [dispatchDateRange, setDispatchDateRange] = useState<DashboardDateRange>('thisMonth');
+  const [dispatchDateEvent, setDispatchDateEvent] = useState<'dispatch' | 'delivery' | 'recorded'>('dispatch');
   const [dispSearch, setDispSearch] = useState('');
   const debouncedDispSearch = useDebouncedValue(dispSearch, 300);
   const [showDispModal, setShowDispModal] = useState(false);
@@ -71,7 +75,8 @@ export default function InventoryDispatchScreen() {
     try {
       setDispatchPage(1);
       setDispatchHasMore(true);
-      const dispatchResult = await api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize);
+      const { from, to } = getDashboardDateBounds(dispatchDateRange);
+      const dispatchResult = await api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize, from, to, dispatchDateEvent);
       if (requestId !== loadRequestRef.current) return;
       const paginated = dispatchResult as { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> };
       setDispatches(paginated.items || []);
@@ -84,7 +89,7 @@ export default function InventoryDispatchScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
-  }, [dispStatusFilter, debouncedDispSearch]);
+  }, [dispStatusFilter, debouncedDispSearch, dispatchDateRange, dispatchDateEvent]);
 
   const loadMoreDispatches = useCallback(async () => {
     if (!dispatchHasMore || loading || dispatchLoadingMore) return;
@@ -92,7 +97,8 @@ export default function InventoryDispatchScreen() {
     const nextPage = dispatchPage + 1;
     setDispatchLoadingMore(true);
     try {
-      const result = await api.getDispatches(dispStatusFilter, debouncedDispSearch, nextPage, dispatchPageSize) as {
+      const { from, to } = getDashboardDateBounds(dispatchDateRange);
+      const result = await api.getDispatches(dispStatusFilter, debouncedDispSearch, nextPage, dispatchPageSize, from, to, dispatchDateEvent) as {
         items: Dispatch[]; total: number; page: number; limit: number; totalPages: number;
       };
       if (requestId !== loadRequestRef.current) return;
@@ -109,7 +115,7 @@ export default function InventoryDispatchScreen() {
         setDispatchLoadingMore(false);
       }
     }
-  }, [dispatchHasMore, loading, dispatchLoadingMore, dispatchPage, dispStatusFilter, debouncedDispSearch]);
+  }, [dispatchHasMore, loading, dispatchLoadingMore, dispatchPage, dispStatusFilter, debouncedDispSearch, dispatchDateRange, dispatchDateEvent]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -254,12 +260,36 @@ export default function InventoryDispatchScreen() {
               searchPlaceholder="Search dispatch, challan or transporter..."
               itemCount={dispatches.length}
               renderFilters={() => (
-                <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-                  {(['all', 'dispatched', 'in_transit', 'delivered', 'returned'] as const).map(s => (
-                    <TouchableOpacity key={s} style={[styles.filterChip, dispStatusFilter === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispStatusFilter(s)}>
-                      <Text style={[styles.filterChipText, dispStatusFilter === s && { color: '#fff' }]}>{s.replace('_',' ').toUpperCase()}</Text>
-                    </TouchableOpacity>
-                  ))}
+                <View style={{ gap: 8 }}>
+                  <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                    {(['all', 'dispatched', 'in_transit', 'delivered', 'returned'] as const).map(s => (
+                      <TouchableOpacity key={s} accessibilityRole="button" accessibilityLabel={`Filter dispatch status: ${s.replace('_', ' ')}`} accessibilityState={{ selected: dispStatusFilter === s }} style={[styles.filterChip, { minHeight: 44, justifyContent: 'center' }, dispStatusFilter === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispStatusFilter(s)}>
+                        <Text style={[styles.filterChipText, dispStatusFilter === s && { color: '#fff' }]}>{s.replace('_',' ').toUpperCase()}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityLabel="Dispatch event date range">
+                    {([
+                      { id: 'thisMonth', label: 'This Month' },
+                      { id: 'lastMonth', label: 'Last Month' },
+                      { id: 'thisQuarter', label: 'This Quarter' },
+                    ] as { id: DashboardDateRange; label: string }[]).map(option => (
+                      <TouchableOpacity key={option.id} accessibilityRole="button" accessibilityLabel={`Dispatch period: ${option.label}`} accessibilityState={{ selected: dispatchDateRange === option.id }} style={[styles.filterChip, { minHeight: 44, justifyContent: 'center' }, dispatchDateRange === option.id && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispatchDateRange(option.id)}>
+                        <Text style={[styles.filterChipText, dispatchDateRange === option.id && { color: '#fff' }]}>{option.label}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityLabel="Dispatch date basis">
+                    {([
+                      { id: 'dispatch', label: 'Shipment date' },
+                      { id: 'delivery', label: 'Delivery date' },
+                      { id: 'recorded', label: 'Record created' },
+                    ] as { id: 'dispatch' | 'delivery' | 'recorded'; label: string }[]).map(option => (
+                      <TouchableOpacity key={option.id} accessibilityRole="button" accessibilityLabel={`Dispatch date basis: ${option.label}`} accessibilityState={{ selected: dispatchDateEvent === option.id }} style={[styles.filterChip, { minHeight: 44, justifyContent: 'center' }, dispatchDateEvent === option.id && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispatchDateEvent(option.id)}>
+                        <Text style={[styles.filterChipText, dispatchDateEvent === option.id && { color: '#fff' }]}>{option.label}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
                 </View>
               )}
               primaryAction={{
