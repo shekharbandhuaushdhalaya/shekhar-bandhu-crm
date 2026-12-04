@@ -58,6 +58,16 @@ describe('Dashboard Analytics Aggregation API', () => {
       webQueriesCount: 1,
     });
 
+    expect(Contact.aggregate).toHaveBeenCalledWith([
+      {
+        $group: {
+          _id: '$stage',
+          totalValue: { $sum: { $ifNull: ['$dealValue', 0] } },
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+    expect(ProductQuery.countDocuments).toHaveBeenCalledWith();
     expect(Contact.aggregate).toHaveBeenCalled();
     expect(Order.aggregate).toHaveBeenCalledWith([
       { $match: { orderChannel: 'website', status: { $nin: ['draft', 'cancelled'] } } },
@@ -71,7 +81,7 @@ describe('Dashboard Analytics Aggregation API', () => {
       orderChannel: 'website',
       status: 'delivered',
     });
-        expect(Task.countDocuments).toHaveBeenCalledWith({ completed: { $ne: true } });
+    expect(Task.countDocuments).toHaveBeenCalledWith({ completed: { $ne: true } });
   }, 15000);
 
   it('GET /api/dashboard/activities returns sorted recent activities with bounded limit', async () => {
