@@ -141,12 +141,18 @@ router.patch('/:id/finalize', authorize('quotation:edit'), idempotency, async (r
     if (!quotation.warehouseId) {
       return res.status(409).json({ error: 'Select a source warehouse before finalizing the quotation', code: 'WAREHOUSE_REQUIRED' });
     }
-    quotation.isFinalized = true;
-    quotation.status = 'approved';
-    await quotation.save();
-    if (req.io) req.io.emit('quotation_updated', { type: 'finalized', id: quotation._id });
-    await logAction({ action: 'FINALIZE_QUOTATION', description: `Finalized quotation ${quotation.quotationNo}`, details: { quotationId: quotation._id }, req });
-    res.json(quotation);
+    if (!['draft', 'sent'].includes(quotation.status)) {
+      return res.status(409).json({ error: `A quotation in status ${quotation.status} cannot be finalized`, code: 'QUOTATION_STATUS_NOT_FINALIZABLE' });
+    }
+    const finalized = await Quotation.findOneAndUpdate(
+      { _id: quotation._id, isFinalized: { $ne: true }, status: { $in: ['draft', 'sent'] } },
+      { $set: { isFinalized: true, status: 'approved' } },
+      { new: true, runValidators: true }
+    );
+    if (!finalized) return res.status(409).json({ error: 'Quotation changed while finalization was being prepared; reload and review it again', code: 'QUOTATION_FINALIZE_CONCURRENT_UPDATE' });
+    if (req.io) req.io.emit('quotation_updated', { type: 'finalized', id: finalized._id });
+    await logAction({ action: 'FINALIZE_QUOTATION', description: `Finalized quotation ${finalized.quotationNo}`, details: { quotationId: finalized._id }, req });
+    res.json(finalized);
   } catch (err) {
     res.status(400).json({ error: err.message, code: err.code || 'QUOTATION_FINALIZE_FAILED' });
   }
@@ -155,8 +161,16 @@ router.patch('/:id/finalize', authorize('quotation:edit'), idempotency, async (r
 // DELETE /api/quotations/:id — Delete quotation
 router.delete('/:id', authorize('quotation:delete'), idempotency, async (req, res) => {
   try {
-    const quotation = await Quotation.findByIdAndDelete(req.params.id);
+    const quotation = await Quotation.findById(req.params.id);
     if (!quotation) return res.status(404).json({ error: 'Quotation not found' });
+    if (quotation.isFinalized || quotation.convertedToOrder || quotation.convertedToChallan ||
+        quotation.salesOrderId || quotation.challanId || quotation.invoiceId) {
+      return res.status(409).json({
+        error: 'Finalized or converted quotations are retained as commercial and audit history',
+        code: 'QUOTATION_HAS_LIFECYCLE_REFERENCES'
+      });
+    }
+    await Quotation.deleteOne({ _id: quotation._id, isFinalized: { $ne: true }, convertedToOrder: { $ne: true }, convertedToChallan: { $ne: true } });
     
     if (req.io) {
       req.io.emit('quotation_updated', { type: 'deleted', id: req.params.id });
