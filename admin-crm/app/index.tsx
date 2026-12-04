@@ -1390,7 +1390,7 @@ export default function DashboardScreen() {
                 <View style={styles.pulseDivider} />
                 <View style={styles.pulseItem}><Text style={styles.pulseValue}>{stats.webQueriesCount || 0}</Text><Text style={styles.pulseLabel}>Website enquiries</Text></View>
                 {perm.can('report:view') ? <><View style={styles.pulseDivider} /><View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{grossProfit.toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Gross profit</Text></View></> : null}
-                {perm.can('report:view') ? <><View style={styles.pulseDivider} /><View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{assetValue.toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Stock value</Text></View></> : null}
+                {perm.can('report:view') ? <><View style={styles.pulseDivider} /><View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{assetValue.toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Estimated stock value</Text><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Invoice-based estimate</Text></View></> : null}
               </View>
             </Panel> : null}
 
