@@ -46,10 +46,16 @@ router.post('/', authorize('vendor:create'), idempotency, async (req, res) => {
       return res.status(400).json({ error: 'Department, justification and 1 to 100 requisition items are required' });
     }
     const normalized = [];
+    const seenItemReferences = new Set();
     for (const item of items) {
       const raw = Boolean(item.rawMaterialId);
       const product = Boolean(item.productId);
       const qty = Number(item.qtyRequested);
+      const itemReference = raw ? `raw:${String(item.rawMaterialId)}` : product ? `product:${String(item.productId)}` : '';
+      if (itemReference && seenItemReferences.has(itemReference)) {
+        return res.status(400).json({ error: 'A raw material or finished product may appear only once in a requisition' });
+      }
+      if (itemReference) seenItemReferences.add(itemReference);
       if (raw === product || (item.itemType !== 'raw_material' && item.itemType !== 'finished_product') ||
           (raw && item.itemType !== 'raw_material') || (product && item.itemType !== 'finished_product') ||
           !String(item.name || '').trim() || !String(item.unit || '').trim() ||
