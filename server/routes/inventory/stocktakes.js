@@ -41,8 +41,8 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     if (hasPagination) {
       const pageValue = req.query.page === undefined ? '1' : req.query.page;
       const limitValue = req.query.limit === undefined ? '50' : req.query.limit;
-      if (typeof pageValue !== 'string' || !/^[1-9]\\d*$/.test(pageValue) ||
-          typeof limitValue !== 'string' || !/^[1-9]\\d*$/.test(limitValue)) {
+      if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue)) {
         return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_STOCKTAKE_PAGINATION' });
       }
       page = Number(pageValue);
