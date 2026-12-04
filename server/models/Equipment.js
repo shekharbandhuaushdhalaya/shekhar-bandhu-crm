@@ -21,10 +21,17 @@ const equipmentSchema = new mongoose.Schema({
   calibrationFrequencyDays: { type: Number, default: 180 },
   calibrationLogs: [{
     calibratedOn: { type: Date, default: Date.now },
-    calibratedBy: String,
+    calibratedBy: { type: String, trim: true },
+    calibratedByUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     nextDue: Date,
-    certificateNo: String,
-    notes: String
+    certificateNo: { type: String, trim: true },
+    certificateRef: { type: String, trim: true },
+    status: { type: String, enum: ['pending_verification', 'verified', 'rejected'], default: 'pending_verification' },
+    verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    verifiedByName: { type: String, default: '', trim: true },
+    verifiedAt: { type: Date, default: null },
+    verificationNotes: { type: String, default: '', trim: true },
+    notes: { type: String, default: '', trim: true }
   }],
   maintenanceLogs: [{
     maintainedOn: { type: Date, default: Date.now },
@@ -33,7 +40,7 @@ const equipmentSchema = new mongoose.Schema({
     details: String,
     cost: Number
   }]
-}, { timestamps: true });
+}, { timestamps: true, optimisticConcurrency: true });
 
 equipmentSchema.index({ code: 'text', name: 'text', category: 'text' });
 
