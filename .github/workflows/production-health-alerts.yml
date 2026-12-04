@@ -35,7 +35,7 @@ jobs:
         id: probe
         shell: bash
         env:
-          API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL || 'https://shekhar-bandhu-crm-backend.onrender.com/api' }}
+          API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL || 'https://shekhar-bandhu-crm-api.onrender.com/api' }}
           ADMIN_URL: ${{ vars.PRODUCTION_ADMIN_URL || 'https://shekhar-bandhu-crm.vercel.app' }}
           PUBLIC_SITE_URL: ${{ vars.PRODUCTION_PUBLIC_SITE_URL || '' }}
         run: |
