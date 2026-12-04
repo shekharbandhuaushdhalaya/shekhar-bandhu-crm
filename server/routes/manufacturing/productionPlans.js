@@ -7,7 +7,7 @@ const { resolveManufacturingWarehouse } = require('../../services/manufacturingW
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const RawMaterial = require('../../models/RawMaterial');
 const Product = require('../../models/Product');
-const { calculateFormulationOutput } = require('../../utils/productionFormula');
+const { calculateFormulationOutput, calculateBatchIngredientRequirement } = require('../../utils/productionFormula');
 const { getPlannedBatchIngredientRequirements, sortStockLotsFEFO } = require('../../services/productionPlanReservationService');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
@@ -112,7 +112,12 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
           stageName: ing.stageName || '',
           isPrintedMaterial: Boolean(ing.isPrintedMaterial)
         });
-        const needed = Number((requiredPerYield * (isPackaging ? Number(pb.plannedQty) : multiplier)).toFixed(2));
+        const needed = calculateBatchIngredientRequirement({
+          qtyRequired: requiredPerYield,
+          isPackaging,
+          plannedQty: Number(pb.plannedQty),
+          formulationScale: multiplier
+        });
         rawMaterialNeeds.set(rmId, (rawMaterialNeeds.get(rmId) || 0) + needed);
       }
       pinnedBatches.push({
