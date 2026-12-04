@@ -36,6 +36,7 @@ describe('Manufacturing dashboard date-range controls', () => {
     expect(dashboardSource).toContain('mfgAnalytics?.teamSummary');
     expect(dashboardSource).toContain('mfgAnalytics?.qcSummary?.pendingQaReview');
     expect(dashboardSource).toContain('flexDirection: isDesktop ? \'row\' : \'column\'');
+    expect(dashboardSource).toContain('minHeight: 44, minWidth: 44, justifyContent: \'center\', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id');
     expect(dashboardSource).toContain('accessibilityLabel={`Open products for ${item.productName}, ${item.batchCount} batches in selected period`}');
     expect(dashboardSource).toContain('accessibilityLabel={`Open manufacturing for ${item.manufacturingUnitName}, ${item.batchCount} batches in selected period`}');
   });
