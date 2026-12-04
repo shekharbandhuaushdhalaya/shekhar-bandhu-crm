@@ -7,6 +7,8 @@ import { View, ScrollView, StyleSheet, RefreshControl, Modal, useWindowDimension
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Shadows, Typography } from '../constants/theme';
 import { api } from '../utils/api';
+import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
+import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { AppModal } from '../components/AppModal';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
@@ -18,6 +20,7 @@ export default function AgeingScreen() {
   const isDesktop = winWidth > 768;
 
   const [loading, setLoading] = useState(true);
+  const [dateRange, setDateRange] = useState<DashboardDateRange>('thisMonth');
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -42,7 +45,8 @@ export default function AgeingScreen() {
     const requestId = ++loadRequestRef.current;
     setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
     try {
-      const res = await api.getReceivableAgeing(1, 50);
+      const { from, to } = getDashboardDateBounds(dateRange);
+      const res = await api.getReceivableAgeing(1, 50, from, to);
       if (requestId === loadRequestRef.current) {
         setData({ summary: res.summary, customers: res.customers || [] });
         setTotalCustomers(res.total ?? (res.customers || []).length);
@@ -54,7 +58,7 @@ export default function AgeingScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
-  }, []);
+  }, [dateRange]);
 
   const loadMoreCustomers = useCallback(async () => {
     if (!hasMore || loadingMore || loading) return;
@@ -62,7 +66,8 @@ export default function AgeingScreen() {
     const nextPage = page + 1;
     setLoadingMore(true);
     try {
-      const res = await api.getReceivableAgeing(nextPage, 50);
+      const { from, to } = getDashboardDateBounds(dateRange);
+      const res = await api.getReceivableAgeing(nextPage, 50, from, to);
       if (requestId !== loadRequestRef.current) return;
       setData(previous => {
         const existing = new Set(previous.customers.map(customer => customer.customerName));
@@ -76,7 +81,7 @@ export default function AgeingScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
-  }, [hasMore, loadingMore, loading, page, totalCustomers]);
+  }, [hasMore, loadingMore, loading, page, totalCustomers, dateRange]);
 
   const handleLoadMore = useInfiniteScrollTrigger(loadMoreCustomers, loading || loadingMore, hasMore);
   useEffect(() => {
@@ -217,6 +222,44 @@ export default function AgeingScreen() {
       onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) handleLoadMore(); }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
     >
+      <View style={{ gap: Spacing.xs, marginBottom: Spacing.md }}>
+        <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Invoice date window (ageing is calculated as of today)</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm }}>
+          {([
+            { id: 'thisMonth', label: 'This Month' },
+            { id: 'lastMonth', label: 'Last Month' },
+            { id: 'thisQuarter', label: 'This Quarter' },
+          ] as { id: DashboardDateRange; label: string }[]).map((option) => (
+            <TouchableOpacity
+              key={option.id}
+              onPress={() => {
+                if (option.id === dateRange) return;
+                setDateRange(option.id);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`${option.label} receivable invoice date window`}
+              accessibilityState={{ selected: dateRange === option.id }}
+              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderRadius: Radius.md }}
+            >
+              <Text style={{ ...Typography.caption, color: dateRange === option.id ? '#fff' : colors.text.primary, fontWeight: '700' }}>{option.label}</Text>
+            </TouchableOpacity>
+          ))}
+          <View style={{ flex: 1 }} />
+          <TouchableOpacity
+            onPress={loadData}
+            style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md }}
+            accessibilityRole="button"
+            accessibilityLabel="Refresh receivable ageing"
+          >
+            <Ionicons name="refresh-outline" size={16} color={colors.text.secondary} />
+            <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Refresh</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      <View style={{ marginBottom: Spacing.sm }}>
+        <Text style={{ ...Typography.caption, color: colors.text.muted }}>The selected period filters finalized invoices by issue date; outstanding balances are aged against today's date.</Text>
+      </View>
+      {/*
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: Spacing.sm }}>
         <TouchableOpacity
           onPress={loadData}
@@ -228,6 +271,7 @@ export default function AgeingScreen() {
           <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Refresh</Text>
         </TouchableOpacity>
       </View>
+      */}
 
       {/* Summary Widget */}
       <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: 12, marginBottom: 20 }]}>
