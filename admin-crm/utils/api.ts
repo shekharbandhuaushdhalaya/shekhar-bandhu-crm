@@ -142,6 +142,8 @@ class ApiClient {
   // Small in-memory SWR cache. Keep it bounded so a long admin session cannot
   // accumulate every URL ever visited. Socket events selectively invalidate it.
   private cacheStore: Map<string, { data: any; timestamp: number }> = new Map();
+  // Prevent GETs started before an invalidation from repopulating stale cache entries.
+  private cacheGeneration = 0;
   // Retain recently visited page data long enough for normal workspace switching.
   // Mutations and realtime socket events still invalidate affected domains immediately.
   private readonly cacheTTL = 45000;
@@ -149,13 +151,19 @@ class ApiClient {
   private inFlightRequests: Map<string, Promise<Response>> = new Map();
 
   clearCache(pattern?: string) {
+    this.cacheGeneration += 1;
     if (!pattern) {
       this.cacheStore.clear();
+      this.inFlightRequests.clear();
       return;
     }
     const lowerPattern = pattern.toLowerCase();
     for (const key of this.cacheStore.keys()) {
       if (key.toLowerCase().includes(lowerPattern)) this.cacheStore.delete(key);
+    }
+    // Do not let later callers join a GET that began before this invalidation.
+    for (const key of this.inFlightRequests.keys()) {
+      if (key.toLowerCase().includes(lowerPattern)) this.inFlightRequests.delete(key);
     }
   }
 
@@ -213,6 +221,7 @@ class ApiClient {
       this.invalidateMutation(url);
     }
 
+    const requestCacheGeneration = this.cacheGeneration;
     const promise = (async () => {
       const headers = {
         ...(options.headers || {}),
@@ -303,12 +312,12 @@ class ApiClient {
           try {
             const resClone = res.clone();
             const data = await resClone.json();
-            this.setCache(url, data);
+            if (requestCacheGeneration === this.cacheGeneration) this.setCache(url, data);
           } catch (e) {
             // If clone fails, read directly and return custom response
             try {
               const data = await res.json();
-              this.setCache(url, data);
+              if (requestCacheGeneration === this.cacheGeneration) this.setCache(url, data);
               return {
                 ok: true,
                 status: res.status,
@@ -324,6 +333,9 @@ class ApiClient {
 
         return res;
       } finally {
+        // Invalidate again after the write settles so GETs started during the
+        // mutation cannot leave a pre-commit snapshot in the cache.
+        if (isMutating) this.invalidateMutation(url);
         if (getLoaderTimer) clearTimeout(getLoaderTimer);
         if (loaderStarted) {
           this.activeRequests = Math.max(0, this.activeRequests - 1);
@@ -337,7 +349,9 @@ class ApiClient {
       try {
         return await promise;
       } finally {
-        this.inFlightRequests.delete(url);
+        // An older request must not remove a newer request registered after
+        // an invalidation cleared the previous in-flight entry.
+        if (this.inFlightRequests.get(url) === promise) this.inFlightRequests.delete(url);
       }
     }
 
