@@ -134,7 +134,7 @@ export function WorkspaceError({ message, onRetry }: { message: string; onRetry?
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   return (
-    <View style={styles.stateCard}>
+    <View style={styles.stateCard} accessibilityRole="alert" accessibilityLabel={`Unable to load this workspace. ${message}`}>
       <View style={styles.emptyIcon}><Ionicons name="alert-circle-outline" size={22} color={colors.danger} /></View>
       <Text style={styles.stateTitle}>Unable to load this workspace</Text>
       <Text style={styles.stateMessage}>{message}</Text>
