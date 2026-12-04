@@ -5,6 +5,7 @@ const Activity = require('../../models/Activity');
 const Order = require('../../models/Order');
 const ProductQuery = require('../../models/ProductQuery');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -71,7 +72,7 @@ router.get('/stats', authorize('analytics:query'), async (req, res) => {
       webQueriesCount
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -86,7 +87,7 @@ router.get('/activities', authorize('analytics:query'), async (req, res) => {
       date: a.createdAt,
     })));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
