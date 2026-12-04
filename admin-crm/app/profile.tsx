@@ -1894,7 +1894,7 @@ export default function ProfileScreen() {
       )}
 
       {/* MFA Setup Modal */}
-      <Modal visible={mfaSetupModalVisible} animationType="slide" transparent>
+      <Modal visible={mfaSetupModalVisible} animationType="slide" transparent onRequestClose={() => setMfaSetupModalVisible(false)}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { maxWidth: 450 }]}>
             <View style={styles.modalHeader}>
@@ -1954,7 +1954,7 @@ export default function ProfileScreen() {
       </Modal>
 
       {/* MFA Disable Modal */}
-      <Modal visible={mfaDisableModalVisible} animationType="fade" transparent>
+      <Modal visible={mfaDisableModalVisible} animationType="fade" transparent onRequestClose={() => setMfaDisableModalVisible(false)}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { maxWidth: 400 }]}>
             <View style={styles.modalHeader}>
