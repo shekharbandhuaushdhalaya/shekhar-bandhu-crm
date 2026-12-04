@@ -1082,6 +1082,7 @@ export default function DashboardScreen() {
   const canQueryAnalytics = perm.can('analytics:query');
   const canViewContacts = perm.can('contact:view');
   const canViewProducts = perm.can('product:view');
+  const canViewInventory = perm.can('inventory:view');
   const canViewMrAnalytics = perm.can('mr:view');
   const canViewManufacturingAnalytics = perm.can('manufacturing:view');
   const canViewMarketingAnalytics = perm.can('campaign:view');
@@ -1213,7 +1214,7 @@ export default function DashboardScreen() {
         console.error('Error in deferred dashboard load:', err);
       }
     }, 150);
-  }, []);
+  }, [canQueryAnalytics, canViewContacts, canViewProducts]);
 
   useEffect(() => () => {
     if (deferredLoadTimer.current) {
@@ -1228,7 +1229,7 @@ export default function DashboardScreen() {
     setDeferredErrors((value) => ({ ...value, [section]: null }));
     if (section === 'expiry') setExpiryAlertsLoading(true);
     setDeferredLoaded((value) => ({ ...value, [section]: false }));
-  }, [canQueryAnalytics, canViewContacts, canViewProducts]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -1260,7 +1261,11 @@ export default function DashboardScreen() {
           if (!cancelled) setDeferredLoaded((value) => ({ ...value, marketing: true }));
         }
       }
-      if (!cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
+      if (!canViewInventory && !cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
+        setExpiryAlertsLoading(false);
+        setDeferredLoaded((value) => ({ ...value, expiry: true }));
+      }
+      if (canViewInventory && !cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
         try {
           const result = await api.getFinishedGoodsExpiryAlerts(60);
           if (!cancelled) {
@@ -1280,7 +1285,7 @@ export default function DashboardScreen() {
     };
     loadDeferred();
     return () => { cancelled = true; };
-  }, [activeTab, deferredLoaded]);
+  }, [activeTab, deferredLoaded, canViewInventory]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -1410,8 +1415,8 @@ export default function DashboardScreen() {
               ) : null}
               <View style={styles.feedWrapper}>
                 <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={{ padding: 0 }}>
-                  <LowStockAlerts products={lowStockProds} />
-                  <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} />
+                  {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
+                  {canViewInventory ? <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} /> : null}
                 </Panel>
               </View>
             </View>
