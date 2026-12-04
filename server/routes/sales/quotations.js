@@ -170,8 +170,19 @@ router.delete('/:id', authorize('quotation:delete'), idempotency, async (req, re
         code: 'QUOTATION_HAS_LIFECYCLE_REFERENCES'
       });
     }
-    await Quotation.deleteOne({ _id: quotation._id, isFinalized: { $ne: true }, convertedToOrder: { $ne: true }, convertedToChallan: { $ne: true } });
-    
+    const deletion = await Quotation.deleteOne({
+      _id: quotation._id,
+      isFinalized: { $ne: true },
+      convertedToOrder: { $ne: true },
+      convertedToChallan: { $ne: true },
+      salesOrderId: null,
+      challanId: null,
+      invoiceId: null
+    });
+    if (!deletion.deletedCount) {
+      return res.status(409).json({ error: 'Quotation was finalized or converted while deletion was being prepared', code: 'QUOTATION_DELETE_CONCURRENT_UPDATE' });
+    }
+
     if (req.io) {
       req.io.emit('quotation_updated', { type: 'deleted', id: req.params.id });
     }
