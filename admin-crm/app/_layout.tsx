@@ -427,7 +427,11 @@ function MainLayout() {
               tabBarActiveTintColor: colors.primary,
               tabBarInactiveTintColor: colors.text.secondary,
               tabBarLabelStyle: { ...Typography.caption, fontWeight: '600' },
+              // Keep visited routes mounted and pause inactive screens. This avoids
+              // rebuilding expensive workspaces every time users switch pages.
               lazy: true,
+              freezeOnBlur: true,
+              animation: 'none',
             }}
           >
             <Tabs.Screen
