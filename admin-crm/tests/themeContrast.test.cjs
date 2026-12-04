@@ -28,7 +28,7 @@ function contrast(foreground, background) {
 test('light semantic text colors meet WCAG AA contrast against workspace surfaces', () => {
   const background = color(light, /bg:\s*\{\s*primary:\s*'(#[0-9A-Fa-f]{6})'/);
   for (const token of ['primary', 'success', 'warning', 'danger', 'info']) {
-    const foreground = color(light, new RegExp('^\\s*' + token + ': \'(#[0-9A-Fa-f]{6})\'', 'm'));
+    const foreground = color(light, new RegExp('^  ' + token + ': \'(#[0-9A-Fa-f]{6})\'', 'm'));
     assert.ok(contrast(foreground, background) >= 4.5, `light ${token} contrast must be at least 4.5:1`);
   }
 });
