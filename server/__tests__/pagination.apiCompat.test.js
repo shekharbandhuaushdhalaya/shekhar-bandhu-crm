@@ -1,0 +1,109 @@
+const request = require('supertest');
+const express = require('express');
+
+jest.mock('../models/SalesReturn');
+jest.mock('../models/MrExpense');
+jest.mock('../services/salesReturnService', () => ({
+  createSalesReturn: jest.fn(), postSalesReturn: jest.fn(), reverseSalesReturn: jest.fn(), dispositionSalesReturnItem: jest.fn(),
+}));
+jest.mock('../middleware/requiredIdempotency', () => (req, res, next) => next());
+jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn() }));
+jest.mock('../middleware/authorize', () => ({
+  authorize: () => (req, res, next) => {
+    req.user = { id: 'usr1', _id: 'usr1', role: 'admin', permissions: ['salesreturn:view', 'mr:view'] };
+    next();
+  },
+}));
+
+const SalesReturn = require('../models/SalesReturn');
+const MrExpense = require('../models/MrExpense');
+const salesReturnsRouter = require('../routes/sales/salesReturns');
+const medicalRepsRouter = require('../routes/crm/medicalReps');
+
+// Chainable stand-in for a Mongoose query.
+function chain(result) {
+  const c = {
+    sort: jest.fn(() => c), skip: jest.fn(() => c), limit: jest.fn(() => c),
+    populate: jest.fn(() => c), lean: jest.fn(() => Promise.resolve(result)),
+  };
+  return c;
+}
+
+const app = express();
+app.use(express.json());
+app.use('/api/sales-returns', salesReturnsRouter);
+app.use('/api/medical-reps', medicalRepsRouter);
+
+const OID = '507f1f77bcf86cd799439011';
+
+describe('GET /api/sales-returns stays backwards compatible', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  test('without page/limit it returns the plain array (old frontends keep working)', async () => {
+    SalesReturn.find.mockReturnValue(chain([{ _id: 'r1' }, { _id: 'r2' }]));
+    const res = await request(app).get('/api/sales-returns');
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body).toHaveLength(2);
+  });
+
+  test('with page/limit it returns the paginated shape', async () => {
+    SalesReturn.find.mockReturnValue(chain([{ _id: 'r1' }]));
+    SalesReturn.countDocuments.mockResolvedValue(31);
+    const res = await request(app).get('/api/sales-returns?page=2&limit=10');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ items: [{ _id: 'r1' }], total: 31, page: 2, limit: 10, totalPages: 4 });
+  });
+
+  test('rejects unknown status and malformed id filters', async () => {
+    expect((await request(app).get('/api/sales-returns?status=bogus')).status).toBe(400);
+    expect((await request(app).get('/api/sales-returns?customerId=not-an-id')).status).toBe(400);
+  });
+
+  test('operator-style query keys never reach the database filter', async () => {
+    SalesReturn.find.mockReturnValue(chain([]));
+    const res = await request(app).get(`/api/sales-returns?challanId[$ne]=${OID}`);
+    expect(res.status).toBe(200);
+    const filter = SalesReturn.find.mock.calls[0][0];
+    expect(filter.challanId).toBeUndefined();
+    expect(JSON.stringify(filter)).not.toContain('$ne');
+  });
+});
+
+describe('GET /api/medical-reps/:mrId/expenses keeps its filter, approver names and legacy limit', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  test('applies a string status filter and populates the approver', async () => {
+    const q = chain([{ _id: 'e1' }]);
+    MrExpense.find.mockReturnValue(q);
+    const res = await request(app).get('/api/medical-reps/mr101/expenses?status=pending');
+    expect(res.status).toBe(200);
+    expect(MrExpense.find).toHaveBeenCalledWith(expect.objectContaining({ mrId: 'mr101', status: 'pending' }));
+    expect(q.populate).toHaveBeenCalledWith('approvedBy', 'name');
+  });
+
+  test('ignores an operator-object status so it cannot inject a query', async () => {
+    MrExpense.find.mockReturnValue(chain([]));
+    await request(app).get('/api/medical-reps/mr101/expenses?status[$ne]=x');
+    const filter = MrExpense.find.mock.calls[0][0];
+    expect(filter.status).toBeUndefined();
+  });
+
+  test('un-paginated calls keep the old 100-row default and return an array', async () => {
+    const q = chain([{ _id: 'e1' }]);
+    MrExpense.find.mockReturnValue(q);
+    const res = await request(app).get('/api/medical-reps/mr101/expenses');
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(q.limit).toHaveBeenCalledWith(100);
+  });
+
+  test('paginated calls return the paginated shape', async () => {
+    const q = chain([{ _id: 'e1' }]);
+    MrExpense.find.mockReturnValue(q);
+    MrExpense.countDocuments.mockResolvedValue(45);
+    const res = await request(app).get('/api/medical-reps/mr101/expenses?page=2&limit=20');
+    expect(res.body).toMatchObject({ total: 45, page: 2, limit: 20, totalPages: 3 });
+    expect(q.skip).toHaveBeenCalledWith(20);
+    expect(q.limit).toHaveBeenCalledWith(20);
+  });
+});

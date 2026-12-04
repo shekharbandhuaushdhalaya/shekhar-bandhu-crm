@@ -236,7 +236,7 @@ router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), as
 
 router.get('/:mrId/attendance', authorize('mr:view'), async (req, res) => {
   try {
-    const { from, to, page, limit = 25 } = req.query;
+    const { from, to, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
     if (from || to) {
       filter.date = {};
@@ -249,7 +249,7 @@ router.get('/:mrId/attendance', authorize('mr:view'), async (req, res) => {
     let query = MrDailyLog.find(filter).sort({ date: -1 });
     
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    else query = query.limit(limitNum);
+    else query = query.limit(Number.parseInt(limit, 10) || 50); // legacy un-paginated behaviour
     const items = await query.lean();
     if (!hasPagination) return res.json(items);
     const total = await MrDailyLog.countDocuments(filter);
@@ -340,7 +340,7 @@ router.post('/:mrId/checkout', authorize('mr:attendance'), idempotency, async (r
 
 router.get('/:mrId/visits', authorize('mr:view'), async (req, res) => {
   try {
-    const { from, to, page, limit = 25 } = req.query;
+    const { from, to, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
     if (from || to) {
       filter.date = {};
@@ -353,7 +353,7 @@ router.get('/:mrId/visits', authorize('mr:view'), async (req, res) => {
     let query = MrVisit.find(filter).sort({ date: -1, 'checkIn.time': -1 });
     query = query.populate('sampleDetails.productId', 'name sku');
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    else query = query.limit(limitNum);
+    else query = query.limit(Number.parseInt(limit, 10) || 100); // legacy un-paginated behaviour
     const items = await query.lean();
     if (!hasPagination) return res.json(items);
     const total = await MrVisit.countDocuments(filter);
@@ -544,20 +544,20 @@ router.delete('/visits/:visitId', authorize('mr:delete'), idempotency, async (re
 
 router.get('/:mrId/expenses', authorize('mr:view'), async (req, res) => {
   try {
-    const { from, to, page, limit = 25 } = req.query;
+    const { from, to, status, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
     if (from || to) {
       filter.date = {};
       if (from) filter.date.$gte = new Date(from);
       if (to) filter.date.$lte = new Date(to);
     }
+    if (typeof status === 'string' && status) filter.status = status; // string only: blocks operator objects
     const hasPagination = page !== undefined;
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
-    let query = MrExpense.find(filter).sort({ date: -1 });
-    
+    let query = MrExpense.find(filter).sort({ date: -1 }).populate('approvedBy', 'name');
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    else query = query.limit(limitNum);
+    else query = query.limit(Number.parseInt(limit, 10) || 100); // legacy un-paginated behaviour
     const items = await query.lean();
     if (!hasPagination) return res.json(items);
     const total = await MrExpense.countDocuments(filter);
