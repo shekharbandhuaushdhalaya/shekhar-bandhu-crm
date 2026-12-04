@@ -265,7 +265,7 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     }
 
     // Batch counts, yield and timeline use the same start-date cohort.
-    // Inventory valuation below intentionally remains a current-state snapshot.
+    // Stock valuation defaults to current state; a requested historical date reads a stored daily snapshot.
     const totalBatches = await BatchProduction.countDocuments(batchStartFilter);
     const completedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'completed' });
     const rejectedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'rejected' });
@@ -273,7 +273,7 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     const qcHoldBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'qc_hold' });
 
     // Always compute dynamically so inventory moves during the day are reflected
-    const snapshotDate = new Date().toISOString().slice(0, 10);
+    const todaySnapshotDate = new Date().toISOString().slice(0, 10);
 
     // Calculate Raw Stock Valuation
     const rawEntries = await RawMaterialEntry.find({ qty: { $gt: 0 } }).lean();
@@ -286,10 +286,10 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     // Async cache snapshot for daily records (non-blocking)
     try {
       await InventorySnapshot.updateOne(
-        { dateString: snapshotDate },
+        { dateString: todaySnapshotDate },
         {
           $set: {
-            dateString: snapshotDate,
+            dateString: todaySnapshotDate,
             netRawMaterialValue: Number(netRawMaterialValue.toFixed(2)),
             netFinishedGoodsValue: Number(netFinishedGoodsValue.toFixed(2)),
             totalValuation: Number((netRawMaterialValue + netFinishedGoodsValue).toFixed(2))
@@ -314,7 +314,7 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
       }
     }
     const stockValuation = selectedStockSnapshot || {
-      dateString: snapshotDate || new Date().toISOString().slice(0, 10),
+      dateString: todaySnapshotDate,
       netRawMaterialValue,
       netFinishedGoodsValue,
       totalValuation: Number((netRawMaterialValue + netFinishedGoodsValue).toFixed(2))
