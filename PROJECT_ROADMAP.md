@@ -11,8 +11,8 @@ This roadmap is the implementation backlog for Shekhar Bandhu CRM. Work is deliv
 - Treat security, accounting, inventory, batch traceability, and compliance controls as high-risk areas requiring regression tests.
 
 ## Phase 1 — Stability and defect baseline
-- [ ] Run frontend TypeScript check and production web build; record and fix failures.
-- [ ] Run backend Jest suite and lint; record and fix failures.
+- [x] Run frontend TypeScript check and production web build; record and fix failures. Evidence: passed in CI on push and pull-request runs for commit 486dc94 (job `Frontend typecheck and web build`); no failures outstanding.
+- [x] Run backend Jest suite and lint; record and fix failures. Evidence: passed in CI on push and pull-request runs for commit 486dc94 (job `Backend lint and tests`); no failures outstanding. Local sandbox cannot run MongoDB-backed suites, so CI is the source of truth for those.
 - [ ] Audit browser and server errors, loading/error/empty states, and API failure handling.
 - [ ] Verify CRUD, search, filters, pagination, sorting, duplicate-submit protection, and destructive-action confirmation.
 - [ ] Audit validation, referential integrity, idempotency, and data consistency for critical workflows.
