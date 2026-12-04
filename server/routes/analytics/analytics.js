@@ -326,6 +326,68 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
       { $group: { _id: null, total: { $sum: '$wasteQty' } } }
     ]);
 
+    // Product, facility/team and QC status summaries use the same batch-start
+    // cohort as the headline metrics; they describe current batch states.
+    const Product = require('../../models/Product');
+    const productSummary = await BatchProduction.aggregate([
+      { $match: batchStartFilter },
+      { $group: {
+        _id: '$productId',
+        batchCount: { $sum: 1 },
+        completedCount: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] } },
+        totalYield: { $sum: '$actualYieldQty' },
+        totalWaste: { $sum: '$wasteQty' }
+      } },
+      { $lookup: { from: Product.collection.name, localField: '_id', foreignField: '_id', as: 'product' } },
+      { $unwind: { path: '$product', preserveNullAndEmptyArrays: true } },
+      { $project: {
+        _id: 0,
+        productId: '$_id',
+        productName: { $ifNull: ['$product.name', 'Unknown Product'] },
+        sku: { $ifNull: ['$product.sku', ''] },
+        batchCount: 1,
+        completedCount: 1,
+        totalYield: 1,
+        totalWaste: 1
+      } },
+      { $sort: { batchCount: -1, productName: 1 } },
+      { $limit: 10 }
+    ]);
+
+    const teamSummary = await BatchProduction.aggregate([
+      { $match: batchStartFilter },
+      { $group: {
+        _id: { unitId: '$manufacturingUnitId', unitName: '$manufacturingUnitName' },
+        batchCount: { $sum: 1 },
+        completedCount: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] } },
+        totalYield: { $sum: '$actualYieldQty' }
+      } },
+      { $project: {
+        _id: 0,
+        manufacturingUnitId: '$_id.unitId',
+        manufacturingUnitName: { $ifNull: ['$_id.unitName', 'Unassigned facility'] },
+        batchCount: 1,
+        completedCount: 1,
+        totalYield: 1
+      } },
+      { $sort: { batchCount: -1, manufacturingUnitName: 1 } },
+      { $limit: 10 }
+    ]);
+
+    const qcSummaryRows = await BatchProduction.aggregate([
+      { $match: batchStartFilter },
+      { $group: { _id: { $ifNull: ['$qcStatus', 'pending'] }, batchCount: { $sum: 1 } } },
+      { $project: { _id: 0, status: '$_id', batchCount: 1 } },
+      { $sort: { status: 1 } }
+    ]);
+    const qcSummary = { pending: 0, pendingQaReview: 0, approved: 0, rejected: 0 };
+    qcSummaryRows.forEach((row) => {
+      if (row.status === 'pending') qcSummary.pending = row.batchCount;
+      else if (row.status === 'pending_qa_review') qcSummary.pendingQaReview = row.batchCount;
+      else if (row.status === 'approved') qcSummary.approved = row.batchCount;
+      else if (row.status === 'rejected') qcSummary.rejected = row.batchCount;
+    });
+
     const rawTimeline = await BatchProduction.find(batchStartFilter)
       .populate('productId', 'name sku')
       .sort({ startDate: -1 })
@@ -360,6 +422,9 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
         totalYield: totalYield[0] ? totalYield[0].total : 0,
         totalWaste: totalWaste[0] ? totalWaste[0].total : 0
       },
+      productSummary,
+      teamSummary,
+      qcSummary,
       timeline
     });
   } catch (err) {
