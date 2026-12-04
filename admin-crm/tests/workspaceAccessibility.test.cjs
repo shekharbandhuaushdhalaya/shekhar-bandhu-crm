@@ -22,3 +22,27 @@ test('workspace loading state exposes a labelled busy progress indicator', () =>
 test('workspace errors are announced as alerts with a readable message', () => {
   assert.match(source, /accessibilityRole="alert" accessibilityLabel={`Unable to load this workspace\. \$\{message\}`}/);
 });
+
+test('manufacturing dialogs support native back dismissal and accessible close controls', () => {
+  const modalPaths = [
+    '../app/manufacturing/modals/BMRReportModal.tsx',
+    '../app/manufacturing/modals/BOMModal.tsx',
+    '../app/manufacturing/modals/CoAModal.tsx',
+    '../app/manufacturing/modals/LaunchBatchModal.tsx',
+    '../app/manufacturing/modals/PharmacopoeiaModal.tsx',
+    '../app/manufacturing/modals/StockTraceModal.tsx',
+  ];
+
+  for (const relativePath of modalPaths) {
+    const modal = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
+    assert.match(modal, /<Modal[^>]*onRequestClose=\{onClose\}/, relativePath);
+    assert.match(modal, /accessibilityRole="button" accessibilityLabel="Close dialog"/, relativePath);
+  }
+});
+
+test('manufacturing and GST workspace load errors are announced to assistive technology', () => {
+  const qc = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/FinishedProductQcModal.tsx'), 'utf8');
+  const gst = fs.readFileSync(path.join(__dirname, '../app/gst-returns.tsx'), 'utf8');
+  assert.match(qc, /<Text accessibilityRole="alert" style=\{styles\.error\}>\{loadError\}<\/Text>/);
+  assert.match(gst, /<Text accessibilityRole="alert" style=\{\{[^}]*color: colors\.danger/);
+});
