@@ -64,3 +64,11 @@ test('dashboard financial estimates display their calculation limitations', () =
   assert.match(source, /helper="Taxable sales less invoice-derived purchase-rate cost; not reconciled to stock ledger"/);
   assert.match(source, /helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption"/);
 });
+
+test('dashboard note adjustments use finalized taxable-base helpers for each party and note type', () => {
+  assert.match(source, /sumFinalizedNoteAdjustments\(creditNotes, 'Customer', 'credit_note'\)/);
+  assert.match(source, /sumFinalizedNoteAdjustments\(creditNotes, 'Customer', 'debit_note'\)/);
+  assert.match(source, /sumFinalizedNoteAdjustments\(creditNotes, 'Vendor', 'credit_note'\)/);
+  assert.match(source, /sumFinalizedNoteAdjustments\(creditNotes, 'Vendor', 'debit_note'\)/);
+  assert.doesNotMatch(source, /cn\.baseAmount \|\| cn\.totalAmount/);
+});
