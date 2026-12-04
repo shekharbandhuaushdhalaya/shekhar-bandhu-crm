@@ -117,3 +117,16 @@ test('dispatch date controls expose selected state and minimum touch targets', (
   assert.match(dispatch, /accessibilityState=\{\{ selected: dispatchDateEvent === option\.id \}\}/);
   assert.match(dispatch, /minHeight: 44, justifyContent: 'center'/);
 });
+
+test('dashboard expiry navigation and retry controls expose names and 44-point targets', () => {
+  const dashboard = fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8');
+  assert.match(dashboard, /accessibilityRole="button" accessibilityLabel="Open finished goods inventory for expiry alerts"/);
+  assert.match(dashboard, /accessibilityLabel="Retry loading finished goods expiry alerts"/);
+  assert.match(dashboard, /minHeight: 44, justifyContent: 'center'/);
+});
+
+test('global header search and profile controls meet minimum touch target dimensions', () => {
+  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  assert.match(header, /headerBtn: \{\s*width: 44,\s*height: 44,\s*minWidth: 44,\s*minHeight: 44/);
+  assert.match(header, /headerUser: \{\s*minHeight: 44,\s*minWidth: 44/);
+});
