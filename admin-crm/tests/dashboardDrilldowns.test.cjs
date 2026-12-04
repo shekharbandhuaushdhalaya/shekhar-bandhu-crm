@@ -32,6 +32,14 @@ test('dashboard COGS uses date-effective finalized purchase rates for each sale'
   assert.doesNotMatch(source, /getLatestPurchaseRates\(purchs\)/);
 });
 
+test('overview sales revenue and margin filters expose selected period state', () => {
+  assert.match(source, /const \[salesDateRange, setSalesDateRange\] = useState<DashboardDateRange>\('thisMonth'\)/);
+  assert.match(source, /getDashboardFinancialSummary\(allSales, allPurchases, allCreditNotes, salesDateRange\)/);
+  assert.match(source, /accessibilityLabel=\{\`\$\{option\.label\} sales performance window\`\}/);
+  assert.match(source, /accessibilityState=\{\{ selected: salesDateRange === option\.id \}\}/);
+  assert.match(source, /helper=\{\`Finalized sales invoices · \$\{salesPeriodLabel\}\`\}/);
+});
+
 test('dashboard labels gross profit as an estimate when COGS uses invoice-derived rates', () => {
   assert.match(source, /label="Estimated invoice margin"/);
   assert.match(source, /accessibilityLabel=\{\`Estimated invoice margin/);
