@@ -157,13 +157,13 @@ export default function SalesReturnsPage() {
           <Ionicons name="add" size={18} color="#fff" />
           <Text style={styles.primaryButtonText}>New return</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => { setPage(1); if (page === 1) load(); }}>
+        <TouchableOpacity style={styles.secondaryButton} onPress={() => { if (page === 1) load(); else setPage(1); }}>
           <Ionicons name="refresh" size={17} color={colors.text.primary} />
           <Text style={styles.secondaryButtonText}>Refresh</Text>
         </TouchableOpacity>
       </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { setPage(1); if (page === 1) load(); }} tintColor={colors.primary} />}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { if (page === 1) load(); else setPage(1); }} tintColor={colors.primary} />}
         scrollEventThrottle={300}
         onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore(); }}>
         {loading && returns.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
@@ -301,16 +301,16 @@ export default function SalesReturnsPage() {
 
 const createStyles = (colors: any) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  toolbar: { flexDirection: 'row', gap: 8, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
   content: { padding: Spacing.lg, paddingBottom: 40, gap: 12 },
   card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.md, gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   cardTitle: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary },
   amount: { ...Typography.h3, color: colors.text.primary, fontWeight: '700' },
   status: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
   statusPosted: { color: colors.success || colors.primary },
-  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 },
+  itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 },
   itemTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   primaryButton: { backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   primaryButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
