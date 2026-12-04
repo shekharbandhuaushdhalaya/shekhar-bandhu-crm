@@ -205,7 +205,11 @@ function MainLayout() {
   const insets = useSafeAreaInsets();
 
   useEffect(() => {
-    if (!user || pathname === '/') return;
+    if (!user) {
+      setRecentPaths([]);
+      return;
+    }
+    if (pathname === '/') return;
     if (!APP_ROUTES.some((route) => route.path === pathname && !route.params)) return;
     setRecentPaths((current) => [pathname, ...current.filter((path) => path !== pathname)].slice(0, 5));
   }, [pathname, user]);
