@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { getFinalizedSalesRevenue, sumPartyBalances, sumFinalizedNoteAdjustments } = require('../.test-dist/utils/dashboardFinancials.js');
+const { getFinalizedSalesRevenue, sumPartyBalances, sumFinalizedNoteAdjustments, getMonthlySalesByFinancialYear } = require('../.test-dist/utils/dashboardFinancials.js');
 
 test('finalized sales revenue uses taxable base and excludes drafts', () => {
   const revenue = getFinalizedSalesRevenue([
@@ -38,4 +38,23 @@ test('credit and debit note adjustments preserve zero taxable bases and ignore d
   assert.equal(sumFinalizedNoteAdjustments(notes, 'Customer', 'credit_note'), 100);
   assert.equal(sumFinalizedNoteAdjustments(notes, 'Vendor', 'debit_note'), 50);
   assert.equal(sumFinalizedNoteAdjustments(notes, 'Vendor', 'credit_note'), 0);
+});
+
+
+test('monthly sales uses taxable base, preserves legacy fallback, and excludes drafts/out-of-year invoices', () => {
+  const monthly = getMonthlySalesByFinancialYear([
+    { isFinalized: true, date: '2026-04-10T12:00:00.000Z', baseAmount: 100, amount: 118 },
+    { isFinalized: true, date: '2026-05-10T12:00:00.000Z', amount: 50 },
+    { isFinalized: false, date: '2026-06-10T12:00:00.000Z', baseAmount: 500, amount: 590 },
+    { isFinalized: true, date: '2027-03-31T12:00:00.000Z', baseAmount: 25, amount: 29.5 },
+    { isFinalized: true, date: '2027-04-01T12:00:00.000Z', baseAmount: 999, amount: 1178.82 },
+    { isFinalized: true, date: 'invalid-date', baseAmount: 999, amount: 1178.82 },
+  ], 2026);
+
+  assert.equal(monthly.length, 12);
+  assert.equal(monthly[0], 100);
+  assert.equal(monthly[1], 50);
+  assert.equal(monthly[2], 0);
+  assert.equal(monthly[11], 25);
+  assert.equal(monthly.reduce((sum, value) => sum + value, 0), 175);
 });
