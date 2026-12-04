@@ -647,6 +647,9 @@ function FullMrAnalyticsTab() {
                 backgroundColor: dateRange === d.id ? colors.primary : 'transparent'
               }}
               onPress={() => setDateRange(d.id as typeof dateRange)}
+              accessibilityRole="button"
+              accessibilityLabel={`${d.label} performance window`}
+              accessibilityState={{ selected: dateRange === d.id }}
             >
               <Text style={{ ...Typography.bodySm, fontWeight: '700', color: dateRange === d.id ? '#fff' : colors.text.secondary }}>
                 {d.label}
@@ -1034,6 +1037,33 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
   );
 }
 
+function DashboardPulseMetric({ value, label, onPress, accessibilityLabel }: { value: string; label: string; onPress?: () => void; accessibilityLabel: string }) {
+  const { colors } = useTheme();
+  const content = (
+    <>
+      <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary }}>{value}</Text>
+      <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 3 }}>{label}</Text>
+    </>
+  );
+  const style = { minWidth: 135, flexGrow: 1, flexShrink: 1, paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.sm };
+  return onPress ? (
+    <TouchableOpacity
+      style={style}
+      onPress={onPress}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={`Opens the related ${label.toLowerCase()} workspace`}
+    >
+      {content}
+    </TouchableOpacity>
+  ) : (
+    <View style={style} accessibilityRole="text" accessibilityLabel={accessibilityLabel}>
+      {content}
+    </View>
+  );
+}
+
 export default function DashboardScreen() {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
@@ -1388,13 +1418,34 @@ export default function DashboardScreen() {
 
             {canQueryAnalytics ? <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
               <View style={styles.pulseRow}>
-                <View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{Number(stats.totalWebSales || 0).toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Website sales</Text></View>
+                <DashboardPulseMetric
+                  value={`₹${Number(stats.totalWebSales || 0).toLocaleString('en-IN')}`}
+                  label="Website sales"
+                  accessibilityLabel={`Website sales ₹${Number(stats.totalWebSales || 0).toLocaleString('en-IN')}`}
+                  onPress={canViewOrders ? () => router.push('/orders') : undefined}
+                />
                 <View style={styles.pulseDivider} />
-                <View style={styles.pulseItem}><Text style={styles.pulseValue}>{stats.completedWebOrdersCount || 0}</Text><Text style={styles.pulseLabel}>Completed deliveries</Text></View>
+                <DashboardPulseMetric
+                  value={String(stats.completedWebOrdersCount || 0)}
+                  label="Completed deliveries"
+                  accessibilityLabel={`Completed website deliveries ${stats.completedWebOrdersCount || 0}`}
+                  onPress={canViewOrders ? () => router.push('/orders') : undefined}
+                />
                 <View style={styles.pulseDivider} />
-                <View style={styles.pulseItem}><Text style={styles.pulseValue}>{stats.webQueriesCount || 0}</Text><Text style={styles.pulseLabel}>Website enquiries</Text></View>
-                {perm.can('report:view') ? <><View style={styles.pulseDivider} /><View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{grossProfit.toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Gross profit</Text></View></> : null}
-                {perm.can('report:view') ? <><View style={styles.pulseDivider} /><View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{assetValue.toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Estimated stock value</Text><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Invoice-based estimate</Text></View></> : null}
+                <DashboardPulseMetric
+                  value={String(stats.webQueriesCount || 0)}
+                  label="Website enquiries"
+                  accessibilityLabel={`Website enquiries ${stats.webQueriesCount || 0}`}
+                  onPress={canViewContacts ? () => router.push('/salescrm') : undefined}
+                />
+                {perm.can('report:view') ? <>
+                  <View style={styles.pulseDivider} />
+                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Gross profit" accessibilityLabel={`Gross profit ₹${grossProfit.toLocaleString('en-IN')}`} onPress={() => router.push('/reports')} />
+                </> : null}
+                {perm.can('report:view') ? <>
+                  <View style={styles.pulseDivider} />
+                  <DashboardPulseMetric value={`₹${assetValue.toLocaleString('en-IN')}`} label="Estimated stock value" accessibilityLabel={`Estimated stock value ₹${assetValue.toLocaleString('en-IN')}, invoice-based estimate`} onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
+                </> : null}
               </View>
             </Panel> : null}
 
