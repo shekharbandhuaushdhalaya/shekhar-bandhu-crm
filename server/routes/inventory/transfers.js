@@ -6,7 +6,7 @@ const Product = require('../../models/Product');
 const Challan = require('../../models/Challan');
 const { postChallanInventory, reverseChallanInventory } = require('../../services/challanInventoryService');
 const idempotency = require('../../middleware/idempotency');
-const { assertCanRejectStockTransfer, getStockTransferRejectionReason } = require('../../utils/stockTransferLifecycle');
+const { assertCanApproveStockTransfer, assertCanRejectStockTransfer, getStockTransferRejectionReason } = require('../../utils/stockTransferLifecycle');
 const { authorize } = require('../../middleware/authorize');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
@@ -95,6 +95,12 @@ router.patch('/:id/approve', authorize('inventory:edit'), idempotency, async (re
   try {
     const transfer = await StockTransfer.findById(req.params.id);
     if (!transfer) return res.status(404).json({ error: 'Transfer not found' });
+
+    try {
+      assertCanApproveStockTransfer(transfer);
+    } catch (err) {
+      return res.status(err.statusCode || 409).json({ error: err.message, code: err.code });
+    }
 
     transfer.approvedBy = req.user ? req.user.name : 'Warehouse Manager';
     transfer.approvedAt = new Date();
