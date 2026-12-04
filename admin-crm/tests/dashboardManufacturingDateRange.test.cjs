@@ -1,0 +1,29 @@
+const fs = require('fs');
+const path = require('path');
+
+const dashboardSource = fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8');
+const apiSource = fs.readFileSync(path.join(__dirname, '../utils/api.ts'), 'utf8');
+
+describe('Manufacturing dashboard date-range controls', () => {
+  it('exposes accessible month and quarter batch-start window choices', () => {
+    expect(dashboardSource).toContain('Batch start window:');
+    expect(dashboardSource).toContain("{ id: 'thisMonth', label: 'This Month' }");
+    expect(dashboardSource).toContain("{ id: 'lastMonth', label: 'Last Month' }");
+    expect(dashboardSource).toContain("{ id: 'thisQuarter', label: 'This Quarter' }");
+    expect(dashboardSource).toContain('accessibilityLabel={`${option.label} manufacturing batch start window`}');
+    expect(dashboardSource).toContain('accessibilityState={{ selected: dateRange === option.id }}');
+  });
+
+  it('requests the selected date bounds and reloads manufacturing analytics when they change', () => {
+    expect(dashboardSource).toContain('getDashboardDateBounds(mfgDateRange)');
+    expect(dashboardSource).toContain('api.getManufacturingAnalytics(from, to)');
+    expect(dashboardSource).toContain('expiryAlertDays, mfgDateRange');
+    expect(apiSource).toContain('async getManufacturingAnalytics(from?: string, to?: string)');
+    expect(apiSource).toContain("params.set('from', from)");
+    expect(apiSource).toContain("params.set('to', to)");
+  });
+
+  it('explains that stock valuation is current-state rather than period-filtered', () => {
+    expect(dashboardSource).toContain('Stock valuations show current on-hand estimates and are not date-filtered.');
+  });
+});
