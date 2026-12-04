@@ -371,7 +371,7 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
       { label: 'quarantine records', model: RawMaterialQuarantine, filter: { rawMaterialId } },
       { label: 'material dispensing records', model: MaterialDispensing, filter: { 'items.rawMaterialId': rawMaterialId } },
       { label: 'goods received notes', model: GoodsReceivedNote, filter: { 'items.rawMaterialId': rawMaterialId } },
-      { label: 'supplier returns', model: SupplierReturn, filter: { rawMaterialId } },
+      { label: 'supplier returns', model: SupplierReturn, filter: { 'items.rawMaterialId': rawMaterialId } },
       { label: 'purchase orders', model: PurchaseOrder, filter: { 'items.rawMaterialId': rawMaterialId } },
       { label: 'purchase requisitions', model: PurchaseRequisition, filter: { 'items.rawMaterialId': rawMaterialId } },
       { label: 'bills of materials', model: BillOfMaterials, filter: { 'ingredients.rawMaterialId': rawMaterialId } },
