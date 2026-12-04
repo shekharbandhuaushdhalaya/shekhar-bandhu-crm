@@ -45,6 +45,7 @@ export default function WorkspaceNavigation() {
         tabs={tabs}
         value={activePath}
         onChange={(path) => router.push(path as any)}
+        accessibilityLabel={`${group.label} navigation`}
       />
     </View>
   );
