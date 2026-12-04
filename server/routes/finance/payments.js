@@ -9,6 +9,7 @@ const schemas = require('../../validation/schemas');
 const { createPaymentAndAllocate, allocateExistingPayment, reversePayment } = require('../../services/paymentPostingService');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { getInvoiceAgeMetrics } = require('../../services/invoiceAgingService');
+const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
 
 const router = express.Router();
 
@@ -42,6 +43,47 @@ router.get('/summary', authorize('payment:view'), async (req, res) => {
     return res.json(summary);
   } catch {
     return res.status(500).json({ error: 'Unable to load payment summary' });
+  }
+});
+
+
+// Read-only reconciliation of selected payment allocations against invoice-side evidence.
+router.get('/reconciliation', authorize('payment:view'), async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+    if (typeof startDate !== 'string' || typeof endDate !== 'string') {
+      return res.status(400).json({ error: 'A valid startDate and endDate are required' });
+    }
+    const from = new Date(startDate);
+    const to = new Date(endDate);
+    if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime()) || from > to) {
+      return res.status(400).json({ error: 'Invalid reconciliation date range' });
+    }
+
+    const match = { status: { $ne: 'reversed' }, date: { $gte: from, $lte: to } };
+    if (!req.user || !req.user.canAccessCash) match.mode = 'regular';
+
+    const payments = await Payment.find(match)
+      .select('_id amount status unallocatedAmount allocations')
+      .lean();
+    const invoiceIds = [...new Set(payments.flatMap(payment =>
+      (payment.allocations || []).map(allocation => String(allocation.invoiceId || '')).filter(Boolean)
+    ))];
+    const invoices = invoiceIds.length
+      ? await require('../../models/Invoice').find({ _id: { $in: invoiceIds } }).select('_id payments').lean()
+      : [];
+
+    const result = reconcilePaymentAllocations(payments, invoices);
+    return res.json({
+      reconciled: result.reconciled,
+      paymentCount: result.paymentCount,
+      invoiceCount: result.invoiceCount,
+      discrepancyCount: result.discrepancyCount,
+      totals: result.totals,
+      discrepancies: result.discrepancies.map(({ code }) => ({ code })),
+    });
+  } catch {
+    return res.status(500).json({ error: 'Unable to reconcile payment allocations' });
   }
 });
 
