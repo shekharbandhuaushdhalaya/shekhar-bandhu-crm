@@ -25,7 +25,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getSocket } from '../utils/socket';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
-import { getRouteTitle } from '../constants/routes';
+import { APP_ROUTES, getRouteTitle } from '../constants/routes';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -191,6 +191,8 @@ function MobileTabBar({ state, navigation, onMore, permissions }: any) {
 
 function MainLayout() {
   const { user, loading, logout } = useAuth();
+  const pathname = usePathname();
+  const [recentPaths, setRecentPaths] = useState<string[]>([]);
   const [isOnline, setIsOnline] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDrawerMounted, setIsDrawerMounted] = useState(false);
@@ -201,6 +203,12 @@ function MainLayout() {
   const isDesktop = winWidth > 768;
   const styles = useStyles(createStyles);
   const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    if (!user || pathname === '/') return;
+    if (!APP_ROUTES.some((route) => route.path === pathname && !route.params)) return;
+    setRecentPaths((current) => [pathname, ...current.filter((path) => path !== pathname)].slice(0, 5));
+  }, [pathname, user]);
 
   const [globalLoading, setGlobalLoading] = useState(false);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
@@ -385,7 +393,7 @@ function MainLayout() {
       <View style={[styles.mainContainer, { flexDirection: isDesktop ? 'row' : 'column' }]}>
         {isDesktop && (
           <View style={{ width: SIDEBAR_WIDTH, height: '100%' }}>
-            <Sidebar isOnline={isOnline} logout={logout} />
+            <Sidebar isOnline={isOnline} logout={logout} recentPaths={recentPaths} />
           </View>
         )}
         
@@ -409,7 +417,7 @@ function MainLayout() {
                   </TouchableOpacity>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Sidebar onNavigate={closeSidebar} isOnline={isOnline} logout={logout} />
+                  <Sidebar onNavigate={closeSidebar} isOnline={isOnline} logout={logout} recentPaths={recentPaths} />
                 </View>
               </Animated.View>
             </View>
