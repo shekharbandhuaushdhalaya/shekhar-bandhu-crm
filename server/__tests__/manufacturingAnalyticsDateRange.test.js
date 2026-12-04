@@ -125,6 +125,8 @@ describe('Manufacturing dashboard date range', () => {
     expect(response.body.teamSummary).toEqual([{ manufacturingUnitId: 'unit-1', manufacturingUnitName: 'Unit A', batchCount: 8, completedCount: 4, totalYield: 95 }]);
     expect(response.body.qcSummary).toEqual({ pending: 4, pendingQaReview: 0, approved: 4, rejected: 0 });
     expect(response.body.netRawMaterialValue).toBe(20);
+    expect(response.body.stockSnapshotDate).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);
+    expect(response.body.stockSnapshots).toEqual([]);
     expect(response.body.netFinishedGoodsValue).toBe(60);
     expect(BatchProduction.countDocuments).toHaveBeenNthCalledWith(1, batchFilter);
     expect(BatchProduction.countDocuments).toHaveBeenNthCalledWith(2, { ...batchFilter, status: 'completed' });
