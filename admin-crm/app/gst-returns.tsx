@@ -1,6 +1,6 @@
 import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
-import { WorkspaceLoading } from './../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceTabs } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -82,14 +82,16 @@ function GstReturnsPage() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: Spacing.lg }} refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchData} tintColor={colors.primary} />}>
         {/* Top Controls: Return Type Tabs & Month Navigation */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: Spacing.lg }}>
-          {/* Tab Selector */}
-          <View style={{ flexDirection: 'row', backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 4, borderWidth: 1, borderColor: colors.border }}>
-            <TouchableOpacity style={[styles.tabBtn, view === 'gstr1' && { backgroundColor: colors.primary }]} onPress={() => setView('gstr1')}>
-              <Text style={[styles.tabBtnText, view === 'gstr1' && { color: '#fff', fontWeight: '700' }]}>GSTR-1 (Sales)</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.tabBtn, view === 'gstr3b' && { backgroundColor: colors.primary }]} onPress={() => setView('gstr3b')}>
-              <Text style={[styles.tabBtnText, view === 'gstr3b' && { color: '#fff', fontWeight: '700' }]}>GSTR-3B (Summary)</Text>
-            </TouchableOpacity>
+          {/* Shared return-type navigation */}
+          <View style={{ flex: 1, minWidth: 280, backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+            <WorkspaceTabs
+              tabs={[
+                { id: 'gstr1', label: 'GSTR-1 (Sales)', icon: 'document-text-outline' },
+                { id: 'gstr3b', label: 'GSTR-3B (Summary)', icon: 'stats-chart-outline' },
+              ]}
+              value={view}
+              onChange={(next) => setView(next as 'gstr1' | 'gstr3b')}
+            />
           </View>
 
           {/* Month Navigation */}
