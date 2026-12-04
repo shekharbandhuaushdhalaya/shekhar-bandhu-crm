@@ -1079,6 +1079,12 @@ export default function DashboardScreen() {
   
   const { user } = useAuth();
   const perm = usePermission();
+  const canQueryAnalytics = perm.can('analytics:query');
+  const canViewContacts = perm.can('contact:view');
+  const canViewProducts = perm.can('product:view');
+  const canViewMrAnalytics = perm.can('mr:view');
+  const canViewManufacturingAnalytics = perm.can('manufacturing:view');
+  const canViewMarketingAnalytics = perm.can('campaign:view');
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
@@ -1087,10 +1093,10 @@ export default function DashboardScreen() {
     // 1. Phase 1: Fast Loading (Critical Path)
     try {
       const [s, a, c, prods] = await Promise.all([
-        api.getStats(),
-        api.getActivities(),
-        api.getContacts(),
-        api.getProducts(),
+        canQueryAnalytics ? api.getStats() : Promise.resolve({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 }),
+        canQueryAnalytics ? api.getActivities() : Promise.resolve([]),
+        canViewContacts ? api.getContacts() : Promise.resolve([]),
+        canViewProducts ? api.getProducts() : Promise.resolve([]),
       ]);
 
       setStats(s);
@@ -1099,7 +1105,7 @@ export default function DashboardScreen() {
       setProducts(prods);
       setHasLoadedInitialData(true);
       setDashboardLoadError(null);
-      setLowStockProds(prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder));
+      setLowStockProds(canViewProducts ? prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder) : []);
     } catch (error) {
       console.error('Error loading dashboard overview:', error);
       setDashboardLoadError('Dashboard data could not be loaded. Check your connection and try again.');
@@ -1222,7 +1228,7 @@ export default function DashboardScreen() {
     setDeferredErrors((value) => ({ ...value, [section]: null }));
     if (section === 'expiry') setExpiryAlertsLoading(true);
     setDeferredLoaded((value) => ({ ...value, [section]: false }));
-  }, []);
+  }, [canQueryAnalytics, canViewContacts, canViewProducts]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1305,9 +1311,9 @@ export default function DashboardScreen() {
 
   const overviewTabs = [
     { id: 'overview' as const, label: 'Overview', icon: 'grid-outline' as const },
-    { id: 'mr_analytics' as const, label: 'MR & Field', icon: 'people-outline' as const },
-    { id: 'manufacturing_analytics' as const, label: 'Manufacturing', icon: 'construct-outline' as const },
-    { id: 'marketing_analytics' as const, label: 'Marketing ROI', icon: 'megaphone-outline' as const },
+    ...(canViewMrAnalytics ? [{ id: 'mr_analytics' as const, label: 'MR & Field', icon: 'people-outline' as const }] : []),
+    ...(canViewManufacturingAnalytics ? [{ id: 'manufacturing_analytics' as const, label: 'Manufacturing', icon: 'construct-outline' as const }] : []),
+    ...(canViewMarketingAnalytics ? [{ id: 'marketing_analytics' as const, label: 'Marketing ROI', icon: 'megaphone-outline' as const }] : []),
   ];
 
   const grossProfit = totalRevenue - totalCOGS;
@@ -1366,11 +1372,11 @@ export default function DashboardScreen() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
               <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" />
               <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} />
-              <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} />
+              {canQueryAnalytics ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} /> : null}
               <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} />
             </View>
 
-            <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
+            {canQueryAnalytics ? <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
               <View style={styles.pulseRow}>
                 <View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{Number(stats.totalWebSales || 0).toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Website sales</Text></View>
                 <View style={styles.pulseDivider} />
@@ -1380,7 +1386,7 @@ export default function DashboardScreen() {
                 {perm.can('report:view') ? <><View style={styles.pulseDivider} /><View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{grossProfit.toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Gross profit</Text></View></> : null}
                 {perm.can('report:view') ? <><View style={styles.pulseDivider} /><View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{assetValue.toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Stock value</Text></View></> : null}
               </View>
-            </Panel>
+            </Panel> : null}
 
             <View style={styles.quickActionsBar}>
               <Text style={styles.quickActionsLabel}>Quick actions</Text>
