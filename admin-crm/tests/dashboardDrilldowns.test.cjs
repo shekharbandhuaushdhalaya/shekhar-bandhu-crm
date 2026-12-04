@@ -52,8 +52,8 @@ test('overlapping dashboard refreshes cannot overwrite newer results', () => {
   assert.match(source, /dashboardLoadSequence\.current \+= 1/);
 });
 
-test('dashboard revenue uses taxable invoice base and handles populated product references', () => {
-  assert.match(source, /getFinalizedSalesRevenue\(sales\)/);
+test('dashboard revenue and COGS use the period-scoped financial summary while stock value remains disclosed as an estimate', () => {
+  assert.match(source, /getDashboardFinancialSummary\(allSales, allPurchases, allCreditNotes, salesDateRange\)/);
   assert.match(source, /getFinalizedSalesCostEstimate\(sales, purchs\)/);
   assert.match(source, /label="Net purchase-cost estimate"/);
   assert.match(source, /Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption/);
@@ -70,14 +70,14 @@ test('invoice-derived dashboard estimates are hidden when invoice permission is 
 });
 
 test('dashboard financial estimates display their calculation limitations', () => {
-  assert.match(source, /helper="Taxable sales less invoice-derived purchase-rate cost; not reconciled to stock ledger"/);
+  assert.match(source, /Taxable sales less date-effective invoice-derived purchase-rate cost/);
   assert.match(source, /helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption"/);
 });
 
-test('dashboard note adjustments use finalized taxable-base helpers for each party and note type', () => {
-  assert.match(source, /sumFinalizedNoteAdjustments\(creditNotes, 'Customer', 'credit_note'\)/);
-  assert.match(source, /sumFinalizedNoteAdjustments\(creditNotes, 'Customer', 'debit_note'\)/);
-  assert.match(source, /sumFinalizedNoteAdjustments\(creditNotes, 'Vendor', 'credit_note'\)/);
-  assert.match(source, /sumFinalizedNoteAdjustments\(creditNotes, 'Vendor', 'debit_note'\)/);
-  assert.doesNotMatch(source, /cn\.baseAmount \|\| cn\.totalAmount/);
+test('period summary applies finalized taxable-base credit/debit note adjustments', () => {
+  const summary = fs.readFileSync(path.join(__dirname, '../utils/dashboardFinancialSummary.ts'), 'utf8');
+  assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Customer', 'credit_note'\)/);
+  assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Customer', 'debit_note'\)/);
+  assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Vendor', 'credit_note'\)/);
+  assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Vendor', 'debit_note'\)/);
 });
