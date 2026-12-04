@@ -94,6 +94,10 @@ async function applyNoteBalance(note, direction, session) {
 
 const router = express.Router();
 
+const { reconcileCreditNotes } = require('../../services/creditNoteReconciliation');
+
+
+
 router.get('/', authorize('invoice:view'), async (req, res) => {
   try {
     const { search, type, partyType, status } = req.query;
@@ -123,6 +127,42 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
     }
     res.json(await query.lean());
   } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// GET /api/credit-notes/reconciliation — read-only integrity check for finalized/cancelled notes.
+router.get('/reconciliation', authorize('invoice:view'), async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+    if (typeof startDate !== 'string' || typeof endDate !== 'string') {
+      return res.status(400).json({ error: 'A valid startDate and endDate are required' });
+    }
+    const from = new Date(startDate);
+    const to = new Date(endDate);
+    if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime()) || from > to) {
+      return res.status(400).json({ error: 'Invalid reconciliation date range' });
+    }
+
+    const notes = await CreditNote.find({
+      status: { $in: ['finalized', 'cancelled'] },
+      date: { $gte: from, $lte: to }
+    }).select('_id type partyType partyId invoiceId baseAmount cgst sgst igst totalAmount status')
+      .lean();
+
+    const customerIds = [...new Set(notes.filter(note => note.partyType === 'Customer').map(note => String(note.partyId)))];
+    const vendorIds = [...new Set(notes.filter(note => note.partyType === 'Vendor').map(note => String(note.partyId)))];
+    const invoiceIds = [...new Set(notes.map(note => String(note.invoiceId || '')).filter(Boolean))];
+    const [customers, vendors, invoices] = await Promise.all([
+      customerIds.length ? Customer.find({ _id: { $in: customerIds } }).select('_id').lean() : [],
+      vendorIds.length ? Vendor.find({ _id: { $in: vendorIds } }).select('_id').lean() : [],
+      invoiceIds.length ? Invoice.find({ _id: { $in: invoiceIds } })
+        .select('_id isFinalized type customerId vendorId').lean() : []
+    ]);
+
+    const result = reconcileCreditNotes(notes, [...customers, ...vendors], invoices);
+    return res.json(result);
+  } catch {
+    return res.status(500).json({ error: 'Unable to reconcile credit/debit note integrity' });
+  }
 });
 
 router.get('/:id', authorize('invoice:view'), async (req, res) => {
