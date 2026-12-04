@@ -2,9 +2,9 @@ name: Dependency and secret security checks
 
 on:
   pull_request:
-    branches: [main, "work/**", "project/**"]
+    branches: [main, "work/**", "project/**", "refactor/**"]
   push:
-    branches: [main, "work/**", "project/**"]
+    branches: [main, "work/**", "project/**", "refactor/**"]
   workflow_dispatch:
 
 permissions:
