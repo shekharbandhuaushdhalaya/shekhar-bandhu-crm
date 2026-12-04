@@ -35,7 +35,7 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
 
     const vendors = await query.lean();
     const sanitized = vendors.map(v => {
-      v.cashBalance = 0;
+      if (!req.user || !req.user.canAccessCash) v.cashBalance = 0;
       return v;
     });
 
@@ -101,7 +101,7 @@ router.put('/:id', authorize('vendor:edit'), validate(schemas.vendorSchema.parti
     if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
 
     const doc = vendor.toObject();
-    doc.cashBalance = 0;
+    if (!req.user || !req.user.canAccessCash) doc.cashBalance = 0;
     if (req.io) {
       req.io.emit('vendor_updated', { type: 'updated', id: doc._id });
     }
