@@ -55,3 +55,7 @@ test('dashboard receivables and payables use maintained regular and cash ledger 
   assert.match(source, /const payInvoiceSum = sumPartyBalances\(vends\)/);
   assert.doesNotMatch(source, /\.pakkaBalance/);
 });
+
+test('invoice-derived dashboard estimates are hidden when invoice permission is absent', () => {
+  assert.equal((source.match(/perm\.can\('report:view'\) && canViewInvoices \? <>/g) || []).length, 2);
+});
