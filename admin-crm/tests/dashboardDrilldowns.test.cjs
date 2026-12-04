@@ -56,7 +56,7 @@ test('dashboard revenue and COGS use the period-scoped financial summary while s
   assert.match(source, /getDashboardFinancialSummary\(allSales, allPurchases, allCreditNotes, salesDateRange\)/);
   assert.match(source, /getFinalizedSalesCostEstimate\(sales, purchs\)/);
   assert.match(source, /label="Net purchase-cost estimate"/);
-  assert.match(source, /Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption/);
+  assert.match(source, /All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption/);
 });
 
 test('dashboard receivables and payables use maintained regular and cash ledger fields', () => {
@@ -88,4 +88,10 @@ test('dashboard collections and vendor payments use the selected period and paym
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Collections"/);
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Vendor payments"/);
   assert.match(source, /Financial period:/);
+});
+
+test('dashboard distinguishes current party balances from period-scoped sales and payments', () => {
+  assert.match(source, /Current outstanding customer balances/);
+  assert.match(source, /Current outstanding vendor balances/);
+  assert.match(source, /Financial period \(sales & payments\):/);
 });
