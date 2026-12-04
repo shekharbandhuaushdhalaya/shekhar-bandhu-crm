@@ -55,7 +55,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    paddingTop: 2,
+    paddingTop: 0,
     paddingBottom: 0,
+    minHeight: 44,
   },
 });
