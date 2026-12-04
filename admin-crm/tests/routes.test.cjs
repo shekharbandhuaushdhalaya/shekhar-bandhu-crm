@@ -18,3 +18,25 @@ test('every declared navigation group path resolves to a registered route', () =
     }
   }
 });
+
+test('navigation groups have valid defaults and route ownership', () => {
+  for (const group of NAVIGATION_GROUPS) {
+    assert.ok(group.routePaths.includes(group.defaultPath), `default route must belong to ${group.key}`);
+    for (const routePath of group.routePaths) {
+      const route = APP_ROUTES.find((item) => item.path === routePath && !item.params);
+      assert.ok(route, `missing canonical route for ${routePath}`);
+      assert.equal(route.navigationGroup, group.key, `route ownership mismatch for ${routePath}`);
+    }
+  }
+});
+
+test('canonical route entries are unique by path and deep-link parameters', () => {
+  const keys = APP_ROUTES.map((route) => `${route.path}?${new URLSearchParams(route.params || {}).toString()}`);
+  assert.equal(new Set(keys).size, keys.length, 'duplicate route/deep-link metadata found');
+  for (const route of APP_ROUTES) {
+    assert.ok(route.path.startsWith('/'));
+    assert.ok(route.title.trim());
+    assert.ok(route.icon.trim());
+    if (route.permission) assert.match(route.permission, /^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$/);
+  }
+});
