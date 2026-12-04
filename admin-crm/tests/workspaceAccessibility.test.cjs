@@ -31,6 +31,7 @@ test('manufacturing dialogs support native back dismissal and accessible close c
     '../app/manufacturing/modals/LaunchBatchModal.tsx',
     '../app/manufacturing/modals/PharmacopoeiaModal.tsx',
     '../app/manufacturing/modals/StockTraceModal.tsx',
+    '../app/manufacturing/modals/QCSignoffModal.tsx',
   ];
 
   for (const relativePath of modalPaths) {
