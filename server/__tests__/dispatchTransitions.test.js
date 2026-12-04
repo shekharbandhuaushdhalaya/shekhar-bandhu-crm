@@ -123,6 +123,24 @@ describe('Dispatch optimistic state transitions', () => {
     expect(Dispatch.countDocuments).toHaveBeenCalledWith(expect.objectContaining({ deliveredAt: filter.deliveredAt, status: 'delivered' }));
   });
 
+  test('accepts ISO timestamp bounds from shared dashboard date controls', async () => {
+    Dispatch.find.mockReturnValue({
+      sort: jest.fn().mockReturnValue({
+        skip: jest.fn().mockReturnValue({
+          limit: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
+        })
+      })
+    });
+    Dispatch.countDocuments.mockResolvedValue(0);
+    Dispatch.distinct.mockResolvedValue([]);
+    const response = await request(app).get('/api/dispatches?page=1&limit=25&from=2026-11-01T00:00:00.000Z&to=2026-11-30T19:00:00.000Z&event=recorded');
+    expect(response.status).toBe(200);
+    expect(Dispatch.find.mock.calls[0][0].createdAt).toEqual({
+      $gte: new Date('2026-11-01T00:00:00.000Z'),
+      $lt: new Date('2026-11-30T19:00:00.001Z')
+    });
+  });
+
   test('rejects incomplete, impossible, reversed and unsupported dispatch date filters', async () => {
     for (const query of [
       '?from=2026-11-01',
