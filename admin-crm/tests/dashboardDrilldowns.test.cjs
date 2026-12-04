@@ -59,3 +59,8 @@ test('dashboard receivables and payables use maintained regular and cash ledger 
 test('invoice-derived dashboard estimates are hidden when invoice permission is absent', () => {
   assert.equal((source.match(/perm\.can\('report:view'\) && canViewInvoices \? <>/g) || []).length, 2);
 });
+
+test('dashboard financial estimates display their calculation limitations', () => {
+  assert.match(source, /helper="Taxable sales less invoice-derived purchase-rate cost; not reconciled to stock ledger"/);
+  assert.match(source, /helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption"/);
+});
