@@ -137,7 +137,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
   const mb = coaData?.microbialTests || {};
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <Pressable style={styles.modalBackdrop} onPress={onClose} />
         <View style={[styles.modalContainer, { maxWidth: 840, width: '92%', height: '88%' }]}>
@@ -148,7 +148,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                 AYUSH & Pharmacopoeial (API) Quality Control Laboratory Certificate
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog">
               <Ionicons name="close" size={20} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
