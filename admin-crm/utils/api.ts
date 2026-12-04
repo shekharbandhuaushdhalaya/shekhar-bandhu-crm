@@ -124,6 +124,8 @@ class ApiClient {
   }
 
   setToken(token: string | null, user?: any) {
+    // Never carry cached business data across sign-in/sign-out or account changes.
+    if (this.authToken !== token) this.clearCache();
     this.authToken = token;
     this.currentUser = user || null;
   }
@@ -140,7 +142,9 @@ class ApiClient {
   // Small in-memory SWR cache. Keep it bounded so a long admin session cannot
   // accumulate every URL ever visited. Socket events selectively invalidate it.
   private cacheStore: Map<string, { data: any; timestamp: number }> = new Map();
-  private readonly cacheTTL = 15000;
+  // Retain recently visited page data long enough for normal workspace switching.
+  // Mutations and realtime socket events still invalidate affected domains immediately.
+  private readonly cacheTTL = 45000;
   private readonly maxCacheEntries = 80;
   private inFlightRequests: Map<string, Promise<Response>> = new Map();
 
