@@ -150,6 +150,15 @@ describe('GET /api/quotations applies the mode filter used by the admin screen',
     expect(res.body).toMatchObject({ items: [{ _id: 'q1', mode: 'pakka' }], total: 1, page: 1, limit: 20 });
   });
 
+
+  test('escapes quotation search text before building the MongoDB filter', async () => {
+    Quotation.find.mockReturnValue(chain([]));
+    Quotation.countDocuments.mockResolvedValue(0);
+    await request(app).get('/api/quotations?search=.*&page=1&limit=20');
+    const filter = Quotation.find.mock.calls[0][0];
+    expect(filter.$or[0].quotationNo.$regex).toBe('\\.\\*');
+  });
+
   test('rejects an unsupported quotation mode', async () => {
     const res = await request(app).get('/api/quotations?filter=unknown');
     expect(res.status).toBe(400);
