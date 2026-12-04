@@ -63,7 +63,7 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
       ];
     }
 
-    filter.mode = 'regular';
+    if (mode && mode !== 'all') filter.mode = mode;
 
     const { isPaginated, pageNum, limitNum } = normalizeInvoicePagination(page, limit);
 
