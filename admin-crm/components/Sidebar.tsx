@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
-import { APP_NAV_GROUPS } from '../constants/routes';
+import { APP_NAV_GROUPS, APP_ROUTES } from '../constants/routes';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
 
 export const SIDEBAR_WIDTH = 232;
@@ -266,13 +266,17 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     quickAccessLabel: { marginBottom: 6, marginLeft: 12 },
   });
 
-function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; isOnline?: boolean; logout?: () => void }) {
+function Sidebar({ onNavigate, isOnline, logout, recentPaths = [] }: { onNavigate?: () => void; isOnline?: boolean; logout?: () => void; recentPaths?: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useGlobalSearchParams<{ tab?: string }>();
   const { colors, themeMode, toggleTheme } = useTheme();
   const perm = usePermission();
   const styles = useStyles(createSidebarStyles);
+  const recentItems = recentPaths
+    .map((path) => APP_ROUTES.find((route) => route.path === path && !route.params))
+    .filter((route): route is (typeof APP_ROUTES)[number] => !!route && (!route.permission || perm.can(route.permission)))
+    .slice(0, 5);
 
   const isActive = (route: string, params?: Record<string, string>) => {
     if (route === 'index') return pathname === '/';
@@ -304,6 +308,33 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           colors={colors}
           styles={styles}
         />
+
+        {recentItems.length > 0 ? (
+          <>
+            <View style={{ paddingHorizontal: Spacing.md, paddingTop: 12, paddingBottom: 6 }}>
+              <Text style={styles.sectionCaption}>RECENT</Text>
+            </View>
+            {recentItems.map((route) => {
+              const item: NavItem = {
+                label: route.title,
+                route: route.path.slice(1),
+                icon: route.icon as keyof typeof Ionicons.glyphMap,
+                activeIcon: (route.activeIcon || route.icon) as keyof typeof Ionicons.glyphMap,
+                permission: route.permission,
+              };
+              return (
+                <NavItemRow
+                  key={route.path}
+                  item={item}
+                  isActive={isActive(item.route)}
+                  onPress={() => navigate(item.route)}
+                  colors={colors}
+                  styles={styles}
+                />
+              );
+            })}
+          </>
+        ) : null}
 
         <View style={{ paddingHorizontal: Spacing.md, paddingTop: 18, paddingBottom: 6 }}>
           <Text style={styles.sectionCaption}>WORKSPACE</Text>
