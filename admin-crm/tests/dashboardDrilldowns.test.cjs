@@ -35,3 +35,10 @@ test('dashboard labels gross profit as an estimate when COGS uses invoice-derive
   assert.match(source, /label="Estimated gross profit"/);
   assert.match(source, /accessibilityLabel=\{\`Estimated gross profit/);
 });
+
+test('overlapping dashboard refreshes cannot overwrite newer results', () => {
+  assert.match(source, /const dashboardLoadSequence = useRef\(0\)/);
+  assert.match(source, /const requestId = \+\+dashboardLoadSequence\.current/);
+  assert.match(source, /if \(requestId !== dashboardLoadSequence\.current\) return/);
+  assert.match(source, /dashboardLoadSequence\.current \+= 1/);
+});
