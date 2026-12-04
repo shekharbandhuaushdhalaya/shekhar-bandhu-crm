@@ -108,3 +108,12 @@ test('workspace tabs, breadcrumbs and empty-state actions provide 44-point touch
   assert.match(source, /minHeight: 44, justifyContent: 'center', backgroundColor: colors\.primary/);
   assert.match(source, /style=\{\{ minHeight: 44, justifyContent: 'center' \}\} onPress=\{item\.onPress\}/);
 });
+
+test('dispatch date controls expose selected state and minimum touch targets', () => {
+  const dispatch = fs.readFileSync(path.join(__dirname, '../app/inventorydispatch.tsx'), 'utf8');
+  assert.match(dispatch, /Dispatch period: \\$\{option\.label\}/);
+  assert.match(dispatch, /Dispatch date basis: \\$\{option\.label\}/);
+  assert.match(dispatch, /accessibilityState=\{\{ selected: dispatchDateRange === option\.id \}\}/);
+  assert.match(dispatch, /accessibilityState=\{\{ selected: dispatchDateEvent === option\.id \}\}/);
+  assert.match(dispatch, /minHeight: 44, justifyContent: 'center'/);
+});
