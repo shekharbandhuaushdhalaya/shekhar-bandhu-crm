@@ -488,7 +488,17 @@ class ApiClient {
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/contacts${query}`);
     const payload = await res.json();
-    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const normalized = normalizePaginatedArray(payload, page, limit || 50);
+    const byStage: Record<string, { count: number; dealValue: number }> = {};
+    payload.forEach((contact: any) => {
+      const stage = String(contact.stage || 'new');
+      if (!byStage[stage]) byStage[stage] = { count: 0, dealValue: 0 };
+      byStage[stage].count += 1;
+      byStage[stage].dealValue += Number(contact.dealValue || 0);
+    });
+    const totalPipeline = Object.entries(byStage).reduce((sum, [stage, value]) => sum + (stage !== 'won' && stage !== 'lost' ? value.dealValue : 0), 0);
+    return { data: normalized.items, total: normalized.total, page: normalized.page, limit: normalized.limit, totalPages: normalized.totalPages, summary: { totalLeads: normalized.total, totalPipeline, wonTotal: byStage.won?.dealValue || 0, byStage } };
   }
   async getContact(id: string): Promise<Contact | null> {
     const res = await this.request(`${API_BASE}/contacts/${id}`);
