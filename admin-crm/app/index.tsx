@@ -1,6 +1,6 @@
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Pressable, FlatList, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -1089,8 +1089,9 @@ export default function DashboardScreen() {
   const [payInvoice, setPayInvoice] = useState(0);
   const [assetValue, setAssetValue] = useState(0);
   const [salesVolume, setSalesVolume] = useState(0);
-  const [totalRevenue, setTotalRevenue] = useState(0);
-  const [totalCOGS, setTotalCOGS] = useState(0);
+  const [allPurchases, setAllPurchases] = useState<any[]>([]);
+  const [allCreditNotes, setAllCreditNotes] = useState<any[]>([]);
+  const [salesDateRange, setSalesDateRange] = useState<DashboardDateRange>('thisMonth');
   const [lowStockProds, setLowStockProds] = useState<Product[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [consolidatedInv, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
@@ -1177,7 +1178,7 @@ export default function DashboardScreen() {
         
         // Calculate the asset value: purchases minus sales at purchase price
         let purchaseInvoiceSum = 0;
-        const purchaseRatesMap = getLatestPurchaseRates(purchs);
+
         
         purchs.forEach((p: any) => {
           if (p.isFinalized) {
@@ -1193,31 +1194,17 @@ export default function DashboardScreen() {
 
         const saleInvoiceSub = getFinalizedSalesCostEstimate(sales, purchs);
 
-        // Compute finalized Credit Note / Debit Note adjustments on the taxable base.
-        const custCnSum = sumFinalizedNoteAdjustments(creditNotes, 'Customer', 'credit_note');
-        const custDnSum = sumFinalizedNoteAdjustments(creditNotes, 'Customer', 'debit_note');
-        const vendCnSum = sumFinalizedNoteAdjustments(creditNotes, 'Vendor', 'credit_note');
-        const vendDnSum = sumFinalizedNoteAdjustments(creditNotes, 'Vendor', 'debit_note');
-
         const assetInvoiceSum = Math.max(0, purchaseInvoiceSum - saleInvoiceSub);
         const volSum = custs.reduce((sum: number, cust: any) => sum + (cust.salesVolume || 0), 0);
         
-        // Base Revenue and COGS
-        const baseRevenueSum = getFinalizedSalesRevenue(sales);
-        const baseCogsSum = saleInvoiceSub;
-
-        // Adjusted Revenue and COGS (Credit Notes reduce, Debit Notes increase)
-        const revenueSum = baseRevenueSum - custCnSum + custDnSum;
-        const cogsSum = baseCogsSum - vendCnSum + vendDnSum;
-
         setRecInvoice(recInvoiceSum);
         setPayInvoice(payInvoiceSum);
         setAssetValue(assetInvoiceSum);
         setSalesVolume(volSum);
-        setTotalRevenue(revenueSum);
-        setTotalCOGS(cogsSum);
         setConsolidatedInv(invs);
         setAllSales(sales);
+        setAllPurchases(purchs);
+        setAllCreditNotes(creditNotes);
         setAllChallans(challans);
         setHasLoadedWorkspaceSetupData(true);
         setWorkspaceSetupError(null);
@@ -1336,7 +1323,12 @@ export default function DashboardScreen() {
     ...(canViewMarketingAnalytics ? [{ id: 'marketing_analytics' as const, label: 'Marketing ROI', icon: 'megaphone-outline' as const }] : []),
   ];
 
-  const grossProfit = totalRevenue - totalCOGS;
+  const financialSummary = useMemo(
+    () => getDashboardFinancialSummary(allSales, allPurchases, allCreditNotes, salesDateRange),
+    [allSales, allPurchases, allCreditNotes, salesDateRange]
+  );
+  const grossProfit = financialSummary.grossProfit;
+  const salesPeriodLabel = salesDateRange === 'thisMonth' ? 'This Month' : salesDateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
   const greetingName = user?.name?.split(' ')[0] || 'Team';
   const todayLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -1396,8 +1388,29 @@ export default function DashboardScreen() {
                 />
               </Panel>
             ) : null}
+            {canViewReports && canViewInvoices ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
+                <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Sales performance:</Text>
+                {([
+                  { id: 'thisMonth', label: 'This Month' },
+                  { id: 'lastMonth', label: 'Last Month' },
+                  { id: 'thisQuarter', label: 'This Quarter' },
+                ] as { id: DashboardDateRange; label: string }[]).map((option) => (
+                  <Pressable
+                    key={option.id}
+                    onPress={() => setSalesDateRange(option.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${option.label} sales performance window`}
+                    accessibilityState={{ selected: salesDateRange === option.id }}
+                    style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
+                  >
+                    <Text style={{ ...Typography.caption, color: salesDateRange === option.id ? '#fff' : colors.text.secondary, fontWeight: '700' }}>{option.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
-              {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
+              {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={`₹${financialSummary.revenue.toLocaleString('en-IN')}`} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
               {canViewReports && canViewCustomers && canViewPayments ? <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
               {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} /> : null}
               {canViewProducts ? <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} onPress={() => router.push('/products')} /> : null}
@@ -1427,7 +1440,7 @@ export default function DashboardScreen() {
                 />
                 {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${grossProfit.toLocaleString('en-IN')}. Taxable sales less invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper="Taxable sales less invoice-derived purchase-rate cost; not reconciled to stock ledger" onPress={() => router.push('/reports')} />
+                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${grossProfit.toLocaleString('en-IN')} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} />
                 </> : null}
                 {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
