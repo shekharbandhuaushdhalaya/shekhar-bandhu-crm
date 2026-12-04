@@ -17,7 +17,11 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
   try {
     const filter = {};
     const allowedStatuses = ['draft', 'pending_approval', 'approved', 'rejected', 'converted', 'cancelled'];
-    const status = typeof req.query.status === 'string' ? req.query.status : '';
+    const hasStatusFilter = Object.prototype.hasOwnProperty.call(req.query, 'status');
+    if (hasStatusFilter && typeof req.query.status !== 'string') {
+      return res.status(400).json({ error: 'Invalid purchase requisition status filter' });
+    }
+    const status = hasStatusFilter ? req.query.status : '';
     if (status && status !== 'all') {
       if (!allowedStatuses.includes(status)) {
         return res.status(400).json({ error: 'Invalid purchase requisition status filter' });
