@@ -58,19 +58,26 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
   );
 }
 
-export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string }) {
+export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const toneColor = tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : tone === 'info' ? colors.info : tone === 'purple' ? colors.purple : tone === 'danger' ? colors.danger : colors.primary;
-  return (
-    <View style={styles.metric}>
+  const content = (
+    <>
       <View style={styles.metricTop}>
         <Text style={styles.metricLabel}>{label}</Text>
         {icon ? <View style={styles.metricIcon}><Ionicons name={icon} size={16} color={toneColor} /></View> : null}
       </View>
       <View style={{ marginTop: Spacing.sm }}>{loading ? <Skeleton width="65%" height={28} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
       {helper ? <Text style={styles.metricHelper}>{helper}</Text> : null}
-    </View>
+    </>
+  );
+  return onPress ? (
+    <TouchableOpacity style={styles.metric} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}>
+      {content}
+    </TouchableOpacity>
+  ) : (
+    <View style={styles.metric}>{content}</View>
   );
 }
 
