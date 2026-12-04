@@ -18,3 +18,7 @@ test('workspace breadcrumbs and empty-state actions expose accessible names and 
 test('workspace loading state exposes a labelled busy progress indicator', () => {
   assert.match(source, /accessibilityRole="progressbar" accessibilityLabel={title} accessibilityState={{ busy: true }}/);
 });
+
+test('workspace errors are announced as alerts with a readable message', () => {
+  assert.match(source, /accessibilityRole="alert" accessibilityLabel={`Unable to load this workspace\. \$\{message\}`}/);
+});
