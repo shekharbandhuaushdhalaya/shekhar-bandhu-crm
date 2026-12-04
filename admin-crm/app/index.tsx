@@ -1169,8 +1169,8 @@ export default function DashboardScreen() {
         ]);
 
         if (requestId !== dashboardLoadSequence.current) return;
-        const recInvoiceSum = custs.reduce((sum: number, cust: any) => sum + (cust.pakkaBalance || 0), 0);
-        const payInvoiceSum = vends.reduce((sum: number, vend: any) => sum + (vend.pakkaBalance || 0), 0);
+        const recInvoiceSum = sumPartyBalances(custs);
+        const payInvoiceSum = sumPartyBalances(vends);
         
         // Calculate the asset value: purchases minus sales at purchase price
         let purchaseInvoiceSum = 0;
