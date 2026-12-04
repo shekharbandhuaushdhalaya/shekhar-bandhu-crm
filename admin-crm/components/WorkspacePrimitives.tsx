@@ -37,11 +37,11 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
   );
 }
 
-export function WorkspaceTabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string; icon?: keyof typeof Ionicons.glyphMap; badge?: number }[]; value: T; onChange: (id: T) => void }) {
+export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessibilityLabel = 'Workspace navigation' }: { tabs: { id: T; label: string; icon?: keyof typeof Ionicons.glyphMap; badge?: number }[]; value: T; onChange: (id: T) => void; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScrollView} contentContainerStyle={styles.tabs}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScrollView} contentContainerStyle={styles.tabs} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
       {tabs.map((tab) => {
         const active = tab.id === value;
         return (
