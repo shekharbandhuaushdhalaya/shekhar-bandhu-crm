@@ -7,6 +7,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const idempotency = require('../../middleware/idempotency');
+const { getCustomerReferenceCounts, hasReferences } = require('../../utils/partyReferenceCounts');
 
 const router = express.Router();
 
@@ -140,8 +141,17 @@ router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.p
 // DELETE /api/customers/:id — Remove customer
 router.delete('/:id', authorize('customer:delete'), idempotency, async (req, res) => {
   try {
-    const customer = await Customer.findByIdAndDelete(req.params.id);
+    const customer = await Customer.findById(req.params.id);
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
+    const referenceCounts = await getCustomerReferenceCounts(customer._id);
+    if (hasReferences(referenceCounts)) {
+      return res.status(409).json({
+        error: 'Customer has linked commercial or accounting history and cannot be deleted. Keep the record for audit continuity.',
+        code: 'CUSTOMER_HAS_REFERENCES',
+        referenceCounts,
+      });
+    }
+    await Customer.deleteOne({ _id: customer._id });
     if (req.io) {
       req.io.emit('customer_updated', { type: 'deleted', id: req.params.id });
     }
