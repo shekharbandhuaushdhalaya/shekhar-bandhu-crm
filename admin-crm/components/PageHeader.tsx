@@ -132,7 +132,13 @@ export function PageHeader({ title, showTitle = false, subtitle, eyebrow, breadc
               <View style={styles.breadcrumbsRow}>
                 {breadcrumbs.map((bc, i) => (
                   <React.Fragment key={i}>
-                    <TouchableOpacity disabled={!bc.onPress} onPress={bc.onPress}>
+                    <TouchableOpacity
+                      disabled={!bc.onPress}
+                      onPress={bc.onPress}
+                      accessibilityRole={bc.onPress ? 'link' : 'text'}
+                      accessibilityLabel={`Breadcrumb: ${bc.label}`}
+                      accessibilityState={{ disabled: !bc.onPress }}
+                    >
                       <Text style={[styles.breadcrumbText, bc.onPress && styles.breadcrumbActive]}>{bc.label}</Text>
                     </TouchableOpacity>
                     {i < breadcrumbs.length - 1 && (
