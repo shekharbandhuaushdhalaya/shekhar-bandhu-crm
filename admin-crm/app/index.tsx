@@ -1325,7 +1325,7 @@ export default function DashboardScreen() {
           { label: 'Record payment', icon: 'wallet-outline', onPress: () => router.push('/payments'), variant: 'secondary' },
         ]}
       />
-      <WorkspaceTabs tabs={overviewTabs} value={activeTab} onChange={setActiveTab} />
+      <WorkspaceTabs tabs={overviewTabs} value={activeTab} onChange={setActiveTab} accessibilityLabel="Dashboard sections" />
 
       <ScrollView
         style={styles.container}
