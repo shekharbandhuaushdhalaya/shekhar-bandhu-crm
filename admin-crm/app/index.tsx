@@ -1091,6 +1091,7 @@ export default function DashboardScreen() {
   const [allSales, setAllSales] = useState<Invoice[]>([]);
   const [allChallans, setAllChallans] = useState<Challan[]>([]);
   const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlert[]>([]);
+  const [expiryAlertDays, setExpiryAlertDays] = useState<30 | 60 | 90>(60);
   const [expiryAlertsLoading, setExpiryAlertsLoading] = useState(true);
   const [deferredLoaded, setDeferredLoaded] = useState({ mfg: false, marketing: false, expiry: false });
   const [deferredErrors, setDeferredErrors] = useState<{ mfg: string | null; marketing: string | null; expiry: string | null }>({ mfg: null, marketing: null, expiry: null });
@@ -1257,7 +1258,7 @@ export default function DashboardScreen() {
       }
       if (canViewInventory && !cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
         try {
-          const result = await api.getFinishedGoodsExpiryAlerts(60);
+          const result = await api.getFinishedGoodsExpiryAlerts(expiryAlertDays);
           if (!cancelled) {
             setExpiryAlerts(result.alerts || []);
             setDeferredErrors((value) => ({ ...value, expiry: null }));
@@ -1275,7 +1276,7 @@ export default function DashboardScreen() {
     };
     loadDeferred();
     return () => { cancelled = true; };
-  }, [activeTab, deferredLoaded, canViewInventory]);
+  }, [activeTab, deferredLoaded, canViewInventory, expiryAlertDays]);
 
   useEffect(() => {
     if (!canViewReports || !canViewPayments) {
@@ -1490,7 +1491,30 @@ export default function DashboardScreen() {
                 <View style={styles.feedWrapper}>
                   <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={{ padding: 0 }}>
                     {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
-                    {canViewInventory ? <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} /> : null}
+                    {canViewInventory ? (
+                      <>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingHorizontal: Spacing.md, paddingBottom: Spacing.sm }}>
+                          <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Expiry window</Text>
+                          {([30, 60, 90] as const).map((days) => (
+                            <TouchableOpacity
+                              key={days}
+                              onPress={() => {
+                                if (days === expiryAlertDays) return;
+                                setExpiryAlertDays(days);
+                                retryDeferredLoad('expiry');
+                              }}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Show expiry alerts for the next ${days} days`}
+                              accessibilityState={{ selected: expiryAlertDays === days }}
+                              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
+                            >
+                              <Text style={{ ...Typography.caption, fontWeight: '700', color: expiryAlertDays === days ? '#fff' : colors.text.secondary }}>{days} days</Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                        <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} />
+                      </>
+                    ) : null}
                   </Panel>
                 </View>
               ) : null}
