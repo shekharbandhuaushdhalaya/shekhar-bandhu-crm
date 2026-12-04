@@ -1390,10 +1390,10 @@ export default function DashboardScreen() {
               </Panel>
             ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
-              {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" /> : null}
-              {canViewReports && canViewCustomers ? <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} /> : null}
-              {canQueryAnalytics ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} /> : null}
-              <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} />
+              {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
+              {canViewReports && canViewCustomers ? <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
+              {canQueryAnalytics ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} /> : null}
+              <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} onPress={() => router.push('/inventories')} />
             </View>
 
             {canQueryAnalytics ? <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
