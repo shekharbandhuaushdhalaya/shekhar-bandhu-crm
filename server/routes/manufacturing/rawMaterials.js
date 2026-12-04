@@ -24,6 +24,37 @@ const { getFirmId } = require('../../utils/tenantContext');
 
 const { getBotanicalInfo, resolveHerbDetails } = require('../../utils/botanicalLookup');
 
+const getRawMaterialReferenceChecks = rawMaterialId => [
+  { label: 'stock entry history', model: RawMaterialEntry, filter: { rawMaterialId } },
+  { label: 'stock ledger history', model: RawMaterialLedger, filter: { rawMaterialId } },
+  { label: 'quarantine records', model: RawMaterialQuarantine, filter: { rawMaterialId } },
+  { label: 'material dispensing records', model: MaterialDispensing, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'goods received notes', model: GoodsReceivedNote, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'supplier returns', model: SupplierReturn, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'purchase orders', model: PurchaseOrder, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'purchase requisitions', model: PurchaseRequisition, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'bills of materials', model: BillOfMaterials, filter: { 'ingredients.rawMaterialId': rawMaterialId } },
+  { label: 'production batches', model: BatchProduction, filter: { $or: [
+    { 'bomSnapshot.ingredients.rawMaterialId': rawMaterialId },
+    { 'ingredientsConsumed.rawMaterialId': rawMaterialId },
+    { 'ingredientsReserved.rawMaterialId': rawMaterialId },
+    { 'stages.lossItems.rawMaterialId': rawMaterialId },
+    { 'labelReconciliation.rawMaterialId': rawMaterialId },
+  ] } },
+  { label: 'production plans', model: ProductionPlan, filter: { $or: [
+    { 'plannedBatches.bomSnapshot.ingredients.rawMaterialId': rawMaterialId },
+    { 'materialReservations.rawMaterialId': rawMaterialId },
+  ] } },
+  { label: 'invoices', model: Invoice, filter: { 'items.rawMaterialId': rawMaterialId } },
+];
+
+async function findRawMaterialReferences(rawMaterialId) {
+  return (await Promise.all(getRawMaterialReferenceChecks(rawMaterialId).map(async check => ({
+    label: check.label,
+    count: await check.model.countDocuments(check.filter),
+  })))).filter(reference => reference.count > 0);
+}
+
 async function resolveRawMaterialWarehouse({ warehouseId, manufacturingUnitId, session } = {}) {
   if (warehouseId) {
     const warehouse = await Warehouse.findById(warehouseId).session(session || null);
@@ -283,6 +314,17 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterial
       formattedName = name.trim().replace(/\s+/g, ' ').toUpperCase();
     }
 
+    if (unit !== undefined && unit !== existingRM.unit) {
+      const unitChangeReferences = await findRawMaterialReferences(existingRM._id);
+      if (unitChangeReferences.length) {
+        return res.status(409).json({
+          error: 'Cannot change the unit while stock, purchasing, manufacturing, or historical records reference this raw material.',
+          code: 'RAW_MATERIAL_UNIT_IN_USE',
+          references: unitChangeReferences,
+        });
+      }
+    }
+
     if (name !== undefined || unit !== undefined || category !== undefined) {
       const effectiveName = formattedName;
       const effectiveUnit = unit !== undefined ? unit : existingRM.unit;
@@ -365,34 +407,7 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
     }
 
     const rawMaterialId = rawMaterial._id;
-    const rawMaterialReferenceChecks = [
-      { label: 'stock entry history', model: RawMaterialEntry, filter: { rawMaterialId } },
-      { label: 'stock ledger history', model: RawMaterialLedger, filter: { rawMaterialId } },
-      { label: 'quarantine records', model: RawMaterialQuarantine, filter: { rawMaterialId } },
-      { label: 'material dispensing records', model: MaterialDispensing, filter: { 'items.rawMaterialId': rawMaterialId } },
-      { label: 'goods received notes', model: GoodsReceivedNote, filter: { 'items.rawMaterialId': rawMaterialId } },
-      { label: 'supplier returns', model: SupplierReturn, filter: { 'items.rawMaterialId': rawMaterialId } },
-      { label: 'purchase orders', model: PurchaseOrder, filter: { 'items.rawMaterialId': rawMaterialId } },
-      { label: 'purchase requisitions', model: PurchaseRequisition, filter: { 'items.rawMaterialId': rawMaterialId } },
-      { label: 'bills of materials', model: BillOfMaterials, filter: { 'ingredients.rawMaterialId': rawMaterialId } },
-      { label: 'production batches', model: BatchProduction, filter: { $or: [
-        { 'bomSnapshot.ingredients.rawMaterialId': rawMaterialId },
-        { 'ingredientsConsumed.rawMaterialId': rawMaterialId },
-        { 'ingredientsReserved.rawMaterialId': rawMaterialId },
-        { 'stages.lossItems.rawMaterialId': rawMaterialId },
-        { 'labelReconciliation.rawMaterialId': rawMaterialId },
-      ] } },
-      { label: 'production plans', model: ProductionPlan, filter: { $or: [
-        { 'plannedBatches.bomSnapshot.ingredients.rawMaterialId': rawMaterialId },
-        { 'materialReservations.rawMaterialId': rawMaterialId },
-      ] } },
-      { label: 'invoices', model: Invoice, filter: { 'items.rawMaterialId': rawMaterialId } },
-    ];
-
-    const blockingReferences = (await Promise.all(rawMaterialReferenceChecks.map(async check => ({
-      label: check.label,
-      count: await check.model.countDocuments(check.filter),
-    })))).filter(reference => reference.count > 0);
+    const blockingReferences = await findRawMaterialReferences(rawMaterialId);
 
     if (blockingReferences.length) {
       return res.status(409).json({
