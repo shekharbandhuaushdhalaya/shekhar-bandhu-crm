@@ -1445,7 +1445,7 @@ export default function DashboardScreen() {
                 />
                 {perm.can('report:view') ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Gross profit" accessibilityLabel={`Gross profit ₹${grossProfit.toLocaleString('en-IN')}`} onPress={() => router.push('/reports')} />
+                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated gross profit" accessibilityLabel={`Estimated gross profit ₹${grossProfit.toLocaleString('en-IN')}`} onPress={() => router.push('/reports')} />
                 </> : null}
                 {perm.can('report:view') ? <>
                   <View style={styles.pulseDivider} />
