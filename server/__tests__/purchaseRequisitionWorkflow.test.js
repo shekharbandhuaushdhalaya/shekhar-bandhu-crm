@@ -46,6 +46,56 @@ describe('Purchase requisition maker-checker workflow', () => {
     expect(PurchaseRequisition.find).not.toHaveBeenCalled();
   });
 
+  describe('list filter never lets request data into the query object', () => {
+    const allowed = ['draft', 'pending_approval', 'approved', 'rejected', 'converted', 'cancelled'];
+    const listQuery = result => {
+      const chain = { sort: jest.fn(() => chain), skip: jest.fn(() => chain), limit: jest.fn(() => chain), lean: jest.fn(() => Promise.resolve(result)) };
+      return chain;
+    };
+    beforeEach(() => {
+      PurchaseRequisition.find.mockReturnValue(listQuery([]));
+      PurchaseRequisition.countDocuments.mockResolvedValue(0);
+    });
+
+    test.each(allowed)('status=%s reaches find and countDocuments as that exact plain string', async status => {
+      const response = await request(app).get(`/api/purchase-requisitions?status=${status}`);
+      expect(response.status).toBe(200);
+      for (const call of [PurchaseRequisition.find.mock.calls[0][0], PurchaseRequisition.countDocuments.mock.calls[0][0]]) {
+        expect(call).toEqual({ status });
+        expect(typeof call.status).toBe('string');
+      }
+    });
+
+    test('status=all and no status add no status condition', async () => {
+      await request(app).get('/api/purchase-requisitions?status=all');
+      await request(app).get('/api/purchase-requisitions');
+      expect(PurchaseRequisition.find.mock.calls.map(call => call[0])).toEqual([{}, {}]);
+    });
+
+    test.each([
+      ['JSON operator string', '/api/purchase-requisitions?status=%7B%22%24ne%22%3A%22draft%22%7D'],
+      ['operator bracket syntax', '/api/purchase-requisitions?status[$ne]=draft'],
+      ['dotted operator syntax', '/api/purchase-requisitions?status.$ne=draft'],
+      ['repeated parameter (array)', '/api/purchase-requisitions?status=draft&status=approved'],
+      ['different case', '/api/purchase-requisitions?status=DRAFT'],
+      ['leading whitespace', '/api/purchase-requisitions?status=%20draft'],
+    ])('rejects %s with 400 and never queries', async (label, url) => {
+      const response = await request(app).get(url);
+      expect(response.status).toBe(400);
+      expect(PurchaseRequisition.find).not.toHaveBeenCalled();
+      expect(PurchaseRequisition.countDocuments).not.toHaveBeenCalled();
+    });
+
+    test('department is always a bounded plain string and operator keys are ignored', async () => {
+      await request(app).get('/api/purchase-requisitions?department[$ne]=x&department.$ne=y');
+      expect(PurchaseRequisition.find.mock.calls[0][0]).toEqual({});
+      await request(app).get('/api/purchase-requisitions?department=%7B%22%24ne%22%3A%22%22%7D');
+      const filter = PurchaseRequisition.find.mock.calls[1][0];
+      expect(filter).toEqual({ department: '{"$ne":""}' });
+      expect(typeof filter.department).toBe('string');
+    });
+  });
+
   test('rejects duplicate references to the same raw material or finished product', async () => {
     const response = await request(app).post('/api/purchase-requisitions').send({
       department: 'Manufacturing', justification: 'Planned batch', items: [

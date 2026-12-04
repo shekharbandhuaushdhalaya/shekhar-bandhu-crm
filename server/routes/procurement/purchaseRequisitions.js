@@ -22,12 +22,15 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
     if (hasMalformedStatusFilter || (hasStatusFilter && typeof req.query.status !== 'string')) {
       return res.status(400).json({ error: 'Invalid purchase requisition status filter' });
     }
-    const status = hasStatusFilter ? req.query.status : '';
-    if (status && status !== 'all') {
-      if (!allowedStatuses.includes(status)) {
+    const requestedStatus = hasStatusFilter ? req.query.status : '';
+    if (requestedStatus && requestedStatus !== 'all') {
+      // Map the request value onto the trusted constant from the allowlist so that request data
+      // is never placed into the query object (blocks NoSQL operator injection by construction).
+      const matchedStatus = allowedStatuses.find(candidate => candidate === requestedStatus);
+      if (!matchedStatus) {
         return res.status(400).json({ error: 'Invalid purchase requisition status filter' });
       }
-      filter.status = status;
+      filter.status = matchedStatus;
     }
     if (req.query.department) filter.department = String(req.query.department).slice(0, 100);
     if (req.query.mine === 'true') filter.requestedByUserId = actor(req).id;
