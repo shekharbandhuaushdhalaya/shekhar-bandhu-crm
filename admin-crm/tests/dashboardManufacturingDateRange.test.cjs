@@ -16,7 +16,7 @@ describe('Manufacturing dashboard date-range controls', () => {
 
   it('requests the selected date bounds and reloads manufacturing analytics when they change', () => {
     expect(dashboardSource).toContain('getDashboardDateBounds(mfgDateRange)');
-    expect(dashboardSource).toContain('api.getManufacturingAnalytics(from, to)');
+    expect(dashboardSource).toContain('api.getManufacturingAnalytics(from, to, mfgStockSnapshotDate || undefined)');
     expect(dashboardSource).toContain('expiryAlertDays, mfgDateRange');
     expect(apiSource).toContain('async getManufacturingAnalytics(from?: string, to?: string, snapshotDate?: string)');
     expect(apiSource).toContain("params.set('from', from)");
@@ -30,7 +30,7 @@ describe('Manufacturing dashboard date-range controls', () => {
   });
 
   it('explains that stock valuation is current-state rather than period-filtered', () => {
-    expect(dashboardSource).toContain('Stock valuations show current on-hand estimates and are not date-filtered.');
+    expect(dashboardSource).toContain('Historical values exist only for days when manufacturing analytics captured a snapshot; no historical stock is backfilled.');
     expect(dashboardSource).toContain('title="Batch activity"');
     expect(dashboardSource).toContain('title="Recent batches"');
     expect(dashboardSource).toContain('accessibilityLabel={`Open manufacturing workspace for batch ${run.batchNo}, ${run.productName}, status ${run.status}`}');
