@@ -1093,6 +1093,8 @@ export default function DashboardScreen() {
   const [allPurchases, setAllPurchases] = useState<any[]>([]);
   const [allCreditNotes, setAllCreditNotes] = useState<any[]>([]);
   const [salesDateRange, setSalesDateRange] = useState<DashboardDateRange>('thisMonth');
+  const [paymentSummary, setPaymentSummary] = useState<{ received: number; made: number } | null>(null);
+  const [paymentSummaryError, setPaymentSummaryError] = useState<string | null>(null);
   const [lowStockProds, setLowStockProds] = useState<Product[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [consolidatedInv, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
@@ -1290,6 +1292,30 @@ export default function DashboardScreen() {
     return () => { cancelled = true; };
   }, [activeTab, deferredLoaded, canViewInventory]);
 
+  useEffect(() => {
+    if (!canViewReports || !canViewPayments) {
+      setPaymentSummary(null);
+      setPaymentSummaryError(null);
+      return;
+    }
+
+    let cancelled = false;
+    const { from, to } = getDashboardDateBounds(salesDateRange);
+    api.getPaymentSummary(from!, to!)
+      .then((summary) => {
+        if (!cancelled) {
+          setPaymentSummary(summary);
+          setPaymentSummaryError(null);
+        }
+      })
+      .catch((error) => {
+        console.error('Error loading dashboard payment summary:', error);
+        if (!cancelled) setPaymentSummaryError('Payment totals could not be loaded for this period.');
+      });
+
+    return () => { cancelled = true; };
+  }, [salesDateRange, canViewReports, canViewPayments]);
+
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
@@ -1412,6 +1438,8 @@ export default function DashboardScreen() {
             ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
               {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={`₹${financialSummary.revenue.toLocaleString('en-IN')}`} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
+              {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? `₹${paymentSummary.received.toLocaleString('en-IN')}` : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
+              {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? `₹${paymentSummary.made.toLocaleString('en-IN')}` : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}
               {canViewReports && canViewCustomers && canViewPayments ? <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
               {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} /> : null}
               {canViewProducts ? <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} onPress={() => router.push('/products')} /> : null}
