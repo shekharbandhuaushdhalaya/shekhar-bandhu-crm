@@ -1,10 +1,27 @@
 const express = require('express');
 const { authorize } = require('../../middleware/authorize');
 const Warehouse = require('../../models/Warehouse');
+const InventoryEntry = require('../../models/InventoryEntry');
+const StockLedger = require('../../models/StockLedger');
+const RawMaterialEntry = require('../../models/RawMaterialEntry');
+const RawMaterialLedger = require('../../models/RawMaterialLedger');
+const Stocktake = require('../../models/Stocktake');
+const StockTransfer = require('../../models/StockTransfer');
+const Challan = require('../../models/Challan');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const router = express.Router();
+
+const warehouseReferenceChecks = [
+  { model: InventoryEntry, filter: id => ({ warehouseId: id }) },
+  { model: StockLedger, filter: id => ({ warehouseId: id }) },
+  { model: RawMaterialEntry, filter: id => ({ warehouseId: id }) },
+  { model: RawMaterialLedger, filter: id => ({ warehouseId: id }) },
+  { model: Stocktake, filter: id => ({ warehouseId: id }) },
+  { model: StockTransfer, filter: id => ({ $or: [{ fromWarehouseId: id }, { toWarehouseId: id }] }) },
+  { model: Challan, filter: id => ({ $or: [{ warehouseId: id }, { destinationWarehouseId: id }] }) },
+];
 
 // GET /api/warehouses
 router.get('/', authorize('inventory:view'), async (req, res) => {
@@ -48,12 +65,31 @@ router.put('/:id', authorize('inventory:edit'), validate(schemas.warehouseSchema
 });
 
 // DELETE /api/warehouses/:id
+// Preserve historical inventory and document references: warehouses are not hard-deletable
+// while any stock, ledger, stocktake, transfer or Challan record points to them.
 router.delete('/:id', authorize('inventory:delete'), idempotency, async (req, res) => {
   try {
-    await Warehouse.findByIdAndDelete(req.params.id);
+    const warehouse = await Warehouse.findById(req.params.id).select('_id').lean();
+    if (!warehouse) return res.status(404).json({ error: 'Warehouse not found', code: 'WAREHOUSE_NOT_FOUND' });
+
+    const references = await Promise.all(warehouseReferenceChecks.map(async ({ model, filter }) => ({
+      collection: model.collection.name,
+      count: await model.countDocuments(filter(warehouse._id)),
+    })));
+    const blockingReferences = references.filter(reference => reference.count > 0);
+    if (blockingReferences.length) {
+      return res.status(409).json({
+        error: 'Warehouse cannot be deleted because inventory or historical records still reference it',
+        code: 'WAREHOUSE_IN_USE',
+        references: blockingReferences,
+      });
+    }
+
+    await Warehouse.deleteOne({ _id: warehouse._id });
+    if (req.io) req.io.emit('warehouse_updated', { type: 'deleted', id: warehouse._id });
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message, code: 'WAREHOUSE_DELETE_FAILED' });
   }
 });
 
