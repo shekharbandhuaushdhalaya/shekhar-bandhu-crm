@@ -45,3 +45,14 @@ test('same-day purchases are eligible and invoice response ordering does not aff
   assert.equal(getFinalizedSalesCostEstimate(sale, purchases), 8);
   assert.equal(getFinalizedSalesCostEstimate(sale, purchases.reverse()), 8);
 });
+
+test('same-day invoice dates use creation order so later-entered purchases cannot reprice an earlier sale', () => {
+  const total = getFinalizedSalesCostEstimate([
+    { isFinalized: true, date: '2026-11-02T00:00:00.000Z', createdAt: '2026-11-02T10:00:00.000Z', items: [{ productId: 'p1', qty: 2 }] },
+  ], [
+    { isFinalized: true, date: '2026-11-02T00:00:00.000Z', createdAt: '2026-11-02T12:00:00.000Z', items: [{ productId: 'p1', rate: 8 }] },
+    { isFinalized: true, date: '2026-11-02T00:00:00.000Z', createdAt: '2026-11-02T09:00:00.000Z', items: [{ productId: 'p1', rate: 6 }] },
+  ]);
+
+  assert.equal(total, 12);
+});
