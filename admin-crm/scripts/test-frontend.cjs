@@ -46,6 +46,7 @@ try {
       'tests/ayurvedicHerbs.test.cjs',
       'tests/status.test.cjs',
       'tests/dashboardDateRanges.test.cjs',
+      'tests/dashboardDrilldowns.test.cjs',
       'tests/routes.test.cjs',
       'tests/workspaceAccessibility.test.cjs',
       'tests/avatar.test.cjs',
