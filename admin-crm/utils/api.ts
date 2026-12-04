@@ -1733,6 +1733,15 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/analytics/manufacturing${query}`);
     return res.json();
   }
+  async getProductionMaterialConsumptionReconciliation(from?: string, to?: string, limit = 500): Promise<any> {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    params.set('limit', String(limit));
+    const query = params.toString() ? '?' + params.toString() : '';
+    const res = await this.request(API_BASE + '/batch-productions/reconciliation/material-consumption' + query);
+    return res.json();
+  }
   async getMaterialRequirementsPlan(): Promise<MrpResponse> {
     const res = await this.request(`${API_BASE}/analytics/material-requirements-plan`);
     return res.json();
