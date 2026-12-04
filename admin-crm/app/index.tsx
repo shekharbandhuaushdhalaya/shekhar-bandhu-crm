@@ -546,7 +546,7 @@ function FullMrAnalyticsTab() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [mrDashboard, setMrDashboard] = useState<MrDashboardSummary | null>(null);
-  const [dateRange, setDateRange] = useState('thisMonth');
+  const [dateRange, setDateRange] = useState<'thisMonth' | 'lastMonth' | 'thisQuarter'>('thisMonth');
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
