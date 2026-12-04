@@ -259,19 +259,6 @@ export default function AgeingScreen() {
       <View style={{ marginBottom: Spacing.sm }}>
         <Text style={{ ...Typography.caption, color: colors.text.muted }}>The selected period filters finalized invoices by issue date; outstanding balances are aged against today's date.</Text>
       </View>
-      {/*
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: Spacing.sm }}>
-        <TouchableOpacity
-          onPress={loadData}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md }}
-          accessibilityRole="button"
-          accessibilityLabel="Refresh receivable ageing"
-        >
-          <Ionicons name="refresh-outline" size={16} color={colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Refresh</Text>
-        </TouchableOpacity>
-      </View>
-      */}
 
       {/* Summary Widget */}
       <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: 12, marginBottom: 20 }]}>
