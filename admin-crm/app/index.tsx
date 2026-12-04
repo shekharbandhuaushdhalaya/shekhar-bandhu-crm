@@ -10,7 +10,8 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
-import { getLatestPurchaseRates, getProductId } from '../utils/dashboardValuation';
+import { getProductId } from '../utils/dashboardValuation';
+import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getFinalizedSalesRevenue, sumPartyBalances, sumFinalizedNoteAdjustments } from '../utils/dashboardFinancials';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
 import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
@@ -1190,25 +1191,7 @@ export default function DashboardScreen() {
           }
         });
 
-        let saleInvoiceSub = 0;
-        sales.forEach((s: any) => {
-          if (s.isFinalized) {
-            (s.items || []).forEach((item: any) => {
-              const pcs = getItemTotalPieces(item);
-              
-              let purchasePrice = 0;
-              const productId = getProductId(item.productId);
-              if (productId && purchaseRatesMap[productId] !== undefined) {
-                purchasePrice = purchaseRatesMap[productId];
-              } else {
-                purchasePrice = 0; // Fixed: Do not fallback to selling price (product.price) for COGS
-              }
-              
-              const val = pcs * purchasePrice;
-              saleInvoiceSub += val;
-            });
-          }
-        });
+        const saleInvoiceSub = getFinalizedSalesCostEstimate(sales, purchs);
 
         // Compute finalized Credit Note / Debit Note adjustments on the taxable base.
         const custCnSum = sumFinalizedNoteAdjustments(creditNotes, 'Customer', 'credit_note');
