@@ -121,7 +121,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}><Text style={styles.closeText}>Close</Text></TouchableOpacity>
           </View>
-          {loadError ? <Text style={styles.error}>{loadError}</Text> : null}
+          {loadError ? <Text accessibilityRole="alert" style={styles.error}>{loadError}</Text> : null}
           {loading ? <ActivityIndicator color={colors.primary} /> : null}
 
           {mode === 'tests' && !loading ? (
