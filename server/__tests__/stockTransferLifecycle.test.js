@@ -32,7 +32,7 @@ describe('stock transfer rejection lifecycle', () => {
     }
   );
 
-  test('accepts the API client's reason field and the legacy rejectionReason field', () => {
+  test("accepts the API client's reason field and the legacy rejectionReason field", () => {
     expect(getStockTransferRejectionReason({ reason: '  Incorrect destination  ' })).toBe('Incorrect destination');
     expect(getStockTransferRejectionReason({ rejectionReason: 'Wrong quantity' })).toBe('Wrong quantity');
     expect(getStockTransferRejectionReason({})).toBe('');
