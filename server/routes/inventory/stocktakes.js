@@ -2,6 +2,7 @@ const express = require('express');
 const Stocktake = require('../../models/Stocktake');
 const InventoryEntry = require('../../models/InventoryEntry');
 const Product = require('../../models/Product');
+const Warehouse = require('../../models/Warehouse');
 const StockLedger = require('../../models/StockLedger');
 const { authorize } = require('../../middleware/authorize');
 const { withTransaction } = require('../../utils/withTransaction');
@@ -29,6 +30,25 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 router.post('/', authorize('inventory:create'), idempotency, async (req, res) => {
   try {
     const normalized = normalizeStocktakeInput(req.body);
+    // Resolve references through tenant-scoped models; syntactically valid ObjectIds
+    // are not sufficient and must never create orphan or cross-firm stocktakes.
+    const warehouse = await Warehouse.findById(normalized.warehouseId).select('_id name').lean();
+    if (!warehouse) {
+      return res.status(404).json({ error: 'Warehouse not found', code: 'STOCKTAKE_WAREHOUSE_NOT_FOUND' });
+    }
+
+    const productIds = [...new Set(normalized.items.map(item => item.productId.toLowerCase()))];
+    const products = await Product.find({ _id: { $in: productIds } }).select('_id name').lean();
+    if (products.length !== productIds.length) {
+      return res.status(404).json({ error: 'One or more stocktake products were not found', code: 'STOCKTAKE_PRODUCT_NOT_FOUND' });
+    }
+    const productNames = new Map(products.map(product => [String(product._id).toLowerCase(), product.name]));
+    normalized.warehouseName = warehouse.name;
+    normalized.items = normalized.items.map(item => ({
+      ...item,
+      productName: productNames.get(item.productId.toLowerCase()),
+    }));
+
     const fy = new Date().getFullYear() % 100 + '-' + (new Date().getFullYear() + 1) % 100;
     const stocktakeNo = await generateAtomicDocumentNumber(`stocktakeNo_${fy}`, `STK/${fy}/`, 5);
 
