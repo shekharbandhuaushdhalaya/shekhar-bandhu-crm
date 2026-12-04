@@ -47,6 +47,7 @@ try {
       'tests/status.test.cjs',
       'tests/dashboardDateRanges.test.cjs',
       'tests/routes.test.cjs',
+      'tests/workspaceAccessibility.test.cjs',
       'tests/avatar.test.cjs',
       'tests/manufacturingTabs.test.cjs',
       'tests/inventoryReconciliation.test.cjs',
