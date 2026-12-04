@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { APP_ROUTES, NAVIGATION_GROUPS, APP_NAV_GROUPS } = require('../.test-dist/constants/routes.js');
 
 test('product navigation and global-search destination require product view permission', () => {
@@ -39,4 +41,9 @@ test('canonical route entries are unique by path and deep-link parameters', () =
     assert.ok(route.icon.trim());
     if (route.permission) assert.match(route.permission, /^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$/);
   }
+});
+
+test('recent navigation history is cleared when the authenticated user signs out', () => {
+  const layout = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  assert.match(layout, /if \(!user\) \{\s*setRecentPaths\(\[\]\);\s*return;/);
 });
