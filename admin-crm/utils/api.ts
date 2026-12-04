@@ -1098,7 +1098,9 @@ class ApiClient {
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/quotations?${params.toString()}`);
     const payload = await res.json();
-    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const filtered = filter && filter !== 'all' ? payload.filter((item: any) => item.mode === filter) : payload;
+    return normalizePaginatedArray(filtered, page, limit || 25);
   }
   async getQuotation(id: string): Promise<Quotation | null> {
     const res = await this.request(`${API_BASE}/quotations/${id}`);
