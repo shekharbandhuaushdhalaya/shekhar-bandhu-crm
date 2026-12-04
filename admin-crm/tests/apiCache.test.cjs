@@ -107,3 +107,37 @@ test('clears cached business data when the authentication token changes', async 
   assert.deepEqual(refreshed, { call: 2 });
   assert.equal(calls, 2);
 });
+
+
+test('does not reuse or cache a GET that was in flight across a mutation', async () => {
+  let getCalls = 0;
+  let resolveInitialGet;
+  global.fetch = async (_url, options = {}) => {
+    if ((options.method || 'GET').toUpperCase() === 'POST') {
+      return jsonResponse({ ok: true });
+    }
+    getCalls += 1;
+    if (getCalls === 1) {
+      return new Promise(resolve => {
+        resolveInitialGet = () => resolve(jsonResponse({ source: 'before-mutation' }));
+      });
+    }
+    return jsonResponse({ source: 'after-mutation' });
+  };
+
+  const staleGet = api.requestJson('/inventory/items');
+  await new Promise(resolve => setTimeout(resolve, 0));
+
+  await api.requestJson('/inventory/items', { method: 'POST', body: '{}' });
+  const freshGet = api.requestJson('/inventory/items');
+
+  resolveInitialGet();
+  const [staleResult, freshResult] = await Promise.all([staleGet, freshGet]);
+
+  assert.deepEqual(staleResult, { source: 'before-mutation' });
+  assert.deepEqual(freshResult, { source: 'after-mutation' });
+
+  const cachedFreshResult = await api.requestJson('/inventory/items');
+  assert.deepEqual(cachedFreshResult, { source: 'after-mutation' });
+  assert.equal(getCalls, 2);
+});
