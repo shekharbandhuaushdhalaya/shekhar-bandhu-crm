@@ -74,6 +74,8 @@ function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnl
           <TouchableOpacity 
             onPress={() => router.push('/')} 
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Go to dashboard"
             style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
           >
             <Image 
@@ -115,7 +117,7 @@ function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnl
         </TouchableOpacity>
 
         {/* User Card */}
-        <TouchableOpacity style={styles.headerUser} onPress={() => router.push('/profile')} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.headerUser} onPress={() => router.push('/profile')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`Open profile for ${user.name}`}>
           <View style={[styles.headerAvatar, { borderColor: roleColors[user.role] || colors.text.muted }]}>
             <Text style={styles.headerAvatarText}>{user.name.charAt(0)}</Text>
           </View>
