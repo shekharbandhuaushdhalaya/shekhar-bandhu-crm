@@ -189,7 +189,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
   const manufacturingLineClearance = (bmrReport?.lineClearance || []).find((record: any) => record.phase === 'manufacturing' && record.cleared === true);
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <Pressable style={styles.modalBackdrop} onPress={onClose} />
         <View style={[styles.modalContainer, { maxWidth: 880, width: '94%', height: '90%' }]}>
@@ -200,7 +200,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 Internal batch record preview — not a statutory form or certificate
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog">
               <Ionicons name="close" size={20} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
