@@ -40,7 +40,7 @@ router.get('/summary', authorize('payment:view'), async (req, res) => {
       if (row._id === 'make') summary.made = Number(row.amount || 0);
     });
     return res.json(summary);
-  } catch (err) {
+  } catch {
     return res.status(500).json({ error: 'Unable to load payment summary' });
   }
 });
