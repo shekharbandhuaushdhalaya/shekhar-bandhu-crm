@@ -59,7 +59,10 @@ describe('Dashboard Analytics Aggregation API', () => {
     });
 
     expect(Contact.aggregate).toHaveBeenCalled();
-    expect(Order.aggregate).toHaveBeenCalled();
+    expect(Order.aggregate).toHaveBeenCalledWith([
+      { $match: { orderChannel: 'website', status: { $nin: ['draft', 'cancelled'] } } },
+      { $group: { _id: null, totalSales: { $sum: { $ifNull: ['$totalAmount', 0] } } } },
+    ]);
     expect(Task.countDocuments).toHaveBeenCalledWith({ completed: { $ne: true } });
   }, 15000);
 
