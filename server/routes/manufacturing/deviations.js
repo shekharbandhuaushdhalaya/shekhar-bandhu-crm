@@ -64,7 +64,7 @@ router.post('/', authorize('manufacturing:edit'), validate(schemas.deviationCapa
 // PUT /api/manufacturing/deviations/:id/signoff — Resolve and Sign Off Deviation CAPA
 router.put('/:id/signoff', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
-    const { status = 'resolved', rootCause, correctiveAction, preventiveAction } = req.body;
+    const { status = 'resolved', rootCause, correctiveAction, preventiveAction } = req.body || {};
     const dev = await DeviationCapa.findById(req.params.id);
     if (!dev) return res.status(404).json({ error: 'Deviation record not found' });
     if (!req.user || !req.user.id || !req.user.name) {
@@ -79,24 +79,36 @@ router.put('/:id/signoff', authorize('manufacturing:edit'), idempotency, async (
     if (dev.reportedByUser && String(dev.reportedByUser) === String(req.user.id) && status === 'resolved') {
       return res.status(409).json({ error: 'Independent CAPA resolution signoff is required; the reporter cannot sign off their own deviation' });
     }
-    if (rootCause !== undefined) dev.rootCause = String(rootCause).trim();
-    if (correctiveAction !== undefined) dev.correctiveAction = String(correctiveAction).trim();
-    if (preventiveAction !== undefined) dev.preventiveAction = String(preventiveAction).trim();
+    const nextRootCause = rootCause === undefined ? String(dev.rootCause || '') : String(rootCause).trim();
+    const nextCorrectiveAction = correctiveAction === undefined ? String(dev.correctiveAction || '') : String(correctiveAction).trim();
+    const nextPreventiveAction = preventiveAction === undefined ? String(dev.preventiveAction || '') : String(preventiveAction).trim();
+    if ([nextRootCause, nextCorrectiveAction, nextPreventiveAction].some(value => value.length > 2000)) {
+      return res.status(400).json({ error: 'CAPA investigation fields must not exceed 2000 characters' });
+    }
     if (status === 'resolved') {
-      if (!String(dev.rootCause || '').trim() || !String(dev.correctiveAction || '').trim() || !String(dev.preventiveAction || '').trim()) {
+      if (!nextRootCause.trim() || !nextCorrectiveAction.trim() || !nextPreventiveAction.trim()) {
         return res.status(400).json({ error: 'Root cause, corrective action and preventive action are required before CAPA resolution' });
       }
       if (dev.signedOffBy && String(dev.signedOffBy) !== String(req.user.id)) {
         return res.status(409).json({ error: 'CAPA resolution has already been signed by another investigator' });
       }
-      dev.signedOffBy = req.user.id;
-      dev.signedOffByName = req.user.name;
-      dev.signedOffAt = new Date();
     }
-    dev.status = status;
-    await dev.save();
+    const update = { status, rootCause: nextRootCause, correctiveAction: nextCorrectiveAction, preventiveAction: nextPreventiveAction };
+    if (status === 'resolved') {
+      update.signedOffBy = req.user.id;
+      update.signedOffByName = req.user.name;
+      update.signedOffAt = new Date();
+    }
+    // Compare-and-set against the observed version so simultaneous investigator
+    // updates or signoffs cannot silently overwrite each other.
+    const updated = await DeviationCapa.findOneAndUpdate(
+      { _id: dev._id, status: dev.status, updatedAt: dev.updatedAt, signedOffBy: dev.signedOffBy || null },
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+    if (!updated) return res.status(409).json({ error: 'Deviation changed during CAPA signoff; reload and retry', code: 'CAPA_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('deviation_updated', { type: status === 'resolved' ? 'resolved' : 'investigation_updated', id: dev._id });
-    res.json(dev);
+    res.json(updated);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -105,7 +117,7 @@ router.put('/:id/signoff', authorize('manufacturing:edit'), idempotency, async (
 // PATCH /api/manufacturing/deviations/:id/verify-closure — independent CAPA effectiveness verification and closure.
 router.patch('/:id/verify-closure', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
-    const { effectivenessCheck, effectivenessEvidenceRef } = req.body;
+    const { effectivenessCheck, effectivenessEvidenceRef } = req.body || {};
     const dev = await DeviationCapa.findById(req.params.id);
     if (!dev) return res.status(404).json({ error: 'Deviation record not found' });
     if (!req.user || !req.user.id || !req.user.name) {
@@ -121,16 +133,24 @@ router.patch('/:id/verify-closure', authorize('manufacturing:edit'), idempotency
     if (!String(effectivenessCheck || '').trim() || !String(effectivenessEvidenceRef || '').trim()) {
       return res.status(400).json({ error: 'Effectiveness check outcome and supporting evidence reference are required before closure' });
     }
-    dev.effectivenessCheck = String(effectivenessCheck).trim();
-    dev.effectivenessEvidenceRef = String(effectivenessEvidenceRef).trim();
-    dev.closureVerifiedBy = req.user.id;
-    dev.closureVerifiedByName = req.user.name;
-    dev.closureVerifiedAt = new Date();
-    dev.closedAt = new Date();
-    dev.status = 'closed';
-    await dev.save();
+    const check = String(effectivenessCheck).trim();
+    const evidenceRef = String(effectivenessEvidenceRef).trim();
+    if (check.length > 2000 || evidenceRef.length > 500) {
+      return res.status(400).json({ error: 'Effectiveness check must not exceed 2000 characters and evidence reference must not exceed 500 characters' });
+    }
+    const now = new Date();
+    const updated = await DeviationCapa.findOneAndUpdate(
+      { _id: dev._id, status: 'resolved', signedOffBy: dev.signedOffBy, signedOffAt: dev.signedOffAt, updatedAt: dev.updatedAt },
+      { $set: {
+        effectivenessCheck: check, effectivenessEvidenceRef: evidenceRef,
+        closureVerifiedBy: req.user.id, closureVerifiedByName: req.user.name,
+        closureVerifiedAt: now, closedAt: now, status: 'closed'
+      } },
+      { new: true, runValidators: true }
+    );
+    if (!updated) return res.status(409).json({ error: 'CAPA changed during closure verification; reload and retry', code: 'CAPA_CONCURRENT_CLOSURE' });
     if (req.io) req.io.emit('deviation_updated', { type: 'closed', id: dev._id });
-    res.json(dev);
+    res.json(updated);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
