@@ -18,6 +18,7 @@ const { calculateInvoiceTotals, resolveWarehouse } = require('../../services/inv
 const { finalizeSaleInvoice, finalizePurchaseInvoice } = require('../../services/invoicePostingService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { normalizeInvoicePagination } = require('../../utils/invoicePagination');
+const { applyInvoiceModeFilter } = require('../../utils/invoiceModeFilter');
 
 
 function getFinancialYearString(date = new Date()) {
@@ -63,7 +64,7 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
       ];
     }
 
-    if (mode && mode !== 'all') filter.mode = mode;
+    applyInvoiceModeFilter(filter, mode);
 
     const { isPaginated, pageNum, limitNum } = normalizeInvoicePagination(page, limit);
 
