@@ -750,7 +750,7 @@ function FullMrAnalyticsTab() {
   );
 }
 
-function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void }) {
+function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange, onDateRangeChange }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void; dateRange: DashboardDateRange; onDateRangeChange: (range: DashboardDateRange) => void }) {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
   const { colors } = useTheme();
@@ -788,6 +788,26 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry }: { mfgAn
       <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.primary }}>
          Manufacturing Facility Financial & Asset Valuation
       </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
+        <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Batch start window:</Text>
+        {([
+          { id: 'thisMonth', label: 'This Month' },
+          { id: 'lastMonth', label: 'Last Month' },
+          { id: 'thisQuarter', label: 'This Quarter' },
+        ] as { id: DashboardDateRange; label: string }[]).map((option) => (
+          <Pressable
+            key={option.id}
+            onPress={() => onDateRangeChange(option.id)}
+            accessibilityRole="button"
+            accessibilityLabel={`${option.label} manufacturing batch start window`}
+            accessibilityState={{ selected: dateRange === option.id }}
+            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border }}
+          >
+            <Text style={{ ...Typography.caption, color: dateRange === option.id ? '#fff' : colors.text.secondary, fontWeight: '700' }}>{option.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={{ ...Typography.caption, color: colors.text.muted }}>Batch counts, yield and waste use the selected batch start window. Stock valuations show current on-hand estimates and are not date-filtered.</Text>
 
       <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16 }}>
         {/* Raw Materials Valuation */}
@@ -1092,6 +1112,7 @@ export default function DashboardScreen() {
   const [allChallans, setAllChallans] = useState<Challan[]>([]);
   const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlert[]>([]);
   const [expiryAlertDays, setExpiryAlertDays] = useState<30 | 60 | 90>(60);
+  const [mfgDateRange, setMfgDateRange] = useState<DashboardDateRange>('thisMonth');
   const [expiryAlertsLoading, setExpiryAlertsLoading] = useState(true);
   const [deferredLoaded, setDeferredLoaded] = useState({ mfg: false, marketing: false, expiry: false });
   const [deferredErrors, setDeferredErrors] = useState<{ mfg: string | null; marketing: string | null; expiry: string | null }>({ mfg: null, marketing: null, expiry: null });
@@ -1227,7 +1248,9 @@ export default function DashboardScreen() {
     const loadDeferred = async () => {
       if (activeTab === 'manufacturing_analytics' && !deferredLoaded.mfg) {
         try {
-          const data = await api.getManufacturingAnalytics();
+          const { from, to } = getDashboardDateBounds(mfgDateRange);
+          setMfgAnalytics(null);
+          const data = await api.getManufacturingAnalytics(from, to);
           if (!cancelled) {
             setMfgAnalytics(data);
             setDeferredErrors((value) => ({ ...value, mfg: null }));
@@ -1276,7 +1299,7 @@ export default function DashboardScreen() {
     };
     loadDeferred();
     return () => { cancelled = true; };
-  }, [activeTab, deferredLoaded, canViewInventory, expiryAlertDays]);
+  }, [activeTab, deferredLoaded, canViewInventory, expiryAlertDays, mfgDateRange]);
 
   useEffect(() => {
     if (!canViewReports || !canViewPayments) {
@@ -1523,7 +1546,19 @@ export default function DashboardScreen() {
         ) : activeTab === 'mr_analytics' ? (
           <FullMrAnalyticsTab />
         ) : activeTab === 'manufacturing_analytics' ? (
-          <FullManufacturingAnalyticsTab mfgAnalytics={mfgAnalytics} error={deferredErrors.mfg} onRetry={() => retryDeferredLoad('mfg')} />
+          <FullManufacturingAnalyticsTab
+            mfgAnalytics={mfgAnalytics}
+            error={deferredErrors.mfg}
+            onRetry={() => retryDeferredLoad('mfg')}
+            dateRange={mfgDateRange}
+            onDateRangeChange={(range) => {
+              if (range === mfgDateRange) return;
+              setMfgDateRange(range);
+              setMfgAnalytics(null);
+              setDeferredErrors((value) => ({ ...value, mfg: null }));
+              setDeferredLoaded((value) => ({ ...value, mfg: false }));
+            }}
+          />
         ) : (
           <DashboardMarketingAnalyticsTab campaigns={campaigns} error={deferredErrors.marketing} onRetry={() => retryDeferredLoad('marketing')} />
         )}
