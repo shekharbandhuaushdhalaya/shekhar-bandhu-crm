@@ -13,43 +13,54 @@ const router = express.Router();
 // GET /api/vendors — List vendors with optional search filter
 router.get('/', authorize('vendor:view'), async (req, res) => {
   try {
-    const { search, page, limit } = req.query;
-    const filter = {};
+    const allowedQueryKeys = new Set(['search', 'page', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedQueryKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported vendor filter: ${unsupportedKey}`, code: 'INVALID_VENDOR_FILTER' });
 
-    if (search) {
+    const { search, page, limit } = req.query;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
+      return res.status(400).json({ error: 'Vendor search must be text of at most 100 characters', code: 'INVALID_VENDOR_SEARCH' });
+    }
+
+    const hasPagination = page !== undefined || limit !== undefined;
+    let pageNum = 1;
+    let limitNum = 50;
+    if (hasPagination) {
+      const pageValue = page === undefined ? '1' : page;
+      const limitValue = limit === undefined ? '50' : limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\\d*$/.test(limitValue)) {
+        return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_VENDOR_PAGINATION' });
+      }
+      pageNum = Number(pageValue);
+      limitNum = Number(limitValue);
+      if (!Number.isSafeInteger(pageNum) || !Number.isSafeInteger(limitNum) || limitNum > 100) {
+        return res.status(400).json({ error: 'page must be safe and limit cannot exceed 100', code: 'INVALID_VENDOR_PAGINATION' });
+      }
+    }
+
+    const filter = {};
+    const safeSearch = (search || '').trim();
+    if (safeSearch) {
+      const pattern = escapeRegex(safeSearch);
       filter.$or = [
-        { name: { $regex: escapeRegex(search), $options: 'i' } },
-        { company: { $regex: escapeRegex(search), $options: 'i' } },
-        { productCategory: { $regex: escapeRegex(search), $options: 'i' } },
+        { name: { $regex: pattern, $options: 'i' } },
+        { company: { $regex: pattern, $options: 'i' } },
+        { productCategory: { $regex: pattern, $options: 'i' } },
       ];
     }
 
-    const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
-    const isPaginated = !isNaN(pageNum) && pageNum > 0;
-
     let query = Vendor.find(filter).sort({ createdAt: -1 });
-    if (isPaginated) {
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    }
-
+    if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     const vendors = await query.lean();
     const sanitized = vendors.map(v => {
       if (!req.user || !req.user.canAccessCash) v.cashBalance = 0;
       return v;
     });
-
-    if (isPaginated) {
+    if (hasPagination) {
       const total = await Vendor.countDocuments(filter);
-      return res.json({
-        data: sanitized,
-        total,
-        page: pageNum,
-        limit: limitNum,
-        totalPages: Math.ceil(total / limitNum)
-      });
+      return res.json({ data: sanitized, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
     }
-
     res.json(sanitized);
   } catch (err) {
     sendInternalError(err, req, res);
