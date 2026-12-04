@@ -176,6 +176,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
             <TextInput
               style={{ flex: 1, marginLeft: 10, ...Typography.body, color: colors.text.primary, height: 40, borderWidth: 0, backgroundColor: 'transparent' }}
               placeholder="Search customers, products..."
+              accessibilityLabel="Search workspace"
               placeholderTextColor={colors.text.muted}
               value={query}
               onChangeText={setQuery}
@@ -238,6 +239,8 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                   <TouchableOpacity
                     style={{ flexDirection: 'row', alignItems: 'center', padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.bg.secondary }}
                     onPress={() => handleSelect(item)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${label}: ${title}`}
                   >
                     <View style={{ width: 28, height: 28, borderRadius: Radius.sm, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', marginRight: Spacing.sm }}>
                       <Ionicons name={icon as any} size={16} color={colors.primary} />
