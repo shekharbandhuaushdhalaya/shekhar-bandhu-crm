@@ -9,7 +9,8 @@ describe('BMR dual electronic signature safeguards', () => {
     expect(handler).toContain("code: 'BMR_CHEMIST_SIGNATURE_EXISTS'");
     expect(handler).toContain("code: 'BMR_QA_SIGNATURE_EXISTS'");
     expect(handler).toContain("role === 'chemist'");
-    expect(handler).toContain("role === 'qa'");
+    expect(handler).toContain("if (!['chemist', 'qa'].includes(role))");
+    expect(handler).toContain("Manufacturing Chemist signature is required before QA signature");
   });
 
   test('uses a persisted-version compare-and-set update for BMR signatures', () => {
