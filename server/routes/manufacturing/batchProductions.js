@@ -2,7 +2,7 @@ const express = require('express');
 const BatchProduction = require('../../models/BatchProduction');
 const ProductionPlan = require('../../models/ProductionPlan');
 const { transferPlanReservations } = require('../../services/productionPlanReservationService');
-const { calculateFormulationOutput, normalizeUnit } = require('../../utils/productionFormula');
+const { calculateFormulationOutput, calculateBatchIngredientRequirement, normalizeUnit } = require('../../utils/productionFormula');
 const BillOfMaterials = require('../../models/BillOfMaterials');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -567,12 +567,12 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         const stageName = ing.stageName && ing.stageName.trim()
           ? ing.stageName.trim()
           : (isPackaging ? packagingStageName : firstStageName);
-        const qtyNeeded = Number(
-          (
-            Number(ing.qtyRequired || 0) *
-            (isPackaging ? valPlanned : formulationOutput.scale)
-          ).toFixed(2)
-        );
+        const qtyNeeded = calculateBatchIngredientRequirement({
+          qtyRequired: Number(ing.qtyRequired || 0),
+          isPackaging,
+          plannedQty: valPlanned,
+          formulationScale: formulationOutput.scale
+        });
         ingredientSnapshots.push({
           rawMaterialId: ing.rawMaterialId,
           itemType: isPackaging ? 'packaging' : 'formulation',
