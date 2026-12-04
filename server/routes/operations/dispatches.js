@@ -58,11 +58,28 @@ async function hydrateDispatchSource(challanId) {
 
 router.get('/', authorize('dispatch:view'), async (req, res) => {
   try {
-    const { status, search } = req.query;
+    const { status, search, from, to } = req.query;
+    const event = typeof req.query.event === 'string' ? req.query.event : 'dispatch';
+    if (!['dispatch', 'delivery', 'recorded'].includes(event)) {
+      return res.status(400).json({ error: 'event must be dispatch, delivery or recorded', code: 'INVALID_DISPATCH_EVENT' });
+    }
+    if ((from && !to) || (!from && to)) {
+      return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
+    }
+    const filter = {};
+    if (from && to) {
+      const isDateOnly = value => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+        !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+      if (!isDateOnly(from) || !isDateOnly(to) || from > to) {
+        return res.status(400).json({ error: 'A valid inclusive date range is required', code: 'INVALID_DATE_RANGE' });
+      }
+      const dateField = event === 'delivery' ? 'deliveredAt' : event === 'recorded' ? 'createdAt' : 'dispatchDate';
+      const endExclusive = new Date(Date.parse(to + 'T00:00:00.000Z') + 86400000);
+      filter[dateField] = { $gte: new Date(from + 'T00:00:00.000Z'), $lt: endExclusive };
+    }
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
-    const filter = {};
     if (typeof status === 'string' && status !== 'all' && status.length <= 40) filter.status = status;
     const safeSearchText = typeof search === 'string' ? search.trim().slice(0, 100) : '';
     if (safeSearchText) { const safeSearch = new RegExp(escapeRegex(safeSearchText), 'i'); filter.$or = [
