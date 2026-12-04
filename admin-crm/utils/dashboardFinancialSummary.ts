@@ -1,4 +1,5 @@
-import { getDashboardDateBounds, DashboardDateRange } from './dashboardDateRanges';
+import { getDashboardDateBounds } from './dashboardDateRanges';
+import type { DashboardDateRange } from './dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from './dashboardCostEstimate';
 import { getFinalizedSalesRevenue, sumFinalizedNoteAdjustments } from './dashboardFinancials';
 
