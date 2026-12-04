@@ -16,6 +16,17 @@ const batchProductionRoute = fs.readFileSync(
   'utf8'
 );
 
+function expectInvalidFormulation(action) {
+  let error;
+  try {
+    action();
+  } catch (caught) {
+    error = caught;
+  }
+  expect(error).toBeDefined();
+  expect(error.code).toBe('INVALID_FORMULATION_CONVERSION');
+}
+
 describe('production formula unit conversion', () => {
   test('normalizes common volume, mass and count unit aliases', () => {
     expect(normalizeUnit('Litres')).toBe('l');
@@ -95,12 +106,12 @@ describe('production formula unit conversion', () => {
   });
 
   test('rejects incompatible product size and formulation units', () => {
-    expect(() => calculateFormulationOutput({
+    expectInvalidFormulation(() => calculateFormulationOutput({
       plannedQty: 100,
       formulationBasis: 100,
       formulationBasisUnit: 'ml',
       productSize: '500 g',
-    })).toThrow(expect.objectContaining({ code: 'INVALID_FORMULATION_CONVERSION' }));
+    }));
   });
 
   test('rejects invalid planned quantity and formulation basis', () => {
@@ -109,8 +120,7 @@ describe('production formula unit conversion', () => {
       { plannedQty: 100, formulationBasis: 0, formulationBasisUnit: 'ml', productSize: '500 ml' },
       { plannedQty: 100, formulationBasis: 100, formulationBasisUnit: 'unknown', productSize: '500 ml' },
     ]) {
-      expect(() => calculateFormulationOutput(input))
-        .toThrow(expect.objectContaining({ code: 'INVALID_FORMULATION_CONVERSION' }));
+      expectInvalidFormulation(() => calculateFormulationOutput(input));
     }
   });
 });
@@ -135,18 +145,18 @@ describe('shared BOM-to-batch ingredient scaling', () => {
   });
 
   test('rejects invalid ingredient quantities and scaling factors', () => {
-    expect(() => calculateBatchIngredientRequirement({
+    expectInvalidFormulation(() => calculateBatchIngredientRequirement({
       qtyRequired: -1,
       isPackaging: false,
       plannedQty: 10,
       formulationScale: 2,
-    })).toThrow(expect.objectContaining({ code: 'INVALID_FORMULATION_CONVERSION' }));
-    expect(() => calculateBatchIngredientRequirement({
+    }));
+    expectInvalidFormulation(() => calculateBatchIngredientRequirement({
       qtyRequired: 1,
       isPackaging: false,
       plannedQty: 10,
       formulationScale: 0,
-    })).toThrow(expect.objectContaining({ code: 'INVALID_FORMULATION_CONVERSION' }));
+    }));
   });
 
   test('production planning and batch start use the same ingredient-scaling helper', () => {
