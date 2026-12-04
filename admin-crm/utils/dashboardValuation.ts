@@ -44,20 +44,3 @@ export function getLatestPurchaseRates(purchases: PurchaseRateSource[]): Record<
   return Object.fromEntries(Object.entries(latest).map(([productId, value]) => [productId, value.rate]));
 }
 
-export type SalesInvoiceRevenueSource = {
-  isFinalized?: boolean;
-  baseAmount?: number | string | null;
-  amount?: number | string | null;
-};
-
-/**
- * Sum finalized invoice revenue on a taxable-base basis where available.
- * Legacy invoices without baseAmount fall back to amount.
- */
-export function getFinalizedSalesRevenue(invoices: SalesInvoiceRevenueSource[]): number {
-  return invoices.reduce((total, invoice) => {
-    if (!invoice?.isFinalized) return total;
-    const amount = Number(invoice.baseAmount ?? invoice.amount ?? 0);
-    return total + (Number.isFinite(amount) ? amount : 0);
-  }, 0);
-}
