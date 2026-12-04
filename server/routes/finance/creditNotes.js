@@ -158,7 +158,10 @@ router.get('/reconciliation', authorize('invoice:view'), async (req, res) => {
         .select('_id isFinalized type customerId vendorId').lean() : []
     ]);
 
-    const result = reconcileCreditNotes(notes, [...customers, ...vendors], invoices);
+    const result = reconcileCreditNotes(notes, [
+      ...customers.map(party => ({ ...party, partyType: 'Customer' })),
+      ...vendors.map(party => ({ ...party, partyType: 'Vendor' }))
+    ], invoices);
     return res.json(result);
   } catch {
     return res.status(500).json({ error: 'Unable to reconcile credit/debit note integrity' });
