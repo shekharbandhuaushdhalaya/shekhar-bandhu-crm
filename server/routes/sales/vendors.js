@@ -6,6 +6,7 @@ const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
+const { getVendorReferenceCounts, hasReferences } = require('../../utils/partyReferenceCounts');
 const { logAction } = require('../../utils/auditLogger');
 
 const router = express.Router();
@@ -132,8 +133,17 @@ router.put('/:id', authorize('vendor:edit'), validate(schemas.vendorSchema.parti
 // DELETE /api/vendors/:id — Remove vendor
 router.delete('/:id', authorize('vendor:delete'), idempotency, async (req, res) => {
   try {
-    const vendor = await Vendor.findByIdAndDelete(req.params.id);
+    const vendor = await Vendor.findById(req.params.id);
     if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
+    const referenceCounts = await getVendorReferenceCounts(vendor._id);
+    if (hasReferences(referenceCounts)) {
+      return res.status(409).json({
+        error: 'Vendor has linked purchasing, inventory, or compliance history and cannot be deleted. Keep the record for audit continuity.',
+        code: 'VENDOR_HAS_REFERENCES',
+        referenceCounts,
+      });
+    }
+    await Vendor.deleteOne({ _id: vendor._id });
     if (req.io) {
       req.io.emit('vendor_updated', { type: 'deleted', id: req.params.id });
     }
