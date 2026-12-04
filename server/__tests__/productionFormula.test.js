@@ -119,9 +119,9 @@ describe('shared BOM-to-batch ingredient scaling', () => {
   });
 
   test('production planning, batch preview, batch start and reservation handoff share one helper', () => {
-    expect(productionPlanRoute).toMatch(/calculateBatchIngredientRequirement\\(\\{/);
-    expect(batchProductionRoute.match(/calculateBatchIngredientRequirement\\(\\{/g)).toHaveLength(2);
-    expect(batchProductionRoute).toMatch(/const snapshot = linkedPlannedBatch\\.bomSnapshot/);
-    expect(reservationServiceSource).toMatch(/calculateBatchIngredientRequirement\\(\\{/);
+    expect(productionPlanRoute).toContain('calculateBatchIngredientRequirement({');
+    expect((batchProductionRoute.match(/calculateBatchIngredientRequirement/g) || [])).toHaveLength(2);
+    expect(batchProductionRoute).toContain('const snapshot = linkedPlannedBatch.bomSnapshot');
+    expect(reservationServiceSource).toContain('calculateBatchIngredientRequirement({');
   });
 });
