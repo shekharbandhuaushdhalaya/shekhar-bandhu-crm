@@ -15,6 +15,11 @@ const batchProductionRoute = fs.readFileSync(
   path.join(__dirname, '../routes/manufacturing/batchProductions.js'),
   'utf8'
 );
+const reservationServiceSource = fs.readFileSync(
+  path.join(__dirname, '../services/productionPlanReservationService.js'),
+  'utf8'
+);
+const { getPlannedBatchIngredientRequirements } = require('../services/productionPlanReservationService');
 
 function expectInvalidFormulation(action) {
   let error;
@@ -159,10 +164,33 @@ describe('shared BOM-to-batch ingredient scaling', () => {
     }));
   });
 
-  test('production planning and batch start use the same ingredient-scaling helper', () => {
+  test('approved plan reservations use the same pinned formula requirements as batch start', () => {
+    const requirements = getPlannedBatchIngredientRequirements({
+      plannedQty: 10,
+      bomSnapshot: {
+        formulationBasis: 100,
+        formulationBasisUnit: 'ml',
+        formulationOutputQty: 12500,
+        formulationOutputUnit: 'ml',
+        ingredients: [
+          { rawMaterialId: 'formulation-material', qtyRequired: 0.75, itemType: 'formulation' },
+          { rawMaterialId: 'packaging-material', qtyRequired: 2.5, itemType: 'packaging' },
+        ],
+      },
+    });
+
+    expect(requirements).toEqual([
+      { rawMaterialId: 'formulation-material', qtyNeeded: 93.75, stageName: '' },
+      { rawMaterialId: 'packaging-material', qtyNeeded: 25, stageName: '' },
+    ]);
+    expect(reservationServiceSource).toMatch(/calculateBatchIngredientRequirement\(\{/);
+  });
+
+  test('production-plan creation, batch preview, batch start and reservation handoff share one scaling helper', () => {
     expect(productionPlanRoute).toMatch(/calculateBatchIngredientRequirement\(\{/);
     expect(batchProductionRoute.match(/calculateBatchIngredientRequirement\(\{/g)).toHaveLength(2);
     expect(batchProductionRoute).toMatch(/const snapshot = linkedPlannedBatch\.bomSnapshot/);
     expect(batchProductionRoute).toMatch(/ingredients: ingredientSnapshots/);
+    expect(reservationServiceSource).toMatch(/calculateBatchIngredientRequirement\(\{/);
   });
 });
