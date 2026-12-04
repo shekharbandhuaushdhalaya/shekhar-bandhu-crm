@@ -54,7 +54,7 @@ test('light text hierarchy meets WCAG AA contrast against the page surface', () 
 test('dark text hierarchy meets WCAG AA contrast against card surfaces', () => {
   const background = color(dark, /card:\s*'(#[0-9A-Fa-f]{6})'/);
   for (const token of ['primary', 'secondary', 'muted']) {
-    const foreground = color(dark, new RegExp(token + ':\\s*\\'(#[0-9A-Fa-f]{6})\\''));
+    const foreground = color(dark, new RegExp(token + ":\\s*'(#[0-9A-Fa-f]{6})'"));
     assert.ok(contrast(foreground, background) >= 4.5, `dark text.${token} contrast must be at least 4.5:1`);
   }
 });
