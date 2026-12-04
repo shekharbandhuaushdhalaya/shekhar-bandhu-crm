@@ -42,6 +42,8 @@ describe('quotation lifecycle integrity', () => {
     expect(handler).toContain('quotation.isFinalized || quotation.convertedToOrder || quotation.convertedToChallan');
     expect(handler).toContain("code: 'QUOTATION_HAS_LIFECYCLE_REFERENCES'");
     expect(handler).toContain('Quotation.deleteOne');
+    expect(handler).toContain('deletion.deletedCount');
+    expect(handler).toContain("code: 'QUOTATION_DELETE_CONCURRENT_UPDATE'");
     expect(handler).not.toContain('findByIdAndDelete');
   });
 });
