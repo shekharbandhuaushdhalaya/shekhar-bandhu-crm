@@ -1340,8 +1340,8 @@ export default function DashboardScreen() {
         title={`Welcome back, ${greetingName}`}
         subtitle="A focused view of sales, collections and inventory attention — without the clutter."
         actions={[
-          { label: 'New sale', icon: 'add', onPress: () => router.push('/sales-workspace') },
-          { label: 'Record payment', icon: 'wallet-outline', onPress: () => router.push('/payments'), variant: 'secondary' },
+          ...(perm.can('invoice:create') || perm.can('order:create') ? [{ label: 'New sale', icon: 'add' as const, onPress: () => router.push('/sales-workspace') }] : []),
+          ...(perm.can('payment:create') ? [{ label: 'Record payment', icon: 'wallet-outline' as const, onPress: () => router.push('/payments'), variant: 'secondary' as const }] : []),
         ]}
       />
       <WorkspaceTabs tabs={overviewTabs} value={activeTab} onChange={setActiveTab} accessibilityLabel="Dashboard sections" />
@@ -1381,9 +1381,9 @@ export default function DashboardScreen() {
                 <QuickActionGrid
                   accessibilityLabel="First steps"
                   items={[
-                    { label: 'Add customers', icon: 'people-outline', onPress: () => router.push('/parties/customers') },
-                    ...(perm.can('inventory:view') ? [{ label: 'Add products', icon: 'cube-outline' as const, onPress: () => router.push('/products') }] : []),
-                    { label: 'Create a sale', icon: 'cart-outline', onPress: () => router.push('/sales-workspace') },
+                    ...(perm.can('customer:create') ? [{ label: 'Add customers', icon: 'people-outline' as const, onPress: () => router.push('/parties/customers') }] : []),
+                    ...(perm.can('product:create') ? [{ label: 'Add products', icon: 'cube-outline' as const, onPress: () => router.push('/products') }] : []),
+                    ...(perm.can('invoice:create') || perm.can('order:create') ? [{ label: 'Create a sale', icon: 'cart-outline' as const, onPress: () => router.push('/sales-workspace') }] : []),
                     ...(perm.can('rbac:manage') ? [{ label: 'Manage users', icon: 'people-circle-outline' as const, onPress: () => router.push('/rbac') }] : []),
                   ]}
                 />
@@ -1412,8 +1412,8 @@ export default function DashboardScreen() {
               <Text style={styles.quickActionsLabel}>Quick actions</Text>
               <QuickActionGrid
                 items={[
-                  { label: 'Sales', icon: 'cart-outline', onPress: () => router.push('/sales-workspace') },
-                  { label: 'Customers', icon: 'people-outline', onPress: () => router.push('/parties/customers') },
+                  ...(perm.can('order:view') || perm.can('invoice:view') || perm.can('quotation:view') ? [{ label: 'Sales', icon: 'cart-outline' as const, onPress: () => router.push('/sales-workspace') }] : []),
+                  ...(perm.can('customer:view') ? [{ label: 'Customers', icon: 'people-outline' as const, onPress: () => router.push('/parties/customers') }] : []),
                   ...(perm.can('inventory:view') ? [{ label: 'Products & stock', icon: 'cube-outline' as const, onPress: () => router.push('/inventories') }] : []),
                   ...(perm.can('manufacturing:view') ? [{ label: 'Manufacturing', icon: 'construct-outline' as const, onPress: () => router.push('/manufacturing') }] : []),
                   ...(perm.can('mr:view') ? [{ label: 'My field work', icon: 'today-outline' as const, onPress: () => router.push('/mr-my-day') }] : []),
