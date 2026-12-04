@@ -37,7 +37,7 @@ export default function StockTraceModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <Pressable style={styles.modalBackdrop} onPress={onClose} />
         <View style={[styles.modalContainer, { maxWidth: 1200, width: '98%', height: '90%' }]}>
@@ -48,7 +48,7 @@ export default function StockTraceModal({
                 {traceResult ? `Batch: ${traceResult.batchNo}` : 'Enter a batch number to trace'}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog">
               <Ionicons name="close" size={20} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
