@@ -71,7 +71,7 @@ export default function BOMModal({
             </TouchableOpacity>
           </View>
           {bomError ? <Text style={styles.modalError}>{bomError}</Text> : null}
-          <ScrollView style={styles.modalForm}>
+          <ScrollView style={styles.modalForm} keyboardShouldPersistTaps="handled">
 
             <Text style={styles.inputLabel}>Finished Goods Product *</Text>
             <View style={styles.pickerWrapper}>
