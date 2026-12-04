@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { getLatestPurchaseRates } = require('../.test-dist/utils/dashboardValuation.js');
+const { getLatestPurchaseRates, getProductId, getFinalizedSalesRevenue } = require('../.test-dist/utils/dashboardValuation.js');
 
 test('latest finalized purchase rate is selected by invoice date, not response order', () => {
   const rates = getLatestPurchaseRates([
@@ -28,4 +28,21 @@ test('purchase rates support populated product references and createdAt fallback
   ]);
 
   assert.deepEqual(rates, { 'product-a': 12.5 });
+});
+
+test('product identifiers support both raw ids and populated references', () => {
+  assert.equal(getProductId('product-a'), 'product-a');
+  assert.equal(getProductId({ _id: 'product-b', name: 'Product B' }), 'product-b');
+  assert.equal(getProductId(null), '');
+});
+
+test('finalized sales revenue uses taxable base and excludes draft invoices', () => {
+  const revenue = getFinalizedSalesRevenue([
+    { isFinalized: true, baseAmount: 100, amount: 118 },
+    { isFinalized: true, amount: 50 },
+    { isFinalized: false, baseAmount: 500, amount: 590 },
+    { isFinalized: true, baseAmount: 'invalid', amount: 90 },
+  ]);
+
+  assert.equal(revenue, 150);
 });
