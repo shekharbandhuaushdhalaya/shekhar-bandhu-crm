@@ -101,3 +101,10 @@ test('global header dashboard and profile actions expose accessible names', () =
   assert.match(header, /accessibilityRole="button"\s+accessibilityLabel="Go to dashboard"/);
   assert.match(header, /accessibilityRole="button" accessibilityLabel={`Open profile for \$\{user\.name\}`}/);
 });
+
+
+test('workspace tabs, breadcrumbs and empty-state actions provide 44-point touch targets', () => {
+  assert.match(source, /minHeight: 44, minWidth: 44, justifyContent: 'center'/);
+  assert.match(source, /minHeight: 44, justifyContent: 'center', backgroundColor: colors\.primary/);
+  assert.match(source, /style=\{\{ minHeight: 44, justifyContent: 'center' \}\} onPress=\{item\.onPress\}/);
+});
