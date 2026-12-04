@@ -32,8 +32,8 @@ test('dashboard valuation uses the latest finalized purchase rate by invoice dat
 });
 
 test('dashboard labels gross profit as an estimate when COGS uses invoice-derived rates', () => {
-  assert.match(source, /label="Estimated gross profit"/);
-  assert.match(source, /accessibilityLabel=\{\`Estimated gross profit/);
+  assert.match(source, /label="Estimated invoice margin"/);
+  assert.match(source, /accessibilityLabel=\{\`Estimated invoice margin/);
 });
 
 test('overlapping dashboard refreshes cannot overwrite newer results', () => {
@@ -41,4 +41,11 @@ test('overlapping dashboard refreshes cannot overwrite newer results', () => {
   assert.match(source, /const requestId = \+\+dashboardLoadSequence\.current/);
   assert.match(source, /if \(requestId !== dashboardLoadSequence\.current\) return/);
   assert.match(source, /dashboardLoadSequence\.current \+= 1/);
+});
+
+test('dashboard revenue uses taxable invoice base and handles populated product references', () => {
+  assert.match(source, /getFinalizedSalesRevenue\(sales\)/);
+  assert.match(source, /getProductId\(item\.productId\)/);
+  assert.match(source, /label="Net purchase-cost estimate"/);
+  assert.match(source, /purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption/);
 });
