@@ -102,7 +102,7 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
       {message ? <Text style={styles.emptyMessage}>{message}</Text> : null}
       {actionLabel && onAction ? (
         <TouchableOpacity style={{ marginTop: 16, backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 }} onPress={onAction}>
-          <Text style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 13 }}>{actionLabel}</Text>
+          <Text style={{ ...Typography.bodySm, color: '#FFFFFF', fontWeight: '600' }}>{actionLabel}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
