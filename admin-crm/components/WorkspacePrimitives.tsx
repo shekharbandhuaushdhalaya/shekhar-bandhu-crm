@@ -45,7 +45,7 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
       {tabs.map((tab) => {
         const active = tab.id === value;
         return (
-          <TouchableOpacity key={tab.id} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
+          <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
             {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={16} color={active ? colors.primary : colors.text.muted} /> : null}
             <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
             {typeof tab.badge === 'number' && tab.badge > 0 ? (
@@ -199,7 +199,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // height instead.
   tabsScrollView: { flexGrow: 0, flexShrink: 0 },
   tabs: { paddingHorizontal: Spacing.md, paddingBottom: 0, gap: 6, minHeight: 44, alignItems: 'center' },
-  tab: { minHeight: 40, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tab: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
   tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabTextActive: { color: colors.text.primary, fontWeight: '700' },
