@@ -95,3 +95,9 @@ test('shared pressable controls expose a visible keyboard focus indicator and pr
   assert.match(pressable, /onBlur=\{event => \{ setFocused\(false\); onBlur\?\.\(event\); \}\}/);
   assert.match(pressable, /focused \? \{ borderWidth: 2, borderColor: colors\.primary \} : null/);
 });
+
+test('global header dashboard and profile actions expose accessible names', () => {
+  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  assert.match(header, /accessibilityRole="button"\s+accessibilityLabel="Go to dashboard"/);
+  assert.match(header, /accessibilityRole="button" accessibilityLabel={`Open profile for \$\{user\.name\}`}/);
+});
