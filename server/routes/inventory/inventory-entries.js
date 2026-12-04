@@ -210,7 +210,9 @@ router.put('/:id', authorize('inventory:edit'), validate(schemas.inventoryEntryS
 // PATCH /api/inventory-entries/:id — Update metadata fields (e.g. purchaseRate)
 router.patch('/:id', authorize('inventory:edit'), idempotency, async (req, res) => {
   try {
-    const allowed = ['purchaseRate', 'batchNo', 'mfgDate', 'expiryDate', 'vendorName', 'hsnCode'];
+    // Batch number identifies the physical stock slot and is referenced by immutable ledger rows.
+    // Do not rewrite it through a metadata PATCH; use controlled inventory correction workflows.
+    const allowed = ['purchaseRate', 'mfgDate', 'expiryDate', 'vendorName', 'hsnCode'];
     const updates = {};
     for (const field of allowed) {
       if (req.body[field] !== undefined) updates[field] = req.body[field];
