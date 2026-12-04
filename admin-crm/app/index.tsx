@@ -13,7 +13,7 @@ import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
-import { sumPartyBalances } from '../utils/dashboardFinancials';
+import { sumPartyBalances, getMonthlySalesByFinancialYear } from '../utils/dashboardFinancials';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
 import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
@@ -275,24 +275,9 @@ function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] 
     { name: 'Mar', index: 2 },
   ];
 
-  const invoiceSales = Array(12).fill(0);
-
-  const match = activeFY.match(/FY (\d{4})/);
+  const match = activeFY.match(/FY (\\d{4})/);
   const startYear = match ? parseInt(match[1]) : currentFYStart;
-
-  sales.forEach(s => {
-    if (s.isFinalized && s.date) {
-      const d = new Date(s.date);
-      const y = d.getFullYear();
-      const m = d.getMonth();
-      
-      const isWithinFY = (m >= 3 && y === startYear) || (m < 3 && y === startYear + 1);
-      if (isWithinFY) {
-        const monthIdx = m >= 3 ? m - 3 : m + 9;
-        invoiceSales[monthIdx] += s.amount || 0;
-      }
-    }
-  });
+  const invoiceSales = getMonthlySalesByFinancialYear(sales, startYear);
 
   const height = 250;
   const padX = 45;
