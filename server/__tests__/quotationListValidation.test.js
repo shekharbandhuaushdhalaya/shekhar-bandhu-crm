@@ -24,3 +24,24 @@ describe('quotation list query safeguards', () => {
     expect(listHandler).toContain('Quotation.countDocuments(filter)');
   });
 });
+
+
+describe('quotation lifecycle integrity', () => {
+  test('finalization is conditional and only draft/sent quotations can be finalized', () => {
+    const route = fs.readFileSync(path.join(__dirname, '../routes/sales/quotations.js'), 'utf8');
+    const handler = route.slice(route.indexOf("router.patch('/:id/finalize'"), route.indexOf("// DELETE /api/quotations"));
+    expect(handler).toContain("!['draft', 'sent'].includes(quotation.status)");
+    expect(handler).toContain("status: { $in: ['draft', 'sent'] }");
+    expect(handler).toContain("code: 'QUOTATION_FINALIZE_CONCURRENT_UPDATE'");
+    expect(handler).toContain('findOneAndUpdate(');
+  });
+
+  test('prevents deletion of finalized or converted commercial quotations', () => {
+    const route = fs.readFileSync(path.join(__dirname, '../routes/sales/quotations.js'), 'utf8');
+    const handler = route.slice(route.indexOf("router.delete('/:id'"), route.indexOf("// POST /api/quotations/:id/convert-to-challan"));
+    expect(handler).toContain('quotation.isFinalized || quotation.convertedToOrder || quotation.convertedToChallan');
+    expect(handler).toContain("code: 'QUOTATION_HAS_LIFECYCLE_REFERENCES'");
+    expect(handler).toContain('Quotation.deleteOne');
+    expect(handler).not.toContain('findByIdAndDelete');
+  });
+});
