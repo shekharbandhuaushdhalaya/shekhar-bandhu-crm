@@ -166,7 +166,7 @@ function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: ExpiryAlert
 
   return (
     <View style={styles.chartCard}>
-      <TouchableOpacity onPress={() => router.push('/inventories')} activeOpacity={0.7}>
+      <TouchableOpacity onPress={() => router.push('/inventories')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open finished goods inventory for expiry alerts" style={{ minHeight: 44, justifyContent: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
           <Ionicons name="alarm-outline" size={18} color={colors.danger} style={{ marginRight: 8 }} />
           <Text style={styles.sectionTitle}>Finished Goods Expiry Alerts</Text>
@@ -175,7 +175,7 @@ function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: ExpiryAlert
       {error ? (
         <View style={{ gap: 8 }}>
           <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{error}</Text>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Retry loading finished goods expiry alerts" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingVertical: 6 }}>
             <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
           </TouchableOpacity>
         </View>
