@@ -326,8 +326,12 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
       const isPackaging = ing.itemType === 'packaging' ||
         rm.materialType === 'packaging' || rm.category === 'Packaging' ||
         rm.category === 'Packaging Material' || ing.isPrintedMaterial === true;
-      const qtyNeeded = Number(ing.qtyRequired || 0) *
-        (isPackaging ? valPlanned : formulationOutput.scale);
+      const qtyNeeded = calculateBatchIngredientRequirement({
+        qtyRequired: Number(ing.qtyRequired || 0),
+        isPackaging,
+        plannedQty: valPlanned,
+        formulationScale: formulationOutput.scale
+      });
       let totalAvailable = 0;
 
       if (manufacturingUnitId) {
