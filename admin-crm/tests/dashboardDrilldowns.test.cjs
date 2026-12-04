@@ -30,3 +30,8 @@ test('dashboard valuation uses the latest finalized purchase rate by invoice dat
   assert.match(source, /const purchaseRatesMap = getLatestPurchaseRates\(purchs\)/);
   assert.doesNotMatch(source, /purchaseRatesMap\[item\.productId\] = rate/);
 });
+
+test('dashboard labels gross profit as an estimate when COGS uses invoice-derived rates', () => {
+  assert.match(source, /label="Estimated gross profit"/);
+  assert.match(source, /accessibilityLabel=\{\`Estimated gross profit/);
+});
