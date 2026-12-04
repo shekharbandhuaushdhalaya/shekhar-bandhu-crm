@@ -68,7 +68,7 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
     }
     const filter = {};
     if (from && to) {
-      const isDateOnly = value => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+      const isDateOnly = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
         !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
       if (!isDateOnly(from) || !isDateOnly(to) || from > to) {
         return res.status(400).json({ error: 'A valid inclusive date range is required', code: 'INVALID_DATE_RANGE' });
