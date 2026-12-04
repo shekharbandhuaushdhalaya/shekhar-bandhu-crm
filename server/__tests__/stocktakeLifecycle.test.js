@@ -1,0 +1,82 @@
+const {
+  normalizeStocktakeInput,
+  assertStocktakeCanComplete,
+} = require('../utils/stocktakeLifecycle');
+
+const warehouseId = '64b000000000000000000001';
+const productId = '64b000000000000000000002';
+
+describe('stocktake lifecycle validation', () => {
+  test('normalizes valid stocktake quantities and calculates variance', () => {
+    expect(normalizeStocktakeInput({
+      warehouseId,
+      warehouseName: ' Main Warehouse ',
+      items: [{ productId, expectedQty: 12, countedQty: 10, batchNo: ' B-01 ' }],
+    })).toEqual({
+      warehouseId,
+      warehouseName: 'Main Warehouse',
+      items: [{
+        productId,
+        productName: 'Product',
+        batchNo: 'B-01',
+        expectedQty: 12,
+        countedQty: 10,
+        varianceQty: -2,
+        notes: '',
+      }],
+      totalVarianceBoxes: -2,
+    });
+  });
+
+  test.each([
+    [null, 'INVALID_STOCKTAKE_WAREHOUSE'],
+    ['bad-id', 'INVALID_STOCKTAKE_WAREHOUSE'],
+  ])('rejects invalid warehouse identifiers', (id, code) => {
+    expect(() => normalizeStocktakeInput({ warehouseId: id, warehouseName: 'Warehouse', items: [{ productId }] }))
+      .toThrow(expect.objectContaining({ code }));
+  });
+
+  test('rejects invalid product identifiers', () => {
+    expect(() => normalizeStocktakeInput({
+      warehouseId, warehouseName: 'Warehouse', items: [{ productId: 'invalid' }],
+    })).toThrow(expect.objectContaining({ code: 'INVALID_STOCKTAKE_PRODUCT' }));
+  });
+
+  test.each([
+    [-1, 2],
+    [1, -2],
+    [Number.NaN, 2],
+    [1, Number.POSITIVE_INFINITY],
+  ])('rejects negative or non-finite quantities', (expectedQty, countedQty) => {
+    expect(() => normalizeStocktakeInput({
+      warehouseId, warehouseName: 'Warehouse', items: [{ productId, expectedQty, countedQty }],
+    })).toThrow(expect.objectContaining({ code: 'INVALID_STOCKTAKE_QUANTITY' }));
+  });
+
+  test('rejects duplicate product and batch rows to prevent double posting', () => {
+    expect(() => normalizeStocktakeInput({
+      warehouseId, warehouseName: 'Warehouse',
+      items: [
+        { productId, batchNo: 'B-01', expectedQty: 1, countedQty: 2 },
+        { productId, batchNo: ' b-01 ', expectedQty: 1, countedQty: 3 },
+      ],
+    })).toThrow(expect.objectContaining({ code: 'DUPLICATE_STOCKTAKE_ITEM' }));
+  });
+
+  test('rejects empty and oversized item lists', () => {
+    expect(() => normalizeStocktakeInput({ warehouseId, warehouseName: 'Warehouse', items: [] }))
+      .toThrow(expect.objectContaining({ code: 'INVALID_STOCKTAKE_ITEMS' }));
+    expect(() => normalizeStocktakeInput({ warehouseId, warehouseName: 'Warehouse', items: Array(501).fill({ productId }) }))
+      .toThrow(expect.objectContaining({ code: 'INVALID_STOCKTAKE_ITEMS' }));
+  });
+
+  test('allows only draft stocktakes to complete', () => {
+    expect(() => assertStocktakeCanComplete({ status: 'draft' })).not.toThrow();
+    expect(() => assertStocktakeCanComplete({ status: 'completed' }))
+      .toThrow(expect.objectContaining({ status: 409, code: 'STOCKTAKE_ALREADY_COMPLETED' }));
+    expect(() => assertStocktakeCanComplete({ status: 'cancelled' }))
+      .toThrow(expect.objectContaining({ status: 409, code: 'STOCKTAKE_NOT_COMPLETABLE' }));
+    expect(() => assertStocktakeCanComplete(null))
+      .toThrow(expect.objectContaining({ status: 404, code: 'STOCKTAKE_NOT_FOUND' }));
+  });
+});
