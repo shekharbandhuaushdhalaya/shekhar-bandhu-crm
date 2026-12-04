@@ -596,6 +596,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.border,
   },
   headerUser: {
+    minHeight: 44,
+    minWidth: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -620,8 +622,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   roleText: { ...Typography.caption, fontWeight: '600' },
   headerBtn: {
-    width: 34,
-    height: 34,
+    width: 44,
+    height: 44,
+    minWidth: 44,
+    minHeight: 44,
     borderRadius: Radius.sm,
     justifyContent: 'center',
     alignItems: 'center',
