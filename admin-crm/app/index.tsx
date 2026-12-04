@@ -1457,11 +1457,11 @@ export default function DashboardScreen() {
                 />
                 {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${grossProfit.toLocaleString('en-IN')}`} onPress={() => router.push('/reports')} />
+                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${grossProfit.toLocaleString('en-IN')}. Taxable sales less invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper="Taxable sales less invoice-derived purchase-rate cost; not reconciled to stock ledger" onPress={() => router.push('/reports')} />
                 </> : null}
                 {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={`₹${assetValue.toLocaleString('en-IN')}`} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ₹${assetValue.toLocaleString('en-IN')}, purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption`} onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
+                  <DashboardPulseMetric value={`₹${assetValue.toLocaleString('en-IN')}`} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ₹${assetValue.toLocaleString('en-IN')}. Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
                 </> : null}
               </View>
             </Panel> : null}
