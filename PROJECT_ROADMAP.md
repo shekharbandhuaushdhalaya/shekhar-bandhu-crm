@@ -36,6 +36,8 @@ Progress (2026-12-04): The canonical route registry continues to drive grouped s
 - [ ] Review sidebar grouping, global search, active states, recent pages, and role-aware navigation.
 
 ## Phase 4 — Product, inventory, manufacturing, and compliance
+
+Progress (2026-12-04): Raw-material cleaning/pre-processing now validates cleaned quantity against current and reserved stock, updates the lot and writes the corresponding negative adjustment ledger movement within one database transaction. A regression suite covers quantity boundaries, reservation protection, and transactional ledger posting. Broader product, inventory, batch, QA/QC, and GMP/AYUSH route audits remain in progress; this phase is not complete.
 - [ ] Products: simplify product forms, ingredient selection, units, recipes/BOM, variants, SKU/barcode, documents, and product history.
 - [ ] Inventory: clarify available/reserved/quarantined stock, warehouse/batch views, stock ledger, transfers, stocktakes, reconciliation, reorder and expiry alerts.
 - [ ] Manufacturing: improve planning, material allocation, actual-vs-planned consumption, batch progress, yield/wastage, BMR, traceability, and costing.
