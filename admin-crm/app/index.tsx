@@ -870,6 +870,68 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
         </View>
       </Panel>
 
+      <Panel title="Quality control status" subtitle={`Current QC status of batches started in ${manufacturingPeriodLabel.toLowerCase()}.`}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+          <MetricTile label="Pending" value={String(mfgAnalytics?.qcSummary?.pending || 0)} helper="Awaiting QC testing" icon="time-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="QA review" value={String(mfgAnalytics?.qcSummary?.pendingQaReview || 0)} helper="Awaiting QA review" icon="eye-outline" tone="info" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Approved" value={String(mfgAnalytics?.qcSummary?.approved || 0)} helper="QC approved" icon="checkmark-circle-outline" tone="success" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Rejected" value={String(mfgAnalytics?.qcSummary?.rejected || 0)} helper="QC rejected" icon="close-circle-outline" tone="danger" onPress={() => router.push('/manufacturing')} />
+        </View>
+      </Panel>
+
+      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16 }}>
+        <View style={{ flex: 1 }}>
+          <Panel title="Product production summary" subtitle="Top products by batch count in the selected batch-start window.">
+            {Array.isArray(mfgAnalytics?.productSummary) && mfgAnalytics.productSummary.length ? (
+              <View style={{ gap: 10 }}>
+                {mfgAnalytics.productSummary.map((item: any) => (
+                  <TouchableOpacity
+                    key={String(item.productId)}
+                    onPress={() => router.push('/products')}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open products for ${item.productName}, ${item.batchCount} batches in selected period`}
+                    style={{ minHeight: 48, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.productName}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>{item.sku || 'SKU unavailable'} · {item.completedCount} completed · Yield {item.totalYield}</Text>
+                    </View>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.batchCount} batches</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : (
+              <EmptyState icon="cube-outline" title="No product activity" message="No batches started in this period." />
+            )}
+          </Panel>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Panel title="Facility / team summary" subtitle="Batch workload by manufacturing unit for the selected batch-start window.">
+            {Array.isArray(mfgAnalytics?.teamSummary) && mfgAnalytics.teamSummary.length ? (
+              <View style={{ gap: 10 }}>
+                {mfgAnalytics.teamSummary.map((item: any, index: number) => (
+                  <TouchableOpacity
+                    key={String(item.manufacturingUnitId || item.manufacturingUnitName || index)}
+                    onPress={() => router.push('/manufacturing')}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open manufacturing for ${item.manufacturingUnitName}, ${item.batchCount} batches in selected period`}
+                    style={{ minHeight: 48, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.manufacturingUnitName}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>{item.completedCount} completed · Yield {item.totalYield}</Text>
+                    </View>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.batchCount} batches</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : (
+              <EmptyState icon="people-outline" title="No facility activity" message="No manufacturing unit activity in this period." />
+            )}
+          </Panel>
+        </View>
+      </View>
+
       <Panel title="Recent batches" subtitle={`Latest batch starts in ${manufacturingPeriodLabel.toLowerCase()}.`}>
         {Array.isArray(mfgAnalytics?.timeline) && mfgAnalytics.timeline.length > 0 ? (
           <View style={{ gap: 8 }}>
