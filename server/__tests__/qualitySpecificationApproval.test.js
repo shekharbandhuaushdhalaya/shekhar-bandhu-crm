@@ -2,16 +2,18 @@ const express = require('express');
 const request = require('supertest');
 
 jest.mock('../models/ProductQualitySpecification');
+jest.mock('../models/Product');
 jest.mock('../models/RolePermission');
 
 const ProductQualitySpecification = require('../models/ProductQualitySpecification');
+const Product = require('../models/Product');
 const RolePermission = require('../models/RolePermission');
 const router = require('../routes/manufacturing/qualitySpecifications');
 
 describe('Product quality specification authoring and approval controls', () => {
   let app;
   const validBody = () => ({
-    productId: 'product-1', dosageForm: 'Tablet', pharmacopoeialStandard: 'Approved in-house specification',
+    productId: '507f1f77bcf86cd799439011', dosageForm: 'Tablet', pharmacopoeialStandard: 'Approved in-house specification',
     specificationVersion: '1.0', tests: [
       { code: 'IDENTITY', name: 'Identity', specification: 'Conforms', mandatory: true },
       { code: 'MOISTURE', name: 'Moisture', specification: 'NMT 5%', mandatory: true }
@@ -25,6 +27,7 @@ describe('Product quality specification authoring and approval controls', () => 
   });
   beforeEach(() => {
     jest.clearAllMocks();
+    Product.exists.mockResolvedValue({ _id: '507f1f77bcf86cd799439011' });
     RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
   });
 
@@ -61,13 +64,19 @@ describe('Product quality specification authoring and approval controls', () => 
   });
 
   test('requires a draft and records independent approval evidence', async () => {
-    const draft = { _id: 'spec-2', status: 'draft', createdByUserId: 'author-1', tests: validBody().tests, save: jest.fn().mockResolvedValue(true) };
+    const draft = { _id: 'spec-2', status: 'draft', createdByUserId: 'author-1', tests: validBody().tests };
+    const approved = { ...draft, status: 'approved', approvedBy: 'qa-2', approvedByName: 'QA Reviewer', approvedAt: new Date() };
     ProductQualitySpecification.findById.mockResolvedValue(draft);
+    ProductQualitySpecification.findOneAndUpdate.mockResolvedValue(approved);
     const response = await request(app).patch('/api/manufacturing/quality-specifications/spec-2/approve')
       .set('x-user-id', 'qa-2').set('x-user-name', 'QA Reviewer');
     expect(response.status).toBe(200);
-    expect(draft).toMatchObject({ status: 'approved', approvedBy: 'qa-2', approvedByName: 'QA Reviewer' });
-    expect(draft.approvedAt).toBeInstanceOf(Date);
-    expect(draft.save).toHaveBeenCalled();
+    expect(response.body).toMatchObject({ status: 'approved', approvedBy: 'qa-2', approvedByName: 'QA Reviewer' });
+    expect(response.body.approvedAt).toBeTruthy();
+    expect(ProductQualitySpecification.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: 'spec-2', status: 'draft', createdByUserId: { $ne: 'qa-2' } },
+      { $set: expect.objectContaining({ status: 'approved', approvedBy: 'qa-2', approvedByName: 'QA Reviewer' }) },
+      { new: true, runValidators: true }
+    );
   });
 });
