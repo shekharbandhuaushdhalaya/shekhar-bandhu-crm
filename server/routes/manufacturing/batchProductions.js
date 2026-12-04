@@ -3190,13 +3190,23 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
   try {
     const crypto = require('crypto');
     const AuditLog = require('../../models/AuditLog');
-    const { role, comments } = req.body;
-    const batch = await BatchProduction.findById(req.params.id);
-    if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
+    const { role, comments } = req.body || {};
+    if (!/^[a-f0-9]{24}$/i.test(String(req.params.id || ''))) {
+      return res.status(400).json({ error: 'A valid batch identifier is required', code: 'INVALID_BATCH_ID' });
+    }
     const idx = Number(req.params.stageIndex);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= batch.stages.length) return res.status(400).json({ error: 'Invalid BMR stage index' });
+    if (!Number.isInteger(idx) || idx < 0) return res.status(400).json({ error: 'Invalid BMR stage index' });
     if (!req.user?.id) return res.status(401).json({ error: 'Authenticated user is required for electronic signature' });
     if (!['chemist', 'qa'].includes(role)) return res.status(400).json({ error: 'role must be chemist or qa' });
+    if (comments !== undefined && (typeof comments !== 'string' || comments.length > 1000)) {
+      return res.status(400).json({ error: 'Signature comments must be text of at most 1000 characters', code: 'INVALID_ESIGN_COMMENTS' });
+    }
+
+    const batch = await BatchProduction.findById(req.params.id);
+    if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
+    if (idx >= batch.stages.length) return res.status(400).json({ error: 'Invalid BMR stage index' });
+    if (!batch.updatedAt) return res.status(409).json({ error: 'Batch must have a persisted version before signing', code: 'BMR_SIGNATURE_VERSION_REQUIRED' });
+
     const stage = batch.stages[idx];
     const now = new Date();
     const userId = req.user.id;
@@ -3204,24 +3214,36 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
     const payload = `${batch._id}:${batch.batchNo}:${stage.name}:${role}:${userId}:${now.toISOString()}`;
     const hash = crypto.createHash('sha256').update(payload).digest('hex');
     const signature = { userId, userName, signedAt: now, signatureHash: hash, comments: comments || '' };
+    const set = {};
     if (role === 'chemist') {
+      if (stage.chemistSignature?.userId) return res.status(409).json({ error: 'A chemist signature is already recorded for this stage', code: 'BMR_CHEMIST_SIGNATURE_EXISTS' });
       if (stage.qaSignature?.userId && String(stage.qaSignature.userId) === String(userId)) return res.status(400).json({ error: 'The same user cannot perform both BMR signatures' });
-      stage.chemistSignature = signature;
+      set[`stages.${idx}.chemistSignature`] = signature;
     } else {
       if (!stage.chemistSignature?.userId) return res.status(400).json({ error: 'Manufacturing Chemist signature is required before QA signature' });
+      if (stage.qaSignature?.userId) return res.status(409).json({ error: 'A QA signature is already recorded for this stage', code: 'BMR_QA_SIGNATURE_EXISTS' });
       if (String(stage.chemistSignature.userId) === String(userId)) return res.status(400).json({ error: 'The same user cannot perform both BMR signatures' });
-      stage.qaSignature = signature;
-      stage.isDualSigned = true;
-      stage.status = 'completed';
-      stage.completedAt = now;
-      stage.verifiedBy = userId;
-      stage.verifiedByName = userName;
-      stage.verifiedAt = now;
+      set[`stages.${idx}.qaSignature`] = signature;
+      set[`stages.${idx}.isDualSigned`] = true;
+      set[`stages.${idx}.status`] = 'completed';
+      set[`stages.${idx}.completedAt`] = now;
+      set[`stages.${idx}.verifiedBy`] = userId;
+      set[`stages.${idx}.verifiedByName`] = userName;
+      set[`stages.${idx}.verifiedAt`] = now;
     }
-    await batch.save();
-    await AuditLog.create({ action: `BMR_STAGE_${role.toUpperCase()}_ESIGN`, module: 'manufacturing', user: userId, userName, details: `${role} electronic signature recorded for Batch ${batch.batchNo}, Stage '${stage.name}'. Hash: ${hash}`, entityId: batch._id, entityType: 'BatchProduction' }).catch(() => { });
-    res.json({ success: true, stage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${stage.name}' is now dual-signed.` });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+
+    const signedBatch = await BatchProduction.findOneAndUpdate(
+      { _id: batch._id, updatedAt: batch.updatedAt },
+      { $set: set },
+      { new: true, runValidators: true }
+    );
+    if (!signedBatch) {
+      return res.status(409).json({ error: 'BMR stage changed concurrently; reload the stage before signing', code: 'BMR_SIGNATURE_CONCURRENT_UPDATE' });
+    }
+    const signedStage = signedBatch.stages[idx];
+    await AuditLog.create({ action: `BMR_STAGE_${role.toUpperCase()}_ESIGN`, module: 'manufacturing', user: userId, userName, details: `${role} electronic signature recorded for Batch ${signedBatch.batchNo}, Stage '${signedStage.name}'. Hash: ${hash}`, entityId: signedBatch._id, entityType: 'BatchProduction' }).catch(() => { });
+    res.json({ success: true, stage: signedStage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${signedStage.name}' is now dual-signed.` });
+  } catch (e) { res.status(500).json({ error: e.message, code: e.code || 'BMR_SIGNATURE_FAILED' }); }
 });
 
 module.exports = router;
