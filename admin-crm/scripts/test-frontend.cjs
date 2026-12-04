@@ -29,6 +29,7 @@ try {
     'utils/ayurvedicHerbs.ts',
     'utils/status.ts',
     'utils/avatar.ts',
+    'utils/api.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -47,7 +48,8 @@ try {
       'tests/manufacturingTabs.test.cjs',
       'tests/inventoryReconciliation.test.cjs',
       'tests/errorBoundary.test.cjs',
-      'tests/pageHeader.test.cjs'
+      'tests/pageHeader.test.cjs',
+      'tests/apiCache.test.cjs'
     ]);
   }
 } finally {
