@@ -14,7 +14,7 @@ export const LightColors = {
   text: {
     primary: '#2B1A18',
     secondary: '#695552',
-    muted: '#816F6D',
+    muted: '#7A6664',
   },
   primary: '#AB3323', // rgba(171, 51, 35, 1)
   primaryLight: 'rgba(171, 51, 35, 0.08)',
