@@ -9,10 +9,10 @@ import { api, DashboardStats, Activity, Contact, Product, Invoice, Challan, Cons
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
-import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
-import { getProductId } from '../utils/dashboardValuation';
+import { getDashboardDateBounds, DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
-import { getFinalizedSalesRevenue, sumPartyBalances, sumFinalizedNoteAdjustments } from '../utils/dashboardFinancials';
+import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
+import { sumPartyBalances } from '../utils/dashboardFinancials';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
 import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
