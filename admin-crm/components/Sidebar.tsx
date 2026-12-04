@@ -58,6 +58,9 @@ function DashboardItem({
       ]}
       onPress={onPress}
       activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel="Dashboard"
+      accessibilityState={{ selected: isActive }}
       // @ts-ignore
       onMouseEnter={() => setHovered(true)}
       // @ts-ignore
@@ -99,6 +102,9 @@ function NavItemRow({
       ]}
       onPress={onPress}
       activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={item.label}
+      accessibilityState={{ selected: isActive }}
       // @ts-ignore
       onMouseEnter={() => setHovered(true)}
       // @ts-ignore
