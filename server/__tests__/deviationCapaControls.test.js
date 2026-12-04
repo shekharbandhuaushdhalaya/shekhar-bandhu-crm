@@ -45,7 +45,7 @@ describe('Deviation CAPA independent resolution and closure controls', () => {
         status: 'resolved', rootCause: 'Root cause', correctiveAction: 'Correction', preventiveAction: 'Prevention'
       });
     expect(res.status).toBe(409);
-    expect(dev.save).not.toHaveBeenCalled();
+    expect(DeviationCapa.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
   test('requires documented root cause and both CAPA actions before resolution', async () => {
@@ -54,7 +54,7 @@ describe('Deviation CAPA independent resolution and closure controls', () => {
     const res = await request(app).put('/api/manufacturing/deviations/deviation-1/signoff')
       .set('x-test-user', 'investigator-1').send({ status: 'resolved', rootCause: 'Root cause' });
     expect(res.status).toBe(400);
-    expect(dev.save).not.toHaveBeenCalled();
+    expect(DeviationCapa.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
   test('allows a different investigator to resolve a complete CAPA', async () => {
@@ -82,7 +82,7 @@ describe('Deviation CAPA independent resolution and closure controls', () => {
     const res = await request(app).put('/api/manufacturing/deviations/deviation-1/signoff')
       .set('x-test-user', 'qa-reviewer').send({ status: 'closed' });
     expect(res.status).toBe(409);
-    expect(dev.save).not.toHaveBeenCalled();
+    expect(DeviationCapa.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
   test('requires independent verifier and evidence reference before closure', async () => {
@@ -91,7 +91,7 @@ describe('Deviation CAPA independent resolution and closure controls', () => {
     const res = await request(app).patch('/api/manufacturing/deviations/deviation-1/verify-closure')
       .set('x-test-user', 'investigator-1').send({ effectivenessCheck: 'Effective', effectivenessEvidenceRef: 'CAPA/EVIDENCE/001' });
     expect(res.status).toBe(409);
-    expect(dev.save).not.toHaveBeenCalled();
+    expect(DeviationCapa.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
   test('returns conflict when a concurrent CAPA signoff wins the compare-and-set', async () => {
@@ -103,6 +103,17 @@ describe('Deviation CAPA independent resolution and closure controls', () => {
       .send({ status: 'resolved', rootCause: 'Root cause', correctiveAction: 'Correction', preventiveAction: 'Prevention' });
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('CAPA_CONCURRENT_UPDATE');
+  });
+
+  test('returns conflict when a concurrent verifier closes the CAPA first', async () => {
+    const dev = makeDeviation({ status: 'resolved', signedOffBy: 'investigator-1', signedOffAt: new Date() });
+    DeviationCapa.findById.mockResolvedValue(dev);
+    DeviationCapa.findOneAndUpdate.mockResolvedValue(null);
+    const res = await request(app).patch('/api/manufacturing/deviations/deviation-1/verify-closure')
+      .set('x-test-user', 'qa-reviewer')
+      .send({ effectivenessCheck: 'Effective', effectivenessEvidenceRef: 'CAPA/EVIDENCE/001' });
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('CAPA_CONCURRENT_CLOSURE');
   });
 
   test('closes only after independent effectiveness verification with evidence', async () => {
