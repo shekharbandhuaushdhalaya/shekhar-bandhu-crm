@@ -2,6 +2,7 @@ const request = require('supertest');
 const express = require('express');
 const analyticsRouter = require('../routes/analytics/analytics');
 const BatchProduction = require('../models/BatchProduction');
+const Product = require('../models/Product');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
 const InventoryEntry = require('../models/InventoryEntry');
 const InventorySnapshot = require('../models/InventorySnapshot');
@@ -71,7 +72,10 @@ describe('Manufacturing dashboard date range', () => {
       .mockReturnValueOnce(mockLeanFind([{ _id: 'batch-id', batchNo: 'B-1', productId: { name: 'Test product', sku: 'SKU-1' }, startDate: new Date(from), status: 'completed' }]));
     jest.spyOn(BatchProduction, 'aggregate')
       .mockResolvedValueOnce([{ total: 95 }])
-      .mockResolvedValueOnce([{ total: 5 }]);
+      .mockResolvedValueOnce([{ total: 5 }])
+      .mockResolvedValueOnce([{ productId: 'product-1', productName: 'Test product', sku: 'SKU-1', batchCount: 8, completedCount: 4, totalYield: 95, totalWaste: 5 }])
+      .mockResolvedValueOnce([{ manufacturingUnitId: 'unit-1', manufacturingUnitName: 'Unit A', batchCount: 8, completedCount: 4, totalYield: 95 }])
+      .mockResolvedValueOnce([{ status: 'approved', batchCount: 4 }, { status: 'pending', batchCount: 4 }]);
     jest.spyOn(RawMaterialEntry, 'find').mockReturnValue({ lean: jest.fn().mockResolvedValue([{ qty: 2, purchaseRate: 10 }]) });
     jest.spyOn(InventoryEntry, 'find').mockReturnValue({ lean: jest.fn().mockResolvedValue([{ qtyBoxes: 3, purchaseRate: 20 }]) });
     jest.spyOn(InventorySnapshot, 'updateOne').mockResolvedValue({ acknowledged: true });
@@ -82,6 +86,9 @@ describe('Manufacturing dashboard date range', () => {
     expect(response.status).toBe(200);
     expect(response.body.batchesCount).toEqual({ total: 8, completed: 4, rejected: 1, inProgress: 2, qcHold: 1 });
     expect(response.body.yieldStats).toEqual({ totalYield: 95, totalWaste: 5 });
+    expect(response.body.productSummary).toEqual([{ productId: 'product-1', productName: 'Test product', sku: 'SKU-1', batchCount: 8, completedCount: 4, totalYield: 95, totalWaste: 5 }]);
+    expect(response.body.teamSummary).toEqual([{ manufacturingUnitId: 'unit-1', manufacturingUnitName: 'Unit A', batchCount: 8, completedCount: 4, totalYield: 95 }]);
+    expect(response.body.qcSummary).toEqual({ pending: 4, pendingQaReview: 0, approved: 4, rejected: 0 });
     expect(response.body.netRawMaterialValue).toBe(20);
     expect(response.body.netFinishedGoodsValue).toBe(60);
     expect(BatchProduction.countDocuments).toHaveBeenNthCalledWith(1, batchFilter);
@@ -98,6 +105,21 @@ describe('Manufacturing dashboard date range', () => {
     expect(BatchProduction.aggregate).toHaveBeenNthCalledWith(2, [
       { $match: batchFilter },
       { $group: { _id: null, total: { $sum: '$wasteQty' } } },
+    ]);
+    expect(BatchProduction.aggregate).toHaveBeenNthCalledWith(3, expect.arrayContaining([
+      { $match: batchFilter },
+      expect.objectContaining({ $group: expect.objectContaining({ batchCount: { $sum: 1 } }) }),
+      { $lookup: { from: Product.collection.name, localField: '_id', foreignField: '_id', as: 'product' } },
+    ]));
+    expect(BatchProduction.aggregate).toHaveBeenNthCalledWith(4, expect.arrayContaining([
+      { $match: batchFilter },
+      expect.objectContaining({ $group: expect.objectContaining({ batchCount: { $sum: 1 } }) }),
+    ]));
+    expect(BatchProduction.aggregate).toHaveBeenNthCalledWith(5, [
+      { $match: batchFilter },
+      { $group: { _id: { $ifNull: ['$qcStatus', 'pending'] }, batchCount: { $sum: 1 } } },
+      { $project: { _id: 0, status: '$_id', batchCount: 1 } },
+      { $sort: { status: 1 } },
     ]);
   });
 });
