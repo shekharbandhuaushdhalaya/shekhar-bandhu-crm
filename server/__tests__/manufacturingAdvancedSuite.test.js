@@ -125,13 +125,11 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
   // Feature 12 Tests
   describe('Feature 12: Job-Work & Loan-License Manufacturing Module', () => {
     test('POST /api/batch-productions/:id/job-work/dispatch generates delivery challan and sets status', async () => {
-      const mockSave = jest.fn().mockResolvedValue(true);
       const mockBatch = {
         _id: '507f1f77bcf86cd799439021',
         batchNo: 'B-JW-2026-01',
         plannedQty: 500,
-        jobWorkStatus: 'pending',
-        save: mockSave
+        jobWorkStatus: 'pending'
       };
       BatchProduction.findById.mockResolvedValue(mockBatch);
       BatchProduction.findOneAndUpdate.mockImplementation(async (_filter, update) => {
@@ -152,18 +150,25 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
       expect(res.body.challanNo).toContain('JW-CHALLAN-');
       expect(mockBatch.jobWorkStatus).toBe('dispatched_to_vendor');
       expect(mockBatch.jobWorkerName).toBe('Apex Jobworks Pvt Ltd');
-      expect(mockSave).toHaveBeenCalled();
+      expect(BatchProduction.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: mockBatch._id, jobWorkStatus: 'pending' },
+        { $set: expect.objectContaining({
+          jobWorkStatus: 'dispatched_to_vendor',
+          jobWorkerName: 'Apex Jobworks Pvt Ltd',
+          expectedYieldQty: 500,
+          jobWorkCharges: 25000
+        }) },
+        { new: true, runValidators: true }
+      );
     });
 
     test('POST /api/batch-productions/:id/job-work/receive records yield and conversion loss %', async () => {
-      const mockSave = jest.fn().mockResolvedValue(true);
       const mockBatch = {
         _id: '507f1f77bcf86cd799439021',
         batchNo: 'B-JW-2026-01',
         expectedYieldQty: 500,
         jobWorkStatus: 'dispatched_to_vendor',
-        receivedYieldQty: 0,
-        save: mockSave
+        receivedYieldQty: 0
       };
       BatchProduction.findById.mockResolvedValue(mockBatch);
       BatchProduction.findOneAndUpdate.mockImplementation(async (_filter, update) => {
@@ -183,7 +188,17 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
       expect(mockBatch.receivedYieldQty).toBe(480);
       expect(mockBatch.conversionLossPct).toBe(4);
       expect(mockBatch.jobWorkStatus).toBe('received_partially');
-      expect(mockSave).toHaveBeenCalled();
+      expect(BatchProduction.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: mockBatch._id, jobWorkStatus: 'dispatched_to_vendor', receivedYieldQty: 0 },
+        { $set: expect.objectContaining({
+          receivedYieldQty: 480,
+          actualYieldQty: 480,
+          conversionLossPct: 4,
+          jobWorkStatus: 'received_partially',
+          jobWorkerCertificateRef: 'COA-JW-9988'
+        }) },
+        { new: true, runValidators: true }
+      );
     });
 
     test('GET /api/batch-productions/job-work-summary returns job work ledger', async () => {
