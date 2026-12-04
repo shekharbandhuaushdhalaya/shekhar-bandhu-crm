@@ -31,6 +31,8 @@ test('light semantic text colors meet WCAG AA contrast against workspace surface
     const foreground = color(light, new RegExp('^  ' + token + ': \'(#[0-9A-Fa-f]{6})\'', 'm'));
     assert.ok(contrast(foreground, background) >= 4.5, `light ${token} contrast must be at least 4.5:1`);
   }
+  const contacted = color(light, /contacted:\s*'(#[0-9A-Fa-f]{6})'/);
+  assert.ok(contrast(contacted, background) >= 4.5, 'light contacted-stage contrast must be at least 4.5:1');
 });
 
 test('dark semantic text colors meet WCAG AA contrast against cards', () => {
