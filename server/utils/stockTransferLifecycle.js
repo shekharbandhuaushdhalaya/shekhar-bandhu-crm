@@ -10,4 +10,8 @@ function assertCanRejectStockTransfer(transfer) {
   return true;
 }
 
-module.exports = { assertCanRejectStockTransfer };
+function getStockTransferRejectionReason(body = {}) {
+  return String(body.rejectionReason ?? body.reason ?? '').trim();
+}
+
+module.exports = { assertCanRejectStockTransfer, getStockTransferRejectionReason };
