@@ -32,3 +32,27 @@ export function sumPartyBalances(parties: PartyBalanceSource[]): number {
     return total + (Number.isFinite(regular) ? regular : 0) + (Number.isFinite(cash) ? cash : 0);
   }, 0);
 }
+
+export type FinalizedNoteSource = {
+  status?: string;
+  partyType?: string;
+  type?: string;
+  baseAmount?: number | string | null;
+  totalAmount?: number | string | null;
+};
+
+/**
+ * Sum a finalized customer/vendor credit or debit note on a taxable-base
+ * basis when available. Nullish fallback preserves legitimate zero values.
+ */
+export function sumFinalizedNoteAdjustments(
+  notes: FinalizedNoteSource[],
+  partyType: 'Customer' | 'Vendor',
+  noteType: 'credit_note' | 'debit_note'
+): number {
+  return notes.reduce((total, note) => {
+    if (note?.status !== 'finalized' || note.partyType !== partyType || note.type !== noteType) return total;
+    const amount = Number(note.baseAmount ?? note.totalAmount ?? 0);
+    return total + (Number.isFinite(amount) ? amount : 0);
+  }, 0);
+}
