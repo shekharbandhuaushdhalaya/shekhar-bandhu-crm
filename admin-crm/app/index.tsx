@@ -882,6 +882,36 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
         </View>
       </Panel>
 
+
+      <Panel title="Production material reconciliation" subtitle="Compares the pinned batch formula with independently verified dispensing, recorded consumption and wastage evidence for the selected batch-start window.">
+        {mfgAnalytics?.materialConsumptionReconciliation?.error ? (
+          <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger }}>{mfgAnalytics.materialConsumptionReconciliation.error}</Text>
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+              <MetricTile label="Batches checked" value={String(mfgAnalytics?.materialConsumptionReconciliation?.checkedBatches || 0)} icon="clipboard-outline" tone="info" />
+              <MetricTile label="Reconciled" value={String(mfgAnalytics?.materialConsumptionReconciliation?.reconciledBatches || 0)} icon="checkmark-circle-outline" tone="success" />
+              <MetricTile label="Discrepant batches" value={String(mfgAnalytics?.materialConsumptionReconciliation?.discrepancyBatches || 0)} icon="alert-circle-outline" tone={mfgAnalytics?.materialConsumptionReconciliation?.discrepancyBatches ? 'warning' : 'success'} />
+            </View>
+            {mfgAnalytics?.materialConsumptionReconciliation?.truncated ? (
+              <Text style={{ ...Typography.caption, color: colors.warning, marginTop: 8 }}>The report reached its 500-batch limit. Narrow the selected period to verify the full cohort.</Text>
+            ) : null}
+            {mfgAnalytics?.materialConsumptionReconciliation?.discrepancies?.length ? (
+              <View style={{ marginTop: 10, gap: 6 }}>
+                {mfgAnalytics.materialConsumptionReconciliation.discrepancies.slice(0, 10).map((item: any) => (
+                  <TouchableOpacity key={item.batchNo} onPress={() => router.push('/manufacturing')} accessibilityRole="button" accessibilityLabel={"Open batch " + item.batchNo + " to review " + item.issueCount + " material reconciliation issues"} style={{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 6 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.batchNo}</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted }}>{item.issueCodes.join(' · ')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : (
+              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 8 }}>No material genealogy discrepancies were detected in the checked batch cohort.</Text>
+            )}
+          </>
+        )}
+      </Panel>
+
       <Panel title="Quality control status" subtitle={`Current QC status of batches started in ${manufacturingPeriodLabel.toLowerCase()}.`}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
           <MetricTile label="Pending" value={String(mfgAnalytics?.qcSummary?.pending || 0)} helper="Awaiting QC testing" icon="time-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
@@ -1363,9 +1393,14 @@ export default function DashboardScreen() {
         try {
           const { from, to } = getDashboardDateBounds(mfgDateRange);
           setMfgAnalytics(null);
-          const data = await api.getManufacturingAnalytics(from, to, mfgStockSnapshotDate || undefined);
+          const [data, reconciliation] = await Promise.all([
+            api.getManufacturingAnalytics(from, to, mfgStockSnapshotDate || undefined),
+            api.getProductionMaterialConsumptionReconciliation(from, to).catch((error: any) => ({
+              error: error?.message || 'Production material reconciliation could not be loaded.'
+            }))
+          ]);
           if (!cancelled) {
-            setMfgAnalytics(data);
+            setMfgAnalytics({ ...data, materialConsumptionReconciliation: reconciliation });
             setDeferredErrors((value) => ({ ...value, mfg: null }));
           }
         } catch (error) {
