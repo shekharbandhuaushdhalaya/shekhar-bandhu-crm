@@ -87,3 +87,11 @@ test('every raw native Modal in app screens defines an Android back-dismiss hand
     }
   }
 });
+
+test('shared pressable controls expose a visible keyboard focus indicator and preserve focus callbacks', () => {
+  const pressable = fs.readFileSync(path.join(__dirname, '../components/PressableOpacity.tsx'), 'utf8');
+  assert.match(pressable, /onFocus, onBlur/);
+  assert.match(pressable, /onFocus=\{event => \{ setFocused\(true\); onFocus\?\.\(event\); \}\}/);
+  assert.match(pressable, /onBlur=\{event => \{ setFocused\(false\); onBlur\?\.\(event\); \}\}/);
+  assert.match(pressable, /focused \? \{ borderWidth: 2, borderColor: colors\.primary \} : null/);
+});
