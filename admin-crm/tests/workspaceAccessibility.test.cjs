@@ -46,3 +46,26 @@ test('manufacturing and GST workspace load errors are announced to assistive tec
   assert.match(qc, /<Text accessibilityRole="alert" style=\{styles\.error\}>\{loadError\}<\/Text>/);
   assert.match(gst, /<Text accessibilityRole="alert" style=\{\{[^}]*color: colors\.danger/);
 });
+
+test('remaining route-level dialogs handle native back dismissal', () => {
+  const cases = [
+    ['../app/campaigns.tsx', /<Modal[^>]*onRequestClose=\{\(\) => \{ if \(!modalSubmitting\)/],
+    ['../app/manufacturing.tsx', /<Modal[^>]*onRequestClose=\{\(\) => \{ setStageModalVisible\(false\)/],
+    ['../app/manufacturing/modals/RawMaterialModal.tsx', /<Modal[^>]*onRequestClose=\{onClose\}/],
+    ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
+    ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
+    ['../app/_layout.tsx', /<Modal transparent visible=\{globalLoading\} animationType="none" onRequestClose=\{\(\) => undefined\}/],
+  ];
+
+  for (const [relativePath, pattern] of cases) {
+    const route = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
+    assert.match(route, pattern, relativePath);
+  }
+});
+
+test('sales, pipeline and quotation load errors are announced', () => {
+  for (const relativePath of ['../app/orders.tsx', '../app/payments.tsx', '../app/quotations.tsx', '../app/pipeline.tsx']) {
+    const route = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
+    assert.match(route, /<Text accessibilityRole="alert"[^>]*>\{loadError\}<\/Text>/, relativePath);
+  }
+});
