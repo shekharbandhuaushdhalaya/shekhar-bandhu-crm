@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { getFinalizedSalesRevenue, sumPartyBalances } = require('../.test-dist/utils/dashboardFinancials.js');
+const { getFinalizedSalesRevenue, sumPartyBalances, sumFinalizedNoteAdjustments } = require('../.test-dist/utils/dashboardFinancials.js');
 
 test('finalized sales revenue uses taxable base and excludes drafts', () => {
   const revenue = getFinalizedSalesRevenue([
@@ -25,4 +25,17 @@ test('customer and vendor balance totals use regular and cash ledger balances', 
 
 test('party balance total treats missing and invalid values as zero', () => {
   assert.equal(sumPartyBalances([{}, { regularBalance: 'bad', cashBalance: 20 }]), 20);
+});
+
+test('credit and debit note adjustments preserve zero taxable bases and ignore drafts', () => {
+  const notes = [
+    { status: 'finalized', partyType: 'Customer', type: 'credit_note', baseAmount: 0, totalAmount: 118 },
+    { status: 'finalized', partyType: 'Customer', type: 'credit_note', baseAmount: 100, totalAmount: 118 },
+    { status: 'draft', partyType: 'Customer', type: 'credit_note', baseAmount: 200, totalAmount: 236 },
+    { status: 'finalized', partyType: 'Vendor', type: 'debit_note', baseAmount: '50', totalAmount: 59 },
+  ];
+
+  assert.equal(sumFinalizedNoteAdjustments(notes, 'Customer', 'credit_note'), 100);
+  assert.equal(sumFinalizedNoteAdjustments(notes, 'Vendor', 'debit_note'), 50);
+  assert.equal(sumFinalizedNoteAdjustments(notes, 'Vendor', 'credit_note'), 0);
 });
