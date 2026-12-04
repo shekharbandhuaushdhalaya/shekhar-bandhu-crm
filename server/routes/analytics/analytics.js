@@ -246,11 +246,28 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const InventoryEntry = require('../../models/InventoryEntry');
 
-    const totalBatches = await BatchProduction.countDocuments({});
-    const completedBatches = await BatchProduction.countDocuments({ status: 'completed' });
-    const rejectedBatches = await BatchProduction.countDocuments({ status: 'rejected' });
-    const inProgressBatches = await BatchProduction.countDocuments({ status: 'in_progress' });
-    const qcHoldBatches = await BatchProduction.countDocuments({ status: 'qc_hold' });
+    const { from, to } = req.query;
+    if ((from && !to) || (!from && to)) {
+      return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
+    }
+
+    let batchStartFilter = {};
+    if (from && to) {
+      const fromDate = new Date(from);
+      const toDate = new Date(to);
+      if (!Number.isFinite(fromDate.getTime()) || !Number.isFinite(toDate.getTime()) || fromDate > toDate) {
+        return res.status(400).json({ error: 'A valid date range is required', code: 'INVALID_DATE_RANGE' });
+      }
+      batchStartFilter = { startDate: { $gte: fromDate, $lte: toDate } };
+    }
+
+    // Batch counts, yield and timeline use the same start-date cohort.
+    // Inventory valuation below intentionally remains a current-state snapshot.
+    const totalBatches = await BatchProduction.countDocuments(batchStartFilter);
+    const completedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'completed' });
+    const rejectedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'rejected' });
+    const inProgressBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'in_progress' });
+    const qcHoldBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'qc_hold' });
 
     // Always compute dynamically so inventory moves during the day are reflected
     const snapshotDate = new Date().toISOString().slice(0, 10);
@@ -282,7 +299,7 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     }
 
     // Yield Performance of completed batches
-    const completedBatchList = await BatchProduction.find({ status: 'completed' })
+    const completedBatchList = await BatchProduction.find({ ...batchStartFilter, status: 'completed' })
       .populate('productId', 'name sku')
       .sort({ endDate: -1 })
       .limit(10)
@@ -300,15 +317,16 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     });
 
     const totalYield = await BatchProduction.aggregate([
-      { $match: { status: 'completed' } },
+      { $match: { ...batchStartFilter, status: 'completed' } },
       { $group: { _id: null, total: { $sum: '$actualYieldQty' } } }
     ]);
 
     const totalWaste = await BatchProduction.aggregate([
+      ...(Object.keys(batchStartFilter).length ? [{ $match: batchStartFilter }] : []),
       { $group: { _id: null, total: { $sum: '$wasteQty' } } }
     ]);
 
-    const rawTimeline = await BatchProduction.find({})
+    const rawTimeline = await BatchProduction.find(batchStartFilter)
       .populate('productId', 'name sku')
       .sort({ startDate: -1 })
       .limit(10)
