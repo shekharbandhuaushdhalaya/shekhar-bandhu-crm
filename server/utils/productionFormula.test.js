@@ -161,7 +161,7 @@ describe('shared BOM-to-batch ingredient scaling', () => {
 
   test('production planning and batch start use the same ingredient-scaling helper', () => {
     expect(productionPlanRoute).toMatch(/calculateBatchIngredientRequirement\(\{/);
-    expect(batchProductionRoute).toMatch(/calculateBatchIngredientRequirement\(\{/);
+    expect(batchProductionRoute.match(/calculateBatchIngredientRequirement\(\{/g)).toHaveLength(2);
     expect(batchProductionRoute).toMatch(/const snapshot = linkedPlannedBatch\.bomSnapshot/);
     expect(batchProductionRoute).toMatch(/ingredients: ingredientSnapshots/);
   });
