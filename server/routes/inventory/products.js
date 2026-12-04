@@ -173,11 +173,17 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
     const oldProduct = await Product.findById(req.params.id);
     if (!oldProduct) return res.status(404).json({ error: 'Product not found' });
 
-    if (!req.body.name) {
+    // Partial edits must not replace an existing product name with "Unnamed Product".
+    // When a size/shape/colour edit intentionally relies on an auto-generated name,
+    // build it from the complete effective specification, not only the submitted fields.
+    const hasNameComponentChange = ['size', 'shape', 'colour']
+      .some(field => req.body[field] !== undefined);
+    if (req.body.name === undefined && hasNameComponentChange) {
+      const effectiveSpecs = { ...oldProduct.toObject(), ...req.body };
       const nameParts = [];
-      if (req.body.size) nameParts.push(req.body.size);
-      if (req.body.shape) nameParts.push(req.body.shape);
-      if (req.body.colour) nameParts.push(req.body.colour);
+      if (effectiveSpecs.size) nameParts.push(effectiveSpecs.size);
+      if (effectiveSpecs.shape) nameParts.push(effectiveSpecs.shape);
+      if (effectiveSpecs.colour) nameParts.push(effectiveSpecs.colour);
       req.body.name = nameParts.length > 0 ? nameParts.join(' ') : 'Unnamed Product';
     }
 
