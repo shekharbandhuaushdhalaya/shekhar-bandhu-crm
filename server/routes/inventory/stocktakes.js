@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Stocktake = require('../../models/Stocktake');
 const InventoryEntry = require('../../models/InventoryEntry');
 const Product = require('../../models/Product');
@@ -15,12 +16,49 @@ const router = express.Router();
 // GET /api/stocktakes — List stocktakes
 router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
+    const allowedQueryKeys = new Set(['warehouseId', 'status', 'page', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedQueryKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported stocktake filter: ${unsupportedKey}`, code: 'INVALID_STOCKTAKE_FILTER' });
+
     const { warehouseId, status } = req.query;
     const filter = {};
-    if (warehouseId) filter.warehouseId = warehouseId;
-    if (status) filter.status = status;
-    const list = await Stocktake.find(filter).sort({ date: -1 }).lean();
-    res.json(list);
+    if (warehouseId !== undefined && warehouseId !== '') {
+      if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId) || !mongoose.Types.ObjectId.isValid(warehouseId)) {
+        return res.status(400).json({ error: 'Invalid warehouseId filter', code: 'INVALID_STOCKTAKE_WAREHOUSE_FILTER' });
+      }
+      filter.warehouseId = new mongoose.Types.ObjectId(warehouseId);
+    }
+    if (status !== undefined && status !== '') {
+      if (typeof status !== 'string' || !['draft', 'completed', 'cancelled'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid stocktake status filter', code: 'INVALID_STOCKTAKE_STATUS_FILTER' });
+      }
+      filter.status = status;
+    }
+
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    let page = 1;
+    let limit = 50;
+    if (hasPagination) {
+      const pageValue = req.query.page === undefined ? '1' : req.query.page;
+      const limitValue = req.query.limit === undefined ? '50' : req.query.limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\\d*$/.test(limitValue)) {
+        return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_STOCKTAKE_PAGINATION' });
+      }
+      page = Number(pageValue);
+      limit = Number(limitValue);
+      if (!Number.isSafeInteger(page) || !Number.isSafeInteger(limit) || limit > 100) {
+        return res.status(400).json({ error: 'page must be safe and limit cannot exceed 100', code: 'INVALID_STOCKTAKE_PAGINATION' });
+      }
+    }
+
+    const query = Stocktake.find(filter).sort({ date: -1, createdAt: -1 });
+    if (!hasPagination) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Stocktake.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
