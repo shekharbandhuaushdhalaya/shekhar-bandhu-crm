@@ -53,6 +53,7 @@ try {
       'tests/dashboardDrilldowns.test.cjs',
       'tests/routes.test.cjs',
       'tests/workspaceAccessibility.test.cjs',
+      'tests/themeContrast.test.cjs',
       'tests/avatar.test.cjs',
       'tests/manufacturingTabs.test.cjs',
       'tests/inventoryReconciliation.test.cjs',
