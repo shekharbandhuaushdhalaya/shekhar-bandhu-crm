@@ -1540,7 +1540,7 @@ export default function DashboardScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${option.label} sales performance window`}
                     accessibilityState={{ selected: salesDateRange === option.id }}
-                    style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
+                    style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
                   >
                     <Text style={{ ...Typography.caption, color: salesDateRange === option.id ? '#fff' : colors.text.secondary, fontWeight: '700' }}>{option.label}</Text>
                   </Pressable>
