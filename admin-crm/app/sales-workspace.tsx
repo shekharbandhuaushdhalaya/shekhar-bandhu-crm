@@ -373,6 +373,10 @@ export default function SalesWorkspace() {
 
   return (
     <View style={styles.screen}>
+      <View style={styles.sectionNavigation}>
+        <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
+      </View>
+
       <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' }}>
         <WorkspaceButton
           label={showQuickSale ? 'Close quick sale' : 'New sale'}
@@ -465,8 +469,6 @@ export default function SalesWorkspace() {
           ))}
         </ScrollView>
       ) : null}
-
-      <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
 
       {initialLoading ? <WorkspaceLoading title="Loading Sales Workspace…" message="Fetching orders, schemes, returns, commissions and stock choices." /> : null}
       {!initialLoading && loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
@@ -644,6 +646,7 @@ export default function SalesWorkspace() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
+  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
   inlinePanelWrap: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md },
   searchWrap: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
   searchBar: { minHeight: 44, maxWidth: 760, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingLeft: 13, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 9, ...Shadows.card },
