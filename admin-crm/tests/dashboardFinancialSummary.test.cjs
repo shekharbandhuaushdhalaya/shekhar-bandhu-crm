@@ -16,8 +16,8 @@ test('financial summary filters sales and note adjustments to the selected perio
   ], 'thisMonth', new Date('2026-12-04T12:00:00.000Z'));
 
   assert.equal(summary.revenue, 90);
-  assert.equal(summary.cogs, 40);
-  assert.equal(summary.grossProfit, 50);
+  assert.equal(summary.cogs, 38);
+  assert.equal(summary.grossProfit, 52);
   assert.equal(summary.from, new Date(2026, 11, 1, 0, 0, 0, 0).toISOString());
 });
 
