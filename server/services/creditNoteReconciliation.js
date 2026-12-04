@@ -4,7 +4,7 @@ function money(value) {
 }
 
 function reconcileCreditNotes(notes = [], parties = [], invoices = []) {
-  const partyMap = new Map(parties.map(party => [String(party._id), party]));
+  const partyMap = new Map(parties.map(party => [String(party.partyType) + ':' + String(party._id), party]));
   const invoiceMap = new Map(invoices.map(invoice => [String(invoice._id), invoice]));
   const discrepancies = [];
   let finalizedCount = 0;
@@ -19,7 +19,7 @@ function reconcileCreditNotes(notes = [], parties = [], invoices = []) {
     if (!['credit_note', 'debit_note'].includes(note.type)) add('INVALID_NOTE_TYPE');
     if (!['Customer', 'Vendor'].includes(note.partyType)) {
       add('INVALID_PARTY_TYPE');
-    } else if (!partyMap.has(String(note.partyId || ''))) {
+    } else if (!partyMap.has(String(note.partyType) + ':' + String(note.partyId || ''))) {
       add('PARTY_NOT_FOUND');
     }
 
