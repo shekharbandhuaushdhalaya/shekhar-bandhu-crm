@@ -62,3 +62,16 @@ describe('Manual finished-goods receipt QC gate', () => {
     }
   );
 });
+
+
+describe('Inventory entry metadata identity protection', () => {
+  test('does not allow batch number changes through metadata PATCH', async () => {
+    const response = await request(app)
+      .patch('/api/inventory-entries/507f1f77bcf86cd799439013')
+      .send({ batchNo: 'RENUMBERED-BATCH' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe('No valid fields to update');
+    expect(InventoryEntry.findByIdAndUpdate).not.toHaveBeenCalled();
+  });
+});
