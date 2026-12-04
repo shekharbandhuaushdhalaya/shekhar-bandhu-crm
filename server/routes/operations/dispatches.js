@@ -68,14 +68,22 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
     }
     const filter = {};
     if (from && to) {
-      const isDateOnly = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-        !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-      if (!isDateOnly(from) || !isDateOnly(to) || from > to) {
+      const parseBound = (value, isEnd) => {
+        if (typeof value !== 'string') return null;
+        const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+        const parsed = new Date(dateOnly ? value + 'T00:00:00.000Z' : value);
+        if (!Number.isFinite(parsed.getTime())) return null;
+        if (dateOnly && parsed.toISOString().slice(0, 10) !== value) return null;
+        if (isEnd) parsed.setTime(parsed.getTime() + (dateOnly ? 86400000 : 1));
+        return parsed;
+      };
+      const fromDate = parseBound(from, false);
+      const toExclusive = parseBound(to, true);
+      if (!fromDate || !toExclusive || fromDate >= toExclusive) {
         return res.status(400).json({ error: 'A valid inclusive date range is required', code: 'INVALID_DATE_RANGE' });
       }
       const dateField = event === 'delivery' ? 'deliveredAt' : event === 'recorded' ? 'createdAt' : 'dispatchDate';
-      const endExclusive = new Date(Date.parse(to + 'T00:00:00.000Z') + 86400000);
-      filter[dateField] = { $gte: new Date(from + 'T00:00:00.000Z'), $lt: endExclusive };
+      filter[dateField] = { $gte: fromDate, $lt: toExclusive };
     }
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
