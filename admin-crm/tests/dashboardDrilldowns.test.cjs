@@ -83,6 +83,7 @@ test('period summary applies finalized taxable-base credit/debit note adjustment
 });
 
 test('dashboard collections and vendor payments use the selected period and payment permission', () => {
+  assert.match(source, /setPaymentSummary\(null\);\s*setPaymentSummaryError\(null\);\s*const \{ from, to \} = getDashboardDateBounds\(salesDateRange\)/);
   assert.match(source, /api\.getPaymentSummary\(from!, to!\)/);
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Collections"/);
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Vendor payments"/);
