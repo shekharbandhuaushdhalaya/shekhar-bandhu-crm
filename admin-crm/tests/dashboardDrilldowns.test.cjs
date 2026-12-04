@@ -18,3 +18,15 @@ test('MR analytics date-window controls announce their selected state', () => {
   assert.match(source, /accessibilityLabel=\{\`\$\{d\.label\} performance window\`\}/);
   assert.match(source, /accessibilityState=\{\{ selected: dateRange === d\.id \}\}/);
 });
+
+test('monthly sales financial-year selector exposes expanded and selected accessibility state', () => {
+  assert.match(source, /accessibilityLabel=\{\`Financial year: \$\{activeFY\}\`\}/);
+  assert.match(source, /accessibilityState=\{\{ expanded: isDropdownOpen \}\}/);
+  assert.match(source, /accessibilityLabel=\{\`Select \$\{fy\}\`\}/);
+  assert.match(source, /accessibilityState=\{\{ selected: activeFY === fy \}\}/);
+});
+
+test('dashboard valuation uses the latest finalized purchase rate by invoice date', () => {
+  assert.match(source, /const purchaseRatesMap = getLatestPurchaseRates\(purchs\)/);
+  assert.doesNotMatch(source, /purchaseRatesMap\[item\.productId\] = rate/);
+});
