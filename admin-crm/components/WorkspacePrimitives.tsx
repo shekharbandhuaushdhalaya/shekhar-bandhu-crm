@@ -102,7 +102,7 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
       {message ? <Text style={styles.emptyMessage}>{message}</Text> : null}
       {actionLabel && onAction ? (
         <TouchableOpacity style={{ marginTop: 16, backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 }} onPress={onAction}>
-          <Text style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 13 }}>{actionLabel}</Text>
+          <Text style={{ ...Typography.bodySm, color: '#FFFFFF', fontWeight: '600' }}>{actionLabel}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -191,10 +191,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // below) — producing a large blank gap above the tabs. Pin it to its content
   // height instead.
   tabsScrollView: { flexGrow: 0, flexShrink: 0 },
-  tabs: { paddingHorizontal: Spacing.lg, paddingBottom: 1, gap: 12, minHeight: 48, alignItems: 'center' },
-  tab: { minHeight: 44, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tabs: { paddingHorizontal: Spacing.md, paddingBottom: 0, gap: 6, minHeight: 44, alignItems: 'center' },
+  tab: { minHeight: 40, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
-  tabText: { ...Typography.caption, fontSize: 11, fontWeight: '600', color: colors.text.secondary },
+  tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabTextActive: { color: colors.text.primary, fontWeight: '700' },
   tabBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   tabBadgeActive: { backgroundColor: colors.primaryLight },
@@ -204,7 +204,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   metricLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   metricIcon: { width: 24, height: 24, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  metricValue: { ...Typography.h1, fontWeight: '700', color: colors.text.primary, marginTop: 8 },
+  metricValue: { ...Typography.h2, fontWeight: '700', color: colors.text.primary, marginTop: 8 },
   metricHelper: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   panel: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: 16 },
   panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 12 },

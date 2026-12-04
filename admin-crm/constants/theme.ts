@@ -73,7 +73,7 @@ export const DarkColors = {
 
 export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 
-export const ControlHeight = { input: 44, buttonSm: 40, buttonMd: 44 };
+export const ControlHeight = { input: 40, buttonSm: 36, buttonMd: 40 };
 
 export const Radius = { sm: 6, md: 8, lg: 12, xl: 16 };
 
@@ -99,15 +99,16 @@ export const getStageColors = (colors: typeof LightColors) => ({
 
 
 // Named font weights are bundled locally, so offline and native rendering match web.
+// One compact type scale shared by every page, table, form and navigation surface.
 export const Typography = {
-  display: { fontFamily: 'Manrope_700', fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.3 },
-  h1: { fontFamily: 'Manrope_700', fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.2 },
-  h2: { fontFamily: 'Manrope_700', fontSize: 17, lineHeight: 22, fontWeight: '700' },
-  h3: { fontFamily: 'Manrope_700', fontSize: 15, lineHeight: 20, fontWeight: '700' },
-  body: { fontFamily: 'Inter_500', fontSize: 16, lineHeight: 24, fontWeight: '500' },
-  bodySm: { fontFamily: 'Inter_500', fontSize: 14, lineHeight: 20, fontWeight: '500' },
-  caption: { fontFamily: 'Inter_600', fontSize: 12, lineHeight: 16, fontWeight: '600' },
-  eyebrow: { fontFamily: 'Inter_600', fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.1 },
+  display: { fontFamily: 'Manrope_700', fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.3 },
+  h1: { fontFamily: 'Manrope_700', fontSize: 20, lineHeight: 26, fontWeight: '700', letterSpacing: -0.2 },
+  h2: { fontFamily: 'Manrope_700', fontSize: 16, lineHeight: 21, fontWeight: '700' },
+  h3: { fontFamily: 'Manrope_700', fontSize: 14, lineHeight: 19, fontWeight: '700' },
+  body: { fontFamily: 'Inter_500', fontSize: 14, lineHeight: 21, fontWeight: '500' },
+  bodySm: { fontFamily: 'Inter_500', fontSize: 13, lineHeight: 19, fontWeight: '500' },
+  caption: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600' },
+  eyebrow: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;
 
 export function withAlpha(color: string, alpha = 0.1): string {

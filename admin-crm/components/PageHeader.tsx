@@ -38,8 +38,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.md,
     paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.xl,
-    paddingBottom: Spacing.lg,
+    paddingTop: Spacing.lg,
+    paddingBottom: Spacing.md,
     backgroundColor: colors.bg.primary,
   },
   leftGroup: {
@@ -55,7 +55,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 2,
+    marginTop: 1,
 
   },
   titleArea: {
@@ -85,8 +85,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   title: {
     ...Typography.h1,
-    fontSize: 26,
-    lineHeight: 32,
     fontWeight: '700',
     color: colors.text.primary,
     letterSpacing: -0.5,

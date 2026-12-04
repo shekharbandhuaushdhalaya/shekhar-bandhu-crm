@@ -299,14 +299,14 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
-    paddingVertical: 11,
+    paddingVertical: 9,
     paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
   },
   headerText: { ...Typography.caption, fontWeight: '700' },
   row: {
     flexDirection: 'row',
-    paddingVertical: 13,
+    paddingVertical: 10,
     paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
   },
