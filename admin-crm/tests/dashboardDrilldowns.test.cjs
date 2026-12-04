@@ -47,7 +47,7 @@ test('dashboard revenue uses taxable invoice base and handles populated product 
   assert.match(source, /getFinalizedSalesRevenue\(sales\)/);
   assert.match(source, /getProductId\(item\.productId\)/);
   assert.match(source, /label="Net purchase-cost estimate"/);
-  assert.match(source, /purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption/);
+  assert.match(source, /Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption/);
 });
 
 test('dashboard receivables and payables use maintained regular and cash ledger fields', () => {
