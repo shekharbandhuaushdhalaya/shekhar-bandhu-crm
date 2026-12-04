@@ -220,7 +220,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       {!isDesktop && <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>CURRENT STOCK</Text>}
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: lowStock ? colors.danger + '12' : colors.success + '12' }}>
                         <Ionicons name={lowStock ? 'alert-circle' : 'checkmark-circle'} size={13} color={lowStock ? colors.danger : colors.success} />
-                        <Text style={{ ...Typography.caption, fontSize: 12, fontWeight: '700', color: lowStock ? colors.danger : colors.success }}>
+                        <Text style={{ ...Typography.caption, fontWeight: '700', color: lowStock ? colors.danger : colors.success }}>
                           {rm.stockLevel !== undefined ? (isIntegerQty(rm.unit, rm.category) ? rm.stockLevel.toFixed(0) : rm.stockLevel.toFixed(1)) : (isIntegerQty(rm.unit, rm.category) ? '0' : '0.0')} {rm.unit}
                         </Text>
                       </View>
