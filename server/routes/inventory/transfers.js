@@ -6,6 +6,7 @@ const Product = require('../../models/Product');
 const Challan = require('../../models/Challan');
 const { postChallanInventory, reverseChallanInventory } = require('../../services/challanInventoryService');
 const idempotency = require('../../middleware/idempotency');
+const { assertCanRejectStockTransfer } = require('../../utils/stockTransferLifecycle');
 const { authorize } = require('../../middleware/authorize');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
@@ -112,6 +113,7 @@ router.patch('/:id/reject', authorize('inventory:edit'), idempotency, async (req
     const { rejectionReason } = req.body;
     const transfer = await StockTransfer.findById(req.params.id);
     if (!transfer) return res.status(404).json({ error: 'Transfer not found' });
+    assertCanRejectStockTransfer(transfer);
 
     transfer.status = 'cancelled';
     transfer.notes = (transfer.notes ? transfer.notes + '\n' : '') + `Rejected: ${rejectionReason || 'No reason provided'}`;
@@ -120,7 +122,7 @@ router.patch('/:id/reject', authorize('inventory:edit'), idempotency, async (req
     if (req.io) req.io.emit('transfer_updated', { type: 'rejected', id: transfer._id });
     res.json({ message: 'Stock transfer request rejected', transfer });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(err.statusCode || 500).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
   }
 });
 
