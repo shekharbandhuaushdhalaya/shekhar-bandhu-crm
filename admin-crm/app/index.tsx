@@ -11,7 +11,7 @@ import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
 import { getLatestPurchaseRates, getProductId } from '../utils/dashboardValuation';
-import { getFinalizedSalesRevenue, sumPartyBalances } from '../utils/dashboardFinancials';
+import { getFinalizedSalesRevenue, sumPartyBalances, sumFinalizedNoteAdjustments } from '../utils/dashboardFinancials';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
 import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
@@ -1210,24 +1210,11 @@ export default function DashboardScreen() {
           }
         });
 
-        // Compute Credit Note / Debit Note adjustments
-        let custCnSum = 0;
-        let custDnSum = 0;
-        let vendCnSum = 0;
-        let vendDnSum = 0;
-
-        creditNotes.forEach((cn: any) => {
-          if (cn.status === 'finalized') {
-            const amt = cn.baseAmount || cn.totalAmount || 0;
-            if (cn.partyType === 'Customer') {
-              if (cn.type === 'credit_note') custCnSum += amt;
-              else if (cn.type === 'debit_note') custDnSum += amt;
-            } else if (cn.partyType === 'Vendor') {
-              if (cn.type === 'credit_note') vendCnSum += amt;
-              else if (cn.type === 'debit_note') vendDnSum += amt;
-            }
-          }
-        });
+        // Compute finalized Credit Note / Debit Note adjustments on the taxable base.
+        const custCnSum = sumFinalizedNoteAdjustments(creditNotes, 'Customer', 'credit_note');
+        const custDnSum = sumFinalizedNoteAdjustments(creditNotes, 'Customer', 'debit_note');
+        const vendCnSum = sumFinalizedNoteAdjustments(creditNotes, 'Vendor', 'credit_note');
+        const vendDnSum = sumFinalizedNoteAdjustments(creditNotes, 'Vendor', 'debit_note');
 
         const assetInvoiceSum = Math.max(0, purchaseInvoiceSum - saleInvoiceSub);
         const volSum = custs.reduce((sum: number, cust: any) => sum + (cust.salesVolume || 0), 0);
