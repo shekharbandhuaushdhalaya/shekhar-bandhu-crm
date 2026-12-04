@@ -1419,7 +1419,7 @@ export default function DashboardScreen() {
             ) : null}
             {canViewReports && canViewInvoices ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
-                <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Sales performance:</Text>
+                <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Financial period (sales & payments):</Text>
                 {([
                   { id: 'thisMonth', label: 'This Month' },
                   { id: 'lastMonth', label: 'Last Month' },
