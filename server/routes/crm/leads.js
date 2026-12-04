@@ -13,6 +13,10 @@ const MAX_PAGE_SIZE = 100;
 // GET /api/leads — List lead opportunities
 router.get('/', authorize('contact:view'), async (req, res) => {
   try {
+    const allowedQueryKeys = new Set(['stage', 'search', 'page', 'limit']);
+    if (Object.keys(req.query || {}).some(key => !allowedQueryKeys.has(key))) {
+      return res.status(400).json({ error: 'Unsupported lead list query parameter' });
+    }
     const { stage, search, page, limit } = req.query;
     const filter = {};
     if (stage !== undefined && stage !== 'all') {
