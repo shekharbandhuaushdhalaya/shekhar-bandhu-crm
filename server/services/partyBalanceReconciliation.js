@@ -35,7 +35,7 @@ function reconcilePartyBalances({ customers = [], vendors = [], invoices = [], p
     const target = expected.get(key);
     const amount = money(rawAmount);
     if (!target) { orphanReferenceCount += 1; return; }
-    if (amount == null || amount < 0) { invalidAmountCount += 1; return; }
+    if (amount == null) { invalidAmountCount += 1; return; }
     if (field === 'cashBalance' && !includeCash) return;
     target[field] = money(target[field] + amount);
   };
@@ -45,6 +45,7 @@ function reconcilePartyBalances({ customers = [], vendors = [], invoices = [], p
     const type = invoice.type === 'sale' ? 'Customer' : invoice.type === 'purchase' ? 'Vendor' : null;
     const id = type === 'Customer' ? invoice.customerId : type === 'Vendor' ? invoice.vendorId : null;
     if (!type || !id) { orphanReferenceCount += 1; continue; }
+    if (money(invoice.amount) == null || money(invoice.amount) < 0) { invalidAmountCount += 1; continue; }
     add(type, id, invoice.mode === 'cash' ? 'cashBalance' : 'regularBalance', invoice.amount);
   }
 
