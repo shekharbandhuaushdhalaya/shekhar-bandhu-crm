@@ -19,6 +19,8 @@ This roadmap is the implementation backlog for Shekhar Bandhu CRM. Work is deliv
 - [ ] Add regression tests for confirmed defects.
 
 ## Phase 2 — UI/UX design system
+
+Progress (2026-12-04): The existing shared theme tokens and workspace primitives are being reused rather than introducing parallel styling systems. Shared workspace tabs now expose tab-list semantics and accessible labels, including route-group and dashboard-section labels. The earlier UI work also consolidated workspace tabs on the inventory, sales, CRM, and GST workspaces. The route-by-route responsive, form, dialog, contrast, focus, and keyboard audit is still open; this phase is not complete.
 - [ ] Audit every route against shared page, header, toolbar, table, form, dialog, status, loading, and empty-state components.
 - [ ] Standardize spacing, typography, color tokens, surfaces, controls, badges, and modal/drawer behavior.
 - [ ] Improve responsive behavior for laptop, tablet, and mobile widths.
@@ -26,6 +28,8 @@ This roadmap is the implementation backlog for Shekhar Bandhu CRM. Work is deliv
 - [ ] Ensure accessible labels, focus states, keyboard operation, and readable contrast.
 
 ## Phase 3 — Dashboard and navigation
+
+Progress (2026-12-04): The canonical route registry continues to drive grouped sidebar navigation and workspace tabs. The sidebar now tracks up to five recent pages for the current session and filters them by the user's route permissions. Dashboard analytics tabs and their initial analytics requests are permission-aware; dashboard inventory alerts are not requested or displayed without inventory/product view permissions. Initial and deferred dashboard loads have retry/error states. Dashboard source-record reconciliation, date-filter coverage, and drill-down verification remain open; this phase is not complete.
 - [ ] Review dashboard metrics for correctness against source records and reports.
 - [ ] Improve date filters, revenue/sales/collections, receivables, stock/expiry, production/QC, dispatch, product and team summaries.
 - [ ] Add useful drill-downs and role-appropriate quick actions.
