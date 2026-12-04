@@ -18,12 +18,12 @@ test('financial summary filters sales and note adjustments to the selected perio
   assert.equal(summary.revenue, 90);
   assert.equal(summary.cogs, 40);
   assert.equal(summary.grossProfit, 50);
-  assert.equal(summary.from, '2026-12-01T00:00:00.000Z');
+  assert.equal(summary.from, new Date(2026, 11, 1, 0, 0, 0, 0).toISOString());
 });
 
 test('last-month summary includes transactions through the final millisecond', () => {
   const summary = getDashboardFinancialSummary([
-    { isFinalized: true, date: '2026-11-30T23:59:59.999Z', baseAmount: 25 },
+    { isFinalized: true, date: new Date(2026, 10, 30, 23, 59, 59, 999).toISOString(), baseAmount: 25 },
     { isFinalized: true, date: '2026-12-01T00:00:00.000Z', baseAmount: 50 },
   ], [], [], 'lastMonth', new Date('2026-12-04T12:00:00.000Z'));
 
