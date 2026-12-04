@@ -1,4 +1,4 @@
-import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceTabs } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -280,41 +280,12 @@ export default function SalesCRMScreen() {
   return (
     <View style={styles.screen}>
 
-      {/* Standardized Search & Title Topbar */}
-      <View style={{ paddingHorizontal: Spacing.lg, marginTop: Spacing.md, marginBottom: Spacing.xs }}>
-        <View style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          backgroundColor: colors.bg.card,
-          paddingHorizontal: 14,
-          paddingRight: 8,
-          borderRadius: Radius.md,
-          borderWidth: 1,
-          borderColor: colors.border,
-          gap: 12,
-          minHeight: 46
-        }}>
-          {/* Tab Selector pills inside topbar */}
-          <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-            {TABS.map(tab => {
-              const active = activeTab === tab.id;
-              return (
-                <TouchableOpacity
-                  key={tab.id}
-                  style={[
-                    { paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: 6 },
-                    active ? { backgroundColor: colors.primary } : { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border }
-                  ]}
-                  onPress={() => setActiveTab(tab.id)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name={tab.icon as any} size={14} color={active ? '#fff' : colors.text.secondary} />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: active ? '#fff' : colors.text.primary }}>{tab.label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
+      <View style={{ backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 }}>
+        <WorkspaceTabs
+          tabs={TABS.map(tab => ({ ...tab }))}
+          value={activeTab}
+          onChange={setActiveTab}
+        />
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
