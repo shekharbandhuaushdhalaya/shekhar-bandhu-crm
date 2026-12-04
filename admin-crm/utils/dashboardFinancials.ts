@@ -56,3 +56,34 @@ export function sumFinalizedNoteAdjustments(
     return total + (Number.isFinite(amount) ? amount : 0);
   }, 0);
 }
+
+
+/**
+ * Group finalized sales by Indian financial-year month using the same taxable
+ * base as the dashboard revenue KPI. Legacy invoices fall back to amount.
+ * The returned order is Apr through Mar.
+ */
+export function getMonthlySalesByFinancialYear(
+  invoices: Array<SalesInvoiceRevenueSource & { date?: string | Date | null }>,
+  startYear: number
+): number[] {
+  const monthlyTotals = Array(12).fill(0) as number[];
+
+  invoices.forEach((invoice) => {
+    if (!invoice?.isFinalized || !invoice.date) return;
+    const timestamp = invoice.date instanceof Date ? invoice.date.getTime() : Date.parse(String(invoice.date));
+    if (!Number.isFinite(timestamp)) return;
+
+    const date = new Date(timestamp);
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const inFinancialYear = (month >= 3 && year === startYear) || (month < 3 && year === startYear + 1);
+    if (!inFinancialYear) return;
+
+    const monthIndex = month >= 3 ? month - 3 : month + 9;
+    const amount = Number(invoice.baseAmount ?? invoice.amount ?? 0);
+    if (Number.isFinite(amount)) monthlyTotals[monthIndex] += amount;
+  });
+
+  return monthlyTotals;
+}
