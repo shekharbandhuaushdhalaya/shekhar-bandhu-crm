@@ -9,6 +9,7 @@ import { api, DashboardStats, Activity, Contact, Product, Invoice, Challan, Cons
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
+import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
 import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
@@ -550,20 +551,7 @@ function FullMrAnalyticsTab() {
 
   const loadData = useCallback(async () => {
     try {
-      const now = new Date();
-      let from: string | undefined;
-      let to: string | undefined;
-      if (dateRange === 'thisMonth') {
-        from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-        to = now.toISOString();
-      } else if (dateRange === 'lastMonth') {
-        from = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString();
-        to = new Date(now.getFullYear(), now.getMonth(), 0).toISOString();
-      } else if (dateRange === 'thisQuarter') {
-        const q = Math.floor(now.getMonth() / 3);
-        from = new Date(now.getFullYear(), q * 3, 1).toISOString();
-        to = now.toISOString();
-      }
+      const { from, to } = getDashboardDateBounds(dateRange);
       const data = await api.getMrDashboard(from, to);
       setMrDashboard(data);
       setLoadError(null);
