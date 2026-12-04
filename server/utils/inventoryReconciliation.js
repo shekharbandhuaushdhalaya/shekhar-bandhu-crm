@@ -56,15 +56,29 @@ async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) 
     { $group: { _id: { rawMaterialId: '$rawMaterialId', warehouseId: '$warehouseId', batchNo: { $ifNull: ['$batchNo', ''] } }, qty: { $sum: '$qty' } } }
   ]);
   const rawStored = new Map(rawEntries.map(e => [[e.rawMaterialId, e.warehouseId, e.batchNo || ''].join('|'), Number(e.qty || 0)]));
-  const rawDiscrepancies = [];
-  for (const row of rawLedgerTotals) {
+  const rawCalculated = new Map(rawLedgerTotals.map(row => {
     const key = [row._id.rawMaterialId, row._id.warehouseId, row._id.batchNo || ''].join('|');
+    return [key, Number(row.qty || 0)];
+  }));
+  const rawDiscrepancies = [];
+  // Compare the union of stored lots and ledger lots. Iterating only ledger rows
+  // misses stock lots that have no ledger history at all.
+  const rawKeys = new Set([...rawStored.keys(), ...rawCalculated.keys()]);
+  for (const key of rawKeys) {
     const stored = Number(rawStored.get(key) || 0);
-    const ledger = Number(row.qty || 0);
-    if (Math.abs(stored - ledger) > 0.0001) rawDiscrepancies.push({ rawMaterialId: row._id.rawMaterialId, warehouseId: row._id.warehouseId, batchNo: row._id.batchNo || '', storedQty: stored, ledgerQty: ledger, difference: Number((stored - ledger).toFixed(4)) });
+    const ledger = Number(rawCalculated.get(key) || 0);
+    if (Math.abs(stored - ledger) > 0.0001) {
+      const [rawMaterialId, rawWarehouseId, batchNo] = key.split('|');
+      rawDiscrepancies.push({
+        rawMaterialId, warehouseId: rawWarehouseId, batchNo,
+        storedQty: stored, ledgerQty: ledger,
+        difference: Number((stored - ledger).toFixed(4))
+      });
+      if (rawDiscrepancies.length >= limit) break;
+    }
   }
 
-  return { ok: discrepancies.length === 0 && orphanPostedChallans.length === 0 && rawDiscrepancies.length === 0, discrepancies, rawMaterialDiscrepancies: rawDiscrepancies.slice(0, limit), orphanPostedChallans, checkedInventorySlots: keys.size, checkedLedgerRows, checkedRawMaterialLedgerRows: rawLedgerTotals.length };
+  return { ok: discrepancies.length === 0 && orphanPostedChallans.length === 0 && rawDiscrepancies.length === 0, discrepancies, rawMaterialDiscrepancies: rawDiscrepancies, orphanPostedChallans, checkedInventorySlots: keys.size, checkedLedgerRows, checkedRawMaterialLedgerRows: rawLedgerTotals.length, checkedRawMaterialLots: rawKeys.size };
 }
 
 module.exports = { reconcileInventory };
