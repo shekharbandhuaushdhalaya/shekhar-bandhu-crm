@@ -49,7 +49,9 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
           setMonographs(list);
         }
       }
-    } catch (_) {}
+    } catch (error: any) {
+      showToast(error?.message || 'Unable to load the unverified monograph count.', 'error');
+    }
   };
 
   useEffect(() => {
