@@ -142,7 +142,7 @@ function LowStockAlerts({ products }: { products: Product[] }) {
   );
 }
 
-function ExpiryAlerts({ alerts, loading }: { alerts: ExpiryAlert[]; loading: boolean }) {
+function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: ExpiryAlert[]; loading: boolean; error?: string | null; onRetry?: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
@@ -167,7 +167,14 @@ function ExpiryAlerts({ alerts, loading }: { alerts: ExpiryAlert[]; loading: boo
           <Text style={styles.sectionTitle}>Finished Goods Expiry Alerts</Text>
         </View>
       </TouchableOpacity>
-      {alerts.length === 0 ? (
+      {error ? (
+        <View style={{ gap: 8 }}>
+          <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{error}</Text>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : alerts.length === 0 ? (
         <Text style={{ color: colors.text.muted }}>No near-expiry or expired finished goods.</Text>
       ) : (
         <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled>
@@ -756,7 +763,7 @@ function FullMrAnalyticsTab() {
   );
 }
 
-function FullManufacturingAnalyticsTab({ mfgAnalytics }: { mfgAnalytics: any }) {
+function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void }) {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
   const { colors } = useTheme();
@@ -764,15 +771,33 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics }: { mfgAnalytics: any }) 
 
   if (!mfgAnalytics) {
     return (
-      <View style={{ padding: 24, alignItems: 'center' }}>
-        <WorkspaceLoading />
-        <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 12 }}>Loading Manufacturing Analytics...</Text>
+      <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+        {error ? (
+          <>
+            <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>{error}</Text>
+            <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ padding: 8 }}>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <WorkspaceLoading />
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 12 }}>Loading Manufacturing Analytics...</Text>
+          </>
+        )}
       </View>
     );
   }
 
   return (
     <View style={{ gap: 16 }}>
+      {error ? (
+        <Panel title="Manufacturing analytics may be out of date" subtitle={error}>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+          </TouchableOpacity>
+        </Panel>
+      ) : null}
       <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.primary }}>
          Manufacturing Facility Financial & Asset Valuation
       </Text>
@@ -870,7 +895,7 @@ const PLATFORM_LABELS: Record<string, string> = {
   other: 'Other Channel',
 };
 
-function DashboardMarketingAnalyticsTab({ campaigns }: { campaigns: Campaign[] }) {
+function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaigns: Campaign[]; error?: string | null; onRetry?: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   
@@ -886,6 +911,13 @@ function DashboardMarketingAnalyticsTab({ campaigns }: { campaigns: Campaign[] }
 
   return (
     <View style={{ gap: 16 }}>
+      {error ? (
+        <Panel title="Marketing analytics may be out of date" subtitle={error}>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+          </TouchableOpacity>
+        </Panel>
+      ) : null}
       {/* Marketing ROI Summary Header */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
@@ -1042,6 +1074,7 @@ export default function DashboardScreen() {
   const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlert[]>([]);
   const [expiryAlertsLoading, setExpiryAlertsLoading] = useState(true);
   const [deferredLoaded, setDeferredLoaded] = useState({ mfg: false, marketing: false, expiry: false });
+  const [deferredErrors, setDeferredErrors] = useState<{ mfg: string | null; marketing: string | null; expiry: string | null }>({ mfg: null, marketing: null, expiry: null });
   const deferredLoadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const { user } = useAuth();
@@ -1185,24 +1218,57 @@ export default function DashboardScreen() {
 
   // Load expensive dashboard sections only when their tab is opened. This
   // keeps the first paint focused on the operational overview.
+  const retryDeferredLoad = useCallback((section: 'mfg' | 'marketing' | 'expiry') => {
+    setDeferredErrors((value) => ({ ...value, [section]: null }));
+    if (section === 'expiry') setExpiryAlertsLoading(true);
+    setDeferredLoaded((value) => ({ ...value, [section]: false }));
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     const loadDeferred = async () => {
       if (activeTab === 'manufacturing_analytics' && !deferredLoaded.mfg) {
-        const data = await api.getManufacturingAnalytics().catch(() => null);
-        if (!cancelled && data) setMfgAnalytics(data);
-        if (!cancelled) setDeferredLoaded((v) => ({ ...v, mfg: true }));
+        try {
+          const data = await api.getManufacturingAnalytics();
+          if (!cancelled) {
+            setMfgAnalytics(data);
+            setDeferredErrors((value) => ({ ...value, mfg: null }));
+          }
+        } catch (error) {
+          console.error('Error loading manufacturing analytics:', error);
+          if (!cancelled) setDeferredErrors((value) => ({ ...value, mfg: 'Manufacturing analytics could not be loaded. Check your connection and try again.' }));
+        } finally {
+          if (!cancelled) setDeferredLoaded((value) => ({ ...value, mfg: true }));
+        }
       } else if (activeTab === 'marketing_analytics' && !deferredLoaded.marketing) {
-        const data = await api.getCampaigns().catch(() => []);
-        if (!cancelled) setCampaigns(data);
-        if (!cancelled) setDeferredLoaded((v) => ({ ...v, marketing: true }));
+        try {
+          const data = await api.getCampaigns();
+          if (!cancelled) {
+            setCampaigns(data);
+            setDeferredErrors((value) => ({ ...value, marketing: null }));
+          }
+        } catch (error) {
+          console.error('Error loading marketing analytics:', error);
+          if (!cancelled) setDeferredErrors((value) => ({ ...value, marketing: 'Marketing analytics could not be loaded. Check your connection and try again.' }));
+        } finally {
+          if (!cancelled) setDeferredLoaded((value) => ({ ...value, marketing: true }));
+        }
       }
       if (!cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
-        const result = await api.getFinishedGoodsExpiryAlerts(60).catch(() => null);
-        if (result) setExpiryAlerts(result.alerts || []);
-        if (!cancelled) {
-          setExpiryAlertsLoading(false);
-          setDeferredLoaded((v) => ({ ...v, expiry: true }));
+        try {
+          const result = await api.getFinishedGoodsExpiryAlerts(60);
+          if (!cancelled) {
+            setExpiryAlerts(result.alerts || []);
+            setDeferredErrors((value) => ({ ...value, expiry: null }));
+          }
+        } catch (error) {
+          console.error('Error loading finished goods expiry alerts:', error);
+          if (!cancelled) setDeferredErrors((value) => ({ ...value, expiry: 'Expiry alerts could not be loaded. Check your connection and try again.' }));
+        } finally {
+          if (!cancelled) {
+            setExpiryAlertsLoading(false);
+            setDeferredLoaded((value) => ({ ...value, expiry: true }));
+          }
         }
       }
     };
@@ -1339,7 +1405,7 @@ export default function DashboardScreen() {
               <View style={styles.feedWrapper}>
                 <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={{ padding: 0 }}>
                   <LowStockAlerts products={lowStockProds} />
-                  <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} />
+                  <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} />
                 </Panel>
               </View>
             </View>
@@ -1347,9 +1413,9 @@ export default function DashboardScreen() {
         ) : activeTab === 'mr_analytics' ? (
           <FullMrAnalyticsTab />
         ) : activeTab === 'manufacturing_analytics' ? (
-          <FullManufacturingAnalyticsTab mfgAnalytics={mfgAnalytics} />
+          <FullManufacturingAnalyticsTab mfgAnalytics={mfgAnalytics} error={deferredErrors.mfg} onRetry={() => retryDeferredLoad('mfg')} />
         ) : (
-          <DashboardMarketingAnalyticsTab campaigns={campaigns} />
+          <DashboardMarketingAnalyticsTab campaigns={campaigns} error={deferredErrors.marketing} onRetry={() => retryDeferredLoad('marketing')} />
         )}
       </WorkspaceTransition></ScrollView>
     </View>
