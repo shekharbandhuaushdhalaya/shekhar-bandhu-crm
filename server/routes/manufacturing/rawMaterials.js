@@ -11,6 +11,15 @@ const router = express.Router();
 const { withTransaction } = require('../../utils/withTransaction');
 const { logAction } = require('../../utils/auditLogger');
 const RawMaterialQuarantine = require('../../models/RawMaterialQuarantine');
+const MaterialDispensing = require('../../models/MaterialDispensing');
+const GoodsReceivedNote = require('../../models/GoodsReceivedNote');
+const SupplierReturn = require('../../models/SupplierReturn');
+const PurchaseOrder = require('../../models/PurchaseOrder');
+const PurchaseRequisition = require('../../models/PurchaseRequisition');
+const BillOfMaterials = require('../../models/BillOfMaterials');
+const BatchProduction = require('../../models/BatchProduction');
+const ProductionPlan = require('../../models/ProductionPlan');
+const Invoice = require('../../models/Invoice');
 const { getFirmId } = require('../../utils/tenantContext');
 
 const { getBotanicalInfo, resolveHerbDetails } = require('../../utils/botanicalLookup');
@@ -355,10 +364,46 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
       });
     }
 
-    // Clean up historical zero-qty entry records and delete the raw material master
-    await RawMaterialEntry.deleteMany({ rawMaterialId: req.params.id, qty: { $lte: 0 } });
-    const deleted = await RawMaterial.findByIdAndDelete(req.params.id);
-    if (!deleted) return res.status(404).json({ error: 'Raw material not found' });
+    const rawMaterialId = rawMaterial._id;
+    const rawMaterialReferenceChecks = [
+      { label: 'stock entry history', model: RawMaterialEntry, filter: { rawMaterialId } },
+      { label: 'stock ledger history', model: RawMaterialLedger, filter: { rawMaterialId } },
+      { label: 'quarantine records', model: RawMaterialQuarantine, filter: { rawMaterialId } },
+      { label: 'material dispensing records', model: MaterialDispensing, filter: { 'items.rawMaterialId': rawMaterialId } },
+      { label: 'goods received notes', model: GoodsReceivedNote, filter: { 'items.rawMaterialId': rawMaterialId } },
+      { label: 'supplier returns', model: SupplierReturn, filter: { rawMaterialId } },
+      { label: 'purchase orders', model: PurchaseOrder, filter: { 'items.rawMaterialId': rawMaterialId } },
+      { label: 'purchase requisitions', model: PurchaseRequisition, filter: { 'items.rawMaterialId': rawMaterialId } },
+      { label: 'bills of materials', model: BillOfMaterials, filter: { 'ingredients.rawMaterialId': rawMaterialId } },
+      { label: 'production batches', model: BatchProduction, filter: { $or: [
+        { 'bomSnapshot.ingredients.rawMaterialId': rawMaterialId },
+        { 'ingredientsConsumed.rawMaterialId': rawMaterialId },
+        { 'ingredientsReserved.rawMaterialId': rawMaterialId },
+        { 'stages.lossItems.rawMaterialId': rawMaterialId },
+        { 'labelReconciliation.rawMaterialId': rawMaterialId },
+      ] } },
+      { label: 'production plans', model: ProductionPlan, filter: { $or: [
+        { 'plannedBatches.bomSnapshot.ingredients.rawMaterialId': rawMaterialId },
+        { 'materialReservations.rawMaterialId': rawMaterialId },
+      ] } },
+      { label: 'invoices', model: Invoice, filter: { 'items.rawMaterialId': rawMaterialId } },
+    ];
+
+    const blockingReferences = (await Promise.all(rawMaterialReferenceChecks.map(async check => ({
+      label: check.label,
+      count: await check.model.countDocuments(check.filter),
+    })))).filter(reference => reference.count > 0);
+
+    if (blockingReferences.length) {
+      return res.status(409).json({
+        error: 'Cannot delete raw material because historical or operational records still reference it.',
+        code: 'RAW_MATERIAL_IN_USE',
+        references: blockingReferences,
+      });
+    }
+
+    const deleted = await RawMaterial.deleteOne({ _id: rawMaterialId });
+    if (!deleted.deletedCount) return res.status(404).json({ error: 'Raw material not found' });
 
     if (req.io) {
       req.io.emit('raw_material_updated', { type: 'deleted', id: req.params.id });
