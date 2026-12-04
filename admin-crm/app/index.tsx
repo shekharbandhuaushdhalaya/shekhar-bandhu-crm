@@ -1412,7 +1412,7 @@ export default function DashboardScreen() {
     };
     loadDeferred();
     return () => { cancelled = true; };
-  }, [activeTab, deferredLoaded, canViewInventory, expiryAlertDays, mfgDateRange]);
+  }, [activeTab, deferredLoaded, canViewInventory, expiryAlertDays, mfgDateRange, mfgStockSnapshotDate]);
 
   useEffect(() => {
     if (!canViewReports || !canViewPayments) {
