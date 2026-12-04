@@ -69,12 +69,39 @@ async function enrichOrders(orders) {
 
 router.get('/', authorize('order:view'), async (req, res) => {
   try {
-    const page = Math.max(1, Number(req.query.page || 1));
-    const limit = Math.min(200, Math.max(1, Number(req.query.limit || 50)));
-    const paginate = req.query.page != null;
+    const allowedQueryKeys = new Set(['customerId', 'status', 'page', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedQueryKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported order filter: ${unsupportedKey}`, code: 'INVALID_ORDER_FILTER' });
+
+    const { customerId, status } = req.query;
+    if (customerId !== undefined && (typeof customerId !== 'string' || !/^[a-f0-9]{24}$/i.test(customerId))) {
+      return res.status(400).json({ error: 'customerId must be a valid identifier', code: 'INVALID_ORDER_CUSTOMER' });
+    }
+    const allowedStatuses = ['draft', 'pending', 'processing', 'partially_fulfilled', 'fulfilled', 'shipped', 'delivered', 'cancelled'];
+    if (status !== undefined && (typeof status !== 'string' || !allowedStatuses.includes(status))) {
+      return res.status(400).json({ error: 'Invalid order status filter', code: 'INVALID_ORDER_STATUS' });
+    }
+
+    const paginate = req.query.page !== undefined || req.query.limit !== undefined;
+    let page = 1;
+    let limit = 50;
+    if (paginate) {
+      const pageValue = req.query.page === undefined ? '1' : req.query.page;
+      const limitValue = req.query.limit === undefined ? '50' : req.query.limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\\d*$/.test(limitValue)) {
+        return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_ORDER_PAGINATION' });
+      }
+      page = Number(pageValue);
+      limit = Number(limitValue);
+      if (!Number.isSafeInteger(page) || !Number.isSafeInteger(limit) || limit > 100) {
+        return res.status(400).json({ error: 'page must be safe and limit cannot exceed 100', code: 'INVALID_ORDER_PAGINATION' });
+      }
+    }
+
     const filter = {};
-    if (req.query.customerId) filter.customerId = req.query.customerId;
-    if (req.query.status) filter.status = req.query.status;
+    if (customerId) filter.customerId = customerId;
+    if (status) filter.status = status;
     let query = Order.find(filter).sort({ createdAt: -1 });
     if (paginate) query = query.skip((page - 1) * limit).limit(limit);
     const orders = await query.lean();
