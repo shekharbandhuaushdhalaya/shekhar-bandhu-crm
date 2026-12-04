@@ -18,17 +18,39 @@ const router = express.Router();
 // GET /api/quotations — List quotations
 router.get('/', authorize('quotation:view'), async (req, res) => {
   try {
+    const allowedQueryKeys = new Set(['search', 'filter', 'page', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedQueryKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported quotation filter: ${unsupportedKey}`, code: 'INVALID_QUOTATION_FILTER' });
+
     const { search, filter: mode } = req.query;
-    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
-    const filter = {};
-    if (typeof mode === 'string' && mode !== 'all') {
-      if (!['regular', 'pakka', 'cash'].includes(mode)) return res.status(400).json({ error: 'Invalid quotation mode filter' });
-      filter.mode = mode;
+    if (search !== undefined && typeof search !== 'string') {
+      return res.status(400).json({ error: 'Quotation search must be plain text', code: 'INVALID_QUOTATION_SEARCH' });
+    }
+    if (mode !== undefined && (typeof mode !== 'string' || !['all', 'regular', 'pakka', 'cash'].includes(mode))) {
+      return res.status(400).json({ error: 'Invalid quotation mode filter', code: 'INVALID_QUOTATION_MODE' });
     }
 
-    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    let page = 1;
+    let limit = 25;
+    if (hasPagination) {
+      const pageValue = req.query.page === undefined ? '1' : req.query.page;
+      const limitValue = req.query.limit === undefined ? '25' : req.query.limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\\d*$/.test(limitValue)) {
+        return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_QUOTATION_PAGINATION' });
+      }
+      page = Number(pageValue);
+      limit = Number(limitValue);
+      if (!Number.isSafeInteger(page) || !Number.isSafeInteger(limit) || limit > 100) {
+        return res.status(400).json({ error: 'page must be safe and limit cannot exceed 100', code: 'INVALID_QUOTATION_PAGINATION' });
+      }
+    }
+
+    const filter = {};
+    if (mode && mode !== 'all') filter.mode = mode;
+
+    const safeSearch = search.trim().slice(0, 100);
     if (safeSearch) {
       const pattern = escapeRegex(safeSearch);
       filter.$or = [
