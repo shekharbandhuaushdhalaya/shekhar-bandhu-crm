@@ -11,6 +11,7 @@ describe('quotation list query safeguards', () => {
     expect(listHandler).toContain("code: 'INVALID_QUOTATION_MODE'");
     expect(listHandler).toContain("code: 'INVALID_QUOTATION_PAGINATION'");
     expect(listHandler).toContain('limit > 100');
+    expect(listHandler).toContain("const safeSearch = (search || '').trim()");
     expect(listHandler).toContain('escapeRegex(safeSearch)');
     expect(listHandler.indexOf("code: 'INVALID_QUOTATION_FILTER'"))
       .toBeLessThan(listHandler.indexOf('Quotation.find(filter)'));
