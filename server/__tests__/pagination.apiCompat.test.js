@@ -3,6 +3,8 @@ const express = require('express');
 
 jest.mock('../models/SalesReturn');
 jest.mock('../models/MrExpense');
+jest.mock('../models/MrDailyLog');
+jest.mock('../models/MrVisit');
 jest.mock('../services/salesReturnService', () => ({
   createSalesReturn: jest.fn(), postSalesReturn: jest.fn(), reverseSalesReturn: jest.fn(), dispositionSalesReturnItem: jest.fn(),
 }));
@@ -17,6 +19,8 @@ jest.mock('../middleware/authorize', () => ({
 
 const SalesReturn = require('../models/SalesReturn');
 const MrExpense = require('../models/MrExpense');
+const MrDailyLog = require('../models/MrDailyLog');
+const MrVisit = require('../models/MrVisit');
 const salesReturnsRouter = require('../routes/sales/salesReturns');
 const medicalRepsRouter = require('../routes/crm/medicalReps');
 
@@ -105,5 +109,27 @@ describe('GET /api/medical-reps/:mrId/expenses keeps its filter, approver names 
     expect(res.body).toMatchObject({ total: 45, page: 2, limit: 20, totalPages: 3 });
     expect(q.skip).toHaveBeenCalledWith(20);
     expect(q.limit).toHaveBeenCalledWith(20);
+  });
+});
+
+describe('GET /api/medical-reps/:mrId/attendance and /visits keep legacy limits', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  test('un-paginated attendance keeps its 50-row default', async () => {
+    const q = chain([{ _id: 'a1' }]);
+    MrDailyLog.find.mockReturnValue(q);
+    const res = await request(app).get('/api/medical-reps/mr101/attendance');
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(q.limit).toHaveBeenCalledWith(50);
+  });
+
+  test('un-paginated visits keep their 100-row default', async () => {
+    const q = chain([{ _id: 'v1' }]);
+    MrVisit.find.mockReturnValue(q);
+    const res = await request(app).get('/api/medical-reps/mr101/visits');
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(q.limit).toHaveBeenCalledWith(100);
   });
 });
