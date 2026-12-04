@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const StockTransfer = require('../../models/StockTransfer');
 const Warehouse = require('../../models/Warehouse');
@@ -31,10 +32,17 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 // POST /api/inventory/transfers — Create a transfer request
 router.post('/', authorize('inventory:create'), idempotency, async (req, res) => {
   try {
-    const { fromWarehouseId, toWarehouseId, items, notes } = req.body;
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const { fromWarehouseId, toWarehouseId, items, notes } = body;
 
-    if (!fromWarehouseId || !toWarehouseId || !Array.isArray(items) || items.length === 0) {
+    if (typeof fromWarehouseId !== 'string' || typeof toWarehouseId !== 'string' || !Array.isArray(items) || items.length === 0 || items.length > 200) {
       return res.status(400).json({ error: 'fromWarehouseId, toWarehouseId, and items are required' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(fromWarehouseId) || !mongoose.Types.ObjectId.isValid(toWarehouseId)) {
+      return res.status(400).json({ error: 'Source and target warehouse identifiers must be valid', code: 'INVALID_TRANSFER_WAREHOUSE' });
+    }
+    if (notes !== undefined && (typeof notes !== 'string' || notes.length > 1000)) {
+      return res.status(400).json({ error: 'Transfer notes must be a string of at most 1000 characters', code: 'INVALID_TRANSFER_NOTES' });
     }
     if (String(fromWarehouseId) === String(toWarehouseId)) {
       return res.status(400).json({ error: 'Source and target warehouses must be different', code: 'SAME_WAREHOUSE_TRANSFER' });
@@ -53,9 +61,12 @@ router.post('/', authorize('inventory:create'), idempotency, async (req, res) =>
 
     const enrichedItems = [];
     for (const item of items) {
+      if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.productId !== 'string' || !mongoose.Types.ObjectId.isValid(item.productId)) {
+        return res.status(400).json({ error: 'Every transfer item requires a valid product identifier', code: 'INVALID_TRANSFER_PRODUCT' });
+      }
       const qtyBoxes = Number(item.qtyBoxes);
-      const packing = Number(item.packing || 1);
-      if (!item.productId || !Number.isFinite(qtyBoxes) || qtyBoxes <= 0 || !Number.isFinite(packing) || packing <= 0) {
+      const packing = Number(item.packing ?? 1);
+      if (!Number.isFinite(qtyBoxes) || qtyBoxes <= 0 || !Number.isFinite(packing) || packing <= 0 || (item.batchNo !== undefined && typeof item.batchNo !== 'string') || String(item.batchNo || '').length > 100) {
         return res.status(400).json({ error: 'Every transfer item requires a product and positive quantity/packing', code: 'INVALID_TRANSFER_ITEM' });
       }
       const prod = await Product.findById(item.productId);
@@ -76,7 +87,7 @@ router.post('/', authorize('inventory:create'), idempotency, async (req, res) =>
       toWarehouseId,
       toWarehouseName: toW.name,
       items: enrichedItems,
-      notes: notes || '',
+      notes: notes ? notes.trim() : '',
       createdBy: req.user ? req.user.name : 'System',
       status: 'pending'
     });
