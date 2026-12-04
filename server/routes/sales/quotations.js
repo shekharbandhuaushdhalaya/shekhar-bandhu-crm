@@ -17,11 +17,15 @@ const router = express.Router();
 // GET /api/quotations — List quotations
 router.get('/', authorize('quotation:view'), async (req, res) => {
   try {
-    const { search } = req.query;
+    const { search, filter: mode } = req.query;
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
+    if (typeof mode === 'string' && mode !== 'all') {
+      if (!['regular', 'pakka', 'cash'].includes(mode)) return res.status(400).json({ error: 'Invalid quotation mode filter' });
+      filter.mode = mode;
+    }
 
     if (search) {
       filter.$or = [
