@@ -6,7 +6,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
-const escapeRegex = value => String(value).replace(/[.*+?^${}()|[\\]\\]/g, '\\$&');
+const escapeRegex = value => Array.from(String(value), char => ['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', String.fromCharCode(92)].includes(char) ? String.fromCharCode(92) + char : char).join('');
 const isObjectId = value => /^[a-f0-9]{24}$/i.test(String(value || ''));
 
 // GET /api/manufacturing/coa — List / search Certificate of Analysis documents
