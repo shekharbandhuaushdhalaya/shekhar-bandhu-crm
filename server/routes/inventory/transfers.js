@@ -6,7 +6,7 @@ const Product = require('../../models/Product');
 const Challan = require('../../models/Challan');
 const { postChallanInventory, reverseChallanInventory } = require('../../services/challanInventoryService');
 const idempotency = require('../../middleware/idempotency');
-const { assertCanRejectStockTransfer } = require('../../utils/stockTransferLifecycle');
+const { assertCanRejectStockTransfer, getStockTransferRejectionReason } = require('../../utils/stockTransferLifecycle');
 const { authorize } = require('../../middleware/authorize');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
@@ -110,7 +110,7 @@ router.patch('/:id/approve', authorize('inventory:edit'), idempotency, async (re
 // PATCH /api/inventory/transfers/:id/reject — Reject transfer request
 router.patch('/:id/reject', authorize('inventory:edit'), idempotency, async (req, res) => {
   try {
-    const { rejectionReason } = req.body;
+    const rejectionReason = getStockTransferRejectionReason(req.body);
     const transfer = await StockTransfer.findById(req.params.id);
     if (!transfer) return res.status(404).json({ error: 'Transfer not found' });
     assertCanRejectStockTransfer(transfer);
