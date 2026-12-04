@@ -1457,7 +1457,7 @@ export default function DashboardScreen() {
                   <View style={styles.pulseDivider} />
                   <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${grossProfit.toLocaleString('en-IN')}`} onPress={() => router.push('/reports')} />
                 </> : null}
-                {perm.can('report:view') ? <>
+                {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
                   <DashboardPulseMetric value={`₹${assetValue.toLocaleString('en-IN')}`} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ₹${assetValue.toLocaleString('en-IN')}, purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption`} onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
                 </> : null}
