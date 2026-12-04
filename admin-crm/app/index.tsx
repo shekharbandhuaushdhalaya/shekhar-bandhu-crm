@@ -10,6 +10,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
+import { getLatestPurchaseRates } from '../utils/dashboardValuation';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
 import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
@@ -309,6 +310,10 @@ function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] 
         <View style={{ position: 'relative', zIndex: 200 }}>
           <Pressable
             onPress={() => setIsDropdownOpen(!isDropdownOpen)}
+            accessibilityRole="button"
+            accessibilityLabel={`Financial year: ${activeFY}`}
+            accessibilityHint="Choose the financial year shown in the monthly sales chart"
+            accessibilityState={{ expanded: isDropdownOpen }}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -348,6 +353,9 @@ function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] 
                     setSelectedFY(fy);
                     setIsDropdownOpen(false);
                   }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Select ${fy}`}
+                  accessibilityState={{ selected: activeFY === fy }}
                   style={({ pressed }) => ({
                     paddingHorizontal: 12,
                     paddingVertical: 8,
@@ -1160,7 +1168,7 @@ export default function DashboardScreen() {
         
         // Calculate the asset value: purchases minus sales at purchase price
         let purchaseInvoiceSum = 0;
-        const purchaseRatesMap: Record<string, number> = {};
+        const purchaseRatesMap = getLatestPurchaseRates(purchs);
         
         purchs.forEach((p: any) => {
           if (p.isFinalized) {
@@ -1170,9 +1178,6 @@ export default function DashboardScreen() {
               const val = pcs * rate;
               purchaseInvoiceSum += val;
               
-              if (item.productId) {
-                purchaseRatesMap[item.productId] = rate;
-              }
             });
           }
         });
