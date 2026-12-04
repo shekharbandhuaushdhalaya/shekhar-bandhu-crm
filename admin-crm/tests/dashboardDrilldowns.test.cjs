@@ -93,5 +93,7 @@ test('dashboard collections and vendor payments use the selected period and paym
 test('dashboard distinguishes current party balances from period-scoped sales and payments', () => {
   assert.match(source, /Current outstanding customer balances/);
   assert.match(source, /Current outstanding vendor balances/);
+  assert.match(source, /canViewReports && canViewVendors && canViewPayments \? <MetricTile label="Payables"/);
+  assert.match(source, /router\.push\('\/parties\/vendors'\)/);
   assert.match(source, /Financial period \(sales & payments\):/);
 });
