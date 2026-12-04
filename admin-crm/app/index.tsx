@@ -1080,6 +1080,7 @@ export default function DashboardScreen() {
   const { user } = useAuth();
   const perm = usePermission();
   const canQueryAnalytics = perm.can('analytics:query');
+  const canViewReports = perm.can('report:view');
   const canViewContacts = perm.can('contact:view');
   const canViewProducts = perm.can('product:view');
   const canViewInventory = perm.can('inventory:view');
@@ -1375,8 +1376,8 @@ export default function DashboardScreen() {
               </Panel>
             ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
-              <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" />
-              <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} />
+              {canViewReports ? <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" /> : null}
+              {canViewReports ? <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} /> : null}
               {canQueryAnalytics ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} /> : null}
               <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} />
             </View>
@@ -1413,12 +1414,14 @@ export default function DashboardScreen() {
                   <MonthlySalesWidget width={chartWidth} sales={allSales} />
                 </View>
               ) : null}
-              <View style={styles.feedWrapper}>
-                <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={{ padding: 0 }}>
-                  {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
-                  {canViewInventory ? <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} /> : null}
-                </Panel>
-              </View>
+              {(canViewProducts || canViewInventory) ? (
+                <View style={styles.feedWrapper}>
+                  <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={{ padding: 0 }}>
+                    {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
+                    {canViewInventory ? <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} /> : null}
+                  </Panel>
+                </View>
+              ) : null}
             </View>
           </View>
         ) : activeTab === 'mr_analytics' ? (
