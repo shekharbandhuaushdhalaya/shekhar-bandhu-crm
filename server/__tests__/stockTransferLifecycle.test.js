@@ -95,3 +95,21 @@ describe('stock transfer rejection lifecycle', () => {
     expect(handler).toContain('getStockTransferRejectionReason(req.body)');
   });
 });
+
+
+describe('stock transfer concurrent state transitions', () => {
+  test('uses persisted intermediate states to serialize shipping and cancellation', () => {
+    expect(transferRoute).toContain("status: 'shipping'");
+    expect(transferRoute).toContain("status: 'cancelling'");
+    expect(transferRoute).toContain("status: 'in_transit'");
+    expect(transferRoute).toContain("code: 'TRANSFER_SHIP_CONCURRENT_UPDATE'");
+    expect(transferRoute).toContain("code: 'TRANSFER_CANCEL_CONCURRENT_UPDATE'");
+  });
+
+  test('uses conditional database updates for approval, rejection, shipment, receipt and cancellation', () => {
+    expect(transferRoute).toContain("findOneAndUpdate(\n      { _id: transfer._id, status: 'pending' }");
+    expect(transferRoute).toContain("{ _id: claimed._id, status: 'shipping' }");
+    expect(transferRoute).toContain("{ _id: transfer._id, status: 'in_transit' }");
+    expect(transferRoute).toContain("{ _id: claimed._id, status: 'cancelling' }");
+  });
+});
