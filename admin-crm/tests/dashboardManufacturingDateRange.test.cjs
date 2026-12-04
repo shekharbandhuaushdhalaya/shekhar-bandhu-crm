@@ -25,5 +25,9 @@ describe('Manufacturing dashboard date-range controls', () => {
 
   it('explains that stock valuation is current-state rather than period-filtered', () => {
     expect(dashboardSource).toContain('Stock valuations show current on-hand estimates and are not date-filtered.');
+    expect(dashboardSource).toContain('title="Batch activity"');
+    expect(dashboardSource).toContain('title="Recent batches"');
+    expect(dashboardSource).toContain('accessibilityLabel={`Open manufacturing workspace for batch ${run.batchNo}, ${run.productName}, status ${run.status}`}');
+    expect(dashboardSource).toContain('mfgAnalytics?.yieldStats?.totalWaste');
   });
 });
