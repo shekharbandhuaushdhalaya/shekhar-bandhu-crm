@@ -755,6 +755,8 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
   const isDesktop = winWidth > 768;
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const router = useRouter();
+  const manufacturingPeriodLabel = dateRange === 'thisMonth' ? 'This Month' : dateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
 
   if (!mfgAnalytics) {
     return (
@@ -855,6 +857,42 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
           </View>
         </View>
       </View>
+
+      <Panel title="Batch activity" subtitle={`Batches started during ${manufacturingPeriodLabel}; status and yield metrics use this same cohort.`}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+          <MetricTile label="Total batches" value={String(mfgAnalytics?.batchesCount?.total || 0)} helper="Started in selected window" icon="layers-outline" tone="info" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Completed" value={String(mfgAnalytics?.batchesCount?.completed || 0)} helper="Completed batches" icon="checkmark-circle-outline" tone="success" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="In progress" value={String(mfgAnalytics?.batchesCount?.inProgress || 0)} helper="Currently in progress" icon="time-outline" tone="info" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="QC hold" value={String(mfgAnalytics?.batchesCount?.qcHold || 0)} helper="Awaiting QC clearance" icon="alert-circle-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Rejected" value={String(mfgAnalytics?.batchesCount?.rejected || 0)} helper="Rejected batches" icon="close-circle-outline" tone="danger" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Total yield" value={String(mfgAnalytics?.yieldStats?.totalYield || 0)} helper="Completed cohort output" icon="trending-up-outline" tone="success" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Recorded waste" value={String(mfgAnalytics?.yieldStats?.totalWaste || 0)} helper="Waste recorded in cohort" icon="trash-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
+        </View>
+      </Panel>
+
+      <Panel title="Recent batches" subtitle={`Latest batch starts in ${manufacturingPeriodLabel.toLowerCase()}.`}>
+        {Array.isArray(mfgAnalytics?.timeline) && mfgAnalytics.timeline.length > 0 ? (
+          <View style={{ gap: 8 }}>
+            {mfgAnalytics.timeline.map((run: any) => (
+              <TouchableOpacity
+                key={String(run.id || run.batchNo)}
+                onPress={() => router.push('/manufacturing')}
+                accessibilityRole="button"
+                accessibilityLabel={`Open manufacturing workspace for batch ${run.batchNo}, ${run.productName}, status ${run.status}`}
+                style={{ minHeight: 48, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{run.batchNo} · {run.productName}</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>{run.startDate ? new Date(run.startDate).toLocaleDateString('en-IN') : 'Start date unavailable'} · {run.status}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : (
+          <EmptyState icon="layers-outline" title="No batches in this window" message="Try another manufacturing period to review batch activity." />
+        )}
+      </Panel>
 
       {/* Yield Efficiencies */}
       <View style={[styles.chartCard, { padding: 16 }]}>
