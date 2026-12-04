@@ -97,7 +97,7 @@ describe('CoA QA disposition state machine', () => {
   it('does not QA-approve a draft until its linked manufacturing batch is market-released', async () => {
     const id = '507f1f77bcf86cd799439014';
     CertificateOfAnalysis.findById.mockResolvedValue({
-      _id: id, status: 'draft', batchNo: 'BATCH-HELD-01', specificationId: 'spec-1', tests: []
+      _id: id, status: 'draft', batchNo: 'BATCH-HELD-01', specificationId: 'spec-1', qcCompleted: true, overallResult: 'APPROVED', tests: []
     });
     const BatchProduction = require('../models/BatchProduction');
     BatchProduction.findOne.mockResolvedValue({
