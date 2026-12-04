@@ -85,4 +85,22 @@ function calculateFormulationOutput({ plannedQty, formulationBasis, formulationB
   };
 }
 
-module.exports = { normalizeUnit, parseProductSize, calculateFormulationOutput };
+function calculateBatchIngredientRequirement({ qtyRequired, isPackaging, plannedQty, formulationScale }) {
+  const quantity = Number(qtyRequired);
+  const scale = Number(isPackaging ? plannedQty : formulationScale);
+  if (!Number.isFinite(quantity) || quantity < 0 || !Number.isFinite(scale) || scale <= 0) {
+    throw conversionError('A BOM ingredient quantity or batch scaling factor is invalid');
+  }
+  const required = Number((quantity * scale).toFixed(2));
+  if (!Number.isFinite(required) || required < 0) {
+    throw conversionError('Could not calculate the required batch ingredient quantity');
+  }
+  return required;
+}
+
+module.exports = {
+  normalizeUnit,
+  parseProductSize,
+  calculateFormulationOutput,
+  calculateBatchIngredientRequirement
+};
