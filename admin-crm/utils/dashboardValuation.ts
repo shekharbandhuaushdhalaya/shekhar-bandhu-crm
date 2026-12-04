@@ -1,3 +1,10 @@
+export function getProductId(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (!value || typeof value !== 'object') return '';
+  const id = (value as { _id?: unknown })._id;
+  return id == null ? '' : String(id);
+}
+
 export type PurchaseRateSource = {
   isFinalized?: boolean;
   date?: string | Date | null;
@@ -23,12 +30,7 @@ export function getLatestPurchaseRates(purchases: PurchaseRateSource[]): Record<
     const timestamp = Number.isFinite(parsedDate) ? parsedDate : Number.NEGATIVE_INFINITY;
 
     invoice.items.forEach((item) => {
-      const rawProductId = item?.productId;
-      const productId = typeof rawProductId === 'string'
-        ? rawProductId
-        : rawProductId && typeof rawProductId === 'object'
-          ? String(rawProductId._id ?? '')
-          : '';
+      const productId = getProductId(item?.productId);
       const rate = Number(item?.rate);
       if (!productId || !Number.isFinite(rate) || rate < 0) return;
 
