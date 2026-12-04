@@ -1,6 +1,8 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const Payment = require('../../models/Payment');
+const Invoice = require('../../models/Invoice');
+const CreditNote = require('../../models/CreditNote');
 const Customer = require('../../models/Customer');
 const Vendor = require('../../models/Vendor');
 const { authorize } = require('../../middleware/authorize');
@@ -10,6 +12,7 @@ const { createPaymentAndAllocate, allocateExistingPayment, reversePayment } = re
 const idempotency = require('../../middleware/requiredIdempotency');
 const { getInvoiceAgeMetrics } = require('../../services/invoiceAgingService');
 const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
+const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
 
 const router = express.Router();
 
@@ -46,6 +49,39 @@ router.get('/summary', authorize('payment:view'), async (req, res) => {
   }
 });
 
+
+// Read-only current customer/vendor balance reconciliation against all posted financial movements.
+router.get('/reconciliation/party-balances', authorize('payment:view'), async (req, res) => {
+  try {
+    const [customers, vendors, invoices, payments, notes] = await Promise.all([
+      Customer.find({}).select('_id regularBalance cashBalance').lean(),
+      Vendor.find({}).select('_id regularBalance cashBalance').lean(),
+      Invoice.find({ isFinalized: true, type: { $in: ['sale', 'purchase'] } })
+        .select('_id type customerId vendorId amount mode isFinalized').lean(),
+      Payment.find({ status: { $ne: 'reversed' } })
+        .select('partyType partyId type amount mode status').lean(),
+      CreditNote.find({ status: 'finalized' })
+        .select('partyType partyId type totalAmount invoiceId status').lean(),
+    ]);
+
+    const result = reconcilePartyBalances({
+      customers, vendors, invoices, payments, notes,
+      includeCash: !!(req.user && req.user.canAccessCash),
+    });
+    return res.json({
+      reconciled: result.reconciled,
+      checkedPartyCount: result.checkedPartyCount,
+      discrepancyCount: result.discrepancyCount,
+      orphanReferenceCount: result.orphanReferenceCount,
+      invalidAmountCount: result.invalidAmountCount,
+      cashChecksSkipped: result.cashChecksSkipped,
+      discrepancies: result.discrepancies.map(({ code }) => ({ code })),
+    });
+  } catch (error) {
+    console.error('Party balance reconciliation failed:', error);
+    return res.status(500).json({ error: 'Unable to reconcile customer/vendor balances' });
+  }
+});
 
 // Read-only reconciliation of selected payment allocations against invoice-side evidence.
 router.get('/reconciliation', authorize('payment:view'), async (req, res) => {
