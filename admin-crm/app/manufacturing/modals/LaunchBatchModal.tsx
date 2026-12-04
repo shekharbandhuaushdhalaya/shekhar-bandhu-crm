@@ -122,7 +122,7 @@ export default function LaunchBatchModal({
             </TouchableOpacity>
           </View>
           {prodError ? <Text style={styles.modalError}>{prodError}</Text> : null}
-          <ScrollView style={styles.modalForm}>
+          <ScrollView style={styles.modalForm} keyboardShouldPersistTaps="handled">
             <Text style={styles.inputLabel}>Select Finished Goods Product *</Text>
             <ResponsiveSelect
               value={prodProductId}
