@@ -97,3 +97,13 @@ test('dashboard distinguishes current party balances from period-scoped sales an
   assert.match(source, /router\.push\('\/parties\/vendors'\)/);
   assert.match(source, /Financial period \(sales & payments\):/);
 });
+
+
+test('finished-goods expiry alerts support 30, 60 and 90 day windows with accessible selected state', () => {
+  assert.match(source, /const \[expiryAlertDays, setExpiryAlertDays\] = useState<30 \| 60 \| 90>\(60\)/);
+  assert.match(source, /api\.getFinishedGoodsExpiryAlerts\(expiryAlertDays\)/);
+  assert.match(source, /\(\[30, 60, 90\] as const\)\.map\(\(days\) =>/);
+  assert.match(source, /accessibilityLabel=\{\`Show expiry alerts for the next \$\{days\} days\`\}/);
+  assert.match(source, /accessibilityState=\{\{ selected: expiryAlertDays === days \}\}/);
+  assert.match(source, /retryDeferredLoad\('expiry'\)/);
+});
