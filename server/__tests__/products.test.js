@@ -90,6 +90,7 @@ describe('Products API Field Projection & Security Suite', () => {
     expect(resWithPrice.status).toBe(200);
     expect(resWithPrice.body.data[0].price).toBeDefined();
     expect(typeof resWithPrice.body.data[0].price).toBe('number');
+  });
 
   it('preserves the existing product name when a partial update changes an unrelated field', async () => {
     currentRole = 'admin';
@@ -127,6 +128,5 @@ describe('Products API Field Projection & Security Suite', () => {
     expect(saved.name).toBe('100g Oval Brown');
     expect(saved.size).toBe('100g');
     expect(saved.colour).toBe('Brown');
-  });
   });
 });
