@@ -5,6 +5,7 @@ jest.mock('../models/SalesReturn');
 jest.mock('../models/MrExpense');
 jest.mock('../models/MrDailyLog');
 jest.mock('../models/MrVisit');
+jest.mock('../models/Quotation');
 jest.mock('../services/salesReturnService', () => ({
   createSalesReturn: jest.fn(), postSalesReturn: jest.fn(), reverseSalesReturn: jest.fn(), dispositionSalesReturnItem: jest.fn(),
 }));
@@ -21,8 +22,10 @@ const SalesReturn = require('../models/SalesReturn');
 const MrExpense = require('../models/MrExpense');
 const MrDailyLog = require('../models/MrDailyLog');
 const MrVisit = require('../models/MrVisit');
+const Quotation = require('../models/Quotation');
 const salesReturnsRouter = require('../routes/sales/salesReturns');
 const medicalRepsRouter = require('../routes/crm/medicalReps');
+const quotationsRouter = require('../routes/sales/quotations');
 
 // Chainable stand-in for a Mongoose query.
 function chain(result) {
@@ -37,6 +40,7 @@ const app = express();
 app.use(express.json());
 app.use('/api/sales-returns', salesReturnsRouter);
 app.use('/api/medical-reps', medicalRepsRouter);
+app.use('/api/quotations', quotationsRouter);
 
 const OID = '507f1f77bcf86cd799439011';
 
@@ -131,5 +135,24 @@ describe('GET /api/medical-reps/:mrId/attendance and /visits keep legacy limits'
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
     expect(q.limit).toHaveBeenCalledWith(100);
+  });
+});
+
+describe('GET /api/quotations applies the mode filter used by the admin screen', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  test('filters paginated results by the selected mode', async () => {
+    Quotation.find.mockReturnValue(chain([{ _id: 'q1', mode: 'pakka' }]));
+    Quotation.countDocuments.mockResolvedValue(1);
+    const res = await request(app).get('/api/quotations?filter=pakka&page=1&limit=20');
+    expect(res.status).toBe(200);
+    expect(Quotation.find).toHaveBeenCalledWith({ mode: 'pakka' });
+    expect(res.body).toMatchObject({ items: [{ _id: 'q1', mode: 'pakka' }], total: 1, page: 1, limit: 20 });
+  });
+
+  test('rejects an unsupported quotation mode', async () => {
+    const res = await request(app).get('/api/quotations?filter=unknown');
+    expect(res.status).toBe(400);
+    expect(Quotation.find).not.toHaveBeenCalled();
   });
 });
