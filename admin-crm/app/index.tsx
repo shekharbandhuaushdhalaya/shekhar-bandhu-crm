@@ -1068,6 +1068,7 @@ export default function DashboardScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
   const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);
+  const [workspaceSetupError, setWorkspaceSetupError] = useState<string | null>(null);
   const [hasLoadedWorkspaceSetupData, setHasLoadedWorkspaceSetupData] = useState(false);
   const [allSales, setAllSales] = useState<Invoice[]>([]);
   const [allChallans, setAllChallans] = useState<Challan[]>([]);
@@ -1083,6 +1084,10 @@ export default function DashboardScreen() {
   const canViewReports = perm.can('report:view');
   const canViewContacts = perm.can('contact:view');
   const canViewProducts = perm.can('product:view');
+  const canViewCustomers = perm.can('customer:view');
+  const canViewVendors = perm.can('vendor:view');
+  const canViewInvoices = perm.can('invoice:view');
+  const canViewChallans = perm.can('challan:view');
   const canViewInventory = perm.can('inventory:view');
   const canViewMrAnalytics = perm.can('mr:view');
   const canViewManufacturingAnalytics = perm.can('manufacturing:view');
@@ -1121,13 +1126,13 @@ export default function DashboardScreen() {
       deferredLoadTimer.current = null;
       try {
         const [custs, vends, invs, purchs, sales, challans, creditNotes] = await Promise.all([
-          api.getCustomers(),
-          api.getVendors(),
-          api.getConsolidatedInventory(),
-          api.getPurchaseInvoices('', 'all'),
-          api.getSaleInvoices('', 'all'),
-          api.getChallans('', 'all'),
-          api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as any[]),
+          canViewCustomers ? api.getCustomers() : Promise.resolve([] as any[]),
+          canViewVendors ? api.getVendors() : Promise.resolve([] as any[]),
+          canViewInventory ? api.getConsolidatedInventory() : Promise.resolve([] as ConsolidatedInventory[]),
+          canViewInvoices ? api.getPurchaseInvoices('', 'all') : Promise.resolve([] as any[]),
+          canViewInvoices ? api.getSaleInvoices('', 'all') : Promise.resolve([] as any[]),
+          canViewChallans ? api.getChallans('', 'all') : Promise.resolve([] as any[]),
+          canViewInvoices && api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as any[]),
         ]);
 
         const recInvoiceSum = custs.reduce((sum: number, cust: any) => sum + (cust.pakkaBalance || 0), 0);
@@ -1211,11 +1216,13 @@ export default function DashboardScreen() {
         setAllSales(sales);
         setAllChallans(challans);
         setHasLoadedWorkspaceSetupData(true);
+        setWorkspaceSetupError(null);
       } catch (err) {
         console.error('Error in deferred dashboard load:', err);
+        setWorkspaceSetupError('Some dashboard summaries could not be loaded. Check your connection and retry.');
       }
     }, 150);
-  }, [canQueryAnalytics, canViewContacts, canViewProducts]);
+  }, [canQueryAnalytics, canViewContacts, canViewProducts, canViewCustomers, canViewVendors, canViewInvoices, canViewChallans, canViewInventory]);
 
   useEffect(() => () => {
     if (deferredLoadTimer.current) {
@@ -1356,6 +1363,13 @@ export default function DashboardScreen() {
               <Panel title="Dashboard data unavailable" subtitle={dashboardLoadError}>
                 <TouchableOpacity onPress={() => { void load(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
                   <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry loading dashboard</Text>
+                </TouchableOpacity>
+              </Panel>
+            ) : null}
+            {workspaceSetupError ? (
+              <Panel title="Some dashboard summaries are unavailable" subtitle={workspaceSetupError}>
+                <TouchableOpacity onPress={() => { void load(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+                  <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry summaries</Text>
                 </TouchableOpacity>
               </Panel>
             ) : null}
