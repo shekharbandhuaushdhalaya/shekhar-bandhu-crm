@@ -1011,6 +1011,7 @@ export default function DashboardScreen() {
   const [consolidatedInv, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
+  const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);
   const [hasLoadedWorkspaceSetupData, setHasLoadedWorkspaceSetupData] = useState(false);
   const [allSales, setAllSales] = useState<Invoice[]>([]);
   const [allChallans, setAllChallans] = useState<Challan[]>([]);
@@ -1027,19 +1028,26 @@ export default function DashboardScreen() {
 
   const load = useCallback(async () => {
     // 1. Phase 1: Fast Loading (Critical Path)
-    const [s, a, c, prods] = await Promise.all([
-      api.getStats(), 
-      api.getActivities(), 
-      api.getContacts(),
-      api.getProducts(),
-    ]);
+    try {
+      const [s, a, c, prods] = await Promise.all([
+        api.getStats(),
+        api.getActivities(),
+        api.getContacts(),
+        api.getProducts(),
+      ]);
 
-    setStats(s);
-    setActivities(a);
-    setContacts(c);
-    setProducts(prods);
-    setHasLoadedInitialData(true);
-    setLowStockProds(prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder));
+      setStats(s);
+      setActivities(a);
+      setContacts(c);
+      setProducts(prods);
+      setHasLoadedInitialData(true);
+      setDashboardLoadError(null);
+      setLowStockProds(prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder));
+    } catch (error) {
+      console.error('Error loading dashboard overview:', error);
+      setDashboardLoadError('Dashboard data could not be loaded. Check your connection and try again.');
+      return;
+    }
 
     // 2. Phase 2: Deferred Heavy Background Loading
     // Coalesce rapid refresh/event-triggered loads and avoid scheduling work after unmount.
@@ -1236,6 +1244,19 @@ export default function DashboardScreen() {
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
           <View style={{ gap: 28, paddingBottom: 40 }}>
+            {!hasLoadedInitialData && !dashboardLoadError ? (
+              <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading dashboard data...</Text>
+              </View>
+            ) : null}
+            {dashboardLoadError ? (
+              <Panel title="Dashboard data unavailable" subtitle={dashboardLoadError}>
+                <TouchableOpacity onPress={() => { void load(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+                  <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry loading dashboard</Text>
+                </TouchableOpacity>
+              </Panel>
+            ) : null}
             {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
               <Panel
                 title="Get your workspace ready"
