@@ -80,4 +80,20 @@ describe('Dashboard Analytics Aggregation API', () => {
     expect(mockQuery.sort).toHaveBeenCalledWith({ createdAt: -1 });
     expect(mockQuery.limit).toHaveBeenCalledWith(20);
   }, 15000);
+
+  it('returns a generic error response when dashboard aggregation fails', async () => {
+    jest.spyOn(Contact, 'aggregate').mockRejectedValue(new Error('sensitive database detail'));
+    jest.spyOn(Task, 'countDocuments').mockResolvedValue(0);
+    jest.spyOn(Order, 'aggregate').mockResolvedValue([]);
+    jest.spyOn(Order, 'countDocuments').mockResolvedValue(0);
+    jest.spyOn(ProductQuery, 'countDocuments').mockResolvedValue(0);
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const res = await request(app).get('/api/dashboard/stats');
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: 'Internal server error' });
+    expect(JSON.stringify(res.body)).not.toContain('sensitive database detail');
+  }, 15000);
+
 });
