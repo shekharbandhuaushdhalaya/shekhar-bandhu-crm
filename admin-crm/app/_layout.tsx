@@ -376,13 +376,13 @@ function MainLayout() {
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
       
       {globalLoading && (
-        <Modal transparent visible={globalLoading} animationType="none">
+        <Modal transparent visible={globalLoading} animationType="none" onRequestClose={() => undefined}>
           <View style={{
             flex: 1, backgroundColor: 'rgba(0,0,0,0.4)',
             justifyContent: 'center', alignItems: 'center',
             zIndex: 99999
           }}>
-            <AyurvedicLoader />
+            <View accessibilityRole="progressbar" accessibilityLabel="Loading workspace" accessibilityState={{ busy: true }}><AyurvedicLoader /></View>
           </View>
         </Modal>
       )}
