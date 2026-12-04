@@ -46,6 +46,18 @@ describe('Purchase requisition maker-checker workflow', () => {
     expect(PurchaseRequisition.find).not.toHaveBeenCalled();
   });
 
+  test('rejects duplicate references to the same raw material or finished product', async () => {
+    const response = await request(app).post('/api/purchase-requisitions').send({
+      department: 'Manufacturing', justification: 'Planned batch', items: [
+        { itemType: 'raw_material', rawMaterialId: '507f1f77bcf86cd799439011', name: 'Herb', qtyRequested: 5, unit: 'kg' },
+        { itemType: 'raw_material', rawMaterialId: '507f1f77bcf86cd799439011', name: 'Herb duplicate', qtyRequested: 2, unit: 'kg' }
+      ]
+    });
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe('A raw material or finished product may appear only once in a requisition');
+    expect(PurchaseRequisition.create).not.toHaveBeenCalled();
+  });
+
   test('creates draft requisition with requester identity and generated number', async () => {
     PurchaseRequisition.create.mockImplementation(async docs => docs);
     const response = await request(app).post('/api/purchase-requisitions').send({
