@@ -16,7 +16,14 @@ const actor = req => ({
 router.get('/', authorize('vendor:view'), async (req, res) => {
   try {
     const filter = {};
-    if (req.query.status && req.query.status !== 'all') filter.status = req.query.status;
+    const allowedStatuses = ['draft', 'pending_approval', 'approved', 'rejected', 'converted', 'cancelled'];
+    const status = typeof req.query.status === 'string' ? req.query.status : '';
+    if (status && status !== 'all') {
+      if (!allowedStatuses.includes(status)) {
+        return res.status(400).json({ error: 'Invalid purchase requisition status filter' });
+      }
+      filter.status = status;
+    }
     if (req.query.department) filter.department = String(req.query.department).slice(0, 100);
     if (req.query.mine === 'true') filter.requestedByUserId = actor(req).id;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
