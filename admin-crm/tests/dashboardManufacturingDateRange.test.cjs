@@ -29,5 +29,14 @@ describe('Manufacturing dashboard date-range controls', () => {
     expect(dashboardSource).toContain('title="Recent batches"');
     expect(dashboardSource).toContain('accessibilityLabel={`Open manufacturing workspace for batch ${run.batchNo}, ${run.productName}, status ${run.status}`}');
     expect(dashboardSource).toContain('mfgAnalytics?.yieldStats?.totalWaste');
+    expect(dashboardSource).toContain('title="Quality control status"');
+    expect(dashboardSource).toContain('title="Product production summary"');
+    expect(dashboardSource).toContain('title="Facility / team summary"');
+    expect(dashboardSource).toContain('mfgAnalytics?.productSummary');
+    expect(dashboardSource).toContain('mfgAnalytics?.teamSummary');
+    expect(dashboardSource).toContain('mfgAnalytics?.qcSummary?.pendingQaReview');
+    expect(dashboardSource).toContain('flexDirection: isDesktop ? \'row\' : \'column\'');
+    expect(dashboardSource).toContain('accessibilityLabel={`Open products for ${item.productName}, ${item.batchCount} batches in selected period`}');
+    expect(dashboardSource).toContain('accessibilityLabel={`Open manufacturing for ${item.manufacturingUnitName}, ${item.batchCount} batches in selected period`}');
   });
 });
