@@ -18,9 +18,15 @@ describe('Manufacturing dashboard date-range controls', () => {
     expect(dashboardSource).toContain('getDashboardDateBounds(mfgDateRange)');
     expect(dashboardSource).toContain('api.getManufacturingAnalytics(from, to)');
     expect(dashboardSource).toContain('expiryAlertDays, mfgDateRange');
-    expect(apiSource).toContain('async getManufacturingAnalytics(from?: string, to?: string)');
+    expect(apiSource).toContain('async getManufacturingAnalytics(from?: string, to?: string, snapshotDate?: string)');
     expect(apiSource).toContain("params.set('from', from)");
     expect(apiSource).toContain("params.set('to', to)");
+    expect(apiSource).toContain("params.set('snapshotDate', snapshotDate)");
+    expect(dashboardSource).toContain('Stock valuation history');
+    expect(dashboardSource).toContain('Show current stock valuation');
+    expect(dashboardSource).toContain('mfgStockSnapshotDate');
+    expect(dashboardSource).toContain('Show stock valuation snapshot for');
+    expect(dashboardSource).toContain('no historical stock is backfilled');
   });
 
   it('explains that stock valuation is current-state rather than period-filtered', () => {
