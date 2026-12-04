@@ -32,6 +32,12 @@ router.get('/stats', authorize('analytics:query'), async (req, res) => {
       Task.countDocuments({ completed: { $ne: true } }),
       Order.aggregate([
         {
+          $match: {
+            orderChannel: 'website',
+            status: { $nin: ['draft', 'cancelled'] }
+          }
+        },
+        {
           $group: {
             _id: null,
             totalSales: { $sum: { $ifNull: ['$totalAmount', 0] } }
