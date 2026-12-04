@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { assertCanRejectStockTransfer, getStockTransferRejectionReason } = require('../utils/stockTransferLifecycle');
+const { assertCanApproveStockTransfer, assertCanRejectStockTransfer, getStockTransferRejectionReason } = require('../utils/stockTransferLifecycle');
 
 const transferRoute = fs.readFileSync(
   path.join(__dirname, '../routes/inventory/transfers.js'),
@@ -15,6 +15,32 @@ function captureError(action) {
   }
   return null;
 }
+
+describe('stock transfer approval lifecycle', () => {
+  test('allows approval only while a transfer is pending', () => {
+    expect(assertCanApproveStockTransfer({ status: 'pending' })).toBe(true);
+  });
+
+  test.each(['in_transit', 'completed', 'cancelled'])(
+    'prevents approval of a %s transfer',
+    status => {
+      expect(() => assertCanApproveStockTransfer({ status })).toThrow(expect.objectContaining({
+        code: 'TRANSFER_APPROVAL_STATE_CONFLICT',
+        statusCode: 409
+      }));
+    }
+  );
+
+  test('the approval route checks lifecycle state before recording approval', () => {
+    const handler = transferRoute.slice(
+      transferRoute.indexOf("router.patch('/:id/approve'"),
+      transferRoute.indexOf("// PATCH /api/inventory/transfers/:id/reject")
+    );
+    expect(handler.indexOf('assertCanApproveStockTransfer(transfer)'))
+      .toBeLessThan(handler.indexOf('transfer.approvedBy ='));
+    expect(handler).toContain("res.status(err.statusCode || 409)");
+  });
+});
 
 describe('stock transfer rejection lifecycle', () => {
   test('allows rejection only while a transfer is pending', () => {
