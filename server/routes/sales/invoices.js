@@ -17,6 +17,7 @@ const schemas = require('../../validation/schemas');
 const { calculateInvoiceTotals, resolveWarehouse } = require('../../services/invoiceService');
 const { finalizeSaleInvoice, finalizePurchaseInvoice } = require('../../services/invoicePostingService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { normalizeInvoicePagination } = require('../../utils/invoicePagination');
 
 
 function getFinancialYearString(date = new Date()) {
@@ -64,9 +65,7 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
 
     filter.mode = 'regular';
 
-    const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
-    const isPaginated = !isNaN(pageNum) && pageNum > 0;
+    const { isPaginated, pageNum, limitNum } = normalizeInvoicePagination(page, limit);
 
     let query = Invoice.find(filter)
       .populate('prescribingDoctorId', 'name clinicName specialization category city')
