@@ -1,0 +1,109 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Module = require('node:module');
+
+const originalLoad = Module._load;
+const authStorage = {
+  getItem: async () => null,
+  setItem: async () => {},
+  removeItem: async () => {},
+};
+
+Module._load = function(request, parent, isMain) {
+  if (request === 'react-native') {
+    return { Platform: { OS: 'web' }, DeviceEventEmitter: { emit() {} } };
+  }
+  if (request === 'expo-constants') return { expoConfig: null, isDevice: false };
+  if (request === './storage' && parent?.filename?.endsWith('/utils/api.js')) {
+    return { authStorage };
+  }
+  return originalLoad.call(this, request, parent, isMain);
+};
+
+const { api, setApiBaseUrl } = require('../.test-dist/utils/api.js');
+Module._load = originalLoad;
+
+setApiBaseUrl('https://unit.test/api');
+
+let originalFetch;
+
+test.beforeEach(() => {
+  originalFetch = global.fetch;
+  api.clearCache();
+  api.setToken(null);
+});
+
+test.afterEach(() => {
+  global.fetch = originalFetch;
+  api.clearCache();
+  api.setToken(null);
+});
+
+function jsonResponse(value) {
+  return new Response(JSON.stringify(value), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+test('reuses a successful GET response while its cache entry is fresh', async () => {
+  let calls = 0;
+  global.fetch = async () => jsonResponse({ call: ++calls });
+
+  const first = await api.requestJson('/inventory/items');
+  const second = await api.requestJson('/inventory/items');
+
+  assert.deepEqual(first, { call: 1 });
+  assert.deepEqual(second, { call: 1 });
+  assert.equal(calls, 1);
+});
+
+test('deduplicates concurrent GET requests for the same URL', async () => {
+  let calls = 0;
+  global.fetch = async () => {
+    calls += 1;
+    await new Promise(resolve => setTimeout(resolve, 20));
+    return jsonResponse({ ok: true });
+  };
+
+  const [first, second] = await Promise.all([
+    api.requestJson('/contacts'),
+    api.requestJson('/contacts'),
+  ]);
+
+  assert.deepEqual(first, { ok: true });
+  assert.deepEqual(second, { ok: true });
+  assert.equal(calls, 1);
+});
+
+test('invalidates only the mutated domain and shared dashboard aggregates', async () => {
+  let calls = 0;
+  global.fetch = async (url, options = {}) => {
+    calls += 1;
+    return jsonResponse({ url, method: options.method || 'GET', call: calls });
+  };
+
+  await api.requestJson('/inventory/items');
+  await api.requestJson('/contacts');
+  await api.requestJson('/inventory/items', { method: 'POST', body: '{}' });
+
+  const inventory = await api.requestJson('/inventory/items');
+  const contacts = await api.requestJson('/contacts');
+
+  assert.equal(inventory.call, 4, 'inventory cache should be refreshed after its mutation');
+  assert.equal(contacts.call, 2, 'unrelated contacts cache should remain available');
+  assert.equal(calls, 4);
+});
+
+test('clears cached business data when the authentication token changes', async () => {
+  let calls = 0;
+  global.fetch = async () => jsonResponse({ call: ++calls });
+
+  api.setToken('token-one');
+  await api.requestJson('/dashboard/summary');
+  api.setToken('token-two');
+  const refreshed = await api.requestJson('/dashboard/summary');
+
+  assert.deepEqual(refreshed, { call: 2 });
+  assert.equal(calls, 2);
+});
