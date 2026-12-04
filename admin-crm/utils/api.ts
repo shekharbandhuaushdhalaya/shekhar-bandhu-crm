@@ -644,7 +644,13 @@ class ApiClient {
     if (actualLimit !== undefined) params.append('limit', actualLimit.toString());
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/products${query}`);
-    return res.json();
+    const payload = await res.json();
+    if (actualPage === undefined || !Array.isArray(payload)) return payload;
+    const safePage = Math.max(1, actualPage);
+    const safeLimit = Math.max(1, actualLimit || 50);
+    const total = payload.length;
+    const startIndex = (safePage - 1) * safeLimit;
+    return { data: payload.slice(startIndex, startIndex + safeLimit), total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
   }
   async getProduct(id: string): Promise<Product | null> {
     const res = await this.request(`${API_BASE}/products/${id}`);
