@@ -10,7 +10,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
-import { getLatestPurchaseRates, getProductId } from '../utils/dashboardValuation';
+import { getLatestPurchaseRates, getProductId, getFinalizedSalesRevenue } from '../utils/dashboardValuation';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
 import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
@@ -1231,7 +1231,7 @@ export default function DashboardScreen() {
         const volSum = custs.reduce((sum: number, cust: any) => sum + (cust.salesVolume || 0), 0);
         
         // Base Revenue and COGS
-        const baseRevenueSum = sales.reduce((sum: number, s: any) => sum + (s.isFinalized ? Number(s.baseAmount ?? s.amount ?? 0) : 0), 0);
+        const baseRevenueSum = getFinalizedSalesRevenue(sales);
         const baseCogsSum = saleInvoiceSub;
 
         // Adjusted Revenue and COGS (Credit Notes reduce, Debit Notes increase)
