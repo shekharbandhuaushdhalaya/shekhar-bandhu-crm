@@ -36,7 +36,9 @@ export default function ProfileScreen() {
     try {
       const list = await api.getFirms();
       setFirmsList(list || []);
-    } catch (_) {}
+    } catch (error: any) {
+      showToast(error?.message || 'Unable to load the firm list. Please try again.', 'error');
+    }
   };
 
   const handleSelectFirm = async (firmId: string) => {
@@ -151,7 +153,9 @@ export default function ProfileScreen() {
     try {
       const units = await api.getManufacturingUnits();
       setManufacturingUnits(units);
-    } catch (_) { }
+    } catch (error: any) {
+      showToast(error?.message || 'Unable to load manufacturing units. Please try again.', 'error');
+    }
   };
 
   // Form states for profile details
