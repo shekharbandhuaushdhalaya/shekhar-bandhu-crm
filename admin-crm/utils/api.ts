@@ -1996,8 +1996,9 @@ class ApiClient {
   }
 
   // --- Dispatches ---
-  async getDispatches(status = 'all', search = '', page?: number, limit?: number): Promise<Dispatch[] | { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> }> {
-    const params = new URLSearchParams({ status, search });
+  async getDispatches(status = 'all', search = '', page?: number, limit?: number, from?: string, to?: string, event: 'dispatch' | 'delivery' | 'recorded' = 'dispatch'): Promise<Dispatch[] | { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> }> {
+    const params = new URLSearchParams({ status, search, event });
+    if (from && to) { params.set('from', from); params.set('to', to); }
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/dispatches?${params.toString()}`);
