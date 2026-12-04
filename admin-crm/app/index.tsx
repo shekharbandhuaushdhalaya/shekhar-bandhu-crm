@@ -1300,6 +1300,8 @@ export default function DashboardScreen() {
     }
 
     let cancelled = false;
+    setPaymentSummary(null);
+    setPaymentSummaryError(null);
     const { from, to } = getDashboardDateBounds(salesDateRange);
     api.getPaymentSummary(from!, to!)
       .then((summary) => {
