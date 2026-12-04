@@ -1103,6 +1103,7 @@ export default function DashboardScreen() {
   const [deferredLoaded, setDeferredLoaded] = useState({ mfg: false, marketing: false, expiry: false });
   const [deferredErrors, setDeferredErrors] = useState<{ mfg: string | null; marketing: string | null; expiry: string | null }>({ mfg: null, marketing: null, expiry: null });
   const deferredLoadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dashboardLoadSequence = useRef(0);
   
   const { user } = useAuth();
   const perm = usePermission();
@@ -1125,6 +1126,7 @@ export default function DashboardScreen() {
   const router = useRouter();
 
   const load = useCallback(async () => {
+    const requestId = ++dashboardLoadSequence.current;
     // 1. Phase 1: Fast Loading (Critical Path)
     try {
       const [s, a, c, prods] = await Promise.all([
@@ -1134,6 +1136,7 @@ export default function DashboardScreen() {
         canViewProducts ? api.getProducts() : Promise.resolve([]),
       ]);
 
+      if (requestId !== dashboardLoadSequence.current) return;
       setStats(s);
       setActivities(a);
       setContacts(c);
@@ -1142,8 +1145,10 @@ export default function DashboardScreen() {
       setDashboardLoadError(null);
       setLowStockProds(canViewProducts ? prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder) : []);
     } catch (error) {
-      console.error('Error loading dashboard overview:', error);
-      setDashboardLoadError('Dashboard data could not be loaded. Check your connection and try again.');
+      if (requestId === dashboardLoadSequence.current) {
+        console.error('Error loading dashboard overview:', error);
+        setDashboardLoadError('Dashboard data could not be loaded. Check your connection and try again.');
+      }
       return;
     }
 
@@ -1163,6 +1168,7 @@ export default function DashboardScreen() {
           canViewInvoices && api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as any[]),
         ]);
 
+        if (requestId !== dashboardLoadSequence.current) return;
         const recInvoiceSum = custs.reduce((sum: number, cust: any) => sum + (cust.pakkaBalance || 0), 0);
         const payInvoiceSum = vends.reduce((sum: number, vend: any) => sum + (vend.pakkaBalance || 0), 0);
         
@@ -1243,13 +1249,16 @@ export default function DashboardScreen() {
         setHasLoadedWorkspaceSetupData(true);
         setWorkspaceSetupError(null);
       } catch (err) {
-        console.error('Error in deferred dashboard load:', err);
-        setWorkspaceSetupError('Some dashboard summaries could not be loaded. Check your connection and retry.');
+        if (requestId === dashboardLoadSequence.current) {
+          console.error('Error in deferred dashboard load:', err);
+          setWorkspaceSetupError('Some dashboard summaries could not be loaded. Check your connection and retry.');
+        }
       }
     }, 150);
   }, [canQueryAnalytics, canViewContacts, canViewProducts, canViewCustomers, canViewVendors, canViewInvoices, canViewChallans, canViewInventory]);
 
   useEffect(() => () => {
+    dashboardLoadSequence.current += 1;
     if (deferredLoadTimer.current) {
       clearTimeout(deferredLoadTimer.current);
       deferredLoadTimer.current = null;
