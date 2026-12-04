@@ -246,7 +246,10 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const InventoryEntry = require('../../models/InventoryEntry');
 
-    const { from, to } = req.query;
+    const { from, to, snapshotDate } = req.query;
+    if (snapshotDate && (typeof snapshotDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(snapshotDate) || Number.isNaN(Date.parse(snapshotDate)) || new Date(snapshotDate).toISOString().slice(0, 10) !== snapshotDate)) {
+      return res.status(400).json({ error: 'snapshotDate must be a valid YYYY-MM-DD date', code: 'INVALID_SNAPSHOT_DATE' });
+    }
     if ((from && !to) || (!from && to)) {
       return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
     }
@@ -297,6 +300,25 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     } catch (err) {
       console.error('Snapshot cache error:', err.message);
     }
+
+    const stockSnapshots = await InventorySnapshot.find({})
+      .sort({ dateString: -1 })
+      .limit(30)
+      .select('dateString netRawMaterialValue netFinishedGoodsValue totalValuation')
+      .lean();
+    let selectedStockSnapshot = null;
+    if (snapshotDate) {
+      selectedStockSnapshot = await InventorySnapshot.findOne({ dateString: snapshotDate }).lean();
+      if (!selectedStockSnapshot) {
+        return res.status(404).json({ error: 'No stock valuation snapshot exists for that date', code: 'SNAPSHOT_NOT_FOUND' });
+      }
+    }
+    const stockValuation = selectedStockSnapshot || {
+      dateString: snapshotDate || new Date().toISOString().slice(0, 10),
+      netRawMaterialValue,
+      netFinishedGoodsValue,
+      totalValuation: Number((netRawMaterialValue + netFinishedGoodsValue).toFixed(2))
+    };
 
     // Yield Performance of completed batches
     const completedBatchList = await BatchProduction.find({ ...batchStartFilter, status: 'completed' })
@@ -408,8 +430,10 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     }));
 
     res.json({
-      netRawMaterialValue,
-      netFinishedGoodsValue,
+      netRawMaterialValue: stockValuation.netRawMaterialValue,
+      netFinishedGoodsValue: stockValuation.netFinishedGoodsValue,
+      stockSnapshotDate: stockValuation.dateString,
+      stockSnapshots,
       yieldPerformance,
       batchesCount: {
         total: totalBatches,
