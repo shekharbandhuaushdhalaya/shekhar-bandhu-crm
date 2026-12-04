@@ -65,6 +65,14 @@ describe('Manual finished-goods receipt QC gate', () => {
 
 
 describe('Inventory entry metadata identity protection', () => {
+  let app;
+
+  beforeAll(() => {
+    app = express();
+    app.use(express.json());
+    app.use('/api/inventory-entries', router);
+  });
+
   test('does not allow batch number changes through metadata PATCH', async () => {
     const response = await request(app)
       .patch('/api/inventory-entries/507f1f77bcf86cd799439013')
