@@ -74,7 +74,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   })),
   { path: '/compliance', title: 'GMP & Compliance', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'quality:view', navigationGroup: 'quality' },
   { path: '/inventories', title: 'Inventories & Warehouses', icon: 'home-outline', activeIcon: 'home', permission: 'inventory:view', navigationGroup: 'inventory' },
-  { path: '/products', title: 'Products', icon: 'pricetag-outline', activeIcon: 'pricetag', navigationGroup: 'inventory' },
+  { path: '/products', title: 'Products', icon: 'pricetag-outline', activeIcon: 'pricetag', permission: 'product:view', navigationGroup: 'inventory' },
 
   // Purchasing
   { path: '/invoices/purchase', title: 'Purchase Invoices', icon: 'download-outline', activeIcon: 'download', permission: 'invoice:view', navigationGroup: 'purchasing' },
