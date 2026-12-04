@@ -13,37 +13,6 @@ app.use(express.json());
 app.use((req, res, next) => {
   req.user = { id: 'test-user', role: 'admin', permissions: ['manufacturing:view'] };
   next();
-  it('returns a tenant-scoped historical stock snapshot when a valid date is selected', async () => {
-    jest.spyOn(BatchProduction, 'countDocuments').mockResolvedValue(0);
-    jest.spyOn(BatchProduction, 'find').mockReturnValue(mockLeanFind([]));
-    jest.spyOn(BatchProduction, 'aggregate').mockResolvedValue([]);
-    jest.spyOn(RawMaterialEntry, 'find').mockReturnValue({ lean: jest.fn().mockResolvedValue([{ qty: 2, purchaseRate: 10 }]) });
-    jest.spyOn(InventoryEntry, 'find').mockReturnValue({ lean: jest.fn().mockResolvedValue([{ qtyBoxes: 3, purchaseRate: 20 }]) });
-    jest.spyOn(InventorySnapshot, 'updateOne').mockResolvedValue({ acknowledged: true });
-    jest.spyOn(InventorySnapshot, 'find').mockReturnValue({
-      sort: jest.fn().mockReturnThis(), limit: jest.fn().mockReturnThis(),
-      select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([
-        { dateString: '2026-12-03', netRawMaterialValue: 40, netFinishedGoodsValue: 80, totalValuation: 120 }
-      ])
-    });
-    jest.spyOn(InventorySnapshot, 'findOne').mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ dateString: '2026-12-03', netRawMaterialValue: 40, netFinishedGoodsValue: 80, totalValuation: 120 })
-    });
-    const response = await request(app).get('/api/analytics/manufacturing?snapshotDate=2026-12-03');
-    expect(response.status).toBe(200);
-    expect(response.body.stockSnapshotDate).toBe('2026-12-03');
-    expect(response.body.netRawMaterialValue).toBe(40);
-    expect(response.body.netFinishedGoodsValue).toBe(80);
-    expect(response.body.stockSnapshots).toHaveLength(1);
-    expect(InventorySnapshot.findOne).toHaveBeenCalledWith({ dateString: '2026-12-03' });
-  });
-
-  it('rejects invalid historical stock snapshot dates', async () => {
-    const response = await request(app).get('/api/analytics/manufacturing?snapshotDate=2026-02-30');
-    expect(response.status).toBe(400);
-    expect(response.body.code).toBe('INVALID_SNAPSHOT_DATE');
-  });
-
 });
 app.use('/api/analytics', analyticsRouter);
 
@@ -159,4 +128,36 @@ describe('Manufacturing dashboard date range', () => {
       { $sort: { status: 1 } },
     ]);
   });
+
+  it('returns a tenant-scoped historical stock snapshot when a valid date is selected', async () => {
+    jest.spyOn(BatchProduction, 'countDocuments').mockResolvedValue(0);
+    jest.spyOn(BatchProduction, 'find').mockReturnValue(mockLeanFind([]));
+    jest.spyOn(BatchProduction, 'aggregate').mockResolvedValue([]);
+    jest.spyOn(RawMaterialEntry, 'find').mockReturnValue({ lean: jest.fn().mockResolvedValue([{ qty: 2, purchaseRate: 10 }]) });
+    jest.spyOn(InventoryEntry, 'find').mockReturnValue({ lean: jest.fn().mockResolvedValue([{ qtyBoxes: 3, purchaseRate: 20 }]) });
+    jest.spyOn(InventorySnapshot, 'updateOne').mockResolvedValue({ acknowledged: true });
+    jest.spyOn(InventorySnapshot, 'find').mockReturnValue({
+      sort: jest.fn().mockReturnThis(), limit: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([
+        { dateString: '2026-12-03', netRawMaterialValue: 40, netFinishedGoodsValue: 80, totalValuation: 120 }
+      ])
+    });
+    jest.spyOn(InventorySnapshot, 'findOne').mockReturnValue({
+      lean: jest.fn().mockResolvedValue({ dateString: '2026-12-03', netRawMaterialValue: 40, netFinishedGoodsValue: 80, totalValuation: 120 })
+    });
+    const response = await request(app).get('/api/analytics/manufacturing?snapshotDate=2026-12-03');
+    expect(response.status).toBe(200);
+    expect(response.body.stockSnapshotDate).toBe('2026-12-03');
+    expect(response.body.netRawMaterialValue).toBe(40);
+    expect(response.body.netFinishedGoodsValue).toBe(80);
+    expect(response.body.stockSnapshots).toHaveLength(1);
+    expect(InventorySnapshot.findOne).toHaveBeenCalledWith({ dateString: '2026-12-03' });
+  });
+
+  it('rejects invalid historical stock snapshot dates', async () => {
+    const response = await request(app).get('/api/analytics/manufacturing?snapshotDate=2026-02-30');
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_SNAPSHOT_DATE');
+  });
+
 });
