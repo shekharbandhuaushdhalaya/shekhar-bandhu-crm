@@ -62,6 +62,15 @@ export function createMutationKey(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
+function normalizePaginatedArray<T>(value: any, page: number, limit: number): any {
+  if (!Array.isArray(value)) return value;
+  const safePage = Math.max(1, Number.parseInt(String(page), 10) || 1);
+  const safeLimit = Math.max(1, Number.parseInt(String(limit), 10) || 50);
+  const total = value.length;
+  const start = (safePage - 1) * safeLimit;
+  return { items: value.slice(start, start + safeLimit), total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
+}
+
 export const getImageUrl = (imagePath: string | undefined): string => {
   if (!imagePath) return '';
   if (imagePath.startsWith('http') || imagePath.startsWith('data:')) return imagePath;
@@ -478,7 +487,18 @@ class ApiClient {
     if (limit !== undefined) params.append('limit', limit.toString());
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/contacts${query}`);
-    return res.json();
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const normalized = normalizePaginatedArray(payload, page, limit || 50);
+    const byStage: Record<string, { count: number; dealValue: number }> = {};
+    payload.forEach((contact: any) => {
+      const stage = String(contact.stage || 'new');
+      if (!byStage[stage]) byStage[stage] = { count: 0, dealValue: 0 };
+      byStage[stage].count += 1;
+      byStage[stage].dealValue += Number(contact.dealValue || 0);
+    });
+    const totalPipeline = Object.entries(byStage).reduce((sum, [stage, value]) => sum + (stage !== 'won' && stage !== 'lost' ? value.dealValue : 0), 0);
+    return { data: normalized.items, total: normalized.total, page: normalized.page, limit: normalized.limit, totalPages: normalized.totalPages, summary: { totalLeads: normalized.total, totalPipeline, wonTotal: byStage.won?.dealValue || 0, byStage } };
   }
   async getContact(id: string): Promise<Contact | null> {
     const res = await this.request(`${API_BASE}/contacts/${id}`);
@@ -624,7 +644,13 @@ class ApiClient {
     if (actualLimit !== undefined) params.append('limit', actualLimit.toString());
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/products${query}`);
-    return res.json();
+    const payload = await res.json();
+    if (actualPage === undefined || !Array.isArray(payload)) return payload;
+    const safePage = Math.max(1, actualPage);
+    const safeLimit = Math.max(1, actualLimit || 50);
+    const total = payload.length;
+    const startIndex = (safePage - 1) * safeLimit;
+    return { data: payload.slice(startIndex, startIndex + safeLimit), total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
   }
   async getProduct(id: string): Promise<Product | null> {
     const res = await this.request(`${API_BASE}/products/${id}`);
@@ -858,7 +884,8 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/inventory-entries/consolidated?${params.toString()}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async getInventoryReconciliation(filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<any> {
     const params = new URLSearchParams();
@@ -963,7 +990,8 @@ class ApiClient {
     if (limit !== undefined) params.set('limit', String(limit));
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/manufacturing/quarantine${query}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async registerQuarantineLot(data: {
     herbName: string; botanicalName?: string; batchNo: string; supplierName: string;
@@ -1069,7 +1097,10 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/quotations?${params.toString()}`);
-    return res.json();
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const filtered = filter && filter !== 'all' ? payload.filter((item: any) => item.mode === filter) : payload;
+    return normalizePaginatedArray(filtered, page, limit || 25);
   }
   async getQuotation(id: string): Promise<Quotation | null> {
     const res = await this.request(`${API_BASE}/quotations/${id}`);
@@ -1135,7 +1166,8 @@ class ApiClient {
     params.set('page', String(page));
     params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/sales-returns?${params.toString()}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createSalesReturn(data: any, idempotencyKey?: string): Promise<any> {
     const res = await this.request(`${API_BASE}/sales-returns`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('sales-return') }, body: JSON.stringify(data) });
@@ -1228,7 +1260,8 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/inventory-entries?${params.toString()}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async getFinishedGoodsExpiryAlerts(days = 30): Promise<{ alerts: ExpiryAlert[]; total: number; expiredCount: number; expiringSoonCount: number }> {
     const res = await this.request(`${API_BASE}/inventory-entries/expiry-alerts?days=${days}`);
@@ -1265,7 +1298,14 @@ class ApiClient {
     if (limit !== undefined) params.set('limit', String(limit));
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/payments${query}`);
-    return res.json();
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const summary = payload.reduce((totals: { receive: number; make: number }, payment: any) => {
+      if (payment.type === 'receive') totals.receive += Number(payment.amount || 0);
+      if (payment.type === 'make') totals.make += Number(payment.amount || 0);
+      return totals;
+    }, { receive: 0, make: 0 });
+    return { ...normalizePaginatedArray(payload, page, limit || 50), summary };
   }
   async createPayment(data: Partial<Payment>, idempotencyKey?: string): Promise<Payment> {
     const res = await this.request(`${API_BASE}/payments`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('payment') }, body: JSON.stringify(data) });
@@ -1287,7 +1327,14 @@ class ApiClient {
     if (status) params.set('status', status);
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/queries${query}`);
-    return res.json();
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const needle = (search || '').trim().toLowerCase();
+    const searched = payload.filter((item: any) => !needle || [item.name, item.email, item.phone, item.productName, item.query].some(value => String(value || '').toLowerCase().includes(needle)));
+    const statusCounts: Record<string, number> = { all: searched.length, pending: 0, contacted: 0, converted: 0, closed: 0 };
+    searched.forEach((item: any) => { if (typeof item.status === 'string' && item.status in statusCounts && item.status !== 'all') statusCounts[item.status] += 1; });
+    const filtered = status && status !== 'all' ? searched.filter((item: any) => item.status === status) : searched;
+    return { ...normalizePaginatedArray(filtered, page, limit || 50), statusCounts };
   }
   async updateQueryStatus(id: string, status: string): Promise<ProductQuery> {
     const res = await this.request(`${API_BASE}/queries/${id}/status`, {
@@ -1388,7 +1435,8 @@ class ApiClient {
     if (eligibleForQuarantine) params.set('eligibleForQuarantine', 'true');
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/raw-materials/entries${query}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async inwardRawMaterial(data: { rawMaterialId: string; batchNo: string; qty: number; purchaseRate: number; vendorId?: string; vendorName?: string; expiryDate?: string }, idempotencyKey?: string): Promise<RawMaterialEntry> {
     const res = await this.request(`${API_BASE}/raw-materials/entries`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('raw-material-entry') }, body: JSON.stringify(data) });
@@ -1833,7 +1881,8 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/complaints?${params.toString()}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createComplaint(data: Partial<Complaint>): Promise<Complaint> {
     const res = await this.request(`${API_BASE}/complaints`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('complaint-create') }, body: JSON.stringify(data) });
@@ -1854,7 +1903,8 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/samples?${params.toString()}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createSample(data: Partial<Sample>): Promise<Sample> {
     const res = await this.request(`${API_BASE}/samples`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('sample-create') }, body: JSON.stringify(data) });
@@ -1922,7 +1972,12 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/dispatches?${params.toString()}`);
-    return res.json();
+    const payload = await res.json();
+    if (page === undefined || !Array.isArray(payload)) return payload;
+    const statusCounts: Record<string, number> = { dispatched: 0, in_transit: 0, delivered: 0, returned: 0 };
+    payload.forEach((item: any) => { if (typeof item.status === 'string' && item.status in statusCounts) statusCounts[item.status] += 1; });
+    const dispatchedChallanIds = Array.from(new Set(payload.map((item: any) => item.challanId?._id || item.challanId).filter(Boolean).map(String)));
+    return { ...normalizePaginatedArray(payload, page, limit || 25), dispatchedChallanIds, statusCounts };
   }
   async createDispatch(data: Partial<Dispatch>, idempotencyKey?: string): Promise<Dispatch> {
     const res = await this.request(`${API_BASE}/dispatches`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('dispatch') }, body: JSON.stringify(data) });
@@ -1944,7 +1999,8 @@ class ApiClient {
     if (limit !== undefined) params.set('limit', String(limit));
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/dispatches/dead-stock${query}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
 
   // ─── Doctor API Methods ───
@@ -2071,7 +2127,8 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createMR(data: Partial<MedicalRepresentative>): Promise<MedicalRepresentative> {
     const res = await this.request(`${API_BASE}/medical-reps`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('mr-create') }, body: JSON.stringify(data) });
@@ -2095,7 +2152,8 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/assignments?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
   }
   async createMrAssignment(mrId: string, data: Partial<MrAssignment>): Promise<MrAssignment> {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/assignments`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-assignment-create-${mrId}`) }, body: JSON.stringify(data) });
@@ -2116,7 +2174,8 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/attendance?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async mrCheckIn(mrId: string, data: { latitude?: number; longitude?: number; photo?: string; location?: string; startKmReading?: number }): Promise<MrDailyLog> {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/checkin`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-checkin-${mrId}`) }, body: JSON.stringify(data) });
@@ -2133,7 +2192,8 @@ class ApiClient {
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/visits?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 100) : payload;
   }
   async createMrVisit(mrId: string, data: Partial<MrVisit>): Promise<MrVisit> {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/visits`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-visit-create-${mrId}`) }, body: JSON.stringify(data) });
@@ -2162,7 +2222,8 @@ class ApiClient {
     if (limit !== undefined) params.set('limit', String(limit));
     if (status) params.set('status', status);
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/expenses?${params}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 100) : payload;
   }
   async createMrExpense(mrId: string, data: Partial<MrExpense>): Promise<MrExpense> {
     const res = await this.request(`${API_BASE}/medical-reps/${mrId}/expenses`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-create-${mrId}`) }, body: JSON.stringify(data) });
@@ -2204,7 +2265,8 @@ class ApiClient {
     if (limit !== undefined) params.set('limit', String(limit));
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/campaigns${query}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async getCampaign(id: string): Promise<Campaign> {
     const res = await this.request(`${API_BASE}/campaigns/${id}`);
@@ -2247,7 +2309,8 @@ class ApiClient {
     if (limit !== undefined) params.set('limit', String(limit));
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/inventory/transfers${query}`);
-    return res.json();
+    const payload = await res.json();
+    return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
   }
   async createStockTransfer(data: Partial<StockTransfer>): Promise<StockTransfer> {
     const res = await this.request(`${API_BASE}/inventory/transfers`, {

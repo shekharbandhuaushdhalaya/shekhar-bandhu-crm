@@ -43,7 +43,8 @@ export default function SalesReturnsPage() {
       setError('');
       const [result, challanRows] = await Promise.all([api.getSalesReturns('all', page, 25), api.getChallans()]);
       if (requestId !== loadRequestSequence.current) return;
-      const rows = result?.items || [];
+      // Accept both the paginated shape and a plain array (older API deployments).
+      const rows = Array.isArray(result) ? result : (result?.items || []);
       setReturns(previous => page === 1 ? rows : [...previous, ...rows.filter((row: any) => !previous.some(existing => existing._id === row._id))]);
       setTotalPages(Math.max(1, result?.totalPages || 1));
       setChallans((Array.isArray(challanRows) ? challanRows : []).filter((c: any) =>

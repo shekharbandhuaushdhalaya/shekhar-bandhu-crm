@@ -46,6 +46,10 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
         filter[field] = new mongoose.Types.ObjectId(value);
       }
     }
+    // Callers that do not ask for a page keep getting the plain array (backwards compatible).
+    if (req.query.page === undefined && req.query.limit === undefined) {
+      return res.json(await SalesReturn.find(filter).sort({ createdAt: -1 }).lean());
+    }
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const [items, total] = await Promise.all([
