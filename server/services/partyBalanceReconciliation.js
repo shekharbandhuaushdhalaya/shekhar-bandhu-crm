@@ -42,6 +42,7 @@ function reconcilePartyBalances({ customers = [], vendors = [], invoices = [], p
 
   for (const invoice of invoices) {
     if (invoice.isFinalized !== true) continue;
+    if (!includeCash && invoice.mode === 'cash') continue;
     const type = invoice.type === 'sale' ? 'Customer' : invoice.type === 'purchase' ? 'Vendor' : null;
     const id = type === 'Customer' ? invoice.customerId : type === 'Vendor' ? invoice.vendorId : null;
     if (!type || !id) { orphanReferenceCount += 1; continue; }
@@ -51,6 +52,7 @@ function reconcilePartyBalances({ customers = [], vendors = [], invoices = [], p
 
   for (const payment of payments) {
     if (payment.status === 'reversed') continue;
+    if (!includeCash && payment.mode === 'cash') continue;
     const type = payment.partyType;
     const direction = type === 'Customer'
       ? (payment.type === 'receive' ? -1 : payment.type === 'make' ? 1 : null)
@@ -69,6 +71,7 @@ function reconcilePartyBalances({ customers = [], vendors = [], invoices = [], p
     const direction = note.type === 'credit_note' ? -1 : note.type === 'debit_note' ? 1 : null;
     if (direction == null) { orphanReferenceCount += 1; continue; }
     const linkedInvoice = note.invoiceId ? invoiceById.get(String(note.invoiceId)) : null;
+    if (!includeCash && note.partyType === 'Customer' && linkedInvoice && linkedInvoice.mode === 'cash') continue;
     const field = note.partyType === 'Customer' && linkedInvoice && linkedInvoice.mode === 'cash' ? 'cashBalance' : 'regularBalance';
     const amount = money(note.totalAmount);
     if (amount == null || amount < 0) { invalidAmountCount += 1; continue; }
