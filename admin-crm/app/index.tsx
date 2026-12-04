@@ -539,6 +539,7 @@ function FullMrAnalyticsTab() {
   const styles = useStyles(createStyles);
   const [mrDashboard, setMrDashboard] = useState<MrDashboardSummary | null>(null);
   const [dateRange, setDateRange] = useState('thisMonth');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
@@ -558,7 +559,11 @@ function FullMrAnalyticsTab() {
       }
       const data = await api.getMrDashboard(from, to);
       setMrDashboard(data);
-    } catch (_) {}
+      setLoadError(null);
+    } catch (error) {
+      console.error('Error loading MR field analytics:', error);
+      setLoadError('MR field analytics could not be loaded. Check your connection and try again.');
+    }
   }, [dateRange]);
 
   useEffect(() => {
@@ -567,8 +572,20 @@ function FullMrAnalyticsTab() {
 
   if (!mrDashboard) {
     return (
-      <View style={{ padding: 24, alignItems: 'center' }}>
-        <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading MR Field Analytics...</Text>
+      <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+        {loadError ? (
+          <>
+            <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>{loadError}</Text>
+            <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ padding: 8 }}>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading MR Field Analytics...</Text>
+          </>
+        )}
       </View>
     );
   }
@@ -577,6 +594,13 @@ function FullMrAnalyticsTab() {
 
   return (
     <View style={{ gap: 16 }}>
+      {loadError ? (
+        <Panel title="MR field analytics may be out of date" subtitle={loadError}>
+          <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+          </TouchableOpacity>
+        </Panel>
+      ) : null}
       {/* Quick Navigation Banner to MR Attendance & Field Logs */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30', flexWrap: 'wrap', gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 240 }}>
