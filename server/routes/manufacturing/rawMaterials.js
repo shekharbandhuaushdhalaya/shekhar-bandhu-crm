@@ -121,8 +121,8 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       ]
     } : {};
 
-    const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
+    const pageNum = Number.parseInt(page, 10);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 50));
     const isPaginated = !isNaN(pageNum) && pageNum > 0;
 
     const rawMaterialFields = 'name sku unit materialType packagingType materialGrade specification category isScheduleE1 minReorder cleaningLossPercent botanicalName acceptedScientificName family genus species botanicalAuthority taxonomicRank taxonomicStatus botanicalSynonyms commonNames taxonomySource taxonomyVerifiedAt therapeuticUses rasa virya vipaka guna dosage botanicalDescription partUsed pharmacopoeialStandard monographRef createdAt updatedAt';
