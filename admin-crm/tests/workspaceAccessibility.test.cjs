@@ -69,3 +69,20 @@ test('sales, pipeline and quotation load errors are announced', () => {
     assert.match(route, /<Text accessibilityRole="alert"[^>]*>\{loadError\}<\/Text>/, relativePath);
   }
 });
+
+test('every raw native Modal in app screens defines an Android back-dismiss handler', () => {
+  const appRoot = path.join(__dirname, '../app');
+  const visit = (directory) => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return visit(fullPath);
+    return entry.isFile() && /\.tsx?$/.test(entry.name) ? [fullPath] : [];
+  });
+
+  for (const filePath of visit(appRoot)) {
+    const screen = fs.readFileSync(filePath, 'utf8');
+    const modalTags = [...screen.matchAll(/<Modal\b[^>]*>/gs)];
+    for (const match of modalTags) {
+      assert.match(match[0], /onRequestClose\s*=/, path.relative(appRoot, filePath));
+    }
+  }
+});
