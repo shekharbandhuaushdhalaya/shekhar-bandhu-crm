@@ -18,6 +18,7 @@ describe('sales order list query safeguards', () => {
     const handler = route.slice(route.indexOf("router.get('/',"), route.indexOf("router.patch('/:id/status'"));
     expect(handler).toContain("code: 'INVALID_ORDER_PAGINATION'");
     expect(handler).toContain('limit > 100');
+    expect(handler).toContain('/^[1-9]\\d*$/');
     expect(handler).toContain('const paginate = req.query.page !== undefined || req.query.limit !== undefined');
     expect(handler).toContain('if (!paginate) return res.json(data)');
     expect(handler).toContain('Order.countDocuments(filter)');
