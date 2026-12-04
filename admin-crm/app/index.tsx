@@ -646,7 +646,7 @@ function FullMrAnalyticsTab() {
                 borderRadius: Radius.sm,
                 backgroundColor: dateRange === d.id ? colors.primary : 'transparent'
               }}
-              onPress={() => setDateRange(d.id)}
+              onPress={() => setDateRange(d.id as typeof dateRange)}
             >
               <Text style={{ ...Typography.bodySm, fontWeight: '700', color: dateRange === d.id ? '#fff' : colors.text.secondary }}>
                 {d.label}
