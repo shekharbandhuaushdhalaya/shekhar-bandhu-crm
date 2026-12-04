@@ -81,3 +81,10 @@ test('period summary applies finalized taxable-base credit/debit note adjustment
   assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Vendor', 'credit_note'\)/);
   assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Vendor', 'debit_note'\)/);
 });
+
+test('dashboard collections and vendor payments use the selected period and payment permission', () => {
+  assert.match(source, /api\.getPaymentSummary\(from!, to!\)/);
+  assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Collections"/);
+  assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Vendor payments"/);
+  assert.match(source, /Financial period:/);
+});
