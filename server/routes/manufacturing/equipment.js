@@ -57,6 +57,9 @@ router.post('/:id/calibrate', authorize('manufacturing:edit'), idempotency, asyn
     if (!certificateNo || !String(certificateNo).trim() || !certificateRef || !String(certificateRef).trim() || !calibratedOn || !nextCalibrationDue) {
       return res.status(400).json({ error: 'Certificate number, certificate evidence reference, calibration date and next due date are required' });
     }
+    if (String(certificateNo).trim().length > 120 || String(certificateRef).trim().length > 500 || String(notes || '').length > 2000) {
+      return res.status(400).json({ error: 'Certificate number, evidence reference or notes exceed the permitted length' });
+    }
     const calibrationDate = new Date(calibratedOn), nextDue = new Date(nextCalibrationDue), now = new Date();
     if (Number.isNaN(calibrationDate.getTime()) || Number.isNaN(nextDue.getTime()) || calibrationDate > now || nextDue <= now || nextDue <= calibrationDate) {
       return res.status(400).json({ error: 'Calibration dates must be valid; calibration cannot be future-dated and next due must be in the future' });
@@ -74,7 +77,10 @@ router.post('/:id/calibrate', authorize('manufacturing:edit'), idempotency, asyn
     await item.save();
     if (req.io) req.io.emit('equipment_updated', { type: 'calibration_submitted', id: item._id });
     res.status(201).json(item);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) {
+    if (err && err.name === 'VersionError') return res.status(409).json({ error: 'Equipment changed during calibration submission; reload and retry', code: 'EQUIPMENT_CONCURRENT_UPDATE' });
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // Independent reviewer verifies the recorded certificate reference before equipment activation.
@@ -97,7 +103,8 @@ router.patch('/:id/calibrations/:index/verify', authorize('manufacturing:edit'),
     log.verifiedBy = req.user.id;
     log.verifiedByName = req.user.name;
     log.verifiedAt = now;
-    log.verificationNotes = req.body.notes || '';
+    if (String(req.body.notes || '').length > 2000) return res.status(400).json({ error: 'Calibration verification notes must not exceed 2000 characters' });
+    log.verificationNotes = String(req.body.notes || '').trim();
     if (disposition === 'verified') {
       item.status = 'active';
       item.calibrationDueDate = log.nextDue;
@@ -108,7 +115,10 @@ router.patch('/:id/calibrations/:index/verify', authorize('manufacturing:edit'),
     await item.save();
     if (req.io) req.io.emit('equipment_updated', { type: 'calibration_reviewed', id: item._id });
     res.json(item);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) {
+    if (err && err.name === 'VersionError') return res.status(409).json({ error: 'Equipment changed during calibration review; reload and retry', code: 'EQUIPMENT_CONCURRENT_UPDATE' });
+    res.status(400).json({ error: err.message });
+  }
 });
 
 router.post('/:id/maintenance', authorize('manufacturing:edit'), idempotency, async (req, res) => {
