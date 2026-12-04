@@ -9,7 +9,8 @@ import { api, DashboardStats, Activity, Contact, Product, Invoice, Challan, Cons
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
-import { getDashboardDateBounds, DashboardDateRange } from '../utils/dashboardDateRanges';
+import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
+import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
 import { sumPartyBalances } from '../utils/dashboardFinancials';
