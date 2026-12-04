@@ -26,9 +26,10 @@ test('monthly sales financial-year selector exposes expanded and selected access
   assert.match(source, /accessibilityState=\{\{ selected: activeFY === fy \}\}/);
 });
 
-test('dashboard valuation uses the latest finalized purchase rate by invoice date', () => {
-  assert.match(source, /const purchaseRatesMap = getLatestPurchaseRates\(purchs\)/);
-  assert.doesNotMatch(source, /purchaseRatesMap\[item\.productId\] = rate/);
+test('dashboard COGS uses date-effective finalized purchase rates for each sale', () => {
+  assert.match(source, /getFinalizedSalesCostEstimate\(sales, purchs\)/);
+  assert.match(source, /dashboardCostEstimate/);
+  assert.doesNotMatch(source, /getLatestPurchaseRates\(purchs\)/);
 });
 
 test('dashboard labels gross profit as an estimate when COGS uses invoice-derived rates', () => {
@@ -45,7 +46,7 @@ test('overlapping dashboard refreshes cannot overwrite newer results', () => {
 
 test('dashboard revenue uses taxable invoice base and handles populated product references', () => {
   assert.match(source, /getFinalizedSalesRevenue\(sales\)/);
-  assert.match(source, /getProductId\(item\.productId\)/);
+  assert.match(source, /getFinalizedSalesCostEstimate\(sales, purchs\)/);
   assert.match(source, /label="Net purchase-cost estimate"/);
   assert.match(source, /Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption/);
 });
