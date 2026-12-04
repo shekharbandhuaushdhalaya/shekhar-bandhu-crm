@@ -258,10 +258,24 @@ router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async 
     const paginated = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const { from, to } = req.query;
+    if ((from && !to) || (!from && to)) {
+      return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
+    }
+    let invoiceDateFilter = {};
+    if (from && to) {
+      const fromDate = new Date(from);
+      const toDate = new Date(to);
+      if (!Number.isFinite(fromDate.getTime()) || !Number.isFinite(toDate.getTime()) || fromDate > toDate) {
+        return res.status(400).json({ error: 'A valid invoice date range is required', code: 'INVALID_DATE_RANGE' });
+      }
+      invoiceDateFilter = { date: { $gte: fromDate, $lte: toDate } };
+    }
     const unpaidInvoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
-      status: { $ne: 'paid' }
+      status: { $ne: 'paid' },
+      ...invoiceDateFilter
     }).sort({ date: -1 }).lean();
 
     const now = new Date();
