@@ -10,7 +10,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
-import { getLatestPurchaseRates } from '../utils/dashboardValuation';
+import { getLatestPurchaseRates, getProductId } from '../utils/dashboardValuation';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
 import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
@@ -1195,8 +1195,9 @@ export default function DashboardScreen() {
               const pcs = getItemTotalPieces(item);
               
               let purchasePrice = 0;
-              if (item.productId && purchaseRatesMap[item.productId] !== undefined) {
-                purchasePrice = purchaseRatesMap[item.productId];
+              const productId = getProductId(item.productId);
+              if (productId && purchaseRatesMap[productId] !== undefined) {
+                purchasePrice = purchaseRatesMap[productId];
               } else {
                 purchasePrice = 0; // Fixed: Do not fallback to selling price (product.price) for COGS
               }
@@ -1230,7 +1231,7 @@ export default function DashboardScreen() {
         const volSum = custs.reduce((sum: number, cust: any) => sum + (cust.salesVolume || 0), 0);
         
         // Base Revenue and COGS
-        const baseRevenueSum = sales.reduce((sum: number, s: any) => sum + (s.isFinalized ? s.amount || 0 : 0), 0);
+        const baseRevenueSum = sales.reduce((sum: number, s: any) => sum + (s.isFinalized ? Number(s.baseAmount ?? s.amount ?? 0) : 0), 0);
         const baseCogsSum = saleInvoiceSub;
 
         // Adjusted Revenue and COGS (Credit Notes reduce, Debit Notes increase)
@@ -1454,11 +1455,11 @@ export default function DashboardScreen() {
                 />
                 {perm.can('report:view') ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated gross profit" accessibilityLabel={`Estimated gross profit ₹${grossProfit.toLocaleString('en-IN')}`} onPress={() => router.push('/reports')} />
+                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${grossProfit.toLocaleString('en-IN')}`} onPress={() => router.push('/reports')} />
                 </> : null}
                 {perm.can('report:view') ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={`₹${assetValue.toLocaleString('en-IN')}`} label="Estimated stock value" accessibilityLabel={`Estimated stock value ₹${assetValue.toLocaleString('en-IN')}, invoice-based estimate`} onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
+                  <DashboardPulseMetric value={`₹${assetValue.toLocaleString('en-IN')}`} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ₹${assetValue.toLocaleString('en-IN')}, purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption`} onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
                 </> : null}
               </View>
             </Panel> : null}
