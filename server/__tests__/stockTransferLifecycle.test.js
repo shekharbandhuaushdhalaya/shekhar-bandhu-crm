@@ -49,7 +49,7 @@ describe('stock transfer approval lifecycle', () => {
       transferRoute.indexOf("// PATCH /api/inventory/transfers/:id/reject")
     );
     expect(handler.indexOf('assertCanApproveStockTransfer(transfer)'))
-      .toBeLessThan(handler.indexOf('transfer.approvedBy ='));
+      .toBeLessThan(handler.indexOf('StockTransfer.findOneAndUpdate('));
     expect(handler).toContain("res.status(err.statusCode || 409)");
   });
 });
@@ -90,7 +90,7 @@ describe('stock transfer rejection lifecycle', () => {
       transferRoute.indexOf('// PATCH /api/inventory/transfers/:id/ship')
     );
     expect(handler.indexOf('assertCanRejectStockTransfer(transfer)'))
-      .toBeLessThan(handler.indexOf("transfer.status = 'cancelled'"));
+      .toBeLessThan(handler.indexOf('StockTransfer.findOneAndUpdate('));
     expect(handler).toContain('err.statusCode || 500');
     expect(handler).toContain('getStockTransferRejectionReason(req.body)');
   });
