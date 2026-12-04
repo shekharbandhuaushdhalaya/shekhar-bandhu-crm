@@ -26,7 +26,7 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
       {items.map((item, index) => (
         <React.Fragment key={index}>
           {index > 0 && <Ionicons name="chevron-forward" size={14} color={colors.text.muted} style={{ marginHorizontal: 6 }} />}
-          <TouchableOpacity onPress={item.onPress} disabled={!item.onPress}>
+          <TouchableOpacity onPress={item.onPress} disabled={!item.onPress} accessibilityRole={item.onPress ? 'link' : 'text'} accessibilityLabel={item.label}>
             <Text style={{ ...Typography.bodySm, fontWeight: item.onPress ? '500' : '600', color: item.onPress ? colors.text.secondary : colors.text.primary }}>
               {item.label}
             </Text>
@@ -45,7 +45,7 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
       {tabs.map((tab) => {
         const active = tab.id === value;
         return (
-          <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
+          <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
             {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={16} color={active ? colors.primary : colors.text.muted} /> : null}
             <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
             {typeof tab.badge === 'number' && tab.badge > 0 ? (
@@ -108,7 +108,7 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
       <Text style={styles.emptyTitle}>{title}</Text>
       {message ? <Text style={styles.emptyMessage}>{message}</Text> : null}
       {actionLabel && onAction ? (
-        <TouchableOpacity style={{ marginTop: 16, backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 }} onPress={onAction}>
+        <TouchableOpacity style={{ marginTop: 16, backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 }} onPress={onAction} accessibilityRole="button" accessibilityLabel={actionLabel}>
           <Text style={{ ...Typography.bodySm, color: '#FFFFFF', fontWeight: '600' }}>{actionLabel}</Text>
         </TouchableOpacity>
       ) : null}
