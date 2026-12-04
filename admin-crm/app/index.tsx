@@ -750,7 +750,7 @@ function FullMrAnalyticsTab() {
   );
 }
 
-function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange, onDateRangeChange }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void; dateRange: DashboardDateRange; onDateRangeChange: (range: DashboardDateRange) => void }) {
+function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange, onDateRangeChange, snapshotDate, onSnapshotDateChange }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void; dateRange: DashboardDateRange; onDateRangeChange: (range: DashboardDateRange) => void; snapshotDate: string | null; onSnapshotDateChange: (date: string | null) => void }) {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
   const { colors } = useTheme();
@@ -809,7 +809,19 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
           </Pressable>
         ))}
       </View>
-      <Text style={{ ...Typography.caption, color: colors.text.muted }}>Batch counts, yield and waste use the selected batch start window. Stock valuations show current on-hand estimates and are not date-filtered.</Text>
+      <Panel title="Stock valuation history" subtitle="Choose a recorded daily snapshot. Historical values exist only for days when manufacturing analytics captured a snapshot; no historical stock is backfilled.">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Show current stock valuation" accessibilityState={{ selected: snapshotDate === null }} onPress={() => onSnapshotDateChange(null)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: snapshotDate === null ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === null ? colors.primary : colors.border }}>
+            <Text style={{ ...Typography.caption, color: snapshotDate === null ? '#fff' : colors.text.secondary, fontWeight: '700' }}>Current</Text>
+          </Pressable>
+          {(mfgAnalytics?.stockSnapshots || []).map((snapshot: any) => (
+            <Pressable key={snapshot.dateString} accessibilityRole="button" accessibilityLabel={"Show stock valuation snapshot for " + snapshot.dateString} accessibilityState={{ selected: snapshotDate === snapshot.dateString }} onPress={() => onSnapshotDateChange(snapshot.dateString)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: snapshotDate === snapshot.dateString ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === snapshot.dateString ? colors.primary : colors.border }}>
+              <Text style={{ ...Typography.caption, color: snapshotDate === snapshot.dateString ? '#fff' : colors.text.secondary, fontWeight: '700' }}>{snapshot.dateString}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 8 }}>Valuation date: {mfgAnalytics?.stockSnapshotDate || 'Current live stock'}. Batch counts, yield and waste continue to use the selected batch-start window above.</Text>
+      </Panel>
 
       <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16 }}>
         {/* Raw Materials Valuation */}
@@ -1213,6 +1225,7 @@ export default function DashboardScreen() {
   const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlert[]>([]);
   const [expiryAlertDays, setExpiryAlertDays] = useState<30 | 60 | 90>(60);
   const [mfgDateRange, setMfgDateRange] = useState<DashboardDateRange>('thisMonth');
+  const [mfgStockSnapshotDate, setMfgStockSnapshotDate] = useState<string | null>(null);
   const [expiryAlertsLoading, setExpiryAlertsLoading] = useState(true);
   const [deferredLoaded, setDeferredLoaded] = useState({ mfg: false, marketing: false, expiry: false });
   const [deferredErrors, setDeferredErrors] = useState<{ mfg: string | null; marketing: string | null; expiry: string | null }>({ mfg: null, marketing: null, expiry: null });
@@ -1350,7 +1363,7 @@ export default function DashboardScreen() {
         try {
           const { from, to } = getDashboardDateBounds(mfgDateRange);
           setMfgAnalytics(null);
-          const data = await api.getManufacturingAnalytics(from, to);
+          const data = await api.getManufacturingAnalytics(from, to, mfgStockSnapshotDate || undefined);
           if (!cancelled) {
             setMfgAnalytics(data);
             setDeferredErrors((value) => ({ ...value, mfg: null }));
@@ -1651,6 +1664,14 @@ export default function DashboardScreen() {
             error={deferredErrors.mfg}
             onRetry={() => retryDeferredLoad('mfg')}
             dateRange={mfgDateRange}
+            snapshotDate={mfgStockSnapshotDate}
+            onSnapshotDateChange={(date) => {
+              if (date === mfgStockSnapshotDate) return;
+              setMfgStockSnapshotDate(date);
+              setMfgAnalytics(null);
+              setDeferredErrors((value) => ({ ...value, mfg: null }));
+              setDeferredLoaded((value) => ({ ...value, mfg: false }));
+            }}
             onDateRangeChange={(range) => {
               if (range === mfgDateRange) return;
               setMfgDateRange(range);
