@@ -7,6 +7,7 @@ const { authorize } = require('../../middleware/authorize');
 const { withTransaction } = require('../../utils/withTransaction');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const idempotency = require('../../middleware/requiredIdempotency');
+const { normalizeStocktakeInput, assertStocktakeCanComplete } = require('../../utils/stocktakeLifecycle');
 
 const router = express.Router();
 
@@ -27,46 +28,22 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 // POST /api/stocktakes — Initiate cycle count / stocktake
 router.post('/', authorize('inventory:create'), idempotency, async (req, res) => {
   try {
-    const { warehouseId, warehouseName, items, notes } = req.body;
-    if (!warehouseId || !warehouseName || !items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ error: 'warehouseId, warehouseName, and items array are required' });
-    }
-
+    const normalized = normalizeStocktakeInput(req.body);
     const fy = new Date().getFullYear() % 100 + '-' + (new Date().getFullYear() + 1) % 100;
     const stocktakeNo = await generateAtomicDocumentNumber(`stocktakeNo_${fy}`, `STK/${fy}/`, 5);
 
-    let totalVarianceBoxes = 0;
-    const processedItems = items.map(it => {
-      const expectedQty = Number(it.expectedQty || 0);
-      const countedQty = Number(it.countedQty || 0);
-      const varianceQty = countedQty - expectedQty;
-      totalVarianceBoxes += varianceQty;
-      return {
-        productId: it.productId,
-        productName: it.productName || 'Product',
-        batchNo: it.batchNo || '',
-        expectedQty,
-        countedQty,
-        varianceQty,
-        notes: it.notes || ''
-      };
-    });
-
     const stocktake = await Stocktake.create({
       stocktakeNo,
-      warehouseId,
-      warehouseName,
+      ...normalized,
       date: new Date(),
-      items: processedItems,
-      totalVarianceBoxes,
       status: 'draft',
       performedBy: req.user ? req.user.name : 'Stock Counter',
-      notes: notes || ''
+      notes: typeof req.body.notes === 'string' ? req.body.notes.trim().slice(0, 1000) : ''
     });
 
     res.status(201).json(stocktake);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(err.status || 400).json({ error: err.message, code: err.code || 'STOCKTAKE_CREATE_FAILED' });
   }
 });
 
@@ -77,8 +54,7 @@ router.patch('/:id/complete', authorize('inventory:edit'), idempotency, async (r
   try {
     const completed = await withTransaction(async session => {
       const stocktake = await Stocktake.findById(req.params.id).session(session);
-      if (!stocktake) throw Object.assign(new Error('Stocktake run not found'), { status: 404, code: 'STOCKTAKE_NOT_FOUND' });
-      if (stocktake.status === 'completed') throw Object.assign(new Error('Stocktake is already completed'), { status: 409, code: 'STOCKTAKE_ALREADY_COMPLETED' });
+      assertStocktakeCanComplete(stocktake);
 
       for (let idx = 0; idx < (stocktake.items || []).length; idx += 1) {
         const item = stocktake.items[idx];
