@@ -23,8 +23,8 @@ router.get('/', authorize('quotation:view'), async (req, res) => {
     if (unsupportedKey) return res.status(400).json({ error: `Unsupported quotation filter: ${unsupportedKey}`, code: 'INVALID_QUOTATION_FILTER' });
 
     const { search, filter: mode } = req.query;
-    if (search !== undefined && typeof search !== 'string') {
-      return res.status(400).json({ error: 'Quotation search must be plain text', code: 'INVALID_QUOTATION_SEARCH' });
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
+      return res.status(400).json({ error: 'Quotation search must be plain text of at most 100 characters', code: 'INVALID_QUOTATION_SEARCH' });
     }
     if (mode !== undefined && (typeof mode !== 'string' || !['all', 'regular', 'pakka', 'cash'].includes(mode))) {
       return res.status(400).json({ error: 'Invalid quotation mode filter', code: 'INVALID_QUOTATION_MODE' });
@@ -50,7 +50,7 @@ router.get('/', authorize('quotation:view'), async (req, res) => {
     const filter = {};
     if (mode && mode !== 'all') filter.mode = mode;
 
-    const safeSearch = search.trim().slice(0, 100);
+    const safeSearch = (search || '').trim();
     if (safeSearch) {
       const pattern = escapeRegex(safeSearch);
       filter.$or = [
