@@ -63,7 +63,15 @@ describe('Dashboard Analytics Aggregation API', () => {
       { $match: { orderChannel: 'website', status: { $nin: ['draft', 'cancelled'] } } },
       { $group: { _id: null, totalSales: { $sum: { $ifNull: ['$totalAmount', 0] } } } },
     ]);
-    expect(Task.countDocuments).toHaveBeenCalledWith({ completed: { $ne: true } });
+    expect(Order.countDocuments).toHaveBeenNthCalledWith(1, {
+      orderChannel: 'website',
+      status: { $in: ['pending', 'processing', 'partially_fulfilled'] },
+    });
+    expect(Order.countDocuments).toHaveBeenNthCalledWith(2, {
+      orderChannel: 'website',
+      status: 'delivered',
+    });
+        expect(Task.countDocuments).toHaveBeenCalledWith({ completed: { $ne: true } });
   }, 15000);
 
   it('GET /api/dashboard/activities returns sorted recent activities with bounded limit', async () => {
