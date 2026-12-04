@@ -22,6 +22,10 @@ describe('Manufacturing dashboard date-range controls', () => {
     expect(apiSource).toContain("params.set('from', from)");
     expect(apiSource).toContain("params.set('to', to)");
     expect(apiSource).toContain("params.set('snapshotDate', snapshotDate)");
+    expect(apiSource).toContain('getProductionMaterialConsumptionReconciliation(from?: string, to?: string, limit = 500)');
+    expect(dashboardSource).toContain('Production material reconciliation');
+    expect(dashboardSource).toContain('getProductionMaterialConsumptionReconciliation(from, to)');
+    expect(dashboardSource).toContain('materialConsumptionReconciliation?.discrepancyBatches');
     expect(dashboardSource).toContain('Stock valuation history');
     expect(dashboardSource).toContain('Show current stock valuation');
     expect(dashboardSource).toContain('mfgStockSnapshotDate');
