@@ -26,6 +26,7 @@ import { getSocket } from '../utils/socket';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
 import { APP_ROUTES, getRouteTitle } from '../constants/routes';
+import PublicBatchVerificationScreen from '../components/PublicBatchVerificationScreen';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -365,6 +366,11 @@ function MainLayout() {
   }));
   const drawerBackdropStyle = useAnimatedStyle(() => ({ opacity: drawerProgress.value }));
 
+  // Public QR verification must remain reachable for consumers without an account.
+  if (pathname.startsWith('/verify/batch/')) {
+    return <PublicBatchVerificationScreen />;
+  }
+
   if (loading) {
     return <AyurvedicLoader message="शेखर बंधु औषधालय में आपका स्वागत है" />;
   }
@@ -502,6 +508,7 @@ function MainLayout() {
             <Tabs.Screen name="mr-my-day" options={{ title: 'My Day', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'today' : 'today-outline'} size={size} color={color} /> }} />
             <Tabs.Screen name="doctors" options={{ href: null }} />
             <Tabs.Screen name="profile" options={{ href: null }} />
+            <Tabs.Screen name="verify/batch/[token]" options={{ href: null }} />
             <Tabs.Screen name="campaigns" options={{ href: null }} />
           </Tabs>
           </ErrorBoundary>
