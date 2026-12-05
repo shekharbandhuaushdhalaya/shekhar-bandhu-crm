@@ -2131,14 +2131,15 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       missingEvidence: packagingIssues
     });
     const DeviationCapa = require('../../models/DeviationCapa');
-    const openQcDeviations = await DeviationCapa.find({
-      batchId: batch._id, deviationType: 'qc_failure', status: { $ne: 'closed' }
+    const openBatchDeviations = await DeviationCapa.find({
+      batchId: batch._id, status: { $ne: 'closed' }
     }).lean();
-    if (openQcDeviations.length) return res.status(409).json({
-      error: 'Open QC failure Deviation/CAPA records must be independently verified and closed before market release',
-      code: 'QC_DEVIATION_OPEN',
-      deviations: openQcDeviations.map(deviation => ({
-        id: deviation._id, deviationNo: deviation.deviationNo, sourceTestCode: deviation.sourceTestCode || ''
+    if (openBatchDeviations.length) return res.status(409).json({
+      error: 'All batch-linked deviations and CAPA records must be independently verified and closed before market release',
+      code: 'BATCH_DEVIATION_OPEN',
+      deviations: openBatchDeviations.map(deviation => ({
+        id: deviation._id, deviationNo: deviation.deviationNo,
+        deviationType: deviation.deviationType, sourceTestCode: deviation.sourceTestCode || ''
       }))
     });
     for (const phase of ['manufacturing', 'filling', 'packing']) {
@@ -2159,12 +2160,12 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
         $or: [{ releasedBy: null }, { releasedBy: { $exists: false } }]
       }).session(session);
       if (!current) throw Object.assign(new Error('Batch was released or changed concurrently; refresh and retry'), { code: 'BATCH_RELEASE_CONFLICT' });
-      const openQcDeviationsInTransaction = await DeviationCapa.find({
-        batchId: current._id, deviationType: 'qc_failure', status: { $ne: 'closed' }
+      const openBatchDeviationsInTransaction = await DeviationCapa.find({
+        batchId: current._id, status: { $ne: 'closed' }
       }).session(session).lean();
-      if (openQcDeviationsInTransaction.length) {
-        throw Object.assign(new Error('Open QC failure Deviation/CAPA records must be independently verified and closed before market release'), {
-          code: 'QC_DEVIATION_OPEN'
+      if (openBatchDeviationsInTransaction.length) {
+        throw Object.assign(new Error('All batch-linked deviations and CAPA records must be independently verified and closed before market release'), {
+          code: 'BATCH_DEVIATION_OPEN'
         });
       }
       current.releasedBy = req.user.id;
@@ -2185,7 +2186,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
 
     res.json(batch);
   } catch (err) {
-    res.status(['BATCH_RELEASE_CONFLICT', 'QC_DEVIATION_OPEN'].includes(err.code) ? 409 : 500).json({ error: err.message, code: err.code });
+    res.status(['BATCH_RELEASE_CONFLICT', 'BATCH_DEVIATION_OPEN'].includes(err.code) ? 409 : 500).json({ error: err.message, code: err.code });
   }
 });
 
