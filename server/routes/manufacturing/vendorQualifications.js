@@ -26,9 +26,16 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       return res.status(400).json({ error: 'Invalid supplier qualification status filter' });
     }
     const filter = {};
-    if (vendorId) filter.vendorId = vendorId;
-    if (status) filter.qualificationStatus = status;
-    if (rawMaterialId) filter.rawMaterialIds = rawMaterialId;
+    if (vendorId) filter.vendorId = new mongoose.Types.ObjectId(vendorId);
+    if (status) {
+      switch (status) {
+        case 'pending_verification': filter.qualificationStatus = 'pending_verification'; break;
+        case 'approved': filter.qualificationStatus = 'approved'; break;
+        case 'conditional': filter.qualificationStatus = 'conditional'; break;
+        case 'disqualified': filter.qualificationStatus = 'disqualified'; break;
+      }
+    }
+    if (rawMaterialId) filter.rawMaterialIds = new mongoose.Types.ObjectId(rawMaterialId);
     // Preserve the legacy array response while bounding the amount of audit history returned.
     const list = await VendorQualification.find(filter).sort({ auditDate: -1 }).limit(100).lean();
     res.json(list);
@@ -91,9 +98,9 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
       }
     }
     const normalizedDocuments = documents.map(doc => ({ name: doc.name.trim(), url: doc.url.trim() }));
-    const uniqueMaterialIds = normalizedMaterialIds;
+    const uniqueMaterialIds = normalizedMaterialIds.map((id) => new mongoose.Types.ObjectId(id));
     const [vendor, materials] = await Promise.all([
-      Vendor.findById(vendorId).select('name company').lean(),
+      Vendor.findById(new mongoose.Types.ObjectId(vendorId)).select('name company').lean(),
       RawMaterial.find({ _id: { $in: uniqueMaterialIds } }).select('_id').lean()
     ]);
     if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
@@ -102,7 +109,7 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
     }
 
     const record = await VendorQualification.create({
-      vendorId,
+      vendorId: new mongoose.Types.ObjectId(vendorId),
       vendorName: vendor.company || vendor.name || 'Unnamed vendor',
       qualificationStatus: 'pending_verification',
       proposedQualificationStatus: qualificationStatus,
