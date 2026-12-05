@@ -165,8 +165,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             </table>
 
             <div class="qr-label">
-              \${bmrReport.batchVerificationQr?.qrImageDataUrl ? '<img src="' + bmrReport.batchVerificationQr.qrImageDataUrl + '" alt="Batch verification QR" />' : ''}
-              <div><div class="qr-title">BATCH MEDICINE VERIFICATION</div><div><strong>Batch No:</strong> \${bmrReport.batchNo}</div><div class="qr-caption">\${bmrReport.batchVerificationQr?.verifyUrl ? 'Scan to verify medicine identity, batch dates and current release status.' : 'QR label is issued only after independent QC approval and market release.'}</div></div>
+              ${bmrReport.batchVerificationQr?.qrImageDataUrl ? '<img src="' + bmrReport.batchVerificationQr.qrImageDataUrl + '" alt="Batch verification QR" />' : ''}
+              <div><div class="qr-title">BATCH MEDICINE VERIFICATION</div><div><strong>Batch No:</strong> ${bmrReport.batchNo}</div><div class="qr-caption">${bmrReport.batchVerificationQr?.verifyUrl ? 'Scan to verify medicine identity, batch dates and current release status. Recorded scans: ' + (bmrReport.batchVerificationQr.scanCount || 0) : 'QR label is issued only after independent QC approval and market release.'}</div></div>
             </div>
             <div class="sig-grid">
               <div class="sig-box">
@@ -292,6 +292,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                       <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary }}>BATCH MEDICINE VERIFICATION LABEL</Text>
                       <Text style={{ ...Typography.caption, color: colors.text.primary }}>Batch No: {bmrReport.batchNo}</Text>
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Scan to verify medicine identity, manufacturing/expiry dates and current release status.</Text>
+                      <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Recorded scans: {bmrReport.batchVerificationQr.scanCount || 0}</Text>
                     </View>
                   </>
                 ) : (

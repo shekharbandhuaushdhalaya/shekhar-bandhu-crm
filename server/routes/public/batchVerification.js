@@ -21,6 +21,10 @@ router.get('/:token', async (req, res) => {
       Recall.findOne({ batchNo: batch.batchNo }).select('recallNo').lean()
     ]);
     const now = new Date();
+    await BatchProduction.updateOne({ _id: batch._id, 'batchVerification.tokenHash': tokenHash }, {
+      $inc: { 'batchVerification.scanCount': 1 },
+      $set: { 'batchVerification.lastScannedAt': now }
+    });
     let verificationStatus = 'NOT_RELEASED';
     let message = 'This batch does not currently have an active market-release approval.';
     if (batch.batchVerification && batch.batchVerification.revokedAt) {

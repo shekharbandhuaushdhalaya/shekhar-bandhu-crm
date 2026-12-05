@@ -44,6 +44,8 @@ async function createBatchVerificationQr(batch) {
   if (!persisted || !persisted.batchVerification || persisted.batchVerification.tokenHash !== tokenHash || persisted.batchVerification.revokedAt) return null;
   const verifyUrl = new URL('/verify/batch/' + token, config.publicAppUrl).toString();
   const qrImageDataUrl = await QRCode.toDataURL(verifyUrl, { errorCorrectionLevel: 'M', margin: 2, width: 320 });
-  return { status: 'ACTIVE', batchNo: batch.batchNo, verifyUrl, qrImageDataUrl, issuedAt: persisted.batchVerification.issuedAt || new Date() };
+  return { status: 'ACTIVE', batchNo: batch.batchNo, verifyUrl, qrImageDataUrl, issuedAt: persisted.batchVerification.issuedAt || new Date(),
+    scanCount: Number(persisted.batchVerification.scanCount || 0),
+    lastScannedAt: persisted.batchVerification.lastScannedAt || null };
 }
 module.exports = { deriveBatchVerificationToken, hashBatchVerificationToken, isBatchEligibleForQr, createBatchVerificationQr };

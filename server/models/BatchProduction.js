@@ -300,6 +300,8 @@ const batchProductionSchema = new mongoose.Schema({
   batchVerification: {
     tokenHash: { type: String, select: false },
     issuedAt: { type: Date, default: null },
+    scanCount: { type: Number, default: 0, min: 0 },
+    lastScannedAt: { type: Date, default: null },
     revokedAt: { type: Date, default: null },
     revokedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     revocationReason: { type: String, default: '', maxlength: 500 }

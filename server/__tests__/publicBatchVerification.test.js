@@ -36,12 +36,14 @@ describe('public batch verification privacy and status', () => {
       firmName: 'Shekhar Bandhu', firmAddress: 'Varanasi', manufacturingLicenseNo: 'AY-123'
     }) }) });
     Recall.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    BatchProduction.updateOne.mockResolvedValue({ modifiedCount: 1 });
     const res = await request(app).get('/api/public/batch-verification/' + 'a'.repeat(64));
     expect(res.status).toBe(200);
     expect(res.body.verificationStatus).toBe('VERIFIED');
     expect(res.body.medicine.name).toBe('Test Ayurvedic Medicine');
     expect(res.body.batch.batchNo).toBe('AY-2026-001');
     expect(res.body.manufacturer.manufacturingLicenseNo).toBe('AY-123');
+    expect(BatchProduction.updateOne).toHaveBeenCalledWith(expect.objectContaining({ _id: expect.anything() }), expect.objectContaining({ $inc: { 'batchVerification.scanCount': 1 } }));
     expect(JSON.stringify(res.body)).not.toContain('private-material');
     expect(JSON.stringify(res.body)).not.toContain('5000');
     expect(JSON.stringify(res.body)).not.toContain('Private Supplier');
@@ -56,6 +58,7 @@ describe('public batch verification privacy and status', () => {
     Product.findById.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({ name: 'Medicine' }) }) });
     SystemSettings.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({}) }) });
     Recall.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({ recallNo: 'RCL-1' }) }) });
+    BatchProduction.updateOne.mockResolvedValue({ modifiedCount: 1 });
     const res = await request(app).get('/api/public/batch-verification/' + 'b'.repeat(64));
     expect(res.status).toBe(200);
     expect(res.body.verificationStatus).toBe('RECALLED');
