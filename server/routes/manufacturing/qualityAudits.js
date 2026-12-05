@@ -31,11 +31,15 @@ router.get('/internal-audits', authorize('manufacturing:audit'), async (req, res
     const filter = {};
     if (req.query.status !== undefined) {
       if (!AUDIT_STATUSES.includes(req.query.status)) return res.status(400).json({ error: 'Invalid audit status' });
-      filter.status = req.query.status;
+      switch (req.query.status) {
+        case 'scheduled': filter.status = 'scheduled'; break;
+        case 'in_progress': filter.status = 'in_progress'; break;
+        case 'completed': filter.status = 'completed'; break;
+      }
     }
     if (req.query.manufacturingUnitId !== undefined) {
       if (!mongoose.isValidObjectId(req.query.manufacturingUnitId)) return res.status(400).json({ error: 'Invalid manufacturing unit ID' });
-      filter.manufacturingUnitId = req.query.manufacturingUnitId;
+      filter.manufacturingUnitId = new mongoose.Types.ObjectId(req.query.manufacturingUnitId);
     }
     const hasPagination = req.query.limit !== undefined || req.query.page !== undefined;
     let query = InternalAudit.find(filter).sort({ scheduledDate: -1 });
@@ -65,7 +69,8 @@ router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, a
     if (scope !== undefined && (typeof scope !== 'string' || scope.length > MAX_SCOPE)) return res.status(400).json({ error: 'Audit scope must be 2000 characters or fewer' });
     if (findings !== undefined && !validFindings(findings)) return res.status(400).json({ error: 'Audit findings are invalid or exceed the allowed limits' });
     const audit = await InternalAudit.create({
-      manufacturingUnitId, scheduledDate: scheduled, auditors: auditors || [],
+      manufacturingUnitId: new mongoose.Types.ObjectId(manufacturingUnitId), scheduledDate: scheduled,
+      auditors: (auditors || []).map((id) => new mongoose.Types.ObjectId(id)),
       scope: (scope || '').trim(), findings: findings || [], status: 'scheduled'
     });
     res.status(201).json(audit);
@@ -115,7 +120,7 @@ router.get('/training-records', authorize('manufacturing:audit'), async (req, re
     const filter = {};
     if (req.query.userId !== undefined) {
       if (!mongoose.isValidObjectId(req.query.userId)) return res.status(400).json({ error: 'Invalid operator ID' });
-      filter.userId = req.query.userId;
+      filter.userId = new mongoose.Types.ObjectId(req.query.userId);
     }
     if (req.query.topic !== undefined) {
       if (typeof req.query.topic !== 'string' || !req.query.topic.trim() || req.query.topic.length > 160) return res.status(400).json({ error: 'Training topic filter must be 1–160 characters' });
@@ -144,10 +149,10 @@ router.post('/training-records', authorize('manufacturing:audit'), idempotency, 
     if (typeof certificateRef !== 'string' || !certificateRef.trim() || certificateRef.trim().length > 500) return res.status(400).json({ error: 'Certificate evidence reference must be 1–500 characters' });
     const start = new Date(trainedOn), end = new Date(validUntil);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > new Date() || end <= start || end <= new Date()) return res.status(400).json({ error: 'Training dates must be valid, not future-dated, and validity must be in the future' });
-    const user = await User.findById(userId);
+    const user = await User.findById(new mongoose.Types.ObjectId(userId));
     if (!user) return res.status(404).json({ error: 'Operator not found' });
     const record = await TrainingRecord.create({
-      userId, userName: user.name || '', topic: topic.trim(), trainedOn: start, validUntil: end,
+      userId: new mongoose.Types.ObjectId(userId), userName: user.name || '', topic: topic.trim(), trainedOn: start, validUntil: end,
       trainedBy: req.user.name, trainedByUser: req.user.id, certificateRef: certificateRef.trim(),
       status: 'pending_verification'
     });
