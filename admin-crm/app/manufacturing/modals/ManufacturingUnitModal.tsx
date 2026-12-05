@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { AppModal } from '../../../components/AppModal';
+import { FormField } from '../../../components/FormField';
 
 interface Props {
   visible: boolean;
@@ -46,22 +47,30 @@ export default function ManufacturingUnitModal({
     >
       <View style={styles.modalForm}>
         {unitError ? <Text style={styles.modalError}>{unitError}</Text> : null}
-        <Text style={styles.inputLabel}>Unit Name *</Text>
-        <TextInput style={styles.input} placeholder="e.g. Varanasi Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
-        <Text style={styles.inputLabel}>Unit Code / Abbreviation *</Text>
-        <TextInput style={styles.input} placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
-        <Text style={styles.inputLabel}>Address Line 1</Text>
-        <TextInput style={styles.input} placeholder="e.g. Phase 2 Industrial Area" placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
-        <Text style={styles.inputLabel}>City</Text>
-        <TextInput style={styles.input} placeholder="e.g. Varanasi" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
-        <Text style={styles.inputLabel}>State</Text>
-        <TextInput style={styles.input} placeholder="e.g. Uttar Pradesh" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
-        <Text style={styles.inputLabel}>Pincode</Text>
-        <TextInput style={styles.input} placeholder="e.g. 221002" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
-        <Text style={styles.inputLabel}>Contact Person</Text>
-        <TextInput style={styles.input} placeholder="Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
-        <Text style={styles.inputLabel}>Phone Number</Text>
-        <TextInput style={styles.input} placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
+        <FormField label="Unit Name" required>
+          <TextInput style={styles.input} placeholder="e.g. Varanasi Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
+        </FormField>
+        <FormField label="Unit Code / Abbreviation" required>
+          <TextInput style={styles.input} placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
+        </FormField>
+        <FormField label="Address Line 1">
+          <TextInput style={styles.input} placeholder="e.g. Phase 2 Industrial Area" placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
+        </FormField>
+        <FormField label="City">
+          <TextInput style={styles.input} placeholder="e.g. Varanasi" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
+        </FormField>
+        <FormField label="State">
+          <TextInput style={styles.input} placeholder="e.g. Uttar Pradesh" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
+        </FormField>
+        <FormField label="Pincode">
+          <TextInput style={styles.input} placeholder="e.g. 221002" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
+        </FormField>
+        <FormField label="Contact Person">
+          <TextInput style={styles.input} placeholder="Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
+        </FormField>
+        <FormField label="Phone Number">
+          <TextInput style={styles.input} placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
+        </FormField>
       </View>
     </AppModal>
   );

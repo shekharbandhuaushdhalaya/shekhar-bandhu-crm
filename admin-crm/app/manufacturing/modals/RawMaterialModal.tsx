@@ -9,6 +9,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { lookupAyurvedicHerb, AYURVEDIC_HERB_DICTIONARY, HerbDictionaryEntry } from '../../../utils/ayurvedicHerbs';
 import { api } from '../../../utils/api';
+import { FormField } from '../../../components/FormField';
 
 interface Props {
   visible: boolean;
@@ -317,27 +318,30 @@ export default function RawMaterialModal({
                 ))}
               </View>
 
-              <Text style={styles.inputLabel}>{isPackaging ? 'Packaging Item Name / Description *' : 'Material Item Name *'}</Text>
-              <TextInput
-                style={styles.input}
-                placeholder={isPackaging ? 'e.g. MONO CARTON BOX 100ML' : isExcipient ? 'e.g. PHARMA GRADE SUGAR' : 'e.g. ASHWAGANDHA, TULSI'}
-                placeholderTextColor={colors.text.muted}
-                value={rmName}
-                onChangeText={handleNameChange}
-                autoCapitalize="characters"
-              />
+              <FormField label={`${isPackaging ? 'Packaging Item Name / Description *' : 'Material Item Name *'}`}>
+                <TextInput
+                  style={styles.input}
+                  placeholder={isPackaging ? 'e.g. MONO CARTON BOX 100ML' : isExcipient ? 'e.g. PHARMA GRADE SUGAR' : 'e.g. ASHWAGANDHA, TULSI'}
+                  placeholderTextColor={colors.text.muted}
+                  value={rmName}
+                  onChangeText={handleNameChange}
+                  autoCapitalize="characters"
+                />
+              </FormField>
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: -6, marginBottom: 10 }}>
                 {isPackaging ? 'Use the commercial name or a clear size / specification.' : 'Use the commonly used ingredient or material name.'}
               </Text>
 
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Category *</Text>
-                  <TextInput style={styles.input} placeholder="e.g. Dry Herb" placeholderTextColor={colors.text.muted} value={rmCategory} onChangeText={setRmCategory} />
+                  <FormField label="Category" required>
+                    <TextInput style={styles.input} placeholder="e.g. Dry Herb" placeholderTextColor={colors.text.muted} value={rmCategory} onChangeText={setRmCategory} />
+                  </FormField>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Unit *</Text>
-                  <TextInput style={styles.input} placeholder="kg / pcs / L" placeholderTextColor={colors.text.muted} value={rmUnit} onChangeText={setRmUnit} />
+                  <FormField label="Unit" required>
+                    <TextInput style={styles.input} placeholder="kg / pcs / L" placeholderTextColor={colors.text.muted} value={rmUnit} onChangeText={setRmUnit} />
+                  </FormField>
                 </View>
               </View>
             </View>
@@ -391,8 +395,9 @@ export default function RawMaterialModal({
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginBottom: 10 }}>
                   {['bottle','cap','label','carton','corrugated_box','pouch','sachet','foil','shrink_wrap','insert','tape','other'].map(type => <TouchableOpacity key={type} onPress={() => setRmPackagingType(type)} style={{ paddingHorizontal: 8, paddingVertical: 6, borderRadius: 7, borderWidth: 1, borderColor: rmPackagingType === type ? colors.primary : colors.border, backgroundColor: rmPackagingType === type ? colors.primary + '12' : colors.bg.secondary }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: rmPackagingType === type ? colors.primary : colors.text.secondary }}>{type.replace('_',' ')}</Text></TouchableOpacity>)}
                 </View>
-                <Text style={styles.inputLabel}>Grade / Specification</Text>
-                <TextInput style={styles.input} placeholder="e.g. Amber PET, 300 GSM Duplex Board, Food Grade HDPE" placeholderTextColor={colors.text.muted} value={rmMaterialGrade} onChangeText={setRmMaterialGrade} />
+                <FormField label="Grade / Specification">
+                  <TextInput style={styles.input} placeholder="e.g. Amber PET, 300 GSM Duplex Board, Food Grade HDPE" placeholderTextColor={colors.text.muted} value={rmMaterialGrade} onChangeText={setRmMaterialGrade} />
+                </FormField>
                 <TextInput style={[styles.input, { marginTop: 7 }]} placeholder="Dimensions / print / pack details (optional)" placeholderTextColor={colors.text.muted} value={rmSpecification} onChangeText={setRmSpecification} />
               </>}
 
@@ -416,8 +421,9 @@ export default function RawMaterialModal({
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>{CATEGORIES.map(c => { const selected = rmCategory === c.key; return <TouchableOpacity key={c.key} onPress={() => setRmCategory(c.key)} style={{ paddingHorizontal: 9, paddingVertical: 6, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? '#fff' : colors.text.secondary }}>{c.label}</Text></TouchableOpacity>; })}</View>
               <Text style={styles.inputLabel}>Pharmacopoeial Standard</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>{STANDARDS.map(s => { const selected = rmPharmacopoeialStandard === s.key; return <TouchableOpacity key={s.key} onPress={() => setRmPharmacopoeialStandard(s.key)} style={{ paddingHorizontal: 9, paddingVertical: 6, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary + '14' : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? colors.primary : colors.text.secondary }}>{s.label}</Text></TouchableOpacity>; })}</View>
-              <Text style={styles.inputLabel}>Monograph Reference / Page</Text>
-              <TextInput style={styles.input} placeholder="e.g. API Part I, Vol II, Page 45" placeholderTextColor={colors.text.muted} value={rmMonographRef} onChangeText={setRmMonographRef} />
+              <FormField label="Monograph Reference / Page">
+                <TextInput style={styles.input} placeholder="e.g. API Part I, Vol II, Page 45" placeholderTextColor={colors.text.muted} value={rmMonographRef} onChangeText={setRmMonographRef} />
+              </FormField>
               {!isPackaging && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, padding: 11, borderRadius: 9, backgroundColor: rmIsScheduleE1 ? colors.danger + '12' : colors.bg.secondary, borderWidth: 1, borderColor: rmIsScheduleE1 ? colors.danger : colors.border }}><View style={{ flex: 1, paddingRight: 10 }}><Text style={{ ...Typography.caption, fontWeight: '700', color: rmIsScheduleE1 ? colors.danger : colors.text.primary }}>Schedule E1 controlled / toxic flag</Text><Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Use only when the ingredient is listed under Schedule E1.</Text></View><Switch value={rmIsScheduleE1} onValueChange={setRmIsScheduleE1} trackColor={{ false: colors.border, true: colors.danger }} thumbColor="#fff" /></View>}
             </View>
 
@@ -450,10 +456,12 @@ export default function RawMaterialModal({
               <View style={{ marginBottom: 4, backgroundColor: 'transparent', paddingVertical: 10, borderRadius: Radius.md, borderWidth: 0 }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary, marginBottom: 2 }}>Current stock adjustment</Text>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: 12 }}>Only change physical stock here when it differs from the recorded quantity.</Text>
-                <Text style={styles.inputLabel}>SKU / System Code</Text>
-                <TextInput style={[styles.input, { backgroundColor: colors.bg.secondary, color: colors.text.muted }]} value={rmSku} editable={false} />
-                <Text style={styles.inputLabel}>Current Physical Stock ({rmUnit})</Text>
-                <TextInput style={[styles.input, { fontWeight: '700' }]} placeholder="Enter current physical stock qty" placeholderTextColor={colors.text.muted} value={rmStockLevel} onChangeText={setRmStockLevel} keyboardType="numeric" />
+                <FormField label="SKU / System Code">
+                  <TextInput style={[styles.input, { backgroundColor: colors.bg.secondary, color: colors.text.muted }]} value={rmSku} editable={false} />
+                </FormField>
+                <FormField label={`Current Physical Stock (${rmUnit})`}>
+                  <TextInput style={[styles.input, { fontWeight: '700' }]} placeholder="Enter current physical stock qty" placeholderTextColor={colors.text.muted} value={rmStockLevel} onChangeText={setRmStockLevel} keyboardType="numeric" />
+                </FormField>
                 {setRmStockLevel && parseFloat(rmStockLevel) !== rmOriginalStockLevel && <View style={{ marginTop: 2 }}><Text style={[styles.inputLabel, { color: colors.warning }]}>Reason for stock adjustment *</Text><TextInput style={styles.input} placeholder="e.g. Sorting loss, moisture, spillage" placeholderTextColor={colors.text.muted} value={rmAdjustmentReason} onChangeText={setRmAdjustmentReason} /></View>}
               </View>
             )}

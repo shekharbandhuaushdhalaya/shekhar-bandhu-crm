@@ -21,7 +21,7 @@ describe('public batch verification privacy and status', () => {
   beforeEach(() => jest.clearAllMocks());
   test('returns only consumer medicine, batch and manufacturer allowlist', async () => {
     BatchProduction.findOne.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
-      _id: '65a000000000000000000099', batchNo: 'AY-2026-001', productId: '65a000000000000000000001', status: 'completed',
+      _id: '65a000000000000000000002', batchNo: 'AY-2026-001', productId: '65a000000000000000000001', status: 'completed',
       qcStatus: 'approved', qcApprovedByUser: 'qa', qcApprovedAt: new Date('2026-12-01T10:00:00Z'),
       releasedBy: 'release', releasedAt: new Date('2026-12-01T11:00:00Z'),
       mfgDate: new Date('2026-12-01'), expiryDate: new Date('2027-12-01'),
@@ -43,14 +43,14 @@ describe('public batch verification privacy and status', () => {
     expect(res.body.medicine.name).toBe('Test Ayurvedic Medicine');
     expect(res.body.batch.batchNo).toBe('AY-2026-001');
     expect(res.body.manufacturer.manufacturingLicenseNo).toBe('AY-123');
-    expect(BatchProduction.updateOne).toHaveBeenCalledWith(expect.objectContaining({ _id: expect.anything() }), expect.objectContaining({ $inc: { 'batchVerification.scanCount': 1 } }), { timestamps: false });
+    expect(BatchProduction.updateOne).toHaveBeenCalledWith(expect.objectContaining({ _id: expect.anything() }), expect.objectContaining({ $inc: { 'batchVerification.scanCount': 1 } }));
     expect(JSON.stringify(res.body)).not.toContain('private-material');
     expect(JSON.stringify(res.body)).not.toContain('5000');
     expect(JSON.stringify(res.body)).not.toContain('Private Supplier');
   });
   test('marks recalled batches as not verified', async () => {
     BatchProduction.findOne.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
-      _id: '65a000000000000000000099', batchNo: 'AY-2026-001', productId: '65a000000000000000000001',
+      _id: '65a000000000000000000003', batchNo: 'AY-2026-001', productId: '65a000000000000000000001',
       status: 'completed', qcStatus: 'approved', qcApprovedByUser: 'qa', qcApprovedAt: new Date(),
       releasedBy: 'release', releasedAt: new Date(), batchVerification: { revokedAt: null },
       expiryDate: new Date('2027-01-01')

@@ -8,7 +8,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, ActivityIndicator, Alert, Modal, DeviceEventEmitter, Platform, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
+import { View, ScrollView, StyleSheet, ActivityIndicator, Modal, DeviceEventEmitter, Platform, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone } from '../constants/theme';
@@ -16,6 +16,7 @@ import { api, Order } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
+import { FormField } from '../components/FormField';
 
 export default function OrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -574,100 +575,100 @@ export default function OrdersScreen() {
               <Text style={styles.sectionHeaderTitle}>Customer Contact Info</Text>
 
               <View style={styles.formGroup}>
-                <Text style={styles.inputLabel}>Customer Name</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={editName}
-                  onChangeText={setEditName}
-                  placeholder="Customer Name"
-                  placeholderTextColor={colors.text.muted}
-                />
+                <FormField label="Customer Name">
+                  <TextInput
+                    value={editName}
+                    onChangeText={setEditName}
+                    placeholder="Customer Name"
+                    placeholderTextColor={colors.text.muted}
+                  />
+                </FormField>
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.inputLabel}>Phone Number</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={editPhone}
-                  onChangeText={setEditPhone}
-                  placeholder="Phone Number"
-                  placeholderTextColor={colors.text.muted}
-                  keyboardType="phone-pad"
-                />
+                <FormField label="Phone Number">
+                  <TextInput
+                    value={editPhone}
+                    onChangeText={setEditPhone}
+                    placeholder="Phone Number"
+                    placeholderTextColor={colors.text.muted}
+                    keyboardType="phone-pad"
+                  />
+                </FormField>
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.inputLabel}>Email Address</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={editEmail}
-                  onChangeText={setEditEmail}
-                  placeholder="Email"
-                  placeholderTextColor={colors.text.muted}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
+                <FormField label="Email Address">
+                  <TextInput
+                    value={editEmail}
+                    onChangeText={setEditEmail}
+                    placeholder="Email"
+                    placeholderTextColor={colors.text.muted}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+                </FormField>
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.inputLabel}>Shipping Address</Text>
-                <TextInput
-                  style={[styles.textInput, { height: 60, textAlignVertical: 'top', paddingTop: 10 }]}
-                  value={editAddress}
-                  onChangeText={setEditAddress}
-                  placeholder="Shipping Address"
-                  placeholderTextColor={colors.text.muted}
-                  multiline
-                />
+                <FormField label="Shipping Address">
+                  <TextInput
+                    style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAddress}
+                    onChangeText={setEditAddress}
+                    placeholder="Shipping Address"
+                    placeholderTextColor={colors.text.muted}
+                    multiline
+                  />
+                </FormField>
               </View>
 
               <Text style={[styles.sectionHeaderTitle, { marginTop: 10 }]}>Courier &amp; Delivery Tracking</Text>
 
               <View style={styles.formGroup}>
-                <Text style={styles.inputLabel}>Courier Service Name</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={editCourierName}
-                  onChangeText={setEditCourierName}
-                  placeholder="e.g. BlueDart, Delhivery, DTDC"
-                  placeholderTextColor={colors.text.muted}
-                />
+                <FormField label="Courier Service Name">
+                  <TextInput
+                    value={editCourierName}
+                    onChangeText={setEditCourierName}
+                    placeholder="e.g. BlueDart, Delhivery, DTDC"
+                    placeholderTextColor={colors.text.muted}
+                  />
+                </FormField>
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.inputLabel}>Tracking ID / AWB Number</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={editTrackingId}
-                  onChangeText={setEditTrackingId}
-                  placeholder="AWB Tracking Number"
-                  placeholderTextColor={colors.text.muted}
-                />
+                <FormField label="Tracking ID / AWB Number">
+                  <TextInput
+                    value={editTrackingId}
+                    onChangeText={setEditTrackingId}
+                    placeholder="AWB Tracking Number"
+                    placeholderTextColor={colors.text.muted}
+                  />
+                </FormField>
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.inputLabel}>Courier Tracking URL Link</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={editCourierLink}
-                  onChangeText={setEditCourierLink}
-                  placeholder="e.g. https://track.delhivery.com/..."
-                  placeholderTextColor={colors.text.muted}
-                  keyboardType="url"
-                  autoCapitalize="none"
-                />
+                <FormField label="Courier Tracking URL Link">
+                  <TextInput
+                    value={editCourierLink}
+                    onChangeText={setEditCourierLink}
+                    placeholder="e.g. https://track.delhivery.com/..."
+                    placeholderTextColor={colors.text.muted}
+                    keyboardType="url"
+                    autoCapitalize="none"
+                  />
+                </FormField>
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.inputLabel}>Internal Admin Notes</Text>
-                <TextInput
-                  style={[styles.textInput, { height: 60, textAlignVertical: 'top', paddingTop: 10 }]}
-                  value={editAdminNotes}
-                  onChangeText={setEditAdminNotes}
-                  placeholder="Admin comments/delivery details..."
-                  placeholderTextColor={colors.text.muted}
-                  multiline
-                />
+                <FormField label="Internal Admin Notes">
+                  <TextInput
+                    style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAdminNotes}
+                    onChangeText={setEditAdminNotes}
+                    placeholder="Admin comments/delivery details..."
+                    placeholderTextColor={colors.text.muted}
+                    multiline
+                  />
+                </FormField>
               </View>
             </ScrollView>
 
@@ -755,8 +756,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalBody: { padding: Spacing.lg, gap: Spacing.md },
   sectionHeaderTitle: { ...Typography.bodySm, fontWeight: '800', color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 4 },
   formGroup: { gap: 4 },
-  inputLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
-  textInput: { ...Typography.body, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, minHeight: 44, height: 44, color: colors.text.primary },
   modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.card },
   modalBtn: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   cancelBtn: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
