@@ -16,7 +16,11 @@ function parseDateBoundary(value, endOfDay = false) {
 // exports safe to inspect in spreadsheet software as well as valid CSV.
 function csvText(value) {
   let text = String(value ?? '');
-  if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = "'" + text;
+  let firstMeaningfulCharacter = 0;
+  while (firstMeaningfulCharacter < text.length && text.charCodeAt(firstMeaningfulCharacter) <= 32) {
+    firstMeaningfulCharacter += 1;
+  }
+  if ('=+@-'.includes(text[firstMeaningfulCharacter] || '\\0')) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
