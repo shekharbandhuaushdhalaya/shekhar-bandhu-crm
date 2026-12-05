@@ -3,6 +3,7 @@ const tenantPlugin = require('../utils/tenantPlugin');
 
 const affectedCustomerSchema = new mongoose.Schema({
   customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer' },
+  invoiceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Invoice', default: null },
   customerName: { type: String, required: true },
   invoiceNo: { type: String, required: true },
   invoiceDate: { type: Date },
@@ -13,7 +14,13 @@ const affectedCustomerSchema = new mongoose.Schema({
   notifiedByName: { type: String, default: '' },
   notificationMethod: { type: String, enum: ['email', 'phone', 'letter', 'portal', 'other', ''], default: '' },
   notificationReference: { type: String, default: '', trim: true },
-  notificationNotes: { type: String, default: '', trim: true }
+  notificationNotes: { type: String, default: '', trim: true },
+  recoveredQty: { type: Number, default: 0, min: 0 },
+  recoveryAt: { type: Date, default: null },
+  recoveredByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  recoveredByName: { type: String, default: '' },
+  recoveryReference: { type: String, default: '', trim: true },
+  recoveryNotes: { type: String, default: '', trim: true }
 }, { _id: false });
 
 const affectedDispatchSchema = new mongoose.Schema({

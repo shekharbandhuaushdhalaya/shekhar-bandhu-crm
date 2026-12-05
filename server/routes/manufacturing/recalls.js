@@ -80,6 +80,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
       const key = String(inv._id || inv.invoiceNo);
       const current = affectedByInvoice.get(key) || {
         customerId: inv.customerId || null,
+        invoiceId: inv._id || null,
         customerName: inv.partyName || inv.customerName || 'Customer',
         invoiceNo: inv.invoiceNo,
         invoiceDate: inv.date,
@@ -214,8 +215,57 @@ router.patch('/:id/notify-customer', authorize('manufacturing:edit'), idempotenc
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+
 });
 
+// PATCH /api/recalls/:id/record-invoice-recovery — Record cumulative recovery for an invoice with no linked posted Challan.
+router.patch('/:id/record-invoice-recovery', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+  try {
+    const invoiceNo = String(req.body.invoiceNo || '').trim();
+    const recoveredQty = Number(req.body.recoveredQty);
+    const recoveryReference = String(req.body.recoveryReference || '').trim();
+    const recoveryNotes = String(req.body.recoveryNotes || '').trim();
+    const actorId = req.user?.id || req.user?._id;
+    const actorName = req.user?.name || req.user?.email;
+    if (!invoiceNo || !Number.isFinite(recoveredQty) || recoveredQty < 0 || !recoveryReference || recoveryNotes.length < 10 || !actorId || !actorName) {
+      return res.status(400).json({ error: 'Invoice, non-negative cumulative recovered quantity, recovery reference, substantive notes and authenticated recorder are required', code: 'RECALL_INVOICE_RECOVERY_EVIDENCE_REQUIRED' });
+    }
+    const recall = await Recall.findById(req.params.id);
+    if (!recall) return res.status(404).json({ error: 'Recall not found' });
+    const index = (recall.affectedCustomers || []).findIndex(row => row.invoiceNo === invoiceNo);
+    if (index < 0) return res.status(404).json({ error: 'Invoice is not in this recall distribution list' });
+    const customer = recall.affectedCustomers[index];
+    const linkedDispatch = (recall.affectedDispatches || []).some(dispatch =>
+      (dispatch.invoiceId && customer.invoiceId && String(dispatch.invoiceId) === String(customer.invoiceId)) ||
+      (dispatch.invoiceNo && dispatch.invoiceNo === invoiceNo)
+    );
+    if (linkedDispatch) return res.status(409).json({ error: 'This invoice is linked to a posted Challan; reconcile recovery through posted Sales Returns instead', code: 'RECALL_USE_DISPATCH_RECOVERY' });
+    const currentRecoveredQty = Number(customer.recoveredQty || 0);
+    const suppliedQty = Number(customer.suppliedQty || 0);
+    if (recoveredQty < currentRecoveredQty || recoveredQty > suppliedQty) {
+      return res.status(400).json({ error: 'Cumulative recovered quantity cannot decrease or exceed the quantity supplied on this invoice', code: 'INVALID_RECALL_INVOICE_RECOVERY' });
+    }
+    const dispatchRecoveredQty = (recall.affectedDispatches || []).reduce((sum, row) => sum + Number(row.recoveredQty || 0), 0);
+    const otherInvoiceRecoveredQty = (recall.affectedCustomers || []).reduce((sum, row, rowIndex) =>
+      sum + (rowIndex === index ? 0 : Number(row.recoveredQty || 0)), 0);
+    const totalRecoveredQty = dispatchRecoveredQty + otherInvoiceRecoveredQty + recoveredQty;
+    const updated = await Recall.findOneAndUpdate({
+      _id: recall._id,
+      updatedAt: recall.updatedAt,
+      affectedCustomers: { $elemMatch: { invoiceNo } }
+    }, { $set: {
+      'affectedCustomers.$.recoveredQty': recoveredQty,
+      'affectedCustomers.$.recoveryAt': new Date(),
+      'affectedCustomers.$.recoveredByUserId': actorId,
+      'affectedCustomers.$.recoveredByName': actorName,
+      'affectedCustomers.$.recoveryReference': recoveryReference.slice(0, 500),
+      'affectedCustomers.$.recoveryNotes': recoveryNotes.slice(0, 1000),
+      recalledQty: totalRecoveredQty
+    } }, { new: true, runValidators: true });
+    if (!updated) return res.status(409).json({ error: 'Recall changed during invoice recovery recording; reload and retry', code: 'RECALL_UPDATE_CONFLICT' });
+    res.json(updated);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
 
  // PATCH /api/recalls/:id/notify-dispatch — Record notification for a physical dispatch.
 router.patch('/:id/notify-dispatch', authorize('manufacturing:edit'), idempotency, async (req, res) => {
@@ -285,7 +335,15 @@ router.patch('/:id/reconcile-recovery', authorize('manufacturing:edit'), idempot
         recoveredQty: Math.min(suppliedQty, recoveredByChallan.get(String(row.challanId)) || 0)
       };
     });
-    const recoveredQty = updatedDispatches.reduce((sum, row) => sum + row.recoveredQty, 0);
+    const dispatchRecoveredQty = updatedDispatches.reduce((sum, row) => sum + row.recoveredQty, 0);
+    const invoiceOnlyRecoveredQty = (recall.affectedCustomers || []).reduce((sum, row) => {
+      const linked = updatedDispatches.some(dispatch =>
+        (dispatch.invoiceId && row.invoiceId && String(dispatch.invoiceId) === String(row.invoiceId)) ||
+        (dispatch.invoiceNo && dispatch.invoiceNo === row.invoiceNo)
+      );
+      return sum + (linked ? 0 : Number(row.recoveredQty || 0));
+    }, 0);
+    const recoveredQty = dispatchRecoveredQty + invoiceOnlyRecoveredQty;
     const updated = await Recall.findOneAndUpdate(
       { _id: recall._id, updatedAt: recall.updatedAt },
       { $set: { affectedDispatches: updatedDispatches, recalledQty: recoveredQty } },
@@ -332,7 +390,15 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
       const notifiedCount = affected.filter(customer => customer.notified).length + notifiedDispatchCount;
       const distributionCount = affected.length + dispatches.length;
       const dispatchRecoveredQty = dispatches.reduce((sum, dispatch) => sum + Number(dispatch.recoveredQty || 0), 0);
-      const recoveryEvidenceIncomplete = dispatches.length > 0 && Math.abs(dispatchRecoveredQty - nextRecalledQty) > 0.0001;
+      const invoiceOnlyRecoveredQty = affected.reduce((sum, customer) => {
+        const linked = dispatches.some(dispatch =>
+          (dispatch.invoiceId && customer.invoiceId && String(dispatch.invoiceId) === String(customer.invoiceId)) ||
+          (dispatch.invoiceNo && dispatch.invoiceNo === customer.invoiceNo)
+        );
+        return sum + (linked ? 0 : Number(customer.recoveredQty || 0));
+      }, 0);
+      const evidencedRecoveredQty = dispatchRecoveredQty + invoiceOnlyRecoveredQty;
+      const recoveryEvidenceIncomplete = Math.abs(evidencedRecoveredQty - nextRecalledQty) > 0.0001;
       if (notifiedCount !== distributionCount || nextRecalledQty !== totalAffectedQty || recoveryEvidenceIncomplete || nextClosureNotes.trim().length < 20) {
         return res.status(409).json({
           error: 'Recall completion requires documented notification for every affected invoice, full quantity reconciliation and substantive closure notes',
@@ -342,6 +408,8 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
           notifiedCustomers: notifiedCount,
           notifiedDispatches: notifiedDispatchCount,
           dispatchRecoveredQty,
+          invoiceOnlyRecoveredQty,
+          evidencedRecoveredQty,
           totalAffectedQty,
           recalledQty: nextRecalledQty
         });

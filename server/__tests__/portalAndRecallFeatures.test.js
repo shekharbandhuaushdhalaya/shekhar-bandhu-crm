@@ -378,6 +378,45 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       ]));
     });
 
+    test('records evidence-backed partial recovery against invoice-only distributions', async () => {
+      const recall = {
+        _id: 'recall-invoice-recovery', updatedAt: new Date('2026-11-25T10:00:00Z'),
+        affectedCustomers: [{ invoiceNo: 'INV-ONLY', invoiceId: 'invoice-only', suppliedQty: 10, recoveredQty: 0 }],
+        affectedDispatches: []
+      };
+      Recall.findById.mockResolvedValue(recall);
+      const response = await request(app).patch('/api/recalls/recall-invoice-recovery/record-invoice-recovery').send({
+        invoiceNo: 'INV-ONLY', recoveredQty: 4,
+        recoveryReference: 'CUSTOMER-RETURN-RECEIPT-001',
+        recoveryNotes: 'Four units physically received and quarantined for QA inspection'
+      });
+      expect(response.status).toBe(200);
+      expect(Recall.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ _id: recall._id, updatedAt: recall.updatedAt }),
+        { $set: expect.objectContaining({
+          'affectedCustomers.$.recoveredQty': 4,
+          'affectedCustomers.$.recoveryReference': 'CUSTOMER-RETURN-RECEIPT-001',
+          recalledQty: 4
+        }) },
+        { new: true, runValidators: true }
+      );
+    });
+
+    test('prevents invoice recovery from duplicating a Challan-backed Sales Return', async () => {
+      Recall.findById.mockResolvedValue({
+        _id: 'recall-linked-invoice', updatedAt: new Date(),
+        affectedCustomers: [{ invoiceNo: 'INV-LINKED', invoiceId: 'invoice-1', suppliedQty: 5, recoveredQty: 0 }],
+        affectedDispatches: [{ invoiceId: 'invoice-1', invoiceNo: 'INV-LINKED', challanNo: 'CH-LINKED', suppliedQty: 5, recoveredQty: 0 }]
+      });
+      const response = await request(app).patch('/api/recalls/recall-linked-invoice/record-invoice-recovery').send({
+        invoiceNo: 'INV-LINKED', recoveredQty: 2, recoveryReference: 'receipt-1',
+        recoveryNotes: 'Two units physically received and recorded'
+      });
+      expect(response.status).toBe(409);
+      expect(response.body.code).toBe('RECALL_USE_DISPATCH_RECOVERY');
+      expect(Recall.findOneAndUpdate).not.toHaveBeenCalled();
+    });
+
     test('records notification evidence for each affected posted dispatch', async () => {
       const recall = {
         _id: 'recall-dispatch-notify', updatedAt: new Date('2026-11-25T10:00:00Z'),
@@ -503,7 +542,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       const recall = {
         _id: 'recall_close', updatedAt: new Date('2026-11-25T10:00:00Z'), status: 'in_progress', totalAffectedQty: 100,
         recalledQty: 90, closureNotes: '',
-        affectedCustomers: [{ invoiceNo: 'INV-1', notified: false }],
+        affectedCustomers: [{ invoiceNo: 'INV-1', notified: false, suppliedQty: 100, recoveredQty: 90 }],
         save: jest.fn()
       };
       Recall.findById.mockResolvedValue(recall);
@@ -521,7 +560,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         initiatedByUserId: '507f1f77bcf86cd799439011', status: 'in_progress',
         totalAffectedQty: 100, recalledQty: 100,
         closureNotes: 'All affected stock accounted for and reviewed',
-        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true }]
+        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true, suppliedQty: 100, recoveredQty: 100 }]
       };
       Recall.findById.mockResolvedValue(recall);
       const response = await request(app).patch('/api/recalls/recall_maker_checker/status').send({
