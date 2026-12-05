@@ -123,13 +123,16 @@ router.patch('/:id/calibrations/:index/verify', authorize('manufacturing:edit'),
 
 router.post('/:id/maintenance', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
-    const { type = 'preventive', details, cost } = req.body;
+    const { type = 'preventive', details, cost = 0 } = req.body;
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated maintenance recorder identity is required' });
-    if (!details || !String(details).trim()) return res.status(400).json({ error: 'Maintenance details are required' });
+    if (!['preventive', 'breakdown', 'routine'].includes(type)) return res.status(400).json({ error: 'Maintenance type must be preventive, breakdown or routine' });
+    if (!details || !String(details).trim() || String(details).length > 2000) return res.status(400).json({ error: 'Maintenance details are required and must not exceed 2000 characters' });
+    const maintenanceCost = Number(cost);
+    if (!Number.isFinite(maintenanceCost) || maintenanceCost < 0) return res.status(400).json({ error: 'Maintenance cost must be a non-negative finite number' });
     const item = await Equipment.findById(req.params.id);
     if (!item) return res.status(404).json({ error: 'Equipment not found' });
     item.lastMaintenanceDate = new Date();
-    item.maintenanceLogs.unshift({ maintainedOn: new Date(), maintainedBy: req.user.name, maintainedByUser: req.user.id, type, details: String(details).trim(), cost: Number(cost || 0) });
+    item.maintenanceLogs.unshift({ maintainedOn: new Date(), maintainedBy: req.user.name, maintainedByUser: req.user.id, type, details: String(details).trim(), cost: maintenanceCost });
     if (item.status === 'active') item.status = 'under_maintenance';
     await item.save();
     if (req.io) req.io.emit('equipment_updated', { type: 'maintained', id: item._id });
