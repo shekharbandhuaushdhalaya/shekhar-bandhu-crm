@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, ActivityIndicator, Alert, useWindowDimensions, RefreshControl, Platform, Modal, Linking, Switch } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, useWindowDimensions, RefreshControl, Platform, Modal, Linking, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '../utils/auth';
@@ -18,6 +18,7 @@ import { updateActiveFirmDetails } from '../constants/firm';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { PageHeader } from '../components/PageHeader';
 import AyurvedicLoader from '../components/AyurvedicLoader';
+import { FormField } from '../components/FormField';
 
 export default function ProfileScreen() {
   const { user, updateUser, switchFirm } = useAuth();
@@ -748,26 +749,26 @@ export default function ProfileScreen() {
             <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
               <View style={{ gap: 12 }}>
                 <View>
-                  <Text style={styles.label}>Full Name</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={name}
-                    onChangeText={setName}
-                    placeholder="Enter full name"
-                    placeholderTextColor={colors.text.muted}
-                  />
+                  <FormField label="Full Name">
+                    <TextInput
+                      value={name}
+                      onChangeText={setName}
+                      placeholder="Enter full name"
+                      placeholderTextColor={colors.text.muted}
+                    />
+                  </FormField>
                 </View>
                 <View>
-                  <Text style={styles.label}>Email Address (Account Login - Read Only)</Text>
-                  <TextInput
-                    style={[styles.input, { opacity: 0.7, backgroundColor: colors.bg.primary }]}
-                    value={email}
-                    editable={false}
-                    placeholder="Enter email address"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                  />
+                  <FormField label="Email Address (Account Login - Read Only)">
+                    <TextInput
+                      style={{ opacity: 0.7, backgroundColor: colors.bg.primary }}                    value={email}
+                      editable={false}
+                      placeholder="Enter email address"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                    />
+                  </FormField>
                 </View>
               </View>
 
@@ -1007,63 +1008,63 @@ export default function ProfileScreen() {
               {/* Row 1: Firm Name, GSTIN, Phone */}
               <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>Firm / Company Name</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={firmName}
-                    onChangeText={setFirmName}
-                    placeholder="Enter firm name"
-                    placeholderTextColor={colors.text.muted}
-                  />
+                  <FormField label="Firm / Company Name">
+                    <TextInput
+                      value={firmName}
+                      onChangeText={setFirmName}
+                      placeholder="Enter firm name"
+                      placeholderTextColor={colors.text.muted}
+                    />
+                  </FormField>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>GSTIN / Tax ID</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={firmGstin}
-                    onChangeText={setFirmGstin}
-                    placeholder="GSTIN number"
-                    placeholderTextColor={colors.text.muted}
-                    autoCapitalize="characters"
-                  />
+                  <FormField label="GSTIN / Tax ID">
+                    <TextInput
+                      value={firmGstin}
+                      onChangeText={setFirmGstin}
+                      placeholder="GSTIN number"
+                      placeholderTextColor={colors.text.muted}
+                      autoCapitalize="characters"
+                    />
+                  </FormField>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>Phone Number</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={firmPhone}
-                    onChangeText={setFirmPhone}
-                    placeholder="Phone number"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="phone-pad"
-                  />
+                  <FormField label="Phone Number">
+                    <TextInput
+                      value={firmPhone}
+                      onChangeText={setFirmPhone}
+                      placeholder="Phone number"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="phone-pad"
+                    />
+                  </FormField>
                 </View>
               </View>
 
               {/* Row 2: Address, Email */}
               <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12, marginTop: 8 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>Address</Text>
-                  <TextInput
-                    style={[styles.input, { minHeight: 40 }]}
-                    value={firmAddress}
-                    onChangeText={setFirmAddress}
-                    placeholder="Enter billing address"
-                    placeholderTextColor={colors.text.muted}
-                    multiline
-                  />
+                  <FormField label="Address">
+                    <TextInput
+                      style={{ minHeight: 40 }}                    value={firmAddress}
+                      onChangeText={setFirmAddress}
+                      placeholder="Enter billing address"
+                      placeholderTextColor={colors.text.muted}
+                      multiline
+                    />
+                  </FormField>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>Firm Email Address</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={firmEmail}
-                    onChangeText={setFirmEmail}
-                    placeholder="Enter contact email"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                  />
+                  <FormField label="Firm Email Address">
+                    <TextInput
+                      value={firmEmail}
+                      onChangeText={setFirmEmail}
+                      placeholder="Enter contact email"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                    />
+                  </FormField>
                 </View>
               </View>
 
@@ -1082,15 +1083,16 @@ export default function ProfileScreen() {
               {/* Row 3: All 4 License & GMP Fields in One Row */}
               <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
                 <View style={{ flex: 2 }}>
-                  <Text style={styles.label}>Manufacturing License No. *</Text>
-                  <TextInput
-                    style={[styles.input, manufacturingLicenseNo.trim() && !/^[A-Z0-9\/\-\.\s]+$/i.test(manufacturingLicenseNo.trim()) ? { borderColor: colors.danger } : {}]}
-                    value={manufacturingLicenseNo}
-                    onChangeText={setManufacturingLicenseNo}
-                    placeholder="e.g. AYU/MFG/UP/12345"
-                    placeholderTextColor={colors.text.muted}
-                    autoCapitalize="characters"
-                  />
+                  <FormField label="Manufacturing License No." required>
+                    <TextInput
+                      style={[styles.input, manufacturingLicenseNo.trim() && !/^[A-Z0-9\/\-\.\s]+$/i.test(manufacturingLicenseNo.trim()) ? { borderColor: colors.danger } : {}]}
+                      value={manufacturingLicenseNo}
+                      onChangeText={setManufacturingLicenseNo}
+                      placeholder="e.g. AYU/MFG/UP/12345"
+                      placeholderTextColor={colors.text.muted}
+                      autoCapitalize="characters"
+                    />
+                  </FormField>
                   {manufacturingLicenseNo.trim() && !/^[A-Z0-9\/\-\.\s]+$/i.test(manufacturingLicenseNo.trim()) ? (
                     <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: -2, marginBottom: 6 }}> Invalid format</Text>
                   ) : manufacturingLicenseNo.trim() ? (
@@ -1112,14 +1114,14 @@ export default function ProfileScreen() {
                 </View>
 
                 <View style={{ flex: 2 }}>
-                  <Text style={styles.label}>GMP Certificate No.</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={gmpCertificateNo}
-                    onChangeText={setGmpCertificateNo}
-                    placeholder="e.g. GMP/UP/2026/789"
-                    placeholderTextColor={colors.text.muted}
-                  />
+                  <FormField label="GMP Certificate No.">
+                    <TextInput
+                      value={gmpCertificateNo}
+                      onChangeText={setGmpCertificateNo}
+                      placeholder="e.g. GMP/UP/2026/789"
+                      placeholderTextColor={colors.text.muted}
+                    />
+                  </FormField>
                 </View>
 
                 <View style={{ flex: 1 }}>
@@ -1175,15 +1177,15 @@ export default function ProfileScreen() {
                     </View>
 
                     <View style={{ flex: 1.2 }}>
-                      <Text style={styles.label}>Account Number *</Text>
-                      <TextInput
-                        style={styles.input}
-                        value={bankAccountNo}
-                        onChangeText={setBankAccountNo}
-                        placeholder="e.g. 30123456789"
-                        placeholderTextColor={colors.text.muted}
-                        keyboardType="numeric"
-                      />
+                      <FormField label="Account Number" required>
+                        <TextInput
+                          value={bankAccountNo}
+                          onChangeText={setBankAccountNo}
+                          placeholder="e.g. 30123456789"
+                          placeholderTextColor={colors.text.muted}
+                          keyboardType="numeric"
+                        />
+                      </FormField>
                     </View>
                   </View>
 
@@ -1231,15 +1233,15 @@ export default function ProfileScreen() {
                     {/* Left sub-column: UPI ID + Upload Button */}
                     <View style={{ flex: 1 }}>
                       <View style={{ marginBottom: 10 }}>
-                        <Text style={styles.label}>UPI ID</Text>
-                        <TextInput
-                          style={styles.input}
-                          value={bankUpi}
-                          onChangeText={setBankUpi}
-                          placeholder="e.g. firm@upi"
-                          placeholderTextColor={colors.text.muted}
-                          autoCapitalize="none"
-                        />
+                        <FormField label="UPI ID">
+                          <TextInput
+                            value={bankUpi}
+                            onChangeText={setBankUpi}
+                            placeholder="e.g. firm@upi"
+                            placeholderTextColor={colors.text.muted}
+                            autoCapitalize="none"
+                          />
+                        </FormField>
                       </View>
 
                       <Text style={styles.label}>QR Code Image</Text>
@@ -1387,41 +1389,41 @@ export default function ProfileScreen() {
 
                 <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Razorpay Key ID</Text>
-                    <TextInput
-                      style={styles.input}
-                      value={razorpayKeyId}
-                      onChangeText={setRazorpayKeyId}
-                      placeholder="e.g. rzp_live_xxxxxxxx"
-                      placeholderTextColor={colors.text.muted}
-                      autoCapitalize="none"
-                    />
+                    <FormField label="Razorpay Key ID">
+                      <TextInput
+                        value={razorpayKeyId}
+                        onChangeText={setRazorpayKeyId}
+                        placeholder="e.g. rzp_live_xxxxxxxx"
+                        placeholderTextColor={colors.text.muted}
+                        autoCapitalize="none"
+                      />
+                    </FormField>
                   </View>
 
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Razorpay Key Secret</Text>
-                    <TextInput
-                      style={styles.input}
-                      value={razorpayKeySecret}
-                      onChangeText={setRazorpayKeySecret}
-                      placeholder="Enter secret key"
-                      placeholderTextColor={colors.text.muted}
-                      autoCapitalize="none"
-                      secureTextEntry
-                    />
+                    <FormField label="Razorpay Key Secret">
+                      <TextInput
+                        value={razorpayKeySecret}
+                        onChangeText={setRazorpayKeySecret}
+                        placeholder="Enter secret key"
+                        placeholderTextColor={colors.text.muted}
+                        autoCapitalize="none"
+                        secureTextEntry
+                      />
+                    </FormField>
                   </View>
 
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Webhook Secret (Optional)</Text>
-                    <TextInput
-                      style={styles.input}
-                      value={razorpayWebhookSecret}
-                      onChangeText={setRazorpayWebhookSecret}
-                      placeholder="For auto-confirming payments"
-                      placeholderTextColor={colors.text.muted}
-                      autoCapitalize="none"
-                      secureTextEntry
-                    />
+                    <FormField label="Webhook Secret (Optional)">
+                      <TextInput
+                        value={razorpayWebhookSecret}
+                        onChangeText={setRazorpayWebhookSecret}
+                        placeholder="For auto-confirming payments"
+                        placeholderTextColor={colors.text.muted}
+                        autoCapitalize="none"
+                        secureTextEntry
+                      />
+                    </FormField>
                   </View>
                 </View>
               </View>
@@ -1555,60 +1557,60 @@ export default function ProfileScreen() {
             <View style={[styles.cardContent, { pointerEvents: canEdit ? 'auto' : 'none' }]}>
               <View style={styles.rowInputs}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>Invoice Prefix</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={invoicePrefix}
-                    onChangeText={setInvoicePrefix}
-                    placeholder="e.g. SB"
-                    placeholderTextColor={colors.text.muted}
-                  />
+                  <FormField label="Invoice Prefix">
+                    <TextInput
+                      value={invoicePrefix}
+                      onChangeText={setInvoicePrefix}
+                      placeholder="e.g. SB"
+                      placeholderTextColor={colors.text.muted}
+                    />
+                  </FormField>
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={styles.label}>Quotation Prefix</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={quotationPrefix}
-                    onChangeText={setQuotationPrefix}
-                    placeholder="e.g. QT"
-                    placeholderTextColor={colors.text.muted}
-                  />
+                  <FormField label="Quotation Prefix">
+                    <TextInput
+                      value={quotationPrefix}
+                      onChangeText={setQuotationPrefix}
+                      placeholder="e.g. QT"
+                      placeholderTextColor={colors.text.muted}
+                    />
+                  </FormField>
                 </View>
               </View>
 
               <View style={styles.rowInputs}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>Challan Prefix</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={challanPrefix}
-                    onChangeText={setChallanPrefix}
-                    placeholder="e.g. CH"
-                    placeholderTextColor={colors.text.muted}
-                  />
+                  <FormField label="Challan Prefix">
+                    <TextInput
+                      value={challanPrefix}
+                      onChangeText={setChallanPrefix}
+                      placeholder="e.g. CH"
+                      placeholderTextColor={colors.text.muted}
+                    />
+                  </FormField>
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={styles.label}>Default GST Slab (%)</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={defaultGstRate}
-                    onChangeText={setDefaultGstRate}
-                    placeholder="e.g. 18"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="numeric"
-                  />
+                  <FormField label="Default GST Slab (%)">
+                    <TextInput
+                      value={defaultGstRate}
+                      onChangeText={setDefaultGstRate}
+                      placeholder="e.g. 18"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="numeric"
+                    />
+                  </FormField>
                 </View>
               </View>
 
-              <Text style={styles.label}>Invoice Terms & Conditions</Text>
-              <TextInput
-                style={[styles.input, { ...Typography.bodySm, minHeight: 100 }]}
-                value={defaultTerms}
-                onChangeText={setDefaultTerms}
-                placeholder="Type default terms printed on documents..."
-                placeholderTextColor={colors.text.muted}
-                multiline
-              />
+              <FormField label="Invoice Terms & Conditions">
+                <TextInput
+                  style={{ ...Typography.bodySm, minHeight: 100 }}                value={defaultTerms}
+                  onChangeText={setDefaultTerms}
+                  placeholder="Type default terms printed on documents..."
+                  placeholderTextColor={colors.text.muted}
+                  multiline
+                />
+              </FormField>
             </View>
           </View>
 
@@ -1845,39 +1847,47 @@ export default function ProfileScreen() {
               ) : null}
 
               <ScrollView style={{ maxHeight: 400 }}>
-                <Text style={styles.label}>Unit Name *</Text>
-                <TextInput style={styles.input} placeholder="e.g. Varanasi Main Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
+                <FormField label="Unit Name" required>
+                  <TextInput placeholder="e.g. Varanasi Main Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
+                </FormField>
 
-                <Text style={styles.label}>Unit Code / Abbreviation *</Text>
-                <TextInput style={styles.input} placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
+                <FormField label="Unit Code / Abbreviation" required>
+                  <TextInput placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
+                </FormField>
 
-                <Text style={styles.label}>Address Line 1</Text>
-                <TextInput style={styles.input} placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
+                <FormField label="Address Line 1">
+                  <TextInput placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
+                </FormField>
 
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>City</Text>
-                    <TextInput style={styles.input} placeholder="City" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
+                    <FormField label="City">
+                      <TextInput placeholder="City" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
+                    </FormField>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>State</Text>
-                    <TextInput style={styles.input} placeholder="State" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
+                    <FormField label="State">
+                      <TextInput placeholder="State" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
+                    </FormField>
                   </View>
                 </View>
 
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Pincode</Text>
-                    <TextInput style={styles.input} placeholder="Pincode" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
+                    <FormField label="Pincode">
+                      <TextInput placeholder="Pincode" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
+                    </FormField>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Phone</Text>
-                    <TextInput style={styles.input} placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
+                    <FormField label="Phone">
+                      <TextInput placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
+                    </FormField>
                   </View>
                 </View>
 
-                <Text style={styles.label}>Contact Person</Text>
-                <TextInput style={styles.input} placeholder="Contact Person Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
+                <FormField label="Contact Person">
+                  <TextInput placeholder="Contact Person Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
+                </FormField>
               </ScrollView>
 
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
@@ -1929,16 +1939,16 @@ export default function ProfileScreen() {
               <View style={styles.divider} />
 
               <View style={{ marginTop: 20 }}>
-                <Text style={styles.label}>3. Enter 6-Digit Code</Text>
-                <TextInput
-                  style={[styles.input, { ...Typography.h2, fontWeight: '700', textAlign: 'center' }]}
-                  placeholder="000000"
-                  placeholderTextColor={colors.text.muted}
-                  value={mfaCode}
-                  onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
-                  keyboardType="number-pad"
-                  maxLength={6}
-                />
+                <FormField label="3. Enter 6-Digit Code">
+                  <TextInput
+                    style={{ ...Typography.h2, fontWeight: '700', textAlign: 'center' }}                  placeholder="000000"
+                    placeholderTextColor={colors.text.muted}
+                    value={mfaCode}
+                    onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
+                    keyboardType="number-pad"
+                    maxLength={6}
+                  />
+                </FormField>
               </View>
 
               <TouchableOpacity
@@ -1973,26 +1983,26 @@ export default function ProfileScreen() {
 
               <View style={{ gap: 16 }}>
                 <View>
-                  <Text style={styles.label}>Current Password</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Enter password"
-                    secureTextEntry
-                    value={mfaPassword}
-                    onChangeText={setMfaPassword}
-                  />
+                  <FormField label="Current Password">
+                    <TextInput
+                      placeholder="Enter password"
+                      secureTextEntry
+                      value={mfaPassword}
+                      onChangeText={setMfaPassword}
+                    />
+                  </FormField>
                 </View>
 
                 <View>
-                  <Text style={styles.label}>Authenticator Code</Text>
-                  <TextInput
-                    style={[styles.input, { ...Typography.h3, fontWeight: '700' }]}
-                    placeholder="000000"
-                    keyboardType="number-pad"
-                    maxLength={6}
-                    value={mfaCode}
-                    onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
-                  />
+                  <FormField label="Authenticator Code">
+                    <TextInput
+                      style={{ ...Typography.h3, fontWeight: '700' }}                    placeholder="000000"
+                      keyboardType="number-pad"
+                      maxLength={6}
+                      value={mfaCode}
+                      onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
+                    />
+                  </FormField>
                 </View>
               </View>
 

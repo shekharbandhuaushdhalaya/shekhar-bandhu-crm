@@ -15,6 +15,7 @@ import { AppModal } from '../components/AppModal';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';
+import { FormField } from '../components/FormField';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -419,40 +420,50 @@ export default function InventoryDispatchScreen() {
             </TouchableOpacity>
           ) : null}
 
-          <Text style={styles.inputLabel}>Transporter Name</Text>
-          <TextInput style={styles.input} value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />
+          <FormField label="Transporter Name">
+            <TextInput value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />
+          </FormField>
 
-          <Text style={styles.inputLabel}>LR / GR Number (Lorry Receipt)</Text>
-          <TextInput style={styles.input} value={lrNo} onChangeText={setLrNo} placeholder="e.g. LR-98765" placeholderTextColor={colors.text.muted} />
+          <FormField label="LR / GR Number (Lorry Receipt)">
+            <TextInput value={lrNo} onChangeText={setLrNo} placeholder="e.g. LR-98765" placeholderTextColor={colors.text.muted} />
+          </FormField>
 
-          <Text style={styles.inputLabel}>Vehicle Number</Text>
-          <TextInput style={styles.input} value={vehicleNo} onChangeText={setVehicleNo} placeholder="e.g. MH-12-PQ-4567" placeholderTextColor={colors.text.muted} />
+          <FormField label="Vehicle Number">
+            <TextInput value={vehicleNo} onChangeText={setVehicleNo} placeholder="e.g. MH-12-PQ-4567" placeholderTextColor={colors.text.muted} />
+          </FormField>
 
-          <Text style={styles.inputLabel}>Courier Service Name</Text>
-          <TextInput style={styles.input} value={courierName} onChangeText={setCourierName} placeholder="e.g. Delhivery, BlueDart" placeholderTextColor={colors.text.muted} />
+          <FormField label="Courier Service Name">
+            <TextInput value={courierName} onChangeText={setCourierName} placeholder="e.g. Delhivery, BlueDart" placeholderTextColor={colors.text.muted} />
+          </FormField>
 
-          <Text style={styles.inputLabel}>Courier Tracking ID</Text>
-          <TextInput style={styles.input} value={trackingId} onChangeText={setTrackingId} placeholder="Tracking Number" placeholderTextColor={colors.text.muted} />
+          <FormField label="Courier Tracking ID">
+            <TextInput value={trackingId} onChangeText={setTrackingId} placeholder="Tracking Number" placeholderTextColor={colors.text.muted} />
+          </FormField>
 
-          <Text style={styles.inputLabel}>Courier Tracking Link</Text>
-          <TextInput style={styles.input} value={trackingUrl} onChangeText={setTrackingUrl} placeholder="https://..." placeholderTextColor={colors.text.muted} />
+          <FormField label="Courier Tracking Link">
+            <TextInput value={trackingUrl} onChangeText={setTrackingUrl} placeholder="https://..." placeholderTextColor={colors.text.muted} />
+          </FormField>
 
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>Total Boxes</Text>
-              <TextInput style={styles.input} value={totalBoxes} onChangeText={setTotalBoxes} keyboardType="numeric" placeholder="1" placeholderTextColor={colors.text.muted} />
+              <FormField label="Total Boxes">
+                <TextInput value={totalBoxes} onChangeText={setTotalBoxes} keyboardType="numeric" placeholder="1" placeholderTextColor={colors.text.muted} />
+              </FormField>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>Total Weight</Text>
-              <TextInput style={styles.input} value={totalWeight} onChangeText={setTotalWeight} placeholder="e.g. 15 kg" placeholderTextColor={colors.text.muted} />
+              <FormField label="Total Weight">
+                <TextInput value={totalWeight} onChangeText={setTotalWeight} placeholder="e.g. 15 kg" placeholderTextColor={colors.text.muted} />
+              </FormField>
             </View>
           </View>
 
-          <Text style={styles.inputLabel}>Freight Charge (₹)</Text>
-          <TextInput style={styles.input} value={freightCharge} onChangeText={setFreightCharge} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
+          <FormField label="Freight Charge (₹)">
+            <TextInput value={freightCharge} onChangeText={setFreightCharge} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
+          </FormField>
 
-          <Text style={styles.inputLabel}>Dispatch Notes</Text>
-          <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} value={dispNotes} onChangeText={setDispNotes} placeholder="Any delivery instructions..." placeholderTextColor={colors.text.muted} multiline />
+          <FormField label="Dispatch Notes">
+            <TextInput style={{ height: 60, textAlignVertical: 'top' }}value={dispNotes} onChangeText={setDispNotes} placeholder="Any delivery instructions..." placeholderTextColor={colors.text.muted} multiline />
+          </FormField>
         </View>
       </AppModal>
 

@@ -9,6 +9,7 @@ import { Spacing, Radius, Typography } from '../constants/theme';
 import { api } from '../utils/api';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { FormField } from '../components/FormField';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
@@ -253,8 +254,9 @@ export default function SalesReturnsPage() {
                   ))}
                   {selectedItem ? (
                     <>
-                      <Text style={styles.fieldLabel}>Return quantity</Text>
-                      <TextInput value={qty} onChangeText={setQty} keyboardType="decimal-pad" placeholder="Quantity" />
+                      <FormField label="Return quantity">
+                        <TextInput value={qty} onChangeText={setQty} keyboardType="decimal-pad" placeholder="Quantity" />
+                      </FormField>
                       <Text style={styles.fieldLabel}>Reported condition</Text>
                       <View style={styles.wrap}>
                         {(['saleable','damaged','expired','other'] as ReturnCondition[]).map(value => (
@@ -263,8 +265,9 @@ export default function SalesReturnsPage() {
                           </TouchableOpacity>
                         ))}
                       </View>
-                      <Text style={styles.fieldLabel}>Return reason</Text>
-                      <TextInput value={reason} onChangeText={setReason} placeholder="Reason for return" multiline />
+                      <FormField label="Return reason">
+                        <TextInput value={reason} onChangeText={setReason} placeholder="Reason for return" multiline />
+                      </FormField>
                     </>
                   ) : null}
                 </>
@@ -282,15 +285,17 @@ export default function SalesReturnsPage() {
                   </TouchableOpacity>
                 ))}
               </View>
-              <Text style={styles.fieldLabel}>Inspection notes / evidence</Text>
-              <TextInput value={reviewNotes} onChangeText={setReviewNotes} placeholder="Describe identity, condition and inspection evidence" multiline />
+              <FormField label="Inspection notes / evidence">
+                <TextInput value={reviewNotes} onChangeText={setReviewNotes} placeholder="Describe identity, condition and inspection evidence" multiline />
+              </FormField>
             </>
           ) : null}
           {modal === 'reverse' ? (
             <>
               <Text style={styles.muted}>Return {reviewReturn?.returnNo}. Reversal is blocked if the returned stock has already been consumed.</Text>
-              <Text style={styles.fieldLabel}>Substantive reversal reason</Text>
-              <TextInput value={reason} onChangeText={setReason} placeholder="Explain why this posted return must be reversed" multiline />
+              <FormField label="Substantive reversal reason">
+                <TextInput value={reason} onChangeText={setReason} placeholder="Explain why this posted return must be reversed" multiline />
+              </FormField>
             </>
           ) : null}
         </View>

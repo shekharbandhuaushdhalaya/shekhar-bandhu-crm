@@ -1,0 +1,89 @@
+{
+  "raw-modal": {
+    "app/_layout.tsx": 2,
+    "app/campaigns.tsx": 1,
+    "app/compliance.tsx": 4,
+    "app/contacts.tsx": 1,
+    "app/grn.tsx": 4,
+    "app/incoming-qc.tsx": 3,
+    "app/inventories.tsx": 4,
+    "app/invoices/purchase.tsx": 2,
+    "app/invoices/sale.tsx": 3,
+    "app/manufacturing/modals/BMRReportModal.tsx": 1,
+    "app/manufacturing/modals/BOMModal.tsx": 1,
+    "app/manufacturing/modals/CoAModal.tsx": 1,
+    "app/manufacturing/modals/FinishedProductQcModal.tsx": 1,
+    "app/manufacturing/modals/LaunchBatchModal.tsx": 1,
+    "app/manufacturing/modals/PharmacopoeiaModal.tsx": 1,
+    "app/manufacturing/modals/QCSignoffModal.tsx": 1,
+    "app/manufacturing/modals/RawMaterialModal.tsx": 1,
+    "app/manufacturing/modals/StockTraceModal.tsx": 1,
+    "app/manufacturing.tsx": 1,
+    "app/medicalreps.tsx": 3,
+    "app/orders.tsx": 2,
+    "app/parties/customers.tsx": 3,
+    "app/parties/vendors.tsx": 3,
+    "app/payments.tsx": 3,
+    "app/products/modals/AddEditProductModal.tsx": 1,
+    "app/profile.tsx": 3,
+    "app/purchase-requisitions.tsx": 4,
+    "app/queries.tsx": 1,
+    "app/quotations.tsx": 2
+  },
+  "raw-textinput": {
+    "app/grn.tsx": 8,
+    "app/incoming-qc.tsx": 14,
+    "app/manufacturing/components/RawMaterialsTab.tsx": 1,
+    "app/manufacturing/modals/FinishedProductQcModal.tsx": 3,
+    "app/purchase-requisitions.tsx": 8
+  },
+  "hand-label": {
+    "app/grn.tsx": 6,
+    "app/incoming-qc.tsx": 5,
+    "app/manufacturing/modals/QCSignoffModal.tsx": 7
+  },
+  "alert-alert": {
+    "app/ai-analytics.tsx": 3,
+    "app/gst-returns.tsx": 3,
+    "app/invoices/purchase.tsx": 1,
+    "app/manufacturing/components/BatchProductionsTab.tsx": 1,
+    "app/queries.tsx": 1,
+    "app/quotations.tsx": 2,
+    "app/reports.tsx": 4,
+    "app/sales-intelligence.tsx": 1,
+    "app/sales-returns.tsx": 7,
+    "app/sales-workspace.tsx": 12
+  },
+  "hand-tabs": {
+    "app/doctors.tsx": 2,
+    "app/profile.tsx": 3,
+    "app/rbac.tsx": 1
+  },
+  "own-status-badge": {
+    "app/compliance.tsx": 2,
+    "app/manufacturing/components/BatchProductionsTab.tsx": 1,
+    "app/medicalreps.tsx": 3,
+    "app/queries.tsx": 1
+  },
+  "hard-coded-colour": {
+    "app/campaigns.tsx": 74,
+    "app/compliance.tsx": 2,
+    "app/credit-notes.tsx": 3,
+    "app/index.tsx": 18,
+    "app/inventories.tsx": 3,
+    "app/inventorydispatch.tsx": 1,
+    "app/invoices/purchase.tsx": 2,
+    "app/invoices/sale.tsx": 1,
+    "app/login.tsx": 3,
+    "app/manufacturing/components/MRPPlanTab.tsx": 1,
+    "app/manufacturing/modals/BMRReportModal.tsx": 15,
+    "app/manufacturing/modals/CoAModal.tsx": 15,
+    "app/parties/customers.tsx": 5,
+    "app/parties/vendors.tsx": 5,
+    "app/products/modals/ProductDetailModal.tsx": 1,
+    "app/profile.tsx": 7,
+    "app/quotations.tsx": 3,
+    "app/rbac.tsx": 2,
+    "app/reports.tsx": 8
+  }
+}

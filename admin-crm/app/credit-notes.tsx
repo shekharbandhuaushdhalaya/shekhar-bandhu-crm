@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, ActivityIndicator, Platform } from 'react-native';
+import { View, StyleSheet, RefreshControl, ActivityIndicator, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows} from '../constants/theme';
 import { api, CreditNote, Customer, Vendor } from '../utils/api';
@@ -16,6 +16,7 @@ import { useConfirm } from '../utils/ConfirmContext';
 import { usePermission } from '../utils/permissions';
 import { AppModal } from '../components/AppModal';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
+import { FormField } from '../components/FormField';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote) => {
@@ -567,20 +568,20 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 
             {/* Party Selection Autocomplete */}
             <View style={{ zIndex: 2000, position: 'relative', marginBottom: Spacing.md }}>
-              <Text style={styles.label}>{partyType} Name *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder={`Search ${partyType.toLowerCase()}...`}
-                placeholderTextColor={colors.text.muted}
-                value={partyName}
-                onChangeText={(txt) => {
-                  setPartyName(txt);
-                  const exact = parties.find(p => (p.company || p.name).toLowerCase() === txt.trim().toLowerCase());
-                  if (exact) setPartyId(exact._id); else setPartyId('');
-                  setShowPartyDropdown(true);
-                }}
-                onFocus={() => setShowPartyDropdown(true)}
-              />
+              <FormField label={`${partyType} Name`} required>
+                <TextInput
+                  placeholder={`Search ${partyType.toLowerCase()}...`}
+                  placeholderTextColor={colors.text.muted}
+                  value={partyName}
+                  onChangeText={(txt) => {
+                    setPartyName(txt);
+                    const exact = parties.find(p => (p.company || p.name).toLowerCase() === txt.trim().toLowerCase());
+                    if (exact) setPartyId(exact._id); else setPartyId('');
+                    setShowPartyDropdown(true);
+                  }}
+                  onFocus={() => setShowPartyDropdown(true)}
+                />
+              </FormField>
               {showPartyDropdown && filteredParties.length > 0 && (
                 <View style={styles.dropdownList}>
                   {filteredParties.slice(0, 5).map((p) => (
@@ -668,15 +669,15 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
               
               <View style={{ flexDirection: 'row', gap: 10, marginBottom: 8 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>Taxable Base Amount (₹) *</Text>
-                  <TextInput
-                    style={[styles.input, { backgroundColor: colors.bg.card }]}
-                    placeholder="0.00"
-                    placeholderTextColor={colors.text.muted}
-                    value={totalAmount}
-                    onChangeText={setTotalAmount}
-                    keyboardType="numeric"
-                  />
+                  <FormField label="Taxable Base Amount (₹)" required>
+                    <TextInput
+                      style={{ backgroundColor: colors.bg.card }}                    placeholder="0.00"
+                      placeholderTextColor={colors.text.muted}
+                      value={totalAmount}
+                      onChangeText={setTotalAmount}
+                      keyboardType="numeric"
+                    />
+                  </FormField>
                 </View>
 
                 <View style={{ flex: 1 }}>

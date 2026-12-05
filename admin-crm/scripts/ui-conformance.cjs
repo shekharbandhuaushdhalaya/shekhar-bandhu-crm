@@ -1,0 +1,61 @@
+/* eslint-disable */
+// Static UI-conformance check. Counts per-file deviations from docs/UI_STANDARDS.md.
+// `node scripts/ui-conformance.cjs --update` rewrites tests/ui-conformance-baseline.json (only after fixing violations).
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const BASELINE = path.join(ROOT, 'tests', 'ui-conformance-baseline.json');
+
+const RULES = {
+  'raw-modal': { message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.', count: t => (t.match(/<Modal\b/g) || []).length },
+  'raw-textinput': {
+    message: 'Use AppTextInput (wrapped in FormField) instead of the React Native TextInput.',
+    count: t => (/import \{[^}]*\bTextInput\b[^}]*\} from 'react-native'/.test(t) ? (t.match(/<TextInput\b/g) || []).length : 0),
+  },
+  'hand-label': {
+    message: 'Wrap labelled inputs in FormField instead of a hand-built label Text.',
+    count: t => (t.match(/<Text style=\{styles\.(?:inputLabel|label|fieldLabel)\}>[^<\n]+<\/Text>\s*\n\s*<(?:App)?TextInput\b/g) || []).length,
+  },
+  'alert-alert': { message: 'Use useConfirm for confirmations and useToast for messages instead of Alert.alert.', count: t => (t.match(/\bAlert\.alert\(/g) || []).length },
+  'hand-tabs': { message: 'Use WorkspaceTabs instead of hand-built tab rows.', count: t => (t.match(/styles\.(?:tabRow|tabButton|tabBar|tabItem)\b/g) || []).length },
+  'own-status-badge': { message: 'Use StatusPill instead of a hand-built status badge.', count: t => (t.match(/styles\.\w*(?:statusBadge|statusChip|statusPill)\w*/g) || []).length },
+  'hard-coded-colour': {
+    message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text and print templates are exempt).',
+    count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)/.test(l))
+      .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !['#FFF', '#FFFFFF', '#000', '#000000'].includes(h.toUpperCase())).length, 0),
+  },
+};
+
+function listScreens(dir = path.join(ROOT, 'app')) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return listScreens(p);
+    return e.name.endsWith('.tsx') ? [p] : [];
+  });
+}
+
+function measure() {
+  const result = {};
+  for (const rule of Object.keys(RULES)) result[rule] = {};
+  for (const file of listScreens()) {
+    const rel = path.relative(ROOT, file).split(path.sep).join('/');
+    const text = fs.readFileSync(file, 'utf8');
+    for (const [rule, def] of Object.entries(RULES)) {
+      const n = def.count(text);
+      if (n > 0) result[rule][rel] = n;
+    }
+  }
+  return result;
+}
+
+if (require.main === module) {
+  const current = measure();
+  if (process.argv.includes('--update')) {
+    fs.writeFileSync(BASELINE, JSON.stringify(current, null, 2) + '\n');
+    console.log('Baseline updated.');
+  }
+  for (const rule of Object.keys(RULES)) console.log(rule.padEnd(20), Object.values(current[rule]).reduce((a, b) => a + b, 0), 'in', Object.keys(current[rule]).length, 'files');
+}
+
+module.exports = { RULES, measure, BASELINE };
