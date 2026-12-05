@@ -1,0 +1,51 @@
+const mongoose = require('mongoose');
+const tenantPlugin = require('../utils/tenantPlugin');
+
+const systemSettingsSchema = new mongoose.Schema({
+  key: { type: String, default: 'company_config', unique: true },
+  firmName: { type: String, default: '' },
+  firmAddress: { type: String, default: '' },
+  firmEmail: { type: String, default: '' },
+  firmPhone: { type: String, default: '' },
+  firmGstin: { type: String, default: '' },
+  bankName: { type: String, default: '' },
+  bankAccountNo: { type: String, default: '' },
+  bankIfsc: { type: String, default: '' },
+  bankBranch: { type: String, default: '' },
+  bankUpi: { type: String, default: '' },
+  invoicePrefix: { type: String, default: 'INV' },
+  quotationPrefix: { type: String, default: 'QT' },
+  challanPrefix: { type: String, default: 'CH' },
+  dispatchPrefix: { type: String, default: 'DP' },
+  defaultTerms: {
+    type: String,
+    default: ''
+  },
+  defaultGstRate: { type: Number, default: 18 },
+  signatureBase64: { type: String, default: '' },
+  signatureUrl: { type: String, default: '' },
+  dscSignatoryName: { type: String, default: '' },
+  dscCertificateName: { type: String, default: '' },
+  paymentGatewayEnabled: { type: Boolean, default: false },
+  razorpayKeyId: { type: String, default: '' },
+  manufacturingLicenseNo: { type: String, default: '', trim: true },
+  gmpCertificateNo: { type: String, default: '', trim: true },
+  licenseValidTill: { type: Date, default: null },
+  gmpValidTill: { type: Date, default: null },
+  licenceValidityType: { type: String, enum: ['perpetual', 'time_bound', 'unknown'], default: 'unknown' },
+  stateUtCode: { type: String, default: '', trim: true },
+  licenceSerial: { type: String, default: '', trim: true },
+  spcReissueDeadline: { type: Date, default: new Date('2028-07-24') },
+  qrImageBase64: { type: String, default: '' },
+  qrImageUrl: { type: String, default: '' },
+  tradeDiscountMatrix: { type: mongoose.Schema.Types.Mixed, default: {} },
+  salesPolicy: {
+    autoApproveBelow: { type: Number, default: 50000 },
+    maxAutoDiscountPercent: { type: Number, default: 10 },
+    blockCreditLimit: { type: Boolean, default: true },
+    allowBackorder: { type: Boolean, default: true }
+  }
+}, { timestamps: true });
+
+systemSettingsSchema.plugin(tenantPlugin);
+module.exports = mongoose.model('SystemSettings', systemSettingsSchema);
