@@ -5,6 +5,15 @@ import * as Print from 'expo-print';
 import { api, getApiBaseUrl } from '../utils/api';
 import { useTheme } from '../utils/themeContext';
 
+const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, character => {
+  const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return entities[character] || '';
+});
+const safeQrDataUrl = (value: unknown): string => {
+  const candidate = String(value || '');
+  return /^data:image\\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(candidate) ? candidate : '';
+};
+
 export default function PackSerialisationScreen() {
   const { batchId } = useLocalSearchParams<{ batchId?: string }>();
   const router = useRouter();
@@ -96,9 +105,13 @@ export default function PackSerialisationScreen() {
     if (!items.length) { setError('There are no active QR labels on this page to print.'); return; }
     setPrinting(true);
     try {
-      const cards = items.map((item: any) =>
-        '<article class="label"><img src="' + item.qrImageDataUrl + '" /><div class="serial">' + item.serial + '</div><div>Batch: ' + item.batchNo + '</div><div class="hint">Scan to verify this pack</div></article>'
-      ).join('');
+      const cards = items.map((item: any) => {
+        const qrDataUrl = safeQrDataUrl(item.qrImageDataUrl);
+        if (!qrDataUrl) return '';
+        return '<article class="label"><img src="' + qrDataUrl + '" /><div class="serial">' +
+          escapeHtml(item.serial) + '</div><div>Batch: ' + escapeHtml(item.batchNo) +
+          '</div><div class="hint">Scan to verify this pack</div></article>';
+      }).join('');
       const html = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1" /><style>' +
         'body{font-family:Arial,sans-serif;margin:12px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.label{border:1px solid #777;padding:8px;text-align:center;break-inside:avoid}.label img{width:100px;height:100px}.serial{font-weight:700;font-size:12px;margin-top:4px}.hint{font-size:9px;margin-top:4px}@media print{.label{border:1px dashed #777}}</style></head><body><div class="sheet">' + cards + '</div></body></html>';
       await Print.printAsync({ html });
@@ -150,7 +163,7 @@ export default function PackSerialisationScreen() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {(data?.items || []).map((item: any) => (
           <View key={item.id} style={{ ...card, width: Platform.OS === 'web' ? '31%' as any : '47%' as any, alignItems: 'center' }}>
-            {item.qrImageDataUrl ? <Image source={{ uri: item.qrImageDataUrl }} style={{ width: 150, height: 150 }} resizeMode="contain" /> : <Text style={{ color: colors.danger }}>QR unavailable</Text>}
+            {safeQrDataUrl(item.qrImageDataUrl) ? <Image source={{ uri: safeQrDataUrl(item.qrImageDataUrl) }} style={{ width: 150, height: 150 }} resizeMode="contain" /> : <Text style={{ color: colors.danger }}>QR unavailable</Text>}
             <Text style={{ color: colors.text.primary, fontWeight: '800', marginTop: 6 }}>{item.serial}</Text>
             <Text style={{ color: colors.text.secondary, fontSize: 12 }}>Batch {item.batchNo}</Text>
             <Text style={{ color: item.status === 'active' ? colors.success : colors.danger, fontWeight: '700', marginTop: 4 }}>{item.status.toUpperCase()}</Text>
