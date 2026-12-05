@@ -113,3 +113,33 @@ describe('stock transfer concurrent state transitions', () => {
     expect(transferRoute).toContain("{ _id: claimed._id, status: 'cancelling' }");
   });
 });
+
+
+describe('stock transfer recovery after inventory commit', () => {
+  test('shipment recovery reconciles a posted Challan before releasing the shipping claim', () => {
+    const handler = transferRoute.slice(
+      transferRoute.indexOf("router.patch('/:id/ship'"),
+      transferRoute.indexOf("// PATCH /api/inventory/transfers/:id/receive")
+    );
+    const recovery = handler.slice(handler.lastIndexOf('} catch (err)'));
+    expect(recovery).toContain("Challan.findOne({ stockTransferId: req.params.id })");
+    expect(recovery).toContain("authoritative.inventoryPostingStatus === 'posted'");
+    expect(recovery).toContain("status: 'in_transit'");
+    expect(recovery).toContain("status: 'pending'");
+    expect(recovery.indexOf("authoritative.inventoryPostingStatus === 'posted'"))
+      .toBeLessThan(recovery.indexOf("status: 'pending'"));
+  });
+
+  test('cancellation recovery checks the authoritative Challan before restoring in-transit', () => {
+    const handler = transferRoute.slice(
+      transferRoute.indexOf("router.patch('/:id/cancel'")
+    );
+    const recovery = handler.slice(handler.indexOf('} catch (error)'));
+    expect(recovery).toContain('Challan.findById(claimed.challanId)');
+    expect(recovery).toContain("authoritative.inventoryPostingStatus === 'reversed'");
+    expect(recovery).toContain("status: 'cancelled'");
+    expect(recovery).toContain("status: 'in_transit'");
+    expect(recovery.indexOf("authoritative.inventoryPostingStatus === 'reversed'"))
+      .toBeLessThan(recovery.indexOf("status: 'in_transit'"));
+  });
+});
