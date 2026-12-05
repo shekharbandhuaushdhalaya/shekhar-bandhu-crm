@@ -107,3 +107,6 @@ router.get('/', authorize('report:view'), async (req, res) => {
 });
 
 module.exports = router;
+module.exports.csvText = csvText;
+module.exports.csvNumber = csvNumber;
+module.exports.parseDateBoundary = parseDateBoundary;
