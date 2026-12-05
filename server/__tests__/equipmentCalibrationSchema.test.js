@@ -22,3 +22,17 @@ describe('Equipment calibration evidence schema', () => {
     expect(Equipment.schema.options.optimisticConcurrency).toBe(true);
   });
 });
+
+
+describe('Equipment maintenance audit schema', () => {
+  const maintenanceLog = Equipment.schema.path('maintenanceLogs').schema;
+
+  test('persists the authenticated maintenance recorder identity', () => {
+    expect(maintenanceLog.path('maintainedByUser')).toBeDefined();
+    expect(maintenanceLog.path('maintainedByUser').options.ref).toBe('User');
+  });
+
+  test('rejects negative maintenance costs at schema level', () => {
+    expect(maintenanceLog.path('cost').options.min).toBe(0);
+  });
+});
