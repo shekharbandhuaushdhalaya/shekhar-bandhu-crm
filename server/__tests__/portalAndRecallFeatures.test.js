@@ -362,7 +362,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       InventoryEntry.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
       Invoice.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([invoice]) }));
       Challan.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([
-        { _id: 'challan-linked', challanNo: 'CH-LINKED', invoiceId: 'invoice-linked', customerId: 'customer-a', partyName: 'Customer A', items: [{ batchNo: 'BATCH-R2', qty: 4 }] },
+        { _id: 'challan-linked', challanNo: 'CH-LINKED', invoiceId: 'invoice-linked', customerId: 'customer-a', partyName: 'Customer A', items: [{ batchNo: 'BATCH-R2', qty: 5 }] },
         { _id: 'challan-unbilled', challanNo: 'CH-UNBILLED', customerId: 'customer-b', partyName: 'Customer B', items: [{ batchNo: 'BATCH-R2', qty: 3 }] }
       ]) }));
       Recall.create = jest.fn().mockImplementation(async ([payload]) => [{ _id: 'recall-dispatch', ...payload }]);
@@ -371,9 +371,10 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       });
       expect(response.status).toBe(201);
       expect(response.body.affectedDispatches).toHaveLength(2);
-      expect(response.body.totalAffectedQty).toBe(7);
+      expect(response.body.totalAffectedQty).toBe(8);
+      expect(response.body.affectedCustomers).toEqual([expect.objectContaining({ invoiceNo: 'INV-LINKED', suppliedQty: 5 })]);
       expect(response.body.affectedDispatches).toEqual(expect.arrayContaining([
-        expect.objectContaining({ challanNo: 'CH-LINKED', invoiceNo: 'INV-LINKED', suppliedQty: 4 }),
+        expect.objectContaining({ challanNo: 'CH-LINKED', invoiceNo: 'INV-LINKED', suppliedQty: 5 }),
         expect.objectContaining({ challanNo: 'CH-UNBILLED', suppliedQty: 3 })
       ]));
     });

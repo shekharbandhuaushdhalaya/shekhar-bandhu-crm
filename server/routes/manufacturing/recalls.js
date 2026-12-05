@@ -101,6 +101,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
       'items.batchNo': normalizedBatchNo
     }).lean();
     const affectedDispatches = [];
+    const linkedDispatchQtyByInvoice = new Map();
     for (const challan of saleChallans || []) {
       const suppliedQty = (challan.items || [])
         .filter(item => item.batchNo === normalizedBatchNo)
@@ -111,7 +112,12 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
         (challan.invoiceNo && String(invoice.invoiceNo) === String(challan.invoiceNo)) ||
         (String(invoice.sourceDocType || '').toLowerCase() === 'challan' && String(invoice.sourceDocId) === String(challan._id))
       );
-      if (!linkedInvoice) totalAffectedQty += suppliedQty;
+      if (linkedInvoice) {
+        const invoiceKey = String(linkedInvoice._id);
+        linkedDispatchQtyByInvoice.set(invoiceKey, (linkedDispatchQtyByInvoice.get(invoiceKey) || 0) + suppliedQty);
+      } else {
+        totalAffectedQty += suppliedQty;
+      }
       affectedDispatches.push({
         challanId: challan._id,
         challanNo: challan.challanNo,
@@ -124,6 +130,16 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
         notified: false,
         recoveredQty: 0
       });
+    }
+    // Where an invoice and one or more Challans describe the same distribution,
+    // use the physical posted-Challan quantity instead of adding both quantities.
+    for (const [invoiceId, dispatchQty] of linkedDispatchQtyByInvoice.entries()) {
+      const invoice = saleInvoices.find(row => String(row._id) === invoiceId);
+      const invoiceQty = (invoice?.items || []).filter(item => item.batchNo === normalizedBatchNo)
+        .reduce((sum, item) => sum + Number(item.qty || item.boxes || 0), 0);
+      totalAffectedQty += dispatchQty - invoiceQty;
+      const affectedInvoice = affectedCustomers.find(row => String(row.invoiceId) === invoiceId);
+      if (affectedInvoice) affectedInvoice.suppliedQty = dispatchQty;
     }
 
     const recall = await withTransaction(async (session) => {
