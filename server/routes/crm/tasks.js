@@ -18,12 +18,12 @@ function validOptionalObjectId(value) {
 }
 
 async function validateTaskLinks({ contactId, leadId }) {
-  if (contactId && !(await Contact.exists({ _id: contactId }))) {
+  if (contactId && !(await Contact.exists({ _id: new mongoose.Types.ObjectId(contactId) }))) {
     const error = new Error('Linked contact was not found in the current firm');
     error.status = 404;
     throw error;
   }
-  if (leadId && !(await Lead.exists({ _id: leadId }))) {
+  if (leadId && !(await Lead.exists({ _id: new mongoose.Types.ObjectId(leadId) }))) {
     const error = new Error('Linked lead was not found in the current firm');
     error.status = 404;
     throw error;
