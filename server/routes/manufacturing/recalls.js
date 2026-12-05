@@ -452,6 +452,13 @@ router.get('/:id/audit-report', authorize('manufacturing:view'), async (req, res
     const notifiedCount = (recall.affectedCustomers || []).filter(c => c.notified).length;
     const dispatches = recall.affectedDispatches || [];
     const notifiedDispatchCount = dispatches.filter(c => c.notified).length;
+    const invoiceOnlyRecoveredQty = (recall.affectedCustomers || []).reduce((sum, customer) => {
+      const linked = dispatches.some(dispatch =>
+        (dispatch.invoiceId && customer.invoiceId && String(dispatch.invoiceId) === String(customer.invoiceId)) ||
+        (dispatch.invoiceNo && dispatch.invoiceNo === customer.invoiceNo)
+      );
+      return sum + (linked ? 0 : Number(customer.recoveredQty || 0));
+    }, 0);
 
     res.json({
       title: `Internal batch recall traceability and effectiveness report — ${recall.recallNo}`,
@@ -489,7 +496,8 @@ router.get('/:id/audit-report', authorize('manufacturing:view'), async (req, res
         totalCustomersNotified: `${notifiedCount} of ${(recall.affectedCustomers || []).length}`,
         totalDispatchesNotified: `${notifiedDispatchCount} of ${dispatches.length}`,
         totalDispatchQty: dispatches.reduce((sum, row) => sum + Number(row.suppliedQty || 0), 0),
-        recoveredFromPostedSalesReturns: dispatches.reduce((sum, row) => sum + Number(row.recoveredQty || 0), 0)
+        recoveredFromPostedSalesReturns: dispatches.reduce((sum, row) => sum + Number(row.recoveredQty || 0), 0),
+        recoveredFromInvoiceOnlyEvidence: invoiceOnlyRecoveredQty
       },
       affectedDistributionList: recall.affectedCustomers || [],
       affectedDispatchList: dispatches
