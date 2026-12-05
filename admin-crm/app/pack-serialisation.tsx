@@ -11,7 +11,7 @@ const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>
 });
 const safeQrDataUrl = (value: unknown): string => {
   const candidate = String(value || '');
-  return /^data:image\\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(candidate) ? candidate : '';
+  return new RegExp('^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$').test(candidate) ? candidate : '';
 };
 
 export default function PackSerialisationScreen() {
