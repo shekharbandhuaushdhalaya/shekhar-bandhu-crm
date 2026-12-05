@@ -54,6 +54,44 @@ describe('Independent supplier qualification verification', () => {
     expect(VendorQualification.create).not.toHaveBeenCalled();
   });
 
+  test('rejects duplicate or excessive raw-material references before lookups', async () => {
+    const duplicate = await request(app).post('/api/vendor-qualifications').send({
+      vendorId: '507f1f77bcf86cd799439011',
+      nextAuditDue: new Date(Date.now() + 86400000).toISOString(),
+      rawMaterialIds: ['507f191e810c19729de860ea', '507f191e810c19729de860ea'],
+      documents: [{ name: 'GMP certificate', url: 'evidence://supplier/gmp' }]
+    });
+    const excessive = await request(app).post('/api/vendor-qualifications').send({
+      vendorId: '507f1f77bcf86cd799439011',
+      nextAuditDue: new Date(Date.now() + 86400000).toISOString(),
+      rawMaterialIds: Array.from({ length: 101 }, (_, i) => (i + 1).toString(16).padStart(24, '0')),
+      documents: [{ name: 'GMP certificate', url: 'evidence://supplier/gmp' }]
+    });
+    expect(duplicate.status).toBe(400);
+    expect(excessive.status).toBe(400);
+    expect(Vendor.findById).not.toHaveBeenCalled();
+    expect(RawMaterial.find).not.toHaveBeenCalled();
+  });
+
+  test('rejects oversized evidence and findings instead of silently truncating', async () => {
+    const response = await request(app).post('/api/vendor-qualifications').send({
+      vendorId: '507f1f77bcf86cd799439011',
+      nextAuditDue: new Date(Date.now() + 86400000).toISOString(),
+      rawMaterialIds: ['507f191e810c19729de860ea'],
+      documents: [{ name: 'G'.repeat(201), url: 'evidence://supplier/gmp' }]
+    });
+    expect(response.status).toBe(400);
+    expect(Vendor.findById).not.toHaveBeenCalled();
+    const tooManyDocuments = await request(app).post('/api/vendor-qualifications').send({
+      vendorId: '507f1f77bcf86cd799439011',
+      nextAuditDue: new Date(Date.now() + 86400000).toISOString(),
+      rawMaterialIds: ['507f191e810c19729de860ea'],
+      documents: Array.from({ length: 21 }, (_, i) => ({ name: `Evidence ${i}`, url: 'evidence://supplier/gmp' }))
+    });
+    expect(tooManyDocuments.status).toBe(400);
+    expect(Vendor.findById).not.toHaveBeenCalled();
+  });
+
   test('prevents the auditor from verifying their own qualification', async () => {
     VendorQualification.findById.mockResolvedValue({
       _id: 'qualification-1', qualificationStatus: 'pending_verification',
