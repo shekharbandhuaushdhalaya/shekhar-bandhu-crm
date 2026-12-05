@@ -11,13 +11,51 @@ const router = express.Router();
 // GET /api/manufacturing/equipment — List equipment and evidence-based calibration status.
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
+    const allowedKeys = new Set(['category', 'status', 'manufacturingUnitId', 'page', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported equipment filter: ${unsupportedKey}`, code: 'INVALID_EQUIPMENT_FILTER' });
     const { category, status, manufacturingUnitId } = req.query;
     const filter = {};
-    if (category) filter.category = category;
-    if (status && status !== 'all') filter.status = status;
-    if (manufacturingUnitId) filter.manufacturingUnitId = manufacturingUnitId;
-    const items = await Equipment.find(filter).populate('manufacturingUnitId', 'name').sort({ code: 1 }).lean();
-    res.json(items.map(item => ({ ...item, isCalibrationDue: !hasCurrentVerifiedCalibration(item) })));
+    if (category !== undefined) {
+      if (typeof category !== 'string' || !['mixer', 'drier', 'pulverizer', 'tableting', 'filling', 'packaging', 'qc_instrument', 'other'].includes(category)) {
+        return res.status(400).json({ error: 'Invalid equipment category filter', code: 'INVALID_EQUIPMENT_CATEGORY' });
+      }
+      filter.category = category;
+    }
+    if (status !== undefined && status !== 'all') {
+      if (typeof status !== 'string' || !['active', 'under_maintenance', 'calibration_due', 'decommissioned'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid equipment status filter', code: 'INVALID_EQUIPMENT_STATUS' });
+      }
+      filter.status = status;
+    }
+    if (manufacturingUnitId !== undefined) {
+      if (typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId) || !require('mongoose').Types.ObjectId.isValid(manufacturingUnitId)) {
+        return res.status(400).json({ error: 'Invalid manufacturingUnitId filter', code: 'INVALID_EQUIPMENT_UNIT' });
+      }
+      filter.manufacturingUnitId = manufacturingUnitId;
+    }
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    let page = 1, limit = 50;
+    if (paginated) {
+      const pageValue = req.query.page === undefined ? '1' : req.query.page;
+      const limitValue = req.query.limit === undefined ? '50' : req.query.limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue) ||
+          !Number.isSafeInteger(Number(pageValue)) || !Number.isSafeInteger(Number(limitValue)) || Number(limitValue) > 100) {
+        return res.status(400).json({ error: 'page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_EQUIPMENT_PAGINATION' });
+      }
+      page = Number(pageValue); limit = Number(limitValue);
+    }
+    let query = Equipment.find(filter).populate('manufacturingUnitId', 'name').sort({ code: 1 });
+    if (!paginated) {
+      const items = await query.lean();
+      return res.json(items.map(item => ({ ...item, isCalibrationDue: !hasCurrentVerifiedCalibration(item) })));
+    }
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Equipment.countDocuments(filter)
+    ]);
+    res.json({ items: items.map(item => ({ ...item, isCalibrationDue: !hasCurrentVerifiedCalibration(item) })), total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

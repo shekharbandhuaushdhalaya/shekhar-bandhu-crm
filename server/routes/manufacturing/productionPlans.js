@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const ProductionPlan = require('../../models/ProductionPlan');
 const BatchProduction = require('../../models/BatchProduction');
 const BillOfMaterials = require('../../models/BillOfMaterials');
@@ -17,12 +18,43 @@ const router = express.Router();
 // GET /api/production-plans — List production plans
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
+    const allowedKeys = new Set(['manufacturingUnitId', 'status', 'page', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported production-plan filter: ${unsupportedKey}`, code: 'INVALID_PRODUCTION_PLAN_FILTER' });
     const { manufacturingUnitId, status } = req.query;
     const filter = {};
-    if (manufacturingUnitId) filter.manufacturingUnitId = manufacturingUnitId;
-    if (status) filter.status = status;
-    const plans = await ProductionPlan.find(filter).sort({ startDate: 1 }).lean();
-    res.json(plans);
+    if (manufacturingUnitId !== undefined) {
+      if (typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId) || !mongoose.Types.ObjectId.isValid(manufacturingUnitId)) {
+        return res.status(400).json({ error: 'Invalid manufacturingUnitId filter', code: 'INVALID_PRODUCTION_PLAN_UNIT' });
+      }
+      filter.manufacturingUnitId = manufacturingUnitId;
+    }
+    if (status !== undefined) {
+      if (typeof status !== 'string' || !['draft', 'approved', 'in_production', 'completed', 'cancelled'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid production-plan status filter', code: 'INVALID_PRODUCTION_PLAN_STATUS' });
+      }
+      filter.status = status;
+    }
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    let page = 1, limit = 50;
+    if (paginated) {
+      const pageValue = req.query.page === undefined ? '1' : req.query.page;
+      const limitValue = req.query.limit === undefined ? '50' : req.query.limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue) ||
+          !Number.isSafeInteger(Number(pageValue)) || !Number.isSafeInteger(Number(limitValue)) || Number(limitValue) > 100) {
+        return res.status(400).json({ error: 'page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_PRODUCTION_PLAN_PAGINATION' });
+      }
+      page = Number(pageValue);
+      limit = Number(limitValue);
+    }
+    let query = ProductionPlan.find(filter).sort({ startDate: 1 });
+    if (!paginated) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      ProductionPlan.countDocuments(filter)
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -31,9 +63,16 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 // POST /api/production-plans — Create new production plan & run aggregate raw material sufficiency check
 router.post('/', authorize('manufacturing:create'), idempotency, async (req, res) => {
   try {
-    const { title, manufacturingUnitId, manufacturingUnitName, startDate, endDate, plannedBatches, notes } = req.body;
-    if (!title || !manufacturingUnitId || !manufacturingUnitName || !plannedBatches || !Array.isArray(plannedBatches) || plannedBatches.length === 0) {
-      return res.status(400).json({ error: 'title, manufacturingUnitId, manufacturingUnitName, and plannedBatches array are required' });
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const { title, manufacturingUnitId, manufacturingUnitName, startDate, endDate, plannedBatches, notes } = body;
+    if (typeof title !== 'string' || !title.trim() || title.trim().length > 160 ||
+        typeof manufacturingUnitName !== 'string' || !manufacturingUnitName.trim() || manufacturingUnitName.trim().length > 120 ||
+        typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId) || !mongoose.Types.ObjectId.isValid(manufacturingUnitId) ||
+        !Array.isArray(plannedBatches) || plannedBatches.length === 0 || plannedBatches.length > 100) {
+      return res.status(400).json({ error: 'A valid title, manufacturing unit, and 1–100 planned batches are required', code: 'INVALID_PRODUCTION_PLAN_INPUT' });
+    }
+    if (notes !== undefined && (typeof notes !== 'string' || notes.length > 2000)) {
+      return res.status(400).json({ error: 'Production-plan notes must not exceed 2000 characters', code: 'INVALID_PRODUCTION_PLAN_NOTES' });
     }
 
     const parsedStartDate = new Date(startDate || Date.now());
@@ -44,10 +83,24 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
     if (parsedEndDate < parsedStartDate) {
       return res.status(400).json({ error: 'endDate cannot be earlier than startDate' });
     }
+    const allowedBatchKeys = new Set(['productId', 'productName', 'plannedQty', 'plannedYields', 'targetBatchNo', 'estimatedDays']);
     for (const [index, batch] of plannedBatches.entries()) {
+      if (!batch || typeof batch !== 'object' || Array.isArray(batch) || Object.keys(batch).some(key => !allowedBatchKeys.has(key))) {
+        return res.status(400).json({ error: `plannedBatches[${index}] contains an unsupported field or invalid row`, code: 'INVALID_PRODUCTION_PLAN_BATCH' });
+      }
       const quantity = Number(batch.plannedQty);
-      if (!batch.productId || !Number.isFinite(quantity) || !Number.isInteger(quantity) || quantity < 1) {
-        return res.status(400).json({ error: `plannedBatches[${index}] must include a productId and plannedQty of at least 1` });
+      if (typeof batch.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(batch.productId) || !mongoose.Types.ObjectId.isValid(batch.productId) ||
+          !Number.isFinite(quantity) || !Number.isInteger(quantity) || quantity < 1) {
+        return res.status(400).json({ error: `plannedBatches[${index}] must include a valid productId and plannedQty of at least 1`, code: 'INVALID_PRODUCTION_PLAN_BATCH' });
+      }
+      if (batch.productName !== undefined && (typeof batch.productName !== 'string' || !batch.productName.trim() || batch.productName.trim().length > 160)) {
+        return res.status(400).json({ error: `plannedBatches[${index}].productName must be 1–160 characters`, code: 'INVALID_PRODUCTION_PLAN_BATCH' });
+      }
+      if (batch.targetBatchNo !== undefined && (typeof batch.targetBatchNo !== 'string' || batch.targetBatchNo.length > 100)) {
+        return res.status(400).json({ error: `plannedBatches[${index}].targetBatchNo must not exceed 100 characters`, code: 'INVALID_PRODUCTION_PLAN_BATCH' });
+      }
+      if (batch.estimatedDays !== undefined && (!Number.isInteger(Number(batch.estimatedDays)) || Number(batch.estimatedDays) < 1 || Number(batch.estimatedDays) > 365)) {
+        return res.status(400).json({ error: `plannedBatches[${index}].estimatedDays must be an integer from 1 to 365`, code: 'INVALID_PRODUCTION_PLAN_BATCH' });
       }
       // ProductionPlan stores one pinned product quantity and formula snapshot per batch.
       // Reject yield variants rather than silently dropping them and reserving the wrong formula quantity.
@@ -121,7 +174,11 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
         rawMaterialNeeds.set(rmId, (rawMaterialNeeds.get(rmId) || 0) + needed);
       }
       pinnedBatches.push({
-        ...pb,
+        productId: pb.productId,
+        productName: String(pb.productName || product.name).trim(),
+        plannedQty: Number(pb.plannedQty),
+        targetBatchNo: String(pb.targetBatchNo || '').trim(),
+        estimatedDays: pb.estimatedDays === undefined ? 7 : Number(pb.estimatedDays),
         bomId: bom._id,
         bomSnapshot: {
           recipeName: bom.recipeName,
@@ -167,9 +224,9 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
 
     const plan = await ProductionPlan.create({
       planNo,
-      title,
+      title: title.trim(),
       manufacturingUnitId,
-      manufacturingUnitName,
+      manufacturingUnitName: manufacturingUnitName.trim(),
       startDate: parsedStartDate,
       endDate: parsedEndDate,
       plannedBatches: pinnedBatches,
@@ -178,7 +235,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
       status: 'draft',
       plannerName: req.user ? req.user.name : 'System',
       createdByUserId: req.user?.id || null,
-      notes: notes || ''
+      notes: notes ? notes.trim() : ''
     });
 
     res.status(201).json(plan);
