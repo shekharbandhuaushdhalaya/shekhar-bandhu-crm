@@ -936,12 +936,14 @@ const deviationCapaSchema = z.object({
 
 // ── Task ─────────────────────────────────────────────────────
 const taskSchema = z.object({
-  title: z.string().min(1),
-  description: z.string().default(''),
-  dueDate: z.string().or(z.date()).optional(),
+  title: z.string().trim().min(1).max(200),
+  description: z.string().max(5000).default(''),
+  dueDate: z.string().or(z.date()),
   priority: z.enum(['low', 'medium', 'high']).default('medium'),
   status: z.enum(['pending', 'in_progress', 'completed']).default('pending'),
   assignedTo: objectId.optional().nullable(),
+  contactId: objectId.optional().nullable(),
+  leadId: objectId.optional().nullable(),
 });
 
 // ── Campaign ─────────────────────────────────────────────────
