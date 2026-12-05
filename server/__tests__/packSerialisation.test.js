@@ -1,3 +1,4 @@
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-for-pack-serialisation';
 jest.mock('../models/BatchProduction');
 jest.mock('../models/InventoryEntry');
 jest.mock('../models/SerializedPack');
