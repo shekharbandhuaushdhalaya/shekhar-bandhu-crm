@@ -52,3 +52,21 @@ describe('Current equipment calibration evidence', () => {
     expect(hasCurrentVerifiedCalibration(equipment, now)).toBe(false);
   });
 });
+
+
+describe('market-release calibration transaction guard', () => {
+  test('rechecks live equipment calibration in the release transaction and maps stale evidence to conflict', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions.js'), 'utf8');
+    const releaseStart = route.indexOf("router.patch('/:id/release'");
+    const releaseEnd = route.indexOf("// PATCH /api/batch-productions/:id/correct", releaseStart);
+    const releaseHandler = route.slice(releaseStart, releaseEnd);
+
+    expect(releaseStart).toBeGreaterThanOrEqual(0);
+    expect(releaseHandler).toContain('Equipment.findById(stage.equipmentId).session(session).lean()');
+    expect(releaseHandler).toContain('hasCurrentVerifiedCalibration(equipment, releasedAt)');
+    expect(releaseHandler).toContain("code: 'EQUIPMENT_CALIBRATION_STALE'");
+    expect(releaseHandler).toContain("'EQUIPMENT_CALIBRATION_STALE'].includes(err.code)");
+  });
+});
