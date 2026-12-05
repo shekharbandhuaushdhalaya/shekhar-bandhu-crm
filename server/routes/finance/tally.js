@@ -49,6 +49,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
 
     const invoiceQuery = { isFinalized: true };
     const paymentQuery = { status: 'active' };
+    if (!req.user || !req.user.canAccessCash) invoiceQuery.mode = { $ne: 'cash' };
     if (dateFilter) {
       invoiceQuery.date = dateFilter;
       paymentQuery.date = dateFilter;
