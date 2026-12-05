@@ -1,6 +1,8 @@
 jest.mock('../models/BatchProduction');
 jest.mock('../models/InventoryEntry');
 jest.mock('../models/SerializedPack');
+jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next() }));
+jest.mock('../middleware/requiredIdempotency', () => () => (req, res, next) => next());
 const BatchProduction = require('../models/BatchProduction');
 const InventoryEntry = require('../models/InventoryEntry');
 const SerializedPack = require('../models/SerializedPack');
@@ -8,6 +10,7 @@ const { runWithTenant } = require('../utils/tenantContext');
 const express = require('express');
 const request = require('supertest');
 const router = require('../routes/manufacturing/packSerialisation');
+const { derivePackVerificationToken, hashPackVerificationToken } = require('../services/packSerialisation');
 
 describe('retail pack serialisation gates', () => {
   let app;
@@ -21,6 +24,15 @@ describe('retail pack serialisation gates', () => {
     app.use('/api/batch-productions', router);
   });
   beforeEach(() => jest.clearAllMocks());
+  test('derives stable opaque pack tokens scoped to tenant, batch and pack', () => {
+    const input = { firmId: 'firm-a', batchId: 'batch-a', packId: 'pack-a', secret: 'test-secret' };
+    const token = derivePackVerificationToken(input);
+    expect(token).toMatch(/^[a-f0-9]{64}$/);
+    expect(derivePackVerificationToken(input)).toBe(token);
+    expect(derivePackVerificationToken({ ...input, packId: 'pack-b' })).not.toBe(token);
+    expect(derivePackVerificationToken({ ...input, firmId: 'firm-b' })).not.toBe(token);
+    expect(hashPackVerificationToken(token)).not.toBe(token);
+  });
   test('blocks serialisation before independent QC approval and market release', async () => {
     BatchProduction.findById.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
       _id: '65a000000000000000000001', batchNo: 'AY-2026-001', status: 'completed', qcStatus: 'pending_qa_review'
