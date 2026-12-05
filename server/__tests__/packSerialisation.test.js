@@ -3,7 +3,7 @@ jest.mock('../models/BatchProduction');
 jest.mock('../models/InventoryEntry');
 jest.mock('../models/SerializedPack');
 jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next() }));
-jest.mock('../middleware/requiredIdempotency', () => () => (req, res, next) => next());
+jest.mock('../middleware/requiredIdempotency', () => (req, res, next) => next());
 const BatchProduction = require('../models/BatchProduction');
 const InventoryEntry = require('../models/InventoryEntry');
 const SerializedPack = require('../models/SerializedPack');
