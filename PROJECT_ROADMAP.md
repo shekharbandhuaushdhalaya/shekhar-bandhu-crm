@@ -102,6 +102,8 @@ Progress (2026-12-04): Lead API search now treats user input as literal text rat
 - [ ] Doctors/MRs: improve territory/visit planning, daily logs, sample bag and OTP issuance, returns/conversions, expenses, targets, and incentives.
 
 ## Phase 6 — Finance and reporting
+
+Progress (2026-12-05): Customer receivables and vendor payables ageing now share a deterministic report builder. Customer/vendor aggregation keys on party ID rather than display name (so separate parties with the same name are not merged); payables use the purchase invoice net total; monetary totals are rounded consistently; cash-only invoices are omitted unless the requester has cash access; both reports support strict date filters and bounded pagination while retaining the legacy unpaginated response shape. Added regression coverage for same-name party separation, purchase net totals, cash visibility, rounding and pagination. Bank-statement matching, customer/vendor ledger drill-downs and broader payment/expense audit remain outstanding.
 - [ ] Improve payment capture/allocation, receivables ageing, customer/vendor ledgers, bank reconciliation, expenses, and recurring invoices.
 - [ ] Verify GST, TDS/TCS, e-way bill, and accounting exports against applicable business rules.
 - [ ] Standardize report filters, drill-downs, exports, print layouts, and scheduled delivery.
