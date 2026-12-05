@@ -5,6 +5,7 @@ import { Typography } from './../../../constants/theme';
 import React from 'react';
 import { View, Modal, ScrollView, Pressable, ActivityIndicator, Platform, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Print from 'expo-print';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
@@ -29,9 +30,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
     if (Platform.OS === 'web' && bmrReport) {
       const header = bmrReport.organizationDetails || bmrReport.ayushHeader || {};
       const manufacturingLineClearance = (bmrReport.lineClearance || []).find((record: any) => record.phase === 'manufacturing' && record.cleared === true);
-      const printWindow = window.open('', '_blank');
-      if (printWindow) {
-        printWindow.document.write(`
+      const html = `
           <!DOCTYPE html>
           <html>
           <head>
@@ -185,8 +184,15 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <script>window.onload = function() { window.print(); };</script>
           </body>
           </html>
-        `);
-        printWindow.document.close();
+      `;
+      if (Platform.OS === 'web') {
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+          printWindow.document.write(html);
+          printWindow.document.close();
+        }
+      } else {
+        Print.printAsync({ html }).catch(() => onPrint());
       }
     } else {
       onPrint();

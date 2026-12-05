@@ -2193,6 +2193,15 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       return current;
     });
 
+    // Issue the batch QR immediately after the independent market-release write.
+    // A rendering/configuration problem must not roll back an already committed release;
+    // opening or reprinting the BMR retries the same deterministic QR identity.
+    try {
+      await createBatchVerificationQr(batch);
+    } catch (qrError) {
+      console.error('Batch QR issuance deferred until BMR retrieval:', qrError.message);
+    }
+
     if (req.io) {
       req.io.emit('mfg_batch_released', batch);
     }
