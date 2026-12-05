@@ -23,6 +23,7 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const MaterialDispensing = require('../../models/MaterialDispensing');
 const Vendor = require('../../models/Vendor');
+const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
 
 const router = express.Router();
 
@@ -2059,6 +2060,23 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       return res.status(400).json({ error: 'Every skipped critical manufacturing stage requires a documented reason before market release' });
     }
     if (criticalStages.some(s => s.status === 'completed' && !s.isDualSigned)) return res.status(400).json({ error: 'Every completed critical manufacturing stage must have independent Chemist and QA signatures' });
+    // Calibration may expire after a manufacturing stage is completed; re-check
+    // the live equipment record at release rather than trusting the stage snapshot.
+    const equipmentStages = criticalStages.filter(stage => stage.equipmentId);
+    if (equipmentStages.length) {
+      const Equipment = require('../../models/Equipment');
+      for (const stage of equipmentStages) {
+        const equipment = await Equipment.findById(stage.equipmentId).lean();
+        if (!equipment || equipment.status !== 'active' || !hasCurrentVerifiedCalibration(equipment, new Date())) {
+          return res.status(409).json({
+            error: 'Current, independently verified equipment calibration evidence is required at market release',
+            code: 'EQUIPMENT_CALIBRATION_STALE',
+            stageName: stage.name || '',
+            equipmentId: String(stage.equipmentId)
+          });
+        }
+      }
+    }
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
     const LineClearance = require('../../models/LineClearance');
     const spec = batch.qcSpecificationId ? await ProductQualitySpecification.findById(batch.qcSpecificationId).lean() : null;
