@@ -25,7 +25,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     const filter = {};
     if (productId) {
       if (typeof productId !== 'string' || !mongoose.isValidObjectId(productId)) return res.status(400).json({ error: 'A valid productId is required' });
-      filter.productId = productId;
+      filter.productId = new mongoose.Types.ObjectId(productId);
     }
     if (studyType) {
       if (typeof studyType !== 'string' || !STUDY_TYPES.includes(studyType)) return res.status(400).json({ error: 'Unsupported stability study type' });
@@ -62,10 +62,11 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
       return res.status(400).json({ error: 'Valid product, study type, duration (0–120 months), shelf life (0–50 years), optional batch and bounded report/notes are required' });
     }
 
-    const prod = await Product.findById(productId);
+    const productObjectId = new mongoose.Types.ObjectId(productId);
+    const prod = await Product.findById(productObjectId);
     if (!prod) return res.status(404).json({ error: 'Product not found' });
     if (batchId) {
-      const batch = await BatchProduction.findById(batchId).select('productId').lean();
+      const batch = await BatchProduction.findById(new mongoose.Types.ObjectId(batchId)).select('productId').lean();
       if (!batch) return res.status(404).json({ error: 'Batch not found' });
       if (String(batch.productId) !== String(productId)) return res.status(409).json({ error: 'Stability study batch must belong to the selected product' });
     }
@@ -74,8 +75,8 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
       ? new Date(Date.now() + (Number(grantedShelfLifeYears) + 1) * 365 * 24 * 60 * 60 * 1000)
       : null;
     const study = await StabilityStudy.create({
-      productId,
-      batchId: batchId || null,
+      productId: productObjectId,
+      batchId: batchId ? new mongoose.Types.ObjectId(batchId) : null,
       studyType,
       durationMonthsStudied: Number(durationMonthsStudied),
       grantedShelfLifeYears: Number(grantedShelfLifeYears),
@@ -107,7 +108,7 @@ router.patch('/:id/follow-up', authorize('manufacturing:edit'), idempotency, asy
     if (study.studyType !== 'accelerated' || !['open', 'follow_up_due'].includes(study.status) || study.submittedToLicensingAuthority) {
       return res.status(409).json({ error: 'Only an open accelerated study can be submitted with a real-time follow-up' });
     }
-    const followUp = await StabilityStudy.findById(realTimeFollowUpStudyId).select('productId studyType status').lean();
+    const followUp = await StabilityStudy.findById(new mongoose.Types.ObjectId(realTimeFollowUpStudyId)).select('productId studyType status').lean();
     if (!followUp) return res.status(404).json({ error: 'Real-time follow-up study not found' });
     if (followUp.studyType !== 'real_time' || String(followUp.productId) !== String(study.productId) || followUp.status === 'closed') {
       return res.status(409).json({ error: 'Follow-up must be an open real-time study for the same product' });
