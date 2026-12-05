@@ -59,8 +59,8 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
 
     const auditAt = auditDate ? new Date(auditDate) : new Date();
     const nextDue = nextAuditDue ? new Date(nextAuditDue) : null;
-    if (!Number.isFinite(auditAt.getTime())) {
-      return res.status(400).json({ error: 'auditDate must be a valid date' });
+    if (!Number.isFinite(auditAt.getTime()) || auditAt > new Date()) {
+      return res.status(400).json({ error: 'auditDate must be a valid date no later than today' });
     }
     if (!nextDue || !Number.isFinite(nextDue.getTime()) || nextDue <= auditAt) {
       return res.status(400).json({ error: 'A valid nextAuditDue after auditDate is required' });
@@ -127,6 +127,7 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
 // PATCH /api/vendor-qualifications/:id/verify — independent review of a supplier audit.
 router.patch('/:id/verify', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'A valid supplier qualification identifier is required' });
     const record = await VendorQualification.findById(req.params.id);
     if (!record) return res.status(404).json({ error: 'Vendor qualification record not found' });
     if (record.qualificationStatus !== 'pending_verification') {
@@ -149,7 +150,7 @@ router.patch('/:id/verify', authorize('manufacturing:qcApprove'), idempotency, a
       return res.status(409).json({ error: 'An expired supplier audit cannot be approved', code: 'SUPPLIER_AUDIT_EXPIRED' });
     }
     const verificationNotes = typeof req.body?.verificationNotes === 'string' ? req.body.verificationNotes.trim() : '';
-    if (!verificationNotes) return res.status(400).json({ error: 'Independent verification notes are required' });
+    if (!verificationNotes || verificationNotes.length > 2000) return res.status(400).json({ error: 'Independent verification notes are required and must not exceed 2000 characters' });
 
     // Conditional pending-state update ensures that concurrent reviewers have one winner.
     const verified = await VendorQualification.findOneAndUpdate(
