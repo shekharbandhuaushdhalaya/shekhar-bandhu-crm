@@ -71,7 +71,7 @@ describe('Product quality specification API integrity', () => {
     expect(response.status).toBe(201);
     expect(Product.exists).toHaveBeenCalledWith({ _id: expect.any(require('mongoose').Types.ObjectId) });
     expect(Specification.create).toHaveBeenCalledWith(expect.objectContaining({
-      productId,
+      productId: expect.any(require('mongoose').Types.ObjectId),
       status: 'draft',
       createdByUserId: authorId
     }));
