@@ -37,9 +37,9 @@ router.post('/:batchId/pack-serialisation/generate', authorize('manufacturing:re
     if (batch.expiryDate && new Date(batch.expiryDate) <= new Date()) return res.status(409).json({ error: 'Expired batches cannot receive new pack serials', code: 'BATCH_EXPIRED' });
 
     const entries = await InventoryEntry.find({
-      productionBatchId: batch._id, marketReleased: true, qcStatus: 'approved', qtyBoxes: { $gt: 0 }
+      productionBatchId: batch._id, marketReleased: true, qtyBoxes: { $gt: 0 }
     }).select('_id productId qtyBoxes packing').lean();
-    if (!entries.length) return res.status(409).json({ error: 'No QC-approved, market-released finished stock is linked to this batch', code: 'RELEASED_STOCK_NOT_FOUND' });
+    if (!entries.length) return res.status(409).json({ error: 'No market-released finished stock is linked to this batch', code: 'RELEASED_STOCK_NOT_FOUND' });
 
     const allowed = allowedProductIds(batch);
     let expectedPackCount = 0;
