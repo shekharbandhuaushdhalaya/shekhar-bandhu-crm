@@ -11,13 +11,16 @@ const RawMaterialLedger = require('../models/RawMaterialLedger');
  */
 function toOptionalObjectId(value, fieldName) {
   if (value === undefined || value === null || value === '') return null;
-  if (value instanceof mongoose.Types.ObjectId) return value;
-  if (typeof value !== 'string' || !mongoose.isValidObjectId(value)) {
+  // Accept only a plain 24-character hexadecimal identifier. Do not accept
+  // arbitrary objects, numbers, or MongoDB query-operator-shaped input.
+  if (typeof value !== 'string' || !/^[a-fA-F0-9]{24}$/.test(value)) {
     const error = new TypeError(`Invalid ${fieldName}`);
     error.status = 400;
     throw error;
   }
-  return new mongoose.Types.ObjectId(value);
+  // Parse the validated scalar into a BSON ObjectId before it can enter a
+  // MongoDB filter or aggregation pipeline.
+  return mongoose.Types.ObjectId.createFromHexString(value);
 }
 
 async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) {
