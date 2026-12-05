@@ -18,7 +18,7 @@ describe('Retention sample disposal lifecycle', () => {
     app = express();
     app.use(express.json());
     app.use((req, res, next) => {
-      req.user = { id: req.headers['x-user-id'] || '507f191e810c19729de860ea', name: 'QC Officer' };
+      req.user = { id: req.headers['x-user-id'] || '507f191e810c19729de860ea', name: 'QC Officer', role: 'admin' };
       next();
     });
     app.use('/api/retention-samples', router);
