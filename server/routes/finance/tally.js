@@ -5,10 +5,10 @@ const Payment = require('../../models/Payment');
 const { authorize } = require('../../middleware/authorize');
 
 function parseDateBoundary(value, endOfDay = false) {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}(?:T.*)?$/.test(value)) return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value)) return null;
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return null;
-  if (endOfDay && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) date.setUTCHours(23, 59, 59, 999);
+  if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) date.setUTCHours(23, 59, 59, 999);
   return date;
 }
 
@@ -16,7 +16,7 @@ function parseDateBoundary(value, endOfDay = false) {
 // exports safe to inspect in spreadsheet software as well as valid CSV.
 function csvText(value) {
   let text = String(value ?? '');
-  if (/^[\\s\\u0000-\\u001f]*[=+@-]/.test(text)) text = "'" + text;
+  if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
@@ -34,6 +34,7 @@ function csvDate(value) {
 router.get('/', authorize('report:view'), async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
+    let dateFilter = null;
     if (startDate !== undefined || endDate !== undefined) {
       if (typeof startDate !== 'string' || typeof endDate !== 'string') {
         return res.status(400).json({ error: 'Both startDate and endDate are required', code: 'INVALID_DATE_RANGE' });
@@ -43,14 +44,14 @@ router.get('/', authorize('report:view'), async (req, res) => {
       if (!start || !end || start > end) {
         return res.status(400).json({ error: 'A valid startDate and endDate range is required', code: 'INVALID_DATE_RANGE' });
       }
-      req.dateFilter = { $gte: start, $lte: end };
+      dateFilter = { $gte: start, $lte: end };
     }
 
     const invoiceQuery = { isFinalized: true };
     const paymentQuery = { status: 'active' };
-    if (req.dateFilter) {
-      invoiceQuery.date = req.dateFilter;
-      paymentQuery.date = req.dateFilter;
+    if (dateFilter) {
+      invoiceQuery.date = dateFilter;
+      paymentQuery.date = dateFilter;
     }
     // Cash transactions are not exposed to users without explicit cash access.
     if (!req.user || !req.user.canAccessCash) paymentQuery.mode = 'regular';
@@ -97,9 +98,9 @@ router.get('/', authorize('report:view'), async (req, res) => {
       ].join(','));
     }
 
-    const csvContent = rows.join('\\r\\n') + '\\r\\n';
+    const csvContent = rows.join('\r\n') + '\r\n';
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename=tally_export_${Date.now()}.csv`);
+    res.setHeader('Content-Disposition', 'attachment; filename=tally_export_' + Date.now() + '.csv');
     return res.send(csvContent);
   } catch (err) {
     return res.status(500).json({ error: 'Unable to generate accounting export' });
