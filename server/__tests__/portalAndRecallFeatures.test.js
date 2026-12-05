@@ -578,7 +578,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         initiatedByUserId: '507f191e810c19729de860ea', status: 'in_progress',
         totalAffectedQty: 100, recalledQty: 100,
         closureNotes: 'All affected stock accounted for and reviewed',
-        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true }]
+        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true, suppliedQty: 100, recoveredQty: 100 }]
       };
       Recall.findById.mockResolvedValue(recall);
       Recall.findOneAndUpdate.mockResolvedValue(null);
@@ -595,7 +595,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         _id: 'recall_valid_close', updatedAt: new Date('2026-11-25T10:00:00Z'),
         initiatedByUserId: '507f191e810c19729de860ea', status: 'in_progress',
         totalAffectedQty: 100, recalledQty: 100,
-        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true }]
+        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true, suppliedQty: 100, recoveredQty: 100 }]
       };
       Recall.findById.mockResolvedValue(recall);
       const response = await request(app).patch('/api/recalls/recall_valid_close/status').send({
