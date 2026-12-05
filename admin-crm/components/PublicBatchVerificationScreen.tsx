@@ -10,9 +10,9 @@ type Verification = {
   manufacturer: { name?: string | null; address?: string | null; manufacturingLicenseNo?: string | null };
 };
 
-export default function PublicBatchVerificationScreen() {
+export default function PublicBatchVerificationScreen({ token: suppliedToken }: { token?: string }) {
   const params = useLocalSearchParams<{ token?: string }>();
-  const token = String(params.token || '');
+  const token = suppliedToken || String(params.token || '');
   const [record, setRecord] = useState<Verification | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);

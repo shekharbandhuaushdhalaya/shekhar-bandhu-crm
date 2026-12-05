@@ -367,8 +367,11 @@ function MainLayout() {
   const drawerBackdropStyle = useAnimatedStyle(() => ({ opacity: drawerProgress.value }));
 
   // Public QR verification must remain reachable for consumers without an account.
-  if (pathname.startsWith('/verify/batch/')) {
-    return <PublicBatchVerificationScreen />;
+  const publicBatchToken = pathname.startsWith('/verify/batch/')
+    ? pathname.slice('/verify/batch/'.length).split('/')[0]
+    : '';
+  if (publicBatchToken) {
+    return <PublicBatchVerificationScreen token={decodeURIComponent(publicBatchToken)} />;
   }
 
   if (loading) {
