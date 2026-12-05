@@ -61,7 +61,8 @@ router.post('/:id/calibrate', authorize('manufacturing:edit'), idempotency, asyn
     const item = await Equipment.findById(req.params.id);
     if (!item) return res.status(404).json({ error: 'Equipment not found' });
     if (item.status === 'decommissioned') return res.status(400).json({ error: 'Decommissioned equipment cannot be calibrated or reactivated' });
-    item.status = 'calibration_due';
+    // Calibration evidence must not erase an independent maintenance lockout.
+    if (item.status !== 'under_maintenance') item.status = 'calibration_due';
     item.calibrationDueDate = null;
     item.calibrationLogs.unshift({
       calibratedOn: calibrationDate, calibratedBy: req.user.name, calibratedByUser: req.user.id,
@@ -99,11 +100,12 @@ router.patch('/:id/calibrations/:index/verify', authorize('manufacturing:edit'),
     log.verifiedAt = now;
     if (String(req.body.notes || '').length > 2000) return res.status(400).json({ error: 'Calibration verification notes must not exceed 2000 characters' });
     log.verificationNotes = String(req.body.notes || '').trim();
+    // A valid calibration does not mean maintenance is complete; keep that lockout.
     if (disposition === 'verified') {
-      item.status = 'active';
+      if (item.status !== 'under_maintenance') item.status = 'active';
       item.calibrationDueDate = log.nextDue;
     } else {
-      item.status = 'calibration_due';
+      if (item.status !== 'under_maintenance') item.status = 'calibration_due';
       item.calibrationDueDate = null;
     }
     await item.save();
