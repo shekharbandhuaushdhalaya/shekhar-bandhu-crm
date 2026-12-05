@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Order = require('../../models/Order');
 const Challan = require('../../models/Challan');
 const Invoice = require('../../models/Invoice');
@@ -100,8 +101,19 @@ router.get('/', authorize('order:view'), async (req, res) => {
     }
 
     const filter = {};
-    if (customerId) filter.customerId = customerId;
-    if (status) filter.status = status;
+    if (customerId) filter.customerId = new mongoose.Types.ObjectId(customerId);
+    if (status) {
+      switch (status) {
+        case 'draft': filter.status = 'draft'; break;
+        case 'pending': filter.status = 'pending'; break;
+        case 'processing': filter.status = 'processing'; break;
+        case 'partially_fulfilled': filter.status = 'partially_fulfilled'; break;
+        case 'fulfilled': filter.status = 'fulfilled'; break;
+        case 'shipped': filter.status = 'shipped'; break;
+        case 'delivered': filter.status = 'delivered'; break;
+        case 'cancelled': filter.status = 'cancelled'; break;
+      }
+    }
     let query = Order.find(filter).sort({ createdAt: -1 });
     if (paginate) query = query.skip((page - 1) * limit).limit(limit);
     const orders = await query.lean();
