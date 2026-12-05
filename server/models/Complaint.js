@@ -15,6 +15,7 @@ const complaintSchema = new mongoose.Schema({
   batchId:      { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', default: null },
   autoCapaTriggered: { type: Boolean, default: false },
   capaId:       { type: mongoose.Schema.Types.ObjectId, ref: 'DeviationCapa', default: null },
+  recallId:     { type: mongoose.Schema.Types.ObjectId, ref: 'Recall', default: null },
   description:  { type: String, required: true, trim: true },
   status: {
     type: String,

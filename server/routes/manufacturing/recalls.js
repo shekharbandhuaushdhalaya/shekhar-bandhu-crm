@@ -3,6 +3,8 @@ const Recall = require('../../models/Recall');
 const Invoice = require('../../models/Invoice');
 const Challan = require('../../models/Challan');
 const SalesReturn = require('../../models/SalesReturn');
+const Complaint = require('../../models/Complaint');
+const DeviationCapa = require('../../models/DeviationCapa');
 const BatchProduction = require('../../models/BatchProduction');
 const InventoryEntry = require('../../models/InventoryEntry');
 const { withTransaction } = require('../../utils/withTransaction');
@@ -149,6 +151,21 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
         initiatedBy: actorName,
         initiatedByUserId: actorId
       }], { session });
+      const relatedComplaints = await Complaint.find({ batchNo: normalizedBatchNo })
+        .select('_id capaId').session(session).lean();
+      if (relatedComplaints.length) {
+        await Complaint.updateMany({ batchNo: normalizedBatchNo }, {
+          $set: { recallId: createdRecall._id }
+        }).session(session);
+        const complaintIds = relatedComplaints.map(row => row._id);
+        const capaIds = Array.from(new Set(relatedComplaints.map(row => row.capaId).filter(Boolean).map(String)));
+        if (capaIds.length) {
+          await DeviationCapa.updateMany({ _id: { $in: capaIds } }, {
+            $set: { recallId: createdRecall._id },
+            $addToSet: { complaintIds: { $each: complaintIds } }
+          }).session(session);
+        }
+      }
       return createdRecall;
     });
 

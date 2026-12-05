@@ -957,13 +957,25 @@ const campaignSchema = z.object({
 
 // ── Complaint ────────────────────────────────────────────────
 const complaintSchema = z.object({
-  customerName: z.string().min(1),
-  phone: z.string().default(''),
-  productId: objectId.optional(),
-  productName: z.string().default(''),
-  issue: z.string().min(1),
-  status: z.enum(['open', 'in_progress', 'resolved', 'closed']).default('open'),
-  resolution: z.string().default(''),
+  customerId: objectId.optional().nullable(),
+  customerName: z.string().trim().min(1).max(200),
+  customerPhone: z.string().trim().max(40).optional().default(''),
+  phone: z.string().trim().max(40).optional().default(''),
+  invoiceId: objectId.optional().nullable(),
+  invoiceNo: z.string().trim().max(80).optional().default(''),
+  productId: objectId.optional().nullable(),
+  productName: z.string().trim().max(200).optional().default(''),
+  batchNo: z.string().trim().max(100).optional().default(''),
+  batchId: objectId.optional().nullable(),
+  description: z.string().trim().max(4000).optional(),
+  issue: z.string().trim().max(4000).optional(),
+  status: z.enum(['open', 'in_progress', 'resolved', 'closed']).optional().default('open'),
+  priority: z.enum(['low', 'medium', 'high']).optional().default('medium'),
+  resolution: z.string().trim().max(4000).optional().default(''),
+  assignedTo: z.string().trim().max(160).optional().default(''),
+}).refine(value => Boolean(String(value.description || value.issue || '').trim()), {
+  message: 'Complaint description is required',
+  path: ['description']
 });
 
 // ── Dispatch ─────────────────────────────────────────────────

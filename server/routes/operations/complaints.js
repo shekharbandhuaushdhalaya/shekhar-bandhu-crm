@@ -2,6 +2,8 @@ const express = require('express');
 const { authorize } = require('../../middleware/authorize');
 const router = express.Router();
 const Complaint = require('../../models/Complaint');
+const Recall = require('../../models/Recall');
+const DeviationCapa = require('../../models/DeviationCapa');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
@@ -73,18 +75,27 @@ router.get('/batch-clusters', authorize('quality:view'), async (req, res) => {
 router.post('/', authorize('quality:create'), validate(schemas.complaintSchema), idempotency, async (req, res) => {
   try {
     const complaintNo = await nextComplaintNo();
-    const complaintData = { ...req.body, complaintNo };
+    const batchNoClean = String(req.body.batchNo || '').trim();
+    const complaintData = {
+      ...req.body,
+      complaintNo,
+      customerPhone: req.body.customerPhone || req.body.phone || '',
+      description: String(req.body.description || req.body.issue || '').trim()
+    };
+    delete complaintData.phone;
+    delete complaintData.issue;
     const complaint = await Complaint.create(complaintData);
 
-    // Option 1: Check for Complaint Cluster on same batchNo
-    if (complaint.batchNo) {
-      const batchNoClean = complaint.batchNo.trim();
-      const existingCount = await Complaint.countDocuments({ batchNo: batchNoClean });
+    const activeRecall = batchNoClean
+      ? await Recall.findOne({ batchNo: batchNoClean, status: { $in: ['initiated', 'in_progress'] } }).select('_id').lean()
+      : null;
+    if (activeRecall) complaint.recallId = activeRecall._id;
 
+    let capa = null;
+    if (batchNoClean) {
+      const existingCount = await Complaint.countDocuments({ batchNo: batchNoClean });
       if (existingCount >= 2) {
-        const DeviationCapa = require('../../models/DeviationCapa');
-        let capa = await DeviationCapa.findOne({ batchNo: batchNoClean, deviationType: 'customer_complaint_cluster' });
-        
+        capa = await DeviationCapa.findOne({ batchNo: batchNoClean, deviationType: 'customer_complaint_cluster' });
         if (!capa) {
           const capaNo = await generateAtomicDocumentNumber('deviationNo_CAPA_CMP', 'CAPA-CMP-', 5);
           capa = await DeviationCapa.create({
@@ -94,28 +105,37 @@ router.post('/', authorize('quality:create'), validate(schemas.complaintSchema),
             deviationType: 'customer_complaint_cluster',
             description: `Customer Complaint Cluster Alert: ${existingCount} customer complaints reported on Batch ${batchNoClean} (${complaint.productName || 'Product'}).`,
             reportedBy: 'QA Auto Audit System',
-            status: 'open'
+            status: 'open',
+            ...(activeRecall ? { recallId: activeRecall._id } : {})
           });
         }
-
         complaint.autoCapaTriggered = true;
         complaint.capaId = capa._id;
-        await complaint.save();
-
-        if (req.io) {
-          req.io.emit('quality_alert', {
-            type: 'customer_complaint_cluster',
-            batchNo: batchNoClean,
-            complaintCount: existingCount,
-            capaNo: capa.deviationNo
-          });
-        }
       }
     }
 
-    if (req.io) {
-      req.io.emit('complaint_updated', { type: 'created', id: complaint._id });
+    await complaint.save();
+    if (capa) {
+      const linkedComplaints = await Complaint.find({ batchNo: batchNoClean }).select('_id').lean();
+      const complaintIds = (linkedComplaints || []).map(row => row._id);
+      await Complaint.updateMany({ batchNo: batchNoClean }, {
+        $set: { autoCapaTriggered: true, capaId: capa._id, ...(activeRecall ? { recallId: activeRecall._id } : {}) }
+      });
+      await DeviationCapa.updateOne({ _id: capa._id }, {
+        $addToSet: { complaintIds: { $each: complaintIds } },
+        ...(activeRecall ? { $set: { recallId: activeRecall._id } } : {})
+      });
+      if (req.io) {
+        req.io.emit('quality_alert', {
+          type: 'customer_complaint_cluster',
+          batchNo: batchNoClean,
+          complaintCount: await Complaint.countDocuments({ batchNo: batchNoClean }),
+          capaNo: capa.deviationNo
+        });
+      }
     }
+
+    if (req.io) req.io.emit('complaint_updated', { type: 'created', id: complaint._id });
     res.status(201).json(complaint);
   } catch (e) {
     res.status(400).json({ error: e.message });

@@ -4,6 +4,8 @@ const tenantPlugin = require('../utils/tenantPlugin');
 const deviationCapaSchema = new mongoose.Schema({
   deviationNo: { type: String, required: true, unique: true, trim: true },
   batchId: { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', default: null },
+  complaintIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Complaint' }],
+  recallId: { type: mongoose.Schema.Types.ObjectId, ref: 'Recall', default: null },
   batchNo: { type: String, required: true, trim: true },
   stageId: { type: String, default: '' },
   stageName: { type: String, default: '', trim: true },

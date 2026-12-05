@@ -23,6 +23,8 @@ jest.mock('../utils/whatsappService', () => ({
 // routes/portal/portal.js. Mock Challan so Challan.find() doesn't hang
 // against a real unconnected Mongoose model.
 jest.mock('../models/Challan');
+jest.mock('../models/Complaint');
+jest.mock('../models/DeviationCapa');
 jest.mock('../middleware/authenticatePortalCustomer', () => ({
   authenticatePortalCustomer: (req, res, next) => {
     req.customer = req.customer || {
@@ -48,6 +50,8 @@ const InventoryEntry = require('../models/InventoryEntry');
 const { withTransaction } = require('../utils/withTransaction');
 const SystemSettings = require('../models/SystemSettings');
 const Challan = require('../models/Challan');
+const Complaint = require('../models/Complaint');
+const DeviationCapa = require('../models/DeviationCapa');
 const RolePermission = require('../models/RolePermission');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
@@ -86,6 +90,9 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
   beforeEach(() => {
     jest.clearAllMocks();
     withTransaction.mockImplementation(async callback => callback({}));
+    Complaint.find = jest.fn(() => ({ select: jest.fn().mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }) }));
+    Complaint.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
+    DeviationCapa.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
     Recall.findOneAndUpdate = jest.fn().mockImplementation(async (_filter, update) => ({ ...update.$set }));
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
   });
