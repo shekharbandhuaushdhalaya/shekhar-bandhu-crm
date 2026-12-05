@@ -2158,6 +2158,20 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
         $or: [{ releasedBy: null }, { releasedBy: { $exists: false } }]
       }).session(session);
       if (!current) throw Object.assign(new Error('Batch was released or changed concurrently; refresh and retry'), { code: 'BATCH_RELEASE_CONFLICT' });
+      // Re-read mutable equipment evidence in the same transaction as release.
+      // The preflight check gives a fast, specific response; this second check
+      // prevents a calibration update completed before the release transaction
+      // from being missed between preflight and the inventory-release write.
+      const Equipment = require('../../models/Equipment');
+      const equipmentStagesInTransaction = (current.stages || []).filter(stage => stage.equipmentId);
+      for (const stage of equipmentStagesInTransaction) {
+        const equipment = await Equipment.findById(stage.equipmentId).session(session).lean();
+        if (!equipment || equipment.status !== 'active' || !hasCurrentVerifiedCalibration(equipment, releasedAt)) {
+          throw Object.assign(new Error('Current, independently verified equipment calibration evidence is required at market release'), {
+            code: 'EQUIPMENT_CALIBRATION_STALE'
+          });
+        }
+      }
       const openBatchDeviationsInTransaction = getOpenBatchDeviationReleaseSummary(await DeviationCapa.find({
         batchId: current._id, status: { $ne: 'closed' }
       }).session(session).lean());
@@ -2184,7 +2198,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
 
     res.json(batch);
   } catch (err) {
-    res.status(['BATCH_RELEASE_CONFLICT', 'BATCH_DEVIATION_OPEN'].includes(err.code) ? 409 : 500).json({ error: err.message, code: err.code });
+    res.status(['BATCH_RELEASE_CONFLICT', 'BATCH_DEVIATION_OPEN', 'EQUIPMENT_CALIBRATION_STALE'].includes(err.code) ? 409 : 500).json({ error: err.message, code: err.code });
   }
 });
 
