@@ -14,6 +14,7 @@
     "bootstrap:admin": "node scripts/seed-admin.js",
     "preflight:production": "node scripts/production-preflight.js",
     "verify:indexes": "node scripts/verify-indexes.js",
+    "migrate:serialized-pack-indexes": "node scripts/migrate-serialized-pack-indexes.js",
     "migrate:idempotency-index": "node scripts/migrate-idempotency-index.js",
     "test:ci": "jest --runInBand --detectOpenHandles",
     "verify:backup": "node scripts/verify-backup.js",

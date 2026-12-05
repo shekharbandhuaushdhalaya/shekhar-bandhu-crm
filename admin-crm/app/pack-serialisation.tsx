@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Print from 'expo-print';
 import { api, getApiBaseUrl } from '../utils/api';
@@ -16,6 +16,8 @@ export default function PackSerialisationScreen() {
   const [page, setPage] = useState(1);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [revokeReason, setRevokeReason] = useState('');
+  const [revokingId, setRevokingId] = useState('');
 
   const request = async (path: string, options: RequestInit = {}) => {
     const token = api.getAuthToken();
@@ -61,6 +63,31 @@ export default function PackSerialisationScreen() {
       setError(err?.message || 'Unable to generate pack serials');
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const revokePack = async (item: any) => {
+    const reason = revokeReason.trim();
+    if (reason.length < 10 || reason.length > 500) {
+      setError('Enter a QA revocation reason between 10 and 500 characters before revoking a pack.');
+      return;
+    }
+    setRevokingId(item.id);
+    setError('');
+    setNotice('');
+    try {
+      await request('/batch-productions/' + encodeURIComponent(String(batchId)) + '/pack-serialisation/' + encodeURIComponent(item.id) + '/revoke', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'pack-revoke-' + item.id + '-' + Date.now() },
+        body: JSON.stringify({ reason })
+      });
+      setNotice('Pack serial ' + item.serial + ' was revoked.');
+      setRevokeReason('');
+      await load(page);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to revoke pack serial');
+    } finally {
+      setRevokingId('');
     }
   };
 
@@ -113,6 +140,12 @@ export default function PackSerialisationScreen() {
           {printing ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '700' }}>Print visible labels</Text>}
         </TouchableOpacity>
       </View>
+      <View style={card}>
+        <Text style={{ color: colors.text.primary, fontWeight: '700', marginBottom: 6 }}>QA serial revocation</Text>
+        <Text style={{ color: colors.text.secondary, marginBottom: 8 }}>Use only for a documented QA decision. Revocation is permanent and the public scan will show the revoked status.</Text>
+        <TextInput value={revokeReason} onChangeText={setRevokeReason} placeholder="Reason (10–500 characters)" placeholderTextColor={colors.text.secondary}
+          multiline style={{ minHeight: 64, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, color: colors.text.primary, textAlignVertical: 'top' }} />
+      </View>
       {loading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {(data?.items || []).map((item: any) => (
@@ -122,6 +155,10 @@ export default function PackSerialisationScreen() {
             <Text style={{ color: colors.text.secondary, fontSize: 12 }}>Batch {item.batchNo}</Text>
             <Text style={{ color: item.status === 'active' ? colors.success : colors.danger, fontWeight: '700', marginTop: 4 }}>{item.status.toUpperCase()}</Text>
             <Text style={{ color: colors.text.secondary, fontSize: 11 }}>Scans: {item.scanCount}</Text>
+            {item.status === 'active' ? <TouchableOpacity disabled={revokingId === item.id} onPress={() => revokePack(item)}
+              style={{ marginTop: 8, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 7, backgroundColor: colors.danger, opacity: revokingId === item.id ? 0.6 : 1 }}>
+              {revokingId === item.id ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>Revoke serial</Text>}
+            </TouchableOpacity> : null}
           </View>
         ))}
       </View>
