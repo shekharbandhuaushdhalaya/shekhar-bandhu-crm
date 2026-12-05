@@ -24,6 +24,7 @@ const { logAction } = require('../../utils/auditLogger');
 const MaterialDispensing = require('../../models/MaterialDispensing');
 const Vendor = require('../../models/Vendor');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
+const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDeviationReleaseGate');
 
 const router = express.Router();
 
@@ -2131,16 +2132,13 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       missingEvidence: packagingIssues
     });
     const DeviationCapa = require('../../models/DeviationCapa');
-    const openBatchDeviations = await DeviationCapa.find({
+    const openBatchDeviations = getOpenBatchDeviationReleaseSummary(await DeviationCapa.find({
       batchId: batch._id, status: { $ne: 'closed' }
-    }).lean();
+    }).lean());
     if (openBatchDeviations.length) return res.status(409).json({
       error: 'All batch-linked deviations and CAPA records must be independently verified and closed before market release',
       code: 'BATCH_DEVIATION_OPEN',
-      deviations: openBatchDeviations.map(deviation => ({
-        id: deviation._id, deviationNo: deviation.deviationNo,
-        deviationType: deviation.deviationType, sourceTestCode: deviation.sourceTestCode || ''
-      }))
+      deviations: openBatchDeviations
     });
     for (const phase of ['manufacturing', 'filling', 'packing']) {
       const c = clearances.find(x => x.phase === phase);
@@ -2160,9 +2158,9 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
         $or: [{ releasedBy: null }, { releasedBy: { $exists: false } }]
       }).session(session);
       if (!current) throw Object.assign(new Error('Batch was released or changed concurrently; refresh and retry'), { code: 'BATCH_RELEASE_CONFLICT' });
-      const openBatchDeviationsInTransaction = await DeviationCapa.find({
+      const openBatchDeviationsInTransaction = getOpenBatchDeviationReleaseSummary(await DeviationCapa.find({
         batchId: current._id, status: { $ne: 'closed' }
-      }).session(session).lean();
+      }).session(session).lean());
       if (openBatchDeviationsInTransaction.length) {
         throw Object.assign(new Error('All batch-linked deviations and CAPA records must be independently verified and closed before market release'), {
           code: 'BATCH_DEVIATION_OPEN'
