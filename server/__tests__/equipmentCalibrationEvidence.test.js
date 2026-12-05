@@ -27,7 +27,7 @@ describe('Equipment calibration evidence verification', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
-    item = { _id: 'equipment-1', status: 'calibration_due', calibrationLogs: [], save: jest.fn().mockResolvedValue(true) };
+    item = { _id: 'equipment-1', status: 'calibration_due', calibrationLogs: [], maintenanceLogs: [], save: jest.fn().mockResolvedValue(true) };
     Equipment.findById.mockResolvedValue(item);
   });
 
@@ -90,10 +90,8 @@ describe('Equipment calibration evidence verification', () => {
     expect(res.body.error).toContain('controlled workflows');
     expect(Equipment.findById).not.toHaveBeenCalled();
   });
-});
 
-
-describe('Equipment maintenance evidence', () => {
+  describe('Equipment maintenance evidence', () => {
   test('records the authenticated maintainer and rejects invalid costs or types', async () => {
     const res = await request(app).post('/api/manufacturing/equipment/equipment-1/maintenance')
       .send({ type: 'preventive', details: 'Quarterly service', cost: 1250 });
@@ -109,5 +107,6 @@ describe('Equipment maintenance evidence', () => {
     const invalidType = await request(app).post('/api/manufacturing/equipment/equipment-1/maintenance')
       .send({ type: 'untracked', details: 'Invalid type', cost: 0 });
     expect(invalidType.status).toBe(400);
+  });
   });
 });
