@@ -258,7 +258,13 @@ router.get('/:id/audit-report', authorize('manufacturing:view'), async (req, res
         initiatedAt: recall.createdAt,
         initiatedBy: recall.initiatedBy,
         status: recall.status,
-        closureNotes: recall.closureNotes || 'N/A'
+        closureNotes: recall.closureNotes || 'N/A',
+        stockContainment: {
+          applied: Boolean(recall.stockHoldApplied),
+          heldStockEntryCount: Number(recall.heldStockEntryCount || 0),
+          heldStockBoxes: Number(recall.heldStockBoxes || 0),
+          appliedAt: recall.containmentAppliedAt || null
+        }
       },
       reconciliationMetrics: {
         totalDistributedQty: totalAffected,

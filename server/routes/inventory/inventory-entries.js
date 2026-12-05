@@ -2,6 +2,7 @@ const express = require('express');
 const { authorize } = require('../../middleware/authorize');
 const InventoryEntry = require('../../models/InventoryEntry');
 const BatchProduction = require('../../models/BatchProduction');
+const Recall = require('../../models/Recall');
 const StockLedger = require('../../models/StockLedger');
 const Product = require('../../models/Product');
 const Warehouse = require('../../models/Warehouse');
@@ -156,6 +157,10 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
         ]);
         if (!allowedProductIds.has(String(productId))) {
           throw Object.assign(new Error('Receipt product does not match the selected production batch yield'), { statusCode: 409, code: 'PRODUCTION_BATCH_PRODUCT_MISMATCH' });
+        }
+        const existingRecall = await Recall.findOne({ batchNo: resolvedBatchNo }).session(session);
+        if (existingRecall) {
+          throw Object.assign(new Error('Finished stock cannot be received against a recalled production batch'), { statusCode: 409, code: 'RECALLED_BATCH_RECEIPT_BLOCKED' });
         }
       }
       let entry = await InventoryEntry.findOne({ warehouseId, productId, vendorId: resolvedVendorId, packing, batchNo: resolvedBatchNo, qcStatus }).session(session);

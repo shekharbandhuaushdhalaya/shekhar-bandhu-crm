@@ -10,6 +10,7 @@ jest.mock('../models/StockLedger', () => ({ create: jest.fn().mockResolvedValue(
 jest.mock('../models/Product', () => ({ findById: jest.fn(), updateOne: jest.fn().mockResolvedValue({ modifiedCount: 1 }) }));
 jest.mock('../models/Warehouse', () => ({ findById: jest.fn() }));
 jest.mock('../models/BatchProduction', () => ({ findOne: jest.fn() }));
+jest.mock('../models/Recall', () => ({ findOne: jest.fn() }));
 jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next() }));
 jest.mock('../middleware/validate', () => ({ validate: () => (req, res, next) => next() }));
 jest.mock('../middleware/requiredIdempotency', () => (req, res, next) => next());
@@ -23,6 +24,7 @@ const InventoryEntry = require('../models/InventoryEntry');
 const Product = require('../models/Product');
 const Warehouse = require('../models/Warehouse');
 const BatchProduction = require('../models/BatchProduction');
+const Recall = require('../models/Recall');
 const { withTransaction } = require('../utils/withTransaction');
 const router = require('../routes/inventory/inventory-entries');
 
@@ -46,6 +48,7 @@ describe('finished-goods receipt to production batch linkage', () => {
     Warehouse.findById.mockReturnValue({ session: jest.fn().mockResolvedValue({ _id: warehouseId, name: 'Finished Goods' }) });
     Product.findById.mockReturnValue({ session: jest.fn().mockResolvedValue({ _id: productId, name: 'Medicine', productType: 'Tablet' }) });
     InventoryEntry.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(null) });
+    Recall.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(null) });
     Product.updateOne.mockResolvedValue({ modifiedCount: 1 });
   });
 
@@ -79,6 +82,22 @@ describe('finished-goods receipt to production batch linkage', () => {
     expect(response.body.marketReleased).toBe(true);
     expect(new Date(response.body.marketReleasedAt).toISOString()).toBe(releasedAt.toISOString());
     expect(response.body.marketReleasedBy).toBe(userId);
+  });
+
+
+  test('blocks any new finished-goods receipt against a recalled batch', async () => {
+    BatchProduction.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue({
+      _id: batchId, productId, status: 'completed', qcStatus: 'approved',
+      qcApprovedByUser: userId, qcApprovedAt: new Date(), releasedBy: userId, releasedAt: new Date(),
+      plannedYields: [], yields: []
+    }) });
+    Recall.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue({ _id: 'recall-1', status: 'closed' }) });
+    const response = await request(app).post('/api/inventory-entries').send({
+      warehouseId, productId, qtyBoxes: 5, packing: 6, batchNo: 'AY-2026-001'
+    });
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('RECALLED_BATCH_RECEIPT_BLOCKED');
+    expect(InventoryEntry.findOne).not.toHaveBeenCalled();
   });
 
   test('rejects a receipt product that is not part of the batch yield', async () => {
