@@ -3,7 +3,7 @@ import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceTabs } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -1678,7 +1678,21 @@ export default function InventoriesScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
-        {/* Metrics Cards Bar */}
+        {/* Inventory section navigation stays above the page metrics and content. */}
+        <View style={styles.sectionNavigation}>
+          <WorkspaceTabs
+            tabs={[
+              { id: 'stock', label: 'Stock', icon: 'cube-outline' },
+              { id: 'transfers', label: 'Transfers', icon: 'swap-horizontal-outline' },
+              { id: 'warehouses', label: 'Warehouses', icon: 'business-outline' },
+              { id: 'ledger', label: 'Ledger', icon: 'receipt-outline' },
+            ]}
+            value={activeTab}
+            onChange={setActiveTab}
+          />
+        </View>
+
+        {/* Compact inventory summary */}
         <View style={styles.summaryBar}>
           <View style={styles.summaryItem}>
             <Text style={styles.summaryLabel}>Total Warehouses</Text>
@@ -1687,32 +1701,15 @@ export default function InventoriesScreen() {
           <View style={styles.summaryDivider} />
           <View style={styles.summaryItem}>
             <Text style={styles.summaryLabel}>Active Stock</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={[styles.summaryValue, { color: totalStockPieces < 0 ? colors.danger : colors.success }]}>
-                {totalStockPieces.toLocaleString('en-IN')} Pcs
-              </Text>
-            </View>
+            <Text style={[styles.summaryValue, { color: totalStockPieces < 0 ? colors.danger : colors.success }]}>
+              {totalStockPieces.toLocaleString('en-IN')} Pcs
+            </Text>
           </View>
           <View style={styles.summaryDivider} />
           <View style={styles.summaryItem}>
             <Text style={styles.summaryLabel}>Unique Items</Text>
             <Text style={styles.summaryValue}>{uniqueItemsCount}</Text>
           </View>
-        </View>
-
-                {/* Workspace Navigation Tabs */}
-        <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, backgroundColor: colors.bg.card }}>
-          {(['stock', 'transfers', 'warehouses', 'ledger'] as const).map(tab => (
-            <TouchableOpacity 
-              key={tab}
-              style={{ paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 2, borderBottomColor: activeTab === tab ? colors.primary : 'transparent' }}
-              onPress={() => setActiveTab(tab)}
-            >
-              <Text style={{ ...Typography.bodySm, fontWeight: activeTab === tab ? '700' : '500', color: activeTab === tab ? colors.primary : colors.text.secondary }}>
-                {tab === 'stock' ? 'Stock' : tab === 'transfers' ? 'Transfers' : tab === 'warehouses' ? 'Warehouses' : 'Ledger'}
-              </Text>
-            </TouchableOpacity>
-          ))}
         </View>
 
         {/* Controls Action & Filter Bar */}
@@ -3090,7 +3087,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerBtnPrimary: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: 16, height: 40, gap: 8, borderWidth: 1, borderColor: colors.primary },
   headerBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
 
-  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
+  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
+  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: Spacing.md },
   summaryItem: { alignItems: 'center' },
   summaryLabel: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 4 },
   summaryValue: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },

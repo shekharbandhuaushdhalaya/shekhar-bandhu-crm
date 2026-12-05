@@ -20,8 +20,18 @@ function validate(schema, target = 'body') {
         })),
       });
     }
-    // Replace raw body with parsed + defaulted data
-    if (target === 'body') req.body = result.data;
+    // Zod defaults are useful for creates, but must not silently populate
+    // omitted fields during partial PUT/PATCH updates.
+    if (target === 'body') {
+      if (req.method === 'PUT' || req.method === 'PATCH') {
+        const suppliedKeys = new Set(Object.keys(data || {}));
+        req.body = Object.fromEntries(
+          Object.entries(result.data).filter(([key]) => suppliedKeys.has(key))
+        );
+      } else {
+        req.body = result.data;
+      }
+    }
     next();
   };
 }

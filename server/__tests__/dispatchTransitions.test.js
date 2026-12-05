@@ -102,4 +102,56 @@ describe('Dispatch optimistic state transitions', () => {
     expect(response.body.code).toBe('POD_REQUIRED');
     expect(Dispatch.findOneAndUpdate).not.toHaveBeenCalled();
   });
+  test('filters dispatch cohorts by the selected logistics event date', async () => {
+    const items = [];
+    Dispatch.find.mockReturnValue({
+      sort: jest.fn().mockReturnValue({
+        skip: jest.fn().mockReturnValue({
+          limit: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(items) })
+        })
+      })
+    });
+    Dispatch.countDocuments.mockResolvedValue(0);
+    Dispatch.distinct.mockResolvedValue([]);
+    const response = await request(app).get('/api/dispatches?page=1&limit=25&from=2026-11-01&to=2026-11-30&event=delivery');
+    expect(response.status).toBe(200);
+    const filter = Dispatch.find.mock.calls[0][0];
+    expect(filter.deliveredAt).toEqual({
+      $gte: new Date('2026-11-01T00:00:00.000Z'),
+      $lt: new Date('2026-12-01T00:00:00.000Z')
+    });
+    expect(Dispatch.countDocuments).toHaveBeenCalledWith(expect.objectContaining({ deliveredAt: filter.deliveredAt, status: 'delivered' }));
+  });
+
+  test('accepts ISO timestamp bounds from shared dashboard date controls', async () => {
+    Dispatch.find.mockReturnValue({
+      sort: jest.fn().mockReturnValue({
+        skip: jest.fn().mockReturnValue({
+          limit: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
+        })
+      })
+    });
+    Dispatch.countDocuments.mockResolvedValue(0);
+    Dispatch.distinct.mockResolvedValue([]);
+    const response = await request(app).get('/api/dispatches?page=1&limit=25&from=2026-11-01T00:00:00.000Z&to=2026-11-30T19:00:00.000Z&event=recorded');
+    expect(response.status).toBe(200);
+    expect(Dispatch.find.mock.calls[0][0].createdAt).toEqual({
+      $gte: new Date('2026-11-01T00:00:00.000Z'),
+      $lt: new Date('2026-11-30T19:00:00.001Z')
+    });
+  });
+
+  test('rejects incomplete, impossible, reversed and unsupported dispatch date filters', async () => {
+    for (const query of [
+      '?from=2026-11-01',
+      '?from=2026-02-30&to=2026-03-01',
+      '?from=2026-12-01&to=2026-11-01',
+      '?event=unknown'
+    ]) {
+      const response = await request(app).get('/api/dispatches' + query);
+      expect(response.status).toBe(400);
+      expect(['INVALID_DATE_RANGE', 'INVALID_DISPATCH_EVENT']).toContain(response.body.code);
+    }
+  });
+
 });

@@ -128,7 +128,7 @@ export default function PurchaseRequisitionsScreen() {
         data={items}
         keyExtractor={item => item._id}
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setPage(1); setRefreshing(true); }} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
         onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
             hasMore={page < totalPages}
         loadMoreThreshold={0.45}
@@ -193,7 +193,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chipText: { ...Typography.caption, color: colors.text.secondary }, chipTextActive: { color: colors.primary, fontWeight: '700' },
   count: { ...Typography.caption, color: colors.text.muted, marginBottom: 8 },
   list: { gap: 10, paddingBottom: 30 }, card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, gap: 8 },
-  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   number: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }, department: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   meta: { ...Typography.caption, color: colors.text.muted }, body: { ...Typography.bodySm, color: colors.text.primary },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }, action: { borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 9 },

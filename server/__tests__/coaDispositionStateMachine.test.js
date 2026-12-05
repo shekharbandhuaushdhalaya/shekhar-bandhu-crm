@@ -66,10 +66,38 @@ describe('CoA QA disposition state machine', () => {
     expect(CertificateOfAnalysis.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
+  it('rejects QA approval when the CoA does not contain a completed passing QC evidence set', async () => {
+    const id = '507f1f77bcf86cd799439015';
+    CertificateOfAnalysis.findById.mockResolvedValue({
+      _id: id, status: 'draft', qcCompleted: false, overallResult: 'PENDING', tests: []
+    });
+    const response = await request(app)
+      .patch(`/api/manufacturing/coa/${id}/approve`)
+      .send({ status: 'approved' });
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('COA_QC_EVIDENCE_INCOMPLETE');
+    expect(require('../models/BatchProduction').findOne).not.toHaveBeenCalled();
+    expect(CertificateOfAnalysis.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it('rejects malformed CoA identifiers and oversized QA remarks before database access', async () => {
+    const malformed = await request(app)
+      .patch('/api/manufacturing/coa/not-an-object-id/approve')
+      .send({ status: 'rejected' });
+    expect(malformed.status).toBe(400);
+    expect(CertificateOfAnalysis.findById).not.toHaveBeenCalled();
+
+    const oversized = await request(app)
+      .patch('/api/manufacturing/coa/507f1f77bcf86cd799439016/approve')
+      .send({ status: 'rejected', remarks: 'x'.repeat(2001) });
+    expect(oversized.status).toBe(400);
+    expect(CertificateOfAnalysis.findById).not.toHaveBeenCalled();
+  });
+
   it('does not QA-approve a draft until its linked manufacturing batch is market-released', async () => {
     const id = '507f1f77bcf86cd799439014';
     CertificateOfAnalysis.findById.mockResolvedValue({
-      _id: id, status: 'draft', batchNo: 'BATCH-HELD-01', specificationId: 'spec-1', tests: []
+      _id: id, status: 'draft', batchNo: 'BATCH-HELD-01', specificationId: 'spec-1', qcCompleted: true, overallResult: 'APPROVED', tests: []
     });
     const BatchProduction = require('../models/BatchProduction');
     BatchProduction.findOne.mockResolvedValue({

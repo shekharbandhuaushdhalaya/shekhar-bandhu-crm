@@ -184,3 +184,44 @@ describe('validate middleware rejects bad data', () => {
     expect(req.body.price).toBe(0); // default applied
   });
 });
+
+describe('validate middleware partial updates', () => {
+  const { validate } = require('../middleware/validate');
+  const schema = schemas.productSchema;
+
+  test.each(['PUT', 'PATCH'])('does not apply schema defaults to omitted fields on %s', async method => {
+    const req = { method, body: { name: 'Renamed Product' } };
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+    const next = jest.fn();
+
+    await validate(schema)(req, res, next);
+
+    expect(next).toHaveBeenCalled();
+    expect(req.body).toEqual({ name: 'Renamed Product' });
+    expect(req.body).not.toHaveProperty('price');
+    expect(req.body).not.toHaveProperty('category');
+  });
+
+  test('keeps explicitly supplied values on partial updates', async () => {
+    const req = { method: 'PATCH', body: { name: 'Updated Product', price: 25 } };
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+    const next = jest.fn();
+
+    await validate(schema)(req, res, next);
+
+    expect(next).toHaveBeenCalled();
+    expect(req.body).toEqual({ name: 'Updated Product', price: 25 });
+  });
+
+  test('continues applying defaults on create requests', async () => {
+    const req = { method: 'POST', body: { name: 'New Product', sku: 'NEW-1' } };
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+    const next = jest.fn();
+
+    await validate(schema)(req, res, next);
+
+    expect(next).toHaveBeenCalled();
+    expect(req.body.price).toBe(0);
+    expect(req.body.category).toBe('General');
+  });
+});

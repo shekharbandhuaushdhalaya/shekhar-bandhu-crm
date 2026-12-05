@@ -60,18 +60,18 @@ export default function BOMModal({
   const styles = useStyles(createStyles);
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <Pressable style={styles.modalBackdrop} onPress={onClose} />
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{editingBomId ? 'Edit Recipe / BOM' : 'Configure Recipe / BOM'}</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog">
               <Ionicons name="close" size={20} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
           {bomError ? <Text style={styles.modalError}>{bomError}</Text> : null}
-          <ScrollView style={styles.modalForm}>
+          <ScrollView style={styles.modalForm} keyboardShouldPersistTaps="handled">
 
             <Text style={styles.inputLabel}>Finished Goods Product *</Text>
             <View style={styles.pickerWrapper}>

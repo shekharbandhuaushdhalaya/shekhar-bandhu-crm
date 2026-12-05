@@ -18,17 +18,39 @@ const router = express.Router();
 // GET /api/quotations — List quotations
 router.get('/', authorize('quotation:view'), async (req, res) => {
   try {
+    const allowedQueryKeys = new Set(['search', 'filter', 'page', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedQueryKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported quotation filter: ${unsupportedKey}`, code: 'INVALID_QUOTATION_FILTER' });
+
     const { search, filter: mode } = req.query;
-    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
-    const filter = {};
-    if (typeof mode === 'string' && mode !== 'all') {
-      if (!['regular', 'pakka', 'cash'].includes(mode)) return res.status(400).json({ error: 'Invalid quotation mode filter' });
-      filter.mode = mode;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
+      return res.status(400).json({ error: 'Quotation search must be plain text of at most 100 characters', code: 'INVALID_QUOTATION_SEARCH' });
+    }
+    if (mode !== undefined && (typeof mode !== 'string' || !['all', 'regular', 'pakka', 'cash'].includes(mode))) {
+      return res.status(400).json({ error: 'Invalid quotation mode filter', code: 'INVALID_QUOTATION_MODE' });
     }
 
-    const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    let page = 1;
+    let limit = 25;
+    if (hasPagination) {
+      const pageValue = req.query.page === undefined ? '1' : req.query.page;
+      const limitValue = req.query.limit === undefined ? '25' : req.query.limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue)) {
+        return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_QUOTATION_PAGINATION' });
+      }
+      page = Number(pageValue);
+      limit = Number(limitValue);
+      if (!Number.isSafeInteger(page) || !Number.isSafeInteger(limit) || limit > 100) {
+        return res.status(400).json({ error: 'page must be safe and limit cannot exceed 100', code: 'INVALID_QUOTATION_PAGINATION' });
+      }
+    }
+
+    const filter = {};
+    if (mode && mode !== 'all') filter.mode = mode;
+
+    const safeSearch = (search || '').trim();
     if (safeSearch) {
       const pattern = escapeRegex(safeSearch);
       filter.$or = [
@@ -119,12 +141,18 @@ router.patch('/:id/finalize', authorize('quotation:edit'), idempotency, async (r
     if (!quotation.warehouseId) {
       return res.status(409).json({ error: 'Select a source warehouse before finalizing the quotation', code: 'WAREHOUSE_REQUIRED' });
     }
-    quotation.isFinalized = true;
-    quotation.status = 'approved';
-    await quotation.save();
-    if (req.io) req.io.emit('quotation_updated', { type: 'finalized', id: quotation._id });
-    await logAction({ action: 'FINALIZE_QUOTATION', description: `Finalized quotation ${quotation.quotationNo}`, details: { quotationId: quotation._id }, req });
-    res.json(quotation);
+    if (!['draft', 'sent'].includes(quotation.status)) {
+      return res.status(409).json({ error: `A quotation in status ${quotation.status} cannot be finalized`, code: 'QUOTATION_STATUS_NOT_FINALIZABLE' });
+    }
+    const finalized = await Quotation.findOneAndUpdate(
+      { _id: quotation._id, isFinalized: { $ne: true }, status: { $in: ['draft', 'sent'] } },
+      { $set: { isFinalized: true, status: 'approved' } },
+      { new: true, runValidators: true }
+    );
+    if (!finalized) return res.status(409).json({ error: 'Quotation changed while finalization was being prepared; reload and review it again', code: 'QUOTATION_FINALIZE_CONCURRENT_UPDATE' });
+    if (req.io) req.io.emit('quotation_updated', { type: 'finalized', id: finalized._id });
+    await logAction({ action: 'FINALIZE_QUOTATION', description: `Finalized quotation ${finalized.quotationNo}`, details: { quotationId: finalized._id }, req });
+    res.json(finalized);
   } catch (err) {
     res.status(400).json({ error: err.message, code: err.code || 'QUOTATION_FINALIZE_FAILED' });
   }
@@ -133,9 +161,28 @@ router.patch('/:id/finalize', authorize('quotation:edit'), idempotency, async (r
 // DELETE /api/quotations/:id — Delete quotation
 router.delete('/:id', authorize('quotation:delete'), idempotency, async (req, res) => {
   try {
-    const quotation = await Quotation.findByIdAndDelete(req.params.id);
+    const quotation = await Quotation.findById(req.params.id);
     if (!quotation) return res.status(404).json({ error: 'Quotation not found' });
-    
+    if (quotation.isFinalized || quotation.convertedToOrder || quotation.convertedToChallan ||
+        quotation.salesOrderId || quotation.challanId || quotation.invoiceId) {
+      return res.status(409).json({
+        error: 'Finalized or converted quotations are retained as commercial and audit history',
+        code: 'QUOTATION_HAS_LIFECYCLE_REFERENCES'
+      });
+    }
+    const deletion = await Quotation.deleteOne({
+      _id: quotation._id,
+      isFinalized: { $ne: true },
+      convertedToOrder: { $ne: true },
+      convertedToChallan: { $ne: true },
+      salesOrderId: null,
+      challanId: null,
+      invoiceId: null
+    });
+    if (!deletion.deletedCount) {
+      return res.status(409).json({ error: 'Quotation was finalized or converted while deletion was being prepared', code: 'QUOTATION_DELETE_CONCURRENT_UPDATE' });
+    }
+
     if (req.io) {
       req.io.emit('quotation_updated', { type: 'deleted', id: req.params.id });
     }

@@ -167,8 +167,8 @@ describe('Compliance and Operations Features', () => {
 
   describe('Tally Accounting Export', () => {
     test('GET /finance/export/tally returns plain text CSV content', async () => {
-      Invoice.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{ invoiceNo: 'INV-123', type: 'sale', amount: 500 }]) });
-      Payment.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
+      Invoice.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ invoiceNo: 'INV-123', type: 'sale', amount: 500 }]) }) });
+      Payment.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
 
       const response = await request(app).get('/api/finance/export/tally');
       expect(response.status).toBe(200);
@@ -264,6 +264,10 @@ describe('Compliance and Operations Features', () => {
       const createdChallan = { _id: 'challan_1', challanNo: 'TR-CH-00001' };
       Challan.create.mockResolvedValue(createdChallan);
       postChallanInventory.mockResolvedValue({ _id: 'challan_1', challanNo: 'TR-CH-00001' });
+      StockTransfer.findOneAndUpdate.mockImplementation(async (_filter, update) => {
+        Object.assign(mockTransfer, update.$set);
+        return { ...mockTransfer };
+      });
 
       const response = await request(app).patch('/api/inventory/transfers/transfer_01/ship');
       expect(response.status).toBe(200);
@@ -271,7 +275,10 @@ describe('Compliance and Operations Features', () => {
       expect(response.body.challan.challanNo).toBe('TR-CH-00001');
       expect(Challan.create).toHaveBeenCalled();
       expect(postChallanInventory).toHaveBeenCalledWith(createdChallan, expect.any(Object));
-      expect(mockTransfer.save).toHaveBeenCalled();
+      expect(StockTransfer.findOneAndUpdate).toHaveBeenCalledTimes(2);
+      expect(StockTransfer.findOneAndUpdate).toHaveBeenNthCalledWith(
+        1, { _id: mockTransfer._id, status: 'pending' }, { $set: { status: 'shipping' } }, { new: true }
+      );
     });
   });
 });

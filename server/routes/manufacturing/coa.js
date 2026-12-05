@@ -6,16 +6,28 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
+const escapeRegex = value => Array.from(String(value), char => ['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', String.fromCharCode(92)].includes(char) ? String.fromCharCode(92) + char : char).join('');
+const isObjectId = value => /^[a-f0-9]{24}$/i.test(String(value || ''));
+
 // GET /api/manufacturing/coa — List / search Certificate of Analysis documents
 router.get('/', authorize('quality:view'), async (req, res) => {
   try {
     const { batchNo, status, search } = req.query;
-    const filter = {};
-    if (batchNo) filter.batchNo = { $regex: batchNo.trim(), $options: 'i' };
-    if (status) filter.status = status;
-    if (search) filter.productName = { $regex: search.trim(), $options: 'i' };
+    let query = CertificateOfAnalysis.find();
+    if (batchNo !== undefined) {
+      if (typeof batchNo !== 'string' || !batchNo.trim() || batchNo.trim().length > 100) return res.status(400).json({ error: 'batchNo filter must be 1–100 characters' });
+      query = query.where('batchNo').regex(new RegExp(escapeRegex(batchNo.trim()), 'i'));
+    }
+    if (status !== undefined) {
+      if (typeof status !== 'string' || !['draft', 'approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Invalid CoA status filter' });
+      query = query.where('status').equals(status);
+    }
+    if (search !== undefined) {
+      if (typeof search !== 'string' || !search.trim() || search.trim().length > 100) return res.status(400).json({ error: 'search filter must be 1–100 characters' });
+      query = query.where('productName').regex(new RegExp(escapeRegex(search.trim()), 'i'));
+    }
 
-    const list = await CertificateOfAnalysis.find(filter).sort({ createdAt: -1 }).lean();
+    const list = await query.sort({ createdAt: -1 }).limit(100).lean();
     res.json(list);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -25,6 +37,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
 // GET /api/manufacturing/coa/:batchNo — Get CoA by Batch Number
 router.get('/:batchNo', authorize('quality:view'), async (req, res) => {
   try {
+    if (!req.params.batchNo || req.params.batchNo.length > 100) return res.status(400).json({ error: 'Invalid batch number' });
     const coa = await CertificateOfAnalysis.findOne({ batchNo: req.params.batchNo }).lean();
     if (!coa) return res.status(404).json({ error: 'Certificate of Analysis not found for this batch' });
     res.json(coa);
@@ -42,6 +55,14 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated tester identity is required' });
     if (!specificationId) return res.status(400).json({ error: 'An approved product-specific quality specification is required', code: 'COA_SPECIFICATION_REQUIRED' });
     if (!batchNo || !productName || !manufacturingDate || !expiryDate || !testingDate) return res.status(400).json({ error: 'batchNo, productName, manufacturingDate, expiryDate and testingDate are required' });
+    if (typeof batchNo !== 'string' || batchNo.trim().length > 100 || typeof productName !== 'string' || productName.trim().length > 200 || String(remarks || '').length > 2000 || !isObjectId(specificationId)) {
+      return res.status(400).json({ error: 'CoA identifiers or text fields are invalid or exceed their permitted length' });
+    }
+    const mfgDate = new Date(manufacturingDate), expDate = new Date(expiryDate), testDate = new Date(testingDate);
+    if ([mfgDate, expDate, testDate].some(date => Number.isNaN(date.getTime())) || expDate <= mfgDate || testDate < mfgDate || testDate > new Date()) {
+      return res.status(400).json({ error: 'Manufacturing, expiry and testing dates must be valid; expiry must follow manufacture and testing must not precede manufacture or be future-dated' });
+    }
+    if (!Array.isArray(tests) || tests.length > 200) return res.status(400).json({ error: 'tests must be an array containing no more than 200 entries' });
     const spec = await ProductQualitySpecification.findById(specificationId).lean();
     if (!spec || spec.status !== 'approved') return res.status(400).json({ error: 'Only an approved product-specific QC specification can be used' });
     if (!Array.isArray(spec.tests) || spec.tests.length === 0) return res.status(400).json({ error: 'The approved quality specification has no configured tests' });
@@ -50,8 +71,13 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
     if (String(batch.productId) !== String(spec.productId)) return res.status(400).json({ error: 'QC specification does not belong to this batch product' });
 
     const supplied = Array.isArray(tests) ? tests : [];
+    const specCodes = new Set(spec.tests.map(test => String(test.code || '').trim().toLowerCase()));
+    const suppliedCodes = supplied.map(item => String(item && item.code || '').trim().toLowerCase());
+    if (suppliedCodes.some(code => !code || !specCodes.has(code)) || new Set(suppliedCodes).size !== suppliedCodes.length) {
+      return res.status(400).json({ error: 'QC results must reference unique test codes from the approved specification only', code: 'COA_TEST_SET_INVALID' });
+    }
     const resultTests = spec.tests.map(test => {
-      const recorded = supplied.find(item => item && item.code === test.code) || {};
+      const recorded = supplied.find(item => item && String(item.code).trim().toLowerCase() === String(test.code).trim().toLowerCase()) || {};
       const status = ['pass', 'fail', 'pending', 'not_tested'].includes(recorded.status) ? recorded.status : 'not_tested';
       const hasResult = recorded.result !== undefined && recorded.result !== null && String(recorded.result).trim() !== '';
       const testedAt = recorded.testedAt ? new Date(recorded.testedAt) : null;
@@ -99,10 +125,13 @@ router.patch('/:id/approve', authorize('quality:approve'), idempotency, async (r
     const { status, remarks } = req.body;
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated QA reviewer identity is required' });
     if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'An explicit approved or rejected disposition is required' });
+    if (!isObjectId(req.params.id)) return res.status(400).json({ error: 'A valid CoA identifier is required' });
+    if (remarks !== undefined && (typeof remarks !== 'string' || remarks.length > 2000)) return res.status(400).json({ error: 'QA remarks must be text of at most 2000 characters' });
     const coa = await CertificateOfAnalysis.findById(req.params.id);
     if (!coa) return res.status(404).json({ error: 'CoA not found' });
     if (coa.status !== 'draft') return res.status(409).json({ error: 'Only a draft CoA can receive a QA disposition', code: 'COA_DISPOSITION_FINALIZED' });
     if (status === 'approved') {
+      if (coa.qcCompleted !== true || coa.overallResult !== 'APPROVED') return res.status(409).json({ error: 'Only a complete CoA with all mandatory tests passed can receive QA approval', code: 'COA_QC_EVIDENCE_INCOMPLETE' });
       const BatchProduction = require('../../models/BatchProduction');
       const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
       const batch = await BatchProduction.findOne({ batchNo: coa.batchNo });

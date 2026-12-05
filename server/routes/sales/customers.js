@@ -7,59 +7,70 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const idempotency = require('../../middleware/idempotency');
+const { getCustomerReferenceCounts, hasReferences } = require('../../utils/partyReferenceCounts');
 
 const router = express.Router();
 
 // GET /api/customers — List customers with optional search filter
 router.get('/', authorize('customer:view'), async (req, res) => {
   try {
-    const { search, page, limit, mode } = req.query;
-    const filter = {};
+    const allowedQueryKeys = new Set(['search', 'page', 'limit', 'mode']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedQueryKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported customer filter: ${unsupportedKey}`, code: 'INVALID_CUSTOMER_FILTER' });
 
-    if (search) {
+    const { search, page, limit, mode } = req.query;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
+      return res.status(400).json({ error: 'Customer search must be text of at most 100 characters', code: 'INVALID_CUSTOMER_SEARCH' });
+    }
+    if (mode !== undefined && (typeof mode !== 'string' || !['all', 'cash', 'gst'].includes(mode))) {
+      return res.status(400).json({ error: 'Invalid customer mode filter', code: 'INVALID_CUSTOMER_MODE' });
+    }
+
+    const hasPagination = page !== undefined || limit !== undefined;
+    let pageNum = 1;
+    let limitNum = 50;
+    if (hasPagination) {
+      const pageValue = page === undefined ? '1' : page;
+      const limitValue = limit === undefined ? '50' : limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue)) {
+        return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_CUSTOMER_PAGINATION' });
+      }
+      pageNum = Number(pageValue);
+      limitNum = Number(limitValue);
+      if (!Number.isSafeInteger(pageNum) || !Number.isSafeInteger(limitNum) || limitNum > 100) {
+        return res.status(400).json({ error: 'page must be safe and limit cannot exceed 100', code: 'INVALID_CUSTOMER_PAGINATION' });
+      }
+    }
+
+    const filter = {};
+    const safeSearch = (search || '').trim();
+    if (safeSearch) {
+      const pattern = escapeRegex(safeSearch);
       filter.$or = [
-        { name: { $regex: escapeRegex(search), $options: 'i' } },
-        { company: { $regex: escapeRegex(search), $options: 'i' } },
-        { contactPerson: { $regex: escapeRegex(search), $options: 'i' } },
-        { gstin: { $regex: escapeRegex(search), $options: 'i' } },
+        { name: { $regex: pattern, $options: 'i' } },
+        { company: { $regex: pattern, $options: 'i' } },
+        { contactPerson: { $regex: pattern, $options: 'i' } },
+        { gstin: { $regex: pattern, $options: 'i' } },
       ];
     }
-    
     if (mode === 'cash') {
       filter.$or = filter.$or ? [{ $and: [{ $or: filter.$or }, { gstin: { $in: [null, ''] } }] }] : [{ gstin: { $in: [null, ''] } }];
     } else if (mode === 'gst') {
       filter.gstin = { $nin: [null, ''] };
     }
 
-    const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
-    const isPaginated = !isNaN(pageNum) && pageNum > 0;
-
     let query = Customer.find(filter).sort({ createdAt: -1 });
-    if (isPaginated) {
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    }
-
+    if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     const customers = await query.lean();
-
     const sanitized = customers.map(c => {
-      if (!req.user || !req.user.canAccessCash) {
-        c.cashBalance = 0;
-      }
+      if (!req.user || !req.user.canAccessCash) c.cashBalance = 0;
       return c;
     });
-
-    if (isPaginated) {
+    if (hasPagination) {
       const total = await Customer.countDocuments(filter);
-      return res.json({
-        data: sanitized,
-        total,
-        page: pageNum,
-        limit: limitNum,
-        totalPages: Math.ceil(total / limitNum)
-      });
+      return res.json({ data: sanitized, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
     }
-
     res.json(sanitized);
   } catch (err) {
     sendInternalError(err, req, res);
@@ -130,8 +141,17 @@ router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.p
 // DELETE /api/customers/:id — Remove customer
 router.delete('/:id', authorize('customer:delete'), idempotency, async (req, res) => {
   try {
-    const customer = await Customer.findByIdAndDelete(req.params.id);
+    const customer = await Customer.findById(req.params.id);
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
+    const referenceCounts = await getCustomerReferenceCounts(customer._id);
+    if (hasReferences(referenceCounts)) {
+      return res.status(409).json({
+        error: 'Customer has linked commercial or accounting history and cannot be deleted. Keep the record for audit continuity.',
+        code: 'CUSTOMER_HAS_REFERENCES',
+        referenceCounts,
+      });
+    }
+    await Customer.deleteOne({ _id: customer._id });
     if (req.io) {
       req.io.emit('customer_updated', { type: 'deleted', id: req.params.id });
     }

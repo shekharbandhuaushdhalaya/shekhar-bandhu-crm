@@ -3,8 +3,9 @@ import { PressableOpacity as TouchableOpacity } from './../../../components/Pres
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, Modal, ScrollView, Pressable, ActivityIndicator, Platform } from 'react-native';
+import { View, Modal, ScrollView, Pressable, ActivityIndicator, Platform, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Print from 'expo-print';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
@@ -26,12 +27,10 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
     d ? new Date(d).toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
   const handlePrintPdf = () => {
-    if (Platform.OS === 'web' && bmrReport) {
+    if (bmrReport) {
       const header = bmrReport.organizationDetails || bmrReport.ayushHeader || {};
       const manufacturingLineClearance = (bmrReport.lineClearance || []).find((record: any) => record.phase === 'manufacturing' && record.cleared === true);
-      const printWindow = window.open('', '_blank');
-      if (printWindow) {
-        printWindow.document.write(`
+      const html = `
           <!DOCTYPE html>
           <html>
           <head>
@@ -51,6 +50,10 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               .sig-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 30px; text-align: center; }
               .sig-box { border-top: 1px solid #333; padding-top: 6px; font-size: 11px; font-weight: bold; }
               .badge-e1 { background: #ffebee; color: #c62828; border: 1px solid #ef5350; padding: 1px 4px; border-radius: 3px; font-size: 9px; font-weight: bold; }
+              .qr-label { display:flex; align-items:center; gap:16px; border:2px solid #1b4d3e; padding:12px; margin:18px 0; page-break-inside:avoid; }
+              .qr-label img { width:120px; height:120px; object-fit:contain; }
+              .qr-title { font-size:14px; font-weight:bold; color:#1b4d3e; margin-bottom:6px; }
+              .qr-caption { font-size:10px; color:#555; }
             </style>
           </head>
           <body>
@@ -160,6 +163,10 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               </tbody>
             </table>
 
+            <div class="qr-label">
+              ${bmrReport.batchVerificationQr?.qrImageDataUrl ? '<img src="' + bmrReport.batchVerificationQr.qrImageDataUrl + '" alt="Batch verification QR" />' : ''}
+              <div><div class="qr-title">BATCH MEDICINE VERIFICATION</div><div><strong>Batch No:</strong> ${bmrReport.batchNo}</div><div class="qr-caption">${bmrReport.batchVerificationQr?.verifyUrl ? 'Scan to verify medicine identity, batch dates and current release status. Recorded scans: ' + (bmrReport.batchVerificationQr.scanCount || 0) : 'QR label is issued only after independent QC approval and market release.'}</div></div>
+            </div>
             <div class="sig-grid">
               <div class="sig-box">
                 <div>Manufacturing Chemist</div>
@@ -177,8 +184,15 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <script>window.onload = function() { window.print(); };</script>
           </body>
           </html>
-        `);
-        printWindow.document.close();
+      `;
+      if (Platform.OS === 'web') {
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+          printWindow.document.write(html);
+          printWindow.document.close();
+        }
+      } else {
+        Print.printAsync({ html }).catch(() => onPrint());
       }
     } else {
       onPrint();
@@ -189,7 +203,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
   const manufacturingLineClearance = (bmrReport?.lineClearance || []).find((record: any) => record.phase === 'manufacturing' && record.cleared === true);
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <Pressable style={styles.modalBackdrop} onPress={onClose} />
         <View style={[styles.modalContainer, { maxWidth: 880, width: '94%', height: '90%' }]}>
@@ -200,7 +214,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 Internal batch record preview — not a statutory form or certificate
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog">
               <Ionicons name="close" size={20} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
@@ -274,6 +288,22 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     </View>
                   ))}
                 </View>
+              </View>
+
+              <View style={{ borderWidth: 1, borderColor: colors.primary, borderRadius: 8, padding: 12, marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                {bmrReport.batchVerificationQr?.qrImageDataUrl ? (
+                  <>
+                    <Image source={{ uri: bmrReport.batchVerificationQr.qrImageDataUrl }} style={{ width: 112, height: 112 }} resizeMode="contain" />
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary }}>BATCH MEDICINE VERIFICATION LABEL</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.primary }}>Batch No: {bmrReport.batchNo}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Scan to verify medicine identity, manufacturing/expiry dates and current release status.</Text>
+                      <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Recorded scans: {bmrReport.batchVerificationQr.scanCount || 0}</Text>
+                    </View>
+                  </>
+                ) : (
+                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Batch QR label is generated only after independent QC approval and market release. It will appear here on the released BMR.</Text>
+                )}
               </View>
 
               {/* Section II: Raw Material Master Recipe & Botanical Compliance */}

@@ -936,12 +936,14 @@ const deviationCapaSchema = z.object({
 
 // ── Task ─────────────────────────────────────────────────────
 const taskSchema = z.object({
-  title: z.string().min(1),
-  description: z.string().default(''),
-  dueDate: z.string().or(z.date()).optional(),
+  title: z.string().trim().min(1).max(200),
+  description: z.string().max(5000).default(''),
+  dueDate: z.string().or(z.date()),
   priority: z.enum(['low', 'medium', 'high']).default('medium'),
   status: z.enum(['pending', 'in_progress', 'completed']).default('pending'),
   assignedTo: objectId.optional().nullable(),
+  contactId: objectId.optional().nullable(),
+  leadId: objectId.optional().nullable(),
 });
 
 // ── Campaign ─────────────────────────────────────────────────
@@ -957,13 +959,22 @@ const campaignSchema = z.object({
 
 // ── Complaint ────────────────────────────────────────────────
 const complaintSchema = z.object({
-  customerName: z.string().min(1),
-  phone: z.string().default(''),
-  productId: objectId.optional(),
-  productName: z.string().default(''),
-  issue: z.string().min(1),
-  status: z.enum(['open', 'in_progress', 'resolved', 'closed']).default('open'),
-  resolution: z.string().default(''),
+  customerId: objectId.optional().nullable(),
+  customerName: z.string().trim().min(1).max(200),
+  customerPhone: z.string().trim().max(40).optional().default(''),
+  phone: z.string().trim().max(40).optional().default(''),
+  invoiceId: objectId.optional().nullable(),
+  invoiceNo: z.string().trim().max(80).optional().default(''),
+  productId: objectId.optional().nullable(),
+  productName: z.string().trim().max(200).optional().default(''),
+  batchNo: z.string().trim().max(100).optional().default(''),
+  batchId: objectId.optional().nullable(),
+  description: z.string().trim().max(4000).optional(),
+  issue: z.string().trim().max(4000).optional(),
+  status: z.enum(['open', 'in_progress', 'resolved', 'closed']).optional().default('open'),
+  priority: z.enum(['low', 'medium', 'high']).optional().default('medium'),
+  resolution: z.string().trim().max(4000).optional().default(''),
+  assignedTo: z.string().trim().max(160).optional().default(''),
 });
 
 // ── Dispatch ─────────────────────────────────────────────────

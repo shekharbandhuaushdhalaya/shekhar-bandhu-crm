@@ -1,0 +1,99 @@
+const express = require('express');
+const request = require('supertest');
+
+jest.mock('../models/Task');
+jest.mock('../models/Contact');
+jest.mock('../models/Lead');
+jest.mock('../models/Notification');
+jest.mock('../middleware/authorize', () => ({
+  authorize: () => (req, _res, next) => {
+    req.user = { id: '507f1f77bcf86cd799439011', name: 'CRM User' };
+    next();
+  }
+}));
+jest.mock('../middleware/idempotency', () => (_req, _res, next) => next());
+
+const Task = require('../models/Task');
+const Contact = require('../models/Contact');
+const Lead = require('../models/Lead');
+const router = require('../routes/crm/tasks');
+
+describe('CRM task and lead follow-up workflow', () => {
+  let app;
+  const id = '507f1f77bcf86cd799439011';
+  let query;
+
+  beforeAll(() => {
+    app = express();
+    app.use(express.json());
+    app.use('/api/tasks', router);
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    query = {
+      populate: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([])
+    };
+    Task.find.mockReturnValue(query);
+    Task.countDocuments.mockResolvedValue(0);
+    Task.create.mockImplementation(async payload => ({ _id: id, ...payload, toObject() { return { _id: id, ...payload }; } }));
+    Contact.exists.mockResolvedValue(true);
+    Lead.exists.mockResolvedValue(true);
+  });
+
+  test('requires a due date and rejects malformed linked lead identifiers', async () => {
+    const missingDate = await request(app).post('/api/tasks').send({ title: 'Call customer' });
+    expect(missingDate.status).toBe(400);
+    const malformedLink = await request(app).post('/api/tasks').send({
+      title: 'Call customer', dueDate: '2026-12-10', leadId: 'not-an-id'
+    });
+    expect(malformedLink.status).toBe(400);
+    expect(Task.create).not.toHaveBeenCalled();
+  });
+
+  test('creates a lead-linked follow-up using the persisted model field names', async () => {
+    const response = await request(app).post('/api/tasks').send({
+      title: 'Call distributor', description: 'Discuss the pending quotation',
+      dueDate: '2026-12-10', priority: 'high', status: 'in_progress', leadId: id
+    });
+    expect(response.status).toBe(201);
+    expect(Task.create).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Call distributor', desc: 'Discuss the pending quotation',
+      status: 'in_progress', completed: false, leadId: id,
+      assignedBy: null
+    }));
+    expect(Task.create.mock.calls[0][0]).not.toHaveProperty('description');
+  });
+
+  test('rejects unsupported filters and malformed assignee filters', async () => {
+    expect((await request(app).get('/api/tasks?filter[$ne]=pending')).status).toBe(400);
+    expect((await request(app).get('/api/tasks?assignedTo=not-an-id')).status).toBe(400);
+    expect(Task.find).not.toHaveBeenCalled();
+  });
+
+  test('supports bounded pagination and a tenant-scoped lead filter', async () => {
+    const response = await request(app).get('/api/tasks?leadId=' + id + '&page=1&limit=100');
+    expect(response.status).toBe(200);
+    expect(Task.find).toHaveBeenCalledWith({ leadId: id });
+    expect(query.skip).toHaveBeenCalledWith(0);
+    expect(query.limit).toHaveBeenCalledWith(100);
+  });
+
+  test('uses explicit task status transitions and records completion time', async () => {
+    const task = {
+      _id: id, status: 'pending', completed: false, completedAt: null,
+      save: jest.fn().mockResolvedValue(true)
+    };
+    Task.findById.mockResolvedValue(task);
+    const response = await request(app).patch('/api/tasks/' + id + '/status').send({ status: 'completed' });
+    expect(response.status).toBe(200);
+    expect(task.status).toBe('completed');
+    expect(task.completed).toBe(true);
+    expect(task.completedAt).toBeInstanceOf(Date);
+    expect(task.save).toHaveBeenCalled();
+  });
+});

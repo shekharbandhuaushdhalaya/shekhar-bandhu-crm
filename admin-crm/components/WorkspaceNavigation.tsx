@@ -40,11 +40,12 @@ export default function WorkspaceNavigation() {
   if (tabs.length < 2) return null;
 
   return (
-    <View style={styles.container} accessibilityRole="tablist" accessibilityLabel={group.label}>
+    <View style={styles.container}>
       <WorkspaceTabs
         tabs={tabs}
         value={activePath}
         onChange={(path) => router.push(path as any)}
+        accessibilityLabel={`${group.label} navigation`}
       />
     </View>
   );

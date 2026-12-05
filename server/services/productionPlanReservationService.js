@@ -1,4 +1,4 @@
-const { normalizeUnit } = require('../utils/productionFormula');
+const { normalizeUnit, calculateBatchIngredientRequirement } = require('../utils/productionFormula');
 
 /**
  * Moves already-reserved plan stock into a batch reservation without changing
@@ -73,7 +73,12 @@ function getPlannedBatchIngredientRequirements(plannedBatch) {
     }
     return {
       rawMaterialId: ingredient.rawMaterialId,
-      qtyNeeded: Number((perUnit * (isPackaging ? plannedQty : formulationScale)).toFixed(2)),
+      qtyNeeded: calculateBatchIngredientRequirement({
+        qtyRequired: perUnit,
+        isPackaging,
+        plannedQty,
+        formulationScale
+      }),
       stageName: ingredient.stageName || ''
     };
   }).filter(item => item.qtyNeeded > 0);

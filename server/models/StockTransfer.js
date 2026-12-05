@@ -14,7 +14,7 @@ const stockTransferSchema = new mongoose.Schema({
     packing:         { type: Number, default: 1 },
     batchNo:         { type: String, default: '' }
   }],
-  status:            { type: String, enum: ['pending', 'in_transit', 'completed', 'cancelled'], default: 'pending' },
+  status:            { type: String, enum: ['pending', 'shipping', 'in_transit', 'cancelling', 'completed', 'cancelled'], default: 'pending' },
   notes:             { type: String, default: '' },
   createdBy:         { type: String, default: '' },
   approvedBy:         { type: String, default: '' },

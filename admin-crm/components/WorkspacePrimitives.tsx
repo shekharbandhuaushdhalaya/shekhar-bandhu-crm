@@ -26,7 +26,7 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
       {items.map((item, index) => (
         <React.Fragment key={index}>
           {index > 0 && <Ionicons name="chevron-forward" size={14} color={colors.text.muted} style={{ marginHorizontal: 6 }} />}
-          <TouchableOpacity onPress={item.onPress} disabled={!item.onPress}>
+          <TouchableOpacity style={{ minHeight: 44, justifyContent: 'center' }} onPress={item.onPress} disabled={!item.onPress} accessibilityRole={item.onPress ? 'link' : 'text'} accessibilityLabel={item.label}>
             <Text style={{ ...Typography.bodySm, fontWeight: item.onPress ? '500' : '600', color: item.onPress ? colors.text.secondary : colors.text.primary }}>
               {item.label}
             </Text>
@@ -37,15 +37,15 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
   );
 }
 
-export function WorkspaceTabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string; icon?: keyof typeof Ionicons.glyphMap; badge?: number }[]; value: T; onChange: (id: T) => void }) {
+export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessibilityLabel = 'Workspace navigation' }: { tabs: { id: T; label: string; icon?: keyof typeof Ionicons.glyphMap; badge?: number }[]; value: T; onChange: (id: T) => void; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScrollView} contentContainerStyle={styles.tabs}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScrollView} contentContainerStyle={styles.tabs} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
       {tabs.map((tab) => {
         const active = tab.id === value;
         return (
-          <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
+          <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
             {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={16} color={active ? colors.primary : colors.text.muted} /> : null}
             <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
             {typeof tab.badge === 'number' && tab.badge > 0 ? (
@@ -58,19 +58,26 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange }: { tab
   );
 }
 
-export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string }) {
+export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const toneColor = tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : tone === 'info' ? colors.info : tone === 'purple' ? colors.purple : tone === 'danger' ? colors.danger : colors.primary;
-  return (
-    <View style={styles.metric}>
+  const content = (
+    <>
       <View style={styles.metricTop}>
         <Text style={styles.metricLabel}>{label}</Text>
         {icon ? <View style={styles.metricIcon}><Ionicons name={icon} size={16} color={toneColor} /></View> : null}
       </View>
       <View style={{ marginTop: Spacing.sm }}>{loading ? <Skeleton width="65%" height={28} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
       {helper ? <Text style={styles.metricHelper}>{helper}</Text> : null}
-    </View>
+    </>
+  );
+  return onPress ? (
+    <TouchableOpacity style={styles.metric} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}>
+      {content}
+    </TouchableOpacity>
+  ) : (
+    <View style={styles.metric}>{content}</View>
   );
 }
 
@@ -101,7 +108,7 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
       <Text style={styles.emptyTitle}>{title}</Text>
       {message ? <Text style={styles.emptyMessage}>{message}</Text> : null}
       {actionLabel && onAction ? (
-        <TouchableOpacity style={{ marginTop: 16, backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 }} onPress={onAction}>
+        <TouchableOpacity style={{ marginTop: 16, minHeight: 44, justifyContent: 'center', backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 }} onPress={onAction} accessibilityRole="button" accessibilityLabel={actionLabel}>
           <Text style={{ ...Typography.bodySm, color: '#FFFFFF', fontWeight: '600' }}>{actionLabel}</Text>
         </TouchableOpacity>
       ) : null}
@@ -127,7 +134,7 @@ export function WorkspaceError({ message, onRetry }: { message: string; onRetry?
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   return (
-    <View style={styles.stateCard}>
+    <View style={styles.stateCard} accessibilityRole="alert" accessibilityLabel={`Unable to load this workspace. ${message}`}>
       <View style={styles.emptyIcon}><Ionicons name="alert-circle-outline" size={22} color={colors.danger} /></View>
       <Text style={styles.stateTitle}>Unable to load this workspace</Text>
       <Text style={styles.stateMessage}>{message}</Text>
@@ -192,7 +199,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // height instead.
   tabsScrollView: { flexGrow: 0, flexShrink: 0 },
   tabs: { paddingHorizontal: Spacing.md, paddingBottom: 0, gap: 6, minHeight: 44, alignItems: 'center' },
-  tab: { minHeight: 40, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tab: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
   tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabTextActive: { color: colors.text.primary, fontWeight: '700' },

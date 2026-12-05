@@ -58,8 +58,29 @@ describe('Dashboard Analytics Aggregation API', () => {
       webQueriesCount: 1,
     });
 
+    expect(Contact.aggregate).toHaveBeenCalledWith([
+      {
+        $group: {
+          _id: '$stage',
+          totalValue: { $sum: { $ifNull: ['$dealValue', 0] } },
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+    expect(ProductQuery.countDocuments).toHaveBeenCalledWith();
     expect(Contact.aggregate).toHaveBeenCalled();
-    expect(Order.aggregate).toHaveBeenCalled();
+    expect(Order.aggregate).toHaveBeenCalledWith([
+      { $match: { orderChannel: 'website', status: { $nin: ['draft', 'cancelled'] } } },
+      { $group: { _id: null, totalSales: { $sum: { $ifNull: ['$totalAmount', 0] } } } },
+    ]);
+    expect(Order.countDocuments).toHaveBeenNthCalledWith(1, {
+      orderChannel: 'website',
+      status: { $in: ['pending', 'processing', 'partially_fulfilled'] },
+    });
+    expect(Order.countDocuments).toHaveBeenNthCalledWith(2, {
+      orderChannel: 'website',
+      status: 'delivered',
+    });
     expect(Task.countDocuments).toHaveBeenCalledWith({ completed: { $ne: true } });
   }, 15000);
 
@@ -80,4 +101,20 @@ describe('Dashboard Analytics Aggregation API', () => {
     expect(mockQuery.sort).toHaveBeenCalledWith({ createdAt: -1 });
     expect(mockQuery.limit).toHaveBeenCalledWith(20);
   }, 15000);
+
+  it('returns a generic error response when dashboard aggregation fails', async () => {
+    jest.spyOn(Contact, 'aggregate').mockRejectedValue(new Error('sensitive database detail'));
+    jest.spyOn(Task, 'countDocuments').mockResolvedValue(0);
+    jest.spyOn(Order, 'aggregate').mockResolvedValue([]);
+    jest.spyOn(Order, 'countDocuments').mockResolvedValue(0);
+    jest.spyOn(ProductQuery, 'countDocuments').mockResolvedValue(0);
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const res = await request(app).get('/api/dashboard/stats');
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: 'Internal server error' });
+    expect(JSON.stringify(res.body)).not.toContain('sensitive database detail');
+  }, 15000);
+
 });

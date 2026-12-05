@@ -1,6 +1,12 @@
-const { formatRequestLog } = require('../utils/requestLogger');
+const { formatRequestLog, redactRequestPath } = require('../utils/requestLogger');
 
 describe('formatRequestLog', () => {
+  test('redacts public batch and pack verification tokens from request paths', () => {
+    const token = 'a'.repeat(64);
+    expect(redactRequestPath('/api/public/pack-verification/' + token)).toBe('/api/public/pack-verification/[redacted]');
+    expect(redactRequestPath('/api/public/batch-verification/' + token)).toBe('/api/public/batch-verification/[redacted]');
+    expect(redactRequestPath('/api/health')).toBe('/api/health');
+  });
   test('emits a structured request event without raw query strings', () => {
     const tokens = {
       method: () => 'GET',

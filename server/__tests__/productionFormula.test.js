@@ -1,8 +1,35 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const {
   normalizeUnit,
   parseProductSize,
-  calculateFormulationOutput
+  calculateFormulationOutput,
+  calculateBatchIngredientRequirement
 } = require('../utils/productionFormula');
+
+const productionPlanRoute = fs.readFileSync(
+  path.join(__dirname, '../routes/manufacturing/productionPlans.js'),
+  'utf8'
+);
+const batchProductionRoute = fs.readFileSync(
+  path.join(__dirname, '../routes/manufacturing/batchProductions.js'),
+  'utf8'
+);
+const reservationServiceSource = fs.readFileSync(
+  path.join(__dirname, '../services/productionPlanReservationService.js'),
+  'utf8'
+);
+
+function expectInvalidFormulation(action) {
+  let error;
+  try {
+    action();
+  } catch (caught) {
+    error = caught;
+  }
+  expect(error).toBeDefined();
+  expect(error.code).toBe('INVALID_FORMULATION_CONVERSION');
+}
 
 describe('BOM formulation output unit conversion', () => {
   test('converts finished liquid pack sizes into the BOM basis unit', () => {
@@ -39,6 +66,16 @@ describe('BOM formulation output unit conversion', () => {
     })).toMatchObject({ outputQty: 70, outputUnit: 'l', scale: 70 });
   });
 
+  test('rejects invalid planned quantity, formulation basis and unsupported units', () => {
+    for (const input of [
+      { plannedQty: 0, formulationBasis: 100, formulationBasisUnit: 'ml', productSize: '500 ml' },
+      { plannedQty: 100, formulationBasis: 0, formulationBasisUnit: 'ml', productSize: '500 ml' },
+      { plannedQty: 100, formulationBasis: 100, formulationBasisUnit: 'unknown', productSize: '500 ml' }
+    ]) {
+      expectInvalidFormulation(() => calculateFormulationOutput(input));
+    }
+  });
+
   test('rejects missing or dimensionally incompatible product size for mass/volume formulas', () => {
     expect(() => calculateFormulationOutput({
       plannedQty: 100, formulationBasis: 100, formulationBasisUnit: 'ml', productSize: ''
@@ -46,5 +83,45 @@ describe('BOM formulation output unit conversion', () => {
     expect(() => calculateFormulationOutput({
       plannedQty: 100, formulationBasis: 100, formulationBasisUnit: 'g', productSize: '100 ml'
     })).toThrow(/compatible with the BOM formulation basis/);
+  });
+});
+
+
+describe('shared BOM-to-batch ingredient scaling', () => {
+  test('scales formulation ingredients by converted output and packaging per finished unit', () => {
+    expect(calculateBatchIngredientRequirement({
+      qtyRequired: 0.75,
+      isPackaging: false,
+      plannedQty: 10,
+      formulationScale: 12.5
+    })).toBe(9.38);
+    expect(calculateBatchIngredientRequirement({
+      qtyRequired: 2.5,
+      isPackaging: true,
+      plannedQty: 10,
+      formulationScale: 12.5
+    })).toBe(25);
+  });
+
+  test('rejects invalid ingredient quantities and scaling factors', () => {
+    expectInvalidFormulation(() => calculateBatchIngredientRequirement({
+      qtyRequired: -1,
+      isPackaging: false,
+      plannedQty: 10,
+      formulationScale: 2
+    }));
+    expectInvalidFormulation(() => calculateBatchIngredientRequirement({
+      qtyRequired: 1,
+      isPackaging: false,
+      plannedQty: 10,
+      formulationScale: 0
+    }));
+  });
+
+  test('production planning, batch preview, batch start and reservation handoff share one helper', () => {
+    expect(productionPlanRoute).toContain('calculateBatchIngredientRequirement({');
+    expect(batchProductionRoute.split('calculateBatchIngredientRequirement({').length - 1).toBe(2);
+    expect(batchProductionRoute).toContain('const snapshot = linkedPlannedBatch.bomSnapshot');
+    expect(reservationServiceSource).toContain('calculateBatchIngredientRequirement({');
   });
 });

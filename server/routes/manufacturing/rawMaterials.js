@@ -11,9 +11,50 @@ const router = express.Router();
 const { withTransaction } = require('../../utils/withTransaction');
 const { logAction } = require('../../utils/auditLogger');
 const RawMaterialQuarantine = require('../../models/RawMaterialQuarantine');
+const MaterialDispensing = require('../../models/MaterialDispensing');
+const GoodsReceivedNote = require('../../models/GoodsReceivedNote');
+const SupplierReturn = require('../../models/SupplierReturn');
+const PurchaseOrder = require('../../models/PurchaseOrder');
+const PurchaseRequisition = require('../../models/PurchaseRequisition');
+const BillOfMaterials = require('../../models/BillOfMaterials');
+const BatchProduction = require('../../models/BatchProduction');
+const ProductionPlan = require('../../models/ProductionPlan');
+const Invoice = require('../../models/Invoice');
 const { getFirmId } = require('../../utils/tenantContext');
 
 const { getBotanicalInfo, resolveHerbDetails } = require('../../utils/botanicalLookup');
+const { calculateRawMaterialCleaning } = require('../../utils/rawMaterialCleaning');
+
+const getRawMaterialReferenceChecks = rawMaterialId => [
+  { label: 'stock entry history', model: RawMaterialEntry, filter: { rawMaterialId } },
+  { label: 'stock ledger history', model: RawMaterialLedger, filter: { rawMaterialId } },
+  { label: 'quarantine records', model: RawMaterialQuarantine, filter: { rawMaterialId } },
+  { label: 'material dispensing records', model: MaterialDispensing, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'goods received notes', model: GoodsReceivedNote, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'supplier returns', model: SupplierReturn, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'purchase orders', model: PurchaseOrder, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'purchase requisitions', model: PurchaseRequisition, filter: { 'items.rawMaterialId': rawMaterialId } },
+  { label: 'bills of materials', model: BillOfMaterials, filter: { 'ingredients.rawMaterialId': rawMaterialId } },
+  { label: 'production batches', model: BatchProduction, filter: { $or: [
+    { 'bomSnapshot.ingredients.rawMaterialId': rawMaterialId },
+    { 'ingredientsConsumed.rawMaterialId': rawMaterialId },
+    { 'ingredientsReserved.rawMaterialId': rawMaterialId },
+    { 'stages.lossItems.rawMaterialId': rawMaterialId },
+    { 'labelReconciliation.rawMaterialId': rawMaterialId },
+  ] } },
+  { label: 'production plans', model: ProductionPlan, filter: { $or: [
+    { 'plannedBatches.bomSnapshot.ingredients.rawMaterialId': rawMaterialId },
+    { 'materialReservations.rawMaterialId': rawMaterialId },
+  ] } },
+  { label: 'invoices', model: Invoice, filter: { 'items.rawMaterialId': rawMaterialId } },
+];
+
+async function findRawMaterialReferences(rawMaterialId) {
+  return (await Promise.all(getRawMaterialReferenceChecks(rawMaterialId).map(async check => ({
+    label: check.label,
+    count: await check.model.countDocuments(check.filter),
+  })))).filter(reference => reference.count > 0);
+}
 
 async function resolveRawMaterialWarehouse({ warehouseId, manufacturingUnitId, session } = {}) {
   if (warehouseId) {
@@ -81,8 +122,8 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       ]
     } : {};
 
-    const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
+    const pageNum = Number.parseInt(page, 10);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 50));
     const isPaginated = !isNaN(pageNum) && pageNum > 0;
 
     const rawMaterialFields = 'name sku unit materialType packagingType materialGrade specification category isScheduleE1 minReorder cleaningLossPercent botanicalName acceptedScientificName family genus species botanicalAuthority taxonomicRank taxonomicStatus botanicalSynonyms commonNames taxonomySource taxonomyVerifiedAt therapeuticUses rasa virya vipaka guna dosage botanicalDescription partUsed pharmacopoeialStandard monographRef createdAt updatedAt';
@@ -274,6 +315,17 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterial
       formattedName = name.trim().replace(/\s+/g, ' ').toUpperCase();
     }
 
+    if (unit !== undefined && unit !== existingRM.unit) {
+      const unitChangeReferences = await findRawMaterialReferences(existingRM._id);
+      if (unitChangeReferences.length) {
+        return res.status(409).json({
+          error: 'Cannot change the unit while stock, purchasing, manufacturing, or historical records reference this raw material.',
+          code: 'RAW_MATERIAL_UNIT_IN_USE',
+          references: unitChangeReferences,
+        });
+      }
+    }
+
     if (name !== undefined || unit !== undefined || category !== undefined) {
       const effectiveName = formattedName;
       const effectiveUnit = unit !== undefined ? unit : existingRM.unit;
@@ -355,10 +407,19 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
       });
     }
 
-    // Clean up historical zero-qty entry records and delete the raw material master
-    await RawMaterialEntry.deleteMany({ rawMaterialId: req.params.id, qty: { $lte: 0 } });
-    const deleted = await RawMaterial.findByIdAndDelete(req.params.id);
-    if (!deleted) return res.status(404).json({ error: 'Raw material not found' });
+    const rawMaterialId = rawMaterial._id;
+    const blockingReferences = await findRawMaterialReferences(rawMaterialId);
+
+    if (blockingReferences.length) {
+      return res.status(409).json({
+        error: 'Cannot delete raw material because historical or operational records still reference it.',
+        code: 'RAW_MATERIAL_IN_USE',
+        references: blockingReferences,
+      });
+    }
+
+    const deleted = await RawMaterial.deleteOne({ _id: rawMaterialId });
+    if (!deleted.deletedCount) return res.status(404).json({ error: 'Raw material not found' });
 
     if (req.io) {
       req.io.emit('raw_material_updated', { type: 'deleted', id: req.params.id });
@@ -510,38 +571,52 @@ router.patch('/entries/:id/qc-status', authorize('manufacturing:qcApprove'), ide
 // POST /api/raw-materials/entries/:id/clean — Record cleaning/pre‑processing loss for a stock entry
 router.post('/entries/:id/clean', authorize('manufacturing:edit'), validate(schemas.cleaningAdjustmentSchema), idempotency, async (req, res) => {
   try {
-    const entryId = req.params.id;
     const { cleanedQty, notes } = req.body;
-    const entry = await RawMaterialEntry.findById(entryId);
-    if (!entry) return res.status(404).json({ error: 'Stock entry not found' });
+    const result = await withTransaction(async session => {
+      const entry = await RawMaterialEntry.findById(req.params.id).session(session);
+      if (!entry) return { notFound: true };
+      const adjustment = calculateRawMaterialCleaning({
+        currentQty: entry.qty,
+        reservedQty: entry.reservedQty || 0,
+        cleanedQty
+      });
+      entry.cleanedQty = adjustment.cleanedQty;
+      entry.cleaningLoss = adjustment.loss;
+      entry.cleaningLossPercent = adjustment.lossPercent;
+      entry.cleaningDate = new Date();
+      entry.cleaningNotes = notes || '';
+      entry.qty = adjustment.cleanedQty;
+      await entry.save({ session });
 
-    const originalQty = entry.qty;
-    const cleaned = Number(cleanedQty);
-    if (isNaN(cleaned) || cleaned < 0) {
-      return res.status(400).json({ error: 'cleanedQty must be a non‑negative number' });
-    }
-    if (cleaned > originalQty) {
-      return res.status(400).json({ error: 'cleanedQty cannot exceed current quantity' });
-    }
+      if (adjustment.loss > 0) {
+        await RawMaterialLedger.create([{
+          rawMaterialId: entry.rawMaterialId,
+          warehouseId: entry.warehouseId,
+          warehouseName: entry.warehouseName || '',
+          type: 'ADJUSTMENT',
+          qty: -adjustment.loss,
+          balance: adjustment.cleanedQty,
+          batchNo: entry.batchNo || '',
+          reference: `CLEAN:${entry._id}`,
+          note: `Cleaning/pre-processing loss: ${adjustment.loss}. ${String(notes || '').trim()}`.trim(),
+          movementKey: `${getFirmId() || 'firm'}:raw-clean:${req.headers['idempotency-key']}`,
+          createdBy: req.user?.name || 'System'
+        }], { session });
+      }
+      return { entry, adjustment };
+    });
+    if (result.notFound) return res.status(404).json({ error: 'Stock entry not found' });
 
-    const loss = originalQty - cleaned;
-    const lossPercent = originalQty > 0 ? (loss / originalQty) * 100 : 0;
-
-    entry.cleanedQty = cleaned;
-    entry.cleaningLoss = loss;
-    entry.cleaningLossPercent = Number(lossPercent.toFixed(2));
-    entry.cleaningDate = new Date();
-    entry.cleaningNotes = notes || '';
-    entry.qty = cleaned; // update usable qty
-
-    await entry.save();
-    await logAction({ action: 'RAW_MATERIAL_CLEANING_RECORDED', description: `Recorded cleaning adjustment for batch ${entry.batchNo}`, details: { id: entry._id, cleanedQty: cleaned, loss, notes: notes || '' }, req });
-    if (req.io) {
-      req.io.emit('raw_material_updated', { type: 'entry_cleaned', id: entry._id });
-    }
-    res.json(entry);
+    await logAction({
+      action: 'RAW_MATERIAL_CLEANING_RECORDED',
+      description: `Recorded cleaning adjustment for batch ${result.entry.batchNo}`,
+      details: { id: result.entry._id, cleanedQty: result.adjustment.cleanedQty, loss: result.adjustment.loss, notes: notes || '' },
+      req
+    });
+    if (req.io) req.io.emit('raw_material_updated', { type: 'entry_cleaned', id: result.entry._id });
+    return res.json(result.entry);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(err.statusCode || 500).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
   }
 });
 

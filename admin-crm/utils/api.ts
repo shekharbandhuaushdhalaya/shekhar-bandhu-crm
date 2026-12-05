@@ -28,7 +28,7 @@ const getBaseUrl = () => {
   const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
   if (envApiUrl) return envApiUrl;
 
-  if (Platform.OS === 'web') { return 'https://shekhar-bandhu-crm.onrender.com/api'; }
+  if (Platform.OS === 'web') { return 'https://shekhar-bandhu-crm-api.onrender.com/api'; }
 
   // Try to use the Expo Host URI if running in Expo Go
   const hostUri = Constants?.expoConfig?.hostUri;
@@ -142,6 +142,8 @@ class ApiClient {
   // Small in-memory SWR cache. Keep it bounded so a long admin session cannot
   // accumulate every URL ever visited. Socket events selectively invalidate it.
   private cacheStore: Map<string, { data: any; timestamp: number }> = new Map();
+  // Prevent GETs started before an invalidation from repopulating stale cache entries.
+  private cacheGeneration = 0;
   // Retain recently visited page data long enough for normal workspace switching.
   // Mutations and realtime socket events still invalidate affected domains immediately.
   private readonly cacheTTL = 45000;
@@ -149,13 +151,19 @@ class ApiClient {
   private inFlightRequests: Map<string, Promise<Response>> = new Map();
 
   clearCache(pattern?: string) {
+    this.cacheGeneration += 1;
     if (!pattern) {
       this.cacheStore.clear();
+      this.inFlightRequests.clear();
       return;
     }
     const lowerPattern = pattern.toLowerCase();
     for (const key of this.cacheStore.keys()) {
       if (key.toLowerCase().includes(lowerPattern)) this.cacheStore.delete(key);
+    }
+    // Do not let later callers join a GET that began before this invalidation.
+    for (const key of this.inFlightRequests.keys()) {
+      if (key.toLowerCase().includes(lowerPattern)) this.inFlightRequests.delete(key);
     }
   }
 
@@ -213,6 +221,7 @@ class ApiClient {
       this.invalidateMutation(url);
     }
 
+    const requestCacheGeneration = this.cacheGeneration;
     const promise = (async () => {
       const headers = {
         ...(options.headers || {}),
@@ -303,12 +312,12 @@ class ApiClient {
           try {
             const resClone = res.clone();
             const data = await resClone.json();
-            this.setCache(url, data);
+            if (requestCacheGeneration === this.cacheGeneration) this.setCache(url, data);
           } catch (e) {
             // If clone fails, read directly and return custom response
             try {
               const data = await res.json();
-              this.setCache(url, data);
+              if (requestCacheGeneration === this.cacheGeneration) this.setCache(url, data);
               return {
                 ok: true,
                 status: res.status,
@@ -324,6 +333,9 @@ class ApiClient {
 
         return res;
       } finally {
+        // Invalidate again after the write settles so GETs started during the
+        // mutation cannot leave a pre-commit snapshot in the cache.
+        if (isMutating) this.invalidateMutation(url);
         if (getLoaderTimer) clearTimeout(getLoaderTimer);
         if (loaderStarted) {
           this.activeRequests = Math.max(0, this.activeRequests - 1);
@@ -337,7 +349,9 @@ class ApiClient {
       try {
         return await promise;
       } finally {
-        this.inFlightRequests.delete(url);
+        // An older request must not remove a newer request registered after
+        // an invalidation cleared the previous in-flight entry.
+        if (this.inFlightRequests.get(url) === promise) this.inFlightRequests.delete(url);
       }
     }
 
@@ -1311,6 +1325,11 @@ class ApiClient {
     }, { receive: 0, make: 0 });
     return { ...normalizePaginatedArray(payload, page, limit || 50), summary };
   }
+  async getPaymentSummary(startDate: string, endDate: string): Promise<{ received: number; made: number }> {
+    const params = new URLSearchParams({ startDate, endDate });
+    const res = await this.request(`${API_BASE}/payments/summary?${params.toString()}`);
+    return res.json();
+  }
   async createPayment(data: Partial<Payment>, idempotencyKey?: string): Promise<Payment> {
     const res = await this.request(`${API_BASE}/payments`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('payment') }, body: JSON.stringify(data) });
     return res.json();
@@ -1705,8 +1724,22 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/mr-tour-plans/suggest?${params}`);
     return res.json();
   }
-  async getManufacturingAnalytics(): Promise<ManufacturingAnalytics> {
-    const res = await this.request(`${API_BASE}/analytics/manufacturing`);
+  async getManufacturingAnalytics(from?: string, to?: string, snapshotDate?: string): Promise<ManufacturingAnalytics> {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    if (snapshotDate) params.set('snapshotDate', snapshotDate);
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/analytics/manufacturing${query}`);
+    return res.json();
+  }
+  async getProductionMaterialConsumptionReconciliation(from?: string, to?: string, limit = 500): Promise<any> {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    params.set('limit', String(limit));
+    const query = params.toString() ? '?' + params.toString() : '';
+    const res = await this.request(API_BASE + '/batch-productions/reconciliation/material-consumption' + query);
     return res.json();
   }
   async getMaterialRequirementsPlan(): Promise<MrpResponse> {
@@ -1847,10 +1880,12 @@ class ApiClient {
     return res.json();
   }
 
-  async getReceivableAgeing(page?: number, limit?: number): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number }> {
+  async getReceivableAgeing(page?: number, limit?: number, from?: string, to?: string): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number }> {
     const params = new URLSearchParams();
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
     const query = params.toString() ? `?${params.toString()}` : '';
     const res = await this.request(`${API_BASE}/payments/ageing${query}`);
     return res.json();
@@ -1971,8 +2006,9 @@ class ApiClient {
   }
 
   // --- Dispatches ---
-  async getDispatches(status = 'all', search = '', page?: number, limit?: number): Promise<Dispatch[] | { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> }> {
-    const params = new URLSearchParams({ status, search });
+  async getDispatches(status = 'all', search = '', page?: number, limit?: number, from?: string, to?: string, event: 'dispatch' | 'delivery' | 'recorded' = 'dispatch'): Promise<Dispatch[] | { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> }> {
+    const params = new URLSearchParams({ status, search, event });
+    if (from && to) { params.set('from', from); params.set('to', to); }
     if (page !== undefined) params.set('page', String(page));
     if (limit !== undefined) params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/dispatches?${params.toString()}`);

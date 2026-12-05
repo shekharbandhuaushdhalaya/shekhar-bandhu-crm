@@ -1,6 +1,6 @@
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Pressable, FlatList, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,11 @@ import { api, DashboardStats, Activity, Contact, Product, Invoice, Challan, Cons
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
+import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
+import type { DashboardDateRange } from '../utils/dashboardDateRanges';
+import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
+import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
+import { sumPartyBalances, getMonthlySalesByFinancialYear } from '../utils/dashboardFinancials';
 import Svg, { Path, Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
 import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
@@ -142,7 +147,7 @@ function LowStockAlerts({ products }: { products: Product[] }) {
   );
 }
 
-function ExpiryAlerts({ alerts, loading }: { alerts: ExpiryAlert[]; loading: boolean }) {
+function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: ExpiryAlert[]; loading: boolean; error?: string | null; onRetry?: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
@@ -161,13 +166,20 @@ function ExpiryAlerts({ alerts, loading }: { alerts: ExpiryAlert[]; loading: boo
 
   return (
     <View style={styles.chartCard}>
-      <TouchableOpacity onPress={() => router.push('/inventories')} activeOpacity={0.7}>
+      <TouchableOpacity onPress={() => router.push('/inventories')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open finished goods inventory for expiry alerts" style={{ minHeight: 44, justifyContent: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
           <Ionicons name="alarm-outline" size={18} color={colors.danger} style={{ marginRight: 8 }} />
           <Text style={styles.sectionTitle}>Finished Goods Expiry Alerts</Text>
         </View>
       </TouchableOpacity>
-      {alerts.length === 0 ? (
+      {error ? (
+        <View style={{ gap: 8 }}>
+          <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{error}</Text>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Retry loading finished goods expiry alerts" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingVertical: 6 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : alerts.length === 0 ? (
         <Text style={{ color: colors.text.muted }}>No near-expiry or expired finished goods.</Text>
       ) : (
         <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled>
@@ -263,24 +275,9 @@ function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] 
     { name: 'Mar', index: 2 },
   ];
 
-  const invoiceSales = Array(12).fill(0);
-
-  const match = activeFY.match(/FY (\d{4})/);
+  const match = activeFY.match(/FY (\\d{4})/);
   const startYear = match ? parseInt(match[1]) : currentFYStart;
-
-  sales.forEach(s => {
-    if (s.isFinalized && s.date) {
-      const d = new Date(s.date);
-      const y = d.getFullYear();
-      const m = d.getMonth();
-      
-      const isWithinFY = (m >= 3 && y === startYear) || (m < 3 && y === startYear + 1);
-      if (isWithinFY) {
-        const monthIdx = m >= 3 ? m - 3 : m + 9;
-        invoiceSales[monthIdx] += s.amount || 0;
-      }
-    }
-  });
+  const invoiceSales = getMonthlySalesByFinancialYear(sales, startYear);
 
   const height = 250;
   const padX = 45;
@@ -301,6 +298,10 @@ function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] 
         <View style={{ position: 'relative', zIndex: 200 }}>
           <Pressable
             onPress={() => setIsDropdownOpen(!isDropdownOpen)}
+            accessibilityRole="button"
+            accessibilityLabel={`Financial year: ${activeFY}`}
+            accessibilityHint="Choose the financial year shown in the monthly sales chart"
+            accessibilityState={{ expanded: isDropdownOpen }}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -340,6 +341,9 @@ function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] 
                     setSelectedFY(fy);
                     setIsDropdownOpen(false);
                   }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Select ${fy}`}
+                  accessibilityState={{ selected: activeFY === fy }}
                   style={({ pressed }) => ({
                     paddingHorizontal: 12,
                     paddingVertical: 8,
@@ -538,27 +542,19 @@ function FullMrAnalyticsTab() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [mrDashboard, setMrDashboard] = useState<MrDashboardSummary | null>(null);
-  const [dateRange, setDateRange] = useState('thisMonth');
+  const [dateRange, setDateRange] = useState<'thisMonth' | 'lastMonth' | 'thisQuarter'>('thisMonth');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
-      const now = new Date();
-      let from: string | undefined;
-      let to: string | undefined;
-      if (dateRange === 'thisMonth') {
-        from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-        to = now.toISOString();
-      } else if (dateRange === 'lastMonth') {
-        from = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString();
-        to = new Date(now.getFullYear(), now.getMonth(), 0).toISOString();
-      } else if (dateRange === 'thisQuarter') {
-        const q = Math.floor(now.getMonth() / 3);
-        from = new Date(now.getFullYear(), q * 3, 1).toISOString();
-        to = now.toISOString();
-      }
+      const { from, to } = getDashboardDateBounds(dateRange);
       const data = await api.getMrDashboard(from, to);
       setMrDashboard(data);
-    } catch (_) {}
+      setLoadError(null);
+    } catch (error) {
+      console.error('Error loading MR field analytics:', error);
+      setLoadError('MR field analytics could not be loaded. Check your connection and try again.');
+    }
   }, [dateRange]);
 
   useEffect(() => {
@@ -567,8 +563,20 @@ function FullMrAnalyticsTab() {
 
   if (!mrDashboard) {
     return (
-      <View style={{ padding: 24, alignItems: 'center' }}>
-        <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading MR Field Analytics...</Text>
+      <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+        {loadError ? (
+          <>
+            <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>{loadError}</Text>
+            <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ padding: 8 }}>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading MR Field Analytics...</Text>
+          </>
+        )}
       </View>
     );
   }
@@ -577,6 +585,13 @@ function FullMrAnalyticsTab() {
 
   return (
     <View style={{ gap: 16 }}>
+      {loadError ? (
+        <Panel title="MR field analytics may be out of date" subtitle={loadError}>
+          <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+          </TouchableOpacity>
+        </Panel>
+      ) : null}
       {/* Quick Navigation Banner to MR Attendance & Field Logs */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30', flexWrap: 'wrap', gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 240 }}>
@@ -627,7 +642,10 @@ function FullMrAnalyticsTab() {
                 borderRadius: Radius.sm,
                 backgroundColor: dateRange === d.id ? colors.primary : 'transparent'
               }}
-              onPress={() => setDateRange(d.id)}
+              onPress={() => setDateRange(d.id as typeof dateRange)}
+              accessibilityRole="button"
+              accessibilityLabel={`${d.label} performance window`}
+              accessibilityState={{ selected: dateRange === d.id }}
             >
               <Text style={{ ...Typography.bodySm, fontWeight: '700', color: dateRange === d.id ? '#fff' : colors.text.secondary }}>
                 {d.label}
@@ -732,26 +750,78 @@ function FullMrAnalyticsTab() {
   );
 }
 
-function FullManufacturingAnalyticsTab({ mfgAnalytics }: { mfgAnalytics: any }) {
+function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange, onDateRangeChange, snapshotDate, onSnapshotDateChange }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void; dateRange: DashboardDateRange; onDateRangeChange: (range: DashboardDateRange) => void; snapshotDate: string | null; onSnapshotDateChange: (date: string | null) => void }) {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const router = useRouter();
+  const manufacturingPeriodLabel = dateRange === 'thisMonth' ? 'This Month' : dateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
 
   if (!mfgAnalytics) {
     return (
-      <View style={{ padding: 24, alignItems: 'center' }}>
-        <WorkspaceLoading />
-        <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 12 }}>Loading Manufacturing Analytics...</Text>
+      <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+        {error ? (
+          <>
+            <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>{error}</Text>
+            <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ padding: 8 }}>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <WorkspaceLoading />
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 12 }}>Loading Manufacturing Analytics...</Text>
+          </>
+        )}
       </View>
     );
   }
 
   return (
     <View style={{ gap: 16 }}>
+      {error ? (
+        <Panel title="Manufacturing analytics may be out of date" subtitle={error}>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+          </TouchableOpacity>
+        </Panel>
+      ) : null}
       <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.primary }}>
          Manufacturing Facility Financial & Asset Valuation
       </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
+        <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Batch start window:</Text>
+        {([
+          { id: 'thisMonth', label: 'This Month' },
+          { id: 'lastMonth', label: 'Last Month' },
+          { id: 'thisQuarter', label: 'This Quarter' },
+        ] as { id: DashboardDateRange; label: string }[]).map((option) => (
+          <Pressable
+            key={option.id}
+            onPress={() => onDateRangeChange(option.id)}
+            accessibilityRole="button"
+            accessibilityLabel={`${option.label} manufacturing batch start window`}
+            accessibilityState={{ selected: dateRange === option.id }}
+            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border }}
+          >
+            <Text style={{ ...Typography.caption, color: dateRange === option.id ? '#fff' : colors.text.secondary, fontWeight: '700' }}>{option.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Panel title="Stock valuation history" subtitle="Choose a recorded daily snapshot. Historical values exist only for days when manufacturing analytics captured a snapshot; no historical stock is backfilled.">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Show current stock valuation" accessibilityState={{ selected: snapshotDate === null }} onPress={() => onSnapshotDateChange(null)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: snapshotDate === null ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === null ? colors.primary : colors.border }}>
+            <Text style={{ ...Typography.caption, color: snapshotDate === null ? '#fff' : colors.text.secondary, fontWeight: '700' }}>Current</Text>
+          </Pressable>
+          {(mfgAnalytics?.stockSnapshots || []).map((snapshot: any) => (
+            <Pressable key={snapshot.dateString} accessibilityRole="button" accessibilityLabel={"Show stock valuation snapshot for " + snapshot.dateString} accessibilityState={{ selected: snapshotDate === snapshot.dateString }} onPress={() => onSnapshotDateChange(snapshot.dateString)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: snapshotDate === snapshot.dateString ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === snapshot.dateString ? colors.primary : colors.border }}>
+              <Text style={{ ...Typography.caption, color: snapshotDate === snapshot.dateString ? '#fff' : colors.text.secondary, fontWeight: '700' }}>{snapshot.dateString}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 8 }}>Valuation date: {mfgAnalytics?.stockSnapshotDate || 'Current live stock'}. Batch counts, yield and waste continue to use the selected batch-start window above.</Text>
+      </Panel>
 
       <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16 }}>
         {/* Raw Materials Valuation */}
@@ -800,6 +870,134 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics }: { mfgAnalytics: any }) 
         </View>
       </View>
 
+      <Panel title="Batch activity" subtitle={`Batches started during ${manufacturingPeriodLabel}; status and yield metrics use this same cohort.`}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+          <MetricTile label="Total batches" value={String(mfgAnalytics?.batchesCount?.total || 0)} helper="Started in selected window" icon="layers-outline" tone="info" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Completed" value={String(mfgAnalytics?.batchesCount?.completed || 0)} helper="Completed batches" icon="checkmark-circle-outline" tone="success" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="In progress" value={String(mfgAnalytics?.batchesCount?.inProgress || 0)} helper="Currently in progress" icon="time-outline" tone="info" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="QC hold" value={String(mfgAnalytics?.batchesCount?.qcHold || 0)} helper="Awaiting QC clearance" icon="alert-circle-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Rejected" value={String(mfgAnalytics?.batchesCount?.rejected || 0)} helper="Rejected batches" icon="close-circle-outline" tone="danger" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Total yield" value={String(mfgAnalytics?.yieldStats?.totalYield || 0)} helper="Completed cohort output" icon="trending-up-outline" tone="success" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Recorded waste" value={String(mfgAnalytics?.yieldStats?.totalWaste || 0)} helper="Waste recorded in cohort" icon="trash-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
+        </View>
+      </Panel>
+
+
+      <Panel title="Production material reconciliation" subtitle="Compares the pinned batch formula with independently verified dispensing, recorded consumption and wastage evidence for the selected batch-start window.">
+        {mfgAnalytics?.materialConsumptionReconciliation?.error ? (
+          <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger }}>{mfgAnalytics.materialConsumptionReconciliation.error}</Text>
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+              <MetricTile label="Batches checked" value={String(mfgAnalytics?.materialConsumptionReconciliation?.checkedBatches || 0)} icon="clipboard-outline" tone="info" />
+              <MetricTile label="Reconciled" value={String(mfgAnalytics?.materialConsumptionReconciliation?.reconciledBatches || 0)} icon="checkmark-circle-outline" tone="success" />
+              <MetricTile label="Discrepant batches" value={String(mfgAnalytics?.materialConsumptionReconciliation?.discrepancyBatches || 0)} icon="alert-circle-outline" tone={mfgAnalytics?.materialConsumptionReconciliation?.discrepancyBatches ? 'warning' : 'success'} />
+            </View>
+            {mfgAnalytics?.materialConsumptionReconciliation?.truncated ? (
+              <Text style={{ ...Typography.caption, color: colors.warning, marginTop: 8 }}>The report reached its 500-batch limit. Narrow the selected period to verify the full cohort.</Text>
+            ) : null}
+            {mfgAnalytics?.materialConsumptionReconciliation?.discrepancies?.length ? (
+              <View style={{ marginTop: 10, gap: 6 }}>
+                {mfgAnalytics.materialConsumptionReconciliation.discrepancies.slice(0, 10).map((item: any) => (
+                  <TouchableOpacity key={item.batchNo} onPress={() => router.push('/manufacturing')} accessibilityRole="button" accessibilityLabel={"Open batch " + item.batchNo + " to review " + item.issueCount + " material reconciliation issues"} style={{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 6 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.batchNo}</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted }}>{item.issueCodes.join(' · ')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : (
+              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 8 }}>No material genealogy discrepancies were detected in the checked batch cohort.</Text>
+            )}
+          </>
+        )}
+      </Panel>
+
+      <Panel title="Quality control status" subtitle={`Current QC status of batches started in ${manufacturingPeriodLabel.toLowerCase()}.`}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+          <MetricTile label="Pending" value={String(mfgAnalytics?.qcSummary?.pending || 0)} helper="Awaiting QC testing" icon="time-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="QA review" value={String(mfgAnalytics?.qcSummary?.pendingQaReview || 0)} helper="Awaiting QA review" icon="eye-outline" tone="info" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Approved" value={String(mfgAnalytics?.qcSummary?.approved || 0)} helper="QC approved" icon="checkmark-circle-outline" tone="success" onPress={() => router.push('/manufacturing')} />
+          <MetricTile label="Rejected" value={String(mfgAnalytics?.qcSummary?.rejected || 0)} helper="QC rejected" icon="close-circle-outline" tone="danger" onPress={() => router.push('/manufacturing')} />
+        </View>
+      </Panel>
+
+      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16 }}>
+        <View style={{ flex: 1 }}>
+          <Panel title="Product production summary" subtitle="Top products by batch count in the selected batch-start window.">
+            {Array.isArray(mfgAnalytics?.productSummary) && mfgAnalytics.productSummary.length ? (
+              <View style={{ gap: 10 }}>
+                {mfgAnalytics.productSummary.map((item: any) => (
+                  <TouchableOpacity
+                    key={String(item.productId)}
+                    onPress={() => router.push('/products')}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open products for ${item.productName}, ${item.batchCount} batches in selected period`}
+                    style={{ minHeight: 48, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.productName}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>{item.sku || 'SKU unavailable'} · {item.completedCount} completed · Yield {item.totalYield}</Text>
+                    </View>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.batchCount} batches</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : (
+              <EmptyState icon="cube-outline" title="No product activity" message="No batches started in this period." />
+            )}
+          </Panel>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Panel title="Facility / team summary" subtitle="Batch workload by manufacturing unit for the selected batch-start window.">
+            {Array.isArray(mfgAnalytics?.teamSummary) && mfgAnalytics.teamSummary.length ? (
+              <View style={{ gap: 10 }}>
+                {mfgAnalytics.teamSummary.map((item: any, index: number) => (
+                  <TouchableOpacity
+                    key={String(item.manufacturingUnitId || item.manufacturingUnitName || index)}
+                    onPress={() => router.push('/manufacturing')}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open manufacturing for ${item.manufacturingUnitName}, ${item.batchCount} batches in selected period`}
+                    style={{ minHeight: 48, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.manufacturingUnitName}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>{item.completedCount} completed · Yield {item.totalYield}</Text>
+                    </View>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{item.batchCount} batches</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : (
+              <EmptyState icon="people-outline" title="No facility activity" message="No manufacturing unit activity in this period." />
+            )}
+          </Panel>
+        </View>
+      </View>
+
+      <Panel title="Recent batches" subtitle={`Latest batch starts in ${manufacturingPeriodLabel.toLowerCase()}.`}>
+        {Array.isArray(mfgAnalytics?.timeline) && mfgAnalytics.timeline.length > 0 ? (
+          <View style={{ gap: 8 }}>
+            {mfgAnalytics.timeline.map((run: any) => (
+              <TouchableOpacity
+                key={String(run.id || run.batchNo)}
+                onPress={() => router.push('/manufacturing')}
+                accessibilityRole="button"
+                accessibilityLabel={`Open manufacturing workspace for batch ${run.batchNo}, ${run.productName}, status ${run.status}`}
+                style={{ minHeight: 48, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{run.batchNo} · {run.productName}</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>{run.startDate ? new Date(run.startDate).toLocaleDateString('en-IN') : 'Start date unavailable'} · {run.status}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : (
+          <EmptyState icon="layers-outline" title="No batches in this window" message="Try another manufacturing period to review batch activity." />
+        )}
+      </Panel>
+
       {/* Yield Efficiencies */}
       <View style={[styles.chartCard, { padding: 16 }]}>
         <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: 16 }}>Yield Performance & Recipe Efficiency</Text>
@@ -846,7 +1044,7 @@ const PLATFORM_LABELS: Record<string, string> = {
   other: 'Other Channel',
 };
 
-function DashboardMarketingAnalyticsTab({ campaigns }: { campaigns: Campaign[] }) {
+function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaigns: Campaign[]; error?: string | null; onRetry?: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   
@@ -862,6 +1060,13 @@ function DashboardMarketingAnalyticsTab({ campaigns }: { campaigns: Campaign[] }
 
   return (
     <View style={{ gap: 16 }}>
+      {error ? (
+        <Panel title="Marketing analytics may be out of date" subtitle={error}>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text>
+          </TouchableOpacity>
+        </Panel>
+      ) : null}
       {/* Marketing ROI Summary Header */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
@@ -990,6 +1195,34 @@ function DashboardMarketingAnalyticsTab({ campaigns }: { campaigns: Campaign[] }
   );
 }
 
+function DashboardPulseMetric({ value, label, onPress, accessibilityLabel, helper }: { value: string; label: string; onPress?: () => void; accessibilityLabel: string; helper?: string }) {
+  const { colors } = useTheme();
+  const content = (
+    <>
+      <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary }}>{value}</Text>
+      <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 3 }}>{label}</Text>
+      {helper ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>{helper}</Text> : null}
+    </>
+  );
+  const style = { minWidth: 135, flexGrow: 1, flexShrink: 1, paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.sm };
+  return onPress ? (
+    <TouchableOpacity
+      style={style}
+      onPress={onPress}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={`Opens the related ${label.toLowerCase()} workspace`}
+    >
+      {content}
+    </TouchableOpacity>
+  ) : (
+    <View style={style} accessibilityRole="text" accessibilityLabel={accessibilityLabel}>
+      {content}
+    </View>
+  );
+}
+
 export default function DashboardScreen() {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
@@ -1004,42 +1237,77 @@ export default function DashboardScreen() {
   const [payInvoice, setPayInvoice] = useState(0);
   const [assetValue, setAssetValue] = useState(0);
   const [salesVolume, setSalesVolume] = useState(0);
-  const [totalRevenue, setTotalRevenue] = useState(0);
-  const [totalCOGS, setTotalCOGS] = useState(0);
+  const [allPurchases, setAllPurchases] = useState<any[]>([]);
+  const [allCreditNotes, setAllCreditNotes] = useState<any[]>([]);
+  const [salesDateRange, setSalesDateRange] = useState<DashboardDateRange>('thisMonth');
+  const [paymentSummary, setPaymentSummary] = useState<{ received: number; made: number } | null>(null);
+  const [paymentSummaryError, setPaymentSummaryError] = useState<string | null>(null);
   const [lowStockProds, setLowStockProds] = useState<Product[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [consolidatedInv, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
+  const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);
+  const [workspaceSetupError, setWorkspaceSetupError] = useState<string | null>(null);
   const [hasLoadedWorkspaceSetupData, setHasLoadedWorkspaceSetupData] = useState(false);
   const [allSales, setAllSales] = useState<Invoice[]>([]);
   const [allChallans, setAllChallans] = useState<Challan[]>([]);
   const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlert[]>([]);
+  const [expiryAlertDays, setExpiryAlertDays] = useState<30 | 60 | 90>(60);
+  const [mfgDateRange, setMfgDateRange] = useState<DashboardDateRange>('thisMonth');
+  const [mfgStockSnapshotDate, setMfgStockSnapshotDate] = useState<string | null>(null);
   const [expiryAlertsLoading, setExpiryAlertsLoading] = useState(true);
   const [deferredLoaded, setDeferredLoaded] = useState({ mfg: false, marketing: false, expiry: false });
+  const [deferredErrors, setDeferredErrors] = useState<{ mfg: string | null; marketing: string | null; expiry: string | null }>({ mfg: null, marketing: null, expiry: null });
   const deferredLoadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dashboardLoadSequence = useRef(0);
   
   const { user } = useAuth();
   const perm = usePermission();
+  const canQueryAnalytics = perm.can('analytics:query');
+  const canViewReports = perm.can('report:view');
+  const canViewContacts = perm.can('contact:view');
+  const canViewProducts = perm.can('product:view');
+  const canViewCustomers = perm.can('customer:view');
+  const canViewVendors = perm.can('vendor:view');
+  const canViewInvoices = perm.can('invoice:view');
+  const canViewOrders = perm.can('order:view');
+  const canViewPayments = perm.can('payment:view');
+  const canViewChallans = perm.can('challan:view');
+  const canViewInventory = perm.can('inventory:view');
+  const canViewMrAnalytics = perm.can('mr:view');
+  const canViewManufacturingAnalytics = perm.can('manufacturing:view');
+  const canViewMarketingAnalytics = perm.can('campaign:view');
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
 
   const load = useCallback(async () => {
+    const requestId = ++dashboardLoadSequence.current;
     // 1. Phase 1: Fast Loading (Critical Path)
-    const [s, a, c, prods] = await Promise.all([
-      api.getStats(), 
-      api.getActivities(), 
-      api.getContacts(),
-      api.getProducts(),
-    ]);
+    try {
+      const [s, a, c, prods] = await Promise.all([
+        canQueryAnalytics ? api.getStats() : Promise.resolve({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 }),
+        canQueryAnalytics ? api.getActivities() : Promise.resolve([]),
+        canViewContacts ? api.getContacts() : Promise.resolve([]),
+        canViewProducts ? api.getProducts() : Promise.resolve([]),
+      ]);
 
-    setStats(s);
-    setActivities(a);
-    setContacts(c);
-    setProducts(prods);
-    setHasLoadedInitialData(true);
-    setLowStockProds(prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder));
+      if (requestId !== dashboardLoadSequence.current) return;
+      setStats(s);
+      setActivities(a);
+      setContacts(c);
+      setProducts(prods);
+      setHasLoadedInitialData(true);
+      setDashboardLoadError(null);
+      setLowStockProds(canViewProducts ? prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder) : []);
+    } catch (error) {
+      if (requestId === dashboardLoadSequence.current) {
+        console.error('Error loading dashboard overview:', error);
+        setDashboardLoadError('Dashboard data could not be loaded. Check your connection and try again.');
+      }
+      return;
+    }
 
     // 2. Phase 2: Deferred Heavy Background Loading
     // Coalesce rapid refresh/event-triggered loads and avoid scheduling work after unmount.
@@ -1048,21 +1316,22 @@ export default function DashboardScreen() {
       deferredLoadTimer.current = null;
       try {
         const [custs, vends, invs, purchs, sales, challans, creditNotes] = await Promise.all([
-          api.getCustomers(),
-          api.getVendors(),
-          api.getConsolidatedInventory(),
-          api.getPurchaseInvoices('', 'all'),
-          api.getSaleInvoices('', 'all'),
-          api.getChallans('', 'all'),
-          api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as any[]),
+          canViewCustomers ? api.getCustomers() : Promise.resolve([] as any[]),
+          canViewVendors ? api.getVendors() : Promise.resolve([] as any[]),
+          canViewInventory ? api.getConsolidatedInventory() : Promise.resolve([] as ConsolidatedInventory[]),
+          canViewInvoices ? api.getPurchaseInvoices('', 'all') : Promise.resolve([] as any[]),
+          canViewInvoices ? api.getSaleInvoices('', 'all') : Promise.resolve([] as any[]),
+          canViewChallans ? api.getChallans('', 'all') : Promise.resolve([] as any[]),
+          canViewInvoices && api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as any[]),
         ]);
 
-        const recInvoiceSum = custs.reduce((sum: number, cust: any) => sum + (cust.pakkaBalance || 0), 0);
-        const payInvoiceSum = vends.reduce((sum: number, vend: any) => sum + (vend.pakkaBalance || 0), 0);
+        if (requestId !== dashboardLoadSequence.current) return;
+        const recInvoiceSum = sumPartyBalances(custs);
+        const payInvoiceSum = sumPartyBalances(vends);
         
         // Calculate the asset value: purchases minus sales at purchase price
         let purchaseInvoiceSum = 0;
-        const purchaseRatesMap: Record<string, number> = {};
+
         
         purchs.forEach((p: any) => {
           if (p.isFinalized) {
@@ -1072,79 +1341,37 @@ export default function DashboardScreen() {
               const val = pcs * rate;
               purchaseInvoiceSum += val;
               
-              if (item.productId) {
-                purchaseRatesMap[item.productId] = rate;
-              }
             });
           }
         });
 
-        let saleInvoiceSub = 0;
-        sales.forEach((s: any) => {
-          if (s.isFinalized) {
-            (s.items || []).forEach((item: any) => {
-              const pcs = getItemTotalPieces(item);
-              
-              let purchasePrice = 0;
-              if (item.productId && purchaseRatesMap[item.productId] !== undefined) {
-                purchasePrice = purchaseRatesMap[item.productId];
-              } else {
-                purchasePrice = 0; // Fixed: Do not fallback to selling price (product.price) for COGS
-              }
-              
-              const val = pcs * purchasePrice;
-              saleInvoiceSub += val;
-            });
-          }
-        });
-
-        // Compute Credit Note / Debit Note adjustments
-        let custCnSum = 0;
-        let custDnSum = 0;
-        let vendCnSum = 0;
-        let vendDnSum = 0;
-
-        creditNotes.forEach((cn: any) => {
-          if (cn.status === 'finalized') {
-            const amt = cn.baseAmount || cn.totalAmount || 0;
-            if (cn.partyType === 'Customer') {
-              if (cn.type === 'credit_note') custCnSum += amt;
-              else if (cn.type === 'debit_note') custDnSum += amt;
-            } else if (cn.partyType === 'Vendor') {
-              if (cn.type === 'credit_note') vendCnSum += amt;
-              else if (cn.type === 'debit_note') vendDnSum += amt;
-            }
-          }
-        });
+        const saleInvoiceSub = getFinalizedSalesCostEstimate(sales, purchs);
 
         const assetInvoiceSum = Math.max(0, purchaseInvoiceSum - saleInvoiceSub);
         const volSum = custs.reduce((sum: number, cust: any) => sum + (cust.salesVolume || 0), 0);
         
-        // Base Revenue and COGS
-        const baseRevenueSum = sales.reduce((sum: number, s: any) => sum + (s.isFinalized ? s.amount || 0 : 0), 0);
-        const baseCogsSum = saleInvoiceSub;
-
-        // Adjusted Revenue and COGS (Credit Notes reduce, Debit Notes increase)
-        const revenueSum = baseRevenueSum - custCnSum + custDnSum;
-        const cogsSum = baseCogsSum - vendCnSum + vendDnSum;
-
         setRecInvoice(recInvoiceSum);
         setPayInvoice(payInvoiceSum);
         setAssetValue(assetInvoiceSum);
         setSalesVolume(volSum);
-        setTotalRevenue(revenueSum);
-        setTotalCOGS(cogsSum);
         setConsolidatedInv(invs);
         setAllSales(sales);
+        setAllPurchases(purchs);
+        setAllCreditNotes(creditNotes);
         setAllChallans(challans);
         setHasLoadedWorkspaceSetupData(true);
+        setWorkspaceSetupError(null);
       } catch (err) {
-        console.error('Error in deferred dashboard load:', err);
+        if (requestId === dashboardLoadSequence.current) {
+          console.error('Error in deferred dashboard load:', err);
+          setWorkspaceSetupError('Some dashboard summaries could not be loaded. Check your connection and retry.');
+        }
       }
     }, 150);
-  }, []);
+  }, [canQueryAnalytics, canViewContacts, canViewProducts, canViewCustomers, canViewVendors, canViewInvoices, canViewChallans, canViewInventory]);
 
   useEffect(() => () => {
+    dashboardLoadSequence.current += 1;
     if (deferredLoadTimer.current) {
       clearTimeout(deferredLoadTimer.current);
       deferredLoadTimer.current = null;
@@ -1153,30 +1380,100 @@ export default function DashboardScreen() {
 
   // Load expensive dashboard sections only when their tab is opened. This
   // keeps the first paint focused on the operational overview.
+  const retryDeferredLoad = useCallback((section: 'mfg' | 'marketing' | 'expiry') => {
+    setDeferredErrors((value) => ({ ...value, [section]: null }));
+    if (section === 'expiry') setExpiryAlertsLoading(true);
+    setDeferredLoaded((value) => ({ ...value, [section]: false }));
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     const loadDeferred = async () => {
       if (activeTab === 'manufacturing_analytics' && !deferredLoaded.mfg) {
-        const data = await api.getManufacturingAnalytics().catch(() => null);
-        if (!cancelled && data) setMfgAnalytics(data);
-        if (!cancelled) setDeferredLoaded((v) => ({ ...v, mfg: true }));
+        try {
+          const { from, to } = getDashboardDateBounds(mfgDateRange);
+          setMfgAnalytics(null);
+          const [data, reconciliation] = await Promise.all([
+            api.getManufacturingAnalytics(from, to, mfgStockSnapshotDate || undefined),
+            api.getProductionMaterialConsumptionReconciliation(from, to).catch((error: any) => ({
+              error: error?.message || 'Production material reconciliation could not be loaded.'
+            }))
+          ]);
+          if (!cancelled) {
+            setMfgAnalytics({ ...data, materialConsumptionReconciliation: reconciliation });
+            setDeferredErrors((value) => ({ ...value, mfg: null }));
+          }
+        } catch (error) {
+          console.error('Error loading manufacturing analytics:', error);
+          if (!cancelled) setDeferredErrors((value) => ({ ...value, mfg: 'Manufacturing analytics could not be loaded. Check your connection and try again.' }));
+        } finally {
+          if (!cancelled) setDeferredLoaded((value) => ({ ...value, mfg: true }));
+        }
       } else if (activeTab === 'marketing_analytics' && !deferredLoaded.marketing) {
-        const data = await api.getCampaigns().catch(() => []);
-        if (!cancelled) setCampaigns(data);
-        if (!cancelled) setDeferredLoaded((v) => ({ ...v, marketing: true }));
+        try {
+          const data = await api.getCampaigns();
+          if (!cancelled) {
+            setCampaigns(data);
+            setDeferredErrors((value) => ({ ...value, marketing: null }));
+          }
+        } catch (error) {
+          console.error('Error loading marketing analytics:', error);
+          if (!cancelled) setDeferredErrors((value) => ({ ...value, marketing: 'Marketing analytics could not be loaded. Check your connection and try again.' }));
+        } finally {
+          if (!cancelled) setDeferredLoaded((value) => ({ ...value, marketing: true }));
+        }
       }
-      if (!cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
-        const result = await api.getFinishedGoodsExpiryAlerts(60).catch(() => null);
-        if (result) setExpiryAlerts(result.alerts || []);
-        if (!cancelled) {
-          setExpiryAlertsLoading(false);
-          setDeferredLoaded((v) => ({ ...v, expiry: true }));
+      if (!canViewInventory && !cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
+        setExpiryAlertsLoading(false);
+        setDeferredLoaded((value) => ({ ...value, expiry: true }));
+      }
+      if (canViewInventory && !cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
+        try {
+          const result = await api.getFinishedGoodsExpiryAlerts(expiryAlertDays);
+          if (!cancelled) {
+            setExpiryAlerts(result.alerts || []);
+            setDeferredErrors((value) => ({ ...value, expiry: null }));
+          }
+        } catch (error) {
+          console.error('Error loading finished goods expiry alerts:', error);
+          if (!cancelled) setDeferredErrors((value) => ({ ...value, expiry: 'Expiry alerts could not be loaded. Check your connection and try again.' }));
+        } finally {
+          if (!cancelled) {
+            setExpiryAlertsLoading(false);
+            setDeferredLoaded((value) => ({ ...value, expiry: true }));
+          }
         }
       }
     };
     loadDeferred();
     return () => { cancelled = true; };
-  }, [activeTab, deferredLoaded]);
+  }, [activeTab, deferredLoaded, canViewInventory, expiryAlertDays, mfgDateRange, mfgStockSnapshotDate]);
+
+  useEffect(() => {
+    if (!canViewReports || !canViewPayments) {
+      setPaymentSummary(null);
+      setPaymentSummaryError(null);
+      return;
+    }
+
+    let cancelled = false;
+    setPaymentSummary(null);
+    setPaymentSummaryError(null);
+    const { from, to } = getDashboardDateBounds(salesDateRange);
+    api.getPaymentSummary(from!, to!)
+      .then((summary) => {
+        if (!cancelled) {
+          setPaymentSummary(summary);
+          setPaymentSummaryError(null);
+        }
+      })
+      .catch((error) => {
+        console.error('Error loading dashboard payment summary:', error);
+        if (!cancelled) setPaymentSummaryError('Payment totals could not be loaded for this period.');
+      });
+
+    return () => { cancelled = true; };
+  }, [salesDateRange, canViewReports, canViewPayments]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -1207,12 +1504,17 @@ export default function DashboardScreen() {
 
   const overviewTabs = [
     { id: 'overview' as const, label: 'Overview', icon: 'grid-outline' as const },
-    { id: 'mr_analytics' as const, label: 'MR & Field', icon: 'people-outline' as const },
-    { id: 'manufacturing_analytics' as const, label: 'Manufacturing', icon: 'construct-outline' as const },
-    { id: 'marketing_analytics' as const, label: 'Marketing ROI', icon: 'megaphone-outline' as const },
+    ...(canViewMrAnalytics ? [{ id: 'mr_analytics' as const, label: 'MR & Field', icon: 'people-outline' as const }] : []),
+    ...(canViewManufacturingAnalytics ? [{ id: 'manufacturing_analytics' as const, label: 'Manufacturing', icon: 'construct-outline' as const }] : []),
+    ...(canViewMarketingAnalytics ? [{ id: 'marketing_analytics' as const, label: 'Marketing ROI', icon: 'megaphone-outline' as const }] : []),
   ];
 
-  const grossProfit = totalRevenue - totalCOGS;
+  const financialSummary = useMemo(
+    () => getDashboardFinancialSummary(allSales, allPurchases, allCreditNotes, salesDateRange),
+    [allSales, allPurchases, allCreditNotes, salesDateRange]
+  );
+  const grossProfit = financialSummary.grossProfit;
+  const salesPeriodLabel = salesDateRange === 'thisMonth' ? 'This Month' : salesDateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
   const greetingName = user?.name?.split(' ')[0] || 'Team';
   const todayLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -1223,11 +1525,11 @@ export default function DashboardScreen() {
         title={`Welcome back, ${greetingName}`}
         subtitle="A focused view of sales, collections and inventory attention — without the clutter."
         actions={[
-          { label: 'New sale', icon: 'add', onPress: () => router.push('/sales-workspace') },
-          { label: 'Record payment', icon: 'wallet-outline', onPress: () => router.push('/payments'), variant: 'secondary' },
+          ...(perm.can('invoice:create') || perm.can('order:create') ? [{ label: 'New sale', icon: 'add' as const, onPress: () => router.push('/sales-workspace') }] : []),
+          ...(perm.can('payment:create') ? [{ label: 'Record payment', icon: 'wallet-outline' as const, onPress: () => router.push('/payments'), variant: 'secondary' as const }] : []),
         ]}
       />
-      <WorkspaceTabs tabs={overviewTabs} value={activeTab} onChange={setActiveTab} />
+      <WorkspaceTabs tabs={overviewTabs} value={activeTab} onChange={setActiveTab} accessibilityLabel="Dashboard sections" />
 
       <ScrollView
         style={styles.container}
@@ -1236,6 +1538,26 @@ export default function DashboardScreen() {
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
           <View style={{ gap: 28, paddingBottom: 40 }}>
+            {!hasLoadedInitialData && !dashboardLoadError ? (
+              <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading dashboard data...</Text>
+              </View>
+            ) : null}
+            {dashboardLoadError ? (
+              <Panel title="Dashboard data unavailable" subtitle={dashboardLoadError}>
+                <TouchableOpacity onPress={() => { void load(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+                  <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry loading dashboard</Text>
+                </TouchableOpacity>
+              </Panel>
+            ) : null}
+            {workspaceSetupError ? (
+              <Panel title="Some dashboard summaries are unavailable" subtitle={workspaceSetupError}>
+                <TouchableOpacity onPress={() => { void load(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+                  <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry summaries</Text>
+                </TouchableOpacity>
+              </Panel>
+            ) : null}
             {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
               <Panel
                 title="Get your workspace ready"
@@ -1244,39 +1566,84 @@ export default function DashboardScreen() {
                 <QuickActionGrid
                   accessibilityLabel="First steps"
                   items={[
-                    { label: 'Add customers', icon: 'people-outline', onPress: () => router.push('/parties/customers') },
-                    ...(perm.can('inventory:view') ? [{ label: 'Add products', icon: 'cube-outline' as const, onPress: () => router.push('/products') }] : []),
-                    { label: 'Create a sale', icon: 'cart-outline', onPress: () => router.push('/sales-workspace') },
+                    ...(perm.can('customer:create') ? [{ label: 'Add customers', icon: 'people-outline' as const, onPress: () => router.push('/parties/customers') }] : []),
+                    ...(perm.can('product:create') ? [{ label: 'Add products', icon: 'cube-outline' as const, onPress: () => router.push('/products') }] : []),
+                    ...(perm.can('invoice:create') || perm.can('order:create') ? [{ label: 'Create a sale', icon: 'cart-outline' as const, onPress: () => router.push('/sales-workspace') }] : []),
                     ...(perm.can('rbac:manage') ? [{ label: 'Manage users', icon: 'people-circle-outline' as const, onPress: () => router.push('/rbac') }] : []),
                   ]}
                 />
               </Panel>
             ) : null}
+            {canViewReports && canViewInvoices ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
+                <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Financial period (sales & payments):</Text>
+                {([
+                  { id: 'thisMonth', label: 'This Month' },
+                  { id: 'lastMonth', label: 'Last Month' },
+                  { id: 'thisQuarter', label: 'This Quarter' },
+                ] as { id: DashboardDateRange; label: string }[]).map((option) => (
+                  <Pressable
+                    key={option.id}
+                    onPress={() => setSalesDateRange(option.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${option.label} sales performance window`}
+                    accessibilityState={{ selected: salesDateRange === option.id }}
+                    style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
+                  >
+                    <Text style={{ ...Typography.caption, color: salesDateRange === option.id ? '#fff' : colors.text.secondary, fontWeight: '700' }}>{option.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
-              <MetricTile label="Sales revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} helper="Finalized sales invoices" icon="trending-up-outline" tone="success" />
-              <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Outstanding from customers" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} />
-              <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} />
-              <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} />
+              {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={`₹${financialSummary.revenue.toLocaleString('en-IN')}`} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
+              {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? `₹${paymentSummary.received.toLocaleString('en-IN')}` : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
+              {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? `₹${paymentSummary.made.toLocaleString('en-IN')}` : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}
+              {canViewReports && canViewCustomers && canViewPayments ? <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Current outstanding customer balances" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
+              {canViewReports && canViewVendors && canViewPayments ? <MetricTile label="Payables" value={`₹${payInvoice.toLocaleString('en-IN')}`} helper="Current outstanding vendor balances" icon="wallet-outline" tone={payInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/parties/vendors')} /> : null}
+              {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} /> : null}
+              {canViewProducts ? <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} onPress={() => router.push('/products')} /> : null}
             </View>
 
-            <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
+            {canQueryAnalytics ? <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
               <View style={styles.pulseRow}>
-                <View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{Number(stats.totalWebSales || 0).toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Website sales</Text></View>
+                <DashboardPulseMetric
+                  value={`₹${Number(stats.totalWebSales || 0).toLocaleString('en-IN')}`}
+                  label="Website sales"
+                  accessibilityLabel={`Website sales ₹${Number(stats.totalWebSales || 0).toLocaleString('en-IN')}`}
+                  onPress={canViewOrders ? () => router.push('/orders') : undefined}
+                />
                 <View style={styles.pulseDivider} />
-                <View style={styles.pulseItem}><Text style={styles.pulseValue}>{stats.completedWebOrdersCount || 0}</Text><Text style={styles.pulseLabel}>Completed deliveries</Text></View>
+                <DashboardPulseMetric
+                  value={String(stats.completedWebOrdersCount || 0)}
+                  label="Completed deliveries"
+                  accessibilityLabel={`Completed website deliveries ${stats.completedWebOrdersCount || 0}`}
+                  onPress={canViewOrders ? () => router.push('/orders') : undefined}
+                />
                 <View style={styles.pulseDivider} />
-                <View style={styles.pulseItem}><Text style={styles.pulseValue}>{stats.webQueriesCount || 0}</Text><Text style={styles.pulseLabel}>Website enquiries</Text></View>
-                {perm.can('report:view') ? <><View style={styles.pulseDivider} /><View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{grossProfit.toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Gross profit</Text></View></> : null}
-                {perm.can('report:view') ? <><View style={styles.pulseDivider} /><View style={styles.pulseItem}><Text style={styles.pulseValue}>₹{assetValue.toLocaleString('en-IN')}</Text><Text style={styles.pulseLabel}>Stock value</Text></View></> : null}
+                <DashboardPulseMetric
+                  value={String(stats.webQueriesCount || 0)}
+                  label="Website enquiries"
+                  accessibilityLabel={`Website enquiries ${stats.webQueriesCount || 0}`}
+                  onPress={canViewContacts ? () => router.push('/salescrm') : undefined}
+                />
+                {perm.can('report:view') && canViewInvoices ? <>
+                  <View style={styles.pulseDivider} />
+                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${grossProfit.toLocaleString('en-IN')} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} />
+                </> : null}
+                {perm.can('report:view') && canViewInvoices ? <>
+                  <View style={styles.pulseDivider} />
+                  <DashboardPulseMetric value={`₹${assetValue.toLocaleString('en-IN')}`} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ₹${assetValue.toLocaleString('en-IN')}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
+                </> : null}
               </View>
-            </Panel>
+            </Panel> : null}
 
             <View style={styles.quickActionsBar}>
               <Text style={styles.quickActionsLabel}>Quick actions</Text>
               <QuickActionGrid
                 items={[
-                  { label: 'Sales', icon: 'cart-outline', onPress: () => router.push('/sales-workspace') },
-                  { label: 'Customers', icon: 'people-outline', onPress: () => router.push('/parties/customers') },
+                  ...(perm.can('order:view') || perm.can('invoice:view') || perm.can('quotation:view') ? [{ label: 'Sales', icon: 'cart-outline' as const, onPress: () => router.push('/sales-workspace') }] : []),
+                  ...(perm.can('customer:view') ? [{ label: 'Customers', icon: 'people-outline' as const, onPress: () => router.push('/parties/customers') }] : []),
                   ...(perm.can('inventory:view') ? [{ label: 'Products & stock', icon: 'cube-outline' as const, onPress: () => router.push('/inventories') }] : []),
                   ...(perm.can('manufacturing:view') ? [{ label: 'Manufacturing', icon: 'construct-outline' as const, onPress: () => router.push('/manufacturing') }] : []),
                   ...(perm.can('mr:view') ? [{ label: 'My field work', icon: 'today-outline' as const, onPress: () => router.push('/mr-my-day') }] : []),
@@ -1286,25 +1653,70 @@ export default function DashboardScreen() {
             </View>
 
             <View style={styles.chartsFeedRow}>
-              {perm.can('report:view') ? (
+              {canViewReports && canViewInvoices ? (
                 <View style={styles.chartWrapper}>
                   <MonthlySalesWidget width={chartWidth} sales={allSales} />
                 </View>
               ) : null}
-              <View style={styles.feedWrapper}>
-                <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={{ padding: 0 }}>
-                  <LowStockAlerts products={lowStockProds} />
-                  <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} />
-                </Panel>
-              </View>
+              {(canViewProducts || canViewInventory) ? (
+                <View style={styles.feedWrapper}>
+                  <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={{ padding: 0 }}>
+                    {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
+                    {canViewInventory ? (
+                      <>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingHorizontal: Spacing.md, paddingBottom: Spacing.sm }}>
+                          <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Expiry window</Text>
+                          {([30, 60, 90] as const).map((days) => (
+                            <TouchableOpacity
+                              key={days}
+                              onPress={() => {
+                                if (days === expiryAlertDays) return;
+                                setExpiryAlertDays(days);
+                                retryDeferredLoad('expiry');
+                              }}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Show expiry alerts for the next ${days} days`}
+                              accessibilityState={{ selected: expiryAlertDays === days }}
+                              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
+                            >
+                              <Text style={{ ...Typography.caption, fontWeight: '700', color: expiryAlertDays === days ? '#fff' : colors.text.secondary }}>{days} days</Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                        <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} />
+                      </>
+                    ) : null}
+                  </Panel>
+                </View>
+              ) : null}
             </View>
           </View>
         ) : activeTab === 'mr_analytics' ? (
           <FullMrAnalyticsTab />
         ) : activeTab === 'manufacturing_analytics' ? (
-          <FullManufacturingAnalyticsTab mfgAnalytics={mfgAnalytics} />
+          <FullManufacturingAnalyticsTab
+            mfgAnalytics={mfgAnalytics}
+            error={deferredErrors.mfg}
+            onRetry={() => retryDeferredLoad('mfg')}
+            dateRange={mfgDateRange}
+            snapshotDate={mfgStockSnapshotDate}
+            onSnapshotDateChange={(date) => {
+              if (date === mfgStockSnapshotDate) return;
+              setMfgStockSnapshotDate(date);
+              setMfgAnalytics(null);
+              setDeferredErrors((value) => ({ ...value, mfg: null }));
+              setDeferredLoaded((value) => ({ ...value, mfg: false }));
+            }}
+            onDateRangeChange={(range) => {
+              if (range === mfgDateRange) return;
+              setMfgDateRange(range);
+              setMfgAnalytics(null);
+              setDeferredErrors((value) => ({ ...value, mfg: null }));
+              setDeferredLoaded((value) => ({ ...value, mfg: false }));
+            }}
+          />
         ) : (
-          <DashboardMarketingAnalyticsTab campaigns={campaigns} />
+          <DashboardMarketingAnalyticsTab campaigns={campaigns} error={deferredErrors.marketing} onRetry={() => retryDeferredLoad('marketing')} />
         )}
       </WorkspaceTransition></ScrollView>
     </View>

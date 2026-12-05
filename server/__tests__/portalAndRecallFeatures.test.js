@@ -8,6 +8,9 @@ jest.mock('../models/Dispatch');
 jest.mock('../models/RetentionSample');
 jest.mock('../models/Recall');
 jest.mock('../models/Invoice');
+jest.mock('../models/BatchProduction');
+jest.mock('../models/InventoryEntry');
+jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(async callback => callback({})) }));
 jest.mock('../utils/documentCounter', () => ({ generateAtomicDocumentNumber: jest.fn().mockResolvedValue('RCL/26-27/0001') }));
 jest.mock('../models/SystemSettings');
 jest.mock('../models/RolePermission');
@@ -20,6 +23,9 @@ jest.mock('../utils/whatsappService', () => ({
 // routes/portal/portal.js. Mock Challan so Challan.find() doesn't hang
 // against a real unconnected Mongoose model.
 jest.mock('../models/Challan');
+jest.mock('../models/Complaint');
+jest.mock('../models/DeviationCapa');
+jest.mock('../models/SalesReturn');
 jest.mock('../middleware/authenticatePortalCustomer', () => ({
   authenticatePortalCustomer: (req, res, next) => {
     req.customer = req.customer || {
@@ -40,8 +46,14 @@ const Dispatch = require('../models/Dispatch');
 const RetentionSample = require('../models/RetentionSample');
 const Recall = require('../models/Recall');
 const Invoice = require('../models/Invoice');
+const BatchProduction = require('../models/BatchProduction');
+const InventoryEntry = require('../models/InventoryEntry');
+const { withTransaction } = require('../utils/withTransaction');
 const SystemSettings = require('../models/SystemSettings');
 const Challan = require('../models/Challan');
+const Complaint = require('../models/Complaint');
+const DeviationCapa = require('../models/DeviationCapa');
+const SalesReturn = require('../models/SalesReturn');
 const RolePermission = require('../models/RolePermission');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
@@ -79,6 +91,11 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
 
   beforeEach(() => {
     jest.clearAllMocks();
+    withTransaction.mockImplementation(async callback => callback({}));
+    SalesReturn.find = jest.fn(() => ({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }));
+    Complaint.find = jest.fn(() => ({ select: jest.fn().mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }) }));
+    Complaint.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
+    DeviationCapa.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
     Recall.findOneAndUpdate = jest.fn().mockImplementation(async (_filter, update) => ({ ...update.$set }));
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
   });
@@ -217,24 +234,39 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
     });
 
     test('PATCH /api/retention-samples/:id/dispose records disposal method and witness', async () => {
-      const mockSave = jest.fn().mockResolvedValue(true);
-      const mockSample = {
-        _id: 'ret_1',
+      const sampleId = '507f1f77bcf86cd799439011';
+      RetentionSample.findById.mockResolvedValue({
+        _id: sampleId,
         batchNo: 'B-2023-01',
         status: 'stored',
-        save: mockSave
-      };
-      RetentionSample.findById.mockResolvedValue(mockSample);
+        retentionUntil: new Date(Date.now() - 86400000)
+      });
+      RetentionSample.findOneAndUpdate.mockResolvedValue({
+        _id: sampleId,
+        status: 'disposed',
+        disposalMethod: 'incineration',
+        witnessedBy: 'Dr. S. K. Verma QC',
+        disposalNotes: 'Destroyed under approved incineration procedure and logged'
+      });
 
       const res = await request(app)
-        .patch('/api/retention-samples/ret_1/dispose')
-        .send({ disposalMethod: 'Incineration', witnessedBy: 'Dr. S. K. Verma QC' });
+        .patch(`/api/retention-samples/${sampleId}/dispose`)
+        .send({
+          disposalMethod: 'Incineration',
+          witnessedBy: 'Dr. S. K. Verma QC',
+          disposalNotes: 'Destroyed under approved incineration procedure and logged'
+        });
 
       expect(res.status).toBe(200);
-      expect(mockSample.status).toBe('disposed');
-      expect(mockSample.disposalNotes).toContain('Method: Incineration');
-      expect(mockSample.disposalNotes).toContain('Witness: Dr. S. K. Verma QC');
-      expect(mockSave).toHaveBeenCalled();
+      expect(res.body.status).toBe('disposed');
+      expect(RetentionSample.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ _id: sampleId, status: 'stored' }),
+        expect.objectContaining({ $set: expect.objectContaining({
+          disposalMethod: 'incineration',
+          witnessedBy: 'Dr. S. K. Verma QC'
+        }) }),
+        { new: true, runValidators: true }
+      );
     });
 
     test('GET /api/recalls/:id/audit-report generates an internal traceability report without claiming statutory status', async () => {
@@ -285,12 +317,32 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         _id: 'invoice-b', invoiceNo: 'INV-B', customerId: 'customer-b', partyName: 'Customer B', date: new Date('2026-10-02'),
         items: [{ batchNo: 'BATCH-R1', qty: 3 }]
       };
+      BatchProduction.findOne = jest.fn(() => ({ lean: jest.fn().mockResolvedValue({
+        _id: 'batch-r1', batchNo: 'BATCH-R1', productId: 'product-r1', productName: 'Test Product',
+        plannedYields: [], yields: []
+      }) }));
+      InventoryEntry.find = jest.fn(() => ({
+        select: jest.fn().mockReturnValue({
+          session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ qtyBoxes: 5 }, { qtyBoxes: 2 }]) })
+        })
+      }));
+      InventoryEntry.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 2 }) }));
       Invoice.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([invoiceA, invoiceB]) }));
-      Recall.create = jest.fn().mockImplementation(async payload => ({ _id: 'recall-created', ...payload }));
+      Challan.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([]) }));
+      Recall.create = jest.fn().mockImplementation(async ([payload]) => [{ _id: 'recall-created', ...payload }]);
       const response = await request(app).post('/api/recalls').send({
         batchNo: 'BATCH-R1', productName: 'Test Product', reason: 'Quality investigation identified a batch concern', severity: 'class_II'
       });
       expect(response.status).toBe(201);
+      expect(BatchProduction.findOne).toHaveBeenCalledWith({ batchNo: 'BATCH-R1' });
+      expect(InventoryEntry.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ productId: { $in: ['product-r1'] } }),
+        { $set: { marketReleased: false, marketReleasedAt: null, marketReleasedBy: null } }
+      );
+      expect(withTransaction).toHaveBeenCalled();
+      expect(response.body.stockHoldApplied).toBe(true);
+      expect(response.body.heldStockEntryCount).toBe(2);
+      expect(response.body.heldStockBoxes).toBe(7);
       expect(Invoice.find).toHaveBeenCalledWith({ type: 'sale', isFinalized: true, 'items.batchNo': 'BATCH-R1' });
       expect(response.body.totalAffectedQty).toBe(13);
       expect(response.body.affectedCustomers).toHaveLength(2);
@@ -298,6 +350,170 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         expect.objectContaining({ invoiceNo: 'INV-A', suppliedQty: 10 }),
         expect.objectContaining({ invoiceNo: 'INV-B', suppliedQty: 3 })
       ]));
+    });
+
+
+    test('recall distribution includes posted sale Challans and deduplicates linked finalized invoices', async () => {
+      const invoice = { _id: 'invoice-linked', invoiceNo: 'INV-LINKED', customerId: 'customer-a', partyName: 'Customer A', date: new Date('2026-10-01'), items: [{ batchNo: 'BATCH-R2', qty: 4 }] };
+      BatchProduction.findOne = jest.fn(() => ({ lean: jest.fn().mockResolvedValue({
+        _id: 'batch-r2', batchNo: 'BATCH-R2', productId: 'product-r2', productName: 'Test Product', plannedYields: [], yields: []
+      }) }));
+      InventoryEntry.find = jest.fn(() => ({ select: jest.fn().mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }) }));
+      InventoryEntry.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
+      Invoice.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([invoice]) }));
+      Challan.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([
+        { _id: 'challan-linked', challanNo: 'CH-LINKED', invoiceId: 'invoice-linked', customerId: 'customer-a', partyName: 'Customer A', items: [{ batchNo: 'BATCH-R2', qty: 5 }] },
+        { _id: 'challan-unbilled', challanNo: 'CH-UNBILLED', customerId: 'customer-b', partyName: 'Customer B', items: [{ batchNo: 'BATCH-R2', qty: 3 }] }
+      ]) }));
+      Recall.create = jest.fn().mockImplementation(async ([payload]) => [{ _id: 'recall-dispatch', ...payload }]);
+      const response = await request(app).post('/api/recalls').send({
+        batchNo: 'BATCH-R2', reason: 'Quality investigation identified a batch concern', severity: 'class_II'
+      });
+      expect(response.status).toBe(201);
+      expect(response.body.affectedDispatches).toHaveLength(2);
+      expect(response.body.totalAffectedQty).toBe(8);
+      expect(response.body.affectedCustomers).toEqual([expect.objectContaining({ invoiceNo: 'INV-LINKED', suppliedQty: 5 })]);
+      expect(response.body.affectedDispatches).toEqual(expect.arrayContaining([
+        expect.objectContaining({ challanNo: 'CH-LINKED', invoiceNo: 'INV-LINKED', suppliedQty: 5 }),
+        expect.objectContaining({ challanNo: 'CH-UNBILLED', suppliedQty: 3 })
+      ]));
+    });
+
+    test('records evidence-backed partial recovery against invoice-only distributions', async () => {
+      const recall = {
+        _id: 'recall-invoice-recovery', updatedAt: new Date('2026-11-25T10:00:00Z'),
+        affectedCustomers: [{ invoiceNo: 'INV-ONLY', invoiceId: 'invoice-only', suppliedQty: 10, recoveredQty: 0 }],
+        affectedDispatches: []
+      };
+      Recall.findById.mockResolvedValue(recall);
+      const response = await request(app).patch('/api/recalls/recall-invoice-recovery/record-invoice-recovery').send({
+        invoiceNo: 'INV-ONLY', recoveredQty: 4,
+        recoveryReference: 'CUSTOMER-RETURN-RECEIPT-001',
+        recoveryNotes: 'Four units physically received and quarantined for QA inspection'
+      });
+      expect(response.status).toBe(200);
+      expect(Recall.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ _id: recall._id, updatedAt: recall.updatedAt }),
+        { $set: expect.objectContaining({
+          'affectedCustomers.$.recoveredQty': 4,
+          'affectedCustomers.$.recoveryReference': 'CUSTOMER-RETURN-RECEIPT-001',
+          recalledQty: 4
+        }) },
+        { new: true, runValidators: true }
+      );
+    });
+
+    test('prevents invoice recovery from duplicating a Challan-backed Sales Return', async () => {
+      Recall.findById.mockResolvedValue({
+        _id: 'recall-linked-invoice', updatedAt: new Date(),
+        affectedCustomers: [{ invoiceNo: 'INV-LINKED', invoiceId: 'invoice-1', suppliedQty: 5, recoveredQty: 0 }],
+        affectedDispatches: [{ invoiceId: 'invoice-1', invoiceNo: 'INV-LINKED', challanNo: 'CH-LINKED', suppliedQty: 5, recoveredQty: 0 }]
+      });
+      const response = await request(app).patch('/api/recalls/recall-linked-invoice/record-invoice-recovery').send({
+        invoiceNo: 'INV-LINKED', recoveredQty: 2, recoveryReference: 'receipt-1',
+        recoveryNotes: 'Two units physically received and recorded'
+      });
+      expect(response.status).toBe(409);
+      expect(response.body.code).toBe('RECALL_USE_DISPATCH_RECOVERY');
+      expect(Recall.findOneAndUpdate).not.toHaveBeenCalled();
+    });
+
+    test('records notification evidence for each affected posted dispatch', async () => {
+      const recall = {
+        _id: 'recall-dispatch-notify', updatedAt: new Date('2026-11-25T10:00:00Z'),
+        affectedDispatches: [{ challanNo: 'CH-RECALL-1', notified: false }]
+      };
+      Recall.findById.mockResolvedValue(recall);
+      const response = await request(app).patch('/api/recalls/recall-dispatch-notify/notify-dispatch').send({
+        challanNo: 'CH-RECALL-1', notificationMethod: 'phone', notificationReference: 'call-log-001'
+      });
+      expect(response.status).toBe(200);
+      expect(Recall.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ _id: recall._id, updatedAt: recall.updatedAt,
+          affectedDispatches: { $elemMatch: { challanNo: 'CH-RECALL-1', notified: { $ne: true } } } }),
+        expect.objectContaining({ $set: expect.objectContaining({
+          'affectedDispatches.0.notified': true,
+          'affectedDispatches.0.notificationMethod': 'phone',
+          'affectedDispatches.0.notificationReference': 'call-log-001'
+        }) }),
+        { new: true, runValidators: true }
+      );
+    });
+
+    test('reconciles partial recovered quantities only from posted Sales Returns', async () => {
+      const recall = {
+        _id: 'recall-recovery', batchNo: 'BATCH-REC-1', updatedAt: new Date('2026-11-25T10:00:00Z'),
+        affectedDispatches: [{ challanId: 'challan-1', challanNo: 'CH-1', customerName: 'Customer A', suppliedQty: 10, notified: true, recoveredQty: 0 }]
+      };
+      Recall.findById.mockResolvedValue(recall);
+      SalesReturn.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([
+            { challanId: 'challan-1', items: [{ batchNo: 'BATCH-REC-1', qty: 3 }, { batchNo: 'OTHER-BATCH', qty: 4 }] },
+            { challanId: 'challan-1', items: [{ batchNo: 'BATCH-REC-1', qty: 2 }] }
+          ])
+        })
+      });
+      const response = await request(app).patch('/api/recalls/recall-recovery/reconcile-recovery');
+      expect(response.status).toBe(200);
+      expect(SalesReturn.find).toHaveBeenCalledWith({
+        challanId: { $in: ['challan-1'] }, status: 'posted', 'items.batchNo': 'BATCH-REC-1'
+      });
+      expect(Recall.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: recall._id, updatedAt: recall.updatedAt },
+        { $set: { affectedDispatches: expect.arrayContaining([expect.objectContaining({ recoveredQty: 5 })]), recalledQty: 5 } },
+        { new: true, runValidators: true }
+      );
+    });
+
+    test('recall initiation links existing batch complaints and their CAPA records', async () => {
+      BatchProduction.findOne = jest.fn(() => ({ lean: jest.fn().mockResolvedValue({
+        _id: 'batch-r3', batchNo: 'BATCH-R3', productId: 'product-r3', productName: 'Test Product',
+        plannedYields: [], yields: []
+      }) }));
+      InventoryEntry.find = jest.fn(() => ({ select: jest.fn().mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }) }));
+      InventoryEntry.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
+      Invoice.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([]) }));
+      Challan.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([]) }));
+      Complaint.find = jest.fn(() => ({
+        select: jest.fn().mockReturnValue({
+          session: jest.fn().mockReturnValue({
+            lean: jest.fn().mockResolvedValue([
+              { _id: 'complaint-1', capaId: 'capa-1' },
+              { _id: 'complaint-2', capaId: 'capa-1' }
+            ])
+          })
+        })
+      }));
+      Complaint.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 2 }) }));
+      DeviationCapa.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 1 }) }));
+      Recall.create = jest.fn().mockImplementation(async ([payload]) => [{ _id: 'recall-linked', ...payload }]);
+
+      const response = await request(app).post('/api/recalls').send({
+        batchNo: 'BATCH-R3', reason: 'Quality investigation identified a batch concern', severity: 'class_II'
+      });
+
+      expect(response.status).toBe(201);
+      expect(Complaint.updateMany).toHaveBeenCalledWith(
+        { batchNo: 'BATCH-R3' }, { $set: { recallId: 'recall-linked' } }
+      );
+      expect(DeviationCapa.updateMany).toHaveBeenCalledWith(
+        { _id: { $in: ['capa-1'] } },
+        { $set: { recallId: 'recall-linked' }, $addToSet: { complaintIds: { $each: ['complaint-1', 'complaint-2'] } } }
+      );
+    });
+
+    test('rejects recall initiation for an unknown production batch before tracing invoices or changing stock', async () => {
+      BatchProduction.findOne = jest.fn(() => ({ lean: jest.fn().mockResolvedValue(null) }));
+      InventoryEntry.updateMany = jest.fn();
+      Invoice.find = jest.fn();
+      const response = await request(app).post('/api/recalls').send({
+        batchNo: 'UNKNOWN-BATCH', reason: 'Quality investigation identified a batch concern', severity: 'class_II'
+      });
+      expect(response.status).toBe(404);
+      expect(response.body.code).toBe('RECALL_BATCH_NOT_FOUND');
+      expect(InventoryEntry.updateMany).not.toHaveBeenCalled();
+      expect(Invoice.find).not.toHaveBeenCalled();
     });
 
     test('requires traceable notification evidence for an affected invoice', async () => {
@@ -327,7 +543,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       const recall = {
         _id: 'recall_close', updatedAt: new Date('2026-11-25T10:00:00Z'), status: 'in_progress', totalAffectedQty: 100,
         recalledQty: 90, closureNotes: '',
-        affectedCustomers: [{ invoiceNo: 'INV-1', notified: false }],
+        affectedCustomers: [{ invoiceNo: 'INV-1', notified: false, suppliedQty: 100, recoveredQty: 90 }],
         save: jest.fn()
       };
       Recall.findById.mockResolvedValue(recall);
@@ -345,7 +561,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         initiatedByUserId: '507f1f77bcf86cd799439011', status: 'in_progress',
         totalAffectedQty: 100, recalledQty: 100,
         closureNotes: 'All affected stock accounted for and reviewed',
-        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true }]
+        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true, suppliedQty: 100, recoveredQty: 100 }]
       };
       Recall.findById.mockResolvedValue(recall);
       const response = await request(app).patch('/api/recalls/recall_maker_checker/status').send({
@@ -363,7 +579,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         initiatedByUserId: '507f191e810c19729de860ea', status: 'in_progress',
         totalAffectedQty: 100, recalledQty: 100,
         closureNotes: 'All affected stock accounted for and reviewed',
-        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true }]
+        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true, suppliedQty: 100, recoveredQty: 100 }]
       };
       Recall.findById.mockResolvedValue(recall);
       Recall.findOneAndUpdate.mockResolvedValue(null);
@@ -380,7 +596,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         _id: 'recall_valid_close', updatedAt: new Date('2026-11-25T10:00:00Z'),
         initiatedByUserId: '507f191e810c19729de860ea', status: 'in_progress',
         totalAffectedQty: 100, recalledQty: 100,
-        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true }]
+        affectedCustomers: [{ invoiceNo: 'INV-1', notified: true, suppliedQty: 100, recoveredQty: 100 }]
       };
       Recall.findById.mockResolvedValue(recall);
       const response = await request(app).patch('/api/recalls/recall_valid_close/status').send({

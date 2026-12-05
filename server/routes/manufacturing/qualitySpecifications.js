@@ -1,4 +1,6 @@
 const express = require('express');
+const mongoose = require('mongoose');
+const Product = require('../../models/Product');
 const router = express.Router();
 const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
 const { authorize } = require('../../middleware/authorize');
@@ -7,8 +9,22 @@ const idempotency = require('../../middleware/idempotency');
 router.get('/', authorize('quality:view'), async (req, res) => {
   try {
     const filter = {};
-    if (req.query.productId) filter.productId = req.query.productId;
-    if (req.query.status) filter.status = req.query.status;
+    if (req.query.productId !== undefined) {
+      if (typeof req.query.productId !== 'string' || !mongoose.Types.ObjectId.isValid(req.query.productId)) {
+        return res.status(400).json({ error: 'Invalid productId filter' });
+      }
+      filter.productId = new mongoose.Types.ObjectId(req.query.productId);
+    }
+    if (req.query.status !== undefined) {
+      if (!['draft', 'approved', 'superseded'].includes(req.query.status)) {
+        return res.status(400).json({ error: 'Invalid quality specification status filter' });
+      }
+      switch (req.query.status) {
+        case 'draft': filter.status = 'draft'; break;
+        case 'approved': filter.status = 'approved'; break;
+        case 'superseded': filter.status = 'superseded'; break;
+      }
+    }
     res.json(await ProductQualitySpecification.find(filter).populate('productId', 'name sku size').sort({ effectiveDate: -1 }).lean());
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -22,6 +38,11 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
     for (const [field, value] of Object.entries({ productId, dosageForm, pharmacopoeialStandard, specificationVersion })) {
       if (value === undefined || value === null || String(value).trim() === '') return res.status(400).json({ error: field + ' is required' });
     }
+    if (typeof productId !== 'string' || !mongoose.Types.ObjectId.isValid(productId)) {
+      return res.status(400).json({ error: 'productId must be a valid product identifier' });
+    }
+    const productExists = await Product.exists({ _id: new mongoose.Types.ObjectId(productId) });
+    if (!productExists) return res.status(404).json({ error: 'Product not found' });
     if (!Array.isArray(tests) || tests.length === 0) return res.status(400).json({ error: 'At least one product-specific QC test is required' });
     const seen = new Set();
     for (const test of tests) {
@@ -36,7 +57,7 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
     const effective = effectiveDate === undefined ? new Date() : new Date(effectiveDate);
     if (Number.isNaN(effective.getTime())) return res.status(400).json({ error: 'effectiveDate must be a valid date' });
     const spec = await ProductQualitySpecification.create({
-      productId, systemOfMedicine, dosageForm: String(dosageForm).trim(),
+      productId: new mongoose.Types.ObjectId(productId), systemOfMedicine, dosageForm: String(dosageForm).trim(),
       pharmacopoeialStandard: String(pharmacopoeialStandard).trim(),
       monographReference, specificationVersion: String(specificationVersion).trim(),
       effectiveDate: effective, tests: tests.map(test => ({
@@ -72,12 +93,22 @@ router.patch('/:id/approve', authorize('quality:approve'), idempotency, async (r
     if (tests.some(test => !String(test.name || '').trim() || !String(test.specification || '').trim())) {
       return res.status(409).json({ error: 'Every specification test requires a name and approved acceptance specification' });
     }
-    spec.status = 'approved';
-    spec.approvedBy = reviewerId;
-    spec.approvedByName = reviewerName;
-    spec.approvedAt = new Date();
-    await spec.save();
-    res.json(spec);
+    // The conditional update makes maker-checker approval atomic: only one
+    // reviewer can transition a draft, even when approvals race concurrently.
+    const approved = await ProductQualitySpecification.findOneAndUpdate(
+      { _id: spec._id, status: 'draft', createdByUserId: { $ne: reviewerId } },
+      { $set: {
+        status: 'approved',
+        approvedBy: reviewerId,
+        approvedByName: reviewerName,
+        approvedAt: new Date()
+      } },
+      { new: true, runValidators: true }
+    );
+    if (!approved) {
+      return res.status(409).json({ error: 'Specification was changed or approved by another reviewer; reload before retrying' });
+    }
+    res.json(approved);
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 

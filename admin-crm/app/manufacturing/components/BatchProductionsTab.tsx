@@ -3,6 +3,7 @@ import { PressableOpacity as TouchableOpacity } from './../../../components/Pres
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
+import { useRouter } from 'expo-router';
 import { View, ScrollView, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -37,6 +38,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
   onDeleteBatchDoc, onUploadBatchDoc, onOpenBMR, onOpenCoA, onCancelProduction, onQcSignOff, onOpenQcWorkflow,
   isIntegerQty, getStatusColor
 }: Props) {
+  const router = useRouter();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
@@ -458,7 +460,16 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     </Text>
                   </TouchableOpacity>
                 )}
-                {batch.releasedBy && <StatusPill label="Market released" tone="success" />}
+                {batch.releasedBy && <>
+                  <StatusPill label="Market released" tone="success" />
+                  <TouchableOpacity
+                    style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12, borderColor: colors.success }]}
+                    onPress={() => router.push({ pathname: '/pack-serialisation', params: { batchId: batch._id } })}
+                  >
+                    <Ionicons name="qr-code-outline" size={15} color={colors.success} />
+                    <Text style={[styles.outlineBtnText, { color: colors.success }]}>Pack QR Labels</Text>
+                  </TouchableOpacity>
+                </>}
               </View>
             </View>
           </View>

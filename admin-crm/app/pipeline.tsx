@@ -111,7 +111,7 @@ export default function PipelineScreen() {
         </View>
       </View>
 
-      {loadError ? <Text style={{ color: colors.danger, paddingHorizontal: Spacing.lg }}>{loadError}</Text> : null}
+      {loadError ? <Text accessibilityRole="alert" style={{ color: colors.danger, paddingHorizontal: Spacing.lg }}>{loadError}</Text> : null}
       {/* Horizontal scrollable columns */}
       {loading && contacts.length === 0 ? <WorkspaceLoading /> : null}
       <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>

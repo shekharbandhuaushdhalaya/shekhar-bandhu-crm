@@ -58,11 +58,36 @@ async function hydrateDispatchSource(challanId) {
 
 router.get('/', authorize('dispatch:view'), async (req, res) => {
   try {
-    const { status, search } = req.query;
+    const { status, search, from, to } = req.query;
+    const event = typeof req.query.event === 'string' ? req.query.event : 'dispatch';
+    if (!['dispatch', 'delivery', 'recorded'].includes(event)) {
+      return res.status(400).json({ error: 'event must be dispatch, delivery or recorded', code: 'INVALID_DISPATCH_EVENT' });
+    }
+    if ((from && !to) || (!from && to)) {
+      return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
+    }
+    const filter = {};
+    if (from && to) {
+      const parseBound = (value, isEnd) => {
+        if (typeof value !== 'string') return null;
+        const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+        const parsed = new Date(dateOnly ? value + 'T00:00:00.000Z' : value);
+        if (!Number.isFinite(parsed.getTime())) return null;
+        if (dateOnly && parsed.toISOString().slice(0, 10) !== value) return null;
+        if (isEnd) parsed.setTime(parsed.getTime() + (dateOnly ? 86400000 : 1));
+        return parsed;
+      };
+      const fromDate = parseBound(from, false);
+      const toExclusive = parseBound(to, true);
+      if (!fromDate || !toExclusive || fromDate >= toExclusive) {
+        return res.status(400).json({ error: 'A valid inclusive date range is required', code: 'INVALID_DATE_RANGE' });
+      }
+      const dateField = event === 'delivery' ? 'deliveredAt' : event === 'recorded' ? 'createdAt' : 'dispatchDate';
+      filter[dateField] = { $gte: fromDate, $lt: toExclusive };
+    }
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
-    const filter = {};
     if (typeof status === 'string' && status !== 'all' && status.length <= 40) filter.status = status;
     const safeSearchText = typeof search === 'string' ? search.trim().slice(0, 100) : '';
     if (safeSearchText) { const safeSearch = new RegExp(escapeRegex(safeSearchText), 'i'); filter.$or = [

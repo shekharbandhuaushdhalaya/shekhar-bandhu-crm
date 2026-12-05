@@ -36,7 +36,9 @@ export default function ProfileScreen() {
     try {
       const list = await api.getFirms();
       setFirmsList(list || []);
-    } catch (_) {}
+    } catch (error: any) {
+      showToast(error?.message || 'Unable to load the firm list. Please try again.', 'error');
+    }
   };
 
   const handleSelectFirm = async (firmId: string) => {
@@ -151,7 +153,9 @@ export default function ProfileScreen() {
     try {
       const units = await api.getManufacturingUnits();
       setManufacturingUnits(units);
-    } catch (_) { }
+    } catch (error: any) {
+      showToast(error?.message || 'Unable to load manufacturing units. Please try again.', 'error');
+    }
   };
 
   // Form states for profile details
@@ -1890,7 +1894,7 @@ export default function ProfileScreen() {
       )}
 
       {/* MFA Setup Modal */}
-      <Modal visible={mfaSetupModalVisible} animationType="slide" transparent>
+      <Modal visible={mfaSetupModalVisible} animationType="slide" transparent onRequestClose={() => setMfaSetupModalVisible(false)}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { maxWidth: 450 }]}>
             <View style={styles.modalHeader}>
@@ -1950,7 +1954,7 @@ export default function ProfileScreen() {
       </Modal>
 
       {/* MFA Disable Modal */}
-      <Modal visible={mfaDisableModalVisible} animationType="fade" transparent>
+      <Modal visible={mfaDisableModalVisible} animationType="fade" transparent onRequestClose={() => setMfaDisableModalVisible(false)}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { maxWidth: 400 }]}>
             <View style={styles.modalHeader}>

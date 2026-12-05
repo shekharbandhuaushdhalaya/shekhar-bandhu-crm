@@ -5,6 +5,7 @@ const Activity = require('../../models/Activity');
 const Order = require('../../models/Order');
 const ProductQuery = require('../../models/ProductQuery');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -31,14 +32,20 @@ router.get('/stats', authorize('analytics:query'), async (req, res) => {
       Task.countDocuments({ completed: { $ne: true } }),
       Order.aggregate([
         {
+          $match: {
+            orderChannel: 'website',
+            status: { $nin: ['draft', 'cancelled'] }
+          }
+        },
+        {
           $group: {
             _id: null,
             totalSales: { $sum: { $ifNull: ['$totalAmount', 0] } }
           }
         }
       ]),
-      Order.countDocuments({ status: { $in: ['pending', 'processing'] } }),
-      Order.countDocuments({ status: { $in: ['shipped', 'delivered'] } }),
+      Order.countDocuments({ orderChannel: 'website', status: { $in: ['pending', 'processing', 'partially_fulfilled'] } }),
+      Order.countDocuments({ orderChannel: 'website', status: 'delivered' }),
       ProductQuery.countDocuments()
     ]);
 
@@ -71,7 +78,7 @@ router.get('/stats', authorize('analytics:query'), async (req, res) => {
       webQueriesCount
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -86,7 +93,7 @@ router.get('/activities', authorize('analytics:query'), async (req, res) => {
       date: a.createdAt,
     })));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

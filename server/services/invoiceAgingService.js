@@ -26,4 +26,77 @@ function getInvoiceAgeMetrics(invoice, now = new Date()) {
   return { daysOld, daysOverdue, bucket: 'b90_plus', label: '90+' };
 }
 
-module.exports = { getInvoiceAgeMetrics };
+
+function money(value) {
+  const amount = Number(value ?? 0);
+  return Number.isFinite(amount) ? Number(amount.toFixed(2)) : 0;
+}
+
+function buildInvoiceAgingReport(invoices = [], {
+  partyType = 'Customer',
+  now = new Date(),
+  includeCash = true,
+  page,
+  limit = 50,
+} = {}) {
+  const buckets = ['notDue', 'b0_30', 'b31_60', 'b61_90', 'b90_plus'];
+  const summary = Object.fromEntries([...buckets.map(key => [key, 0]), ['totalOutstanding', 0]]);
+  const parties = new Map();
+
+  for (const invoice of invoices) {
+    if (!invoice || invoice.isFinalized !== true || invoice.status === 'paid' ||
+        invoice.status === 'cancelled' || invoice.status === 'Cancelled') continue;
+    if (!includeCash && invoice.mode === 'cash') continue;
+
+    const gross = partyType === 'Vendor'
+      ? (invoice.nettTotal != null ? invoice.nettTotal : invoice.amount)
+      : invoice.amount;
+    const total = money(gross);
+    const paid = money(invoice.amountPaid);
+    if (total < 0 || paid < 0) continue;
+    const outstanding = money(Math.max(0, total - paid));
+    if (outstanding <= 0) continue;
+
+    const age = getInvoiceAgeMetrics(invoice, now);
+    const partyId = partyType === 'Vendor' ? invoice.vendorId : invoice.customerId;
+    const partyName = partyType === 'Vendor'
+      ? (invoice.partyName || invoice.vendorName || invoice.supplierName || 'Vendor')
+      : (invoice.customerName || 'Walk-in Customer');
+    const key = partyId ? String(partyId) : 'name:' + partyName.trim().toLowerCase();
+    if (!parties.has(key)) {
+      parties.set(key, {
+        partyId: partyId || null,
+        [partyType === 'Vendor' ? 'vendorName' : 'customerName']: partyName,
+        totalOutstanding: 0,
+        ...Object.fromEntries(buckets.map(bucket => [bucket, 0])),
+        invoices: [],
+      });
+    }
+    const party = parties.get(key);
+    party.totalOutstanding = money(party.totalOutstanding + outstanding);
+    party[age.bucket] = money(party[age.bucket] + outstanding);
+    summary[age.bucket] = money(summary[age.bucket] + outstanding);
+    summary.totalOutstanding = money(summary.totalOutstanding + outstanding);
+    party.invoices.push({
+      _id: invoice._id,
+      invoiceNo: invoice.invoiceNo,
+      date: invoice.date,
+      dueDate: invoice.dueDate || invoice.date,
+      amount: total,
+      amountPaid: paid,
+      balanceDue: outstanding,
+      daysOld: age.daysOld,
+      daysOverdue: age.daysOverdue,
+      bracket: age.label,
+    });
+  }
+
+  const rows = [...parties.values()].sort((a, b) => b.totalOutstanding - a.totalOutstanding);
+  const safeLimit = Math.min(100, Math.max(1, Number.isInteger(limit) ? limit : 50));
+  const safePage = Math.max(1, Number.isInteger(page) ? page : 1);
+  const result = { summary, [partyType === 'Vendor' ? 'vendors' : 'customers']: page == null ? rows : rows.slice((safePage - 1) * safeLimit, safePage * safeLimit) };
+  if (page != null) Object.assign(result, { total: rows.length, page: safePage, limit: safeLimit, totalPages: Math.ceil(rows.length / safeLimit) });
+  return result;
+}
+
+module.exports = { getInvoiceAgeMetrics, buildInvoiceAgingReport };

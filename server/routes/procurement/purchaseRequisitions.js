@@ -16,7 +16,22 @@ const actor = req => ({
 router.get('/', authorize('vendor:view'), async (req, res) => {
   try {
     const filter = {};
-    if (req.query.status && req.query.status !== 'all') filter.status = req.query.status;
+    const allowedStatuses = ['draft', 'pending_approval', 'approved', 'rejected', 'converted', 'cancelled'];
+    const hasStatusFilter = Object.prototype.hasOwnProperty.call(req.query, 'status');
+    const hasMalformedStatusFilter = Object.keys(req.query).some(key => key !== 'status' && (key.startsWith('status[') || key.startsWith('status.')));
+    if (hasMalformedStatusFilter || (hasStatusFilter && typeof req.query.status !== 'string')) {
+      return res.status(400).json({ error: 'Invalid purchase requisition status filter' });
+    }
+    const requestedStatus = hasStatusFilter ? req.query.status : '';
+    if (requestedStatus && requestedStatus !== 'all') {
+      // Map the request value onto the trusted constant from the allowlist so that request data
+      // is never placed into the query object (blocks NoSQL operator injection by construction).
+      const matchedStatus = allowedStatuses.find(candidate => candidate === requestedStatus);
+      if (!matchedStatus) {
+        return res.status(400).json({ error: 'Invalid purchase requisition status filter' });
+      }
+      filter.status = matchedStatus;
+    }
     if (req.query.department) filter.department = String(req.query.department).slice(0, 100);
     if (req.query.mine === 'true') filter.requestedByUserId = actor(req).id;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
@@ -39,10 +54,16 @@ router.post('/', authorize('vendor:create'), idempotency, async (req, res) => {
       return res.status(400).json({ error: 'Department, justification and 1 to 100 requisition items are required' });
     }
     const normalized = [];
+    const seenItemReferences = new Set();
     for (const item of items) {
       const raw = Boolean(item.rawMaterialId);
       const product = Boolean(item.productId);
       const qty = Number(item.qtyRequested);
+      const itemReference = raw ? `raw:${String(item.rawMaterialId)}` : product ? `product:${String(item.productId)}` : '';
+      if (itemReference && seenItemReferences.has(itemReference)) {
+        return res.status(400).json({ error: 'A raw material or finished product may appear only once in a requisition' });
+      }
+      if (itemReference) seenItemReferences.add(itemReference);
       if (raw === product || (item.itemType !== 'raw_material' && item.itemType !== 'finished_product') ||
           (raw && item.itemType !== 'raw_material') || (product && item.itemType !== 'finished_product') ||
           !String(item.name || '').trim() || !String(item.unit || '').trim() ||

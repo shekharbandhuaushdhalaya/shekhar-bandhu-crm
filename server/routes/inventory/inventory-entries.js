@@ -1,6 +1,8 @@
 const express = require('express');
 const { authorize } = require('../../middleware/authorize');
 const InventoryEntry = require('../../models/InventoryEntry');
+const BatchProduction = require('../../models/BatchProduction');
+const Recall = require('../../models/Recall');
 const StockLedger = require('../../models/StockLedger');
 const Product = require('../../models/Product');
 const Warehouse = require('../../models/Warehouse');
@@ -141,6 +143,26 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
       const resolvedVendorId = vendorId || product.vendorId || '';
       const resolvedVendorName = vendorName || product.vendorName || '';
       const resolvedBatchNo = String(batchNo || '').trim();
+      const productionBatch = resolvedBatchNo
+        ? await BatchProduction.findOne({ batchNo: resolvedBatchNo }).session(session)
+        : null;
+      if (productionBatch) {
+        if (['cancelled', 'rejected'].includes(productionBatch.status)) {
+          throw Object.assign(new Error('Finished stock cannot be received against a cancelled or rejected production batch'), { statusCode: 409, code: 'PRODUCTION_BATCH_CLOSED' });
+        }
+        const allowedProductIds = new Set([
+          String(productionBatch.productId),
+          ...(productionBatch.plannedYields || []).map(row => String(row.productId)),
+          ...(productionBatch.yields || []).map(row => String(row.productId))
+        ]);
+        if (!allowedProductIds.has(String(productId))) {
+          throw Object.assign(new Error('Receipt product does not match the selected production batch yield'), { statusCode: 409, code: 'PRODUCTION_BATCH_PRODUCT_MISMATCH' });
+        }
+        const existingRecall = await Recall.findOne({ batchNo: resolvedBatchNo }).session(session);
+        if (existingRecall) {
+          throw Object.assign(new Error('Finished stock cannot be received against a recalled production batch'), { statusCode: 409, code: 'RECALLED_BATCH_RECEIPT_BLOCKED' });
+        }
+      }
       let entry = await InventoryEntry.findOne({ warehouseId, productId, vendorId: resolvedVendorId, packing, batchNo: resolvedBatchNo, qcStatus }).session(session);
       if (!entry) entry = new InventoryEntry({
         warehouseId, warehouseName: warehouse.name, productId,
@@ -148,6 +170,18 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
         vendorId: resolvedVendorId, vendorName: resolvedVendorName, qtyBoxes: 0, packing, batchNo: resolvedBatchNo,
         mfgDate: mfgDate ? new Date(mfgDate) : undefined, expiryDate: expiryDate ? new Date(expiryDate) : undefined, qcStatus,
       });
+      if (productionBatch) {
+        if (entry.productionBatchId && String(entry.productionBatchId) !== String(productionBatch._id)) {
+          throw Object.assign(new Error('This stock slot is already linked to a different production batch'), { statusCode: 409, code: 'PRODUCTION_BATCH_LINK_CONFLICT' });
+        }
+        const marketReleased = productionBatch.status === 'completed' && productionBatch.qcStatus === 'approved' &&
+          Boolean(productionBatch.qcApprovedByUser) && Boolean(productionBatch.qcApprovedAt) &&
+          Boolean(productionBatch.releasedBy) && Boolean(productionBatch.releasedAt);
+        entry.productionBatchId = productionBatch._id;
+        entry.marketReleased = marketReleased;
+        entry.marketReleasedAt = marketReleased ? productionBatch.releasedAt : null;
+        entry.marketReleasedBy = marketReleased ? productionBatch.releasedBy : null;
+      }
       entry.qtyBoxes = Number(entry.qtyBoxes || 0) + qtyBoxes;
       if (mfgDate) entry.mfgDate = new Date(mfgDate);
       if (expiryDate) entry.expiryDate = new Date(expiryDate);
@@ -210,7 +244,9 @@ router.put('/:id', authorize('inventory:edit'), validate(schemas.inventoryEntryS
 // PATCH /api/inventory-entries/:id — Update metadata fields (e.g. purchaseRate)
 router.patch('/:id', authorize('inventory:edit'), idempotency, async (req, res) => {
   try {
-    const allowed = ['purchaseRate', 'batchNo', 'mfgDate', 'expiryDate', 'vendorName', 'hsnCode'];
+    // Batch number identifies the physical stock slot and is referenced by immutable ledger rows.
+    // Do not rewrite it through a metadata PATCH; use controlled inventory correction workflows.
+    const allowed = ['purchaseRate', 'mfgDate', 'expiryDate', 'vendorName', 'hsnCode'];
     const updates = {};
     for (const field of allowed) {
       if (req.body[field] !== undefined) updates[field] = req.body[field];

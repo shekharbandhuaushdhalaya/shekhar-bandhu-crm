@@ -3,6 +3,7 @@ const request = require('supertest');
 
 // Mocks
 jest.mock('../models/Complaint');
+jest.mock('../models/Recall');
 jest.mock('../models/DeviationCapa');
 jest.mock('../models/Order');
 jest.mock('../models/Product');
@@ -10,6 +11,7 @@ jest.mock('../models/InventoryEntry');
 jest.mock('../models/StockLedger');
 jest.mock('../models/SalesTarget');
 jest.mock('../models/RolePermission');
+jest.mock('../middleware/idempotency', () => (_req, _res, next) => next());
 jest.mock('../middleware/validate', () => ({
   validate: () => (req, res, next) => next()
 }));
@@ -18,6 +20,7 @@ jest.mock('../utils/documentCounter', () => ({
 }));
 
 const Complaint = require('../models/Complaint');
+const Recall = require('../models/Recall');
 const DeviationCapa = require('../models/DeviationCapa');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
@@ -68,6 +71,10 @@ describe('Connected Standalone Components Suite (Options 1 & 3)', () => {
       };
       Complaint.create.mockResolvedValue(mockComplaint);
       Complaint.countDocuments.mockResolvedValue(2); // 2nd complaint on same batch
+      Recall.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+      Complaint.find.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: 'cmp_1' }, { _id: 'cmp_0' }]) }) });
+      Complaint.updateMany.mockResolvedValue({ modifiedCount: 2 });
+      DeviationCapa.updateOne.mockResolvedValue({ modifiedCount: 1 });
       DeviationCapa.findOne.mockResolvedValue(null);
       DeviationCapa.create.mockResolvedValue({
         _id: 'capa_99',

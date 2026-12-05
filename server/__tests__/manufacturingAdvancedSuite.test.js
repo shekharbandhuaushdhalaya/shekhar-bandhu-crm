@@ -7,6 +7,7 @@ jest.mock('../models/RawMaterial');
 jest.mock('../models/SystemSettings');
 jest.mock('../models/AuditLog');
 jest.mock('../models/RolePermission');
+jest.mock('../models/Vendor');
 // The job-work dispatch flow allocates a Challan number through the atomic,
 // tenant-scoped Counter model (see utils/documentCounter.js); mock it so
 // findOneAndUpdate() doesn't hang against a real unconnected Mongoose model.
@@ -19,6 +20,7 @@ const RawMaterial = require('../models/RawMaterial');
 const SystemSettings = require('../models/SystemSettings');
 const AuditLog = require('../models/AuditLog');
 const RolePermission = require('../models/RolePermission');
+const Vendor = require('../models/Vendor');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
 
@@ -123,19 +125,21 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
   // Feature 12 Tests
   describe('Feature 12: Job-Work & Loan-License Manufacturing Module', () => {
     test('POST /api/batch-productions/:id/job-work/dispatch generates delivery challan and sets status', async () => {
-      const mockSave = jest.fn().mockResolvedValue(true);
       const mockBatch = {
-        _id: 'batch_201',
+        _id: '507f1f77bcf86cd799439021',
         batchNo: 'B-JW-2026-01',
         plannedQty: 500,
-        save: mockSave
+        jobWorkStatus: 'pending'
       };
       BatchProduction.findById.mockResolvedValue(mockBatch);
+      BatchProduction.findOneAndUpdate.mockImplementation(async (_filter, update) => {
+        Object.assign(mockBatch, update.$set);
+        return mockBatch;
+      });
 
       const res = await request(app)
-        .post('/api/batch-productions/batch_201/job-work/dispatch')
+        .post('/api/batch-productions/507f1f77bcf86cd799439021/job-work/dispatch')
         .send({
-          jobWorkerId: 'vendor_888',
           jobWorkerName: 'Apex Jobworks Pvt Ltd',
           expectedYieldQty: 500,
           jobWorkCharges: 25000
@@ -146,21 +150,34 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
       expect(res.body.challanNo).toContain('JW-CHALLAN-');
       expect(mockBatch.jobWorkStatus).toBe('dispatched_to_vendor');
       expect(mockBatch.jobWorkerName).toBe('Apex Jobworks Pvt Ltd');
-      expect(mockSave).toHaveBeenCalled();
+      expect(BatchProduction.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: mockBatch._id, jobWorkStatus: 'pending' },
+        { $set: expect.objectContaining({
+          jobWorkStatus: 'dispatched_to_vendor',
+          jobWorkerName: 'Apex Jobworks Pvt Ltd',
+          expectedYieldQty: 500,
+          jobWorkCharges: 25000
+        }) },
+        { new: true, runValidators: true }
+      );
     });
 
     test('POST /api/batch-productions/:id/job-work/receive records yield and conversion loss %', async () => {
-      const mockSave = jest.fn().mockResolvedValue(true);
       const mockBatch = {
-        _id: 'batch_201',
+        _id: '507f1f77bcf86cd799439021',
         batchNo: 'B-JW-2026-01',
         expectedYieldQty: 500,
-        save: mockSave
+        jobWorkStatus: 'dispatched_to_vendor',
+        receivedYieldQty: 0
       };
       BatchProduction.findById.mockResolvedValue(mockBatch);
+      BatchProduction.findOneAndUpdate.mockImplementation(async (_filter, update) => {
+        Object.assign(mockBatch, update.$set);
+        return mockBatch;
+      });
 
       const res = await request(app)
-        .post('/api/batch-productions/batch_201/job-work/receive')
+        .post('/api/batch-productions/507f1f77bcf86cd799439021/job-work/receive')
         .send({
           receivedYieldQty: 480,
           jobWorkerCertificateRef: 'COA-JW-9988'
@@ -171,7 +188,17 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
       expect(mockBatch.receivedYieldQty).toBe(480);
       expect(mockBatch.conversionLossPct).toBe(4);
       expect(mockBatch.jobWorkStatus).toBe('received_partially');
-      expect(mockSave).toHaveBeenCalled();
+      expect(BatchProduction.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: mockBatch._id, jobWorkStatus: 'dispatched_to_vendor', receivedYieldQty: 0 },
+        { $set: expect.objectContaining({
+          receivedYieldQty: 480,
+          actualYieldQty: 480,
+          conversionLossPct: 4,
+          jobWorkStatus: 'received_partially',
+          jobWorkerCertificateRef: 'COA-JW-9988'
+        }) },
+        { new: true, runValidators: true }
+      );
     });
 
     test('GET /api/batch-productions/job-work-summary returns job work ledger', async () => {
@@ -210,8 +237,9 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
       AuditLog.create.mockResolvedValue(true);
 
       const mockBatch = {
-        _id: 'batch_301',
+        _id: '507f1f77bcf86cd799439031',
         batchNo: 'B-2026-301',
+        updatedAt: new Date('2026-01-01T00:00:00.000Z'),
         stages: [
           { name: 'Raw Material Verification & Weighing', status: 'pending' },
           { name: 'Primary Processing (Swasan/Mardan)', status: 'pending' }
@@ -219,9 +247,16 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
         save: mockSave
       };
       BatchProduction.findById.mockResolvedValue(mockBatch);
+      BatchProduction.findOneAndUpdate.mockImplementation(async (_filter, update) => {
+        for (const [key, value] of Object.entries(update.$set)) {
+          const match = key.match(/^stages\.(\d+)\.(.+)$/);
+          if (match) mockBatch.stages[Number(match[1])][match[2]] = value;
+        }
+        return mockBatch;
+      });
 
       const resChemist = await request(app)
-        .post('/api/batch-productions/batch_301/stages/0/dual-esign')
+        .post('/api/batch-productions/507f1f77bcf86cd799439031/stages/0/dual-esign')
         .send({ role: 'chemist', comments: 'Weighing verified on calibrated balance' });
 
       expect(resChemist.status).toBe(200);
@@ -236,14 +271,14 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
       qaApp.use('/api/batch-productions', batchRouter);
 
       const resQa = await request(qaApp)
-        .post('/api/batch-productions/batch_301/stages/0/dual-esign')
+        .post('/api/batch-productions/507f1f77bcf86cd799439031/stages/0/dual-esign')
         .send({ role: 'qa', comments: 'Verified and approved' });
 
       expect(resQa.status).toBe(200);
       expect(resQa.body.success).toBe(true);
       expect(mockBatch.stages[0].isDualSigned).toBe(true);
       expect(mockBatch.stages[0].status).toBe('completed');
-      expect(mockSave).toHaveBeenCalled();
+      expect(BatchProduction.findOneAndUpdate).toHaveBeenCalledTimes(2);
     });
   });
 });

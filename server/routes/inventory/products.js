@@ -1,6 +1,18 @@
 const express = require('express');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
+const StockLedger = require('../../models/StockLedger');
+const BillOfMaterials = require('../../models/BillOfMaterials');
+const BatchProduction = require('../../models/BatchProduction');
+const ProductionPlan = require('../../models/ProductionPlan');
+const Invoice = require('../../models/Invoice');
+const Order = require('../../models/Order');
+const Quotation = require('../../models/Quotation');
+const SalesReturn = require('../../models/SalesReturn');
+const Challan = require('../../models/Challan');
+const ProductRating = require('../../models/ProductRating');
+const ProductQuery = require('../../models/ProductQuery');
+const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
 const multer = require('multer');
 const { isValidImageBuffer, uploadImageBuffer } = require('../../utils/imageUpload');
 const { authorize } = require('../../middleware/authorize');
@@ -161,11 +173,17 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
     const oldProduct = await Product.findById(req.params.id);
     if (!oldProduct) return res.status(404).json({ error: 'Product not found' });
 
-    if (!req.body.name) {
+    // Partial edits must not replace an existing product name with "Unnamed Product".
+    // When a size/shape/colour edit intentionally relies on an auto-generated name,
+    // build it from the complete effective specification, not only the submitted fields.
+    const hasNameComponentChange = ['size', 'shape', 'colour']
+      .some(field => req.body[field] !== undefined);
+    if (req.body.name === undefined && hasNameComponentChange) {
+      const effectiveSpecs = { ...oldProduct.toObject(), ...req.body };
       const nameParts = [];
-      if (req.body.size) nameParts.push(req.body.size);
-      if (req.body.shape) nameParts.push(req.body.shape);
-      if (req.body.colour) nameParts.push(req.body.colour);
+      if (effectiveSpecs.size) nameParts.push(effectiveSpecs.size);
+      if (effectiveSpecs.shape) nameParts.push(effectiveSpecs.shape);
+      if (effectiveSpecs.colour) nameParts.push(effectiveSpecs.colour);
       req.body.name = nameParts.length > 0 ? nameParts.join(' ') : 'Unnamed Product';
     }
 
@@ -222,22 +240,42 @@ router.delete('/:id', authorize('product:delete'), idempotency, async (req, res)
   try {
     const productId = req.params.id;
     
-    // Check current stock across all inventory entries for this product
-    const inventoryEntries = await InventoryEntry.find({ productId }).lean();
-    const totalStock = inventoryEntries.reduce((sum, entry) => sum + (entry.qtyBoxes || 0), 0);
+    const product = await Product.findById(productId);
+    if (!product) return res.status(404).json({ error: 'Product not found' });
 
-    if (totalStock > 0) {
-      return res.status(400).json({ 
-        error: `Cannot delete product. Remaining stock is ${totalStock} box(es). Please clear stock before deletion.` 
+    const productReferenceChecks = [
+      { label: 'inventory entries', model: InventoryEntry, filter: { productId } },
+      { label: 'stock ledger entries', model: StockLedger, filter: { productId } },
+      { label: 'bills of materials', model: BillOfMaterials, filter: { productId } },
+      { label: 'production batches', model: BatchProduction, filter: { $or: [{ productId }, { 'plannedYields.productId': productId }, { 'yields.productId': productId }] } },
+      { label: 'production plans', model: ProductionPlan, filter: { 'plannedBatches.productId': productId } },
+      { label: 'invoices', model: Invoice, filter: { 'items.productId': productId } },
+      { label: 'sales orders', model: Order, filter: { 'items.productId': productId } },
+      { label: 'quotations', model: Quotation, filter: { 'items.productId': productId } },
+      { label: 'sales returns', model: SalesReturn, filter: { 'items.productId': productId } },
+      { label: 'challans', model: Challan, filter: { 'items.productId': productId } },
+      { label: 'product ratings', model: ProductRating, filter: { productId } },
+      { label: 'product enquiries', model: ProductQuery, filter: { productId } },
+      { label: 'quality specifications', model: ProductQualitySpecification, filter: { productId } },
+      { label: 'child products', model: Product, filter: { parentId: product._id } },
+    ];
+
+    const blockingReferences = (await Promise.all(productReferenceChecks.map(async check => ({
+      label: check.label,
+      count: await check.model.countDocuments(check.filter),
+    })))).filter(reference => reference.count > 0);
+
+    if (blockingReferences.length) {
+      return res.status(409).json({
+        error: 'Cannot delete product because historical or operational records still reference it.',
+        code: 'PRODUCT_IN_USE',
+        references: blockingReferences,
       });
     }
 
-    const product = await Product.findByIdAndDelete(productId);
-    if (!product) return res.status(404).json({ error: 'Product not found' });
+    await Product.deleteOne({ _id: product._id });
 
-    // Preserve InventoryEntry records (which now have 0 stock) and StockLedger records for audit/ledger history
-
-    res.json({ message: 'Product deleted successfully. Inventory ledger records preserved.' });
+    res.json({ message: 'Product deleted successfully.' });
 
     await logAction({
       action: 'DELETE_PRODUCT',

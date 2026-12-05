@@ -571,7 +571,7 @@ export default function CampaignsScreen() {
       </ScrollView>
 
       {/* Create/Edit Modal */}
-      <Modal visible={isModalOpen} transparent animationType="fade">
+      <Modal visible={isModalOpen} transparent animationType="fade" onRequestClose={() => { if (!modalSubmitting) setIsModalOpen(false); }}>
         <View style={styles.modalOverlay}>
           <Pressable style={styles.modalBackdrop} onPress={() => setIsModalOpen(false)} />
           <View style={[styles.modalContainer, Platform.OS === 'web' && { maxWidth: 960, width: '90%' }]}>

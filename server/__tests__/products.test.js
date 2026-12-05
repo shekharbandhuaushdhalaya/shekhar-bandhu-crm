@@ -91,4 +91,42 @@ describe('Products API Field Projection & Security Suite', () => {
     expect(resWithPrice.body.data[0].price).toBeDefined();
     expect(typeof resWithPrice.body.data[0].price).toBe('number');
   });
+
+  it('preserves the existing product name when a partial update changes an unrelated field', async () => {
+    currentRole = 'admin';
+    const product = await Product.findOne({ sku: 'ASH-002' });
+    const originalName = product.name;
+
+    const res = await request(app)
+      .put(`/api/products/${product._id}`)
+      .send({ category: 'Updated Category' });
+
+    expect(res.status).toBe(200);
+    const saved = await Product.findById(product._id);
+    expect(saved.name).toBe(originalName);
+    expect(saved.category).toBe('Updated Category');
+  });
+
+  it('builds an auto-generated name from the full product specification on partial component edits', async () => {
+    currentRole = 'admin';
+    const product = await Product.create({
+      name: 'Herbal Churna',
+      sku: 'CHU-HER-100-ROU',
+      productType: 'Churna',
+      size: '100g',
+      shape: 'Round',
+      colour: 'Brown',
+      category: 'Single Herb',
+    });
+
+    const res = await request(app)
+      .put(`/api/products/${product._id}`)
+      .send({ shape: 'Oval' });
+
+    expect(res.status).toBe(200);
+    const saved = await Product.findById(product._id);
+    expect(saved.name).toBe('100g Oval Brown');
+    expect(saved.size).toBe('100g');
+    expect(saved.colour).toBe('Brown');
+  });
 });

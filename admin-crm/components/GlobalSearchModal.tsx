@@ -40,7 +40,12 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState('');
   const requestSequence = useRef(0);
+  const canViewCustomers = perm.can('customer:view');
+  const canViewProducts = perm.can('product:view');
+  const canViewSalesInvoices = perm.can('invoice:view');
   const canViewPurchaseInvoices = perm.can('invoice:view');
+  const canViewPayments = perm.can('payment:view');
+  const canViewVendors = perm.can('vendor:view');
   const canViewMedicalReps = perm.can('mr:view');
 
   useEffect(() => {
@@ -83,12 +88,12 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
 
       try {
         const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs] = await Promise.all([
-          safe(api.getCustomers(debouncedQuery), { data: [] }),
-          safe(api.getProducts(debouncedQuery), { data: [] }),
-          safe(api.getSaleInvoices(debouncedQuery), { data: [] }),
+          canViewCustomers ? safe(api.getCustomers(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewProducts ? safe(api.getProducts(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewSalesInvoices ? safe(api.getSaleInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewPurchaseInvoices ? safe(api.getPurchaseInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          safe(api.getPayments(undefined, undefined, undefined, undefined, debouncedQuery), []),
-          safe(api.getVendors(debouncedQuery), { data: [] }),
+          canViewPayments ? safe(api.getPayments(undefined, undefined, undefined, undefined, debouncedQuery), []) : Promise.resolve([]),
+          canViewVendors ? safe(api.getVendors(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewMedicalReps ? safe(api.getMRs(debouncedQuery), []) : Promise.resolve([])
         ]);
 
@@ -144,7 +149,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       active = false;
       if (requestSequence.current === requestId) requestSequence.current += 1;
     };
-  }, [debouncedQuery, visible, canViewPurchaseInvoices, canViewMedicalReps, perm.permissions]);
+  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, perm.permissions]);
 
   const handleSelect = (item: any) => {
     onClose();
@@ -171,6 +176,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
             <TextInput
               style={{ flex: 1, marginLeft: 10, ...Typography.body, color: colors.text.primary, height: 40, borderWidth: 0, backgroundColor: 'transparent' }}
               placeholder="Search customers, products..."
+              accessibilityLabel="Search workspace"
               placeholderTextColor={colors.text.muted}
               value={query}
               onChangeText={setQuery}
@@ -233,6 +239,8 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                   <TouchableOpacity
                     style={{ flexDirection: 'row', alignItems: 'center', padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.bg.secondary }}
                     onPress={() => handleSelect(item)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${label}: ${title}`}
                   >
                     <View style={{ width: 28, height: 28, borderRadius: Radius.sm, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', marginRight: Spacing.sm }}>
                       <Ionicons name={icon as any} size={16} color={colors.primary} />

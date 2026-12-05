@@ -25,7 +25,9 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getSocket } from '../utils/socket';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
-import { getRouteTitle } from '../constants/routes';
+import { APP_ROUTES, getRouteTitle } from '../constants/routes';
+import PublicBatchVerificationScreen from '../components/PublicBatchVerificationScreen';
+import PublicPackVerificationScreen from '../components/PublicPackVerificationScreen';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -74,6 +76,8 @@ function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnl
           <TouchableOpacity 
             onPress={() => router.push('/')} 
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Go to dashboard"
             style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
           >
             <Image 
@@ -115,7 +119,7 @@ function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnl
         </TouchableOpacity>
 
         {/* User Card */}
-        <TouchableOpacity style={styles.headerUser} onPress={() => router.push('/profile')} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.headerUser} onPress={() => router.push('/profile')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`Open profile for ${user.name}`}>
           <View style={[styles.headerAvatar, { borderColor: roleColors[user.role] || colors.text.muted }]}>
             <Text style={styles.headerAvatarText}>{user.name.charAt(0)}</Text>
           </View>
@@ -191,6 +195,8 @@ function MobileTabBar({ state, navigation, onMore, permissions }: any) {
 
 function MainLayout() {
   const { user, loading, logout } = useAuth();
+  const pathname = usePathname();
+  const [recentPaths, setRecentPaths] = useState<string[]>([]);
   const [isOnline, setIsOnline] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDrawerMounted, setIsDrawerMounted] = useState(false);
@@ -201,6 +207,16 @@ function MainLayout() {
   const isDesktop = winWidth > 768;
   const styles = useStyles(createStyles);
   const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    if (!user) {
+      setRecentPaths([]);
+      return;
+    }
+    if (pathname === '/') return;
+    if (!APP_ROUTES.some((route) => route.path === pathname && !route.params)) return;
+    setRecentPaths((current) => [pathname, ...current.filter((path) => path !== pathname)].slice(0, 5));
+  }, [pathname, user]);
 
   const [globalLoading, setGlobalLoading] = useState(false);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
@@ -351,6 +367,20 @@ function MainLayout() {
   }));
   const drawerBackdropStyle = useAnimatedStyle(() => ({ opacity: drawerProgress.value }));
 
+  // Public QR verification must remain reachable for consumers without an account.
+  const publicBatchToken = pathname.startsWith('/verify/batch/')
+    ? pathname.slice('/verify/batch/'.length).split('/')[0]
+    : '';
+  if (publicBatchToken) {
+    return <PublicBatchVerificationScreen token={decodeURIComponent(publicBatchToken)} />;
+  }
+  const publicPackToken = pathname.startsWith('/verify/pack/')
+    ? pathname.slice('/verify/pack/'.length).split('/')[0]
+    : '';
+  if (publicPackToken) {
+    return <PublicPackVerificationScreen token={decodeURIComponent(publicPackToken)} />;
+  }
+
   if (loading) {
     return <AyurvedicLoader message="शेखर बंधु औषधालय में आपका स्वागत है" />;
   }
@@ -364,13 +394,13 @@ function MainLayout() {
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
       
       {globalLoading && (
-        <Modal transparent visible={globalLoading} animationType="none">
+        <Modal transparent visible={globalLoading} animationType="none" onRequestClose={() => undefined}>
           <View style={{
             flex: 1, backgroundColor: 'rgba(0,0,0,0.4)',
             justifyContent: 'center', alignItems: 'center',
             zIndex: 99999
           }}>
-            <AyurvedicLoader />
+            <View accessibilityRole="progressbar" accessibilityLabel="Loading workspace" accessibilityState={{ busy: true }}><AyurvedicLoader /></View>
           </View>
         </Modal>
       )}
@@ -385,7 +415,7 @@ function MainLayout() {
       <View style={[styles.mainContainer, { flexDirection: isDesktop ? 'row' : 'column' }]}>
         {isDesktop && (
           <View style={{ width: SIDEBAR_WIDTH, height: '100%' }}>
-            <Sidebar isOnline={isOnline} logout={logout} />
+            <Sidebar isOnline={isOnline} logout={logout} recentPaths={recentPaths} />
           </View>
         )}
         
@@ -409,7 +439,7 @@ function MainLayout() {
                   </TouchableOpacity>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Sidebar onNavigate={closeSidebar} isOnline={isOnline} logout={logout} />
+                  <Sidebar onNavigate={closeSidebar} isOnline={isOnline} logout={logout} recentPaths={recentPaths} />
                 </View>
               </Animated.View>
             </View>
@@ -488,6 +518,9 @@ function MainLayout() {
             <Tabs.Screen name="mr-my-day" options={{ title: 'My Day', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'today' : 'today-outline'} size={size} color={color} /> }} />
             <Tabs.Screen name="doctors" options={{ href: null }} />
             <Tabs.Screen name="profile" options={{ href: null }} />
+            <Tabs.Screen name="verify/batch/[token]" options={{ href: null }} />
+            <Tabs.Screen name="verify/pack/[token]" options={{ href: null }} />
+            <Tabs.Screen name="pack-serialisation" options={{ href: null }} />
             <Tabs.Screen name="campaigns" options={{ href: null }} />
           </Tabs>
           </ErrorBoundary>
@@ -582,6 +615,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.border,
   },
   headerUser: {
+    minHeight: 44,
+    minWidth: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -606,8 +641,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   roleText: { ...Typography.caption, fontWeight: '600' },
   headerBtn: {
-    width: 34,
-    height: 34,
+    width: 44,
+    height: 44,
+    minWidth: 44,
+    minHeight: 44,
     borderRadius: Radius.sm,
     justifyContent: 'center',
     alignItems: 'center',

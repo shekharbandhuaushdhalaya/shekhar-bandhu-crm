@@ -60,18 +60,18 @@ export default function QCSignoffModal({
     : products;
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <Pressable style={styles.modalBackdrop} onPress={onClose} />
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Manufacturing Completion</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog">
               <Ionicons name="close" size={20} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
           {qcError ? <Text style={styles.modalError}>{qcError}</Text> : null}
-          <ScrollView style={styles.modalForm}>
+          <ScrollView style={styles.modalForm} keyboardShouldPersistTaps="handled">
             <Text style={styles.warningDisclaimer}>This step records manufacturing output and creates a controlled production-transfer Challan. Finished-product QC testing, independent QA disposition and market release are separate steps after completion.</Text>
 
             <Text style={styles.inputLabel}>Actual Output Yield Size (units) *</Text>

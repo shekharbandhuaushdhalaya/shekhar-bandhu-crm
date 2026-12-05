@@ -21,19 +21,33 @@ const equipmentSchema = new mongoose.Schema({
   calibrationFrequencyDays: { type: Number, default: 180 },
   calibrationLogs: [{
     calibratedOn: { type: Date, default: Date.now },
-    calibratedBy: String,
+    calibratedBy: { type: String, trim: true },
+    calibratedByUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     nextDue: Date,
-    certificateNo: String,
-    notes: String
+    certificateNo: { type: String, trim: true },
+    certificateRef: { type: String, trim: true },
+    status: { type: String, enum: ['pending_verification', 'verified', 'rejected'], default: 'pending_verification' },
+    verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    verifiedByName: { type: String, default: '', trim: true },
+    verifiedAt: { type: Date, default: null },
+    verificationNotes: { type: String, default: '', trim: true },
+    notes: { type: String, default: '', trim: true }
   }],
   maintenanceLogs: [{
     maintainedOn: { type: Date, default: Date.now },
-    maintainedBy: String,
+    maintainedBy: { type: String, trim: true },
+    maintainedByUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     type: { type: String, enum: ['preventive', 'breakdown', 'routine'], default: 'preventive' },
-    details: String,
-    cost: Number
+    details: { type: String, trim: true },
+    cost: { type: Number, min: 0, default: 0 },
+    // Existing historical entries are treated as completed; new route-created entries are explicitly open.
+    status: { type: String, enum: ['open', 'completed'], default: 'completed' },
+    completedOn: { type: Date, default: null },
+    completedBy: { type: String, default: '', trim: true },
+    completedByUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    completionNotes: { type: String, default: '', trim: true }
   }]
-}, { timestamps: true });
+}, { timestamps: true, optimisticConcurrency: true });
 
 equipmentSchema.index({ code: 'text', name: 'text', category: 'text' });
 

@@ -66,11 +66,11 @@ The repository workflow `.github/workflows/production-health-alerts.yml` provide
 - Opens one deduplicated GitHub issue labelled `production-alert` when any probe remains unhealthy; it comments on and closes that issue after all probes recover.
 - Watches `Project quality checks`, `Dependency and secret security checks`, and `CodeQL security analysis` on `main`. A failed release-gate workflow opens a deployment-blocked alert; a later successful run resolves it. Render is configured with `autoDeployTrigger: checksPass`, so a failed quality gate must not be treated as a deployable release.
 
-The monitor defaults to the backend and admin frontend URLs recorded in the repository's environment examples. The public website probe is opt-in because the configured custom hostname did not resolve from the GitHub-hosted monitor during the pre-release smoke test. Set repository variables to override defaults or enable the public-site probe without changing source:
+The monitor defaults to the backend service hostname declared by the Render blueprint (`shekhar-bandhu-crm-api`) and the admin frontend URL recorded in the repository's environment examples. The public website probe is opt-in because the configured custom hostname did not resolve from the GitHub-hosted monitor during the pre-release smoke test. Set repository variables to override defaults or enable the public-site probe without changing source:
 
 | Repository variable | Default |
 |---|---|
-| `PRODUCTION_API_BASE_URL` | `https://shekhar-bandhu-crm-backend.onrender.com/api` |
+| `PRODUCTION_API_BASE_URL` | `https://shekhar-bandhu-crm-api.onrender.com/api` |
 | `PRODUCTION_ADMIN_URL` | `https://shekhar-bandhu-crm.vercel.app` |
 | `PRODUCTION_PUBLIC_SITE_URL` | Optional; set only to the confirmed live public-site URL |
 

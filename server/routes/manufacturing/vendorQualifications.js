@@ -11,12 +11,33 @@ const router = express.Router();
 // GET /api/vendor-qualifications — List supplier qualification audit records.
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
+    const allowedKeys = new Set(['vendorId', 'status', 'rawMaterialId']);
+    if (Object.keys(req.query).some(key => !allowedKeys.has(key))) {
+      return res.status(400).json({ error: 'Unsupported supplier qualification filter' });
+    }
     const { vendorId, status, rawMaterialId } = req.query;
+    if (vendorId !== undefined && (typeof vendorId !== 'string' || !mongoose.isValidObjectId(vendorId))) {
+      return res.status(400).json({ error: 'vendorId must be a valid identifier' });
+    }
+    if (rawMaterialId !== undefined && (typeof rawMaterialId !== 'string' || !mongoose.isValidObjectId(rawMaterialId))) {
+      return res.status(400).json({ error: 'rawMaterialId must be a valid identifier' });
+    }
+    if (status !== undefined && (typeof status !== 'string' || !['pending_verification', 'approved', 'conditional', 'disqualified'].includes(status))) {
+      return res.status(400).json({ error: 'Invalid supplier qualification status filter' });
+    }
     const filter = {};
-    if (vendorId) filter.vendorId = vendorId;
-    if (status) filter.qualificationStatus = status;
-    if (rawMaterialId) filter.rawMaterialIds = rawMaterialId;
-    const list = await VendorQualification.find(filter).sort({ auditDate: -1 }).lean();
+    if (vendorId) filter.vendorId = new mongoose.Types.ObjectId(vendorId);
+    if (status) {
+      switch (status) {
+        case 'pending_verification': filter.qualificationStatus = 'pending_verification'; break;
+        case 'approved': filter.qualificationStatus = 'approved'; break;
+        case 'conditional': filter.qualificationStatus = 'conditional'; break;
+        case 'disqualified': filter.qualificationStatus = 'disqualified'; break;
+      }
+    }
+    if (rawMaterialId) filter.rawMaterialIds = new mongoose.Types.ObjectId(rawMaterialId);
+    // Preserve the legacy array response while bounding the amount of audit history returned.
+    const list = await VendorQualification.find(filter).sort({ auditDate: -1 }).limit(100).lean();
     res.json(list);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -45,31 +66,30 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
 
     const auditAt = auditDate ? new Date(auditDate) : new Date();
     const nextDue = nextAuditDue ? new Date(nextAuditDue) : null;
-    if (!Number.isFinite(auditAt.getTime())) {
-      return res.status(400).json({ error: 'auditDate must be a valid date' });
+    if (!Number.isFinite(auditAt.getTime()) || auditAt > new Date()) {
+      return res.status(400).json({ error: 'auditDate must be a valid date no later than today' });
     }
     if (!nextDue || !Number.isFinite(nextDue.getTime()) || nextDue <= auditAt) {
       return res.status(400).json({ error: 'A valid nextAuditDue after auditDate is required' });
     }
 
-    if (!Array.isArray(rawMaterialIds) || rawMaterialIds.length === 0 ||
-      rawMaterialIds.some(id => !mongoose.isValidObjectId(id))) {
-      return res.status(400).json({ error: 'Select at least one valid raw material for this qualification' });
+    if (!Array.isArray(rawMaterialIds) || rawMaterialIds.length === 0 || rawMaterialIds.length > 100 ||
+      rawMaterialIds.some(id => typeof id !== 'string' || !mongoose.isValidObjectId(id))) {
+      return res.status(400).json({ error: 'Select between 1 and 100 valid raw materials for this qualification' });
     }
-    if (!Array.isArray(documents) || documents.length === 0 || documents.some(doc => !doc || typeof doc.name !== 'string' || !doc.name.trim() || typeof doc.url !== 'string' || !doc.url.trim())) {
-      return res.status(400).json({ error: 'At least one named supplier qualification evidence reference is required' });
+    const normalizedMaterialIds = rawMaterialIds.map(id => id.toLowerCase());
+    if (new Set(normalizedMaterialIds).size !== normalizedMaterialIds.length) {
+      return res.status(400).json({ error: 'Duplicate raw materials are not allowed in a supplier qualification' });
     }
-    const normalizedDocuments = documents.map(doc => ({ name: doc.name.trim().slice(0, 200), url: doc.url.trim().slice(0, 1000) }));
-    const uniqueMaterialIds = [...new Set(rawMaterialIds.map(String))];
-    const [vendor, materials] = await Promise.all([
-      Vendor.findById(vendorId).select('name company').lean(),
-      RawMaterial.find({ _id: { $in: uniqueMaterialIds } }).select('_id').lean()
-    ]);
-    if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
-    if (materials.length !== uniqueMaterialIds.length) {
-      return res.status(400).json({ error: 'One or more selected raw materials do not exist' });
+    if (!Array.isArray(documents) || documents.length === 0 || documents.length > 20 || documents.some(doc =>
+      !doc || typeof doc.name !== 'string' || !doc.name.trim() || doc.name.trim().length > 200 ||
+      typeof doc.url !== 'string' || !doc.url.trim() || doc.url.trim().length > 1000
+    )) {
+      return res.status(400).json({ error: 'Provide between 1 and 20 named evidence references; names must be at most 200 characters and references at most 1000 characters' });
     }
-
+    if (findings !== undefined && (typeof findings !== 'string' || findings.length > 4000)) {
+      return res.status(400).json({ error: 'findings must be text of at most 4000 characters' });
+    }
     let score = null;
     if (gmpComplianceScore !== undefined && gmpComplianceScore !== null && gmpComplianceScore !== '') {
       score = Number(gmpComplianceScore);
@@ -77,9 +97,19 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
         return res.status(400).json({ error: 'gmpComplianceScore must be a number from 0 to 100' });
       }
     }
+    const normalizedDocuments = documents.map(doc => ({ name: doc.name.trim(), url: doc.url.trim() }));
+    const uniqueMaterialIds = normalizedMaterialIds.map((id) => new mongoose.Types.ObjectId(id));
+    const [vendor, materials] = await Promise.all([
+      Vendor.findById(new mongoose.Types.ObjectId(vendorId)).select('name company').lean(),
+      RawMaterial.find({ _id: { $in: uniqueMaterialIds } }).select('_id').lean()
+    ]);
+    if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
+    if (materials.length !== uniqueMaterialIds.length) {
+      return res.status(400).json({ error: 'One or more selected raw materials do not exist' });
+    }
 
     const record = await VendorQualification.create({
-      vendorId,
+      vendorId: new mongoose.Types.ObjectId(vendorId),
       vendorName: vendor.company || vendor.name || 'Unnamed vendor',
       qualificationStatus: 'pending_verification',
       proposedQualificationStatus: qualificationStatus,
@@ -104,6 +134,7 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
 // PATCH /api/vendor-qualifications/:id/verify — independent review of a supplier audit.
 router.patch('/:id/verify', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'A valid supplier qualification identifier is required' });
     const record = await VendorQualification.findById(req.params.id);
     if (!record) return res.status(404).json({ error: 'Vendor qualification record not found' });
     if (record.qualificationStatus !== 'pending_verification') {
@@ -126,7 +157,7 @@ router.patch('/:id/verify', authorize('manufacturing:qcApprove'), idempotency, a
       return res.status(409).json({ error: 'An expired supplier audit cannot be approved', code: 'SUPPLIER_AUDIT_EXPIRED' });
     }
     const verificationNotes = typeof req.body?.verificationNotes === 'string' ? req.body.verificationNotes.trim() : '';
-    if (!verificationNotes) return res.status(400).json({ error: 'Independent verification notes are required' });
+    if (!verificationNotes || verificationNotes.length > 2000) return res.status(400).json({ error: 'Independent verification notes are required and must not exceed 2000 characters' });
 
     // Conditional pending-state update ensures that concurrent reviewers have one winner.
     const verified = await VendorQualification.findOneAndUpdate(

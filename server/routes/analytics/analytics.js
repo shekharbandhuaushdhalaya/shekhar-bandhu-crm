@@ -246,14 +246,52 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const InventoryEntry = require('../../models/InventoryEntry');
 
-    const totalBatches = await BatchProduction.countDocuments({});
-    const completedBatches = await BatchProduction.countDocuments({ status: 'completed' });
-    const rejectedBatches = await BatchProduction.countDocuments({ status: 'rejected' });
-    const inProgressBatches = await BatchProduction.countDocuments({ status: 'in_progress' });
-    const qcHoldBatches = await BatchProduction.countDocuments({ status: 'qc_hold' });
+    const { from, to, snapshotDate } = req.query;
+    let snapshotDateKey = null;
+    if (snapshotDate !== undefined) {
+      if (typeof snapshotDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(snapshotDate)) {
+        return res.status(400).json({ error: 'snapshotDate must be a valid YYYY-MM-DD date', code: 'INVALID_SNAPSHOT_DATE' });
+      }
+      const [yearPart, monthPart, dayPart] = snapshotDate.split('-').map(part => Number.parseInt(part, 10));
+      const parsedSnapshotDate = new Date(0);
+      parsedSnapshotDate.setUTCHours(0, 0, 0, 0);
+      parsedSnapshotDate.setUTCFullYear(yearPart, monthPart - 1, dayPart);
+      if (!Number.isFinite(parsedSnapshotDate.getTime()) ||
+          parsedSnapshotDate.getUTCFullYear() !== yearPart ||
+          parsedSnapshotDate.getUTCMonth() !== monthPart - 1 ||
+          parsedSnapshotDate.getUTCDate() !== dayPart) {
+        return res.status(400).json({ error: 'snapshotDate must be a valid YYYY-MM-DD date', code: 'INVALID_SNAPSHOT_DATE' });
+      }
+      snapshotDateKey = [
+        String(parsedSnapshotDate.getUTCFullYear()).padStart(4, '0'),
+        String(parsedSnapshotDate.getUTCMonth() + 1).padStart(2, '0'),
+        String(parsedSnapshotDate.getUTCDate()).padStart(2, '0')
+      ].join('-');
+    }
+    if ((from && !to) || (!from && to)) {
+      return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
+    }
+
+    let batchStartFilter = {};
+    if (from && to) {
+      const fromDate = new Date(from);
+      const toDate = new Date(to);
+      if (!Number.isFinite(fromDate.getTime()) || !Number.isFinite(toDate.getTime()) || fromDate > toDate) {
+        return res.status(400).json({ error: 'A valid date range is required', code: 'INVALID_DATE_RANGE' });
+      }
+      batchStartFilter = { startDate: { $gte: fromDate, $lte: toDate } };
+    }
+
+    // Batch counts, yield and timeline use the same start-date cohort.
+    // Stock valuation defaults to current state; a requested historical date reads a stored daily snapshot.
+    const totalBatches = await BatchProduction.countDocuments(batchStartFilter);
+    const completedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'completed' });
+    const rejectedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'rejected' });
+    const inProgressBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'in_progress' });
+    const qcHoldBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'qc_hold' });
 
     // Always compute dynamically so inventory moves during the day are reflected
-    const snapshotDate = new Date().toISOString().slice(0, 10);
+    const todaySnapshotDate = new Date().toISOString().slice(0, 10);
 
     // Calculate Raw Stock Valuation
     const rawEntries = await RawMaterialEntry.find({ qty: { $gt: 0 } }).lean();
@@ -266,10 +304,10 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     // Async cache snapshot for daily records (non-blocking)
     try {
       await InventorySnapshot.updateOne(
-        { dateString: snapshotDate },
+        { dateString: todaySnapshotDate },
         {
           $set: {
-            dateString: snapshotDate,
+            dateString: todaySnapshotDate,
             netRawMaterialValue: Number(netRawMaterialValue.toFixed(2)),
             netFinishedGoodsValue: Number(netFinishedGoodsValue.toFixed(2)),
             totalValuation: Number((netRawMaterialValue + netFinishedGoodsValue).toFixed(2))
@@ -281,8 +319,27 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
       console.error('Snapshot cache error:', err.message);
     }
 
+    const stockSnapshots = await InventorySnapshot.find({})
+      .sort({ dateString: -1 })
+      .limit(30)
+      .select('dateString netRawMaterialValue netFinishedGoodsValue totalValuation')
+      .lean();
+    let selectedStockSnapshot = null;
+    if (snapshotDateKey) {
+      selectedStockSnapshot = await InventorySnapshot.findOne({ dateString: snapshotDateKey }).lean();
+      if (!selectedStockSnapshot) {
+        return res.status(404).json({ error: 'No stock valuation snapshot exists for that date', code: 'SNAPSHOT_NOT_FOUND' });
+      }
+    }
+    const stockValuation = selectedStockSnapshot || {
+      dateString: todaySnapshotDate,
+      netRawMaterialValue,
+      netFinishedGoodsValue,
+      totalValuation: Number((netRawMaterialValue + netFinishedGoodsValue).toFixed(2))
+    };
+
     // Yield Performance of completed batches
-    const completedBatchList = await BatchProduction.find({ status: 'completed' })
+    const completedBatchList = await BatchProduction.find({ ...batchStartFilter, status: 'completed' })
       .populate('productId', 'name sku')
       .sort({ endDate: -1 })
       .limit(10)
@@ -300,15 +357,78 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     });
 
     const totalYield = await BatchProduction.aggregate([
-      { $match: { status: 'completed' } },
+      { $match: { ...batchStartFilter, status: 'completed' } },
       { $group: { _id: null, total: { $sum: '$actualYieldQty' } } }
     ]);
 
     const totalWaste = await BatchProduction.aggregate([
+      ...(Object.keys(batchStartFilter).length ? [{ $match: batchStartFilter }] : []),
       { $group: { _id: null, total: { $sum: '$wasteQty' } } }
     ]);
 
-    const rawTimeline = await BatchProduction.find({})
+    // Product, facility/team and QC status summaries use the same batch-start
+    // cohort as the headline metrics; they describe current batch states.
+    const Product = require('../../models/Product');
+    const productSummary = await BatchProduction.aggregate([
+      { $match: batchStartFilter },
+      { $group: {
+        _id: '$productId',
+        batchCount: { $sum: 1 },
+        completedCount: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] } },
+        totalYield: { $sum: '$actualYieldQty' },
+        totalWaste: { $sum: '$wasteQty' }
+      } },
+      { $lookup: { from: Product.collection.name, localField: '_id', foreignField: '_id', as: 'product' } },
+      { $unwind: { path: '$product', preserveNullAndEmptyArrays: true } },
+      { $project: {
+        _id: 0,
+        productId: '$_id',
+        productName: { $ifNull: ['$product.name', 'Unknown Product'] },
+        sku: { $ifNull: ['$product.sku', ''] },
+        batchCount: 1,
+        completedCount: 1,
+        totalYield: 1,
+        totalWaste: 1
+      } },
+      { $sort: { batchCount: -1, productName: 1 } },
+      { $limit: 10 }
+    ]);
+
+    const teamSummary = await BatchProduction.aggregate([
+      { $match: batchStartFilter },
+      { $group: {
+        _id: { unitId: '$manufacturingUnitId', unitName: '$manufacturingUnitName' },
+        batchCount: { $sum: 1 },
+        completedCount: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] } },
+        totalYield: { $sum: '$actualYieldQty' }
+      } },
+      { $project: {
+        _id: 0,
+        manufacturingUnitId: '$_id.unitId',
+        manufacturingUnitName: { $ifNull: ['$_id.unitName', 'Unassigned facility'] },
+        batchCount: 1,
+        completedCount: 1,
+        totalYield: 1
+      } },
+      { $sort: { batchCount: -1, manufacturingUnitName: 1 } },
+      { $limit: 10 }
+    ]);
+
+    const qcSummaryRows = await BatchProduction.aggregate([
+      { $match: batchStartFilter },
+      { $group: { _id: { $ifNull: ['$qcStatus', 'pending'] }, batchCount: { $sum: 1 } } },
+      { $project: { _id: 0, status: '$_id', batchCount: 1 } },
+      { $sort: { status: 1 } }
+    ]);
+    const qcSummary = { pending: 0, pendingQaReview: 0, approved: 0, rejected: 0 };
+    qcSummaryRows.forEach((row) => {
+      if (row.status === 'pending') qcSummary.pending = row.batchCount;
+      else if (row.status === 'pending_qa_review') qcSummary.pendingQaReview = row.batchCount;
+      else if (row.status === 'approved') qcSummary.approved = row.batchCount;
+      else if (row.status === 'rejected') qcSummary.rejected = row.batchCount;
+    });
+
+    const rawTimeline = await BatchProduction.find(batchStartFilter)
       .populate('productId', 'name sku')
       .sort({ startDate: -1 })
       .limit(10)
@@ -328,8 +448,10 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     }));
 
     res.json({
-      netRawMaterialValue,
-      netFinishedGoodsValue,
+      netRawMaterialValue: stockValuation.netRawMaterialValue,
+      netFinishedGoodsValue: stockValuation.netFinishedGoodsValue,
+      stockSnapshotDate: stockValuation.dateString,
+      stockSnapshots,
       yieldPerformance,
       batchesCount: {
         total: totalBatches,
@@ -342,6 +464,9 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
         totalYield: totalYield[0] ? totalYield[0].total : 0,
         totalWaste: totalWaste[0] ? totalWaste[0].total : 0
       },
+      productSummary,
+      teamSummary,
+      qcSummary,
       timeline
     });
   } catch (err) {

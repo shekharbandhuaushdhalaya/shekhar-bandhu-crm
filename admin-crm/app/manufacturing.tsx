@@ -2347,7 +2347,7 @@ export default function ManufacturingScreen() {
       {/* ======================================================== */}
       {/* MODAL 9: STAGE ADVANCE / SKIP CONFIRMATION */}
       {/* ======================================================== */}
-      <Modal visible={stageModalVisible} transparent animationType="fade">
+      <Modal visible={stageModalVisible} transparent animationType="fade" onRequestClose={() => { setStageModalVisible(false); setStageIngredients([]); setStageDispensings([]); setStageYields([]); setProductsForYield([]); setShowYieldProductPicker(false); }}>
         <View style={styles.modalOverlay}>
           <Pressable style={styles.modalBackdrop} onPress={() => { setStageModalVisible(false); setStageIngredients([]); setStageDispensings([]); setStageYields([]); setProductsForYield([]); setShowYieldProductPicker(false); }} />
           <View style={styles.modalContainer}>

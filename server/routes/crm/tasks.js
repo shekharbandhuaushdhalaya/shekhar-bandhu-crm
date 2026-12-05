@@ -1,5 +1,8 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Task = require('../../models/Task');
+const Contact = require('../../models/Contact');
+const Lead = require('../../models/Lead');
 const Notification = require('../../models/Notification');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
@@ -7,167 +10,239 @@ const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 
 const router = express.Router();
+const TASK_STATUSES = ['pending', 'in_progress', 'completed'];
+const MAX_PAGE_SIZE = 100;
 
-// GET /api/tasks — list tasks with optional filter (?filter=pending|completed|overdue & ?assignedTo=userId|me)
+function validOptionalObjectId(value) {
+  return value === null || value === undefined || value === '' || mongoose.Types.ObjectId.isValid(value);
+}
+
+async function validateTaskLinks({ contactId, leadId }) {
+  if (contactId && !(await Contact.exists({ _id: new mongoose.Types.ObjectId(contactId) }))) {
+    const error = new Error('Linked contact was not found in the current firm');
+    error.status = 404;
+    throw error;
+  }
+  if (leadId && !(await Lead.exists({ _id: new mongoose.Types.ObjectId(leadId) }))) {
+    const error = new Error('Linked lead was not found in the current firm');
+    error.status = 404;
+    throw error;
+  }
+}
+
+function taskPayload(body, currentUserId, isCreate = false) {
+  const payload = {};
+  for (const key of ['title', 'dueDate', 'priority', 'contactId', 'leadId', 'assignedTo']) {
+    if (body[key] !== undefined) payload[key] = body[key] === '' ? null : body[key];
+  }
+  if (body.description !== undefined) payload.desc = body.description;
+  if (body.status !== undefined) {
+    payload.status = body.status;
+    payload.completed = body.status === 'completed';
+    payload.completedAt = body.status === 'completed' ? new Date() : null;
+  }
+  if (isCreate) {
+    payload.status = body.status || 'pending';
+    payload.completed = payload.status === 'completed';
+    payload.assignedBy = payload.assignedTo && currentUserId ? currentUserId : null;
+  }
+  return payload;
+}
+
+// GET /api/tasks — bounded task list with legacy filters and lead/contact context.
 router.get('/', authorize('task:view'), async (req, res) => {
   try {
-    const { filter, assignedTo } = req.query;
-    const query = {};
-
-    if (filter === 'pending') {
-      query.completed = false;
-    } else if (filter === 'completed') {
-      query.completed = true;
-    } else if (filter === 'overdue') {
-      query.completed = false;
-      query.dueDate = { $lt: new Date() };
+    const allowed = new Set(['filter', 'assignedTo', 'leadId', 'contactId', 'page', 'limit']);
+    if (Object.keys(req.query || {}).some(key => !allowed.has(key))) {
+      return res.status(400).json({ error: 'Unsupported task list query parameter', code: 'INVALID_TASK_FILTER' });
     }
-
-    if (assignedTo) {
-      if (assignedTo === 'me') {
-        query.assignedTo = req.user ? req.user.id : null;
+    const { filter, assignedTo, leadId, contactId, page, limit } = req.query;
+    const query = {};
+    if (filter !== undefined) {
+      if (typeof filter !== 'string' || !['pending', 'in_progress', 'completed', 'overdue'].includes(filter)) {
+        return res.status(400).json({ error: 'Invalid task status filter', code: 'INVALID_TASK_FILTER' });
+      }
+      if (filter === 'overdue') {
+        query.completed = false;
+        query.dueDate = { $lt: new Date() };
+      } else if (filter === 'completed') {
+        query.$or = [{ status: 'completed' }, { status: { $exists: false }, completed: true }];
+      } else if (filter === 'pending') {
+        query.$or = [{ status: 'pending' }, { status: { $exists: false }, completed: false }];
       } else {
+        query.status = 'in_progress';
+      }
+    }
+    if (assignedTo !== undefined) {
+      if (typeof assignedTo !== 'string') return res.status(400).json({ error: 'Invalid assignee filter' });
+      if (assignedTo === 'me') {
+        if (!req.user?.id && !req.user?._id) return res.status(401).json({ error: 'Authenticated user is required' });
+        query.assignedTo = req.user.id || req.user._id;
+      } else {
+        if (!mongoose.Types.ObjectId.isValid(assignedTo)) return res.status(400).json({ error: 'Invalid assignee identifier' });
         query.assignedTo = assignedTo;
       }
     }
-
-    const now = new Date();
-    const tasks = await Task.find(query)
+    for (const [key, value] of [['leadId', leadId], ['contactId', contactId]]) {
+      if (value !== undefined) {
+        if (typeof value !== 'string' || !mongoose.Types.ObjectId.isValid(value)) return res.status(400).json({ error: 'Invalid ' + key });
+        query[key] = value;
+      }
+    }
+    const paginated = page !== undefined || limit !== undefined;
+    let pageNum = 1, limitNum = 50;
+    if (paginated) {
+      pageNum = page === undefined ? 1 : Number(page);
+      limitNum = limit === undefined ? 50 : Number(limit);
+      if (!Number.isSafeInteger(pageNum) || pageNum < 1 || !Number.isSafeInteger(limitNum) || limitNum < 1 || limitNum > MAX_PAGE_SIZE) {
+        return res.status(400).json({ error: 'page must be positive and limit must be between 1 and 100', code: 'INVALID_TASK_PAGINATION' });
+      }
+    }
+    let find = Task.find(query)
       .populate('assignedTo', 'name email role')
       .populate('assignedBy', 'name email role')
-      .sort({ dueDate: 1 })
-      .lean();
-
-    const result = tasks.map(t => ({
-      ...t,
-      isOverdue: !t.completed && Boolean(t.dueDate) && new Date(t.dueDate) < now
+      .populate('contactId', 'name company')
+      .populate('leadId', 'title customerName stage')
+      .sort({ dueDate: 1 });
+    if (paginated) find = find.skip((pageNum - 1) * limitNum).limit(limitNum);
+    const tasks = await find.lean();
+    const now = new Date();
+    const data = tasks.map(task => ({
+      ...task,
+      status: task.status || (task.completed ? 'completed' : 'pending'),
+      description: task.desc || '',
+      isOverdue: !task.completed && Boolean(task.dueDate) && new Date(task.dueDate) < now
     }));
-
-    res.json(result);
+    if (paginated) {
+      const total = await Task.countDocuments(query);
+      return res.json({ data, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
+    }
+    res.json(data);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: err.message });
   }
 });
 
-// POST /api/tasks — create task
+// POST /api/tasks — create a follow-up task linked to a contact and/or lead.
 router.post('/', authorize('task:create'), validate(schemas.taskSchema), idempotency, async (req, res) => {
   try {
-    const { assignedTo } = req.body;
-    const currentUserId = req.user ? req.user.id : null;
-
-    const taskData = {
-      ...req.body,
-      assignedBy: assignedTo ? currentUserId : null
-    };
-
-    const task = await Task.create(taskData);
-
-    if (task.assignedTo && currentUserId && task.assignedTo.toString() !== currentUserId.toString()) {
+    const body = req.body;
+    if (!validOptionalObjectId(body.contactId) || !validOptionalObjectId(body.leadId)) {
+      return res.status(400).json({ error: 'Linked contact and lead identifiers must be valid' });
+    }
+    await validateTaskLinks(body);
+    const currentUserId = req.user?.id || req.user?._id || null;
+    const task = await Task.create(taskPayload(body, currentUserId, true));
+    if (task.assignedTo && currentUserId && String(task.assignedTo) !== String(currentUserId)) {
       const notif = await Notification.create({
-        title: 'New task assigned to you',
-        message: task.title,
-        type: 'info',
-        userId: task.assignedTo,
-        link: '/tasks'
+        title: 'New task assigned to you', message: task.title, type: 'info',
+        userId: task.assignedTo, link: '/tasks'
       });
-      if (req.io) {
-        req.io.emit('notification_updated', notif);
-      }
+      if (req.io) req.io.emit('notification_updated', notif);
     }
-
-    if (req.io) {
-      req.io.emit('task_updated', { type: 'created', id: task._id });
-    }
-    res.status(201).json(task);
+    if (req.io) req.io.emit('task_updated', { type: 'created', id: task._id, leadId: task.leadId || null });
+    res.status(201).json({ ...task.toObject(), status: task.status || 'pending', description: task.desc || '' });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(err.status || 400).json({ error: err.message });
   }
 });
 
-// PUT /api/tasks/:id/assign — assign or reassign task
+// PUT /api/tasks/:id/assign — assign or unassign a task.
 router.put('/:id/assign', authorize('task:edit'), idempotency, async (req, res) => {
   try {
-    const { assignedTo } = req.body;
-    const currentUserId = req.user ? req.user.id : null;
-
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid task identifier' });
+    const { assignedTo } = req.body || {};
+    if (!validOptionalObjectId(assignedTo)) return res.status(400).json({ error: 'Invalid assignee identifier' });
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ error: 'Task not found' });
-
-    const oldAssignee = task.assignedTo ? task.assignedTo.toString() : null;
-    const newAssignee = assignedTo ? assignedTo.toString() : null;
-
+    const oldAssignee = task.assignedTo ? String(task.assignedTo) : null;
+    const newAssignee = assignedTo ? String(assignedTo) : null;
     if (oldAssignee !== newAssignee) {
-      task.assignedTo = assignedTo || null;
-      task.assignedBy = assignedTo ? currentUserId : null;
+      const currentUserId = req.user?.id || req.user?._id || null;
+      task.assignedTo = newAssignee;
+      task.assignedBy = newAssignee ? currentUserId : null;
       await task.save();
-
-      if (newAssignee && (!currentUserId || newAssignee !== currentUserId.toString())) {
+      if (newAssignee && String(newAssignee) !== String(currentUserId)) {
         const notif = await Notification.create({
-          title: 'Task assigned to you',
-          message: task.title,
-          type: 'info',
-          userId: task.assignedTo,
-          link: '/tasks'
+          title: 'Task assigned to you', message: task.title, type: 'info',
+          userId: task.assignedTo, link: '/tasks'
         });
-        if (req.io) {
-          req.io.emit('notification_updated', notif);
-        }
+        if (req.io) req.io.emit('notification_updated', notif);
       }
-
-      if (req.io) {
-        req.io.emit('task_updated', { type: 'assigned', id: task._id });
-      }
+      if (req.io) req.io.emit('task_updated', { type: 'assigned', id: task._id, assignedTo: task.assignedTo });
     }
-
     res.json(task);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-// PUT /api/tasks/:id/toggle — toggle completed
+// PATCH /api/tasks/:id/status — explicit, retry-safe lifecycle transition.
+router.patch('/:id/status', authorize('task:edit'), idempotency, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid task identifier' });
+    const { status } = req.body || {};
+    if (typeof status !== 'string' || !TASK_STATUSES.includes(status)) {
+      return res.status(400).json({ error: 'Invalid task status', code: 'INVALID_TASK_STATUS' });
+    }
+    const task = await Task.findById(req.params.id);
+    if (!task) return res.status(404).json({ error: 'Task not found' });
+    task.status = status;
+    task.completed = status === 'completed';
+    task.completedAt = task.completed ? (task.completedAt || new Date()) : null;
+    await task.save();
+    if (req.io) req.io.emit('task_updated', { type: 'status_changed', id: task._id, status });
+    res.json(task);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// PUT /api/tasks/:id/toggle — legacy compatibility; clients should use explicit status.
 router.put('/:id/toggle', authorize('task:edit'), idempotency, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid task identifier' });
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ error: 'Task not found' });
-
-    task.completed = !task.completed;
+    task.status = task.completed ? 'pending' : 'completed';
+    task.completed = task.status === 'completed';
+    task.completedAt = task.completed ? (task.completedAt || new Date()) : null;
     await task.save();
-
-    if (req.io) {
-      req.io.emit('task_updated', { type: 'toggled', id: task._id, completed: task.completed });
-    }
-
+    if (req.io) req.io.emit('task_updated', { type: 'toggled', id: task._id, completed: task.completed });
     res.json(task);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-// PUT /api/tasks/:id — update task
+// PUT /api/tasks/:id — update only supported task fields.
 router.put('/:id', authorize('task:edit'), validate(schemas.taskSchema.partial()), idempotency, async (req, res) => {
   try {
-    const task = await Task.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-    if (!task) return res.status(404).json({ error: 'Task not found' });
-
-    if (req.io) {
-      req.io.emit('task_updated', { type: 'updated', id: task._id });
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid task identifier' });
+    const body = req.body || {};
+    if (!validOptionalObjectId(body.contactId) || !validOptionalObjectId(body.leadId)) {
+      return res.status(400).json({ error: 'Linked contact and lead identifiers must be valid' });
     }
-
-    res.json(task);
+    await validateTaskLinks(body);
+    const task = await Task.findById(req.params.id);
+    if (!task) return res.status(404).json({ error: 'Task not found' });
+    const payload = taskPayload(body, req.user?.id || req.user?._id || null);
+    Object.assign(task, payload);
+    await task.save();
+    if (req.io) req.io.emit('task_updated', { type: 'updated', id: task._id, leadId: task.leadId || null });
+    res.json({ ...task.toObject(), status: task.status || 'pending', description: task.desc || '' });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(err.status || 400).json({ error: err.message });
   }
 });
 
 // DELETE /api/tasks/:id
 router.delete('/:id', authorize('task:delete'), idempotency, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid task identifier' });
     const task = await Task.findByIdAndDelete(req.params.id);
     if (!task) return res.status(404).json({ error: 'Task not found' });
-    if (req.io) {
-      req.io.emit('task_updated', { type: 'deleted', id: req.params.id });
-    }
+    if (req.io) req.io.emit('task_updated', { type: 'deleted', id: req.params.id, leadId: task.leadId || null });
     res.json({ message: 'Task deleted' });
   } catch (err) {
     res.status(500).json({ error: err.message });

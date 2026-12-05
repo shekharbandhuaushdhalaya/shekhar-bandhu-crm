@@ -11,33 +11,27 @@ const router = express.Router();
 // GET /api/bom — List all BOM formulations
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const { page, limit } = req.query;
-    const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
-    const isPaginated = !isNaN(pageNum) && pageNum > 0;
-
+    const unsupportedKey = Object.keys(req.query).find(key => !['page', 'limit'].includes(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported BOM filter: ${unsupportedKey}`, code: 'INVALID_BOM_FILTER' });
+    const isPaginated = req.query.page !== undefined || req.query.limit !== undefined;
+    let page = 1, limit = 50;
+    if (isPaginated) {
+      const pageValue = req.query.page === undefined ? '1' : req.query.page;
+      const limitValue = req.query.limit === undefined ? '50' : req.query.limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue) ||
+          !Number.isSafeInteger(Number(pageValue)) || !Number.isSafeInteger(Number(limitValue)) || Number(limitValue) > 100) {
+        return res.status(400).json({ error: 'page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_BOM_PAGINATION' });
+      }
+      page = Number(pageValue); limit = Number(limitValue);
+    }
     let query = BillOfMaterials.find({})
       .populate('productId', 'name sku size')
       .populate('ingredients.rawMaterialId', 'name sku unit materialType packagingType materialGrade specification category');
-
-    if (isPaginated) {
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    }
-
-    const boms = await query.lean();
-
-    if (isPaginated) {
-      const total = await BillOfMaterials.countDocuments({});
-      return res.json({
-        data: boms,
-        total,
-        page: pageNum,
-        limit: limitNum,
-        totalPages: Math.ceil(total / limitNum)
-      });
-    }
-
-    res.json(boms);
+    if (!isPaginated) return res.json(await query.lean());
+    query = query.skip((page - 1) * limit).limit(limit);
+    const [boms, total] = await Promise.all([query.lean(), BillOfMaterials.countDocuments({})]);
+    res.json({ data: boms, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

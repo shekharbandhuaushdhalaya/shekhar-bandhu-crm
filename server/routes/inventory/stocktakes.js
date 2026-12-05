@@ -1,24 +1,64 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Stocktake = require('../../models/Stocktake');
 const InventoryEntry = require('../../models/InventoryEntry');
 const Product = require('../../models/Product');
+const Warehouse = require('../../models/Warehouse');
 const StockLedger = require('../../models/StockLedger');
 const { authorize } = require('../../middleware/authorize');
 const { withTransaction } = require('../../utils/withTransaction');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const idempotency = require('../../middleware/requiredIdempotency');
+const { normalizeStocktakeInput, assertStocktakeCanComplete } = require('../../utils/stocktakeLifecycle');
 
 const router = express.Router();
 
 // GET /api/stocktakes — List stocktakes
 router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
+    const allowedQueryKeys = new Set(['warehouseId', 'status', 'page', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedQueryKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported stocktake filter: ${unsupportedKey}`, code: 'INVALID_STOCKTAKE_FILTER' });
+
     const { warehouseId, status } = req.query;
     const filter = {};
-    if (warehouseId) filter.warehouseId = warehouseId;
-    if (status) filter.status = status;
-    const list = await Stocktake.find(filter).sort({ date: -1 }).lean();
-    res.json(list);
+    if (warehouseId !== undefined && warehouseId !== '') {
+      if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId) || !mongoose.Types.ObjectId.isValid(warehouseId)) {
+        return res.status(400).json({ error: 'Invalid warehouseId filter', code: 'INVALID_STOCKTAKE_WAREHOUSE_FILTER' });
+      }
+      filter.warehouseId = new mongoose.Types.ObjectId(warehouseId);
+    }
+    if (status !== undefined && status !== '') {
+      if (typeof status !== 'string' || !['draft', 'completed', 'cancelled'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid stocktake status filter', code: 'INVALID_STOCKTAKE_STATUS_FILTER' });
+      }
+      filter.status = status;
+    }
+
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    let page = 1;
+    let limit = 50;
+    if (hasPagination) {
+      const pageValue = req.query.page === undefined ? '1' : req.query.page;
+      const limitValue = req.query.limit === undefined ? '50' : req.query.limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue)) {
+        return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_STOCKTAKE_PAGINATION' });
+      }
+      page = Number(pageValue);
+      limit = Number(limitValue);
+      if (!Number.isSafeInteger(page) || !Number.isSafeInteger(limit) || limit > 100) {
+        return res.status(400).json({ error: 'page must be safe and limit cannot exceed 100', code: 'INVALID_STOCKTAKE_PAGINATION' });
+      }
+    }
+
+    const query = Stocktake.find(filter).sort({ date: -1, createdAt: -1 });
+    if (!hasPagination) return res.json(await query.lean());
+    const [items, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      Stocktake.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -27,46 +67,41 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 // POST /api/stocktakes — Initiate cycle count / stocktake
 router.post('/', authorize('inventory:create'), idempotency, async (req, res) => {
   try {
-    const { warehouseId, warehouseName, items, notes } = req.body;
-    if (!warehouseId || !warehouseName || !items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ error: 'warehouseId, warehouseName, and items array are required' });
+    const normalized = normalizeStocktakeInput(req.body);
+    // Resolve references through tenant-scoped models; syntactically valid ObjectIds
+    // are not sufficient and must never create orphan or cross-firm stocktakes.
+    const warehouse = await Warehouse.findById(normalized.warehouseId).select('_id name').lean();
+    if (!warehouse) {
+      return res.status(404).json({ error: 'Warehouse not found', code: 'STOCKTAKE_WAREHOUSE_NOT_FOUND' });
     }
+
+    const productIds = [...new Set(normalized.items.map(item => item.productId.toLowerCase()))];
+    const products = await Product.find({ _id: { $in: productIds } }).select('_id name').lean();
+    if (products.length !== productIds.length) {
+      return res.status(404).json({ error: 'One or more stocktake products were not found', code: 'STOCKTAKE_PRODUCT_NOT_FOUND' });
+    }
+    const productNames = new Map(products.map(product => [String(product._id).toLowerCase(), product.name]));
+    normalized.warehouseName = warehouse.name;
+    normalized.items = normalized.items.map(item => ({
+      ...item,
+      productName: productNames.get(item.productId.toLowerCase()),
+    }));
 
     const fy = new Date().getFullYear() % 100 + '-' + (new Date().getFullYear() + 1) % 100;
     const stocktakeNo = await generateAtomicDocumentNumber(`stocktakeNo_${fy}`, `STK/${fy}/`, 5);
 
-    let totalVarianceBoxes = 0;
-    const processedItems = items.map(it => {
-      const expectedQty = Number(it.expectedQty || 0);
-      const countedQty = Number(it.countedQty || 0);
-      const varianceQty = countedQty - expectedQty;
-      totalVarianceBoxes += varianceQty;
-      return {
-        productId: it.productId,
-        productName: it.productName || 'Product',
-        batchNo: it.batchNo || '',
-        expectedQty,
-        countedQty,
-        varianceQty,
-        notes: it.notes || ''
-      };
-    });
-
     const stocktake = await Stocktake.create({
       stocktakeNo,
-      warehouseId,
-      warehouseName,
+      ...normalized,
       date: new Date(),
-      items: processedItems,
-      totalVarianceBoxes,
       status: 'draft',
       performedBy: req.user ? req.user.name : 'Stock Counter',
-      notes: notes || ''
+      notes: typeof req.body.notes === 'string' ? req.body.notes.trim().slice(0, 1000) : ''
     });
 
     res.status(201).json(stocktake);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(err.status || 400).json({ error: err.message, code: err.code || 'STOCKTAKE_CREATE_FAILED' });
   }
 });
 
@@ -77,8 +112,7 @@ router.patch('/:id/complete', authorize('inventory:edit'), idempotency, async (r
   try {
     const completed = await withTransaction(async session => {
       const stocktake = await Stocktake.findById(req.params.id).session(session);
-      if (!stocktake) throw Object.assign(new Error('Stocktake run not found'), { status: 404, code: 'STOCKTAKE_NOT_FOUND' });
-      if (stocktake.status === 'completed') throw Object.assign(new Error('Stocktake is already completed'), { status: 409, code: 'STOCKTAKE_ALREADY_COMPLETED' });
+      assertStocktakeCanComplete(stocktake);
 
       for (let idx = 0; idx < (stocktake.items || []).length; idx += 1) {
         const item = stocktake.items[idx];

@@ -28,7 +28,13 @@ try {
     'utils/string.ts',
     'utils/ayurvedicHerbs.ts',
     'utils/status.ts',
+    'utils/dashboardDateRanges.ts',
+    'utils/dashboardValuation.ts',
+    'utils/dashboardFinancials.ts',
+    'utils/dashboardCostEstimate.ts',
+    'utils/dashboardFinancialSummary.ts',
     'utils/avatar.ts',
+    'utils/api.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -43,11 +49,21 @@ try {
       'tests/string.test.cjs',
       'tests/ayurvedicHerbs.test.cjs',
       'tests/status.test.cjs',
+      'tests/dashboardDateRanges.test.cjs',
+      'tests/dashboardValuation.test.cjs',
+      'tests/dashboardFinancials.test.cjs',
+      'tests/dashboardCostEstimate.test.cjs',
+      'tests/dashboardFinancialSummary.test.cjs',
+      'tests/dashboardDrilldowns.test.cjs',
+      'tests/routes.test.cjs',
+      'tests/workspaceAccessibility.test.cjs',
+      'tests/themeContrast.test.cjs',
       'tests/avatar.test.cjs',
       'tests/manufacturingTabs.test.cjs',
       'tests/inventoryReconciliation.test.cjs',
       'tests/errorBoundary.test.cjs',
-      'tests/pageHeader.test.cjs'
+      'tests/pageHeader.test.cjs',
+      'tests/apiCache.test.cjs'
     ]);
   }
 } finally {

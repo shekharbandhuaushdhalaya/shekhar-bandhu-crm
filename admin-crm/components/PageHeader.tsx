@@ -49,8 +49,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flex: 1,
   },
   backButton: {
-    width: 34,
-    height: 34,
+    width: 44,
+    height: 44,
+    minWidth: 44,
+    minHeight: 44,
     borderRadius: Radius.sm,
     backgroundColor: 'transparent',
     alignItems: 'center',
@@ -132,7 +134,14 @@ export function PageHeader({ title, showTitle = false, subtitle, eyebrow, breadc
               <View style={styles.breadcrumbsRow}>
                 {breadcrumbs.map((bc, i) => (
                   <React.Fragment key={i}>
-                    <TouchableOpacity disabled={!bc.onPress} onPress={bc.onPress}>
+                    <TouchableOpacity
+                      style={{ minHeight: 44, justifyContent: 'center' }}
+                      disabled={!bc.onPress}
+                      onPress={bc.onPress}
+                      accessibilityRole={bc.onPress ? 'link' : 'text'}
+                      accessibilityLabel={`Breadcrumb: ${bc.label}`}
+                      accessibilityState={{ disabled: !bc.onPress }}
+                    >
                       <Text style={[styles.breadcrumbText, bc.onPress && styles.breadcrumbActive]}>{bc.label}</Text>
                     </TouchableOpacity>
                     {i < breadcrumbs.length - 1 && (
