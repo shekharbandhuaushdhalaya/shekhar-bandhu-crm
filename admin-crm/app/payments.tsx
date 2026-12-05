@@ -9,7 +9,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useConfirm } from '../utils/ConfirmContext';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, KeyboardAvoidingView, Platform, Pressable, Alert, useWindowDimensions, DeviceEventEmitter } from 'react-native';
+import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, useWindowDimensions, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows } from '../constants/theme';
 import { api, Payment, Customer, Vendor } from '../utils/api';
@@ -17,6 +17,7 @@ import { shortenPartyName } from '../utils/string';
 import { useAuth } from '../utils/auth';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
+import { FormField } from '../components/FormField';
 
 export const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
@@ -311,28 +312,28 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
 
             {/* Reference */}
             <View style={{ marginBottom: Spacing.md, zIndex: 500, position: 'relative' }}>
-              <Text style={styles.label}>Reference No. (Cheque / UTR)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Optional"
-                placeholderTextColor={colors.text.muted}
-                value={referenceNo}
-                onChangeText={setReferenceNo}
-              />
+              <FormField label="Reference No. (Cheque / UTR)">
+                <TextInput
+                  placeholder="Optional"
+                  placeholderTextColor={colors.text.muted}
+                  value={referenceNo}
+                  onChangeText={setReferenceNo}
+                />
+              </FormField>
             </View>
 
             {/* Notes */}
             <View style={{ marginBottom: Spacing.md, zIndex: 100, position: 'relative' }}>
-              <Text style={styles.label}>Notes</Text>
-              <TextInput
-                style={[styles.input, { height: 80, paddingTop: 10 }]}
-                placeholder="Remarks..."
-                placeholderTextColor={colors.text.muted}
-                value={notes}
-                onChangeText={setNotes}
-                multiline
-                textAlignVertical="top"
-              />
+              <FormField label="Notes">
+                <TextInput
+                  style={{ height: 80, paddingTop: 10 }}                placeholder="Remarks..."
+                  placeholderTextColor={colors.text.muted}
+                  value={notes}
+                  onChangeText={setNotes}
+                  multiline
+                  textAlignVertical="top"
+                />
+              </FormField>
             </View>
           </ScrollView>
 
@@ -507,27 +508,27 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
 
             <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.label}>Gross Payout Amount *</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. 50000"
-                  placeholderTextColor={colors.text.muted}
-                  value={grossAmount}
-                  onChangeText={setGrossAmount}
-                  keyboardType="numeric"
-                />
+                <FormField label="Gross Payout Amount" required>
+                  <TextInput
+                    placeholder="e.g. 50000"
+                    placeholderTextColor={colors.text.muted}
+                    value={grossAmount}
+                    onChangeText={setGrossAmount}
+                    keyboardType="numeric"
+                  />
+                </FormField>
               </View>
 
               <View style={{ flex: 1 }}>
-                <Text style={styles.label}>Gateway / COD Fee</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. 1000"
-                  placeholderTextColor={colors.text.muted}
-                  value={feeAmount}
-                  onChangeText={setFeeAmount}
-                  keyboardType="numeric"
-                />
+                <FormField label="Gateway / COD Fee">
+                  <TextInput
+                    placeholder="e.g. 1000"
+                    placeholderTextColor={colors.text.muted}
+                    value={feeAmount}
+                    onChangeText={setFeeAmount}
+                    keyboardType="numeric"
+                  />
+                </FormField>
               </View>
             </View>
 
@@ -542,25 +543,25 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
             </View>
 
             <View style={{ marginBottom: 12 }}>
-              <Text style={styles.label}>Settlement Reference / UTR No.</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. UTR123456789 or Razorpay Payout ID"
-                placeholderTextColor={colors.text.muted}
-                value={referenceNo}
-                onChangeText={setReferenceNo}
-              />
+              <FormField label="Settlement Reference / UTR No.">
+                <TextInput
+                  placeholder="e.g. UTR123456789 or Razorpay Payout ID"
+                  placeholderTextColor={colors.text.muted}
+                  value={referenceNo}
+                  onChangeText={setReferenceNo}
+                />
+              </FormField>
             </View>
 
             <View style={{ marginBottom: 12 }}>
-              <Text style={styles.label}>Settlement Date</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={colors.text.muted}
-                value={date}
-                onChangeText={setDate}
-              />
+              <FormField label="Settlement Date">
+                <TextInput
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={colors.text.muted}
+                  value={date}
+                  onChangeText={setDate}
+                />
+              </FormField>
             </View>
           </ScrollView>
 

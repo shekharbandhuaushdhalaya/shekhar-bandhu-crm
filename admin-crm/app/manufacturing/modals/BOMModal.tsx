@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { RawMaterial, Vendor } from '../../../utils/api';
+import { FormField } from '../../../components/FormField';
 
 interface Ingredient { rawMaterialId: string; qtyRequired: string; stageName?: string; itemType?: 'formulation' | 'packaging'; }
 interface Stage { name: string; targetDurationDays: string; }
@@ -89,17 +90,19 @@ export default function BOMModal({
               )}
             </View>
 
-            <Text style={styles.inputLabel}>Recipe Name *</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="e.g. Standard Recipe, Sugar-Free Formula"
-              placeholderTextColor={colors.text.muted}
-              value={bomRecipeName}
-              onChangeText={setBomRecipeName}
-            />
+            <FormField label="Recipe Name" required>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. Standard Recipe, Sugar-Free Formula"
+                placeholderTextColor={colors.text.muted}
+                value={bomRecipeName}
+                onChangeText={setBomRecipeName}
+              />
+            </FormField>
 
-            <Text style={styles.inputLabel}>Standard Batch Yield Size (units) *</Text>
-            <TextInput style={styles.input} placeholder="e.g. 100" placeholderTextColor={colors.text.muted} value={bomYield} onChangeText={setBomYield} keyboardType="numeric" />
+            <FormField label="Standard Batch Yield Size (units)" required>
+              <TextInput style={styles.input} placeholder="e.g. 100" placeholderTextColor={colors.text.muted} value={bomYield} onChangeText={setBomYield} keyboardType="numeric" />
+            </FormField>
 
             <Text style={styles.inputLabel}>Default Production Type</Text>
             <View style={styles.pickerWrapper}>
@@ -277,19 +280,21 @@ export default function BOMModal({
               <Text style={styles.addIngredientRowBtnText}>Add Ingredient Row</Text>
             </TouchableOpacity>
 
-            <Text style={styles.inputLabel}>Overhead / Fixed Process Cost (₹)</Text>
-            <TextInput style={styles.input} placeholder="e.g. 500" placeholderTextColor={colors.text.muted} value={bomOverhead} onChangeText={setBomOverhead} keyboardType="numeric" />
+            <FormField label="Overhead / Fixed Process Cost (₹)">
+              <TextInput style={styles.input} placeholder="e.g. 500" placeholderTextColor={colors.text.muted} value={bomOverhead} onChangeText={setBomOverhead} keyboardType="numeric" />
+            </FormField>
 
-            <Text style={styles.inputLabel}>Production Notes (Optional)</Text>
-            <TextInput
-              style={[styles.input, { height: 80, paddingVertical: 8 }]}
-              placeholder="Internal notes about this formulation..."
-              placeholderTextColor={colors.text.muted}
-              value={bomNotes}
-              onChangeText={setBomNotes}
-              multiline
-              numberOfLines={3}
-            />
+            <FormField label="Production Notes (Optional)">
+              <TextInput
+                style={[styles.input, { height: 80, paddingVertical: 8 }]}
+                placeholder="Internal notes about this formulation..."
+                placeholderTextColor={colors.text.muted}
+                value={bomNotes}
+                onChangeText={setBomNotes}
+                multiline
+                numberOfLines={3}
+              />
+            </FormField>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
               <Text style={styles.inputLabel}>Mark as Active Recipe</Text>

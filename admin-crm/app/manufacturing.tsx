@@ -2,7 +2,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, Modal, ActivityIndicator, useWindowDimensions, RefreshControl, Pressable, Platform, Alert, DeviceEventEmitter } from 'react-native';
+import { View, ScrollView, Modal, useWindowDimensions, RefreshControl, Pressable, Platform, Alert, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -2367,14 +2367,15 @@ export default function ManufacturingScreen() {
                   : 'Specify the justification reason for bypassing this manufacturing step.'}
               </Text>
 
-              <Text style={styles.inputLabel}>Operator / Signoff By *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter operator or supervisor name"
-                placeholderTextColor={colors.text.muted}
-                value={stageOperator}
-                onChangeText={setStageOperator}
-              />
+              <FormField label="Operator / Signoff By" required>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter operator or supervisor name"
+                  placeholderTextColor={colors.text.muted}
+                  value={stageOperator}
+                  onChangeText={setStageOperator}
+                />
+              </FormField>
 
               <Text style={styles.inputLabel}>
                 {stageAction === 'advance' ? 'Process Notes / Observations (Optional)' : 'Reason for Skipping *'}

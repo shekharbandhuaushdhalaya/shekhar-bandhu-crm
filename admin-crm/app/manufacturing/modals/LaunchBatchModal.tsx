@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { RawMaterial, BillOfMaterials, Vendor, ManufacturingUnit } from '../../../utils/api';
+import { FormField } from '../../../components/FormField';
 
 interface PlannedYield { productId: string; plannedQty: string; size: string; enabled: boolean; }
 
@@ -317,14 +318,15 @@ export default function LaunchBatchModal({
 
                 {prodJobWorkMode === 'raw_materials_supplied' && (
                   <>
-                    <Text style={styles.inputLabel}>Outward Delivery Challan Reference No. (Form 15/Rule 55)</Text>
-                    <TextInput
-                      style={styles.input}
-                      placeholder="e.g. CH-2026-045 / Outward Jobwork reference"
-                      placeholderTextColor={colors.text.muted}
-                      value={prodJobWorkerChallanRef}
-                      onChangeText={setProdJobWorkerChallanRef}
-                    />
+                    <FormField label="Outward Delivery Challan Reference No. (Form 15/Rule 55)">
+                      <TextInput
+                        style={styles.input}
+                        placeholder="e.g. CH-2026-045 / Outward Jobwork reference"
+                        placeholderTextColor={colors.text.muted}
+                        value={prodJobWorkerChallanRef}
+                        onChangeText={setProdJobWorkerChallanRef}
+                      />
+                    </FormField>
                   </>
                 )}
 
@@ -355,13 +357,15 @@ export default function LaunchBatchModal({
               </>
             ) : (
               <>
-                <Text style={styles.inputLabel}>Planned Yield Quantity ({getYieldUnitLabel()}) *</Text>
-                <TextInput style={styles.input} placeholder={`Planned output quantity (e.g. 500)`} placeholderTextColor={colors.text.muted} value={prodPlannedQty} onChangeText={setProdPlannedQty} keyboardType="numeric" />
+                <FormField label={`Planned Yield Quantity (${getYieldUnitLabel()})`} required>
+                  <TextInput style={styles.input} placeholder={`Planned output quantity (e.g. 500)`} placeholderTextColor={colors.text.muted} value={prodPlannedQty} onChangeText={setProdPlannedQty} keyboardType="numeric" />
+                </FormField>
               </>
             )}
 
-            <Text style={styles.inputLabel}>Finished Goods Production Batch No. *</Text>
-            <TextInput style={styles.input} placeholder="e.g. ABH-JUL26-01" placeholderTextColor={colors.text.muted} value={prodBatchNo} onChangeText={setProdBatchNo} />
+            <FormField label="Finished Goods Production Batch No." required>
+              <TextInput style={styles.input} placeholder="e.g. ABH-JUL26-01" placeholderTextColor={colors.text.muted} value={prodBatchNo} onChangeText={setProdBatchNo} />
+            </FormField>
 
             <Text style={styles.inputLabel}>Shelf Life / Expiry *</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 }}>

@@ -14,6 +14,7 @@ import { useConfirm } from '../utils/ConfirmContext';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { ListToolbar } from '../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
+import { FormField } from '../components/FormField';
 
 const STATUS_COLORS: Record<string, string> = {
   draft: '#6b7280',
@@ -590,8 +591,9 @@ export default function CampaignsScreen() {
             
             <View style={{ flexDirection: Platform.OS === 'web' ? 'row' : 'column', flex: 1, maxHeight: 600 }}>
               <ScrollView style={[styles.modalForm, { flex: 1, borderRightWidth: Platform.OS === 'web' ? 1 : 0, borderRightColor: colors.border }]}>
-                <Text style={styles.inputLabel}>Campaign Name *</Text>
-                <TextInput style={styles.input} placeholder="e.g. Monsoon Offer 2026" placeholderTextColor={colors.text.muted} value={form.name} onChangeText={v => setForm(p => ({ ...p, name: v }))} />
+                <FormField label="Campaign Name" required>
+                  <TextInput placeholder="e.g. Monsoon Offer 2026" placeholderTextColor={colors.text.muted} value={form.name} onChangeText={v => setForm(p => ({ ...p, name: v }))} />
+                </FormField>
                 <Text style={styles.inputLabel}>Platform</Text>
                 <View style={styles.platformRow}>
                   {Object.entries(PLATFORM_LABELS).map(([key, label]) => (
@@ -628,14 +630,18 @@ export default function CampaignsScreen() {
                     )}
                   </View>
                 </View>
-                <Text style={styles.inputLabel}>Budget (₹)</Text>
-                <TextInput style={styles.input} placeholder="0" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={form.budget} onChangeText={v => setForm(p => ({ ...p, budget: v }))} />
-                <Text style={styles.inputLabel}>Target Audience</Text>
-                <TextInput style={styles.input} placeholder="e.g. Doctors in Patna, age 30-50" placeholderTextColor={colors.text.muted} value={form.targetAudience} onChangeText={v => setForm(p => ({ ...p, targetAudience: v }))} />
-                <Text style={styles.inputLabel}>Content / Message</Text>
-                <TextInput style={[styles.input, { minHeight: 60 }]} placeholder="Campaign message, offer details..." placeholderTextColor={colors.text.muted} multiline value={form.content} onChangeText={v => setForm(p => ({ ...p, content: v }))} />
-                <Text style={styles.inputLabel}>Notes</Text>
-                <TextInput style={[styles.input, { minHeight: 60 }]} placeholder="Internal notes..." placeholderTextColor={colors.text.muted} multiline value={form.notes} onChangeText={v => setForm(p => ({ ...p, notes: v }))} />
+                <FormField label="Budget (₹)">
+                  <TextInput placeholder="0" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={form.budget} onChangeText={v => setForm(p => ({ ...p, budget: v }))} />
+                </FormField>
+                <FormField label="Target Audience">
+                  <TextInput placeholder="e.g. Doctors in Patna, age 30-50" placeholderTextColor={colors.text.muted} value={form.targetAudience} onChangeText={v => setForm(p => ({ ...p, targetAudience: v }))} />
+                </FormField>
+                <FormField label="Content / Message">
+                  <TextInput style={{ minHeight: 60 }}placeholder="Campaign message, offer details..." placeholderTextColor={colors.text.muted} multiline value={form.content} onChangeText={v => setForm(p => ({ ...p, content: v }))} />
+                </FormField>
+                <FormField label="Notes">
+                  <TextInput style={{ minHeight: 60 }}placeholder="Internal notes..." placeholderTextColor={colors.text.muted} multiline value={form.notes} onChangeText={v => setForm(p => ({ ...p, notes: v }))} />
+                </FormField>
 
                 {form.platform === 'social_media' && (
                   <View style={{ backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: 14 }}>
@@ -679,14 +685,15 @@ export default function CampaignsScreen() {
                           })}
                         </View>
 
-                        <Text style={styles.inputLabel}>Banner / Graphic URL</Text>
-                        <TextInput 
-                          style={styles.input} 
-                          placeholder="Attach image URL..." 
-                          placeholderTextColor={colors.text.muted} 
-                          value={campaignSocialImage} 
-                          onChangeText={setCampaignSocialImage} 
-                        />
+                        <FormField label="Banner / Graphic URL">
+                          <TextInput 
+                          
+                            placeholder="Attach image URL..." 
+                            placeholderTextColor={colors.text.muted} 
+                            value={campaignSocialImage} 
+                            onChangeText={setCampaignSocialImage} 
+                          />
+                        </FormField>
                       </>
                     )}
                   </View>

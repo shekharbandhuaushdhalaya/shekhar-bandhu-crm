@@ -13,6 +13,7 @@ import { useToast } from '../utils/ToastContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { AppModal } from '../components/AppModal';
+import { FormField } from '../components/FormField';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -584,14 +585,18 @@ export default function SalesCRMScreen() {
               </TouchableOpacity>
             ))}
           </View>
-          <Text style={styles.inputLabel}>Customer Name *</Text>
-          <TextInput style={styles.input} value={cmpCustomerName} onChangeText={setCmpCustomerName} placeholder="Customer name" placeholderTextColor={colors.text.muted} />
-          <Text style={styles.inputLabel}>Phone</Text>
-          <TextInput style={styles.input} value={cmpCustomerPhone} onChangeText={setCmpCustomerPhone} placeholder="Phone number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
-          <Text style={styles.inputLabel}>Invoice No.</Text>
-          <TextInput style={styles.input} value={cmpInvoiceNo} onChangeText={setCmpInvoiceNo} placeholder="e.g. INV-001" placeholderTextColor={colors.text.muted} />
-          <Text style={styles.inputLabel}>Product</Text>
-          <TextInput style={styles.input} value={cmpProductName} onChangeText={setCmpProductName} placeholder="Product name" placeholderTextColor={colors.text.muted} />
+          <FormField label="Customer Name" required>
+            <TextInput value={cmpCustomerName} onChangeText={setCmpCustomerName} placeholder="Customer name" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Phone">
+            <TextInput value={cmpCustomerPhone} onChangeText={setCmpCustomerPhone} placeholder="Phone number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
+          </FormField>
+          <FormField label="Invoice No.">
+            <TextInput value={cmpInvoiceNo} onChangeText={setCmpInvoiceNo} placeholder="e.g. INV-001" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Product">
+            <TextInput value={cmpProductName} onChangeText={setCmpProductName} placeholder="Product name" placeholderTextColor={colors.text.muted} />
+          </FormField>
           <Text style={styles.inputLabel}>Priority</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
             {(['low','medium','high'] as const).map(p => (
@@ -600,8 +605,9 @@ export default function SalesCRMScreen() {
               </TouchableOpacity>
             ))}
           </View>
-          <Text style={styles.inputLabel}>Description *</Text>
-          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={cmpDescription} onChangeText={setCmpDescription} placeholder="Describe the issue..." placeholderTextColor={colors.text.muted} multiline />
+          <FormField label="Description" required>
+            <TextInput style={{ height: 80, textAlignVertical: 'top' }}value={cmpDescription} onChangeText={setCmpDescription} placeholder="Describe the issue..." placeholderTextColor={colors.text.muted} multiline />
+          </FormField>
         </View>
       </AppModal>
 
@@ -617,10 +623,12 @@ export default function SalesCRMScreen() {
         ]}
       >
         <View style={styles.modalForm}>
-          <Text style={styles.inputLabel}>Resolution Details *</Text>
-          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={resolutionText} onChangeText={setResolutionText} placeholder="What action was taken?" placeholderTextColor={colors.text.muted} multiline />
-          <Text style={styles.inputLabel}>Resolved By</Text>
-          <TextInput style={styles.input} value={resolvedBy} onChangeText={setResolvedBy} placeholder="Staff name" placeholderTextColor={colors.text.muted} />
+          <FormField label="Resolution Details" required>
+            <TextInput style={{ height: 80, textAlignVertical: 'top' }}value={resolutionText} onChangeText={setResolutionText} placeholder="What action was taken?" placeholderTextColor={colors.text.muted} multiline />
+          </FormField>
+          <FormField label="Resolved By">
+            <TextInput value={resolvedBy} onChangeText={setResolvedBy} placeholder="Staff name" placeholderTextColor={colors.text.muted} />
+          </FormField>
         </View>
       </AppModal>
 
@@ -637,24 +645,33 @@ export default function SalesCRMScreen() {
       >
             {smpError ? <Text style={styles.modalError}>{smpError}</Text> : null}
         <View style={styles.modalForm}>
-          <Text style={styles.inputLabel}>Given To *</Text>
-          <TextInput style={styles.input} value={smpGivenTo} onChangeText={setSmpGivenTo} placeholder="Doctor/Distributor name" placeholderTextColor={colors.text.muted} />
-          <Text style={styles.inputLabel}>Designation</Text>
-          <TextInput style={styles.input} value={smpDesignation} onChangeText={setSmpDesignation} placeholder="e.g. Doctor, Distributor" placeholderTextColor={colors.text.muted} />
-          <Text style={styles.inputLabel}>Phone</Text>
-          <TextInput style={styles.input} value={smpPhone} onChangeText={setSmpPhone} placeholder="Contact number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
-          <Text style={styles.inputLabel}>Location</Text>
-          <TextInput style={styles.input} value={smpLocation} onChangeText={setSmpLocation} placeholder="City / Area" placeholderTextColor={colors.text.muted} />
-          <Text style={styles.inputLabel}>Purpose</Text>
-          <TextInput style={styles.input} value={smpPurpose} onChangeText={setSmpPurpose} placeholder="e.g. Demo, Trial, New Launch" placeholderTextColor={colors.text.muted} />
-          <Text style={styles.inputLabel}>Given By</Text>
-          <TextInput style={styles.input} value={smpGivenBy} onChangeText={setSmpGivenBy} placeholder="Your name" placeholderTextColor={colors.text.muted} />
-          <Text style={styles.inputLabel}>Date</Text>
-          <TextInput style={styles.input} value={smpDate} onChangeText={setSmpDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
-          <Text style={styles.inputLabel}>Follow-up Date (optional)</Text>
-          <TextInput style={styles.input} value={smpFollowUp} onChangeText={setSmpFollowUp} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
-          <Text style={styles.inputLabel}>Notes</Text>
-          <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} value={smpNotes} onChangeText={setSmpNotes} placeholder="Additional notes..." placeholderTextColor={colors.text.muted} multiline />
+          <FormField label="Given To" required>
+            <TextInput value={smpGivenTo} onChangeText={setSmpGivenTo} placeholder="Doctor/Distributor name" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Designation">
+            <TextInput value={smpDesignation} onChangeText={setSmpDesignation} placeholder="e.g. Doctor, Distributor" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Phone">
+            <TextInput value={smpPhone} onChangeText={setSmpPhone} placeholder="Contact number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
+          </FormField>
+          <FormField label="Location">
+            <TextInput value={smpLocation} onChangeText={setSmpLocation} placeholder="City / Area" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Purpose">
+            <TextInput value={smpPurpose} onChangeText={setSmpPurpose} placeholder="e.g. Demo, Trial, New Launch" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Given By">
+            <TextInput value={smpGivenBy} onChangeText={setSmpGivenBy} placeholder="Your name" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Date">
+            <TextInput value={smpDate} onChangeText={setSmpDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Follow-up Date (optional)">
+            <TextInput value={smpFollowUp} onChangeText={setSmpFollowUp} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Notes">
+            <TextInput style={{ height: 60, textAlignVertical: 'top' }}value={smpNotes} onChangeText={setSmpNotes} placeholder="Additional notes..." placeholderTextColor={colors.text.muted} multiline />
+          </FormField>
           <Text style={[styles.inputLabel, { marginTop: 8 }]}>Products Given:</Text>
           {smpItems.map((item, idx) => (
             <View key={idx} style={{ marginBottom: 8 }}>
@@ -727,8 +744,9 @@ export default function SalesCRMScreen() {
           ) : (
             <TextInput style={styles.input} value={tgtAgentName} onChangeText={setTgtAgentName} placeholder="Agent name" placeholderTextColor={colors.text.muted} />
           )}
-          <Text style={styles.inputLabel}>Target Amount (₹) *</Text>
-          <TextInput style={styles.input} value={tgtAmount} onChangeText={setTgtAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
+          <FormField label="Target Amount (₹)" required>
+            <TextInput value={tgtAmount} onChangeText={setTgtAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
+          </FormField>
           <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Period: {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
         </View>
       </AppModal>

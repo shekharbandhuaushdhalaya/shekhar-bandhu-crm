@@ -17,6 +17,7 @@ import { ListToolbar } from '../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
 import { AppModal } from '../components/AppModal';
+import { FormField } from '../components/FormField';
 
 type ViewTab = 'directory' | 'matrix' | 'events';
 
@@ -513,36 +514,36 @@ export default function DoctorsScreen() {
       >
         <View style={{ padding: Spacing.lg }}>
               <View style={styles.formGroup}>
-                <Text style={styles.label}>Doctor Full Name *</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. Dr. Rajesh Kumar"
-                  placeholderTextColor={colors.text.muted}
-                  value={doctorForm.name}
-                  onChangeText={v => setDoctorForm({ ...doctorForm, name: v })}
-                />
+                <FormField label="Doctor Full Name" required>
+                  <TextInput
+                    placeholder="e.g. Dr. Rajesh Kumar"
+                    placeholderTextColor={colors.text.muted}
+                    value={doctorForm.name}
+                    onChangeText={v => setDoctorForm({ ...doctorForm, name: v })}
+                  />
+                </FormField>
               </View>
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Clinic / Hospital Name</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="e.g. Kumar Ayurvedic Clinic"
-                    placeholderTextColor={colors.text.muted}
-                    value={doctorForm.clinicName}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, clinicName: v })}
-                  />
+                  <FormField label="Clinic / Hospital Name">
+                    <TextInput
+                      placeholder="e.g. Kumar Ayurvedic Clinic"
+                      placeholderTextColor={colors.text.muted}
+                      value={doctorForm.clinicName}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, clinicName: v })}
+                    />
+                  </FormField>
                 </View>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Specialization</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="e.g. Kayachikitsa / BAMS"
-                    placeholderTextColor={colors.text.muted}
-                    value={doctorForm.specialization}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, specialization: v })}
-                  />
+                  <FormField label="Specialization">
+                    <TextInput
+                      placeholder="e.g. Kayachikitsa / BAMS"
+                      placeholderTextColor={colors.text.muted}
+                      value={doctorForm.specialization}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, specialization: v })}
+                    />
+                  </FormField>
                 </View>
               </View>
 
@@ -563,53 +564,53 @@ export default function DoctorsScreen() {
                 </View>
 
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Monthly Sample Quota (Units)</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="e.g. 10 (Defaults by Tier)"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="numeric"
-                    value={doctorForm.monthlySampleQuota}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, monthlySampleQuota: v })}
-                  />
+                  <FormField label="Monthly Sample Quota (Units)">
+                    <TextInput
+                      placeholder="e.g. 10 (Defaults by Tier)"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="numeric"
+                      value={doctorForm.monthlySampleQuota}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, monthlySampleQuota: v })}
+                    />
+                  </FormField>
                 </View>
               </View>
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Phone Number</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Phone number"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="phone-pad"
-                    value={doctorForm.phone}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, phone: v })}
-                  />
+                  <FormField label="Phone Number">
+                    <TextInput
+                      placeholder="Phone number"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="phone-pad"
+                      value={doctorForm.phone}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, phone: v })}
+                    />
+                  </FormField>
                 </View>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Email Address</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Email"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="email-address"
-                    value={doctorForm.email}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, email: v })}
-                  />
+                  <FormField label="Email Address">
+                    <TextInput
+                      placeholder="Email"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="email-address"
+                      value={doctorForm.email}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, email: v })}
+                    />
+                  </FormField>
                 </View>
               </View>
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>City</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="e.g. Varanasi"
-                    placeholderTextColor={colors.text.muted}
-                    value={doctorForm.city}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, city: v })}
-                  />
+                  <FormField label="City">
+                    <TextInput
+                      placeholder="e.g. Varanasi"
+                      placeholderTextColor={colors.text.muted}
+                      value={doctorForm.city}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, city: v })}
+                    />
+                  </FormField>
                 </View>
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
@@ -635,60 +636,60 @@ export default function DoctorsScreen() {
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Preferred Visit Day</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="e.g. Monday"
-                    placeholderTextColor={colors.text.muted}
-                    value={doctorForm.preferredVisitDay}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, preferredVisitDay: v })}
-                  />
+                  <FormField label="Preferred Visit Day">
+                    <TextInput
+                      placeholder="e.g. Monday"
+                      placeholderTextColor={colors.text.muted}
+                      value={doctorForm.preferredVisitDay}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, preferredVisitDay: v })}
+                    />
+                  </FormField>
                 </View>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Preferred Visit Time</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="e.g. 05:00 PM - 07:00 PM"
-                    placeholderTextColor={colors.text.muted}
-                    value={doctorForm.preferredTime}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, preferredTime: v })}
-                  />
+                  <FormField label="Preferred Visit Time">
+                    <TextInput
+                      placeholder="e.g. 05:00 PM - 07:00 PM"
+                      placeholderTextColor={colors.text.muted}
+                      value={doctorForm.preferredTime}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, preferredTime: v })}
+                    />
+                  </FormField>
                 </View>
               </View>
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Birthday (YYYY-MM-DD)</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="1985-05-15"
-                    placeholderTextColor={colors.text.muted}
-                    value={doctorForm.birthday}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, birthday: v })}
-                  />
+                  <FormField label="Birthday (YYYY-MM-DD)">
+                    <TextInput
+                      placeholder="1985-05-15"
+                      placeholderTextColor={colors.text.muted}
+                      value={doctorForm.birthday}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, birthday: v })}
+                    />
+                  </FormField>
                 </View>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Anniversary (YYYY-MM-DD)</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="2010-12-04"
-                    placeholderTextColor={colors.text.muted}
-                    value={doctorForm.anniversary}
-                    onChangeText={v => setDoctorForm({ ...doctorForm, anniversary: v })}
-                  />
+                  <FormField label="Anniversary (YYYY-MM-DD)">
+                    <TextInput
+                      placeholder="2010-12-04"
+                      placeholderTextColor={colors.text.muted}
+                      value={doctorForm.anniversary}
+                      onChangeText={v => setDoctorForm({ ...doctorForm, anniversary: v })}
+                    />
+                  </FormField>
                 </View>
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.label}>Notes & Special Instructions</Text>
-                <TextInput
-                  style={[styles.input, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]}
-                  placeholder="Notes..."
-                  placeholderTextColor={colors.text.muted}
-                  multiline
-                  value={doctorForm.notes}
-                  onChangeText={v => setDoctorForm({ ...doctorForm, notes: v })}
-                />
+                <FormField label="Notes & Special Instructions">
+                  <TextInput
+                    style={{ height: 60, textAlignVertical: 'top', paddingTop: 8 }}                  placeholder="Notes..."
+                    placeholderTextColor={colors.text.muted}
+                    multiline
+                    value={doctorForm.notes}
+                    onChangeText={v => setDoctorForm({ ...doctorForm, notes: v })}
+                  />
+                </FormField>
               </View>
         </View>
       </AppModal>
@@ -921,7 +922,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: 10,
   },
   label: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
-  input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 10, height: 38, color: colors.text.primary },
   catSelectBtn: {
     flex: 1,
     height: 34,
