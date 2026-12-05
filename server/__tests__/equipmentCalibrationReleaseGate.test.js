@@ -40,6 +40,18 @@ describe('Current equipment calibration evidence', () => {
     expect(hasCurrentVerifiedCalibration(noCertificate, now)).toBe(false);
   });
 
+  test('rejects invalid calibration due dates and keeps list status aligned with the release gate', () => {
+    const invalidNextDue = validEquipment();
+    invalidNextDue.calibrationLogs[0].nextDue = 'not-a-date';
+    expect(hasCurrentVerifiedCalibration(invalidNextDue, now)).toBe(false);
+    const invalidEquipmentDue = validEquipment({ calibrationDueDate: 'not-a-date' });
+    expect(hasCurrentVerifiedCalibration(invalidEquipmentDue, now)).toBe(false);
+    const fs = require('fs');
+    const path = require('path');
+    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/equipment.js'), 'utf8');
+    expect(route).toContain('isCalibrationDue: !hasCurrentVerifiedCalibration(item)');
+  });
+
   test('uses the latest calibration record, not an older valid certificate', () => {
     const equipment = validEquipment();
     equipment.calibrationLogs.push({
