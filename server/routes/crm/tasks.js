@@ -11,7 +11,6 @@ const idempotency = require('../../middleware/idempotency');
 
 const router = express.Router();
 const TASK_STATUSES = ['pending', 'in_progress', 'completed'];
-const TASK_PRIORITIES = ['low', 'medium', 'high'];
 const MAX_PAGE_SIZE = 100;
 
 function validOptionalObjectId(value) {
