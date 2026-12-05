@@ -120,7 +120,8 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
     const pinnedBatches = [];
 
     for (const pb of plannedBatches) {
-      const bom = await BillOfMaterials.findOne({ productId: pb.productId, isActive: true })
+      const productId = new mongoose.Types.ObjectId(pb.productId);
+      const bom = await BillOfMaterials.findOne({ productId, isActive: true })
         .sort({ isDefault: -1, updatedAt: -1 })
         .lean();
       if (!bom) {
@@ -131,7 +132,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
       }
       const basis = Number(bom.formulationBasis) || 100;
       if (!Number.isFinite(basis) || basis <= 0) return res.status(400).json({ error: 'Active recipe has an invalid formulation basis' });
-      const product = await Product.findById(pb.productId).lean();
+      const product = await Product.findById(productId).lean();
       if (!product) return res.status(400).json({ error: `Planned product was not found: ${pb.productName || pb.productId}` });
       let formulationOutput;
       try {
