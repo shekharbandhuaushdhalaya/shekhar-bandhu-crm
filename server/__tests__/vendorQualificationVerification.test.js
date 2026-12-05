@@ -108,4 +108,32 @@ describe('Independent supplier qualification verification', () => {
     expect(response.status).toBe(409);
     expect(response.body.code).toBe('SUPPLIER_QUALIFICATION_CONCURRENT_REVIEW');
   });
+  test('rejects unsupported and operator-style supplier qualification filters before querying', async () => {
+    const response = await request(app).get('/api/vendor-qualifications').query({ status: { $ne: 'disqualified' } });
+    expect(response.status).toBe(400);
+    expect(VendorQualification.find).not.toHaveBeenCalled();
+  });
+
+  test('validates supplier qualification identifiers and status filters', async () => {
+    const invalidId = await request(app).get('/api/vendor-qualifications?vendorId=not-an-id');
+    const invalidStatus = await request(app).get('/api/vendor-qualifications?status=unknown');
+    expect(invalidId.status).toBe(400);
+    expect(invalidStatus.status).toBe(400);
+    expect(VendorQualification.find).not.toHaveBeenCalled();
+  });
+
+  test('keeps the legacy array response while bounding qualification history to 100 records', async () => {
+    const records = [{ _id: 'qualification-1' }];
+    const lean = jest.fn().mockResolvedValue(records);
+    const limit = jest.fn().mockReturnValue({ lean });
+    const sort = jest.fn().mockReturnValue({ limit });
+    VendorQualification.find.mockReturnValue({ sort });
+    const response = await request(app).get('/api/vendor-qualifications?vendorId=507f1f77bcf86cd799439011&status=approved');
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(records);
+    expect(VendorQualification.find).toHaveBeenCalledWith({ vendorId: '507f1f77bcf86cd799439011', qualificationStatus: 'approved' });
+    expect(sort).toHaveBeenCalledWith({ auditDate: -1 });
+    expect(limit).toHaveBeenCalledWith(100);
+  });
+
 });
