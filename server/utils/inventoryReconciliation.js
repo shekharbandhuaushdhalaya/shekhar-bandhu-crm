@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const InventoryEntry = require('../models/InventoryEntry');
 const StockLedger = require('../models/StockLedger');
 const Challan = require('../models/Challan');
@@ -8,11 +9,25 @@ const RawMaterialLedger = require('../models/RawMaterialLedger');
  * Compares stored warehouse stock with the append-only stock ledger.
  * This is intentionally read-only: reconciliation never mutates production data.
  */
+function toOptionalObjectId(value, fieldName) {
+  if (value === undefined || value === null || value === '') return null;
+  if (value instanceof mongoose.Types.ObjectId) return value;
+  if (typeof value !== 'string' || !mongoose.isValidObjectId(value)) {
+    const error = new TypeError(`Invalid ${fieldName}`);
+    error.status = 400;
+    throw error;
+  }
+  return new mongoose.Types.ObjectId(value);
+}
+
 async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) {
+  const safeWarehouseId = toOptionalObjectId(warehouseId, 'warehouseId');
+  const safeProductId = toOptionalObjectId(productId, 'productId');
+  const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 5000) : 500;
   const entryFilter = {};
   const ledgerFilter = {};
-  if (warehouseId) { entryFilter.warehouseId = warehouseId; ledgerFilter.warehouseId = warehouseId; }
-  if (productId) { entryFilter.productId = productId; ledgerFilter.productId = productId; }
+  if (safeWarehouseId) { entryFilter.warehouseId = safeWarehouseId; ledgerFilter.warehouseId = safeWarehouseId; }
+  if (safeProductId) { entryFilter.productId = safeProductId; ledgerFilter.productId = safeProductId; }
 
   const entries = await InventoryEntry.find(entryFilter).lean();
   const ledgerSlotTotals = await StockLedger.aggregate([
@@ -39,17 +54,17 @@ async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) 
     if (Math.abs(stored - ledger) > 0.0001) {
       const [w, p, vendorId, packing, batchNo] = key.split('|');
       discrepancies.push({ warehouseId: w, productId: p, vendorId, packing: Number(packing), batchNo, storedQty: stored, ledgerQty: ledger, difference: Number((stored - ledger).toFixed(4)) });
-      if (discrepancies.length >= limit) break;
+      if (discrepancies.length >= safeLimit) break;
     }
   }
 
-  const finalized = await Challan.find({ status: 'finalized', ...(warehouseId ? { warehouseId } : {}) }).select('challanNo inventoryPostedAt').limit(Math.min(limit, 1000)).lean();
+  const finalized = await Challan.find({ status: 'finalized', ...(safeWarehouseId ? { warehouseId: safeWarehouseId } : {}) }).select('challanNo inventoryPostedAt').limit(Math.min(safeLimit, 1000)).lean();
   const refs = new Set((await StockLedger.find({ ...ledgerFilter, reference: { $in: finalized.map(c => c.challanNo) } }).select('reference').lean()).map(x => x.reference));
   const orphanPostedChallans = finalized.filter(c => !refs.has(c.challanNo));
 
   const rawEntryFilter = {};
   const rawLedgerFilter = {};
-  if (warehouseId) { rawEntryFilter.warehouseId = warehouseId; rawLedgerFilter.warehouseId = warehouseId; }
+  if (safeWarehouseId) { rawEntryFilter.warehouseId = safeWarehouseId; rawLedgerFilter.warehouseId = safeWarehouseId; }
   const rawEntries = await RawMaterialEntry.find(rawEntryFilter).select('rawMaterialId warehouseId batchNo qty').lean();
   const rawLedgerTotals = await RawMaterialLedger.aggregate([
     { $match: rawLedgerFilter },
@@ -74,7 +89,7 @@ async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) 
         storedQty: stored, ledgerQty: ledger,
         difference: Number((stored - ledger).toFixed(4))
       });
-      if (rawDiscrepancies.length >= limit) break;
+      if (rawDiscrepancies.length >= safeLimit) break;
     }
   }
 
