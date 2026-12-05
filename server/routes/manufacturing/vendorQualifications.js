@@ -11,12 +11,26 @@ const router = express.Router();
 // GET /api/vendor-qualifications — List supplier qualification audit records.
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
+    const allowedKeys = new Set(['vendorId', 'status', 'rawMaterialId']);
+    if (Object.keys(req.query).some(key => !allowedKeys.has(key))) {
+      return res.status(400).json({ error: 'Unsupported supplier qualification filter' });
+    }
     const { vendorId, status, rawMaterialId } = req.query;
+    if (vendorId !== undefined && (typeof vendorId !== 'string' || !mongoose.isValidObjectId(vendorId))) {
+      return res.status(400).json({ error: 'vendorId must be a valid identifier' });
+    }
+    if (rawMaterialId !== undefined && (typeof rawMaterialId !== 'string' || !mongoose.isValidObjectId(rawMaterialId))) {
+      return res.status(400).json({ error: 'rawMaterialId must be a valid identifier' });
+    }
+    if (status !== undefined && (typeof status !== 'string' || !['pending_verification', 'approved', 'conditional', 'disqualified'].includes(status))) {
+      return res.status(400).json({ error: 'Invalid supplier qualification status filter' });
+    }
     const filter = {};
     if (vendorId) filter.vendorId = vendorId;
     if (status) filter.qualificationStatus = status;
     if (rawMaterialId) filter.rawMaterialIds = rawMaterialId;
-    const list = await VendorQualification.find(filter).sort({ auditDate: -1 }).lean();
+    // Preserve the legacy array response while bounding the amount of audit history returned.
+    const list = await VendorQualification.find(filter).sort({ auditDate: -1 }).limit(100).lean();
     res.json(list);
   } catch (err) {
     res.status(500).json({ error: err.message });
