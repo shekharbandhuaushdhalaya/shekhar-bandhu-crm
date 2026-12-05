@@ -4,8 +4,8 @@ describe('Tally accounting CSV safety', () => {
   it('quotes text and neutralises spreadsheet formula prefixes', () => {
     expect(csvText('Normal, text')).toBe('"Normal, text"');
     expect(csvText('A "quoted" name')).toBe('"A ""quoted"" name"');
-    expect(csvText('=HYPERLINK("https://example.invalid")')).toBe('"'=HYPERLINK(""https://example.invalid"")"');
-    expect(csvText('  +SUM(A1:A2)')).toBe('"\u0027  +SUM(A1:A2)"');
+    expect(csvText('=HYPERLINK("https://example.invalid")')).toBe("\"'=HYPERLINK(\"\"https://example.invalid\"\")\"");
+    expect(csvText('  +SUM(A1:A2)')).toBe("\"'  +SUM(A1:A2)\"");
   });
 
   it('serializes only finite monetary values', () => {
