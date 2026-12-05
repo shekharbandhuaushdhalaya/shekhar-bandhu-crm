@@ -4,6 +4,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
+const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
 
 const router = express.Router();
 
@@ -16,14 +17,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     if (status && status !== 'all') filter.status = status;
     if (manufacturingUnitId) filter.manufacturingUnitId = manufacturingUnitId;
     const items = await Equipment.find(filter).populate('manufacturingUnitId', 'name').sort({ code: 1 }).lean();
-    const now = new Date();
-    res.json(items.map(item => {
-      const latest = (item.calibrationLogs || []).slice().sort((x, y) => new Date(y.calibratedOn || 0) - new Date(x.calibratedOn || 0))[0];
-      const evidenceValid = Boolean(latest && latest.status === 'verified' && latest.verifiedBy && latest.verifiedAt &&
-        latest.certificateNo && latest.certificateRef && latest.calibratedByUser && latest.nextDue &&
-        new Date(latest.nextDue) > now && item.status === 'active');
-      return { ...item, isCalibrationDue: !evidenceValid };
-    }));
+    res.json(items.map(item => ({ ...item, isCalibrationDue: !hasCurrentVerifiedCalibration(item) })));
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
