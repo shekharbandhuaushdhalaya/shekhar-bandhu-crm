@@ -7,6 +7,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { getFirmId } = require('../../utils/tenantContext');
 const config = require('../../src/config');
+const { logAction } = require('../../utils/auditLogger');
 const { derivePackVerificationToken, hashPackVerificationToken, renderPackVerificationQr } = require('../../services/packSerialisation');
 const router = express.Router();
 const MAX_PACKS_PER_BATCH = 50000;
@@ -36,12 +37,33 @@ router.post('/:batchId/pack-serialisation/generate', authorize('manufacturing:re
     if (batch.batchVerification && batch.batchVerification.revokedAt) return res.status(409).json({ error: 'Parent batch QR is revoked', code: 'BATCH_QR_REVOKED' });
     if (batch.expiryDate && new Date(batch.expiryDate) <= new Date()) return res.status(409).json({ error: 'Expired batches cannot receive new pack serials', code: 'BATCH_EXPIRED' });
 
+    const allowed = allowedProductIds(batch);
+    // Backfill older stock receipts that predate productionBatchId linkage. Exact batch-number
+    // and product/yield matching plus the parent's release evidence are required.
+    const legacyLink = await InventoryEntry.updateMany({
+      batchNo: batch.batchNo,
+      productId: { $in: Array.from(allowed) },
+      $or: [{ productionBatchId: null }, { productionBatchId: { $exists: false } }]
+    }, {
+      $set: {
+        productionBatchId: batch._id,
+        marketReleased: true,
+        marketReleasedAt: batch.releasedAt,
+        marketReleasedBy: batch.releasedBy
+      }
+    });
+    if (legacyLink && legacyLink.modifiedCount) {
+      await logAction({
+        action: 'PACK_SERIALISATION_STOCK_LINKED',
+        description: 'Linked legacy finished-goods stock to its released production batch for pack serialisation',
+        details: { batchId: String(batch._id), batchNo: batch.batchNo, modifiedCount: legacyLink.modifiedCount },
+        req
+      });
+    }
     const entries = await InventoryEntry.find({
       productionBatchId: batch._id, marketReleased: true, qtyBoxes: { $gt: 0 }
     }).select('_id productId qtyBoxes packing').lean();
     if (!entries.length) return res.status(409).json({ error: 'No market-released finished stock is linked to this batch', code: 'RELEASED_STOCK_NOT_FOUND' });
-
-    const allowed = allowedProductIds(batch);
     let expectedPackCount = 0;
     for (const entry of entries) {
       const boxes = Number(entry.qtyBoxes);
