@@ -318,6 +318,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       }));
       InventoryEntry.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 2 }) }));
       Invoice.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([invoiceA, invoiceB]) }));
+      Challan.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([]) }));
       Recall.create = jest.fn().mockImplementation(async ([payload]) => [{ _id: 'recall-created', ...payload }]);
       const response = await request(app).post('/api/recalls').send({
         batchNo: 'BATCH-R1', productName: 'Test Product', reason: 'Quality investigation identified a batch concern', severity: 'class_II'
@@ -341,6 +342,31 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       ]));
     });
 
+
+    test('recall distribution includes posted sale Challans and deduplicates linked finalized invoices', async () => {
+      const invoice = { _id: 'invoice-linked', invoiceNo: 'INV-LINKED', customerId: 'customer-a', partyName: 'Customer A', date: new Date('2026-10-01'), items: [{ batchNo: 'BATCH-R2', qty: 4 }] };
+      BatchProduction.findOne = jest.fn(() => ({ lean: jest.fn().mockResolvedValue({
+        _id: 'batch-r2', batchNo: 'BATCH-R2', productId: 'product-r2', productName: 'Test Product', plannedYields: [], yields: []
+      }) }));
+      InventoryEntry.find = jest.fn(() => ({ select: jest.fn().mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }) }));
+      InventoryEntry.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
+      Invoice.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([invoice]) }));
+      Challan.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([
+        { _id: 'challan-linked', challanNo: 'CH-LINKED', invoiceId: 'invoice-linked', customerId: 'customer-a', partyName: 'Customer A', items: [{ batchNo: 'BATCH-R2', qty: 4 }] },
+        { _id: 'challan-unbilled', challanNo: 'CH-UNBILLED', customerId: 'customer-b', partyName: 'Customer B', items: [{ batchNo: 'BATCH-R2', qty: 3 }] }
+      ]) }));
+      Recall.create = jest.fn().mockImplementation(async ([payload]) => [{ _id: 'recall-dispatch', ...payload }]);
+      const response = await request(app).post('/api/recalls').send({
+        batchNo: 'BATCH-R2', reason: 'Quality investigation identified a batch concern', severity: 'class_II'
+      });
+      expect(response.status).toBe(201);
+      expect(response.body.affectedDispatches).toHaveLength(2);
+      expect(response.body.totalAffectedQty).toBe(7);
+      expect(response.body.affectedDispatches).toEqual(expect.arrayContaining([
+        expect.objectContaining({ challanNo: 'CH-LINKED', invoiceNo: 'INV-LINKED', suppliedQty: 4 }),
+        expect.objectContaining({ challanNo: 'CH-UNBILLED', suppliedQty: 3 })
+      ]));
+    });
 
     test('rejects recall initiation for an unknown production batch before tracing invoices or changing stock', async () => {
       BatchProduction.findOne = jest.fn(() => ({ lean: jest.fn().mockResolvedValue(null) }));

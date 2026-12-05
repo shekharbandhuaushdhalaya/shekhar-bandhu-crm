@@ -1,6 +1,8 @@
 const express = require('express');
 const Recall = require('../../models/Recall');
 const Invoice = require('../../models/Invoice');
+const Challan = require('../../models/Challan');
+const SalesReturn = require('../../models/SalesReturn');
 const BatchProduction = require('../../models/BatchProduction');
 const InventoryEntry = require('../../models/InventoryEntry');
 const { withTransaction } = require('../../utils/withTransaction');
@@ -87,6 +89,40 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
     }
     const affectedCustomers = Array.from(affectedByInvoice.values());
 
+    // Posted sale Challans are the physical-dispatch source of truth. Keep one
+    // record per Challan and do not count a linked finalized invoice twice.
+    const saleChallans = await Challan.find({
+      challanType: 'sale',
+      status: 'finalized',
+      inventoryPostingStatus: 'posted',
+      'items.batchNo': normalizedBatchNo
+    }).lean();
+    const affectedDispatches = [];
+    for (const challan of saleChallans || []) {
+      const suppliedQty = (challan.items || [])
+        .filter(item => item.batchNo === normalizedBatchNo)
+        .reduce((sum, item) => sum + Number(item.qty || 0), 0);
+      if (!(suppliedQty > 0)) continue;
+      const linkedInvoice = saleInvoices.find(invoice =>
+        (challan.invoiceId && String(invoice._id) === String(challan.invoiceId)) ||
+        (challan.invoiceNo && String(invoice.invoiceNo) === String(challan.invoiceNo)) ||
+        (String(invoice.sourceDocType || '').toLowerCase() === 'challan' && String(invoice.sourceDocId) === String(challan._id))
+      );
+      if (!linkedInvoice) totalAffectedQty += suppliedQty;
+      affectedDispatches.push({
+        challanId: challan._id,
+        challanNo: challan.challanNo,
+        customerId: challan.customerId || null,
+        customerName: challan.partyName || 'Customer',
+        invoiceId: linkedInvoice?._id || challan.invoiceId || null,
+        invoiceNo: linkedInvoice?.invoiceNo || challan.invoiceNo || '',
+        dispatchDate: challan.date || challan.createdAt || null,
+        suppliedQty,
+        notified: false,
+        recoveredQty: 0
+      });
+    }
+
     const recall = await withTransaction(async (session) => {
       const stockRows = await InventoryEntry.find(stockFilter).select('qtyBoxes').session(session).lean();
       const heldStockBoxes = (stockRows || []).reduce((sum, row) => sum + Math.max(0, Number(row.qtyBoxes || 0)), 0);
@@ -103,6 +139,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
         reason,
         severity,
         affectedCustomers,
+        affectedDispatches,
         totalAffectedQty,
         stockHoldApplied: true,
         heldStockEntryCount,
@@ -162,6 +199,86 @@ router.patch('/:id/notify-customer', authorize('manufacturing:edit'), idempotenc
   }
 });
 
+
+ // PATCH /api/recalls/:id/notify-dispatch — Record notification for a physical dispatch.
+router.patch('/:id/notify-dispatch', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+  try {
+    const challanNo = String(req.body.challanNo || '').trim();
+    const method = String(req.body.notificationMethod || '').trim().toLowerCase();
+    const reference = String(req.body.notificationReference || '').trim();
+    const actorId = req.user?.id || req.user?._id;
+    const actorName = req.user?.name || req.user?.email;
+    if (!challanNo || !['email', 'phone', 'letter', 'portal', 'other'].includes(method) || !reference || !actorId || !actorName) {
+      return res.status(400).json({ error: 'Affected Challan, notification method, evidence reference and authenticated recorder are required', code: 'RECALL_NOTIFICATION_EVIDENCE_REQUIRED' });
+    }
+    const recall = await Recall.findById(req.params.id);
+    if (!recall) return res.status(404).json({ error: 'Recall not found' });
+    const index = (recall.affectedDispatches || []).findIndex(row => row.challanNo === challanNo);
+    if (index < 0) return res.status(404).json({ error: 'Challan is not in this recall distribution list' });
+    if (recall.affectedDispatches[index].notified) return res.status(409).json({ error: 'Notification is already recorded for this affected Challan', code: 'RECALL_NOTIFICATION_ALREADY_RECORDED' });
+    const updated = await Recall.findOneAndUpdate({
+      _id: recall._id,
+      updatedAt: recall.updatedAt,
+      affectedDispatches: { $elemMatch: { challanNo, notified: { $ne: true } } }
+    }, { $set: {
+      [`affectedDispatches.${index}.notified`]: true,
+      [`affectedDispatches.${index}.notifiedAt`]: new Date(),
+      [`affectedDispatches.${index}.notifiedByUserId`]: actorId,
+      [`affectedDispatches.${index}.notifiedByName`]: actorName,
+      [`affectedDispatches.${index}.notificationMethod`]: method,
+      [`affectedDispatches.${index}.notificationReference`]: reference.slice(0, 500),
+      [`affectedDispatches.${index}.notificationNotes`]: String(req.body.notificationNotes || '').trim().slice(0, 1000)
+    } }, { new: true, runValidators: true });
+    if (!updated) return res.status(409).json({ error: 'Recall changed concurrently or notification was already recorded', code: 'RECALL_UPDATE_CONFLICT' });
+    res.json(updated);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// PATCH /api/recalls/:id/reconcile-recovery — Recalculate recovery from posted Sales Returns.
+router.patch('/:id/reconcile-recovery', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+  try {
+    const recall = await Recall.findById(req.params.id);
+    if (!recall) return res.status(404).json({ error: 'Recall not found' });
+    const dispatches = recall.affectedDispatches || [];
+    if (!dispatches.length) return res.status(409).json({ error: 'No posted sale Challans are linked to this recall', code: 'RECALL_DISPATCHES_NOT_FOUND' });
+    const returns = await SalesReturn.find({
+      challanId: { $in: dispatches.map(row => row.challanId) },
+      status: 'posted',
+      'items.batchNo': recall.batchNo
+    }).select('challanId items').lean();
+    const recoveredByChallan = new Map();
+    for (const saleReturn of returns || []) {
+      const key = String(saleReturn.challanId);
+      const qty = (saleReturn.items || []).filter(item => item.batchNo === recall.batchNo)
+        .reduce((sum, item) => sum + Number(item.qty || 0), 0);
+      recoveredByChallan.set(key, (recoveredByChallan.get(key) || 0) + qty);
+    }
+    const updatedDispatches = dispatches.map(row => {
+      const suppliedQty = Number(row.suppliedQty || 0);
+      return {
+        challanId: row.challanId, challanNo: row.challanNo,
+        customerId: row.customerId || null, customerName: row.customerName,
+        invoiceId: row.invoiceId || null, invoiceNo: row.invoiceNo || '',
+        dispatchDate: row.dispatchDate || null, suppliedQty,
+        notified: Boolean(row.notified), notifiedAt: row.notifiedAt || null,
+        notifiedByUserId: row.notifiedByUserId || null, notifiedByName: row.notifiedByName || '',
+        notificationMethod: row.notificationMethod || '',
+        notificationReference: row.notificationReference || '',
+        notificationNotes: row.notificationNotes || '',
+        recoveredQty: Math.min(suppliedQty, recoveredByChallan.get(String(row.challanId)) || 0)
+      };
+    });
+    const recoveredQty = updatedDispatches.reduce((sum, row) => sum + row.recoveredQty, 0);
+    const updated = await Recall.findOneAndUpdate(
+      { _id: recall._id, updatedAt: recall.updatedAt },
+      { $set: { affectedDispatches: updatedDispatches, recalledQty: recoveredQty } },
+      { new: true, runValidators: true }
+    );
+    if (!updated) return res.status(409).json({ error: 'Recall changed during recovery reconciliation; reload and retry', code: 'RECALL_UPDATE_CONFLICT' });
+    res.json(updated);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 // PATCH /api/recalls/:id/status — Update recall status
 router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
@@ -193,13 +310,21 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
         return res.status(403).json({ error: 'Recall initiator cannot independently complete or close the same recall', code: 'RECALL_MAKER_CHECKER_REQUIRED' });
       }
       const affected = recall.affectedCustomers || [];
-      const notifiedCount = affected.filter(customer => customer.notified).length;
-      if (notifiedCount !== affected.length || nextRecalledQty !== totalAffectedQty || nextClosureNotes.trim().length < 20) {
+      const dispatches = recall.affectedDispatches || [];
+      const notifiedDispatchCount = dispatches.filter(dispatch => dispatch.notified).length;
+      const notifiedCount = affected.filter(customer => customer.notified).length + notifiedDispatchCount;
+      const distributionCount = affected.length + dispatches.length;
+      const dispatchRecoveredQty = dispatches.reduce((sum, dispatch) => sum + Number(dispatch.recoveredQty || 0), 0);
+      const recoveryEvidenceIncomplete = dispatches.length > 0 && Math.abs(dispatchRecoveredQty - nextRecalledQty) > 0.0001;
+      if (notifiedCount !== distributionCount || nextRecalledQty !== totalAffectedQty || recoveryEvidenceIncomplete || nextClosureNotes.trim().length < 20) {
         return res.status(409).json({
           error: 'Recall completion requires documented notification for every affected invoice, full quantity reconciliation and substantive closure notes',
           code: 'RECALL_EFFECTIVENESS_EVIDENCE_INCOMPLETE',
           affectedCustomers: affected.length,
+          affectedDispatches: dispatches.length,
           notifiedCustomers: notifiedCount,
+          notifiedDispatches: notifiedDispatchCount,
+          dispatchRecoveredQty,
           totalAffectedQty,
           recalledQty: nextRecalledQty
         });
@@ -240,6 +365,8 @@ router.get('/:id/audit-report', authorize('manufacturing:view'), async (req, res
     const recalled = recall.recalledQty || 0;
     const reconciliationPct = totalAffected > 0 ? Number(((recalled / totalAffected) * 100).toFixed(1)) : null;
     const notifiedCount = (recall.affectedCustomers || []).filter(c => c.notified).length;
+    const dispatches = recall.affectedDispatches || [];
+    const notifiedDispatchCount = dispatches.filter(c => c.notified).length;
 
     res.json({
       title: `Internal batch recall traceability and effectiveness report — ${recall.recallNo}`,
@@ -274,9 +401,13 @@ router.get('/:id/audit-report', authorize('manufacturing:view'), async (req, res
         reconciliationStatus: totalAffected <= 0 ? 'no_distributed_quantity_identified' :
           recalled > totalAffected ? 'over_recovered' :
             recalled === totalAffected ? 'fully_recovered' : 'partially_recovered',
-        totalCustomersNotified: `${notifiedCount} of ${(recall.affectedCustomers || []).length}`
+        totalCustomersNotified: `${notifiedCount} of ${(recall.affectedCustomers || []).length}`,
+        totalDispatchesNotified: `${notifiedDispatchCount} of ${dispatches.length}`,
+        totalDispatchQty: dispatches.reduce((sum, row) => sum + Number(row.suppliedQty || 0), 0),
+        recoveredFromPostedSalesReturns: dispatches.reduce((sum, row) => sum + Number(row.recoveredQty || 0), 0)
       },
-      affectedDistributionList: recall.affectedCustomers || []
+      affectedDistributionList: recall.affectedCustomers || [],
+      affectedDispatchList: dispatches
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

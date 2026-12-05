@@ -16,6 +16,25 @@ const affectedCustomerSchema = new mongoose.Schema({
   notificationNotes: { type: String, default: '', trim: true }
 }, { _id: false });
 
+const affectedDispatchSchema = new mongoose.Schema({
+  challanId: { type: mongoose.Schema.Types.ObjectId, ref: 'Challan', required: true },
+  challanNo: { type: String, required: true, trim: true },
+  customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', default: null },
+  customerName: { type: String, required: true, trim: true },
+  invoiceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Invoice', default: null },
+  invoiceNo: { type: String, default: '', trim: true },
+  dispatchDate: { type: Date, default: null },
+  suppliedQty: { type: Number, required: true, min: 0 },
+  notified: { type: Boolean, default: false },
+  notifiedAt: { type: Date, default: null },
+  notifiedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  notifiedByName: { type: String, default: '' },
+  notificationMethod: { type: String, enum: ['email', 'phone', 'letter', 'portal', 'other', ''], default: '' },
+  notificationReference: { type: String, default: '', trim: true },
+  notificationNotes: { type: String, default: '', trim: true },
+  recoveredQty: { type: Number, default: 0, min: 0 }
+}, { _id: false });
+
 const recallSchema = new mongoose.Schema({
   recallNo: { type: String, required: true, unique: true, trim: true },
   batchNo: { type: String, required: true, trim: true },
@@ -29,6 +48,7 @@ const recallSchema = new mongoose.Schema({
   reason: { type: String, required: true, trim: true },
   severity: { type: String, enum: ['class_I', 'class_II', 'class_III'], default: 'class_II' }, // Class I = Life Threatening, Class II = Temporary, Class III = Minor/Labeling
   affectedCustomers: [affectedCustomerSchema],
+  affectedDispatches: { type: [affectedDispatchSchema], default: [] },
   totalAffectedQty: { type: Number, default: 0 },
   recalledQty: { type: Number, default: 0 },
   status: { type: String, enum: ['initiated', 'in_progress', 'completed', 'closed'], default: 'initiated' },
