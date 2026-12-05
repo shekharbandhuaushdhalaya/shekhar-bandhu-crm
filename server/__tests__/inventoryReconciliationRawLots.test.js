@@ -29,6 +29,25 @@ describe('inventory reconciliation raw-material coverage', () => {
     Challan.find.mockReturnValue(query([]));
   });
 
+  test('rejects operator-shaped identifiers before issuing database queries', async () => {
+    await expect(reconcileInventory({ warehouseId: { $ne: null } })).rejects.toMatchObject({
+      name: 'TypeError',
+      status: 400
+    });
+    expect(InventoryEntry.find).not.toHaveBeenCalled();
+    expect(StockLedger.aggregate).not.toHaveBeenCalled();
+    expect(StockLedger.countDocuments).not.toHaveBeenCalled();
+  });
+
+  test('rejects malformed identifier strings before issuing database queries', async () => {
+    await expect(reconcileInventory({ productId: 'not-an-object-id' })).rejects.toMatchObject({
+      name: 'TypeError',
+      status: 400
+    });
+    expect(InventoryEntry.find).not.toHaveBeenCalled();
+    expect(StockLedger.aggregate).not.toHaveBeenCalled();
+  });
+
   test('flags stored raw-material lots with no ledger rows', async () => {
     RawMaterialEntry.find.mockReturnValue(query([
       { rawMaterialId: 'material-a', warehouseId: 'warehouse-a', batchNo: 'LOT-A', qty: 12 }
