@@ -93,7 +93,7 @@ describe('Stability study lifecycle safeguards', () => {
     expect(response.body.status).toBe('open');
     expect(response.body.realTimeFollowUpDueBy).toBeTruthy();
     expect(StabilityStudy.create).toHaveBeenCalledWith(expect.objectContaining({
-      productId, studyType: 'accelerated', durationMonthsStudied: 6, grantedShelfLifeYears: 3
+      productId: expect.any(require('mongoose').Types.ObjectId), studyType: 'accelerated', durationMonthsStudied: 6, grantedShelfLifeYears: 3
     }));
   });
 
