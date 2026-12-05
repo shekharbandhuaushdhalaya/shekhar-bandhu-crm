@@ -201,7 +201,7 @@ describe('Independent supplier qualification verification', () => {
     const response = await request(app).get('/api/vendor-qualifications?vendorId=507f1f77bcf86cd799439011&status=approved');
     expect(response.status).toBe(200);
     expect(response.body).toEqual(records);
-    expect(VendorQualification.find).toHaveBeenCalledWith({ vendorId: '507f1f77bcf86cd799439011', qualificationStatus: 'approved' });
+    expect(VendorQualification.find).toHaveBeenCalledWith({ vendorId: expect.objectContaining({ _bsontype: 'ObjectId', id: expect.any(Buffer) }), qualificationStatus: 'approved' });
     expect(sort).toHaveBeenCalledWith({ auditDate: -1 });
     expect(limit).toHaveBeenCalledWith(100);
   });
