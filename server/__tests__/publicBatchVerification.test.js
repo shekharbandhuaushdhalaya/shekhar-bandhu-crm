@@ -43,7 +43,7 @@ describe('public batch verification privacy and status', () => {
     expect(res.body.medicine.name).toBe('Test Ayurvedic Medicine');
     expect(res.body.batch.batchNo).toBe('AY-2026-001');
     expect(res.body.manufacturer.manufacturingLicenseNo).toBe('AY-123');
-    expect(BatchProduction.updateOne).toHaveBeenCalledWith(expect.objectContaining({ _id: expect.anything() }), expect.objectContaining({ $inc: { 'batchVerification.scanCount': 1 } }));
+    expect(BatchProduction.updateOne).toHaveBeenCalledWith(expect.objectContaining({ _id: expect.anything() }), expect.objectContaining({ $inc: { 'batchVerification.scanCount': 1 } }), { timestamps: false });
     expect(JSON.stringify(res.body)).not.toContain('private-material');
     expect(JSON.stringify(res.body)).not.toContain('5000');
     expect(JSON.stringify(res.body)).not.toContain('Private Supplier');

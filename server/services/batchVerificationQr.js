@@ -38,7 +38,7 @@ async function createBatchVerificationQr(batch) {
         { 'batchVerification.tokenHash': { $exists: false } },
         { 'batchVerification.tokenHash': null }
       ]
-    }, { $set: { 'batchVerification.tokenHash': tokenHash, 'batchVerification.issuedAt': new Date() } });
+    }, { $set: { 'batchVerification.tokenHash': tokenHash, 'batchVerification.issuedAt': new Date() } }, { timestamps: false });
   }
   const persisted = await BatchProduction.findById(batch._id).select('+batchVerification.tokenHash').lean();
   if (!persisted || !persisted.batchVerification || persisted.batchVerification.tokenHash !== tokenHash || persisted.batchVerification.revokedAt) return null;
