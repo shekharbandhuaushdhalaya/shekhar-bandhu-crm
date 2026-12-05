@@ -4,76 +4,105 @@ const Invoice = require('../../models/Invoice');
 const Payment = require('../../models/Payment');
 const { authorize } = require('../../middleware/authorize');
 
-// GET /api/finance/export/tally — Export sales, purchases, and payments in Tally-friendly CSV format
+function parseDateBoundary(value, endOfDay = false) {
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}(?:T.*)?$/.test(value)) return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  if (endOfDay && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) date.setUTCHours(23, 59, 59, 999);
+  return date;
+}
+
+// Quote every text field and neutralise spreadsheet formula prefixes. This keeps
+// exports safe to inspect in spreadsheet software as well as valid CSV.
+function csvText(value) {
+  let text = String(value ?? '');
+  if (/^[\\s\\u0000-\\u001f]*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function csvNumber(value) {
+  const number = Number(value ?? 0);
+  return Number.isFinite(number) ? number.toFixed(2) : '0.00';
+}
+
+function csvDate(value) {
+  const date = value ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : '';
+}
+
+// GET /api/finance/export/tally — Export finalized invoices and active payments.
 router.get('/', authorize('report:view'), async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
-    
-    // Date filter setup
-    const dateFilter = {};
-    if (startDate) {
-      const start = new Date(startDate);
-      if (!isNaN(start.getTime())) dateFilter.$gte = start;
-    }
-    if (endDate) {
-      const end = new Date(endDate);
-      end.setHours(23, 59, 59, 999);
-      if (!isNaN(end.getTime())) dateFilter.$lte = end;
+    if (startDate !== undefined || endDate !== undefined) {
+      if (typeof startDate !== 'string' || typeof endDate !== 'string') {
+        return res.status(400).json({ error: 'Both startDate and endDate are required', code: 'INVALID_DATE_RANGE' });
+      }
+      const start = parseDateBoundary(startDate);
+      const end = parseDateBoundary(endDate, true);
+      if (!start || !end || start > end) {
+        return res.status(400).json({ error: 'A valid startDate and endDate range is required', code: 'INVALID_DATE_RANGE' });
+      }
+      req.dateFilter = { $gte: start, $lte: end };
     }
 
     const invoiceQuery = { isFinalized: true };
-    if (startDate || endDate) {
-      invoiceQuery.date = dateFilter;
+    const paymentQuery = { status: 'active' };
+    if (req.dateFilter) {
+      invoiceQuery.date = req.dateFilter;
+      paymentQuery.date = req.dateFilter;
     }
-
-    const paymentQuery = {};
-    if (startDate || endDate) {
-      paymentQuery.date = dateFilter;
-    }
+    // Cash transactions are not exposed to users without explicit cash access.
+    if (!req.user || !req.user.canAccessCash) paymentQuery.mode = 'regular';
 
     const [invoices, payments] = await Promise.all([
-      Invoice.find(invoiceQuery).lean(),
-      Payment.find(paymentQuery).lean()
+      Invoice.find(invoiceQuery).sort({ date: 1, invoiceNo: 1 }).lean(),
+      Payment.find(paymentQuery).sort({ date: 1, createdAt: 1 }).lean()
     ]);
 
-    // Build CSV content
-    let csvContent = 'Date,VoucherType,VoucherNo,PartyName,BaseAmount,CGST,SGST,IGST,RoundOff,TotalAmount,PaymentMethod/Notes\n';
-
-    // 1. Process Invoices
-    for (const inv of invoices) {
-      const dateStr = inv.date ? new Date(inv.date).toISOString().split('T')[0] : '';
-      const voucherType = inv.type === 'sale' ? 'Sales' : 'Purchase';
-      const voucherNo = inv.invoiceNo || '';
-      const partyName = (inv.type === 'sale' ? inv.customerName : inv.supplierName) || '';
-      const baseAmt = inv.baseAmount || 0;
-      const cgst = inv.cgst || 0;
-      const sgst = inv.sgst || 0;
-      const igst = inv.igst || 0;
-      const roundOff = inv.roundOff || 0;
-      const grandTotal = inv.amount || 0;
-      
-      csvContent += `"${dateStr}","${voucherType}","${voucherNo}","${partyName.replace(/"/g, '""')}",${baseAmt},${cgst},${sgst},${igst},${roundOff},${grandTotal},""\n`;
+    const rows = ['Date,VoucherType,VoucherNo,PartyName,BaseAmount,CGST,SGST,IGST,RoundOff,TotalAmount,PaymentMethod/Notes'];
+    for (const invoice of invoices) {
+      const voucherType = invoice.type === 'sale' ? 'Sales' : 'Purchase';
+      const partyName = (invoice.type === 'sale' ? invoice.customerName : invoice.supplierName) || '';
+      rows.push([
+        csvText(csvDate(invoice.date)),
+        csvText(voucherType),
+        csvText(invoice.invoiceNo),
+        csvText(partyName),
+        csvNumber(invoice.baseAmount),
+        csvNumber(invoice.cgst),
+        csvNumber(invoice.sgst),
+        csvNumber(invoice.igst),
+        csvNumber(invoice.roundOff),
+        csvNumber(invoice.amount),
+        csvText('')
+      ].join(','));
     }
 
-    // 2. Process Payments
-    for (const pm of payments) {
-      const dateStr = pm.date ? new Date(pm.date).toISOString().split('T')[0] : '';
-      const voucherType = pm.type === 'receive' ? 'Receipt' : 'Payment';
-      const voucherNo = pm.referenceNo || '';
-      const partyName = pm.partyName || '';
-      const totalAmount = pm.amount || 0;
-      const payMethod = pm.paymentMethod || 'Cash';
-      const notes = pm.notes || '';
-      const notesField = `"${payMethod} - ${notes.replace(/"/g, '""')}"`;
-
-      csvContent += `"${dateStr}","${voucherType}","${voucherNo}","${partyName.replace(/"/g, '""')}",0,0,0,0,0,${totalAmount},${notesField}\n`;
+    for (const payment of payments) {
+      const voucherType = payment.type === 'receive' ? 'Receipt' : 'Payment';
+      const notes = [payment.paymentMethod || 'Cash', payment.notes || ''].filter(Boolean).join(' - ');
+      rows.push([
+        csvText(csvDate(payment.date)),
+        csvText(voucherType),
+        csvText(payment.referenceNo),
+        csvText(payment.partyName),
+        csvNumber(0),
+        csvNumber(0),
+        csvNumber(0),
+        csvNumber(0),
+        csvNumber(0),
+        csvNumber(payment.amount),
+        csvText(notes)
+      ].join(','));
     }
 
-    res.setHeader('Content-Type', 'text/csv');
+    const csvContent = rows.join('\\r\\n') + '\\r\\n';
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename=tally_export_${Date.now()}.csv`);
     return res.send(csvContent);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: 'Unable to generate accounting export' });
   }
 });
 
