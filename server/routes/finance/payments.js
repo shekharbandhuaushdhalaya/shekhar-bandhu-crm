@@ -127,6 +127,42 @@ function escapeRegex(value) {
   return String(value || '').slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// GET /api/payments/ledger/:partyType/:partyId — read-only customer/vendor statement.
+router.get('/ledger/:partyType/:partyId', authorize('payment:view'), async (req, res) => {
+  try {
+    const { partyType } = req.params;
+    if (partyType !== 'Customer' && partyType !== 'Vendor') return res.status(400).json({ error: 'partyType must be Customer or Vendor', code: 'INVALID_PARTY_TYPE' });
+    if (!mongoose.Types.ObjectId.isValid(req.params.partyId)) return res.status(400).json({ error: 'A valid party ID is required', code: 'INVALID_PARTY_ID' });
+    const { from, to } = req.query;
+    if ((from && !to) || (!from && to)) return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
+    const parseDate = value => {
+      if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}(?:T.*)?$/.test(value)) return null;
+      const parsed = new Date(value);
+      return Number.isFinite(parsed.getTime()) ? parsed : null;
+    };
+    const fromDate = from ? parseDate(from) : null;
+    const toDate = to ? parseDate(to) : null;
+    if ((from && !fromDate) || (to && !toDate) || (fromDate && toDate && fromDate > toDate)) return res.status(400).json({ error: 'A valid date range is required', code: 'INVALID_DATE_RANGE' });
+    if (toDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(to)) toDate.setHours(23, 59, 59, 999);
+    const page = Number(req.query.page || 1), limit = Number(req.query.limit || 50);
+    if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) return res.status(400).json({ error: 'Page must be positive and limit must be between 1 and 100', code: 'INVALID_PAGINATION' });
+    const partyId = new mongoose.Types.ObjectId(req.params.partyId);
+    const invoiceFilter = partyType === 'Customer' ? { customerId: partyId, type: 'sale' } : { vendorId: partyId, type: 'purchase' };
+    const paymentFilter = { partyType, partyId, status: { $ne: 'reversed' } };
+    if (!req.user || !req.user.canAccessCash) paymentFilter.mode = { $ne: 'cash' };
+    const [invoices, payments, notes] = await Promise.all([
+      Invoice.find({ ...invoiceFilter, isFinalized: true }).select('_id invoiceNo type date amount nettTotal mode status isFinalized').lean(),
+      Payment.find(paymentFilter).select('_id type amount mode date status referenceNo').lean(),
+      CreditNote.find({ partyType, partyId, status: 'finalized' }).select('_id type noteNo date totalAmount invoiceId status').lean(),
+    ]);
+    const { buildPartyLedger } = require('../../services/partyLedgerService');
+    return res.json(buildPartyLedger({ partyType, partyId, invoices, payments, notes, from: fromDate, to: toDate, page, limit, includeCash: !!(req.user && req.user.canAccessCash) }));
+  } catch (error) {
+    console.error('Party ledger failed:', error);
+    return res.status(500).json({ error: 'Unable to load customer/vendor ledger' });
+  }
+});
+
 // GET /api/payments — List payments with optional filters
 router.get('/', authorize('payment:view'), async (req, res) => {
   try {
