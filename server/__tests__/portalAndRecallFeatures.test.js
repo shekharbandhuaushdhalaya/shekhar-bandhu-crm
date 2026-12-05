@@ -25,6 +25,7 @@ jest.mock('../utils/whatsappService', () => ({
 jest.mock('../models/Challan');
 jest.mock('../models/Complaint');
 jest.mock('../models/DeviationCapa');
+jest.mock('../models/SalesReturn');
 jest.mock('../middleware/authenticatePortalCustomer', () => ({
   authenticatePortalCustomer: (req, res, next) => {
     req.customer = req.customer || {
@@ -52,6 +53,7 @@ const SystemSettings = require('../models/SystemSettings');
 const Challan = require('../models/Challan');
 const Complaint = require('../models/Complaint');
 const DeviationCapa = require('../models/DeviationCapa');
+const SalesReturn = require('../models/SalesReturn');
 const RolePermission = require('../models/RolePermission');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
@@ -90,6 +92,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
   beforeEach(() => {
     jest.clearAllMocks();
     withTransaction.mockImplementation(async callback => callback({}));
+    SalesReturn.find = jest.fn(() => ({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }));
     Complaint.find = jest.fn(() => ({ select: jest.fn().mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }) }));
     Complaint.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
     DeviationCapa.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
@@ -373,6 +376,54 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         expect.objectContaining({ challanNo: 'CH-LINKED', invoiceNo: 'INV-LINKED', suppliedQty: 4 }),
         expect.objectContaining({ challanNo: 'CH-UNBILLED', suppliedQty: 3 })
       ]));
+    });
+
+    test('records notification evidence for each affected posted dispatch', async () => {
+      const recall = {
+        _id: 'recall-dispatch-notify', updatedAt: new Date('2026-11-25T10:00:00Z'),
+        affectedDispatches: [{ challanNo: 'CH-RECALL-1', notified: false }]
+      };
+      Recall.findById.mockResolvedValue(recall);
+      const response = await request(app).patch('/api/recalls/recall-dispatch-notify/notify-dispatch').send({
+        challanNo: 'CH-RECALL-1', notificationMethod: 'phone', notificationReference: 'call-log-001'
+      });
+      expect(response.status).toBe(200);
+      expect(Recall.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ _id: recall._id, updatedAt: recall.updatedAt,
+          affectedDispatches: { $elemMatch: { challanNo: 'CH-RECALL-1', notified: { $ne: true } } } }),
+        expect.objectContaining({ $set: expect.objectContaining({
+          'affectedDispatches.0.notified': true,
+          'affectedDispatches.0.notificationMethod': 'phone',
+          'affectedDispatches.0.notificationReference': 'call-log-001'
+        }) }),
+        { new: true, runValidators: true }
+      );
+    });
+
+    test('reconciles partial recovered quantities only from posted Sales Returns', async () => {
+      const recall = {
+        _id: 'recall-recovery', batchNo: 'BATCH-REC-1', updatedAt: new Date('2026-11-25T10:00:00Z'),
+        affectedDispatches: [{ challanId: 'challan-1', challanNo: 'CH-1', customerName: 'Customer A', suppliedQty: 10, notified: true, recoveredQty: 0 }]
+      };
+      Recall.findById.mockResolvedValue(recall);
+      SalesReturn.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([
+            { challanId: 'challan-1', items: [{ batchNo: 'BATCH-REC-1', qty: 3 }, { batchNo: 'OTHER-BATCH', qty: 4 }] },
+            { challanId: 'challan-1', items: [{ batchNo: 'BATCH-REC-1', qty: 2 }] }
+          ])
+        })
+      });
+      const response = await request(app).patch('/api/recalls/recall-recovery/reconcile-recovery');
+      expect(response.status).toBe(200);
+      expect(SalesReturn.find).toHaveBeenCalledWith({
+        challanId: { $in: ['challan-1'] }, status: 'posted', 'items.batchNo': 'BATCH-REC-1'
+      });
+      expect(Recall.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: recall._id, updatedAt: recall.updatedAt },
+        { $set: { affectedDispatches: expect.arrayContaining([expect.objectContaining({ recoveredQty: 5 })]), recalledQty: 5 } },
+        { new: true, runValidators: true }
+      );
     });
 
     test('rejects recall initiation for an unknown production batch before tracing invoices or changing stock', async () => {

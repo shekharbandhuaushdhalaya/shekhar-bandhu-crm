@@ -76,11 +76,13 @@ router.post('/', authorize('quality:create'), validate(schemas.complaintSchema),
   try {
     const complaintNo = await nextComplaintNo();
     const batchNoClean = String(req.body.batchNo || '').trim();
+    const description = String(req.body.description || req.body.issue || '').trim();
+    if (!description) return res.status(400).json({ error: 'Complaint description is required', code: 'COMPLAINT_DESCRIPTION_REQUIRED' });
     const complaintData = {
       ...req.body,
       complaintNo,
       customerPhone: req.body.customerPhone || req.body.phone || '',
-      description: String(req.body.description || req.body.issue || '').trim()
+      description
     };
     delete complaintData.phone;
     delete complaintData.issue;

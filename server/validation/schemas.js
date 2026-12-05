@@ -973,9 +973,6 @@ const complaintSchema = z.object({
   priority: z.enum(['low', 'medium', 'high']).optional().default('medium'),
   resolution: z.string().trim().max(4000).optional().default(''),
   assignedTo: z.string().trim().max(160).optional().default(''),
-}).refine(value => Boolean(String(value.description || value.issue || '').trim()), {
-  message: 'Complaint description is required',
-  path: ['description']
 });
 
 // ── Dispatch ─────────────────────────────────────────────────
