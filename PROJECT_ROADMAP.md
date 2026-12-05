@@ -5,7 +5,7 @@ This roadmap is the implementation backlog for Shekhar Bandhu CRM. Work is deliv
 ## Latest delivery log — 2026-12-05
 
 Current working branch: `project/complete-improvement-roadmap`  
-Current recorded head: `371bb507a3c364631144dfe2965bf5ecc344f179`  
+Current branch head: see the branch tip in GitHub; the delivery and validation evidence is recorded below.  
 Tracking pull request: [#109](https://github.com/shekharbandhuaushdhalaya/shekhar-bandhu-crm/pull/109) — intentionally open and unmerged. No changes are being made to `main`.
 
 ### Recently completed manufacturing and compliance changes
@@ -20,11 +20,11 @@ Tracking pull request: [#109](https://github.com/shekharbandhuaushdhalaya/shekha
 
 The Phase 1–5 progress notes below retain the broader implementation history: shared UI/accessibility and responsive-system work; dashboard/navigation permissions, financial and inventory analytics and reconciliation; stock-transfer/stocktake, raw-material processing, product specifications, job-work, BMR signatures, deviations/CAPA, equipment calibration/maintenance, CoA approval, supplier/stability/retention controls; and CRM, customer/vendor, quotation and sales-order safeguards. Those notes distinguish implemented work from outstanding manual verification, operational sign-off and unfinished audits. Phase 6–8 items remain backlog unless explicitly marked as progress.
 
-### Validation status for the current head
+### Validation status for the current delivery
 
-- The immediately preceding operator-training change at `dbc0bb77cabb263bc17623026d38dc83577b22ae` passed push and pull-request backend lint/tests, frontend typecheck/build, both dependency audits, Gitleaks and CodeQL.
-- The current quality-audit head `371bb507a3c364631144dfe2965bf5ecc344f179` has push and pull-request workflows running. Backend lint/tests, frontend build, dependency audits, Gitleaks and CodeQL must all complete successfully before this head is marked green.
-- CI is the validation source of truth for MongoDB-backed tests. Do not mark this head complete based on queued or in-progress jobs.
+- Batch QR feature code commit `ec75d635d0a81146d685b747c683640952a54a05` passed both push and pull-request workflows: backend ESLint/Jest, frontend TypeScript checks/unit tests/web export, backend and frontend dependency audits, Gitleaks and CodeQL.
+- The follow-up roadmap-only commit records the delivered behavior and deployment prerequisites. CI is still required on that exact documentation commit before the branch head is called green.
+- PR #109 remains open and unmerged. No changes are being made to `main`.
 
 ## Delivery rules
 - Work only on `project/complete-improvement-roadmap` until explicitly directed otherwise.
@@ -76,7 +76,7 @@ Progress (2026-12-04): Raw-material cleaning/pre-processing now validates cleane
 - Keep the full manufacturing genealogy, pinned BOM/formula, QC evidence, approvals, and dispatch/recall history behind authenticated role-based access. Public verification must be tenant-safe, use an opaque unguessable token rather than a raw batch number, and support revocation/status changes.
 - Add regression coverage for the QC/release gate, stable QR identity on reprint, public-field allowlisting, invalid/revoked tokens, tenant isolation, and BMR label rendering. Treat batch-level QR as batch verification, not proof that an individual pack is genuine; pack-level unique serialisation remains a separate future enhancement.
 
-Progress (2026-12-05): Batch QR traceability implementation is in progress. The control is post-QC approval plus independent market release before a permanent batch QR is issued; the QR verification label is attached to the BMR, and public scan output is restricted to medicine/batch/manufacturer allowlisted details. Internal formula, supplier genealogy, costing and dispatch destinations remain private. Reprints reuse the same tenant-bound QR identity; QR revocation is a controlled QA action. Public scans increment an aggregate scan counter and last-scanned timestamp without retaining consumer IP addresses or device identifiers. Implementation and CI validation are pending in this commit.
+Implemented (2026-12-05): Batch-level QR traceability is now implemented. A permanent tenant-bound QR is issued automatically after independent QC approval and market release; the BMR preview and web/native print output include the batch-number verification label. The public scan page is reachable without login but remains tenant-scoped, and displays allowlisted medicine, composition, indications, manufacturer/licence and batch-date details. It warns for recalled, revoked, expired or unreleased batches. Internal BOM/formula snapshots, supplier genealogy, costing and customer destinations remain private. Reprints reuse the same QR identity. QA can permanently revoke a QR with an authenticated actor and reason. Public scans update aggregate scan count and last-scanned time without recording consumer IP/device identifiers or changing the batch's manufacturing updatedAt version. Regression tests cover eligibility gates, token stability, public-data privacy, recall status, malformed tokens and scan telemetry. Push and pull-request CI passed on feature-code commit `ec75d635d0a81146d685b747c683640952a54a05` (backend lint/Jest, frontend typecheck/tests/web export, dependency audits, Gitleaks and CodeQL). Before production use, set `PUBLIC_APP_URL` to the deployed public web origin and ensure `PUBLIC_FIRM_ID` points to the public tenant; keep `JWT_SECRET` stable so issued QR identities remain valid. This is batch-level verification, not per-pack serialisation.
 
 - [ ] Products: simplify product forms, ingredient selection, units, recipes/BOM, variants, SKU/barcode, documents, and product history.
 - [ ] Inventory: clarify available/reserved/quarantined stock, warehouse/batch views, stock ledger, transfers, stocktakes, reconciliation, reorder and expiry alerts.
