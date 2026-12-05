@@ -10,7 +10,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { createPaymentAndAllocate, allocateExistingPayment, reversePayment } = require('../../services/paymentPostingService');
 const idempotency = require('../../middleware/requiredIdempotency');
-const { getInvoiceAgeMetrics } = require('../../services/invoiceAgingService');
+const { getInvoiceAgeMetrics, buildInvoiceAgingReport } = require('../../services/invoiceAgingService');
 const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
 const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
 
@@ -251,171 +251,71 @@ router.delete('/:id', authorize('payment:create'), idempotency, async (req, res)
   }
 });
 
-// GET /api/payments/ageing & GET /api/payments/receivables/ageing — Calculate receivable ageing brackets for B2B invoices
+// GET /api/payments/ageing & GET /api/payments/receivables/ageing — customer receivables ageing.
 router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async (req, res) => {
   try {
-    const Invoice = require('../../models/Invoice');
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
     const { from, to } = req.query;
     if ((from && !to) || (!from && to)) {
       return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
     }
-    let invoiceDateFilter = {};
+    const dateFilter = {};
     if (from && to) {
       const fromDate = new Date(from);
       const toDate = new Date(to);
       if (!Number.isFinite(fromDate.getTime()) || !Number.isFinite(toDate.getTime()) || fromDate > toDate) {
         return res.status(400).json({ error: 'A valid invoice date range is required', code: 'INVALID_DATE_RANGE' });
       }
-      invoiceDateFilter = { date: { $gte: fromDate, $lte: toDate } };
+      dateFilter.date = { $gte: fromDate, $lte: toDate };
     }
-    const unpaidInvoices = await Invoice.find({
-      type: 'sale',
-      isFinalized: true,
-      status: { $ne: 'paid' },
-      ...invoiceDateFilter
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = paginated ? Number(req.query.page || 1) : null;
+    const limit = Number(req.query.limit || 50);
+    if (paginated && (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)) {
+      return res.status(400).json({ error: 'Page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_PAGINATION' });
+    }
+    const invoices = await Invoice.find({
+      type: 'sale', isFinalized: true, status: { $nin: ['paid', 'cancelled', 'Cancelled'] }, ...dateFilter
     }).sort({ date: -1 }).lean();
-
-    const now = new Date();
-    const brackets = {
-      notDue: 0,
-      b0_30: 0,
-      b31_60: 0,
-      b61_90: 0,
-      b90_plus: 0,
-      totalOutstanding: 0
-    };
-
-    const customerMap = {};
-
-    unpaidInvoices.forEach(inv => {
-      const outstanding = Math.max(0, (inv.amount || 0) - (inv.amountPaid || 0));
-      if (outstanding <= 0) return;
-
-      brackets.totalOutstanding += outstanding;
-
-      const age = getInvoiceAgeMetrics(inv, now);
-      const diffDays = age.daysOverdue;
-      const bracket = age.label;
-      brackets[age.bucket] += outstanding;
-
-      const custName = inv.customerName || 'Walk-in Customer';
-      if (!customerMap[custName]) {
-        customerMap[custName] = {
-          customerName: custName,
-          totalOutstanding: 0,
-          notDue: 0,
-          b0_30: 0,
-          b31_60: 0,
-          b61_90: 0,
-          b90_plus: 0,
-          invoices: []
-        };
-      }
-      customerMap[custName].totalOutstanding += outstanding;
-      if (age.bucket === 'notDue') customerMap[custName].notDue += outstanding;
-      else if (age.bucket === 'b0_30') customerMap[custName].b0_30 += outstanding;
-      else if (age.bucket === 'b31_60') customerMap[custName].b31_60 += outstanding;
-      else if (age.bucket === 'b61_90') customerMap[custName].b61_90 += outstanding;
-      else if (age.bucket === 'b90_plus') customerMap[custName].b90_plus += outstanding;
-
-      customerMap[custName].invoices.push({
-        _id: inv._id,
-        invoiceNo: inv.invoiceNo,
-        date: inv.date,
-        dueDate: inv.dueDate || inv.date,
-        amount: inv.amount,
-        amountPaid: inv.amountPaid || 0,
-        balanceDue: outstanding,
-        daysOld: age.daysOld,
-        daysOverdue: age.daysOverdue,
-        bracket
-      });
-    });
-
-    const customers = Object.values(customerMap).sort((a, b) => b.totalOutstanding - a.totalOutstanding);
-    if (!paginated) return res.json({ summary: brackets, customers });
-    const total = customers.length;
-    res.json({
-      summary: brackets,
-      customers: customers.slice((page - 1) * limit, page * limit),
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    });
+    return res.json(buildInvoiceAgingReport(invoices, {
+      partyType: 'Customer', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit
+    }));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Receivables ageing failed:', err);
+    return res.status(500).json({ error: 'Unable to calculate receivables ageing' });
   }
 });
 
-// GET /api/payments/payables/ageing — Calculate payables ageing brackets for vendor purchase invoices
+// GET /api/payments/payables/ageing — vendor payables ageing.
 router.get('/payables/ageing', authorize('payment:view'), async (req, res) => {
   try {
-    const Invoice = require('../../models/Invoice');
-    const unpaidPurchaseInvoices = await Invoice.find({
-      type: 'purchase',
-      isFinalized: true,
-      status: { $ne: 'paid' }
-    }).sort({ date: -1 }).lean();
-
-    const now = new Date();
-    const brackets = {
-      notDue: 0,
-      b0_30: 0,
-      b31_60: 0,
-      b61_90: 0,
-      b90_plus: 0,
-      totalOutstanding: 0
-    };
-
-    const vendorMap = {};
-
-    unpaidPurchaseInvoices.forEach(inv => {
-      const totalAmt = inv.nettTotal || inv.amount || 0;
-      const outstanding = Math.max(0, totalAmt - (inv.amountPaid || 0));
-      if (outstanding <= 0) return;
-
-      brackets.totalOutstanding += outstanding;
-
-      const age = getInvoiceAgeMetrics(inv, now);
-      const diffDays = age.daysOverdue;
-      const bracket = age.label;
-      brackets[age.bucket] += outstanding;
-
-      const vName = inv.partyName || inv.vendorName || inv.supplierName || 'Vendor';
-      if (!vendorMap[vName]) {
-        vendorMap[vName] = {
-          vendorName: vName,
-          totalOutstanding: 0,
-          notDue: 0, b0_30: 0, b31_60: 0, b61_90: 0, b90_plus: 0,
-          invoices: []
-        };
+    const { from, to } = req.query;
+    if ((from && !to) || (!from && to)) {
+      return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
+    }
+    const dateFilter = {};
+    if (from && to) {
+      const fromDate = new Date(from);
+      const toDate = new Date(to);
+      if (!Number.isFinite(fromDate.getTime()) || !Number.isFinite(toDate.getTime()) || fromDate > toDate) {
+        return res.status(400).json({ error: 'A valid invoice date range is required', code: 'INVALID_DATE_RANGE' });
       }
-      vendorMap[vName].totalOutstanding += outstanding;
-      vendorMap[vName][age.bucket] += outstanding;
-      vendorMap[vName].invoices.push({
-        _id: inv._id,
-        invoiceNo: inv.invoiceNo,
-        date: inv.date,
-        dueDate: inv.dueDate || inv.date,
-        amount: totalAmt,
-        amountPaid: inv.amountPaid || 0,
-        balanceDue: outstanding,
-        daysOld: age.daysOld,
-        daysOverdue: age.daysOverdue,
-        bracket
-      });
-    });
-
-    res.json({
-      summary: brackets,
-      vendors: Object.values(vendorMap).sort((a, b) => b.totalOutstanding - a.totalOutstanding)
-    });
+      dateFilter.date = { $gte: fromDate, $lte: toDate };
+    }
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = paginated ? Number(req.query.page || 1) : null;
+    const limit = Number(req.query.limit || 50);
+    if (paginated && (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)) {
+      return res.status(400).json({ error: 'Page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_PAGINATION' });
+    }
+    const invoices = await Invoice.find({
+      type: 'purchase', isFinalized: true, status: { $nin: ['paid', 'cancelled', 'Cancelled'] }, ...dateFilter
+    }).sort({ date: -1 }).lean();
+    return res.json(buildInvoiceAgingReport(invoices, {
+      partyType: 'Vendor', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit
+    }));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Payables ageing failed:', err);
+    return res.status(500).json({ error: 'Unable to calculate payables ageing' });
   }
 });
 
