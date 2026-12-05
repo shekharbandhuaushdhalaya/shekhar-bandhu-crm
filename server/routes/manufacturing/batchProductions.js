@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const BatchProduction = require('../../models/BatchProduction');
 const ProductionPlan = require('../../models/ProductionPlan');
 const { transferPlanReservations } = require('../../services/productionPlanReservationService');
@@ -3084,7 +3085,8 @@ router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempoten
       return res.status(400).json({ error: 'Expected yield must be positive and job-work charges must be non-negative', code: 'INVALID_JOB_WORK_QUANTITY' });
     }
     if (jobWorkerId) {
-      const vendor = await Vendor.findById(jobWorkerId).select('_id').lean();
+      const vendorId = new mongoose.Types.ObjectId(jobWorkerId);
+      const vendor = await Vendor.findOne({ _id: vendorId }).select('_id').lean();
       if (!vendor) return res.status(400).json({ error: 'Selected job worker vendor does not exist', code: 'JOB_WORKER_NOT_FOUND' });
     }
 
