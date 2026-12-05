@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { AppTextInput } from '../components/AppTextInput';
+import { FormField } from '../components/FormField';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Print from 'expo-print';
 import { api, getApiBaseUrl } from '../utils/api';
@@ -156,8 +158,10 @@ export default function PackSerialisationScreen() {
       <View style={card}>
         <Text style={{ color: colors.text.primary, fontWeight: '700', marginBottom: 6 }}>QA serial revocation</Text>
         <Text style={{ color: colors.text.secondary, marginBottom: 8 }}>Use only for a documented QA decision. Revocation is permanent and the public scan will show the revoked status.</Text>
-        <TextInput value={revokeReason} onChangeText={setRevokeReason} placeholder="Reason (10–500 characters)" placeholderTextColor={colors.text.secondary}
-          multiline style={{ minHeight: 64, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, color: colors.text.primary, textAlignVertical: 'top' }} />
+        <FormField label="QA revocation reason" description="Enter 10–500 characters documenting the QA decision.">
+          <AppTextInput value={revokeReason} onChangeText={setRevokeReason} placeholder="Reason (10–500 characters)"
+            multiline style={{ minHeight: 64, padding: 10, textAlignVertical: 'top' }} />
+        </FormField>
       </View>
       {loading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
