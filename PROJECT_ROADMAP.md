@@ -2,6 +2,30 @@
 
 This roadmap is the implementation backlog for Shekhar Bandhu CRM. Work is delivered incrementally, with each phase reviewed and tested before moving on. Existing features are not assumed to be broken merely because they appear in this list; each item must be audited before changing it.
 
+## Latest delivery log — 2026-12-05
+
+Current working branch: `project/complete-improvement-roadmap`  
+Current recorded head: `371bb507a3c364631144dfe2965bf5ecc344f179`  
+Tracking pull request: [#109](https://github.com/shekharbandhuaushdhalaya/shekhar-bandhu-crm/pull/109) — intentionally open and unmerged. No changes are being made to `main`.
+
+### Recently completed manufacturing and compliance changes
+
+- **Retention-sample disposal:** disposal is limited to samples whose retention period has expired and requires a supported method, named witness, substantive notes, and an authenticated officer. The state change is conditional on the sample remaining stored and expired, and structured disposal evidence is retained. Regression coverage includes premature/repeated/concurrent disposal and missing evidence.
+- **Stability studies:** list filters, study duration/shelf-life/evidence fields, product/batch relationships, accelerated-study parent/follow-up eligibility, dates, and duplicate closure are validated. Conditional state transitions protect follow-up closure. Route and schema regression tests cover the lifecycle.
+- **Supplier qualification intake and review:** raw-material references and evidence documents are bounded; duplicate/malformed IDs and overlong evidence fields/findings are rejected rather than truncated. Listing filters, vendor/material IDs, status and result count are validated. Independent review rejects malformed qualification IDs, future audit dates and overlong notes. Schema limits and regression tests accompany these changes.
+- **Operator training evidence:** the schema now persists recorder/reviewer identity, verification disposition/time and bounded review notes, with optimistic concurrency. Creation requires a valid operator, topic, training/expiry dates and certificate evidence; listing filters and pagination are validated; verification requires an independent reviewer and current evidence. Regression tests cover malformed IDs, oversized fields and unsupported filters.
+- **Internal quality audits:** listing filters and pagination are validated; audit creation validates schedule, unique auditor IDs, scope and finding content/count; updates enforce allowed status transitions and completion-date consistency; completed audits cannot be reopened or edited. The legacy quality-audit training endpoint now applies the canonical training endpoint's authenticated-recorder, operator, certificate-evidence, date and pending-verification requirements. Regression tests cover filter injection, invalid auditors, oversized findings, completion/reopening and legacy training intake.
+
+### Other roadmap work already recorded in the phase sections
+
+The Phase 1–5 progress notes below retain the broader implementation history: shared UI/accessibility and responsive-system work; dashboard/navigation permissions, financial and inventory analytics and reconciliation; stock-transfer/stocktake, raw-material processing, product specifications, job-work, BMR signatures, deviations/CAPA, equipment calibration/maintenance, CoA approval, supplier/stability/retention controls; and CRM, customer/vendor, quotation and sales-order safeguards. Those notes distinguish implemented work from outstanding manual verification, operational sign-off and unfinished audits. Phase 6–8 items remain backlog unless explicitly marked as progress.
+
+### Validation status for the current head
+
+- The immediately preceding operator-training change at `dbc0bb77cabb263bc17623026d38dc83577b22ae` passed push and pull-request backend lint/tests, frontend typecheck/build, both dependency audits, Gitleaks and CodeQL.
+- The current quality-audit head `371bb507a3c364631144dfe2965bf5ecc344f179` has push and pull-request workflows running. Backend lint/tests, frontend build, dependency audits, Gitleaks and CodeQL must all complete successfully before this head is marked green.
+- CI is the validation source of truth for MongoDB-backed tests. Do not mark this head complete based on queued or in-progress jobs.
+
 ## Delivery rules
 - Work only on `project/complete-improvement-roadmap` until explicitly directed otherwise.
 - Do not merge to `main` without explicit approval.
