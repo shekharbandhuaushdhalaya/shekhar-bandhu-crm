@@ -35,10 +35,11 @@ const equipmentSchema = new mongoose.Schema({
   }],
   maintenanceLogs: [{
     maintainedOn: { type: Date, default: Date.now },
-    maintainedBy: String,
+    maintainedBy: { type: String, trim: true },
+    maintainedByUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     type: { type: String, enum: ['preventive', 'breakdown', 'routine'], default: 'preventive' },
-    details: String,
-    cost: Number
+    details: { type: String, trim: true },
+    cost: { type: Number, min: 0, default: 0 }
   }]
 }, { timestamps: true, optimisticConcurrency: true });
 
