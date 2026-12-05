@@ -820,7 +820,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
 
       expect(res.status).toBe(409);
-      expect(res.body.code).toBe('QC_DEVIATION_OPEN');
+      expect(res.body.code).toBe('BATCH_DEVIATION_OPEN');
       expect(res.body.deviations[0].deviationNo).toBe('DEV-00001');
       expect(batch.save).not.toHaveBeenCalled();
     });

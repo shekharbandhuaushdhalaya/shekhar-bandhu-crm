@@ -247,8 +247,26 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     const InventoryEntry = require('../../models/InventoryEntry');
 
     const { from, to, snapshotDate } = req.query;
-    if (snapshotDate && (typeof snapshotDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(snapshotDate) || Number.isNaN(Date.parse(snapshotDate)) || new Date(snapshotDate).toISOString().slice(0, 10) !== snapshotDate)) {
-      return res.status(400).json({ error: 'snapshotDate must be a valid YYYY-MM-DD date', code: 'INVALID_SNAPSHOT_DATE' });
+    let snapshotDateKey = null;
+    if (snapshotDate !== undefined) {
+      if (typeof snapshotDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(snapshotDate)) {
+        return res.status(400).json({ error: 'snapshotDate must be a valid YYYY-MM-DD date', code: 'INVALID_SNAPSHOT_DATE' });
+      }
+      const [yearPart, monthPart, dayPart] = snapshotDate.split('-').map(part => Number.parseInt(part, 10));
+      const parsedSnapshotDate = new Date(0);
+      parsedSnapshotDate.setUTCHours(0, 0, 0, 0);
+      parsedSnapshotDate.setUTCFullYear(yearPart, monthPart - 1, dayPart);
+      if (!Number.isFinite(parsedSnapshotDate.getTime()) ||
+          parsedSnapshotDate.getUTCFullYear() !== yearPart ||
+          parsedSnapshotDate.getUTCMonth() !== monthPart - 1 ||
+          parsedSnapshotDate.getUTCDate() !== dayPart) {
+        return res.status(400).json({ error: 'snapshotDate must be a valid YYYY-MM-DD date', code: 'INVALID_SNAPSHOT_DATE' });
+      }
+      snapshotDateKey = [
+        String(parsedSnapshotDate.getUTCFullYear()).padStart(4, '0'),
+        String(parsedSnapshotDate.getUTCMonth() + 1).padStart(2, '0'),
+        String(parsedSnapshotDate.getUTCDate()).padStart(2, '0')
+      ].join('-');
     }
     if ((from && !to) || (!from && to)) {
       return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
@@ -307,8 +325,8 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
       .select('dateString netRawMaterialValue netFinishedGoodsValue totalValuation')
       .lean();
     let selectedStockSnapshot = null;
-    if (snapshotDate) {
-      selectedStockSnapshot = await InventorySnapshot.findOne({ dateString: snapshotDate }).lean();
+    if (snapshotDateKey) {
+      selectedStockSnapshot = await InventorySnapshot.findOne({ dateString: snapshotDateKey }).lean();
       if (!selectedStockSnapshot) {
         return res.status(404).json({ error: 'No stock valuation snapshot exists for that date', code: 'SNAPSHOT_NOT_FOUND' });
       }

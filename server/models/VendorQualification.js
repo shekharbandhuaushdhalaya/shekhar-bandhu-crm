@@ -17,10 +17,10 @@ const vendorQualificationSchema = new mongoose.Schema({
   verifiedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   verifiedByName: { type: String, default: '' },
   verifiedAt: { type: Date, default: null },
-  verificationNotes: { type: String, default: '' },
+  verificationNotes: { type: String, default: '', maxlength: 2000 },
   // A score is optional evidence; never infer a perfect score when no assessment was recorded.
   gmpComplianceScore: { type: Number, default: null, min: 0, max: 100 },
-  findings: { type: String, default: '' },
+  findings: { type: String, default: '', maxlength: 4000 },
   rawMaterialIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'RawMaterial' }],
   documents: [{ name: String, url: String, uploadedAt: { type: Date, default: Date.now } }]
 }, { timestamps: true });

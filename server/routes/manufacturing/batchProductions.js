@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const BatchProduction = require('../../models/BatchProduction');
 const ProductionPlan = require('../../models/ProductionPlan');
 const { transferPlanReservations } = require('../../services/productionPlanReservationService');
@@ -22,8 +23,11 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const MaterialDispensing = require('../../models/MaterialDispensing');
 const Vendor = require('../../models/Vendor');
+const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
+const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDeviationReleaseGate');
 
 const router = express.Router();
+const { createBatchVerificationQr } = require('../../services/batchVerificationQr');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
   const productId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
@@ -236,6 +240,38 @@ function getMaterialGenealogyIssues(batch, dispensingRecords = []) {
   return [...new Set(issues)];
 }
 
+function getMaterialConsumptionVariances(batch) {
+  const formula = batch.bomSnapshot && batch.bomSnapshot.ingredients;
+  if (!Array.isArray(formula) || formula.length === 0) return [];
+  const consumed = Array.isArray(batch.ingredientsConsumed) ? batch.ingredientsConsumed : [];
+  const grouped = new Map();
+  formula.forEach((ingredient, ingredientIndex) => {
+    if (ingredient.itemType === 'packaging') return;
+    const materialId = ingredient.rawMaterialId && ingredient.rawMaterialId._id ? String(ingredient.rawMaterialId._id) : String(ingredient.rawMaterialId || '');
+    if (!materialId) return;
+    const stageName = String(ingredient.stageName || '').trim();
+    const stageIndex = stageName ? (batch.stages || []).findIndex(stage => String(stage.name || '').trim().toLowerCase() === stageName.toLowerCase()) : 0;
+    if (stageIndex < 0) return;
+    const basis = Number(batch.bomSnapshot.formulationBasis || 100);
+    const expected = ingredient.qtyRequiredForBatch !== undefined && ingredient.qtyRequiredForBatch !== null ? Number(ingredient.qtyRequiredForBatch) : Number(ingredient.qtyRequired || 0) * (basis > 0 ? Number(batch.plannedQty) / basis : 0);
+    if (!Number.isFinite(expected) || expected <= 0) return;
+    const key = materialId + ':' + stageIndex;
+    const line = grouped.get(key) || { ingredientIndex, stageName: (batch.stages || [])[stageIndex]?.name || stageName || 'Unassigned', plannedQty: 0, actualQty: 0 };
+    line.plannedQty += expected;
+    grouped.set(key, line);
+  });
+  for (const item of consumed) {
+    const materialId = item.rawMaterialId && item.rawMaterialId._id ? String(item.rawMaterialId._id) : String(item.rawMaterialId || '');
+    const line = grouped.get(materialId + ':' + Number(item.stageIndex));
+    const actual = Number(item.qtyConsumed);
+    if (line && Number.isFinite(actual) && actual > 0) line.actualQty += actual;
+  }
+  return [...grouped.values()].map(line => {
+    const varianceQty = line.actualQty - line.plannedQty;
+    const variancePercent = line.plannedQty > 0 ? (varianceQty / line.plannedQty) * 100 : 0;
+    return { ingredientIndex: line.ingredientIndex, stageName: line.stageName, plannedQty: Number(line.plannedQty.toFixed(4)), actualQty: Number(line.actualQty.toFixed(4)), varianceQty: Number(varianceQty.toFixed(4)), variancePercent: Number(variancePercent.toFixed(2)), status: Math.abs(varianceQty) <= 0.0001 ? 'on_plan' : (varianceQty > 0 ? 'over' : 'under') };
+  });
+}
 
 
 function materialGenealogyIssueCodes(issues) {
@@ -310,6 +346,8 @@ router.get('/reconciliation/material-consumption', authorize('manufacturing:view
       const issueCodes = materialGenealogyIssueCodes(issues);
       return issueCodes.length ? [{ batchNo: batch.batchNo, issueCodes, issueCount: issues.length }] : [];
     });
+    const consumptionVariances = batches.map(batch => ({ batchNo: batch.batchNo, lines: getMaterialConsumptionVariances(batch) })).filter(batch => batch.lines.length > 0);
+    const varianceLineCount = consumptionVariances.reduce((sum, batch) => sum + batch.lines.filter(line => line.status !== 'on_plan').length, 0);
     const discrepancyCount = discrepancies.reduce((sum, item) => sum + item.issueCount, 0);
     const truncated = batches.length === limit;
     res.json({
@@ -318,6 +356,8 @@ router.get('/reconciliation/material-consumption', authorize('manufacturing:view
       reconciledBatches: batches.length - discrepancies.length,
       discrepancyBatches: discrepancies.length,
       discrepancyCount,
+      consumptionVariances,
+      varianceLineCount,
       truncated,
       discrepancies
     });
@@ -2022,6 +2062,23 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       return res.status(400).json({ error: 'Every skipped critical manufacturing stage requires a documented reason before market release' });
     }
     if (criticalStages.some(s => s.status === 'completed' && !s.isDualSigned)) return res.status(400).json({ error: 'Every completed critical manufacturing stage must have independent Chemist and QA signatures' });
+    // Calibration may expire after a manufacturing stage is completed; re-check
+    // the live equipment record at release rather than trusting the stage snapshot.
+    const equipmentStages = criticalStages.filter(stage => stage.equipmentId);
+    if (equipmentStages.length) {
+      const Equipment = require('../../models/Equipment');
+      for (const stage of equipmentStages) {
+        const equipment = await Equipment.findById(stage.equipmentId).lean();
+        if (!equipment || equipment.status !== 'active' || !hasCurrentVerifiedCalibration(equipment, new Date())) {
+          return res.status(409).json({
+            error: 'Current, independently verified equipment calibration evidence is required at market release',
+            code: 'EQUIPMENT_CALIBRATION_STALE',
+            stageName: stage.name || '',
+            equipmentId: String(stage.equipmentId)
+          });
+        }
+      }
+    }
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
     const LineClearance = require('../../models/LineClearance');
     const spec = batch.qcSpecificationId ? await ProductQualitySpecification.findById(batch.qcSpecificationId).lean() : null;
@@ -2076,15 +2133,13 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       missingEvidence: packagingIssues
     });
     const DeviationCapa = require('../../models/DeviationCapa');
-    const openQcDeviations = await DeviationCapa.find({
-      batchId: batch._id, deviationType: 'qc_failure', status: { $ne: 'closed' }
-    }).lean();
-    if (openQcDeviations.length) return res.status(409).json({
-      error: 'Open QC failure Deviation/CAPA records must be independently verified and closed before market release',
-      code: 'QC_DEVIATION_OPEN',
-      deviations: openQcDeviations.map(deviation => ({
-        id: deviation._id, deviationNo: deviation.deviationNo, sourceTestCode: deviation.sourceTestCode || ''
-      }))
+    const openBatchDeviations = getOpenBatchDeviationReleaseSummary(await DeviationCapa.find({
+      batchId: batch._id, status: { $ne: 'closed' }
+    }).lean());
+    if (openBatchDeviations.length) return res.status(409).json({
+      error: 'All batch-linked deviations and CAPA records must be independently verified and closed before market release',
+      code: 'BATCH_DEVIATION_OPEN',
+      deviations: openBatchDeviations
     });
     for (const phase of ['manufacturing', 'filling', 'packing']) {
       const c = clearances.find(x => x.phase === phase);
@@ -2104,12 +2159,26 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
         $or: [{ releasedBy: null }, { releasedBy: { $exists: false } }]
       }).session(session);
       if (!current) throw Object.assign(new Error('Batch was released or changed concurrently; refresh and retry'), { code: 'BATCH_RELEASE_CONFLICT' });
-      const openQcDeviationsInTransaction = await DeviationCapa.find({
-        batchId: current._id, deviationType: 'qc_failure', status: { $ne: 'closed' }
-      }).session(session).lean();
-      if (openQcDeviationsInTransaction.length) {
-        throw Object.assign(new Error('Open QC failure Deviation/CAPA records must be independently verified and closed before market release'), {
-          code: 'QC_DEVIATION_OPEN'
+      // Re-read mutable equipment evidence in the same transaction as release.
+      // The preflight check gives a fast, specific response; this second check
+      // prevents a calibration update completed before the release transaction
+      // from being missed between preflight and the inventory-release write.
+      const Equipment = require('../../models/Equipment');
+      const equipmentStagesInTransaction = (current.stages || []).filter(stage => stage.equipmentId);
+      for (const stage of equipmentStagesInTransaction) {
+        const equipment = await Equipment.findById(stage.equipmentId).session(session).lean();
+        if (!equipment || equipment.status !== 'active' || !hasCurrentVerifiedCalibration(equipment, releasedAt)) {
+          throw Object.assign(new Error('Current, independently verified equipment calibration evidence is required at market release'), {
+            code: 'EQUIPMENT_CALIBRATION_STALE'
+          });
+        }
+      }
+      const openBatchDeviationsInTransaction = getOpenBatchDeviationReleaseSummary(await DeviationCapa.find({
+        batchId: current._id, status: { $ne: 'closed' }
+      }).session(session).lean());
+      if (openBatchDeviationsInTransaction.length) {
+        throw Object.assign(new Error('All batch-linked deviations and CAPA records must be independently verified and closed before market release'), {
+          code: 'BATCH_DEVIATION_OPEN'
         });
       }
       current.releasedBy = req.user.id;
@@ -2130,7 +2199,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
 
     res.json(batch);
   } catch (err) {
-    res.status(['BATCH_RELEASE_CONFLICT', 'QC_DEVIATION_OPEN'].includes(err.code) ? 409 : 500).json({ error: err.message, code: err.code });
+    res.status(['BATCH_RELEASE_CONFLICT', 'BATCH_DEVIATION_OPEN', 'EQUIPMENT_CALIBRATION_STALE'].includes(err.code) ? 409 : 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -2402,6 +2471,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       .populate('ingredientsConsumed.rawMaterialId')
       .lean();
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
+    const batchVerificationQr = await createBatchVerificationQr(batch);
 
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const SystemSettings = require('../../models/SystemSettings');
@@ -2561,6 +2631,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       missingEvidence,
       generatedAt: new Date().toISOString(),
       batchNo: batch.batchNo || null,
+      batchVerificationQr,
       hasUnverifiedReferences,
       unverifiedIngredients,
       missingPharmacopoeiaReferences,
@@ -3084,7 +3155,8 @@ router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempoten
       return res.status(400).json({ error: 'Expected yield must be positive and job-work charges must be non-negative', code: 'INVALID_JOB_WORK_QUANTITY' });
     }
     if (jobWorkerId) {
-      const vendor = await Vendor.findById(jobWorkerId).select('_id').lean();
+      const vendorId = new mongoose.Types.ObjectId(jobWorkerId);
+      const vendor = await Vendor.findOne({ _id: vendorId }).select('_id').lean();
       if (!vendor) return res.status(400).json({ error: 'Selected job worker vendor does not exist', code: 'JOB_WORKER_NOT_FOUND' });
     }
 
@@ -3244,6 +3316,27 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
     await AuditLog.create({ action: `BMR_STAGE_${role.toUpperCase()}_ESIGN`, module: 'manufacturing', user: userId, userName, details: `${role} electronic signature recorded for Batch ${signedBatch.batchNo}, Stage '${signedStage.name}'. Hash: ${hash}`, entityId: signedBatch._id, entityType: 'BatchProduction' }).catch(() => { });
     res.json({ success: true, stage: signedStage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${signedStage.name}' is now dual-signed.` });
   } catch (e) { res.status(500).json({ error: e.message, code: e.code || 'BMR_SIGNATURE_FAILED' }); }
+});
+
+
+ // Permanently revoke an issued public batch QR after a controlled QA decision.
+router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempotency, async (req, res) => {
+  try {
+    const reason = String(req.body?.reason || '').trim();
+    if (reason.length < 10 || reason.length > 500) return res.status(400).json({ error: 'A revocation reason of 10–500 characters is required', code: 'BATCH_QR_REVOCATION_REASON_REQUIRED' });
+    if (!req.user?.id || !req.user?.name) return res.status(401).json({ error: 'Authenticated QA releaser identity is required' });
+    const batch = await BatchProduction.findById(req.params.id).select('+batchVerification.tokenHash');
+    if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
+    if (!batch.batchVerification?.tokenHash) return res.status(409).json({ error: 'No batch verification QR has been issued', code: 'BATCH_QR_NOT_ISSUED' });
+    if (batch.batchVerification.revokedAt) return res.status(409).json({ error: 'Batch verification QR is already revoked', code: 'BATCH_QR_ALREADY_REVOKED' });
+    const revokedAt = new Date();
+    const updated = await BatchProduction.findOneAndUpdate({ _id: batch._id, updatedAt: batch.updatedAt, 'batchVerification.tokenHash': batch.batchVerification.tokenHash, 'batchVerification.revokedAt': null }, { $set: { 'batchVerification.revokedAt': revokedAt, 'batchVerification.revokedBy': req.user.id, 'batchVerification.revocationReason': reason } }, { new: true, runValidators: true });
+    if (!updated) return res.status(409).json({ error: 'Batch QR changed concurrently; reload before retrying', code: 'BATCH_QR_REVOCATION_CONFLICT' });
+    req.io?.emit('mfg_batch_qr_revoked', { batchNo: updated.batchNo, revokedAt });
+    return res.json({ success: true, batchNo: updated.batchNo, revokedAt });
+  } catch (err) {
+    return res.status(500).json({ error: 'Unable to revoke batch QR', code: 'BATCH_QR_REVOCATION_FAILED' });
+  }
 });
 
 module.exports = router;

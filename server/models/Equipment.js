@@ -35,10 +35,17 @@ const equipmentSchema = new mongoose.Schema({
   }],
   maintenanceLogs: [{
     maintainedOn: { type: Date, default: Date.now },
-    maintainedBy: String,
+    maintainedBy: { type: String, trim: true },
+    maintainedByUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     type: { type: String, enum: ['preventive', 'breakdown', 'routine'], default: 'preventive' },
-    details: String,
-    cost: Number
+    details: { type: String, trim: true },
+    cost: { type: Number, min: 0, default: 0 },
+    // Existing historical entries are treated as completed; new route-created entries are explicitly open.
+    status: { type: String, enum: ['open', 'completed'], default: 'completed' },
+    completedOn: { type: Date, default: null },
+    completedBy: { type: String, default: '', trim: true },
+    completedByUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    completionNotes: { type: String, default: '', trim: true }
   }]
 }, { timestamps: true, optimisticConcurrency: true });
 

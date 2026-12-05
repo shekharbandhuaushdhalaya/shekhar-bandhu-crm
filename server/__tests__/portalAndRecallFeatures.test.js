@@ -217,24 +217,39 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
     });
 
     test('PATCH /api/retention-samples/:id/dispose records disposal method and witness', async () => {
-      const mockSave = jest.fn().mockResolvedValue(true);
-      const mockSample = {
-        _id: 'ret_1',
+      const sampleId = '507f1f77bcf86cd799439011';
+      RetentionSample.findById.mockResolvedValue({
+        _id: sampleId,
         batchNo: 'B-2023-01',
         status: 'stored',
-        save: mockSave
-      };
-      RetentionSample.findById.mockResolvedValue(mockSample);
+        retentionUntil: new Date(Date.now() - 86400000)
+      });
+      RetentionSample.findOneAndUpdate.mockResolvedValue({
+        _id: sampleId,
+        status: 'disposed',
+        disposalMethod: 'incineration',
+        witnessedBy: 'Dr. S. K. Verma QC',
+        disposalNotes: 'Destroyed under approved incineration procedure and logged'
+      });
 
       const res = await request(app)
-        .patch('/api/retention-samples/ret_1/dispose')
-        .send({ disposalMethod: 'Incineration', witnessedBy: 'Dr. S. K. Verma QC' });
+        .patch(`/api/retention-samples/${sampleId}/dispose`)
+        .send({
+          disposalMethod: 'Incineration',
+          witnessedBy: 'Dr. S. K. Verma QC',
+          disposalNotes: 'Destroyed under approved incineration procedure and logged'
+        });
 
       expect(res.status).toBe(200);
-      expect(mockSample.status).toBe('disposed');
-      expect(mockSample.disposalNotes).toContain('Method: Incineration');
-      expect(mockSample.disposalNotes).toContain('Witness: Dr. S. K. Verma QC');
-      expect(mockSave).toHaveBeenCalled();
+      expect(res.body.status).toBe('disposed');
+      expect(RetentionSample.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ _id: sampleId, status: 'stored' }),
+        expect.objectContaining({ $set: expect.objectContaining({
+          disposalMethod: 'incineration',
+          witnessedBy: 'Dr. S. K. Verma QC'
+        }) }),
+        { new: true, runValidators: true }
+      );
     });
 
     test('GET /api/recalls/:id/audit-report generates an internal traceability report without claiming statutory status', async () => {

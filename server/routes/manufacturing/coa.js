@@ -13,21 +13,21 @@ const isObjectId = value => /^[a-f0-9]{24}$/i.test(String(value || ''));
 router.get('/', authorize('quality:view'), async (req, res) => {
   try {
     const { batchNo, status, search } = req.query;
-    const filter = {};
+    let query = CertificateOfAnalysis.find();
     if (batchNo !== undefined) {
       if (typeof batchNo !== 'string' || !batchNo.trim() || batchNo.trim().length > 100) return res.status(400).json({ error: 'batchNo filter must be 1–100 characters' });
-      filter.batchNo = { $regex: escapeRegex(batchNo.trim()), $options: 'i' };
+      query = query.where('batchNo').regex(new RegExp(escapeRegex(batchNo.trim()), 'i'));
     }
     if (status !== undefined) {
-      if (!['draft', 'approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Invalid CoA status filter' });
-      filter.status = status;
+      if (typeof status !== 'string' || !['draft', 'approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Invalid CoA status filter' });
+      query = query.where('status').equals(status);
     }
     if (search !== undefined) {
       if (typeof search !== 'string' || !search.trim() || search.trim().length > 100) return res.status(400).json({ error: 'search filter must be 1–100 characters' });
-      filter.productName = { $regex: escapeRegex(search.trim()), $options: 'i' };
+      query = query.where('productName').regex(new RegExp(escapeRegex(search.trim()), 'i'));
     }
 
-    const list = await CertificateOfAnalysis.find(filter).sort({ createdAt: -1 }).limit(100).lean();
+    const list = await query.sort({ createdAt: -1 }).limit(100).lean();
     res.json(list);
   } catch (err) {
     res.status(500).json({ error: err.message });

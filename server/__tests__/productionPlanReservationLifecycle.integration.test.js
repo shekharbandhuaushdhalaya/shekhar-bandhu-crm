@@ -199,6 +199,16 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     expect(String(afterHandoff.batch.productionPlanId)).toBe(String(seeded.plan._id));
     expect(afterHandoff.batch.plannedBatchIndex).toBe(0);
 
+    const prematurePlanCompletion = await runWithTenant({ firmId: firm._id }, async () => await request(app)
+        .patch('/api/production-plans/' + seeded.plan._id + '/status')
+        .set('x-user-id', approverId.toString())
+        .set('x-user-name', 'Independent Plan Approver')
+        .send({ status: 'completed' })
+    );
+    expect(prematurePlanCompletion.status).toBe(409);
+    expect(prematurePlanCompletion.body.code).toBe('PLAN_BATCHES_NOT_COMPLETED');
+    expect((await runWithTenant({ firmId: firm._id }, () => ProductionPlan.findById(seeded.plan._id).lean())).status).toBe('in_production');
+
     const prematurePlanCancel = await runWithTenant({ firmId: firm._id }, async () => await request(app)
         .patch('/api/production-plans/' + seeded.plan._id + '/status')
         .set('x-user-id', approverId.toString())

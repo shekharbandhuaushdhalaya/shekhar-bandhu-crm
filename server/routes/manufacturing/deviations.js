@@ -12,14 +12,48 @@ const router = express.Router();
 // GET /api/manufacturing/deviations — List deviations with filters
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
+    const allowedKeys = new Set(['batchId', 'deviationType', 'status', 'page', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported deviation filter: ${unsupportedKey}`, code: 'INVALID_DEVIATION_FILTER' });
     const { batchId, deviationType, status } = req.query;
     const filter = {};
-    if (batchId) filter.batchId = batchId;
-    if (deviationType) filter.deviationType = deviationType;
-    if (status && status !== 'all') filter.status = status;
-
-    const list = await DeviationCapa.find(filter).sort({ createdAt: -1 }).lean();
-    res.json(list);
+    if (batchId !== undefined) {
+      if (typeof batchId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(batchId) || !require('mongoose').Types.ObjectId.isValid(batchId)) {
+        return res.status(400).json({ error: 'Invalid batchId filter', code: 'INVALID_DEVIATION_BATCH' });
+      }
+      filter.batchId = batchId;
+    }
+    if (deviationType !== undefined) {
+      if (typeof deviationType !== 'string' || !['qc_failure', 'abnormal_loss', 'equipment_breakdown', 'temp_excursion', 'material_mismatch', 'customer_complaint_cluster', 'other'].includes(deviationType)) {
+        return res.status(400).json({ error: 'Invalid deviation type filter', code: 'INVALID_DEVIATION_TYPE' });
+      }
+      filter.deviationType = deviationType;
+    }
+    if (status !== undefined && status !== 'all') {
+      if (typeof status !== 'string' || !['open', 'under_investigation', 'capa_assigned', 'resolved', 'closed'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid deviation status filter', code: 'INVALID_DEVIATION_STATUS' });
+      }
+      filter.status = status;
+    }
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    let page = 1, limit = 50;
+    if (paginated) {
+      const pageValue = req.query.page === undefined ? '1' : req.query.page;
+      const limitValue = req.query.limit === undefined ? '50' : req.query.limit;
+      if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) ||
+          typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue) ||
+          !Number.isSafeInteger(Number(pageValue)) || !Number.isSafeInteger(Number(limitValue)) || Number(limitValue) > 100) {
+        return res.status(400).json({ error: 'page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_DEVIATION_PAGINATION' });
+      }
+      page = Number(pageValue); limit = Number(limitValue);
+    }
+    let query = DeviationCapa.find(filter).sort({ createdAt: -1 });
+    if (!paginated) return res.json(await query.lean());
+    const [list, total] = await Promise.all([
+      query.skip((page - 1) * limit).limit(limit).lean(),
+      DeviationCapa.countDocuments(filter)
+    ]);
+    res.json({ items: list, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

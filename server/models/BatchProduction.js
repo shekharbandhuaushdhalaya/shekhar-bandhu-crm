@@ -297,6 +297,15 @@ const batchProductionSchema = new mongoose.Schema({
   productionStockPostedAt: { type: Date, default: null },
   productionStockPostedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   productionStockTransactionId: { type: String, default: undefined, trim: true },
+  batchVerification: {
+    tokenHash: { type: String, select: false },
+    issuedAt: { type: Date, default: null },
+    scanCount: { type: Number, default: 0, min: 0 },
+    lastScannedAt: { type: Date, default: null },
+    revokedAt: { type: Date, default: null },
+    revokedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    revocationReason: { type: String, default: '', maxlength: 500 }
+  },
   supportingDocuments: [
     {
       name: { type: String, required: true },
@@ -307,6 +316,7 @@ const batchProductionSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 batchProductionSchema.index({ 'ingredientsConsumed.rawMaterialEntryId': 1 });
+batchProductionSchema.index({ 'batchVerification.tokenHash': 1 }, { unique: true, partialFilterExpression: { 'batchVerification.tokenHash': { $type: 'string' } } });
 batchProductionSchema.index({ productionPlanId: 1, plannedBatchIndex: 1 }, {
   unique: true,
   partialFilterExpression: { productionPlanId: { $type: 'objectId' }, plannedBatchIndex: { $type: 'number' } }

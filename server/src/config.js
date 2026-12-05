@@ -57,6 +57,7 @@ module.exports = {
   cloudinary: { cloudName: process.env.CLOUDINARY_CLOUD_NAME || '', apiKey: process.env.CLOUDINARY_API_KEY || '', apiSecret: process.env.CLOUDINARY_API_SECRET || '' },
   twilio: { accountSid: process.env.TWILIO_ACCOUNT_SID || '', authToken: process.env.TWILIO_AUTH_TOKEN || '', whatsappNumber: process.env.TWILIO_WHATSAPP_NUMBER || '' },
   allowedOrigins,
+  publicAppUrl: (process.env.PUBLIC_APP_URL || 'https://shekhar-bandhu-crm.vercel.app').replace(/\/+$/, ''),
   trustProxy: process.env.TRUST_PROXY === 'true',
   enforceTenancy: process.env.ENFORCE_TENANCY !== 'false',
   workerPollMs: positiveInt('WORKER_POLL_MS', 2000),

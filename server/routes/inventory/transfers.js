@@ -213,7 +213,30 @@ router.patch('/:id/ship', authorize('inventory:edit'), idempotency, async (req, 
     }
     res.json({ transfer: shipped, challan: posted });
   } catch (err) {
-    await StockTransfer.updateOne({ _id: req.params.id, status: 'shipping' }, { $set: { status: 'pending' } }).catch(() => {});
+    // Do not release the lifecycle claim blindly: inventory posting may have
+    // committed before a later transfer-state write failed.
+    try {
+      const authoritative = await Challan.findOne({ stockTransferId: req.params.id });
+      if (authoritative && authoritative.inventoryPostingStatus === 'posted') {
+        await StockTransfer.updateOne(
+          { _id: req.params.id, status: 'shipping' },
+          { $set: {
+            challanId: authoritative._id,
+            challanNo: authoritative.challanNo,
+            status: 'in_transit',
+            shippedAt: authoritative.inventoryPostedAt || new Date()
+          } }
+        );
+      } else {
+        await StockTransfer.updateOne(
+          { _id: req.params.id, status: 'shipping' },
+          { $set: { status: 'pending' } }
+        );
+      }
+    } catch (recoveryError) {
+      // Keep "shipping" as a visible recovery lock if authoritative state
+      // cannot be determined. A retry must not duplicate physical movement.
+    }
     res.status(err.code === 'INSUFFICIENT_STOCK' ? 400 : (err.statusCode || 500)).json({ error: err.message, code: err.code || 'TRANSFER_SHIP_FAILED' });
   }
 });
@@ -284,7 +307,24 @@ router.patch('/:id/cancel', authorize('inventory:edit'), idempotency, async (req
       if (req.io) req.io.emit('transfer_updated', { type: 'cancelled', id: cancelled._id, challanId: cancelled.challanId });
       return res.json(cancelled);
     } catch (error) {
-      await StockTransfer.updateOne({ _id: claimed._id, status: 'cancelling' }, { $set: { status: 'in_transit' } }).catch(() => {});
+      // A reversal can commit before a subsequent transfer-state write fails.
+      // Reconcile against the authoritative Challan before releasing the claim.
+      try {
+        const authoritative = await Challan.findById(claimed.challanId);
+        if (authoritative && authoritative.inventoryPostingStatus === 'reversed') {
+          await StockTransfer.updateOne(
+            { _id: claimed._id, status: 'cancelling' },
+            { $set: { status: 'cancelled', cancelledAt: authoritative.inventoryReversedAt || new Date() } }
+          );
+        } else {
+          await StockTransfer.updateOne(
+            { _id: claimed._id, status: 'cancelling' },
+            { $set: { status: 'in_transit' } }
+          );
+        }
+      } catch (recoveryError) {
+        // Retain "cancelling" when the Challan state cannot be read safely.
+      }
       throw error;
     }
   } catch (err) { res.status(err.code === 'CHALLAN_ALREADY_REVERSED' ? 409 : (err.statusCode || 500)).json({ error: err.message, code: err.code || 'TRANSFER_CANCEL_FAILED' }); }
