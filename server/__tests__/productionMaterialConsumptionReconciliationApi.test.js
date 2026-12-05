@@ -122,6 +122,20 @@ describe('Production material consumption reconciliation API', () => {
     expect(JSON.stringify(response.body)).not.toContain('rm-2');
   });
 
+  it('returns planned-versus-actual quantities and flags over-consumption without exposing material identifiers', async () => {
+    const batch = { _id: 'batch-3', batchNo: 'B-3', status: 'completed', plannedQty: 100,
+      bomSnapshot: { formulationBasis: 100, ingredients: [{ rawMaterialId: 'rm-secret', itemType: 'formulation', qtyRequiredForBatch: 5, stageName: 'Mix' }] },
+      stages: [{ name: 'Mix' }], ingredientsConsumed: [{ rawMaterialId: 'rm-secret', rawMaterialEntryId: 'entry-3', qtyConsumed: 6, qtyWasted: 0, batchNo: 'LOT-3', stageIndex: 0, dispensingNo: 'DSP-3' }] };
+    const dispensing = { _id: 'dispensing-3', batchId: 'batch-3', batchNo: 'B-3', stageIndex: 0, stageName: 'Mix', status: 'verified', dispensedBy: 'user-1', verifiedBy: 'user-2', verifiedAt: new Date('2026-12-03T10:00:00.000Z'), dispensingNo: 'DSP-3',
+      items: [{ rawMaterialId: 'rm-secret', rawMaterialEntryId: 'entry-3', lotNo: 'LOT-3', qtyDispensed: 6, qtyWasted: 0, wastageReason: '' }] };
+    jest.spyOn(BatchProduction, 'find').mockReturnValue({ sort: jest.fn().mockReturnThis(), limit: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([batch]) });
+    jest.spyOn(MaterialDispensing, 'find').mockReturnValue({ lean: jest.fn().mockResolvedValue([dispensing]) });
+    const response = await request(app).get('/api/batch-productions/reconciliation/material-consumption');
+    expect(response.status).toBe(200);
+    expect(response.body.consumptionVariances).toEqual([{ batchNo: 'B-3', lines: [{ ingredientIndex: 0, stageName: 'Mix', plannedQty: 5, actualQty: 6, varianceQty: 1, variancePercent: 20, status: 'over' }] }]);
+    expect(response.body.varianceLineCount).toBe(1);
+    expect(JSON.stringify(response.body)).not.toContain('rm-secret');
+  });
   it('rejects invalid date ranges before querying batches', async () => {
     const batchFind = jest.spyOn(BatchProduction, 'find');
     const response = await request(app)
