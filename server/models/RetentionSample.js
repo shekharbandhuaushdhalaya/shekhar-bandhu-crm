@@ -16,6 +16,9 @@ const retentionSampleSchema = new mongoose.Schema({
   status: { type: String, enum: ['stored', 'disposed', 'used_for_investigation'], default: 'stored' },
   disposedAt: { type: Date, default: null },
   disposedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  disposedByName: { type: String, default: '', trim: true },
+  disposalMethod: { type: String, enum: ['autoclaving', 'incineration', 'chemical_disinfection', 'other', ''], default: '' },
+  witnessedBy: { type: String, default: '', trim: true, maxlength: 200 },
   disposalNotes: { type: String, default: '' }
 }, { timestamps: true });
 
