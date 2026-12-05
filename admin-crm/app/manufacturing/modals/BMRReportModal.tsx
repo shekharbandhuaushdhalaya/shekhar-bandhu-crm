@@ -27,7 +27,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
     d ? new Date(d).toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
   const handlePrintPdf = () => {
-    if (Platform.OS === 'web' && bmrReport) {
+    if (bmrReport) {
       const header = bmrReport.organizationDetails || bmrReport.ayushHeader || {};
       const manufacturingLineClearance = (bmrReport.lineClearance || []).find((record: any) => record.phase === 'manufacturing' && record.cleared === true);
       const html = `
