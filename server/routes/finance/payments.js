@@ -150,13 +150,17 @@ router.get('/ledger/:partyType/:partyId', authorize('payment:view'), async (req,
     const invoiceFilter = partyType === 'Customer' ? { customerId: partyId, type: 'sale' } : { vendorId: partyId, type: 'purchase' };
     const paymentFilter = { partyType, partyId, status: { $ne: 'reversed' } };
     if (!req.user || !req.user.canAccessCash) paymentFilter.mode = { $ne: 'cash' };
-    const [invoices, payments, notes] = await Promise.all([
+    const PartyModel = partyType === 'Customer' ? Customer : Vendor;
+    const [party, invoices, payments, notes] = await Promise.all([
+      PartyModel.findById(partyId).select('_id name company').lean(),
       Invoice.find({ ...invoiceFilter, isFinalized: true }).select('_id invoiceNo type date amount nettTotal mode status isFinalized').lean(),
       Payment.find(paymentFilter).select('_id type amount mode date status referenceNo').lean(),
       CreditNote.find({ partyType, partyId, status: 'finalized' }).select('_id type noteNo date totalAmount invoiceId status').lean(),
     ]);
+    if (!party) return res.status(404).json({ error: partyType + ' not found', code: 'PARTY_NOT_FOUND' });
     const { buildPartyLedger } = require('../../services/partyLedgerService');
-    return res.json(buildPartyLedger({ partyType, partyId, invoices, payments, notes, from: fromDate, to: toDate, page, limit, includeCash: !!(req.user && req.user.canAccessCash) }));
+    const ledger = buildPartyLedger({ partyType, partyId, invoices, payments, notes, from: fromDate, to: toDate, page, limit, includeCash: !!(req.user && req.user.canAccessCash) });
+    return res.json({ party: { id: String(party._id), name: party.company || party.name || '' }, ...ledger });
   } catch (error) {
     console.error('Party ledger failed:', error);
     return res.status(500).json({ error: 'Unable to load customer/vendor ledger' });
