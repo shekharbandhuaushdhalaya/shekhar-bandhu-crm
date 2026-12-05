@@ -1,6 +1,9 @@
 const express = require('express');
 const Recall = require('../../models/Recall');
 const Invoice = require('../../models/Invoice');
+const BatchProduction = require('../../models/BatchProduction');
+const InventoryEntry = require('../../models/InventoryEntry');
+const { withTransaction } = require('../../utils/withTransaction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
@@ -32,14 +35,33 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
       return res.status(400).json({ error: 'Batch, substantive reason, valid severity and authenticated initiator are required', code: 'RECALL_INITIATION_EVIDENCE_REQUIRED' });
     }
 
+    const normalizedBatchNo = String(batchNo).trim();
+    const productionBatch = await BatchProduction.findOne({ batchNo: normalizedBatchNo }).lean();
+    if (!productionBatch) {
+      return res.status(404).json({ error: 'Production batch not found; recall cannot be initiated without a traceable batch record', code: 'RECALL_BATCH_NOT_FOUND' });
+    }
+    if (productId && String(productId) !== String(productionBatch.productId) &&
+        !(productionBatch.plannedYields || []).some(row => String(row.productId) === String(productId)) &&
+        !(productionBatch.yields || []).some(row => String(row.productId) === String(productId))) {
+      return res.status(409).json({ error: 'Selected product does not belong to this production batch', code: 'RECALL_BATCH_PRODUCT_MISMATCH' });
+    }
+    const productIds = Array.from(new Set([
+      String(productionBatch.productId),
+      ...(productionBatch.plannedYields || []).map(row => String(row.productId)),
+      ...(productionBatch.yields || []).map(row => String(row.productId))
+    ]));
+    const stockFilter = {
+      productId: { $in: productIds },
+      $or: [{ productionBatchId: productionBatch._id }, { batchNo: normalizedBatchNo }]
+    };
     const fy = new Date().getFullYear() % 100 + '-' + (new Date().getFullYear() + 1) % 100;
     const recallNo = await generateAtomicDocumentNumber(`recallNo_${fy}`, `RCL/${fy}/`, 4);
 
-    // Auto-trace sale invoices containing this batchNo
+    // Auto-trace sale invoices containing this batch number
     const saleInvoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
-      'items.batchNo': batchNo
+      'items.batchNo': normalizedBatchNo
     }).lean();
 
     // One notification record per invoice: aggregate duplicate matching lines so
@@ -47,7 +69,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
     const affectedByInvoice = new Map();
     let totalAffectedQty = 0;
     for (const inv of saleInvoices) {
-      const qty = (inv.items || []).filter(item => item.batchNo === batchNo)
+      const qty = (inv.items || []).filter(item => item.batchNo === normalizedBatchNo)
         .reduce((sum, item) => sum + Number(item.qty || item.boxes || 0), 0);
       if (!(qty > 0)) continue;
       totalAffectedQty += qty;
@@ -65,18 +87,32 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
     }
     const affectedCustomers = Array.from(affectedByInvoice.values());
 
-    const recall = await Recall.create({
-      recallNo,
-      batchNo,
-      productId: productId || null,
-      productName: productName || 'Batch Product',
-      reason,
-      severity,
-      affectedCustomers,
-      totalAffectedQty,
-      status: 'initiated',
-      initiatedBy: actorName,
-      initiatedByUserId: actorId
+    const recall = await withTransaction(async (session) => {
+      const stockRows = await InventoryEntry.find(stockFilter).select('qtyBoxes').session(session).lean();
+      const heldStockBoxes = (stockRows || []).reduce((sum, row) => sum + Math.max(0, Number(row.qtyBoxes || 0)), 0);
+      const stockHold = await InventoryEntry.updateMany(stockFilter, {
+        $set: { marketReleased: false, marketReleasedAt: null, marketReleasedBy: null }
+      }).session(session);
+      const heldStockEntryCount = Number(stockHold.modifiedCount ?? stockHold.nModified ?? 0);
+      const [createdRecall] = await Recall.create([{
+        recallNo,
+        batchNo: normalizedBatchNo,
+        batchId: productionBatch._id,
+        productId: productionBatch.productId,
+        productName: productionBatch.productName || productName || 'Batch Product',
+        reason,
+        severity,
+        affectedCustomers,
+        totalAffectedQty,
+        stockHoldApplied: true,
+        heldStockEntryCount,
+        heldStockBoxes,
+        containmentAppliedAt: new Date(),
+        status: 'initiated',
+        initiatedBy: actorName,
+        initiatedByUserId: actorId
+      }], { session });
+      return createdRecall;
     });
 
     if (req.io) req.io.emit('recall_initiated', recall);

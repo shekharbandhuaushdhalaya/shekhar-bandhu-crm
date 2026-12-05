@@ -19,6 +19,11 @@ const affectedCustomerSchema = new mongoose.Schema({
 const recallSchema = new mongoose.Schema({
   recallNo: { type: String, required: true, unique: true, trim: true },
   batchNo: { type: String, required: true, trim: true },
+  batchId: { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', default: null },
+  stockHoldApplied: { type: Boolean, default: false },
+  heldStockEntryCount: { type: Number, default: 0, min: 0 },
+  heldStockBoxes: { type: Number, default: 0, min: 0 },
+  containmentAppliedAt: { type: Date, default: null },
   productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
   productName: { type: String, required: true, trim: true },
   reason: { type: String, required: true, trim: true },
