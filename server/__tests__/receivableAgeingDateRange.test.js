@@ -48,7 +48,7 @@ describe('Receivable ageing invoice date filters', () => {
     expect(findSpy).toHaveBeenCalledWith({
       type: 'sale',
       isFinalized: true,
-      status: { $ne: 'paid' },
+      status: { $nin: ['paid', 'cancelled', 'Cancelled'] },
       date: { $gte: new Date(from), $lte: new Date(to) },
     });
     expect(response.body.summary.totalOutstanding).toBe(0);
