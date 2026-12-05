@@ -27,6 +27,7 @@ const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalib
 const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDeviationReleaseGate');
 
 const router = express.Router();
+const { createBatchVerificationQr } = require('../../services/batchVerificationQr');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
   const productId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
@@ -2470,6 +2471,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       .populate('ingredientsConsumed.rawMaterialId')
       .lean();
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
+    const batchVerificationQr = await createBatchVerificationQr(batch);
 
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const SystemSettings = require('../../models/SystemSettings');
@@ -2629,6 +2631,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       missingEvidence,
       generatedAt: new Date().toISOString(),
       batchNo: batch.batchNo || null,
+      batchVerificationQr,
       hasUnverifiedReferences,
       unverifiedIngredients,
       missingPharmacopoeiaReferences,
@@ -3313,6 +3316,27 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
     await AuditLog.create({ action: `BMR_STAGE_${role.toUpperCase()}_ESIGN`, module: 'manufacturing', user: userId, userName, details: `${role} electronic signature recorded for Batch ${signedBatch.batchNo}, Stage '${signedStage.name}'. Hash: ${hash}`, entityId: signedBatch._id, entityType: 'BatchProduction' }).catch(() => { });
     res.json({ success: true, stage: signedStage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${signedStage.name}' is now dual-signed.` });
   } catch (e) { res.status(500).json({ error: e.message, code: e.code || 'BMR_SIGNATURE_FAILED' }); }
+});
+
+
+ // Permanently revoke an issued public batch QR after a controlled QA decision.
+router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempotency, async (req, res) => {
+  try {
+    const reason = String(req.body?.reason || '').trim();
+    if (reason.length < 10 || reason.length > 500) return res.status(400).json({ error: 'A revocation reason of 10–500 characters is required', code: 'BATCH_QR_REVOCATION_REASON_REQUIRED' });
+    if (!req.user?.id || !req.user?.name) return res.status(401).json({ error: 'Authenticated QA releaser identity is required' });
+    const batch = await BatchProduction.findById(req.params.id).select('+batchVerification.tokenHash');
+    if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
+    if (!batch.batchVerification?.tokenHash) return res.status(409).json({ error: 'No batch verification QR has been issued', code: 'BATCH_QR_NOT_ISSUED' });
+    if (batch.batchVerification.revokedAt) return res.status(409).json({ error: 'Batch verification QR is already revoked', code: 'BATCH_QR_ALREADY_REVOKED' });
+    const revokedAt = new Date();
+    const updated = await BatchProduction.findOneAndUpdate({ _id: batch._id, updatedAt: batch.updatedAt, 'batchVerification.tokenHash': batch.batchVerification.tokenHash, 'batchVerification.revokedAt': null }, { $set: { 'batchVerification.revokedAt': revokedAt, 'batchVerification.revokedBy': req.user.id, 'batchVerification.revocationReason': reason } }, { new: true, runValidators: true });
+    if (!updated) return res.status(409).json({ error: 'Batch QR changed concurrently; reload before retrying', code: 'BATCH_QR_REVOCATION_CONFLICT' });
+    req.io?.emit('mfg_batch_qr_revoked', { batchNo: updated.batchNo, revokedAt });
+    return res.json({ success: true, batchNo: updated.batchNo, revokedAt });
+  } catch (err) {
+    return res.status(500).json({ error: 'Unable to revoke batch QR', code: 'BATCH_QR_REVOCATION_FAILED' });
+  }
 });
 
 module.exports = router;

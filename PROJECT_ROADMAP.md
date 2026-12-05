@@ -76,6 +76,8 @@ Progress (2026-12-04): Raw-material cleaning/pre-processing now validates cleane
 - Keep the full manufacturing genealogy, pinned BOM/formula, QC evidence, approvals, and dispatch/recall history behind authenticated role-based access. Public verification must be tenant-safe, use an opaque unguessable token rather than a raw batch number, and support revocation/status changes.
 - Add regression coverage for the QC/release gate, stable QR identity on reprint, public-field allowlisting, invalid/revoked tokens, tenant isolation, and BMR label rendering. Treat batch-level QR as batch verification, not proof that an individual pack is genuine; pack-level unique serialisation remains a separate future enhancement.
 
+Progress (2026-12-05): Batch QR traceability implementation is in progress. The control is post-QC approval plus independent market release before a permanent batch QR is issued; the QR verification label is attached to the BMR, and public scan output is restricted to medicine/batch/manufacturer allowlisted details. Internal formula, supplier genealogy, costing and dispatch destinations remain private. Reprints reuse the same tenant-bound QR identity; QR revocation is a controlled QA action. Implementation and CI validation are pending in this commit.
+
 - [ ] Products: simplify product forms, ingredient selection, units, recipes/BOM, variants, SKU/barcode, documents, and product history.
 - [ ] Inventory: clarify available/reserved/quarantined stock, warehouse/batch views, stock ledger, transfers, stocktakes, reconciliation, reorder and expiry alerts.
 - [ ] Manufacturing: improve planning, material allocation, actual-vs-planned consumption, batch progress, yield/wastage, BMR, traceability, and costing.

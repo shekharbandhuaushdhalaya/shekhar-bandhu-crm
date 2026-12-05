@@ -79,6 +79,7 @@ const dashboardRoutes = require('./routes/analytics/dashboard');
 
 const publicProductRoutes = require('./routes/public/products');
 const publicOrderRoutes = require('./routes/public/orders');
+const publicBatchVerificationRoutes = require('./routes/public/batchVerification');
 
 const http = require('http');
 const { Server } = require('socket.io');
@@ -361,6 +362,7 @@ app.use('/api/finance/export/tally', authenticateJWT, tallyRoutes);
 const portalAuthRoutes = require('./routes/public/portalAuth');
 const portalRoutes = require('./routes/portal/portal');
 app.use('/api/portal/auth', publicTenant, portalAuthRoutes);
+app.use('/api/public/batch-verification', publicTenant, publicBatchVerificationRoutes);
 app.use('/api/portal', portalRoutes);
 
 // Keep API responses consistent for unknown routes.
