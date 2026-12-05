@@ -93,3 +93,57 @@ describe('Finance ageing report reconciliation', () => {
     expect(report.summary.totalOutstanding).toBe(30.33);
   });
 });
+
+
+const { buildPartyLedger } = require('../services/partyLedgerService');
+
+describe('Customer/vendor party ledger', () => {
+  const partyId = '507f1f77bcf86cd799439011';
+  const from = new Date('2026-12-01T00:00:00.000Z');
+  const to = new Date('2026-12-31T23:59:59.999Z');
+  it('calculates opening, period and closing balances and excludes reversed payments', () => {
+    const report = buildPartyLedger({
+      partyType: 'Customer', partyId,
+      invoices: [
+        { _id: 'old', invoiceNo: 'S-OLD', type: 'sale', isFinalized: true, date: new Date('2026-11-20'), amount: 100 },
+        { _id: 'new', invoiceNo: 'S-NEW', type: 'sale', isFinalized: true, date: new Date('2026-12-05'), amount: 200 },
+      ],
+      payments: [
+        { _id: 'pay', type: 'receive', status: 'active', date: new Date('2026-12-10'), amount: 50 },
+        { _id: 'rev', type: 'receive', status: 'reversed', date: new Date('2026-12-12'), amount: 500 },
+      ],
+      notes: [{ _id: 'cn', type: 'credit_note', status: 'finalized', date: new Date('2026-12-15'), totalAmount: 20 }],
+      from, to,
+    });
+    expect(report.openingBalance).toBe(100);
+    expect(report.periodDebit).toBe(200);
+    expect(report.periodCredit).toBe(70);
+    expect(report.closingBalance).toBe(230);
+    expect(report.entries).toHaveLength(3);
+    expect(report.entries[2].balance).toBe(230);
+  });
+
+  it('uses purchase net total and payment direction for vendors', () => {
+    const report = buildPartyLedger({
+      partyType: 'Vendor', partyId,
+      invoices: [{ _id: 'p1', invoiceNo: 'P-1', type: 'purchase', isFinalized: true, date: new Date('2026-12-02'), amount: 120, nettTotal: 100 }],
+      payments: [{ _id: 'pmt', type: 'make', status: 'active', date: new Date('2026-12-03'), amount: 40 }],
+      notes: [], from, to,
+    });
+    expect(report.periodDebit).toBe(100);
+    expect(report.periodCredit).toBe(40);
+    expect(report.closingBalance).toBe(60);
+  });
+
+  it('preserves chronological running balances across pages and hides cash-only invoice rows', () => {
+    const report = buildPartyLedger({
+      partyType: 'Customer', partyId,
+      invoices: Array.from({ length: 3 }, (_, i) => ({ _id: 'i' + i, invoiceNo: 'S-' + i, type: 'sale', isFinalized: true, date: new Date('2026-12-0' + (i + 1)), amount: 10, mode: 'regular' }))
+        .concat([{ _id: 'cash', invoiceNo: 'CASH', type: 'sale', isFinalized: true, date: new Date('2026-12-04'), amount: 999, mode: 'cash' }]),
+      payments: [], notes: [], from, to, page: 2, limit: 1, includeCash: false,
+    });
+    expect(report.total).toBe(3);
+    expect(report.entries).toHaveLength(1);
+    expect(report.entries[0].balance).toBe(20);
+  });
+});
