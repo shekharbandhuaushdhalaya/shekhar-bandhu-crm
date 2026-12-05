@@ -86,7 +86,7 @@ describe('Stability study lifecycle safeguards', () => {
     Product.findById.mockResolvedValue({ _id: productId });
     StabilityStudy.create.mockImplementation(async value => ({ _id: studyId, ...value }));
     const response = await request(app).post('/api/stability-studies').send({
-      productId: expect.any(require('mongoose').Types.ObjectId), studyType: 'accelerated', durationMonthsStudied: 6, grantedShelfLifeYears: 3,
+      productId, studyType: 'accelerated', durationMonthsStudied: 6, grantedShelfLifeYears: 3,
       reportRef: 'ACC-REPORT-01', notes: 'Accelerated stability observations recorded'
     });
     expect(response.status).toBe(201);
