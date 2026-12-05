@@ -435,9 +435,16 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       InventoryEntry.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 0 }) }));
       Invoice.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([]) }));
       Challan.find = jest.fn(() => ({ lean: jest.fn().mockResolvedValue([]) }));
-      Complaint.find = jest.fn(() => ({ select: jest.fn().mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([
-        { _id: 'complaint-1', capaId: 'capa-1' }, { _id: 'complaint-2', capaId: 'capa-1' }
-      ]) }) }));
+      Complaint.find = jest.fn(() => ({
+        select: jest.fn().mockReturnValue({
+          session: jest.fn().mockReturnValue({
+            lean: jest.fn().mockResolvedValue([
+              { _id: 'complaint-1', capaId: 'capa-1' },
+              { _id: 'complaint-2', capaId: 'capa-1' }
+            ])
+          })
+        })
+      }));
       Complaint.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 2 }) }));
       DeviationCapa.updateMany = jest.fn(() => ({ session: jest.fn().mockResolvedValue({ modifiedCount: 1 }) }));
       Recall.create = jest.fn().mockImplementation(async ([payload]) => [{ _id: 'recall-linked', ...payload }]);
