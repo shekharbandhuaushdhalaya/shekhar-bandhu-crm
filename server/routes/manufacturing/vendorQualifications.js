@@ -66,15 +66,32 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
       return res.status(400).json({ error: 'A valid nextAuditDue after auditDate is required' });
     }
 
-    if (!Array.isArray(rawMaterialIds) || rawMaterialIds.length === 0 ||
-      rawMaterialIds.some(id => !mongoose.isValidObjectId(id))) {
-      return res.status(400).json({ error: 'Select at least one valid raw material for this qualification' });
+    if (!Array.isArray(rawMaterialIds) || rawMaterialIds.length === 0 || rawMaterialIds.length > 100 ||
+      rawMaterialIds.some(id => typeof id !== 'string' || !mongoose.isValidObjectId(id))) {
+      return res.status(400).json({ error: 'Select between 1 and 100 valid raw materials for this qualification' });
     }
-    if (!Array.isArray(documents) || documents.length === 0 || documents.some(doc => !doc || typeof doc.name !== 'string' || !doc.name.trim() || typeof doc.url !== 'string' || !doc.url.trim())) {
-      return res.status(400).json({ error: 'At least one named supplier qualification evidence reference is required' });
+    const normalizedMaterialIds = rawMaterialIds.map(id => id.toLowerCase());
+    if (new Set(normalizedMaterialIds).size !== normalizedMaterialIds.length) {
+      return res.status(400).json({ error: 'Duplicate raw materials are not allowed in a supplier qualification' });
     }
-    const normalizedDocuments = documents.map(doc => ({ name: doc.name.trim().slice(0, 200), url: doc.url.trim().slice(0, 1000) }));
-    const uniqueMaterialIds = [...new Set(rawMaterialIds.map(String))];
+    if (!Array.isArray(documents) || documents.length === 0 || documents.length > 20 || documents.some(doc =>
+      !doc || typeof doc.name !== 'string' || !doc.name.trim() || doc.name.trim().length > 200 ||
+      typeof doc.url !== 'string' || !doc.url.trim() || doc.url.trim().length > 1000
+    )) {
+      return res.status(400).json({ error: 'Provide between 1 and 20 named evidence references; names must be at most 200 characters and references at most 1000 characters' });
+    }
+    if (findings !== undefined && (typeof findings !== 'string' || findings.length > 4000)) {
+      return res.status(400).json({ error: 'findings must be text of at most 4000 characters' });
+    }
+    let score = null;
+    if (gmpComplianceScore !== undefined && gmpComplianceScore !== null && gmpComplianceScore !== '') {
+      score = Number(gmpComplianceScore);
+      if (!Number.isFinite(score) || score < 0 || score > 100) {
+        return res.status(400).json({ error: 'gmpComplianceScore must be a number from 0 to 100' });
+      }
+    }
+    const normalizedDocuments = documents.map(doc => ({ name: doc.name.trim(), url: doc.url.trim() }));
+    const uniqueMaterialIds = normalizedMaterialIds;
     const [vendor, materials] = await Promise.all([
       Vendor.findById(vendorId).select('name company').lean(),
       RawMaterial.find({ _id: { $in: uniqueMaterialIds } }).select('_id').lean()
@@ -82,14 +99,6 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
     if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
     if (materials.length !== uniqueMaterialIds.length) {
       return res.status(400).json({ error: 'One or more selected raw materials do not exist' });
-    }
-
-    let score = null;
-    if (gmpComplianceScore !== undefined && gmpComplianceScore !== null && gmpComplianceScore !== '') {
-      score = Number(gmpComplianceScore);
-      if (!Number.isFinite(score) || score < 0 || score > 100) {
-        return res.status(400).json({ error: 'gmpComplianceScore must be a number from 0 to 100' });
-      }
     }
 
     const record = await VendorQualification.create({
