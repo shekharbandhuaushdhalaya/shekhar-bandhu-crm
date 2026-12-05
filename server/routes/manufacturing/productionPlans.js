@@ -261,6 +261,21 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
         e.code = 'PLAN_BATCHES_NOT_CREATED';
         throw e;
       }
+      if (status === 'completed') {
+        const batchIds = plan.batchIds || [];
+        if (batchIds.length !== (plan.plannedBatches || []).length) {
+          const e = new Error('Every planned batch must be created before the production plan can be completed');
+          e.code = 'PLAN_BATCHES_NOT_COMPLETED';
+          throw e;
+        }
+        const linkedBatches = await BatchProduction.find({ _id: { $in: batchIds } })
+          .select('status').session(session).lean();
+        if (linkedBatches.length !== batchIds.length || linkedBatches.some(batch => batch.status !== 'completed')) {
+          const e = new Error('Every linked production batch must be completed before the production plan can be completed');
+          e.code = 'PLAN_BATCHES_NOT_COMPLETED';
+          throw e;
+        }
+      }
 
       if (status === 'approved') {
         const approverId = req.user?.id;
@@ -376,7 +391,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
       return res.status(409).json({ error: err.message, code: err.code, shortageDetails: err.shortageDetails || [] });
     }
     const statusCode = err.code === 'PLAN_NOT_FOUND' ? 404
-      : ['INVALID_PLAN_TRANSITION', 'PLAN_MAKER_CHECKER_REQUIRED', 'PLAN_WAREHOUSE_UNAVAILABLE', 'PLAN_RECIPE_UNAVAILABLE', 'PLAN_RECIPE_SNAPSHOT_REQUIRED', 'PLAN_RECIPE_INVALID', 'RESERVATION_RELEASE_CONFLICT', 'PLAN_BATCHES_ALREADY_CREATED', 'PLAN_BATCHES_NOT_CREATED'].includes(err.code) ? 409
+      : ['INVALID_PLAN_TRANSITION', 'PLAN_MAKER_CHECKER_REQUIRED', 'PLAN_WAREHOUSE_UNAVAILABLE', 'PLAN_RECIPE_UNAVAILABLE', 'PLAN_RECIPE_SNAPSHOT_REQUIRED', 'PLAN_RECIPE_INVALID', 'RESERVATION_RELEASE_CONFLICT', 'PLAN_BATCHES_ALREADY_CREATED', 'PLAN_BATCHES_NOT_CREATED', 'PLAN_BATCHES_NOT_COMPLETED'].includes(err.code) ? 409
       : err.code === 'APPROVER_REQUIRED' ? 403 : 500;
     res.status(statusCode).json({ error: err.message, code: err.code });
   }
