@@ -16,7 +16,7 @@ router.get('/:token', async (req, res) => {
       .select('batchNo productId status qcStatus qcApprovedByUser qcApprovedAt releasedBy releasedAt mfgDate expiryDate batchVerification.revokedAt').lean();
     if (!batch) return res.status(404).json({ error: 'Batch verification record not found' });
     const [product, settings, recall] = await Promise.all([
-      Product.findById(batch.productId).select('name sku category description ingredients size mrp').lean(),
+      Product.findById(batch.productId).select('name sku category description disease ingredients suggestedDosage benefits size mrp').lean(),
       SystemSettings.findOne().select('firmName firmAddress manufacturingLicenseNo').lean(),
       Recall.findOne({ batchNo: batch.batchNo }).select('recallNo').lean()
     ]);
@@ -49,6 +49,9 @@ router.get('/:token', async (req, res) => {
         sku: product ? product.sku || null : null,
         category: product ? product.category || null : null,
         description: product ? product.description || null : null,
+        indications: product ? product.disease || null : null,
+        benefits: product ? product.benefits || null : null,
+        suggestedDosage: product ? product.suggestedDosage || null : null,
         ingredients: product ? product.ingredients || null : null,
         packSize: product ? product.size || null : null,
         mrp: product && Number.isFinite(Number(product.mrp)) ? Number(product.mrp) : null

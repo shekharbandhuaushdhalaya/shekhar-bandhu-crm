@@ -5,7 +5,7 @@ import { getApiBaseUrl } from '../utils/api';
 
 type Verification = {
   verificationStatus: string; verified: boolean; message: string;
-  medicine: { name?: string | null; sku?: string | null; category?: string | null; description?: string | null; ingredients?: string | null; packSize?: string | null; mrp?: number | null };
+  medicine: { name?: string | null; sku?: string | null; category?: string | null; description?: string | null; indications?: string | null; benefits?: string | null; suggestedDosage?: string | null; ingredients?: string | null; packSize?: string | null; mrp?: number | null };
   batch: { batchNo: string; manufacturingDate?: string | null; expiryDate?: string | null };
   manufacturer: { name?: string | null; address?: string | null; manufacturingLicenseNo?: string | null };
 };
@@ -51,6 +51,9 @@ export default function PublicBatchVerificationScreen({ token: suppliedToken }: 
             <Text style={{ fontSize: 19, fontWeight: '800', color: '#17231d' }}>{record.medicine?.name || 'Medicine details unavailable'}</Text>
             <Text style={{ color: '#4b5750' }}>SKU: {record.medicine?.sku || '—'} · {record.medicine?.category || 'Category not recorded'}</Text>
             {record.medicine?.description ? <Text style={{ color: '#27332c' }}>{record.medicine.description}</Text> : null}
+            {record.medicine?.indications ? <><Text style={{ fontSize: 15, fontWeight: '800', color: '#17231d' }}>Indications</Text><Text style={{ color: '#27332c' }}>{record.medicine.indications}</Text></> : null}
+            {record.medicine?.benefits ? <><Text style={{ fontSize: 15, fontWeight: '800', color: '#17231d' }}>Product benefits</Text><Text style={{ color: '#27332c' }}>{record.medicine.benefits}</Text></> : null}
+            {record.medicine?.suggestedDosage ? <><Text style={{ fontSize: 15, fontWeight: '800', color: '#17231d' }}>Suggested dosage (as recorded by manufacturer)</Text><Text style={{ color: '#27332c' }}>{record.medicine.suggestedDosage}</Text></> : null}
             <Text style={{ fontSize: 15, fontWeight: '800', color: '#17231d' }}>Batch details</Text>
             <Text style={{ color: '#27332c' }}>Batch number: {record.batch.batchNo}</Text>
             <Text style={{ color: '#27332c' }}>Manufacturing date: {date(record.batch.manufacturingDate)}</Text>
