@@ -253,7 +253,9 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
         return res.status(400).json({ error: 'snapshotDate must be a valid YYYY-MM-DD date', code: 'INVALID_SNAPSHOT_DATE' });
       }
       const [yearPart, monthPart, dayPart] = snapshotDate.split('-').map(part => Number.parseInt(part, 10));
-      const parsedSnapshotDate = new Date(Date.UTC(yearPart, monthPart - 1, dayPart));
+      const parsedSnapshotDate = new Date(0);
+      parsedSnapshotDate.setUTCHours(0, 0, 0, 0);
+      parsedSnapshotDate.setUTCFullYear(yearPart, monthPart - 1, dayPart);
       if (!Number.isFinite(parsedSnapshotDate.getTime()) ||
           parsedSnapshotDate.getUTCFullYear() !== yearPart ||
           parsedSnapshotDate.getUTCMonth() !== monthPart - 1 ||
