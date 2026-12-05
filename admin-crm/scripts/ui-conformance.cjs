@@ -22,7 +22,7 @@ const RULES = {
   'own-status-badge': { message: 'Use StatusPill instead of a hand-built status badge.', count: t => (t.match(/styles\.\w*(?:statusBadge|statusChip|statusPill)\w*/g) || []).length },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text and print templates are exempt).',
-    count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)/.test(l))
+    count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;/.test(l)) // CSS declarations end in ';' (print templates)
       .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !['#FFF', '#FFFFFF', '#000', '#000000'].includes(h.toUpperCase())).length, 0),
   },
 };
