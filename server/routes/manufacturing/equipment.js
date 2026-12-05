@@ -128,12 +128,51 @@ router.post('/:id/maintenance', authorize('manufacturing:edit'), idempotency, as
     const item = await Equipment.findById(req.params.id);
     if (!item) return res.status(404).json({ error: 'Equipment not found' });
     item.lastMaintenanceDate = new Date();
-    item.maintenanceLogs.unshift({ maintainedOn: new Date(), maintainedBy: req.user.name, maintainedByUser: req.user.id, type, details: String(details).trim(), cost: maintenanceCost });
+    item.maintenanceLogs.unshift({ maintainedOn: new Date(), maintainedBy: req.user.name, maintainedByUser: req.user.id, type, details: String(details).trim(), cost: maintenanceCost, status: 'open' });
     if (item.status === 'active') item.status = 'under_maintenance';
     await item.save();
     if (req.io) req.io.emit('equipment_updated', { type: 'maintained', id: item._id });
     res.json(item);
   } catch (err) { res.status(400).json({ error: err.message }); }
+});
+
+
+// Close a maintenance record with independent review; equipment is released only when all
+// maintenance work is closed and current calibration evidence is independently verified.
+router.patch('/:id/maintenance/:index/complete', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+  try {
+    if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated maintenance reviewer identity is required' });
+    const notes = String(req.body.notes || '').trim();
+    if (!notes || notes.length > 2000) return res.status(400).json({ error: 'Maintenance completion notes are required and must not exceed 2000 characters' });
+    const item = await Equipment.findById(req.params.id);
+    if (!item) return res.status(404).json({ error: 'Equipment not found' });
+    if (item.status === 'decommissioned') return res.status(409).json({ error: 'Decommissioned equipment cannot return to service' });
+    const index = Number(req.params.index);
+    const log = Number.isInteger(index) && index >= 0 ? item.maintenanceLogs[index] : null;
+    if (!log) return res.status(404).json({ error: 'Maintenance record not found' });
+    if (log.status !== 'open') return res.status(409).json({ error: 'Only open maintenance records can be completed' });
+    if (String(log.maintainedByUser) === String(req.user.id)) return res.status(400).json({ error: 'Independent maintenance completion review is required' });
+
+    log.status = 'completed';
+    log.completedOn = new Date();
+    log.completedBy = req.user.name;
+    log.completedByUser = req.user.id;
+    log.completionNotes = notes;
+
+    const hasOpenMaintenance = item.maintenanceLogs.some(entry => entry.status === 'open');
+    if (!hasOpenMaintenance && item.status === 'under_maintenance') {
+      const calibrationSnapshot = item.toObject ? item.toObject() : item;
+      const calibrationCurrent = hasCurrentVerifiedCalibration({ ...calibrationSnapshot, status: 'active' });
+      item.status = calibrationCurrent ? 'active' : 'calibration_due';
+      if (!calibrationCurrent) item.calibrationDueDate = null;
+    }
+    await item.save();
+    if (req.io) req.io.emit('equipment_updated', { type: 'maintenance_completed', id: item._id });
+    res.json(item);
+  } catch (err) {
+    if (err && err.name === 'VersionError') return res.status(409).json({ error: 'Equipment changed during maintenance review; reload and retry', code: 'EQUIPMENT_CONCURRENT_UPDATE' });
+    res.status(400).json({ error: err.message });
+  }
 });
 
 module.exports = router;
