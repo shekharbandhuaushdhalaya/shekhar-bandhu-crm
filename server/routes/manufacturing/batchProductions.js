@@ -237,6 +237,38 @@ function getMaterialGenealogyIssues(batch, dispensingRecords = []) {
   return [...new Set(issues)];
 }
 
+function getMaterialConsumptionVariances(batch) {
+  const formula = batch.bomSnapshot && batch.bomSnapshot.ingredients;
+  if (!Array.isArray(formula) || formula.length === 0) return [];
+  const consumed = Array.isArray(batch.ingredientsConsumed) ? batch.ingredientsConsumed : [];
+  const grouped = new Map();
+  formula.forEach((ingredient, ingredientIndex) => {
+    if (ingredient.itemType === 'packaging') return;
+    const materialId = ingredient.rawMaterialId && ingredient.rawMaterialId._id ? String(ingredient.rawMaterialId._id) : String(ingredient.rawMaterialId || '');
+    if (!materialId) return;
+    const stageName = String(ingredient.stageName || '').trim();
+    const stageIndex = stageName ? (batch.stages || []).findIndex(stage => String(stage.name || '').trim().toLowerCase() === stageName.toLowerCase()) : 0;
+    if (stageIndex < 0) return;
+    const basis = Number(batch.bomSnapshot.formulationBasis || 100);
+    const expected = ingredient.qtyRequiredForBatch !== undefined && ingredient.qtyRequiredForBatch !== null ? Number(ingredient.qtyRequiredForBatch) : Number(ingredient.qtyRequired || 0) * (basis > 0 ? Number(batch.plannedQty) / basis : 0);
+    if (!Number.isFinite(expected) || expected <= 0) return;
+    const key = materialId + ':' + stageIndex;
+    const line = grouped.get(key) || { ingredientIndex, stageName: (batch.stages || [])[stageIndex]?.name || stageName || 'Unassigned', plannedQty: 0, actualQty: 0 };
+    line.plannedQty += expected;
+    grouped.set(key, line);
+  });
+  for (const item of consumed) {
+    const materialId = item.rawMaterialId && item.rawMaterialId._id ? String(item.rawMaterialId._id) : String(item.rawMaterialId || '');
+    const line = grouped.get(materialId + ':' + Number(item.stageIndex));
+    const actual = Number(item.qtyConsumed);
+    if (line && Number.isFinite(actual) && actual > 0) line.actualQty += actual;
+  }
+  return [...grouped.values()].map(line => {
+    const varianceQty = line.actualQty - line.plannedQty;
+    const variancePercent = line.plannedQty > 0 ? (varianceQty / line.plannedQty) * 100 : 0;
+    return { ingredientIndex: line.ingredientIndex, stageName: line.stageName, plannedQty: Number(line.plannedQty.toFixed(4)), actualQty: Number(line.actualQty.toFixed(4)), varianceQty: Number(varianceQty.toFixed(4)), variancePercent: Number(variancePercent.toFixed(2)), status: Math.abs(varianceQty) <= 0.0001 ? 'on_plan' : (varianceQty > 0 ? 'over' : 'under') };
+  });
+}
 
 
 function materialGenealogyIssueCodes(issues) {
@@ -311,6 +343,8 @@ router.get('/reconciliation/material-consumption', authorize('manufacturing:view
       const issueCodes = materialGenealogyIssueCodes(issues);
       return issueCodes.length ? [{ batchNo: batch.batchNo, issueCodes, issueCount: issues.length }] : [];
     });
+    const consumptionVariances = batches.map(batch => ({ batchNo: batch.batchNo, lines: getMaterialConsumptionVariances(batch) })).filter(batch => batch.lines.length > 0);
+    const varianceLineCount = consumptionVariances.reduce((sum, batch) => sum + batch.lines.filter(line => line.status !== 'on_plan').length, 0);
     const discrepancyCount = discrepancies.reduce((sum, item) => sum + item.issueCount, 0);
     const truncated = batches.length === limit;
     res.json({
@@ -319,6 +353,8 @@ router.get('/reconciliation/material-consumption', authorize('manufacturing:view
       reconciledBatches: batches.length - discrepancies.length,
       discrepancyBatches: discrepancies.length,
       discrepancyCount,
+      consumptionVariances,
+      varianceLineCount,
       truncated,
       discrepancies
     });
