@@ -69,7 +69,7 @@ describe('Product quality specification API integrity', () => {
   test('creates a draft only after confirming the referenced product exists', async () => {
     const response = await request(app).post('/api/quality-specifications').send(validPayload);
     expect(response.status).toBe(201);
-    expect(Product.exists).toHaveBeenCalledWith({ _id: expect.objectContaining({ _bsontype: 'ObjectId', id: expect.any(Buffer) }) });
+    expect(Product.exists).toHaveBeenCalledWith({ _id: expect.any(require('mongoose').Types.ObjectId) });
     expect(Specification.create).toHaveBeenCalledWith(expect.objectContaining({
       productId,
       status: 'draft',
