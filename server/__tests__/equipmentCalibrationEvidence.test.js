@@ -91,3 +91,23 @@ describe('Equipment calibration evidence verification', () => {
     expect(Equipment.findById).not.toHaveBeenCalled();
   });
 });
+
+
+describe('Equipment maintenance evidence', () => {
+  test('records the authenticated maintainer and rejects invalid costs or types', async () => {
+    const res = await request(app).post('/api/manufacturing/equipment/equipment-1/maintenance')
+      .send({ type: 'preventive', details: 'Quarterly service', cost: 1250 });
+    expect(res.status).toBe(200);
+    expect(item.maintenanceLogs[0].maintainedByUser).toBe(recorderId);
+    expect(item.maintenanceLogs[0].maintainedBy).toBe('Calibration Engineer');
+    expect(item.maintenanceLogs[0].cost).toBe(1250);
+
+    const negative = await request(app).post('/api/manufacturing/equipment/equipment-1/maintenance')
+      .send({ type: 'preventive', details: 'Invalid cost', cost: -1 });
+    expect(negative.status).toBe(400);
+
+    const invalidType = await request(app).post('/api/manufacturing/equipment/equipment-1/maintenance')
+      .send({ type: 'untracked', details: 'Invalid type', cost: 0 });
+    expect(invalidType.status).toBe(400);
+  });
+});
