@@ -60,6 +60,7 @@ const notificationRoutes = require('./routes/system/notifications');
 const rawMaterialRoutes = require('./routes/manufacturing/rawMaterials');
 const bomRoutes = require('./routes/manufacturing/bom');
 const batchProductionRoutes = require('./routes/manufacturing/batchProductions');
+const packSerialisationRoutes = require('./routes/manufacturing/packSerialisation');
 const materialDispensingRoutes = require('./routes/manufacturing/materialDispensing');
 const manufacturingUnitRoutes = require('./routes/manufacturing/manufacturingUnits');
 
@@ -80,6 +81,7 @@ const dashboardRoutes = require('./routes/analytics/dashboard');
 const publicProductRoutes = require('./routes/public/products');
 const publicOrderRoutes = require('./routes/public/orders');
 const publicBatchVerificationRoutes = require('./routes/public/batchVerification');
+const publicPackVerificationRoutes = require('./routes/public/packVerification');
 
 const http = require('http');
 const { Server } = require('socket.io');
@@ -250,6 +252,7 @@ app.use('/api/sales-intelligence', authenticateJWT, salesIntelligenceRoutes);
 app.use('/api/raw-materials', authenticateJWT, rawMaterialRoutes);
 app.use('/api/bom', authenticateJWT, bomRoutes);
 app.use('/api/batch-productions', authenticateJWT, batchProductionRoutes);
+app.use('/api/batch-productions', authenticateJWT, packSerialisationRoutes);
 app.use('/api/batch-productions', authenticateJWT, materialDispensingRoutes);
 app.use('/api/manufacturing-units', authenticateJWT, manufacturingUnitRoutes);
 app.use('/api/complaints', authenticateJWT, complaintRoutes);
@@ -363,6 +366,7 @@ const portalAuthRoutes = require('./routes/public/portalAuth');
 const portalRoutes = require('./routes/portal/portal');
 app.use('/api/portal/auth', publicTenant, portalAuthRoutes);
 app.use('/api/public/batch-verification', publicTenant, publicBatchVerificationRoutes);
+app.use('/api/public/pack-verification', publicTenant, publicPackVerificationRoutes);
 app.use('/api/portal', portalRoutes);
 
 // Keep API responses consistent for unknown routes.
