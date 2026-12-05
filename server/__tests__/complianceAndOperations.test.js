@@ -167,8 +167,8 @@ describe('Compliance and Operations Features', () => {
 
   describe('Tally Accounting Export', () => {
     test('GET /finance/export/tally returns plain text CSV content', async () => {
-      Invoice.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{ invoiceNo: 'INV-123', type: 'sale', amount: 500 }]) });
-      Payment.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
+      Invoice.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ invoiceNo: 'INV-123', type: 'sale', amount: 500 }]) }) });
+      Payment.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
 
       const response = await request(app).get('/api/finance/export/tally');
       expect(response.status).toBe(200);
