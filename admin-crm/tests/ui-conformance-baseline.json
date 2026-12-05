@@ -83,7 +83,6 @@
     "app/profile.tsx": 7,
     "app/quotations.tsx": 1,
     "app/rbac.tsx": 2,
-    "app/reports.tsx": 4,
-    "app/verify/batch/[token].tsx": 24
+    "app/reports.tsx": 4
   }
 }
