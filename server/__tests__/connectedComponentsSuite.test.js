@@ -11,6 +11,7 @@ jest.mock('../models/InventoryEntry');
 jest.mock('../models/StockLedger');
 jest.mock('../models/SalesTarget');
 jest.mock('../models/RolePermission');
+jest.mock('../middleware/idempotency', () => (_req, _res, next) => next());
 jest.mock('../middleware/validate', () => ({
   validate: () => (req, res, next) => next()
 }));
