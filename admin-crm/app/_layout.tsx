@@ -27,6 +27,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
 import { APP_ROUTES, getRouteTitle } from '../constants/routes';
 import PublicBatchVerificationScreen from '../components/PublicBatchVerificationScreen';
+import PublicPackVerificationScreen from '../components/PublicPackVerificationScreen';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -373,6 +374,12 @@ function MainLayout() {
   if (publicBatchToken) {
     return <PublicBatchVerificationScreen token={decodeURIComponent(publicBatchToken)} />;
   }
+  const publicPackToken = pathname.startsWith('/verify/pack/')
+    ? pathname.slice('/verify/pack/'.length).split('/')[0]
+    : '';
+  if (publicPackToken) {
+    return <PublicPackVerificationScreen token={decodeURIComponent(publicPackToken)} />;
+  }
 
   if (loading) {
     return <AyurvedicLoader message="शेखर बंधु औषधालय में आपका स्वागत है" />;
@@ -512,6 +519,8 @@ function MainLayout() {
             <Tabs.Screen name="doctors" options={{ href: null }} />
             <Tabs.Screen name="profile" options={{ href: null }} />
             <Tabs.Screen name="verify/batch/[token]" options={{ href: null }} />
+            <Tabs.Screen name="verify/pack/[token]" options={{ href: null }} />
+            <Tabs.Screen name="pack-serialisation" options={{ href: null }} />
             <Tabs.Screen name="campaigns" options={{ href: null }} />
           </Tabs>
           </ErrorBoundary>
