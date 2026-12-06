@@ -25,7 +25,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getSocket } from '../utils/socket';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
-import { APP_ROUTES, getRouteTitle } from '../constants/routes';
+import { getRouteTitle } from '../constants/routes';
 import PublicBatchVerificationScreen from '../components/PublicBatchVerificationScreen';
 import PublicPackVerificationScreen from '../components/PublicPackVerificationScreen';
 
@@ -52,13 +52,14 @@ function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnl
     <View style={[
       styles.topHeader, 
       { 
-        paddingLeft: isDesktop ? 0 : Spacing.lg,
+        paddingLeft: Spacing.lg,
         paddingTop: isDesktop ? 0 : insets.top,
         height: isDesktop ? 64 : 64 + insets.top
       }
     ]}>
       {/* Left section: Logo & Page Name */}
       <View style={{ flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 }}>
+        {!isDesktop && (
         <View style={[
           styles.headerBrand,
           {
@@ -90,18 +91,9 @@ function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnl
                 {pageName}
               </Text>
             ) : null}
-            {isDesktop && (
-              <View style={{ flexDirection: 'column', justifyContent: 'center' }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary }}>
-                  SHEKHAR BANDHU
-                </Text>
-                <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary, marginTop: 1 }}>
-                  AUSHADHALAYA
-                </Text>
-              </View>
-            )}
           </TouchableOpacity>
         </View>
+        )}
 
         {isDesktop && pageName ? (
           <View style={{ paddingHorizontal: 20 }}>
@@ -196,7 +188,7 @@ function MobileTabBar({ state, navigation, onMore, permissions }: any) {
 function MainLayout() {
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
-  const [recentPaths, setRecentPaths] = useState<string[]>([]);
+  const router = useRouter();
   const [isOnline, setIsOnline] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDrawerMounted, setIsDrawerMounted] = useState(false);
@@ -207,16 +199,6 @@ function MainLayout() {
   const isDesktop = winWidth > 768;
   const styles = useStyles(createStyles);
   const insets = useSafeAreaInsets();
-
-  useEffect(() => {
-    if (!user) {
-      setRecentPaths([]);
-      return;
-    }
-    if (pathname === '/') return;
-    if (!APP_ROUTES.some((route) => route.path === pathname && !route.params)) return;
-    setRecentPaths((current) => [pathname, ...current.filter((path) => path !== pathname)].slice(0, 5));
-  }, [pathname, user]);
 
   const [globalLoading, setGlobalLoading] = useState(false);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
@@ -390,7 +372,7 @@ function MainLayout() {
   }
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, isDesktop && styles.wrapperDesktop]}>
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
       
       {globalLoading && (
@@ -405,20 +387,37 @@ function MainLayout() {
         </Modal>
       )}
 
-      {/* Dynamic Top Header */}
-      <TopHeader user={user} isOnline={isOnline} logout={logout} toggleSidebar={openSidebar} />
-      
       <GlobalSearchModal visible={isSearchVisible} onClose={() => setIsSearchVisible(false)} />
 
-      <WorkspaceNavigation />
-      
-      <View style={[styles.mainContainer, { flexDirection: isDesktop ? 'row' : 'column' }]}>
-        {isDesktop && (
-          <View style={{ width: SIDEBAR_WIDTH, height: '100%' }}>
-            <Sidebar isOnline={isOnline} logout={logout} recentPaths={recentPaths} />
+      {/* Desktop: the sidebar is a fixed, full-height column carrying the brand; only the content column scrolls. */}
+      {isDesktop && (
+        <View style={styles.fixedSidebar}>
+          <TouchableOpacity
+            onPress={() => router.push('/')}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Go to dashboard"
+            style={styles.sidebarBrand}
+          >
+            <Image source={require('../assets/logo.png')} style={{ width: 36, height: 36, borderRadius: 4 }} resizeMode="contain" />
+            <View style={{ flexDirection: 'column', justifyContent: 'center' }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary }}>SHEKHAR BANDHU</Text>
+              <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary, marginTop: 1 }}>AUSHADHALAYA</Text>
+            </View>
+          </TouchableOpacity>
+          <View style={{ flex: 1, minHeight: 0 }}>
+            <Sidebar isOnline={isOnline} logout={logout} />
           </View>
-        )}
-        
+        </View>
+      )}
+
+      <View style={styles.contentColumn}>
+        {/* Top navigation sits above the content, to the right of the fixed sidebar. */}
+        <TopHeader user={user} isOnline={isOnline} logout={logout} toggleSidebar={openSidebar} />
+
+        <WorkspaceNavigation />
+
+        <View style={styles.mainContainer}>
         {/* Mobile Navigation Drawer Modal */}
         {!isDesktop && (
           <Modal
@@ -439,7 +438,7 @@ function MainLayout() {
                   </TouchableOpacity>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Sidebar onNavigate={closeSidebar} isOnline={isOnline} logout={logout} recentPaths={recentPaths} />
+                  <Sidebar onNavigate={closeSidebar} isOnline={isOnline} logout={logout} />
                 </View>
               </Animated.View>
             </View>
@@ -525,6 +524,7 @@ function MainLayout() {
           </Tabs>
           </ErrorBoundary>
         </View>
+        </View>
       </View>
     </View>
   );
@@ -567,6 +567,35 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   mainContainer: {
     flex: 1,
+    minHeight: 0,
+  },
+  wrapperDesktop: {
+    flexDirection: 'row',
+    // Web: lock the shell to the viewport so the page itself never scrolls; only the content column does.
+    ...(Platform.OS === 'web' ? ({ height: '100vh', overflow: 'hidden' } as any) : {}),
+  },
+  fixedSidebar: {
+    width: SIDEBAR_WIDTH,
+    height: '100%',
+    flexShrink: 0,
+    backgroundColor: colors.bg.secondary,
+  },
+  sidebarBrand: {
+    height: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    backgroundColor: colors.bg.secondary,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    borderRightWidth: 1,
+    borderRightColor: colors.border,
+  },
+  contentColumn: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
   },
   loadingContainer: {
     flex: 1,

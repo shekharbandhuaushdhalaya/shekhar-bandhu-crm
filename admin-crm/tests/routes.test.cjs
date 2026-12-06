@@ -42,8 +42,3 @@ test('canonical route entries are unique by path and deep-link parameters', () =
     if (route.permission) assert.match(route.permission, /^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$/);
   }
 });
-
-test('recent navigation history is cleared when the authenticated user signs out', () => {
-  const layout = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
-  assert.match(layout, /if \(!user\) \{\s*setRecentPaths\(\[\]\);\s*return;/);
-});
