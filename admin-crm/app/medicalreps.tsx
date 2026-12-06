@@ -1363,7 +1363,7 @@ export default function MedicalRepsScreen() {
 
                   <StatusPill  label={<>
                       {v.purpose.toUpperCase()}
-                    </>} textStyle={[styles.statusBadgePillText, { color: v.purpose === 'promotion' ? colors.primary : colors.warning }]} />
+                    </>} color={v.purpose === 'promotion' ? colors.primary : colors.warning} />
                 </View>
 
                 <View style={styles.visitCardMetaRow}>
@@ -1735,7 +1735,6 @@ export default function MedicalRepsScreen() {
           <View style={{ gap: 10 }}>
             {expenses.filter(e => expenseFilter === 'all' || e.status === expenseFilter).map(e => {
               const iconName = categoryIcons[e.category] || 'cash-outline';
-              const statusBg = e.status === 'approved' ? colors.successLight : e.status === 'rejected' ? colors.dangerLight : colors.warningLight;
               const statusFg = e.status === 'approved' ? colors.success : e.status === 'rejected' ? colors.danger : colors.warning;
 
               // Resolve MR name for display
@@ -1767,10 +1766,7 @@ export default function MedicalRepsScreen() {
                   </View>
 
                   <View style={styles.expenseCardFooter}>
-                    <View style={[styles.statusBadgePill, { backgroundColor: statusBg }]}>
-                      <View style={[styles.statusDot, { backgroundColor: statusFg }]} />
-                      <Text style={[styles.statusBadgePillText, { color: statusFg }]}>{e.status.toUpperCase()}</Text>
-                    </View>
+                    <StatusPill label={e.status.toUpperCase()} color={statusFg} />
 
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
                       <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -2179,16 +2175,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  statusBadgePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radius.sm,
-    justifyContent: 'center',
-  },
-  statusBadgePillText: { ...Typography.eyebrow, fontWeight: '700' },
   timeTimelineGrid: {
     flexDirection: 'row',
     gap: 10,

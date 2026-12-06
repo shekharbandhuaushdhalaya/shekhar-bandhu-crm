@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppText as Text } from './../components/AppText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { View, ScrollView, StyleSheet, RefreshControl, Alert, Platform, FlatList } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Platform, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { api } from '../utils/api';
@@ -15,6 +15,7 @@ import { HelpTooltip } from '../components/HelpTooltip';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 import { useConfirm } from '../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
+import { useToast } from '../utils/ToastContext';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -23,6 +24,7 @@ const request = <T = any,>(path: string, init: RequestInit = {}) => api.requestJ
 const formatMoney = (value: unknown) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 
 export default function SalesWorkspace() {
+  const { showToast } = useToast();
   const { colors } = useTheme();
   const { confirm } = useConfirm();
   const params = useLocalSearchParams<{ tab?: string; orderId?: string }>();
@@ -188,7 +190,7 @@ export default function SalesWorkspace() {
       const results = await request(`/sales-workflow/search?q=${encodeURIComponent(search.trim())}`);
       if (requestId === searchRequestRef.current) setSearchResults(results);
     } catch (e: any) {
-      if (requestId === searchRequestRef.current) Alert.alert('Search', e.message);
+      if (requestId === searchRequestRef.current) showToast(`Search: ${e.message}`, 'error');
     }
   };
 
@@ -199,7 +201,7 @@ export default function SalesWorkspace() {
       await request(`/orders/${id}/approve`, { method: 'PATCH' });
       await load();
     } catch (e: any) {
-      Alert.alert('Approval', e.message);
+      showToast(`Approval: ${e.message}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -224,7 +226,7 @@ export default function SalesWorkspace() {
       setSchemeProductId('');
       await load();
     } catch (e: any) {
-      Alert.alert('Scheme', e.message);
+      showToast(`Scheme: ${e.message}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -234,11 +236,11 @@ export default function SalesWorkspace() {
     setBusyAction('quick-sale');
     try {
       if (!qsCustomer || !qsProduct || !qsWarehouse) {
-        return Alert.alert('Quick Sale', 'Select customer, product and warehouse.');
+        return showToast(`Quick Sale: Select customer, product and warehouse.`, 'warning');
       }
       const quantity = Number(qsQty);
       if (!Number.isFinite(quantity) || quantity <= 0) {
-        return Alert.alert('Quick Sale', 'Enter a quantity greater than zero.');
+        return showToast(`Quick Sale: Enter a quantity greater than zero.`, 'warning');
       }
       const out = await request('/sales-workflow/quick-sale', {
         method: 'POST',
@@ -254,9 +256,9 @@ export default function SalesWorkspace() {
       setQsQty('1');
       setQsBatch('');
       await load();
-      Alert.alert('Quick Sale', `Draft Challan ${out.challan?.challanNo || ''} created. Finalize the Challan to move stock.`);
+      showToast(`Quick Sale: Draft Challan ${out.challan?.challanNo || ''} created. Finalize the Challan to move stock.`, 'success');
     } catch (e: any) {
-      Alert.alert('Quick Sale', e.message);
+      showToast(`Quick Sale: ${e.message}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -271,16 +273,16 @@ export default function SalesWorkspace() {
           packing: 1,
         }))
         .filter((item: any) => item.qty > 0);
-      if (!items.length) return Alert.alert('Fulfillment', 'This order is already fully fulfilled.');
+      if (!items.length) return showToast(`Fulfillment: This order is already fully fulfilled.`, 'warning');
       const out = await request(`/sales-workflow/orders/${order._id}/fulfill`, {
         method: 'POST',
         headers: { 'Idempotency-Key': `ui-fulfill-${order._id}-${Date.now()}` },
         body: JSON.stringify({ warehouseId: order.warehouseId || qsWarehouse, items }),
       });
       await load();
-      Alert.alert('Challan prepared', `${out.challan.challanNo} is a draft. Review and finalize it to move stock.`);
+      showToast(`Challan prepared: ${out.challan.challanNo} is a draft. Review and finalize it to move stock.`, 'success');
     } catch (e: any) {
-      Alert.alert('Fulfillment', e.message);
+      showToast(`Fulfillment: ${e.message}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -350,8 +352,8 @@ export default function SalesWorkspace() {
         return;
       }
       await load();
-      Alert.alert('Challan', action === 'finalize' ? 'Challan finalized.' : 'Sale Invoice created from Challan.');
-    } catch (e: any) { Alert.alert('Challan', e.message || `Unable to ${action} Challan`); }
+      showToast(`Challan: ${action === 'finalize' ? 'Challan finalized.' : 'Sale Invoice created from Challan.'}`, 'success');
+    } catch (e: any) { showToast(`Challan: ${e.message || `Unable to ${action} Challan`}`, 'error'); }
     finally { setBusyAction(''); }
   };
 

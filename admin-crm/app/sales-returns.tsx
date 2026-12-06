@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppModal } from '../components/AppModal';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
@@ -11,11 +11,13 @@ import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
+import { useToast } from '../utils/ToastContext';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
 
 export default function SalesReturnsPage() {
+  const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [returns, setReturns] = useState<any[]>([]);
@@ -78,7 +80,7 @@ export default function SalesReturnsPage() {
 
   const createDraft = async () => {
     if (!selectedChallan || !selectedItem || !(Number(qty) > 0) || !reason.trim()) {
-      Alert.alert('Missing return details', 'Select a posted Challan and item, then enter a positive quantity and reason.');
+      showToast(`Missing return details: Select a posted Challan and item, then enter a positive quantity and reason.`, 'warning');
       return;
     }
     try {
@@ -100,7 +102,7 @@ export default function SalesReturnsPage() {
       });
       setModal(null);
       await load();
-    } catch (e: any) { Alert.alert('Could not create return', e?.message || 'Please retry'); }
+    } catch (e: any) { showToast(`Could not create return: ${e?.message || 'Please retry'}`, 'error'); }
     finally { setSaving(false); }
   };
 
@@ -109,7 +111,7 @@ export default function SalesReturnsPage() {
       setSaving(true);
       await api.postSalesReturn(row._id);
       await load();
-    } catch (e: any) { Alert.alert('Could not post return', e?.message || 'Please retry'); }
+    } catch (e: any) { showToast(`Could not post return: ${e?.message || 'Please retry'}`, 'error'); }
     finally { setSaving(false); }
   };
 
@@ -123,7 +125,7 @@ export default function SalesReturnsPage() {
 
   const saveQc = async () => {
     if (reviewNotes.trim().length < 10) {
-      Alert.alert('QA notes required', 'Enter at least 10 characters describing the independent inspection.');
+      showToast(`QA notes required: Enter at least 10 characters describing the independent inspection.`, 'warning');
       return;
     }
     try {
@@ -131,13 +133,13 @@ export default function SalesReturnsPage() {
       await api.dispositionSalesReturnItem(reviewReturn._id, reviewIndex, { disposition, notes: reviewNotes.trim() });
       setModal(null);
       await load();
-    } catch (e: any) { Alert.alert('Could not record QA disposition', e?.message || 'Please retry'); }
+    } catch (e: any) { showToast(`Could not record QA disposition: ${e?.message || 'Please retry'}`, 'error'); }
     finally { setSaving(false); }
   };
 
   const saveReversal = async () => {
     if (reason.trim().length < 10) {
-      Alert.alert('Reason required', 'Enter a substantive reversal reason of at least 10 characters.');
+      showToast(`Reason required: Enter a substantive reversal reason of at least 10 characters.`, 'warning');
       return;
     }
     try {
@@ -145,7 +147,7 @@ export default function SalesReturnsPage() {
       await api.reverseSalesReturn(reviewReturn._id, reason.trim());
       setModal(null);
       await load();
-    } catch (e: any) { Alert.alert('Could not reverse return', e?.message || 'Please retry'); }
+    } catch (e: any) { showToast(`Could not reverse return: ${e?.message || 'Please retry'}`, 'error'); }
     finally { setSaving(false); }
   };
 

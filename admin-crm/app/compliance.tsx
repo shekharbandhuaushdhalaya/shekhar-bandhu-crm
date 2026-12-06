@@ -271,7 +271,7 @@ export default function ComplianceScreen() {
                           </View>
                           <StatusPill  label={<>
                               {(item.status || 'ACTIVE').toUpperCase()}
-                            </>} textStyle={[styles.statusBadgeText, { color: item.status === 'active' ? colors.success : colors.warning }]} />
+                            </>} color={item.status === 'active' ? colors.success : colors.warning} />
                         </View>
 
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary }]}>
@@ -311,7 +311,7 @@ export default function ComplianceScreen() {
                       <View>
                         <View style={styles.detailHeader}>
                           <Text style={[styles.itemTitle, { color: colors.text.primary }]}>{item.deviationNo || `Deviation #${idx + 1}`}</Text>
-                          <StatusPill label={<>{String(item.status || 'open').replace('_', ' ').toUpperCase()}</>} textStyle={[styles.statusBadgeText, { color: item.status === 'closed' ? colors.success : item.status === 'resolved' ? colors.primary : colors.warning }]} />
+                          <StatusPill label={<>{String(item.status || 'open').replace('_', ' ').toUpperCase()}</>} color={item.status === 'closed' ? colors.success : item.status === 'resolved' ? colors.primary : colors.warning} />
                         </View>
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
                           Batch: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{item.batchNo || 'Not linked'}</Text>
@@ -670,7 +670,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemTitle: { ...Typography.h3, fontWeight: '700' },
   itemDetailText: { ...Typography.bodySm },
   statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 },
-  statusBadgeText: { ...Typography.eyebrow, fontWeight: '800' },
   miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   smallAddBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
   closeBtn: { padding: 14, backgroundColor: '#333', borderRadius: 10, alignItems: 'center', marginTop: 10 },

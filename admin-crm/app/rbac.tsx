@@ -12,6 +12,7 @@ import { api, RolePermissionConfig } from '../utils/api';
 import { useConfirm } from '../utils/ConfirmContext';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { AppModal } from '../components/AppModal';
+import { WorkspaceTabs } from '../components/WorkspacePrimitives';
 
 type UserItem = {
   _id: string;
@@ -408,24 +409,14 @@ export default function RbacScreen() {
         subtitle="Manage users, roles, and fine-grained permissions."
       />
       {/* Tab Bar */}
-      <View style={styles.tabRow}>
-        {(['users', 'permissions'] as const).map(tab => (
-          <TouchableOpacity
-            key={tab}
-            style={[styles.tabBtn, activeTab === tab && { borderBottomColor: colors.primary, borderBottomWidth: 3 }]}
-            onPress={() => setActiveTab(tab)}
-          >
-            <Ionicons
-              name={tab === 'users' ? 'people-outline' : 'shield-checkmark-outline'}
-              size={15}
-              color={activeTab === tab ? colors.primary : colors.text.secondary}
-            />
-            <Text style={[styles.tabText, activeTab === tab && { color: colors.primary, fontWeight: '700' }]}>
-              {tab === 'users' ? 'Users' : 'Role Permissions'}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <WorkspaceTabs
+        tabs={[
+          { id: 'users', label: 'Users', icon: 'people-outline' },
+          { id: 'permissions', label: 'Role Permissions', icon: 'shield-checkmark-outline' },
+        ] as { id: TabType; label: string; icon: any }[]}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -814,9 +805,6 @@ const createStyles = (colors: typeof LightColors) =>
     screen: { flex: 1, backgroundColor: colors.bg.primary },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: 12, color: colors.text.secondary, fontWeight: '600' },
-    tabRow: { flexDirection: 'row', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
-    tabBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 14, gap: 6, borderBottomWidth: 3, borderBottomColor: 'transparent' },
-    tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
     addButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.md, gap: 4 },
     addButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
     scrollContent: { padding: Spacing.lg },

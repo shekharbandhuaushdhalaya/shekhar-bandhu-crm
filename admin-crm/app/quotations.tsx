@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import * as Print from 'expo-print';
-import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions, ActivityIndicator, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows} from '../constants/theme';
 import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../utils/api';
@@ -21,6 +21,7 @@ import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { WorkspaceButton } from '../components/WorkspaceButton';
+import { useToast } from '../utils/ToastContext';
 
 // ── Print Quotation ──────────────────────────────────────────────────────────────
 const numberToWords = (num: number): string => {
@@ -721,6 +722,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
 }
 
 function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Quotation | null }) {
+  const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { width: winWidth } = useWindowDimensions();
@@ -814,7 +816,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
           }
         } catch (err: any) {
           console.error('Failed to fetch initial data in Challan modal:', err);
-          Alert.alert('Unable to open Challan', err?.message || 'Products, customers, and warehouses could not be loaded. Please close and retry.');
+          showToast(`Unable to open Challan: ${err?.message || 'Products, customers, and warehouses could not be loaded. Please close and retry.'}`, 'error');
         }
       };
       loadData();
@@ -831,7 +833,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
         } catch (err: any) {
           console.error('Failed to fetch warehouse inventory:', err);
           setWarehouseInventory([]);
-          Alert.alert('Inventory unavailable', err?.message || 'Could not load stock for this warehouse. Please retry before adding items.');
+          showToast(`Inventory unavailable: ${err?.message || 'Could not load stock for this warehouse. Please retry before adding items.'}`, 'error');
         }
       };
       loadWarehouseInventory();

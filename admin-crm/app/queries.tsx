@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Alert, Platform, Linking } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Shadows, Typography } from '../constants/theme';
 import { api, ProductQuery, getImageUrl } from '../utils/api';
@@ -13,8 +13,10 @@ import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
+import { useToast } from '../utils/ToastContext';
 
 export default function QueriesScreen() {
+  const { showToast } = useToast();
   const [queries, setQueries] = useState<ProductQuery[]>([]);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
@@ -112,10 +114,7 @@ export default function QueriesScreen() {
     setActionLoading(id);
     try {
       const res = await api.convertQueryToLead(id);
-      Alert.alert(
-        'Success', 
-        `Converted successfully!\nLead created for ${res.lead.name} with product interest: ${res.lead.productInterest?.join(', ')}.`
-      );
+      showToast(`Success: Converted successfully!\nLead created for ${res.lead.name} with product interest: ${res.lead.productInterest?.join(', ')}.`, 'success');
       await load();
     } catch (err: any) {
       alert('Failed to convert to lead: ' + err.message);
@@ -209,7 +208,7 @@ export default function QueriesScreen() {
               </View>
               <StatusPill  label={<>
                   {q.status.toUpperCase()}
-                </>} textStyle={[styles.statusBadgeText, { color: getStatusColor(q.status) }]} />
+                </>} color={getStatusColor(q.status)} />
             </View>
 
             {/* Product Interest banner */}
@@ -353,7 +352,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   submitterName: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
   submissionDate: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   statusBadge: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
-  statusBadgeText: { ...Typography.eyebrow, fontWeight: '800' },
   productBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.sm, marginBottom: 12 },
   productBannerText: { ...Typography.bodySm, color: colors.text.secondary },
   productNameText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
