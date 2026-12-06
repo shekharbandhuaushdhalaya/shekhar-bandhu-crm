@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from './../../components/Pressab
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, FlatList, KeyboardAvoidingView, Platform, ActivityIndicator, Pressable, Alert, DeviceEventEmitter } from 'react-native';
+import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, Alert, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Spacing, Radius, LightColors, Typography , Shadows} from '../../constants/theme';
@@ -20,6 +20,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 const toTitleCase = (str?: string) => {
   if (!str) return '';
@@ -1510,10 +1511,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
               </View>
             </ScrollView>
 
-            <TouchableOpacity style={styles.addItemBtn} onPress={addRow}>
-              <Ionicons name="add-circle" size={18} color={colors.primary} />
-              <Text style={styles.addItemBtnText}>+ Add Raw Material Line</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Add Raw Material Line" icon="add-circle" onPress={addRow} variant="secondary" style={{ marginTop: 14, marginBottom: 10 }} />
           </View>
 
           {/* Freight & Logistics Details */}
@@ -2059,7 +2057,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customSelectItemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
 
   // New Tabular Items & Detail table styles
-  addItemBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.md, paddingVertical: 10, marginTop: 14, marginBottom: 10, borderStyle: 'dashed' },
   addItemBtnText: { ...Typography.bodySm, color: colors.primary, fontWeight: '700' },
   
   tableHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 8, paddingHorizontal: 4, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: 8 },

@@ -14,6 +14,7 @@ import { useConfirm } from '../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -326,10 +327,7 @@ export default function SalesCRMScreen() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <TouchableOpacity style={styles.addBtn} onPress={() => { resetCmpForm(); setShowCmpModal(true); }}>
-                  <Ionicons name="add" size={16} color="#fff" />
-                  <Text style={styles.addBtnText}>Log Complaint</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Log Complaint" icon="add" onPress={() => { resetCmpForm(); setShowCmpModal(true); }} variant="secondary" />
               </View>
             </View>
 
@@ -394,10 +392,7 @@ export default function SalesCRMScreen() {
 
             <View style={styles.card}>
               <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-                <TouchableOpacity style={styles.addBtn} onPress={() => { resetSampleForm(); setShowSampleModal(true); }}>
-                  <Ionicons name="add" size={16} color="#fff" />
-                  <Text style={styles.addBtnText}>Log Sample</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Log Sample" icon="add" onPress={() => { resetSampleForm(); setShowSampleModal(true); }} variant="secondary" />
               </View>
             </View>
 
@@ -487,10 +482,7 @@ export default function SalesCRMScreen() {
                     <TextInput style={[styles.smallInput, { width: 60 }]} value={commissionRate} onChangeText={setCommissionRate} keyboardType="numeric" placeholder="5" />
                   </View>
                 </View>
-                <TouchableOpacity style={styles.addBtn} onPress={() => { setTgtAgentId(''); setTgtAgentName(''); setTgtAmount(''); setTgtError(''); setShowTargetModal(true); }}>
-                  <Ionicons name="add" size={16} color="#fff" />
-                  <Text style={styles.addBtnText}>Set Target</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Set Target" icon="add" onPress={() => { setTgtAgentId(''); setTgtAgentName(''); setTgtAmount(''); setTgtError(''); setShowTargetModal(true); }} variant="secondary" />
               </View>
             </View>
 
@@ -715,10 +707,7 @@ export default function SalesCRMScreen() {
               </View>
             </View>
           ))}
-          <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }} onPress={() => setSmpItems([...smpItems, { productName: '', qty: 1, mrp: 0 }])}>
-            <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
-            <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Add Product</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Add Product" icon="add-circle-outline" onPress={() => setSmpItems([...smpItems, { productName: '', qty: 1, mrp: 0 }])} variant="secondary" style={{ marginTop: 4 }} />
         </View>
       </AppModal>
 
@@ -771,7 +760,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: 12, borderWidth: 0, alignItems: 'center' },
   statValue: { ...Typography.h1, fontWeight: '800' },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 4, textAlign: 'center' },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.md },
   addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
   filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },

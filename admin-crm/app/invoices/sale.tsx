@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from './../../components/Pressab
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, FlatList, KeyboardAvoidingView, Platform, Linking, Pressable, DeviceEventEmitter, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Linking, Pressable, DeviceEventEmitter, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../../constants/theme';
@@ -25,6 +25,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 const getFinancialYearString = (date: Date): string => {
   const startYear = date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1;
@@ -1367,10 +1368,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, marginBottom: 8 }}>
             <Text style={styles.sectionTitle}>Invoice Items</Text>
-            <TouchableOpacity style={styles.addItemRowBtn} onPress={addItemRow}>
-              <Ionicons name="add" size={14} color={colors.primary} />
-              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Add Item</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Add Item" icon="add" onPress={addItemRow} variant="secondary" />
           </View>
 
           {items.map((it, idx) => {
@@ -2117,7 +2115,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   printBtnText: { ...Typography.body, color: '#fff', fontWeight: '700' },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6, borderWidth: 1, borderColor: colors.primary + '40', backgroundColor: colors.primary + '10' },
   actionBtnText: { ...Typography.caption, fontWeight: '700' },
-  addItemRowBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, borderWidth: 1, borderColor: colors.primary + '30', backgroundColor: colors.primary + '08' },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, height: 40, color: colors.text.primary },
   itemRemoveBtn: { width: 40, height: 40, borderRadius: 6, borderWidth: 1, borderColor: colors.danger + '30', backgroundColor: colors.danger + '08', alignItems: 'center', justifyContent: 'center' }
 });

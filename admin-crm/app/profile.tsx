@@ -19,6 +19,7 @@ import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { PageHeader } from '../components/PageHeader';
 import AyurvedicLoader from '../components/AyurvedicLoader';
 import { FormField } from '../components/FormField';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 
 export default function ProfileScreen() {
   const { user, updateUser, switchFirm } = useAuth();
@@ -1691,13 +1692,7 @@ export default function ProfileScreen() {
             <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>Manufacturing Facilities & Units</Text>
           </View>
           {canEdit && (
-            <TouchableOpacity
-              style={[styles.btnPrimary, { width: 'auto', paddingHorizontal: 14, height: 38, marginTop: 0 }]}
-              onPress={() => setUnitModalVisible(true)}
-            >
-              <Ionicons name="add-circle-outline" size={16} color="#fff" />
-              <Text style={styles.btnText}>+ Define Unit</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Define Unit" icon="add-circle-outline" onPress={() => setUnitModalVisible(true)} style={{ marginTop: 0, width: 'auto' }} />
           )}
         </View>
 

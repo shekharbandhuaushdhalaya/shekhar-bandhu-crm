@@ -49,6 +49,7 @@ import { FormField } from '../components/FormField';
 import { HelpTooltip } from '../components/HelpTooltip';
 import StockTraceModal from './manufacturing/modals/StockTraceModal';
 import ConfirmDeleteModal from './manufacturing/modals/ConfirmDeleteModal';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 
 const isPackagingMaterial = (m: any) => m?.materialType === 'packaging' || ['Packaging', 'Packaging Material'].includes(m?.category);
 const isIntegerQty = (unit?: string, category?: string, materialType?: string) => {
@@ -1978,22 +1979,7 @@ export default function ManufacturingScreen() {
           <Text style={styles.primaryBtnText}>Trace</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            borderColor: colors.primary,
-            borderWidth: 1,
-            borderRadius: 6,
-            paddingHorizontal: 12,
-            paddingVertical: 8,
-            backgroundColor: colors.bg.primary
-          }}
-          onPress={() => setMaterialModalVisible(true)}
-        >
-          <Ionicons name="add-circle-outline" size={15} color={colors.primary} style={{ marginRight: 4 }} />
-          <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Define Material</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="Define Material" icon="add-circle-outline" onPress={() => setMaterialModalVisible(true)} />
 
         <TouchableOpacity
           style={{
@@ -2425,10 +2411,7 @@ export default function ManufacturingScreen() {
                         </View>
                       );
                     })}
-                    <TouchableOpacity onPress={addYieldRow} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, marginBottom: 4 }}>
-                      <Ionicons name="add-circle-outline" size={16} color={colors.primary} />
-                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>Add Product / Size</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Add Product / Size" icon="add-circle-outline" onPress={addYieldRow} variant="secondary" style={{ marginBottom: 4 }} />
                     {stageYields.length > 0 && (() => {
                       const totalUnits = stageYields.reduce((s, y) => s + (y.actualYieldQty || 0), 0);
                       const totalVolumeMl = stageYields.reduce((s, y) => {

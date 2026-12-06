@@ -2,7 +2,7 @@ import { PressableOpacity as TouchableOpacity } from './../../../components/Pres
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { View, ScrollView, Modal, KeyboardAvoidingView, Platform, Image, Pressable, Alert, useWindowDimensions, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Modal, KeyboardAvoidingView, Platform, Image, Alert, useWindowDimensions, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { Spacing, Radius, Typography } from '../../../constants/theme';
@@ -13,6 +13,7 @@ import { useConfirm } from '../../../utils/ConfirmContext';
 import { createStyles } from '../productsStyles';
 import { FormField } from '../../../components/FormField';
 import { HelpTooltip } from '../../../components/HelpTooltip';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -1034,13 +1035,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 </View>
               ))}
 
-              <TouchableOpacity
-                onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 6, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.primary + '10', marginTop: 6, marginBottom: 16 }}
-              >
-                <Ionicons name="add-circle-outline" size={16} color={colors.primary} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>Add Size Variant</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Add Size Variant" icon="add-circle-outline" onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])} style={{ alignSelf: 'flex-start', marginTop: 6, marginBottom: 16 }} />
 
               <FormField label="HSN Code" required error={showErrors && !hsnCode.trim() ? 'HSN Code is required' : undefined} helpTooltip={{ title: 'HSN Code', description: 'Harmonized System of Nomenclature (HSN) is a 6-8 digit code that classifies goods for GST tax purposes. For pharma/ayurvedic products, this is typically 3004XXXX. It is mandatory on all GST invoices.' }}>
                 <View style={styles.formInput}>
@@ -1414,13 +1409,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                   </TouchableOpacity>
                 </View>
               ))}
-              <TouchableOpacity
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, alignSelf: 'flex-start', marginBottom: 20 }}
-                onPress={handleAddStageRow}
-              >
-                <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
-                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Add Stage</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Add Stage" icon="add-circle-outline" onPress={handleAddStageRow} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: 20 }} />
 
               <View style={{ backgroundColor: colors.primary + '10', borderRadius: 8, borderWidth: 1, borderColor: colors.primary + '30', padding: 12, marginBottom: 12 }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary, marginBottom: 4 }}>
@@ -1611,13 +1600,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 );
               })}
 
-              <TouchableOpacity
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, marginBottom: 16, alignSelf: 'flex-start' }}
-                onPress={() => handleAddIngredientRow('formulation')}
-              >
-                <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
-                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Add Formulation Raw Material</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Add Formulation Raw Material" icon="add-circle-outline" onPress={() => handleAddIngredientRow('formulation')} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: 16 }} />
 
               <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginTop: 16, marginBottom: 4 }}> Packaging Materials per Size Variant (Per-Unit Pcs):</Text>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 12 }}>
@@ -1700,13 +1683,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                       </View>
                     ))}
 
-                    <TouchableOpacity
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, alignSelf: 'flex-start' }}
-                      onPress={() => handleAddVariantPackagingRow(vIdx)}
-                    >
-                      <Ionicons name="add-circle-outline" size={16} color={colors.primary} />
-                      <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Add Packaging Material</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Add Packaging Material" icon="add-circle-outline" onPress={() => handleAddVariantPackagingRow(vIdx)} variant="secondary" style={{ alignSelf: 'flex-start' }} />
                   </View>
                 );
               })}

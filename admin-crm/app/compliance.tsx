@@ -4,12 +4,13 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppText as Text } from './../components/AppText';
 import { Typography, Spacing, Shadows, Radius, LightColors } from './../constants/theme';
 import React, { useEffect, useState, useCallback } from 'react';
-import { ScrollView, View, StyleSheet, ActivityIndicator, Modal } from 'react-native';
+import { ScrollView, View, StyleSheet, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 
 type ModuleKey = 'equipment' | 'deviations' | 'stability' | 'recalls' | 'vendors' | 'specifications';
 
@@ -236,13 +237,7 @@ export default function ComplianceScreen() {
 
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 {activeCategory === 'equipment' && (
-                  <TouchableOpacity
-                    style={[styles.smallAddBtn, { backgroundColor: colors.primary }]}
-                    onPress={() => setAddEquipmentModal(true)}
-                  >
-                    <Ionicons name="add" size={16} color="#fff" />
-                    <Text style={styles.smallAddBtnText}>+ Machine</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
                 )}
                 <TouchableOpacity onPress={() => setActiveCategory(null)}>
                   <Ionicons name="close" size={24} color={colors.text.primary} />
@@ -424,14 +419,7 @@ export default function ComplianceScreen() {
       )}
 
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 6, marginBottom: 20 }}>
-        <TouchableOpacity
-          onPress={() => setAddEquipmentModal(true)}
-          style={[styles.actionBtn, { backgroundColor: colors.primary, flex: 1 }]}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="add-circle-outline" size={18} color="#fff" style={{ marginRight: 6 }} />
-          <Text style={{ color: '#fff', fontWeight: '700' }}>+ Register Machine</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="Register Machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={{ flex: 1 }} />
 
         <TouchableOpacity
           onPress={load}
@@ -684,7 +672,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 },
   statusBadgeText: { ...Typography.eyebrow, fontWeight: '800' },
   miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  smallAddBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   smallAddBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
   closeBtn: { padding: 14, backgroundColor: '#333', borderRadius: 10, alignItems: 'center', marginTop: 10 },
   field: { marginBottom: 12 },

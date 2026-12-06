@@ -9,6 +9,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { RawMaterial, Vendor } from '../../../utils/api';
 import { FormField } from '../../../components/FormField';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface Ingredient { rawMaterialId: string; qtyRequired: string; stageName?: string; itemType?: 'formulation' | 'packaging'; }
 interface Stage { name: string; targetDurationDays: string; }
@@ -194,10 +195,7 @@ export default function BOMModal({
                 </TouchableOpacity>
               </View>
             ))}
-            <TouchableOpacity style={styles.addIngredientRowBtn} onPress={onAddStage}>
-              <Ionicons name="add" size={16} color={colors.primary} />
-              <Text style={styles.addIngredientRowBtnText}>Add Process Stage</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Add Process Stage" icon="add" onPress={onAddStage} variant="secondary" />
 
             {/* ── STEP 2: Ingredients mapped to stages ── */}
             <Text style={[styles.formIngredientsTitle, { marginTop: 16 }]}> Step 2: Formulation Ingredients *</Text>
@@ -275,10 +273,7 @@ export default function BOMModal({
                 </TouchableOpacity>
               </View>
             ))}
-            <TouchableOpacity style={styles.addIngredientRowBtn} onPress={onAddIngredient}>
-              <Ionicons name="add" size={16} color={colors.primary} />
-              <Text style={styles.addIngredientRowBtnText}>Add Ingredient Row</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Add Ingredient Row" icon="add" onPress={onAddIngredient} variant="secondary" />
 
             <FormField label="Overhead / Fixed Process Cost (₹)">
               <TextInput style={styles.input} placeholder="e.g. 500" placeholderTextColor={colors.text.muted} value={bomOverhead} onChangeText={setBomOverhead} keyboardType="numeric" />

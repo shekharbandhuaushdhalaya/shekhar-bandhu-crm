@@ -1577,14 +1577,7 @@ export default function MedicalRepsScreen() {
                 keyboardType="numeric"
                 placeholder="Qty"
               />
-              <TouchableOpacity
-                style={[styles.primaryCtaBtn, { height: 38, paddingHorizontal: 12 }]}
-                onPress={handleAddSampleProduct}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="add-circle-outline" size={16} color="#fff" />
-                <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Add Sample</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Add Sample" icon="add-circle-outline" onPress={handleAddSampleProduct} />
             </View>
 
             {visitForm.sampleDetails.length > 0 && (
@@ -1653,7 +1646,7 @@ export default function MedicalRepsScreen() {
             <Text style={styles.pageSectionTitle}>MR Portfolio & Assignments</Text>
             <Text style={styles.pageSectionSubtitle}>Assign people, accounts and territories with primary, backup or temporary ownership.</Text>
           </View>
-          {perm.can('mr:edit') && selectedMrId ? <TouchableOpacity style={styles.primaryCtaBtn} onPress={() => { setAssignmentForm({ entityType: 'doctor', entityName: '', area: '', territory: selectedMr?.territory || '', role: 'primary', priority: 'normal', preferredVisitDays: [], notes: '' }); setAssignmentModal(true); }}><Ionicons name="add" size={18} color="#fff" /><Text style={styles.primaryCtaBtnText}>Add Assignment</Text></TouchableOpacity> : null}
+          {perm.can('mr:edit') && selectedMrId ? <WorkspaceButton label="Add Assignment" icon="add" onPress={() => { setAssignmentForm({ entityType: 'doctor', entityName: '', area: '', territory: selectedMr?.territory || '', role: 'primary', priority: 'normal', preferredVisitDays: [], notes: '' }); setAssignmentModal(true); }} /> : null}
         </View>
         {mrSelector(setSelectedMrId, selectedMrId)}
         {selectedMrId ? <>

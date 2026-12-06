@@ -19,6 +19,8 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 | Thing | Place | Component |
 |---|---|---|
 | Create / add for a list | right end of the toolbar | `ListToolbar.primaryAction` |
+| Create / add where there is no toolbar (a tab with cards, an empty state) | one right-aligned row at the top of the content, or centred in the empty state | `WorkspaceButton` (primary) |
+| Add a row inside a form (item, ingredient, stage) | directly under the rows, left-aligned | `WorkspaceButton` (secondary) |
 | Page-level action (export, refresh) | right end of the page header | `PageHeader.actions` |
 | Row action (view, edit, delete) | end of the row, icon buttons | `WorkspaceButton` (ghost) |
 | Dialog buttons | footer: Cancel (left, secondary), main action (right, primary), destructive = danger | `AppModal.footer` |
@@ -30,7 +32,8 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 ## Components to use
 - Dialogs: `AppModal`. Full-screen sheets for very large forms are the only reason to use a raw `Modal`.
 - Inputs: `AppTextInput` inside `FormField`. Do not import `TextInput` from `react-native` in screens.
-- Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). A danger style exists only for `AppModal` footer actions.
+- Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). Never hand-build a button from `TouchableOpacity` + icon + text;
+  toggle/segmented controls that show a selected state are the only exception. A danger style exists only for `AppModal` footer actions.
 - Tabs: `WorkspaceTabs`. Selects: `ResponsiveSelect`. Dates: `CustomDatePicker`.
 
 ## Colour and type
@@ -43,9 +46,6 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 - Quality-approval forms (`grn`, `incoming-qc`, QC sign-off) are intentionally not yet migrated; they need
   a reviewed, hand-made conversion because their buttons depend on approval rules.
 - Large full-screen sheets (invoices, products, customers, vendors) still use a raw `Modal`.
-- `verify/batch/[token]` is the public, customer-facing medicine and batch verification page. It uses its own fixed
-  brand palette (it is not part of the logged-in themed app), so its colours are recorded in the baseline. Follow-up:
-  move it to theme tokens once the public pages share the theme provider.
 
 ## How it is enforced
 `tests/uiConformance.test.cjs` compares each screen with `tests/ui-conformance-baseline.json`.

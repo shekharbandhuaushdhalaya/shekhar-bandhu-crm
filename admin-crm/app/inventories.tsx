@@ -8,7 +8,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, KeyboardAvoidingView, Platform, Pressable, DeviceEventEmitter, useWindowDimensions } from 'react-native';
+import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { useToast } from '../utils/ToastContext';
@@ -19,6 +19,7 @@ import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 
 
 // Helper to format strings to Upper Camel Case (Title Case)
@@ -1920,13 +1921,7 @@ export default function InventoriesScreen() {
             <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
               <View style={{ flex: 1 }} />
               {perm.can('inventory:edit') && (
-                <TouchableOpacity
-                  style={[styles.btnCenter, { height: 40, marginTop: 0 }]}
-                  onPress={() => setAddTransferVisible(true)}
-                >
-                  <Ionicons name="add-circle" size={16} color="#fff" />
-                  <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Request Transfer</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Request Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={{ alignSelf: 'center', marginVertical: 16, width: 200, marginTop: 0 }} />
               )}
             </View>
           )}
@@ -1935,16 +1930,10 @@ export default function InventoriesScreen() {
             <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
               <View style={{ flex: 1 }} />
               {perm.can('inventory:edit') && (
-                <TouchableOpacity
-                  style={[styles.btnCenter, { height: 40, marginTop: 0 }]}
-                  onPress={() => {
+                <WorkspaceButton label="Add Warehouse" icon="add-circle" onPress={() => {
                     setEditingWarehouse(null);
                     setAddWarehouseVisible(true);
-                  }}
-                >
-                  <Ionicons name="add-circle" size={16} color="#fff" />
-                  <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Add Warehouse</Text>
-                </TouchableOpacity>
+                  }} style={{ alignSelf: 'center', marginVertical: 16, width: 200, marginTop: 0 }} />
               )}
             </View>
           )}
@@ -2195,13 +2184,7 @@ export default function InventoriesScreen() {
                   )}
 
                   {perm.can('inventory:edit') && (
-                    <TouchableOpacity
-                      style={[styles.btnCenter, { marginTop: 16 }]}
-                      onPress={() => setAddTransferVisible(true)}
-                    >
-                      <Ionicons name="add-circle" size={16} color="#fff" />
-                      <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Request Stock Transfer</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Request Stock Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={{ alignSelf: 'center', marginVertical: 16, width: 200, marginTop: 16 }} />
                   )}
             </View>
           ) : activeTab === 'stock' && showDeadStock ? (
@@ -2744,13 +2727,7 @@ function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: {
                 </View>
               ))}
 
-              <TouchableOpacity
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, marginBottom: 12 }}
-                onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])}
-              >
-                <Ionicons name="add-circle" size={16} color={colors.primary} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>Add Line Item</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={{ marginTop: 4, marginBottom: 12 }} />
 
               <View style={styles.formGroup}>
                 <Text style={styles.formLabel}>Notes</Text>
@@ -2848,10 +2825,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                     <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700', textAlign: 'center' }}>Adjust</Text>
                   </TouchableOpacity>
                   {isConsolidated && perm.can('inventory:edit') && idx === 0 && (
-                    <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.success, flex: 1 }]} onPress={() => onAddStock(item.productId)}>
-                      <Ionicons name="add-circle" size={14} color="#fff" />
-                      <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700', textAlign: 'center' }}>Restock</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Restock" icon="add-circle" onPress={() => onAddStock(item.productId)} variant="secondary" style={{ flex: 1 }} />
                   )}
                 </View>
               </View>

@@ -10,6 +10,7 @@ import { api } from '../utils/api';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { FormField } from '../components/FormField';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
@@ -154,10 +155,7 @@ export default function SalesReturnsPage() {
     <View style={styles.screen}>
 
       <View style={styles.toolbar}>
-        <TouchableOpacity style={styles.primaryButton} onPress={startCreate}>
-          <Ionicons name="add" size={18} color="#fff" />
-          <Text style={styles.primaryButtonText}>New return</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="New return" icon="add" onPress={startCreate} />
         <TouchableOpacity style={styles.secondaryButton} onPress={() => { if (page === 1) load(); else setPage(1); }}>
           <Ionicons name="refresh" size={17} color={colors.text.primary} />
           <Text style={styles.secondaryButtonText}>Refresh</Text>
@@ -317,7 +315,6 @@ const createStyles = (colors: any) => StyleSheet.create({
   statusPosted: { color: colors.success || colors.primary },
   itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 },
   itemTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  primaryButton: { backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   primaryButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
   secondaryButton: { borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: 6 },
   secondaryButtonText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
