@@ -75,7 +75,8 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
 }
 
 async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
-  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) || !Array.isArray(sampleDetails)) {
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+      (sampleDetails !== undefined && !Array.isArray(sampleDetails))) {
     throw sampleError('INVALID_SAMPLE_CONSUMPTION', 'Valid MR and sample details are required');
   }
   for (const sample of sampleDetails || []) {
