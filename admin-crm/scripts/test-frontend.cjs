@@ -47,6 +47,7 @@ try {
       '--test',
       'tests/gst.test.cjs',
       'tests/uiConformance.test.cjs',
+      'tests/layoutShell.test.cjs',
       'tests/string.test.cjs',
       'tests/ayurvedicHerbs.test.cjs',
       'tests/status.test.cjs',
