@@ -48,7 +48,9 @@ jobs:
           alert_count="$(jq '[.[][] | select(.tool.name == "CodeQL" and .state == "open")] | length' <<<"$response")"
           if (( alert_count > 0 )); then
             echo "Found ${alert_count} open CodeQL alert(s) on ${REF}:"
-            jq -r '.[][] | select(.tool.name == "CodeQL" and .state == "open") | "Alert #\(.number): \(.rule.name) [\(.rule.security_severity_level // .rule.severity // "unknown")] at \(.most_recent_instance.location.path // "unknown"):\(.most_recent_instance.location.start_line // "?")"' <<<"$response"
+            jq -r '.[][] | select(.tool.name == "CodeQL" and .state == "open") | "Alert #\(.number): \(.rule.name) [\(.rule.security_severity_level // .rule.severity // "unknown")] at \(.most_recent_instance.location.path // "unknown"):\(.most_recent_instance.location.start_line // "?") | \(.most_recent_instance.message.text // "")"' <<<"$response"
+            echo "Detailed descriptions for non-SQL alerts:"
+            jq -r '.[][] | select(.tool.name == "CodeQL" and .state == "open" and .rule.id != "js/sql-injection") | "Alert #\(.number) — \(.rule.id)\nDescription: \(.rule.description // "")\nMessage: \(.most_recent_instance.message.text // "")\nHelp: \(.rule.help // "")"' <<<"$response"
             exit 1
           fi
           echo "No open CodeQL alerts found on ${REF}."
