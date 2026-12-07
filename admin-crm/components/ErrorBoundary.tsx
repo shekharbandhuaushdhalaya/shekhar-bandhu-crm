@@ -27,6 +27,13 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    // Keep a sanitized diagnostic in the host logs until a remote crash
+    // reporting provider is configured. Avoid logging the error message or
+    // stack here because they can contain request data or other user content.
+    console.error('[ErrorBoundary] Unhandled render error', {
+      name: error.name,
+      componentStack: errorInfo.componentStack || '',
+    });
     this.props.onError?.(error, errorInfo);
   }
 
