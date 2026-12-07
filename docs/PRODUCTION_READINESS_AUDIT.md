@@ -97,8 +97,7 @@ Looks unprofessional and leaks internal domain in the UI.
 **Fix:** Change to generic `you@example.com` or `Enter your email address`.
 
 ### 2.9 "Secure SSL Encrypted Gateway" footer text has no icon or substance
-**File:** `admin-crm/app/login.tsx` line 334  
-Filler security text with no padlock icon or link. Either display a real trust signal (e.g. lock icon + "256-bit TLS") or remove it.
+**Implementation status (2026-12-07): Fixed in branch.** The unsupported security-claim footer has been removed from `admin-crm/app/login.tsx`; the login screen no longer makes an unsubstantiated SSL/security claim.
 
 ### 2.10 `WorkspaceNavigation` tab strip repeats on every screen but is invisible on many routes
 **Implementation status (2026-12-07): Already handled.** `WorkspaceNavigation` returns `null` when no matching navigation group exists or fewer than two permitted tabs remain, so it does not occupy layout space on unrelated routes.
