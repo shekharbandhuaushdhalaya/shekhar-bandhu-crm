@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const MrDailyLog = require('../models/MrDailyLog');
 const MrVisit = require('../models/MrVisit');
@@ -258,7 +259,7 @@ async function calculateMRProfitability(mrId, month, year) {
     MrSampleBag.find(mrId ? { mrId: { $eq: mrId } } : {}).populate('productId', 'price mrp').lean()
   ]);
 
-  const mr = mrId ? await MedicalRepresentative.findById(mrId).lean() : null;
+  const mr = mrId ? await MedicalRepresentative.findById(new mongoose.Types.ObjectId(mrId)).lean() : null;
 
   const grossSales = visits.reduce((sum, v) => sum + (v.orderAmount || 0), 0);
   const totalApprovedExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
