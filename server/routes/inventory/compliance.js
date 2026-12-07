@@ -74,7 +74,10 @@ router.post('/write-off', authorize('inventory:edit'), idempotency, async (req, 
   try {
     const { productId, warehouseId, packing, batchNo, reason } = req.body;
     const qty = Number(req.body.qtyBoxes);
-    if (!productId || !warehouseId || !(qty > 0)) return res.status(400).json({ error: 'productId, warehouseId, and positive qtyBoxes are required' });
+    if (typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId) ||
+        typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId) ||
+        (batchNo !== undefined && (typeof batchNo !== 'string' || batchNo.length > 100)) ||
+        !(qty > 0)) return res.status(400).json({ error: 'Valid productId, warehouseId, batch number and positive qtyBoxes are required' });
 
     const posted = await withTransaction(async (session) => {
       const [product, warehouse] = await Promise.all([Product.findById(new mongoose.Types.ObjectId(productId)).session(session), Warehouse.findById(new mongoose.Types.ObjectId(warehouseId)).session(session)]);
