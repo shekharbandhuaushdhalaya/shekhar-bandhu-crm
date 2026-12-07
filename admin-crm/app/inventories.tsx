@@ -167,8 +167,10 @@ function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: 
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const pinLookupSequence = useRef(0);
 
   useEffect(() => {
+    pinLookupSequence.current += 1;
     if (visible) {
       setName(warehouse?.name || '');
       setAddressLine1(warehouse?.addressLine1 || '');
@@ -184,22 +186,25 @@ function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: 
 
   const handlePinChange = async (val: string) => {
     setPincode(val);
-    if (val.length === 6 && /^\d+$/.test(val)) {
-      try {
-        const res = await fetch(`https://api.postalpincode.in/pincode/${val}`);
-        const data = await res.json();
-        if (data && data[0] && data[0].Status === 'Success') {
-          const postOffice = data[0].PostOffice[0];
-          setCity(postOffice.District || postOffice.Name || '');
-          setState(postOffice.State || '');
-        }
-      } catch (err) {
-        console.log('PIN fetch error:', err);
+    const requestId = ++pinLookupSequence.current;
+    if (val.length !== 6 || !/^\d+$/.test(val)) return;
+    try {
+      const res = await fetch(`https://api.postalpincode.in/pincode/${val}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (requestId !== pinLookupSequence.current || !visible) return;
+      if (data && data[0] && data[0].Status === 'Success' && data[0].PostOffice?.[0]) {
+        const postOffice = data[0].PostOffice[0];
+        setCity(postOffice.District || postOffice.Name || '');
+        setState(postOffice.State || '');
       }
+    } catch {
+      // PIN lookup is an optional convenience; keep manual address entry available.
     }
   };
 
   const handleSave = async () => {
+    if (loading) return;
     if (!name.trim()) {
       setError('Warehouse Name is required');
       return;
@@ -246,6 +251,7 @@ function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: 
       confirmLabel: 'Delete',
       iconName: 'trash-outline',
       onConfirm: async () => {
+        if (loading) return;
         setLoading(true);
         setError('');
         try {
