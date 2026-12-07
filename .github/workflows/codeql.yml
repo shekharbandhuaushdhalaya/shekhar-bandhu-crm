@@ -34,3 +34,21 @@ jobs:
           build-mode: none
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v4
+      - name: Enforce zero open CodeQL alerts on this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(gh api --paginate --slurp \
+            -H "Accept: application/vnd.github+json" \
+            "/repos/${REPOSITORY}/code-scanning/alerts?ref=${REF}&state=open&per_page=100")"
+          alert_count="$(jq '[.[][] | select(.tool.name == "CodeQL" and .state == "open")] | length' <<<"$response")"
+          if (( alert_count > 0 )); then
+            echo "Found ${alert_count} open CodeQL alert(s) on ${REF}:"
+            jq -r '.[][] | select(.tool.name == "CodeQL" and .state == "open") | "Alert #\(.number): \(.rule.name) [\(.rule.security_severity_level // .rule.severity // "unknown")] at \(.most_recent_instance.location.path // "unknown"):\(.most_recent_instance.location.start_line // "?")"' <<<"$response"
+            exit 1
+          fi
+          echo "No open CodeQL alerts found on ${REF}."
