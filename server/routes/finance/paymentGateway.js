@@ -123,7 +123,7 @@ router.post('/verify', authorize('payment:create'), idempotency, async (req, res
     const actorId = req.user?.id || req.user?._id;
     const actorName = req.user?.name || req.user?.email;
     if (!actorId || !actorName) return res.status(403).json({ error: 'Authenticated gateway payment operator identity is required', code: 'GATEWAY_OPERATOR_IDENTITY_REQUIRED' });
-    const result = await postGatewayPayment({ invoice, amount: money(providerPayment.amount / 100), transactionId: razorpay_payment_id, gatewayOrderId: razorpay_order_id, createdByUserId: actorId, createdByName: actorName, gatewayData: { razorpay_order_id, razorpay_payment_id, paidAt: new Date(), verified: true, providerStatus: providerPayment.status, currency: providerPayment.currency } });
+    const result = await postGatewayPayment({ invoice, amount: money(providerPayment.amount / 100), transactionId: razorpay_payment_id, gatewayOrderId: razorpay_order_id, gatewayMethod: providerPayment.method, createdByUserId: actorId, createdByName: actorName, gatewayData: { razorpay_order_id, razorpay_payment_id, paidAt: new Date(), verified: true, providerStatus: providerPayment.status, currency: providerPayment.currency } });
     if (req.io) { req.io.emit('payment_updated', { type: 'gateway_verified', invoiceId: invoice._id }); req.io.emit('invoice_updated', { type: 'payment_posted', id: invoice._id }); }
     res.json({ success: true, message: 'Payment verified successfully', invoice: result.invoice, payment: result.payment });
   } catch (_) { res.status(500).json({ error: 'Unable to verify and post gateway payment', code: 'GATEWAY_VERIFY_FAILED' }); }
@@ -206,6 +206,7 @@ router.post('/webhook', async (req, res) => {
             amount: money(amountPaise / 100),
             transactionId: paymentId,
             gatewayOrderId,
+            gatewayMethod: paymentEntity.method,
             gatewayData: { event, webhook: true, capturedAt: new Date(), amountPaise, currency: paymentEntity.currency || 'INR' }
           });
         } catch (error) {
