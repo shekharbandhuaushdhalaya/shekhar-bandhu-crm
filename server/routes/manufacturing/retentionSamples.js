@@ -12,13 +12,16 @@ const router = express.Router();
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
     const { status, batchId, dueForDisposal } = req.query;
+    if (status !== undefined && (typeof status !== 'string' || !['all', 'stored', 'disposed', 'used_for_investigation'].includes(status))) return res.status(400).json({ error: 'Invalid retention sample status' });
+    if (batchId !== undefined && (typeof batchId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(batchId))) return res.status(400).json({ error: 'Invalid batch identifier' });
+    if (dueForDisposal !== undefined && !['true', 'false'].includes(dueForDisposal)) return res.status(400).json({ error: 'Invalid disposal filter' });
     const filter = {};
-    if (status && status !== 'all') filter.status = status;
-    if (batchId) filter.batchId = batchId;
+    if (status && status !== 'all') filter.status = { $eq: status };
+    if (batchId) filter.batchId = { $eq: new mongoose.Types.ObjectId(batchId) };
 
     if (dueForDisposal === 'true') {
       filter.retentionUntil = { $lte: new Date() };
-      filter.status = 'stored';
+      filter.status = { $eq: 'stored' };
     }
 
     const list = await RetentionSample.find(filter).sort({ retentionUntil: 1 }).lean();
@@ -32,11 +35,12 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
     const { batchId, qtyRetained, unit = 'units', storageLocation, retentionUntil } = req.body;
-    if (!batchId || !qtyRetained || qtyRetained <= 0) {
-      return res.status(400).json({ error: 'batchId and positive qtyRetained are required' });
+    const retainedQty = Number(qtyRetained);
+    if (typeof batchId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(batchId) || !Number.isFinite(retainedQty) || retainedQty <= 0) {
+      return res.status(400).json({ error: 'A valid batch identifier and positive qtyRetained are required' });
     }
 
-    const batch = await BatchProduction.findById(batchId).populate('productId');
+    const batch = await BatchProduction.findById(new mongoose.Types.ObjectId(batchId)).populate('productId');
     if (!batch) return res.status(404).json({ error: 'Batch not found' });
 
     let finalRetentionUntil = retentionUntil ? new Date(retentionUntil) : null;
@@ -50,7 +54,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
       batchNo: batch.batchNo,
       productId: batch.productId._id || batch.productId,
       productName: batch.productId.name || 'Product',
-      qtyRetained: Number(qtyRetained),
+      qtyRetained: retainedQty,
       unit,
       storageLocation: storageLocation || 'QC Retention Shelf A',
       retainedBy: req.user ? req.user.id : null,
