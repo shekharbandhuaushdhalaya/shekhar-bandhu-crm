@@ -36,7 +36,7 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
     if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
       return res.status(400).json({ error: 'Search must be plain text of at most 100 characters' });
     }
-    if (status !== undefined && (typeof status !== 'string' || !['all', 'draft', 'pending', 'approved', 'partially_received', 'received', 'cancelled'].includes(status))) {
+    if (status !== undefined && (typeof status !== 'string' || !['all', 'draft', 'approved', 'partially_received', 'completed', 'cancelled'].includes(status))) {
       return res.status(400).json({ error: 'Invalid purchase order status filter' });
     }
     if (vendorId !== undefined && (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId))) {
@@ -402,7 +402,7 @@ router.get('/grn', authorize('vendor:view'), async (req, res) => {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const { status, poId, vendorId, search } = req.query;
-    if (status !== undefined && (typeof status !== 'string' || !['all', 'pending', 'verified', 'rejected'].includes(status))) {
+    if (status !== undefined && (typeof status !== 'string' || !['all', 'draft', 'pending_verification', 'verified', 'rejected'].includes(status))) {
       return res.status(400).json({ error: 'Invalid GRN status filter' });
     }
     if (poId !== undefined && (typeof poId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(poId))) {
