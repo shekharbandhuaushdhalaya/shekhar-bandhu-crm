@@ -12,7 +12,7 @@ This plan consolidates the remaining audit work into three delivery phases. Each
 |---|---|---|
 | Phase 1 — Application reliability, UX and performance | **Complete — CI verified** | Dashboard route reduced from ~1,750 to 1,240 lines with six extracted widgets across three component modules. Added expandable permission-filtered navigation groups. Reliability guards now cover dashboard, Sales Intelligence, Ageing, AI Analytics, Inventory Dispatch, Purchase Requisitions, warehouse management, GRN, incoming QC, Compliance, Medical Representatives, Campaigns and My Day. Compliance partial-load errors have a working retry action. UI-conformance baseline only shrank after measured cleanup. Accepted follow-ups (incremental raw-modal migration, custom-list skeleton inventory, documented brand/theme exceptions and further large-tab extraction) are non-blocking and tracked in the audit. |
 | Phase 2 — Security, correctness and automated quality gates | **Complete — CI verified** | Focused tests now cover MFA TOTP timing-safe comparison and permitted time-step evaluation, print HTML escaping and signature image allowlisting, and password-reset expiry, failed attempts, limit handling, successful completion, session revocation and replay rejection. Latest commit `10b3fb6c68473a22e0e17714016a9402e0ad3575` passed all three workflows: backend ESLint/Jest (204 suites, 1,059 tests), frontend TypeScript/tests/web export, CodeQL zero-open-alert enforcement, both npm audits and Gitleaks. |
-| Phase 3 — Operations, deployment validation and release readiness | **Queued** | CSP deployment inspection, remote monitoring provider integration, automated backup infrastructure and staging restore evidence require deployment/provider access. |
+| Phase 3 — Operations, deployment validation and release readiness | **Repository work implemented; deployment evidence pending** | Added scheduled encrypted MongoDB backup workflow (self-hosted runner + rclone crypt remote), checksum-verified local retention pruning, backup failure/recovery alerts, report-only CSP regression checks, production health/deployment alert workflow, and formal release/rollback procedure. Remaining: configure runner/secrets/remote, select and configure remote error-monitoring provider, inspect live CSP, verify production health alerts, and attach a real off-site backup/restore-drill and staging/UAT evidence. |
 
 **Phase 1 verified commit:** `5bdc05057139e09bd0bf250787ac0ae763263d9d`. GitHub Actions runs 47817746912 (project quality), 47817746743 (CodeQL), and 47817746721 (dependency and secret security) all completed successfully on this exact commit. Backend ESLint/Jest, frontend TypeScript, frontend unit tests, Expo web export, Expo tooling verification, both npm dependency audits, Gitleaks and CodeQL passed.
 **Verification caveat:** This closes Phase 1's repository-level exit criteria. It does not certify deployment/provider-dependent Phase 3 work. Verification was performed by GitHub Actions on the recorded commit; no separate local execution is claimed.
@@ -61,6 +61,17 @@ Exit criteria:
 **Phase 2 exit result:** Complete. The final commit passed every required automated check, no CodeQL alerts remain under the branch gate, and focused regression coverage is in place for the identified MFA, print and password-reset verification gaps.
 
 ## Phase 3 — Operations, deployment validation and release readiness
+
+**Repository implementation status (2026-12-07):** Implemented the repository-controlled portions of the phase. Added daily encrypted backup workflow with explicit external prerequisites, verified local backup retention pruning, backup failure/recovery GitHub issue alerts, regression tests for Vercel/Nginx report-only CSP headers, and `docs/RELEASE_AND_ROLLBACK.md`. The existing health/readiness endpoints and `.github/workflows/production-health-alerts.yml` provide liveness/readiness and production/deployment-gate alerts.
+
+**External completion gates (not represented as complete):**
+- Configure the dedicated self-hosted runner labelled `backup`, install `mongodump` and `rclone`, add the `MONGODB_URI` and `RCLONE_CONFIG_BASE64` secrets plus `RCLONE_REMOTE_PATH` variable, and verify a real encrypted upload.
+- Select and configure a privacy-reviewed remote error-monitoring provider for Expo web/native and Node server; add SDK/lockfile changes, deployment DSNs, source-map/release setup and prove alert delivery in staging.
+- Deploy the Vercel/Nginx CSP report-only policy, inspect browser violations across login, dashboard, upload, print/export and Socket.IO, then tighten and enforce only after evidence-based review.
+- Confirm production health probes and GitHub issue notifications reach the named on-call owner.
+- Complete and attach an actual staging backup restore drill with achieved RPO/RTO, end-to-end UAT and manufacturing rehearsal, including QR label scan and revocation checks.
+- Record approved release version/tag, deployment IDs, rollback owner and release approval.
+
 
 **Objective:** Verify the production environment can be deployed, monitored, recovered and maintained safely.
 
