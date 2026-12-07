@@ -156,21 +156,23 @@ async function assertCumulativeReturnLimit({ challan, pricedItems, excludeReturn
 async function createSalesReturn(data, actor = {}) {
   if (!actor.id || !actor.name) throw err('RETURN_REQUESTER_REQUIRED', 'Authenticated return requester identity is required');
   if (!data.items?.length) throw err('RETURN_ITEMS_REQUIRED', 'At least one returned line is required');
-  if (!data.challanId) throw err('ORIGINAL_CHALLAN_REQUIRED', 'A posted Sale Challan is required for a Sales Return');
+  if (typeof data.challanId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(data.challanId)) throw err('ORIGINAL_CHALLAN_REQUIRED', 'A valid posted Sale Challan identifier is required');
   if (data.resolution === 'refund') {
     throw err('REFUND_WORKFLOW_REQUIRED', 'Cash/bank refunds must be handled through a dedicated authorized refund payment workflow; use a credit note or replacement return here');
   }
-  const challan = await Challan.findOne({ _id: data.challanId, challanType: 'sale', status: 'finalized', inventoryPostingStatus: 'posted' }).lean();
+  const challan = await Challan.findOne({ _id: { $eq: data.challanId }, challanType: { $eq: 'sale' }, status: { $eq: 'finalized' }, inventoryPostingStatus: { $eq: 'posted' } }).lean();
   if (!challan) throw err('ORIGINAL_CHALLAN_REQUIRED', 'Original posted Sale Challan not found');
   if (!challan.customerId) throw err('CUSTOMER_REQUIRED', 'Original Challan has no linked customer');
   const customer = await Customer.findById(challan.customerId).lean();
   if (!customer) throw err('CUSTOMER_NOT_FOUND', 'Original customer not found');
-  const warehouseId = data.warehouseId || challan.warehouseId;
-  const warehouse = await Warehouse.findById(warehouseId).lean();
+  const warehouseId = data.warehouseId || String(challan.warehouseId || '');
+  if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) throw err('INVALID_WAREHOUSE_ID', 'A valid return warehouse identifier is required');
+  const warehouse = await Warehouse.findOne({ _id: { $eq: warehouseId } }).lean();
   if (!warehouse) throw err('WAREHOUSE_NOT_FOUND', 'Return warehouse not found');
 
   let invoice = null;
-  if (data.invoiceId) invoice = await Invoice.findOne({ _id: data.invoiceId, type: 'sale', customerId: customer._id, sourceDocId: challan._id }).lean();
+  if (data.invoiceId && (typeof data.invoiceId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(data.invoiceId))) throw err('INVALID_INVOICE_ID', 'A valid original invoice identifier is required');
+  if (data.invoiceId) invoice = await Invoice.findOne({ _id: { $eq: data.invoiceId }, type: { $eq: 'sale' }, customerId: { $eq: customer._id }, sourceDocId: { $eq: challan._id } }).lean();
   else if (challan.invoiceId) invoice = await Invoice.findOne({ _id: challan.invoiceId, type: 'sale', customerId: customer._id }).lean();
   if (data.resolution === 'credit_note' && (!invoice || !invoice.isFinalized)) {
     throw err('FINALIZED_INVOICE_REQUIRED', 'A finalized invoice from the original Challan is required for a credit-note return');
@@ -202,7 +204,7 @@ async function createSalesReturn(data, actor = {}) {
 async function postSalesReturn(returnId, actor = {}) {
   if (!actor.id || !actor.name) throw err('RETURN_POSTER_REQUIRED', 'Authenticated return posting identity is required');
   return withTransaction(async session => {
-    const ret = await SalesReturn.findById(returnId).session(session);
+    const ret = await SalesReturn.findOne({ _id: { $eq: returnId } }).session(session);
     if (!ret) throw err('RETURN_NOT_FOUND', 'Sales Return not found');
     if (ret.status === 'posted') return { return: ret, creditNote: ret.creditNoteId ? await CreditNote.findById(ret.creditNoteId).session(session) : null };
     if (ret.status !== 'draft') throw err('RETURN_NOT_POSTABLE', `Sales Return is ${ret.status}`);
@@ -238,7 +240,7 @@ async function postSalesReturn(returnId, actor = {}) {
 
     for (let idx = 0; idx < priced.length; idx += 1) {
       const item = priced[idx];
-      const product = await Product.findById(item.productId).session(session);
+      const product = await Product.findOne({ _id: { $eq: item.productId } }).session(session);
       if (!product) throw err('PRODUCT_NOT_FOUND', `Product not found: ${item.name}`);
       // Returned goods are never automatically saleable: every returned lot enters QC hold.
       const qcStatus = 'under_test';
@@ -381,11 +383,11 @@ async function dispositionSalesReturnItem(returnId, itemIndex, { disposition, ac
       warehouseId: ret.warehouseId, productId: item.productId, vendorId: item.vendorId || '',
       packing: item.packing || 1, batchNo: item.batchNo || ''
     };
-    const held = await InventoryEntry.findOne({ ...slot, qcStatus: 'under_test' }).session(session);
+    const held = await InventoryEntry.findOne({ ...slot, qcStatus: { $eq: 'under_test' } }).session(session);
     if (!held || Number(held.qtyBoxes || 0) < Number(item.qty || 0)) throw err('RETURN_QC_HOLD_STOCK_MISSING', 'Returned quantity is not available in the QC-hold stock bucket');
     held.qtyBoxes = Number(held.qtyBoxes || 0) - Number(item.qty || 0);
     await held.save({ session });
-    let destination = await InventoryEntry.findOne({ ...slot, qcStatus: disposition }).session(session);
+    let destination = await InventoryEntry.findOne({ ...slot, qcStatus: { $eq: disposition } }).session(session);
     if (!destination) {
       const source = held.toObject();
       delete source._id;
