@@ -214,8 +214,7 @@ Users and deployers have no way to know what changed between deployments.
 
 
 ### 6.3 No `robots.txt` or `meta noindex` on the admin app
-If the app is deployed at a public URL, search engines may index it.  
-**Fix:** Add `robots.txt` with `Disallow: /` for the admin web build, or add `<meta name="robots" content="noindex">` to the HTML template.
+**Implementation status (2026-12-07): Fixed in branch.** Added `admin-crm/public/robots.txt` with `Disallow: /`; Expo web exports copy public assets into the web output. This is crawler guidance, not access control: the app and API must continue enforcing authentication and authorization independently.
 
 ### 6.4 `Content-Security-Policy` is disabled in Helmet
 **File:** `server/server.js` line 176 — `contentSecurityPolicy: false`  
