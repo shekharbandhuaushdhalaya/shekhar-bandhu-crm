@@ -280,7 +280,7 @@ router.get('/ledger/:productId', authorize('inventory:view'), async (req, res) =
     const { warehouseId, packing, vendorId, batchNo, startDate, endDate } = req.query;
     if (typeof req.params.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.productId) ||
         (warehouseId !== undefined && (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId))) ||
-        (packing !== undefined && (typeof packing !== 'string' || !/^\\d{1,6}$/.test(packing))) ||
+        (packing !== undefined && (typeof packing !== 'string' || !/^\d{1,6}$/.test(packing))) ||
         (vendorId !== undefined && (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId))) ||
         (batchNo !== undefined && (typeof batchNo !== 'string' || batchNo.length > 100)) ||
         (startDate !== undefined && (typeof startDate !== 'string' || Number.isNaN(Date.parse(startDate)))) ||
