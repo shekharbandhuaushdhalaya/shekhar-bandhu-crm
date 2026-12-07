@@ -1,8 +1,47 @@
 const express = require('express');
+const mongoose = require('mongoose');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const Doctor = require('../../models/Doctor');
 const MrVisit = require('../../models/MrVisit');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+
+
+function parseDoctorUpdate(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const updates = {};
+  const stringFields = ['name', 'clinicName', 'specialization', 'phone', 'email', 'address', 'city', 'pincode', 'preferredTime', 'areaName', 'notes'];
+  for (const field of stringFields) {
+    if (body[field] === undefined) continue;
+    if (typeof body[field] !== 'string' || body[field].length > 1000) return null;
+    updates[field] = body[field];
+  }
+  if (body.category !== undefined) {
+    if (!['A', 'B', 'C', ''].includes(body.category)) return null;
+    updates.category = body.category;
+  }
+  if (body.preferredVisitDay !== undefined) {
+    if (!['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', ''].includes(body.preferredVisitDay)) return null;
+    updates.preferredVisitDay = body.preferredVisitDay;
+  }
+  for (const field of ['latitude', 'longitude', 'monthlySampleQuota']) {
+    if (body[field] === undefined) continue;
+    if (body[field] !== null && (typeof body[field] !== 'number' || !Number.isFinite(body[field]))) return null;
+    updates[field] = body[field];
+  }
+  for (const field of ['birthday', 'anniversary']) {
+    if (body[field] === undefined) continue;
+    if (body[field] !== null && (typeof body[field] !== 'string' || Number.isNaN(Date.parse(body[field])))) return null;
+    updates[field] = body[field] === null ? null : new Date(body[field]);
+  }
+  for (const field of ['assignedMrId', 'linkedContactId', 'linkedCustomerId']) {
+    if (body[field] === undefined) continue;
+    if (body[field] === null || body[field] === '') updates[field] = null;
+    else if (typeof body[field] !== 'string' || !/^[a-fA-F0-9]{24}$/.test(body[field])) return null;
+    else updates[field] = new mongoose.Types.ObjectId(body[field]);
+  }
+  return updates;
+}
 
 const router = express.Router();
 
@@ -48,8 +87,9 @@ router.get('/events', authorize('mr:view'), async (req, res) => {
 router.get('/matrix', authorize('mr:view'), async (req, res) => {
   try {
     const { mrId } = req.query;
+    if (mrId !== undefined && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const filter = { category: { $in: ['A', 'B', 'C'] } };
-    if (mrId) filter.assignedMrId = mrId;
+    if (mrId) filter.assignedMrId = { $eq: new mongoose.Types.ObjectId(mrId) };
 
     const doctors = await Doctor.find(filter)
       .populate('assignedMrId', 'name code')
@@ -111,22 +151,22 @@ router.get('/matrix', authorize('mr:view'), async (req, res) => {
 router.get('/', authorize('mr:view'), async (req, res) => {
   try {
     const { search, category, assignedMrId, page, limit } = req.query;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) return res.status(400).json({ error: 'Search must be plain text of at most 100 characters' });
+    if (category !== undefined && (typeof category !== 'string' || !['A', 'B', 'C', ''].includes(category))) return res.status(400).json({ error: 'Invalid doctor category' });
+    if (assignedMrId !== undefined && (typeof assignedMrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(assignedMrId))) return res.status(400).json({ error: 'Invalid assigned MR identifier' });
     const filter = {};
 
-    if (category) {
-      filter.category = category;
-    }
-    if (assignedMrId) {
-      filter.assignedMrId = assignedMrId;
-    }
+    if (category) filter.category = { $eq: category };
+    if (assignedMrId) filter.assignedMrId = { $eq: new mongoose.Types.ObjectId(assignedMrId) };
 
     if (search) {
+      const pattern = escapeRegex(search);
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { clinicName: { $regex: search, $options: 'i' } },
-        { specialization: { $regex: search, $options: 'i' } },
-        { city: { $regex: search, $options: 'i' } },
-        { areaName: { $regex: search, $options: 'i' } },
+        { name: { $regex: pattern, $options: 'i' } },
+        { clinicName: { $regex: pattern, $options: 'i' } },
+        { specialization: { $regex: pattern, $options: 'i' } },
+        { city: { $regex: pattern, $options: 'i' } },
+        { areaName: { $regex: pattern, $options: 'i' } },
       ];
     }
 
@@ -285,11 +325,14 @@ router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
 // PUT /api/doctors/:id — Update doctor
 router.put('/:id', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
-    const doctor = await Doctor.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true, runValidators: true }
-    );
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid doctor identifier' });
+    const updates = parseDoctorUpdate(req.body);
+    if (!updates || Object.keys(updates).length === 0) return res.status(400).json({ error: 'Invalid doctor update fields' });
+    const doctor = await Doctor.findById(new mongoose.Types.ObjectId(req.params.id));
+    if (doctor) {
+      Object.assign(doctor, updates);
+      await doctor.save();
+    }
     if (!doctor) {
       return res.status(404).json({ error: 'Doctor not found' });
     }
