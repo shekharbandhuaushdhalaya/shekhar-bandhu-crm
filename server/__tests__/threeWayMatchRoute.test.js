@@ -28,16 +28,16 @@ const router = require('../routes/procurement/purchaseOrders');
 describe('Purchase invoice three-way match', () => {
   let app;
   const po = {
-    _id: 'po-1', poNo: 'PO-1', vendorId: 'vendor-1', vendorName: 'Supplier A',
+    _id: '507f1f77bcf86cd799439021', poNo: 'PO-1', vendorId: 'vendor-1', vendorName: 'Supplier A',
     totalAmount: 1050,
     items: [{ rawMaterialId: 'raw-1', name: 'Ashwagandha', qtyOrdered: 10, unit: 'kg', unitPrice: 100, gstRate: 5 }]
   };
   const grns = [{
-    _id: 'grn-1', status: 'verified', poId: 'po-1',
+    _id: 'grn-1', status: 'verified', poId: '507f1f77bcf86cd799439021',
     items: [{ rawMaterialId: 'raw-1', name: 'Ashwagandha', qtyAccepted: 10, unit: 'kg' }]
   }];
   const invoice = {
-    _id: 'invoice-1', type: 'purchase', vendorId: 'vendor-1', supplierName: 'Supplier A',
+    _id: '507f1f77bcf86cd799439022', type: 'purchase', vendorId: 'vendor-1', supplierName: 'Supplier A',
     amount: 1050, roundOff: 0,
     items: [{ rawMaterialId: 'raw-1', name: 'Ashwagandha', qty: 10, unit: 'kg', rate: 100, gstRate: 5 }]
   };
@@ -58,7 +58,7 @@ describe('Purchase invoice three-way match', () => {
   });
 
   test('matches supplier, accepted quantities, net line price, GST and invoice total', async () => {
-    const response = await request(app).post('/api/purchase-orders/3-way-match').send({ poId: 'po-1', purchaseInvoiceId: 'invoice-1' });
+    const response = await request(app).post('/api/purchase-orders/3-way-match').send({ poId: '507f1f77bcf86cd799439021', purchaseInvoiceId: '507f1f77bcf86cd799439022' });
     expect(response.status).toBe(200);
     expect(response.body.matchStatus).toBe('MATCHED');
     expect(response.body.lineMatches[0]).toMatchObject({
@@ -68,7 +68,7 @@ describe('Purchase invoice three-way match', () => {
 
   test('rejects an amount discrepancy that the former ₹10 tolerance would have accepted', async () => {
     Invoice.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({ ...invoice, amount: 1055 }) });
-    const response = await request(app).post('/api/purchase-orders/3-way-match').send({ poId: 'po-1', purchaseInvoiceId: 'invoice-1' });
+    const response = await request(app).post('/api/purchase-orders/3-way-match').send({ poId: '507f1f77bcf86cd799439021', purchaseInvoiceId: '507f1f77bcf86cd799439022' });
     expect(response.body.matchStatus).toBe('DISCREPANCY_FOUND');
     expect(response.body.amountMatch).toBe(false);
   });
@@ -78,7 +78,7 @@ describe('Purchase invoice three-way match', () => {
       ...invoice, amount: 1050,
       items: [{ ...invoice.items[0], rate: 95, gstRate: 10 }]
     }) });
-    const response = await request(app).post('/api/purchase-orders/3-way-match').send({ poId: 'po-1', purchaseInvoiceId: 'invoice-1' });
+    const response = await request(app).post('/api/purchase-orders/3-way-match').send({ poId: '507f1f77bcf86cd799439021', purchaseInvoiceId: '507f1f77bcf86cd799439022' });
     expect(response.body.matchStatus).toBe('DISCREPANCY_FOUND');
     expect(response.body.lineMatches[0].priceMatch).toBe(false);
     expect(response.body.lineMatches[0].taxMatch).toBe(false);
@@ -88,7 +88,7 @@ describe('Purchase invoice three-way match', () => {
     Invoice.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({
       ...invoice, items: [...invoice.items, { name: 'Unlinked freight', qty: 1, rate: 0 }]
     }) });
-    const response = await request(app).post('/api/purchase-orders/3-way-match').send({ poId: 'po-1', purchaseInvoiceId: 'invoice-1' });
+    const response = await request(app).post('/api/purchase-orders/3-way-match').send({ poId: '507f1f77bcf86cd799439021', purchaseInvoiceId: '507f1f77bcf86cd799439022' });
     expect(response.body.matchStatus).toBe('DISCREPANCY_FOUND');
     expect(response.body.unlinkedInvoiceItems).toContain('Unlinked freight');
   });
