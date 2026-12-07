@@ -589,7 +589,7 @@ export default function RootLayout() {
       </ThemeProvider>
     </SafeAreaProvider>
   );
-});
+}
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   wrapper: {
