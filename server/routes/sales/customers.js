@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const Customer = require('../../models/Customer');
@@ -112,11 +113,14 @@ router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.p
     if (!req.user || !req.user.canAccessCash) {
       delete data.cashBalance;
     }
-    const customer = await Customer.findByIdAndUpdate(
-      req.params.id,
-      data,
-      { new: true, runValidators: true }
-    );
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid customer identifier' });
+    const parsedUpdate = schemas.customerSchema.partial().safeParse(data);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid customer update fields' });
+    const customer = await Customer.findById(new mongoose.Types.ObjectId(req.params.id));
+    if (customer) {
+      Object.assign(customer, parsedUpdate.data);
+      await customer.save();
+    }
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
     const doc = customer.toObject();
     if (!req.user || !req.user.canAccessCash) {
