@@ -9,11 +9,10 @@ This document lists every change required to make the CRM user-friendly and prod
 
 ## Priority 1 — Correctness & Security (ship blockers)
 
-### 1.1 Rate limit is global, not per-tenant
-**Implementation status (2026-12-07): Verified in branch.** A 100-request/minute global IP limiter runs after CORS preflight handling but before body parsing; authenticated requests also pass through a shared 600-request/minute firm-keyed limiter in `authenticateJWT.js` after membership resolution.
-**File:** `server/server.js` line 193  
-`rateLimit` is applied at the express app level, so 100 req/min is shared across all users of all firms. A single heavy-use firm can deny service to others.  
-**Fix:** Apply a stricter per-IP limit globally and a separate per-`firmId` limit on authenticated routes using the `firmId` already decoded from the JWT.
+### 1.1 Rate limiting is global without tenant fairness
+**Implementation status (2026-12-07): Fixed in branch.** The API applies a 100-request/minute edge limiter keyed by client IP before body parsing. After JWT verification and active-firm membership resolution, authenticated requests also pass through a shared 600-request/minute limiter keyed by firm ID, so users within one firm share a quota and one firm's authenticated traffic cannot consume another firm's tenant quota.
+**Files:** `server/server.js`, `server/middleware/authenticateJWT.js`.
+**Operational note:** The global IP limiter remains intentionally shared as an edge-abuse control; the firm limiter provides tenant-level fairness. Tune both thresholds against production traffic and proxy configuration before go-live.
 
 ### 1.2 `alert()` used for permission errors — no UX, no mobile support
 **Implementation status (2026-12-07): Fixed.** Permission-denied socket events use the shared toast.
@@ -27,11 +26,9 @@ This document lists every change required to make the CRM user-friendly and prod
 Listed in `ui-conformance-baseline.json` as `alert-alert` violations. `Alert.alert` is broken on web and shows an unstyled native dialog on mobile.  
 **Fix:** Replace with `useToast` for feedback and `useConfirm` for destructive confirmations.
 
-### 1.4 Raw `TextInput` from `react-native` still in QC/GRN screens
-**Implementation status (2026-12-07): Verified in branch.** GRN, incoming QC, raw-materials, finished-product QC, and QC signoff screens import the shared `AppTextInput` wrapper.
-**Files:** `app/grn.tsx` (8 usages), `app/incoming-qc.tsx` (14), `app/manufacturing/components/RawMaterialsTab.tsx`, `app/manufacturing/modals/FinishedProductQcModal.tsx`  
-Raw inputs bypass the shared border, error-state, label, and accessibility wiring in `AppTextInput`.  
-**Fix:** Replace with `AppTextInput` inside `FormField`. This is a UI standards violation tracked in the conformance baseline.
+### 1.4 Raw `TextInput` from `react-native` in QC/GRN screens
+**Implementation status (2026-12-07): Fixed in branch.** The listed GRN, incoming-QC, raw-material, finished-product-QC, and QC-signoff screens use the shared `AppTextInput` wrapper; the current `raw-textinput` conformance baseline is empty. This closes the raw-component violation. Label association is tracked separately in item 1.5 and should not be inferred solely from using the wrapper.
+**Files:** `app/grn.tsx`, `app/incoming-qc.tsx`, `app/manufacturing/components/RawMaterialsTab.tsx`, `app/manufacturing/modals/FinishedProductQcModal.tsx`, `app/manufacturing/modals/QCSignoffModal.tsx`.
 
 ### 1.5 Hand-built labels in QC/GRN screens (accessibility gap)
 **Implementation status (2026-12-07): Fixed for the audited fields.** GRN, incoming-QC, and QC-signoff input fields now use `FormField` (including conditional supplier-return fields, inspection evidence, QA disposition fields, and the warehouse selector), which associates labels and descriptions with their controls.
@@ -43,9 +40,8 @@ Raw inputs bypass the shared border, error-state, label, and accessibility wirin
 **Implementation status (2026-12-07): In progress.** The unused campaign status palette was removed and the campaign status metrics now use `colors.success`, `colors.text.muted`, and `colors.purple`. The login screen's unused brand constants were removed and its heritage highlight now uses `colors.warning`. Purchase-invoice freight and print controls now use theme surface and primary tokens; the compliance screen's close and chip text colours now use theme tokens. The conformance baseline was reduced for both screens. Remaining colour drift includes 65 campaign preview hits (mostly platform mockup colours that need careful review) and the other screens listed in `admin-crm/tests/ui-conformance-baseline.json`.
 **Fix:** Replace product UI colours with `useTheme().colors` or `constants/theme`; retain legitimate third-party platform branding and print/PDF template colours.
 
-### 1.7 MFA TOTP code sent as plain string — no constant-time comparison server-side
-**Implementation status (2026-12-07): Verified in branch.** TOTP verification generates each permitted time-step with the supported `speakeasy.totp()` API and checks fixed-length codes using `crypto.timingSafeEqual` comparisons.
-**Needs backend verification.** TOTP comparison must use a timing-safe method (e.g. `crypto.timingSafeEqual`) to prevent timing attacks. Flag for security review before go-live.
+### 1.7 MFA TOTP verification comparison
+**Implementation status (2026-12-07): Fixed in branch; automated verification pending.** TOTP verification generates each permitted time-step with the supported `speakeasy.totp()` API and checks fixed-length codes using `crypto.timingSafeEqual` comparisons. The earlier plaintext-comparison concern is addressed in code; run the MFA/authentication tests and include the flow in security validation before go-live.
 
 ### 1.9 Credit/debit note print HTML accepts unescaped record content
 **Implementation status (2026-12-07): Fixed in branch; automated verification pending.** The print document now HTML-escapes firm and note fields before interpolation, validates signature image sources to HTTPS or raster base64 data URLs, and attribute-escapes image URLs. Invalid signature sources are omitted rather than inserted into markup.
@@ -70,7 +66,7 @@ Modals in `campaigns`, `compliance`, `grn`, `incoming-qc`, `inventories`, `invoi
 
 ### 2.2 Inconsistent list-screen creation actions
 **Implementation status (2026-12-07): Partially standardized; original audit inventory was stale.** Contacts and credit notes already use `ListToolbar.primaryAction`; payments already uses `ListToolbar.renderActions` for its distinct receive, make, and gateway-settlement actions. The medical-representatives directory now exposes its permission-gated Add Representative action through `ListToolbar.primaryAction`. The QC-signoff modal action is an in-context manufacturing workflow control, not a list-toolbar action, and should be reviewed against the modal's own action layout rather than forced into this pattern.
-**Remaining:** Review the other list screens for hand-built creation controls and standardize only those that are semantically equivalent to a toolbar primary action.
+**Remaining:** Re-run the UI conformance script and refresh its baseline from the current source. The baseline still contains historical `hand-built-add-button` entries for contacts, credit notes, medical representatives, and payments; these must be reconciled against the current `ListToolbar` implementations. Keep the QC-signoff modal's contextual workflow action separate from list-level toolbar actions.
 
 ### 2.3 Password recovery flow is incomplete and stores reset codes unsafely
 **Implementation status (2026-12-07): Backend and login UI implemented in branch; automated verification pending.** The recovery endpoints already existed but exposed an email-derived reset token, stored six-digit reset codes in plaintext, and did not atomically consume successful codes. Reset codes are now HMAC-hashed with the server secret, compared in constant time, expire after 15 minutes, are limited to five attempts, and are atomically consumed once. Responses no longer reveal whether an account exists or return an email-derived token. Production requests do not create a code if the email provider is unavailable. The auth router's existing 20-requests/minute limiter covers both endpoints.
