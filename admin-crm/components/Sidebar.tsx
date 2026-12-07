@@ -3,7 +3,7 @@ import { AppText as Text } from './AppText';
 import { useRouter, usePathname, useGlobalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
@@ -374,4 +374,4 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   );
 }
 
-export default Sidebar;
+export default memo(Sidebar);
