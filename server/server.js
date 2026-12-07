@@ -167,6 +167,16 @@ app.use(requestId);
 app.use(compression());
 app.use(cors(corsOptions));
 app.options('/{*splat}', cors(corsOptions));
+
+// Apply the edge limiter before body parsing and route work. CORS preflight
+// requests are handled above and do not consume the API request budget.
+app.use(rateLimit({
+  windowMs: 60 * 1000,
+  limit: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' },
+}));
 app.use(express.json({
   limit: '2mb',
   verify: (req, res, buf) => {
@@ -191,14 +201,6 @@ app.use(morgan((tokens, req, res) => formatRequestLog(tokens, req, res), {
   stream: { write: message => process.stdout.write(message) }
 }));
 
-// Rate limit: 100 req/min per IP
-app.use(rateLimit({
-  windowMs: 60 * 1000,
-  max: 100,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Too many requests, please try again later.' },
-}));
 
 const { healthHandler, readinessHandler } = createHealthHandlers(mongoose);
 app.get('/api/health', healthHandler);
