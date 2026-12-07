@@ -365,6 +365,14 @@ class ApiClient {
   }
 
   // --- Auth ---
+  async requestPasswordReset(email: string): Promise<{ message: string }> {
+    return this.requestJson('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
+  }
+
+  async resetPassword(email: string, code: string, newPassword: string): Promise<{ message: string }> {
+    return this.requestJson('/auth/reset-password', { method: 'POST', body: JSON.stringify({ email, code, newPassword }) });
+  }
+
   async login(email: string, password: string): Promise<{ token?: string; refreshToken?: string; user?: any; mfaRequired?: boolean; mfaToken?: string }> {
     const res = await this.request(`${API_BASE}/auth/login`, {
       method: 'POST',
