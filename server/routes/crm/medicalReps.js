@@ -124,6 +124,7 @@ router.get('/:id', authorize('mr:view'), async (req, res, next) => {
 
 router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.partial()), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const mr = await MedicalRepresentative.findByIdAndUpdate(
       req.params.id, req.body, { new: true, runValidators: true }
     );
@@ -200,6 +201,7 @@ router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
 
 router.post('/:mrId/assignments', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
     const { entityType, entityId, entityName, entityPhone, territory, area, role, priority, preferredVisitDays, preferredVisitTime, startDate, endDate, notes } = req.body;
     if (!entityType || !entityName) return res.status(400).json({ error: 'entityType and entityName are required' });
@@ -211,6 +213,7 @@ router.post('/:mrId/assignments', authorize('mr:edit'), idempotency, async (req,
 
 router.put('/assignments/:assignmentId', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.assignmentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.assignmentId)) return res.status(400).json({ error: 'Invalid assignment identifier' });
     const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, req.body, { new: true, runValidators: true });
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json(assignment);
@@ -365,6 +368,7 @@ router.get('/:mrId/visits', authorize('mr:view'), async (req, res) => {
 
 router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSchema), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const data = { ...req.body, mrId: req.params.mrId };
     if (!data.date) data.date = new Date();
 
@@ -514,6 +518,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
 
 router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.visitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
     const visit = await MrVisit.findByIdAndUpdate(
       req.params.visitId, req.body, { new: true, runValidators: true }
     );
@@ -583,6 +588,7 @@ router.post('/:mrId/expenses', authorize('mr:expenses'), validate(schemas.mrExpe
 
 router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.expenseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.expenseId)) return res.status(400).json({ error: 'Invalid expense identifier' });
     const { status, rejectionReason } = req.body;
     if (!['approved', 'rejected'].includes(status)) {
       return res.status(400).json({ error: 'Status must be approved or rejected' });
@@ -619,6 +625,9 @@ router.delete('/expenses/:expenseId', authorize('mr:delete'), idempotency, async
 
 router.get('/:mrId/tour-plans', authorize('mr:view'), async (req, res) => {
   try {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.month !== undefined && (typeof req.query.month !== 'string' || !/^(0[1-9]|1[0-2])$/.test(req.query.month))) return res.status(400).json({ error: 'Invalid tour-plan month' });
+    if (req.query.year !== undefined && (typeof req.query.year !== 'string' || !/^(20\d{2}|21\d{2})$/.test(req.query.year))) return res.status(400).json({ error: 'Invalid tour-plan year' });
     const { month, year } = req.query;
     const filter = { mrId: req.params.mrId };
     if (month) filter.month = month;
@@ -636,6 +645,8 @@ router.get('/:mrId/tour-plans', authorize('mr:view'), async (req, res) => {
 
 router.post('/:mrId/tour-plans', authorize('mr:visits'), validate(schemas.mrTourPlanSchema), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (typeof req.body?.month !== 'string' || !/^(0[1-9]|1[0-2])$/.test(req.body.month) || typeof req.body?.year !== 'number' || !Number.isInteger(req.body.year)) return res.status(400).json({ error: 'Invalid tour-plan month or year' });
     const { month, year, entries, status = 'submitted' } = req.body;
     const mrId = req.params.mrId;
 
@@ -669,6 +680,7 @@ router.post('/:mrId/tour-plans', authorize('mr:visits'), validate(schemas.mrTour
 
 router.put('/tour-plans/:id/status', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid tour plan identifier' });
     const { status, rejectionReason } = req.body;
     if (!['approved', 'rejected'].includes(status)) {
       return res.status(400).json({ error: 'Status must be approved or rejected' });
@@ -718,6 +730,11 @@ router.get('/tour-plans/compliance', authorize('mr:view'), async (req, res) => {
 // GET /api/medical-reps/tour-plans/suggest — Suggest doctors for beat/tour plan for a given day
 router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.date !== undefined && (typeof req.query.date !== 'string' || Number.isNaN(Date.parse(req.query.date)))) return res.status(400).json({ error: 'Invalid visit date' });
+    if (req.query.lat !== undefined && (typeof req.query.lat !== 'string' || !Number.isFinite(Number(req.query.lat)))) return res.status(400).json({ error: 'Invalid latitude' });
+    if (req.query.lng !== undefined && (typeof req.query.lng !== 'string' || !Number.isFinite(Number(req.query.lng)))) return res.status(400).json({ error: 'Invalid longitude' });
     const { mrId, date, lat, lng } = req.query;
     if (!mrId || !date) {
       return res.status(400).json({ error: 'mrId and date query parameters are required' });
@@ -781,6 +798,8 @@ router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), async (req
 
 router.get('/doctors/matrix', authorize('mr:view'), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const { mrId } = req.query;
     const filter = { category: { $in: ['A', 'B', 'C'] } };
     if (mrId) filter.assignedMrId = mrId;
@@ -1020,6 +1039,12 @@ router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requiredIdempoten
 // POST /api/medical-reps/sample-stock/issue-to-doctor — backwards-compatible direct issuance using the same MR bag
 router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr:visits'), requiredIdempotency, async (req, res) => {
   try {
+
+    if (typeof req.body?.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.mrId) ||
+        typeof req.body?.doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.doctorId) ||
+        typeof req.body?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.productId)) {
+      return res.status(400).json({ error: 'Valid MR, doctor and product identifiers are required' });
+    }
     const MrSampleIssuance = require('../../models/MrSampleIssuance');
     const Product = require('../../models/Product');
     const { mrId, doctorId, productId, qty, unitCost, date, batchNo = '' } = req.body;
@@ -1086,6 +1111,8 @@ router.get('/leaderboard', authorize('mr:view'), async (req, res) => {
 
 router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const { from, to, mrId } = req.query;
     const dateFilter = {};
     if (from || to) {
@@ -1168,6 +1195,11 @@ router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
 
 router.get('/expenses/all', authorize('mr:approveExpenses'), async (req, res) => {
   try {
+
+    if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid expense status' });
+    if (req.query.from !== undefined && (typeof req.query.from !== 'string' || Number.isNaN(Date.parse(req.query.from)))) return res.status(400).json({ error: 'Invalid expense start date' });
+    if (req.query.to !== undefined && (typeof req.query.to !== 'string' || Number.isNaN(Date.parse(req.query.to)))) return res.status(400).json({ error: 'Invalid expense end date' });
+    if (req.query.limit !== undefined && (typeof req.query.limit !== 'string' || !/^[1-9]\d{0,2}$/.test(req.query.limit) || Number(req.query.limit) > 500)) return res.status(400).json({ error: 'Invalid expense limit' });
     const { from, to, status, limit = 200 } = req.query;
     const filter = {};
     if (from || to) {
@@ -1190,6 +1222,11 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), async (req, res) =>
 
 router.get('/visits/all', authorize('mr:view'), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.from !== undefined && (typeof req.query.from !== 'string' || Number.isNaN(Date.parse(req.query.from)))) return res.status(400).json({ error: 'Invalid visit start date' });
+    if (req.query.to !== undefined && (typeof req.query.to !== 'string' || Number.isNaN(Date.parse(req.query.to)))) return res.status(400).json({ error: 'Invalid visit end date' });
+    if (req.query.limit !== undefined && (typeof req.query.limit !== 'string' || !/^[1-9]\d{0,2}$/.test(req.query.limit) || Number(req.query.limit) > 500)) return res.status(400).json({ error: 'Invalid visit limit' });
     const { from, to, mrId, limit = 200 } = req.query;
     const filter = {};
     if (mrId) filter.mrId = mrId;
@@ -1311,6 +1348,9 @@ router.post('/leaves', authorize('mr:attendance'), validate(schemas.mrLeaveSchem
 // GET /api/medical-reps/leaves — List MR leaves
 router.get('/leaves', authorize('mr:view'), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid leave status' });
     const { mrId, status } = req.query;
     const filter = {};
     if (mrId) filter.mrId = mrId;
@@ -1326,6 +1366,7 @@ router.get('/leaves', authorize('mr:view'), async (req, res) => {
 // PUT /api/medical-reps/leaves/:id/status — Approve or Reject MR Leave Application
 router.put('/leaves/:id/status', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid leave identifier' });
     const { status, rejectionReason } = req.body;
     if (!['approved', 'rejected'].includes(status)) {
       return res.status(400).json({ error: 'Status must be approved or rejected' });
@@ -1731,6 +1772,9 @@ router.post('/assign-doctors', authorize('mr:edit'), idempotency, async (req, re
 // GET /api/medical-reps/:mrId/assigned-doctors — MR's assigned doctor portfolio & area turn call sheet (MR Scoped)
 router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => {
   try {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.dayOfWeek !== undefined && (typeof req.query.dayOfWeek !== 'string' || req.query.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
+    if (req.query.areaName !== undefined && (typeof req.query.areaName !== 'string' || req.query.areaName.length > 100)) return res.status(400).json({ error: 'Invalid area name' });
     if (!(await verifyMrAccess(req, req.params.mrId))) {
       return res.status(403).json({ error: 'Access denied: You can only view your own assigned doctors list.' });
     }
@@ -1864,6 +1908,9 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), async (req, res) => {
 // POST /api/medical-reps/:mrId/optimize-route — AI-powered route & OPD timing visit optimizer (MR Scoped)
 router.post('/:mrId/optimize-route', authorize('mr:view'), async (req, res) => {
   try {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.body?.dayOfWeek !== undefined && (typeof req.body.dayOfWeek !== 'string' || req.body.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
+    if (req.body?.areaName !== undefined && (typeof req.body.areaName !== 'string' || req.body.areaName.length > 100)) return res.status(400).json({ error: 'Invalid area name' });
     if (!(await verifyMrAccess(req, req.params.mrId))) {
       return res.status(403).json({ error: 'Access denied: You can only optimize route for your own schedule.' });
     }
