@@ -2,7 +2,6 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const mongoose = require('mongoose');
 const crypto = require('crypto');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
 const MrDailyLog = require('../../models/MrDailyLog');
