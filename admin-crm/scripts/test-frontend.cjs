@@ -61,6 +61,7 @@ try {
       'tests/workspaceAccessibility.test.cjs',
       'tests/themeContrast.test.cjs',
       'tests/avatar.test.cjs',
+      'tests/storageSecurity.test.cjs',
       'tests/manufacturingTabs.test.cjs',
       'tests/loaderOverlay.test.cjs',
       'tests/inventoryReconciliation.test.cjs',
