@@ -61,6 +61,24 @@ describe('MFA route error responses', () => {
     expect(speakeasy.totp).toHaveBeenCalledTimes(3);
   });
 
+  it('rejects a well-formed but incorrect TOTP and still checks every permitted time step', async () => {
+    const user = { mfaSecret: 'TESTBASE32SECRET', mfaEnabled: false, save: jest.fn() };
+    jest.spyOn(User, 'findById').mockReturnValue({
+      select: jest.fn().mockResolvedValue(user),
+    });
+    speakeasy.totp.mockReturnValue('654321');
+    speakeasy.totp.mockClear();
+
+    const res = await request(app)
+      .post('/api/auth/mfa/verify-setup')
+      .send({ token: '123456' });
+
+    expect(res.status).toBe(400);
+    expect(user.mfaEnabled).toBe(false);
+    expect(user.save).not.toHaveBeenCalled();
+    expect(speakeasy.totp).toHaveBeenCalledTimes(3);
+  });
+
   it('rejects malformed TOTP input without activating MFA', async () => {
     const user = { mfaSecret: 'TESTBASE32SECRET', mfaEnabled: false, save: jest.fn() };
     jest.spyOn(User, 'findById').mockReturnValue({
