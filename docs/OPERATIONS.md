@@ -6,7 +6,7 @@ This runbook documents the repository's MongoDB backup and restore scripts. It d
 
 For a production deployment, configure an external scheduler (cloud scheduler, managed platform job, or host cron) to run a full backup at least once every 24 hours. Keep at least 30 daily restore points, subject to the organisation's retention and regulatory requirements. Store copies outside the application host and MongoDB failure domain, encrypt them at rest and in transit, and restrict access to the backup operator role.
 
-The repository does not currently contain an automated backup schedule, remote-storage integration, or backup-age alert. Configure monitoring outside this application to alert if no successful backup has been uploaded within 25 hours. Alert on job failure, checksum failure, insufficient storage, and failed restore drills. Do not treat a local archive alone as a completed off-site backup.
+The repository includes a guarded retention command for local verified archives, but it does not configure an automated backup schedule, remote-storage integration, or backup-age alert. Configure an external scheduler and approved off-site storage, then alert if no successful off-site backup has been uploaded within 25 hours. Alert on job failure, checksum failure, insufficient storage, and failed restore drills. Do not treat a local archive alone as a completed off-site backup.
 
 ## Prerequisites
 
@@ -27,6 +27,16 @@ BACKUP_CONFIRM=YES BACKUP_DIR=/secure/backup/path npm run backup:database
 In production, `BACKUP_CONFIRM=YES` is mandatory. The script writes a timestamped compressed MongoDB archive and a matching `.sha256` sidecar. It creates the archive as a temporary `.partial` file and publishes it only after successful completion and checksum generation.
 
 A successful process exit is necessary but not sufficient: copy both the archive and its `.sha256` file to approved off-site storage, verify the uploaded copy, and record the backup timestamp, size, checksum, destination, and job result in the organisation's operational monitoring.
+
+## Retain verified local backups
+
+After a successful backup and after confirming that the archive and checksum have been copied to approved off-site storage, prune the local backup directory to the newest 30 integrity-verified archives:
+
+```sh
+BACKUP_DIR=/secure/backup/path npm run prune:backups
+```
+
+Set `BACKUP_RETENTION_COUNT` to a reviewed integer from 1 to 3650 to override the default. In production, the command requires `BACKUP_PRUNE_CONFIRM=YES`. It only considers files matching the backup script's timestamped archive naming convention, verifies each archive against its checksum sidecar before considering it for deletion, removes the archive and sidecar together, and preserves invalid/unverifiable archives for operator review. It does not enforce off-site retention; apply the organisation's approved retention policy at the storage provider as well.
 
 ## Verify a backup
 
@@ -73,4 +83,4 @@ Never set the restore confirmation flags in a general application environment or
 
 ## Implementation status
 
-The repository provides backup creation, SHA-256 sidecar generation, integrity verification, and guarded restore scripts. Scheduling, off-site replication, retention enforcement, alert delivery, and routine restore drills remain deployment responsibilities and are not implemented by these scripts.
+The repository provides backup creation, SHA-256 sidecar generation, integrity verification, guarded restore scripts, and an opt-in local retention-pruning command for verified archives. Scheduling, off-site replication, provider-side retention, backup-age alert delivery, and routine restore drills remain deployment responsibilities and are not claimed as configured.
