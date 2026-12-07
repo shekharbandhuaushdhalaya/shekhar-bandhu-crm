@@ -38,7 +38,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
 router.get('/:batchNo', authorize('quality:view'), async (req, res) => {
   try {
     if (!req.params.batchNo || req.params.batchNo.length > 100) return res.status(400).json({ error: 'Invalid batch number' });
-    const coa = await CertificateOfAnalysis.findOne({ batchNo: req.params.batchNo }).lean();
+    const coa = await CertificateOfAnalysis.findOne({ batchNo: { $eq: req.params.batchNo } }).lean();
     if (!coa) return res.status(404).json({ error: 'Certificate of Analysis not found for this batch' });
     res.json(coa);
   } catch (err) {
@@ -66,7 +66,7 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
     const spec = await ProductQualitySpecification.findById(specificationId).lean();
     if (!spec || spec.status !== 'approved') return res.status(400).json({ error: 'Only an approved product-specific QC specification can be used' });
     if (!Array.isArray(spec.tests) || spec.tests.length === 0) return res.status(400).json({ error: 'The approved quality specification has no configured tests' });
-    const batch = await BatchProduction.findOne({ batchNo: batchNo.trim() });
+    const batch = await BatchProduction.findOne({ batchNo: { $eq: batchNo.trim() } });
     if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
     if (String(batch.productId) !== String(spec.productId)) return res.status(400).json({ error: 'QC specification does not belong to this batch product' });
 
@@ -134,7 +134,7 @@ router.patch('/:id/approve', authorize('quality:approve'), idempotency, async (r
       if (coa.qcCompleted !== true || coa.overallResult !== 'APPROVED') return res.status(409).json({ error: 'Only a complete CoA with all mandatory tests passed can receive QA approval', code: 'COA_QC_EVIDENCE_INCOMPLETE' });
       const BatchProduction = require('../../models/BatchProduction');
       const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
-      const batch = await BatchProduction.findOne({ batchNo: coa.batchNo });
+      const batch = await BatchProduction.findOne({ batchNo: { $eq: coa.batchNo } });
       if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' || !batch.releasedBy || !batch.releasedAt) {
         return res.status(409).json({ error: 'CoA cannot be QA-approved before the linked finished-product batch has independent market release', code: 'COA_BATCH_NOT_RELEASED' });
       }
