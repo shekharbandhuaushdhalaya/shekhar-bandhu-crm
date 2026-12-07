@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const InventoryEntry = require('../../models/InventoryEntry');
 const Product = require('../../models/Product');
@@ -76,7 +77,7 @@ router.post('/write-off', authorize('inventory:edit'), idempotency, async (req, 
     if (!productId || !warehouseId || !(qty > 0)) return res.status(400).json({ error: 'productId, warehouseId, and positive qtyBoxes are required' });
 
     const posted = await withTransaction(async (session) => {
-      const [product, warehouse] = await Promise.all([Product.findById(productId).session(session), Warehouse.findById(warehouseId).session(session)]);
+      const [product, warehouse] = await Promise.all([Product.findById(new mongoose.Types.ObjectId(productId)).session(session), Warehouse.findById(new mongoose.Types.ObjectId(warehouseId)).session(session)]);
       if (!product) throw Object.assign(new Error('Product not found'), { code: 'PRODUCT_NOT_FOUND' });
       if (!warehouse) throw Object.assign(new Error('Warehouse not found'), { code: 'WAREHOUSE_NOT_FOUND' });
       const query = { productId, warehouseId, packing: Number(packing) || 1, batchNo: String(batchNo || '').trim() };
@@ -84,7 +85,7 @@ router.post('/write-off', authorize('inventory:edit'), idempotency, async (req, 
       if (!entry) throw Object.assign(new Error('Insufficient stock in the specified batch/QC slot'), { code: 'INSUFFICIENT_STOCK' });
       entry.qtyBoxes -= qty;
       await entry.save({ session });
-      const aggregate = await Product.updateOne({ _id: productId, stockLevel: { $gte: qty } }, { $inc: { stockLevel: -qty } }, { session });
+      const aggregate = await Product.updateOne({ _id: { $eq: product._id }, stockLevel: { $gte: qty } }, { $inc: { stockLevel: -qty } }, { session });
       if (!aggregate.modifiedCount) throw Object.assign(new Error('Aggregate stock does not match warehouse stock. Run reconciliation before write-off.'), { code: 'AGGREGATE_STOCK_MISMATCH' });
       const [ledger] = await StockLedger.create([{
         productId, warehouseId, warehouseName: warehouse.name, type: 'OUT', qtyBoxes: -qty, balanceBoxes: entry.qtyBoxes,
