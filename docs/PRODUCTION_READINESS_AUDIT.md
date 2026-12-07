@@ -227,8 +227,8 @@ Unhandled server errors go to `processErrorHandlers.js` but there is no integrat
 **Fix:** Integrate Sentry (or equivalent) for both server and client. Wire `ErrorBoundary` to report to Sentry before showing the fallback UI.
 
 ### 6.6 Backup scripts exist but no automated scheduling is documented
-**Files:** `server/scripts/restore-database.js`, `verify-backup.js` etc. exist. No `cron` or cloud-scheduler configuration is committed.  
-**Fix:** Document the backup schedule, storage location, and restore procedure in a `docs/OPERATIONS.md`. Add a monitoring alert if a backup hasn't run in 25 h.
+**Implementation status (2026-12-07): Operational runbook added; automation remains outstanding.** `docs/OPERATIONS.md` now documents the backup/verification/guarded-restore commands, minimum daily schedule, 30-day retention recommendation, off-site encrypted storage, quarterly restore drills, and a 25-hour backup-age alert. The repository still has no committed scheduler, remote-storage integration, retention enforcement, or alert implementation; these must be configured in the deployment environment.
+**Files:** `server/scripts/backup-database.js`, `server/scripts/verify-backup.js`, `server/scripts/restore-database.js`, `docs/OPERATIONS.md`.
 
 ---
 
