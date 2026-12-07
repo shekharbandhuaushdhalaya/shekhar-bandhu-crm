@@ -308,6 +308,8 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.rawMaterial
 // PUT /api/raw-materials/:id — Update raw material definition
 router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterialSchema.partial()), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid raw material identifier' });
+    const rawMaterialId = new mongoose.Types.ObjectId(req.params.id);
     const { name, unit, minReorder, category, materialType } = req.body;
 
     const existingRM = await RawMaterial.findById(req.params.id);
@@ -358,11 +360,11 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterial
       updateFields.name = formattedName;
       const { generateRawMaterialSku } = require('../../utils/skuGenerator');
       let computedSku = generateRawMaterialSku(name);
-      let skuConflict = await RawMaterial.findOne({ sku: computedSku, _id: { $ne: req.params.id } }).lean();
+      let skuConflict = await RawMaterial.findOne({ sku: computedSku, _id: { $ne: rawMaterialId } }).lean();
       let counter = 1;
       while (skuConflict) {
         computedSku = `${generateRawMaterialSku(name)}-${counter}`;
-        skuConflict = await RawMaterial.findOne({ sku: computedSku, _id: { $ne: req.params.id } }).lean();
+        skuConflict = await RawMaterial.findOne({ sku: computedSku, _id: { $ne: rawMaterialId } }).lean();
         counter++;
       }
       updateFields.sku = computedSku;
@@ -374,7 +376,7 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterial
     if (updateFields.materialType === 'packaging') updateFields.category = 'Packaging';
 
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid raw material identifier' });
-    const updated = await RawMaterial.findById(new mongoose.Types.ObjectId(req.params.id));
+    const updated = await RawMaterial.findById(rawMaterialId);
     if (!updated) return res.status(404).json({ error: 'Raw material not found' });
     Object.assign(updated, updateFields);
     await updated.save();
