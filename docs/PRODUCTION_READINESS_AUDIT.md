@@ -107,9 +107,9 @@ Looks unprofessional and leaks internal domain in the UI.
 **Implementation status (2026-12-07): Already handled for shared DataTable screens.** `DataTable` applies `stickyHeaderIndices` to its list layout when rendering tabular rows, keeping column headers visible during long-list scrolling. Mobile card layouts intentionally omit the table header. A separate back-to-top affordance remains a possible enhancement, not a blocker.
 **File:** `admin-crm/components/DataTable.tsx`.
 
-### 2.12 Error messages are generic — "Something went wrong" on most failures
-Many `catch` blocks set an error string but the displayed text is too vague for a user to act on.  
-**Fix:** Audit the `catch` blocks in all screen-level `loadData` functions and show the actual server error message (or a contextual one like "Could not load invoices — check your connection").
+### 2.12 Contextual errors and request lifecycle handling
+**Implementation status (2026-12-07): In progress.** Sales Intelligence surfaces the API error in its retryable error state and now guards the five-request dashboard refresh with a monotonically increasing request ID. Older overlapping refreshes can no longer overwrite newer results or clear the newer request's loading state; in-flight dashboard and Customer 360 requests are invalidated on unmount. Continue reviewing screen-level loaders for actionable fallback messages and stale-response protection.
+**File:** `admin-crm/app/sales-intelligence.tsx`.
 
 ---
 
