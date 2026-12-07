@@ -25,6 +25,7 @@ All notable changes to this project are documented here. This project uses the K
 - Reconciled the loading and sticky-header audit against the shared `DataTable` skeleton and header behavior; removed obsolete list-toolbar violations from the UI conformance baseline.
 - Hardened Sales Intelligence refresh handling so overlapping requests cannot apply stale results or update state after unmount.
 - Hardened dashboard MR & Field analytics against stale date-range responses and state updates after tab unmount.
+- Made dashboard pull-to-refresh single-flight, surfaced refresh failures, and prevented refresh state updates after unmount.
 - Improved Receivables Ageing failure recovery with a retryable initial-load state, visible refresh errors, and non-blocking toast feedback for pagination and bill allocation.
 - Hardened AI Analytics request and settings lifecycles, preventing duplicate queries, stale responses, and state updates after unmount.
 - Replaced Inventory Dispatch status-update and deletion alerts/silent failures with shared toast feedback and duplicate-submit protection.
