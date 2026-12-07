@@ -2503,7 +2503,13 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       .populate('ingredientsConsumed.rawMaterialId')
       .lean();
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
-    const batchVerificationQr = await createBatchVerificationQr(batch);
+    let batchVerificationQr = null;
+    try {
+      batchVerificationQr = await createBatchVerificationQr(batch);
+    } catch (qrError) {
+      // QR rendering is a retryable label concern; it must never make the signed BMR unavailable.
+      console.error('Batch QR issuance deferred until the next BMR retrieval:', qrError.code || qrError.name || 'QR_ISSUANCE_FAILED');
+    }
 
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const SystemSettings = require('../../models/SystemSettings');
