@@ -20,10 +20,33 @@ function toObjectId(value) {
 
 function secureEqualHex(a, b) {
   try {
-    const aa = Buffer.from(String(a || ''), 'hex');
-    const bb = Buffer.from(String(b || ''), 'hex');
-    return aa.length === bb.length && aa.length > 0 && crypto.timingSafeEqual(aa, bb);
+    if (typeof a !== 'string' || typeof b !== 'string' || !/^[a-fA-F0-9]{64}$/.test(a) || !/^[a-fA-F0-9]{64}$/.test(b)) return false;
+    const aa = Buffer.from(a, 'hex');
+    const bb = Buffer.from(b, 'hex');
+    return crypto.timingSafeEqual(aa, bb);
   } catch { return false; }
+}
+
+async function razorpayApiRequest({ keyId, keySecret, method, path, payload }) {
+  const response = await fetch(`https://api.razorpay.com/v1${path}`, {
+    method,
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`,
+      Accept: 'application/json',
+      'Content-Type': 'application/json'
+    },
+    ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
+    signal: AbortSignal.timeout(10000)
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw Object.assign(new Error('Razorpay API request failed'), {
+      code: 'RAZORPAY_API_ERROR',
+      status: response.status,
+      gatewayCode: data?.error?.code
+    });
+  }
+  return data;
 }
 
 async function gatewaySettings() {
@@ -48,11 +71,12 @@ router.post('/create-order', authorize('payment:create'), idempotency, async (re
     if (!settings?.paymentGatewayEnabled || !keyId || !keySecret) return res.status(400).json({ error: 'Payment gateway is not configured.' });
     const firmId = getFirmId();
     if (!firmId) return res.status(500).json({ error: 'Tenant context missing', code: 'TENANT_CONTEXT_REQUIRED' });
-    const Razorpay = require('razorpay');
-    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
-    const order = await razorpay.orders.create({
-      amount: Math.round(outstanding * 100), currency: 'INR', receipt: invoice.invoiceNo,
-      notes: { firmId: String(firmId), invoiceId: String(invoice._id), invoiceNo: invoice.invoiceNo },
+    const order = await razorpayApiRequest({
+      keyId, keySecret, method: 'POST', path: '/orders',
+      payload: {
+        amount: Math.round(outstanding * 100), currency: 'INR', receipt: invoice.invoiceNo,
+        notes: { firmId: String(firmId), invoiceId: String(invoice._id), invoiceNo: invoice.invoiceNo },
+      }
     });
     invoice.gatewayOrderId = order.id;
     await invoice.save();
@@ -68,17 +92,33 @@ router.post('/verify', authorize('payment:create'), idempotency, async (req, res
         typeof razorpay_signature !== 'string' || !invoiceObjectId) {
       return res.status(400).json({ error: 'Valid payment verification fields are required', code: 'INVALID_GATEWAY_VERIFICATION_INPUT' });
     }
-    const { keySecret } = await gatewaySettings();
-    if (!keySecret) return res.status(400).json({ error: 'Payment gateway not configured' });
+    if (razorpay_order_id.length > 200 || !/^order_[A-Za-z0-9]+$/.test(razorpay_order_id) ||
+        razorpay_payment_id.length > 200 || !/^pay_[A-Za-z0-9]+$/.test(razorpay_payment_id)) {
+      return res.status(400).json({ error: 'Invalid gateway order or payment identifier', code: 'INVALID_GATEWAY_PAYMENT_ID' });
+    }
+    const { keyId, keySecret } = await gatewaySettings();
+    if (!keyId || !keySecret) return res.status(400).json({ error: 'Payment gateway not configured' });
     const expected = crypto.createHmac('sha256', keySecret).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
     if (!secureEqualHex(expected, razorpay_signature)) return res.status(400).json({ error: 'Invalid payment signature', code: 'INVALID_GATEWAY_SIGNATURE' });
     const invoice = await Invoice.findOne({ _id: invoiceObjectId, type: 'sale', isFinalized: true });
     if (!invoice || !invoice.customerId) return res.status(404).json({ error: 'Eligible invoice not found', code: 'INVALID_GATEWAY_INVOICE' });
     if (!invoice.gatewayOrderId || invoice.gatewayOrderId !== razorpay_order_id) return res.status(409).json({ error: 'Gateway order does not belong to this CRM invoice', code: 'GATEWAY_ORDER_MISMATCH' });
+    const providerPayment = await razorpayApiRequest({
+      keyId, keySecret, method: 'GET', path: `/payments/${encodeURIComponent(razorpay_payment_id)}`
+    });
+    if (providerPayment?.id !== razorpay_payment_id || providerPayment?.order_id !== razorpay_order_id || providerPayment?.currency !== 'INR') {
+      return res.status(409).json({ error: 'Gateway payment details do not match the CRM order', code: 'GATEWAY_PAYMENT_DETAILS_MISMATCH' });
+    }
+    if (providerPayment.status !== 'captured') {
+      return res.status(409).json({ error: 'Gateway payment has not been captured', code: 'GATEWAY_PAYMENT_NOT_CAPTURED' });
+    }
+    if (!Number.isSafeInteger(providerPayment.amount) || providerPayment.amount <= 0) {
+      return res.status(409).json({ error: 'Gateway returned an invalid captured amount', code: 'INVALID_GATEWAY_PAYMENT_AMOUNT' });
+    }
     const actorId = req.user?.id || req.user?._id;
     const actorName = req.user?.name || req.user?.email;
     if (!actorId || !actorName) return res.status(403).json({ error: 'Authenticated gateway payment operator identity is required', code: 'GATEWAY_OPERATOR_IDENTITY_REQUIRED' });
-    const result = await postGatewayPayment({ invoice, transactionId: razorpay_payment_id, gatewayOrderId: razorpay_order_id, createdByUserId: actorId, createdByName: actorName, gatewayData: { razorpay_order_id, razorpay_payment_id, paidAt: new Date(), verified: true } });
+    const result = await postGatewayPayment({ invoice, amount: money(providerPayment.amount / 100), transactionId: razorpay_payment_id, gatewayOrderId: razorpay_order_id, createdByUserId: actorId, createdByName: actorName, gatewayData: { razorpay_order_id, razorpay_payment_id, paidAt: new Date(), verified: true, providerStatus: providerPayment.status, currency: providerPayment.currency } });
     if (req.io) { req.io.emit('payment_updated', { type: 'gateway_verified', invoiceId: invoice._id }); req.io.emit('invoice_updated', { type: 'payment_posted', id: invoice._id }); }
     res.json({ success: true, message: 'Payment verified successfully', invoice: result.invoice, payment: result.payment });
   } catch (_) { res.status(500).json({ error: 'Unable to verify and post gateway payment', code: 'GATEWAY_VERIFY_FAILED' }); }
