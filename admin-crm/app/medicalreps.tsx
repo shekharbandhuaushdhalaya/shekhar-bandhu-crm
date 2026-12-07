@@ -899,6 +899,11 @@ export default function MedicalRepsScreen() {
           itemCount={mrs ? mrs.length : 0}
           searchValue={mrSearch}
           onSearchChange={setMrSearch}
+          primaryAction={perm.can('mr:create') ? {
+            label: 'Add Representative',
+            icon: 'add',
+            onPress: handleOpenNewMrModal,
+          } : undefined}
         />
       </View>
       <FlatList
