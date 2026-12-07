@@ -1,9 +1,24 @@
 const jwt = require('jsonwebtoken');
+const rateLimit = require('express-rate-limit');
 const config = require('../src/config');
 const User = require('../models/User');
 const UserFirm = require('../models/UserFirm');
 const { runWithTenant } = require('../utils/tenantContext');
 const { trackAgentActivity } = require('../utils/agentTracker');
+
+// The global IP limiter protects the edge. This second limiter prevents one
+// authenticated firm from exhausting API capacity across many user accounts/IPs.
+// Keep the key tenant-scoped (not user-scoped) so all members share the quota.
+const firmRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 600,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.firmId
+    ? `firm:${req.user.firmId}`
+    : `user:${req.user?.id || 'unknown'}`,
+  message: { error: 'This firm has sent too many requests. Please try again shortly.' },
+});
 
 async function authenticateJWT(req, res, next) {
   const authHeader = req.headers.authorization || '';
@@ -40,7 +55,7 @@ async function authenticateJWT(req, res, next) {
     const firmId = membership?.firmId || null;
     req.user = { ...dbUser, id: String(dbUser._id), firmId: firmId ? String(firmId) : null, firmRole: membership?.role || dbUser.role, role: membership?.role || dbUser.role };
     trackAgentActivity(dbUser._id, req);
-    return runWithTenant({ firmId, userId: String(dbUser._id) }, next);
+    return runWithTenant({ firmId, userId: String(dbUser._id) }, () => firmRateLimiter(req, res, next));
   } catch (_) { return res.status(403).json({ error: 'Forbidden: Invalid or expired token' }); }
 }
 module.exports = { authenticateJWT };
