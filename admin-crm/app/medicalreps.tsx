@@ -1596,8 +1596,14 @@ export default function MedicalRepsScreen() {
                         <Ionicons name="remove" size={14} color={colors.text.primary} />
                       </TouchableOpacity>
                       <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, minWidth: 20, textAlign: 'center' }}>{s.qty}</Text>
-                      <TouchableOpacity style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }} onPress={() => handleUpdateSampleQty(s.productId, 1)}>
-                        <Ionicons name="add" size={14} color={colors.text.primary} />
+                      <TouchableOpacity
+                        style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}
+                        onPress={() => handleUpdateSampleQty(s.productId, 1)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Increase sample quantity for ${s.name}`}
+                        accessibilityHint="Adds one sample unit"
+                      >
+                        <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>+</Text>
                       </TouchableOpacity>
                       <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={{ marginLeft: 6 }}>
                         <Ionicons name="trash-outline" size={16} color={colors.danger} />
