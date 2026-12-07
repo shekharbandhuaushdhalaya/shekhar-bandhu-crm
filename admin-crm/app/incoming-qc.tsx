@@ -109,7 +109,10 @@ export default function IncomingQcScreen() {
     }
   }, [canView, canViewSpecs]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    return () => { loadRequestRef.current += 1; };
+  }, [load]);
   const loadMoreLots = useCallback(async () => {
     if (!lotsHasMore || lotsLoadingMore || loading) return;
     const requestId = loadRequestRef.current;
