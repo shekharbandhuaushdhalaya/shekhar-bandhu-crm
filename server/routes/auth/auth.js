@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -41,6 +42,14 @@ function issueAccessToken(user, firmId, firmRole) {
 }
 
 const authenticateToken = authenticateJWT;
+
+const passwordResetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many password reset attempts. Please wait before trying again.' },
+});
 
 // POST /api/auth/register — Create a user (Admin/system route with bootstrap protection)
 router.post('/register', validate(schemas.userSchema), async (req, res) => {
@@ -479,7 +488,7 @@ router.put('/change-password', authenticateToken, validate(schemas.changePasswor
 });
 
 // POST /api/auth/forgot-password — Initiate password reset via email/OTP
-router.post('/forgot-password', async (req, res) => {
+router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
   const genericMessage = 'If that email address is registered, a password reset code has been issued.';
   try {
     const suppliedEmail = typeof req.body.email === 'string' ? req.body.email.trim() : '';
@@ -524,7 +533,7 @@ router.post('/forgot-password', async (req, res) => {
 });
 
 // POST /api/auth/reset-password — Complete password reset with a one-time code
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', passwordResetLimiter, async (req, res) => {
   try {
     const cleanEmail = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const code = typeof req.body.code === 'string' ? req.body.code.trim() : '';
