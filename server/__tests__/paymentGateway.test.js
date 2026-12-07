@@ -124,6 +124,38 @@ describe('Payment Gateway - Money Critical Paths', () => {
       }));
     });
 
+    test('does not post a payment that the provider has not captured', async () => {
+      const mockInvoice = {
+        _id: '507f1f77bcf86cd799439011',
+        customerId: '507f1f77bcf86cd799439012',
+        type: 'sale',
+        isFinalized: true,
+        gatewayOrderId: 'order_authorized_only',
+      };
+      const mockSettings = { razorpayKeyId: 'test_key_id', razorpayKeySecret: 'test_secret_key' };
+      SystemSettings.findOne.mockReturnValue(mockFindOne(mockSettings));
+      Invoice.findOne.mockResolvedValue(mockInvoice);
+      const razorpay_order_id = 'order_authorized_only';
+      const razorpay_payment_id = 'pay_authorized_only';
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          id: razorpay_payment_id, order_id: razorpay_order_id,
+          status: 'authorized', amount: 10000, currency: 'INR'
+        })
+      });
+      const razorpay_signature = crypto.createHmac('sha256', mockSettings.razorpayKeySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
+
+      const response = await request(app).post('/api/payments/gateway/verify').send({
+        razorpay_order_id, razorpay_payment_id, razorpay_signature, invoiceId: mockInvoice._id,
+      });
+
+      expect(response.status).toBe(409);
+      expect(response.body.code).toBe('GATEWAY_PAYMENT_NOT_CAPTURED');
+      expect(postGatewayPayment).not.toHaveBeenCalled();
+    });
+
     test('fails verification on invalid payment signature', async () => {
       const mockSettings = {
         razorpayKeyId: 'test_key_id',
