@@ -5,8 +5,10 @@ const { authorize } = require('../../middleware/authorize');
 const router = express.Router();
 
 function escapeRegex(value) {
-  return String(value).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\const router = express.Router();');
+  return String(value).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
+
+
 
 // Historical read-only endpoint. New credit/debit adjustments use /api/credit-notes,
 // whose unified model is the source used by GST returns and customer/vendor balances.
