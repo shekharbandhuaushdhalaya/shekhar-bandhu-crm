@@ -184,7 +184,7 @@ router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
     const hasPagination = page !== undefined;
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
-    const filter = { mrId: req.params.mrId };
+    const filter = { mrId: { $eq: req.params.mrId } };
     if (active !== 'all') filter.isActive = active === 'true';
     if (typeof entityType === 'string' && entityType.length <= 40) filter.entityType = entityType;
     const safeArea = typeof area === 'string' ? area.trim().slice(0, 100) : '';
@@ -385,7 +385,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
     // Auto-find or auto-create Doctor record
     let doctorObj = null;
     if (data.doctorId) {
-      doctorObj = await Doctor.findById(data.doctorId);
+      doctorObj = await Doctor.findOne({ _id: { $eq: data.doctorId } });
     }
     if (!doctorObj && data.doctorName) {
       const escaped = safeEscapeRegex(data.doctorName.trim());
@@ -439,7 +439,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
         if (doctorObj) {
           filterDoc.$or = [{ doctorId: doctorObj._id }, { doctorName: data.doctorName }];
         } else {
-          filterDoc.doctorName = data.doctorName;
+          filterDoc.doctorName = { $eq: data.doctorName };
         }
         filterDoc.date = { $gte: startOfMonth, $lte: endOfMonth };
 
@@ -645,8 +645,8 @@ router.get('/:mrId/tour-plans', authorize('mr:view'), async (req, res) => {
     if (req.query.year !== undefined && (typeof req.query.year !== 'string' || !/^(20\d{2}|21\d{2})$/.test(req.query.year))) return res.status(400).json({ error: 'Invalid tour-plan year' });
     const { month, year } = req.query;
     const filter = { mrId: req.params.mrId };
-    if (month) filter.month = month;
-    if (year) filter.year = Number(year);
+    if (month) filter.month = { $eq: month };
+    if (year) filter.year = { $eq: Number(year) };
 
     const tourPlans = await MrTourPlan.find(filter)
       .populate('approvedBy', 'name email')
@@ -665,7 +665,7 @@ router.post('/:mrId/tour-plans', authorize('mr:visits'), validate(schemas.mrTour
     const { month, year, entries, status = 'submitted' } = req.body;
     const mrId = req.params.mrId;
 
-    let tourPlan = await MrTourPlan.findOne({ mrId, month, year: Number(year) });
+    let tourPlan = await MrTourPlan.findOne({ mrId: { $eq: mrId }, month: { $eq: month }, year: { $eq: Number(year) } });
     if (tourPlan) {
       tourPlan.entries = entries || [];
       tourPlan.status = status;
@@ -761,7 +761,7 @@ router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), async (req
     const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const targetDay = daysOfWeek[new Date(date).getDay()];
 
-    const doctors = await Doctor.find({ assignedMrId: mrId, preferredVisitDay: targetDay }).lean();
+    const doctors = await Doctor.find({ assignedMrId: { $eq: mrId }, preferredVisitDay: { $eq: targetDay } }).lean();
 
     const reqLat = parseFloat(lat);
     const reqLng = parseFloat(lng);
@@ -820,7 +820,7 @@ router.get('/doctors/matrix', authorize('mr:view'), async (req, res) => {
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const { mrId } = req.query;
     const filter = { category: { $in: ['A', 'B', 'C'] } };
-    if (mrId) filter.assignedMrId = mrId;
+    if (mrId) filter.assignedMrId = { $eq: mrId };
 
     const doctors = await Doctor.find(filter)
       .populate('assignedMrId', 'name code')
@@ -1071,7 +1071,7 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
     const qtyVal = Math.max(1, Number(qty) || 1);
     const issuance = await withTransaction(async session => {
       await consumeSamplesFromMr({ mrId, sampleDetails: [{ productId, qty: qtyVal, batchNo }], session });
-      const prod = await Product.findById(productId).session(session).lean();
+      const prod = await Product.findOne({ _id: { $eq: productId } }).session(session).lean();
       let effectiveUnitCost = Number(unitCost);
       if (!(effectiveUnitCost > 0)) {
         effectiveUnitCost = prod ? (prod.price || prod.mrp || 0) : 0;
@@ -1084,8 +1084,8 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
       const SampleConversion = require('../../models/SampleConversion');
       const Doctor = require('../../models/Doctor');
       const [mrObj, docObj] = await Promise.all([
-        req.body.mrName ? null : MedicalRepresentative.findById(mrId).session(session).lean(),
-        req.body.doctorName ? null : Doctor.findById(doctorId).session(session).lean(),
+        req.body.mrName ? null : MedicalRepresentative.findOne({ _id: { $eq: mrId } }).session(session).lean(),
+        req.body.doctorName ? null : Doctor.findOne({ _id: { $eq: doctorId } }).session(session).lean(),
       ]);
       const mrName = req.body.mrName || (mrObj ? mrObj.name : 'Medical Rep');
       const doctorName = req.body.doctorName || (docObj ? docObj.name : 'Doctor');
@@ -1140,7 +1140,7 @@ router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
     }
 
     const mrFilter = {};
-    if (mrId) mrFilter._id = mrId;
+    if (mrId) mrFilter._id = { $eq: mrId };
 
     const mrs = await MedicalRepresentative.find(mrFilter).lean();
     const mrIds = mrs.map(m => m._id);
@@ -1225,7 +1225,7 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), async (req, res) =>
       if (from) filter.date.$gte = new Date(from);
       if (to) filter.date.$lte = new Date(to);
     }
-    if (status) filter.status = status;
+    if (status) filter.status = { $eq: status };
     const expenses = await MrExpense.find(filter)
       .sort({ date: -1 })
       .limit(parseInt(limit))
@@ -1247,7 +1247,7 @@ router.get('/visits/all', authorize('mr:view'), async (req, res) => {
     if (req.query.limit !== undefined && (typeof req.query.limit !== 'string' || !/^[1-9]\d{0,2}$/.test(req.query.limit) || Number(req.query.limit) > 500)) return res.status(400).json({ error: 'Invalid visit limit' });
     const { from, to, mrId, limit = 200 } = req.query;
     const filter = {};
-    if (mrId) filter.mrId = mrId;
+    if (mrId) filter.mrId = { $eq: mrId };
     if (from || to) {
       filter.date = {};
       if (from) filter.date.$gte = new Date(from);
@@ -1372,7 +1372,7 @@ router.get('/leaves', authorize('mr:view'), async (req, res) => {
     const { mrId, status } = req.query;
     const filter = {};
     if (mrId) filter.mrId = mrId;
-    if (status && status !== 'all') filter.status = status;
+    if (status && status !== 'all') filter.status = { $eq: status };
 
     const leaves = await MrLeave.find(filter).populate('mrId', 'name code territory').sort({ startDate: -1 }).lean();
     res.json(leaves);
@@ -1805,7 +1805,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => 
     const { dayOfWeek, areaName } = req.query;
     const filter = { assignedMrId: req.params.mrId };
     if (dayOfWeek) filter.preferredVisitDay = dayOfWeek;
-    if (areaName) filter.areaName = { $regex: escapeRegex(areaName), $options: 'i' };
+    if (areaName) filter.areaName = { $eq: areaName };
 
     const doctors = await Doctor.find(filter).lean();
 
