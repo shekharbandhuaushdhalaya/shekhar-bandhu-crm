@@ -1,0 +1,76 @@
+# Database Backup and Recovery Operations
+
+This runbook documents the repository's MongoDB backup and restore scripts. It does **not** configure a scheduler or off-site storage; the deployment operator must provision those independently.
+
+## Responsibilities and minimum schedule
+
+For a production deployment, configure an external scheduler (cloud scheduler, managed platform job, or host cron) to run a full backup at least once every 24 hours. Keep at least 30 daily restore points, subject to the organisation's retention and regulatory requirements. Store copies outside the application host and MongoDB failure domain, encrypt them at rest and in transit, and restrict access to the backup operator role.
+
+The repository does not currently contain an automated backup schedule, remote-storage integration, or backup-age alert. Configure monitoring outside this application to alert if no successful backup has been uploaded within 25 hours. Alert on job failure, checksum failure, insufficient storage, and failed restore drills. Do not treat a local archive alone as a completed off-site backup.
+
+## Prerequisites
+
+- Node.js dependencies installed in `server/`.
+- MongoDB Database Tools installed and `mongodump` / `mongorestore` available on the job runner's PATH.
+- A dedicated MongoDB credential with the minimum privileges required for backup or restore.
+- `MONGODB_URI` set in the job environment; do not place credentials in command-line arguments, scripts, logs, or this document.
+- A protected backup directory with adequate capacity. The script creates it with owner-only permissions (`0700`) and writes archives/checksums with owner-only permissions (`0600`).
+
+## Create a backup
+
+Run from the `server/` directory:
+
+```sh
+BACKUP_CONFIRM=YES BACKUP_DIR=/secure/backup/path npm run backup:database
+```
+
+In production, `BACKUP_CONFIRM=YES` is mandatory. The script writes a timestamped compressed MongoDB archive and a matching `.sha256` sidecar. It creates the archive as a temporary `.partial` file and publishes it only after successful completion and checksum generation.
+
+A successful process exit is necessary but not sufficient: copy both the archive and its `.sha256` file to approved off-site storage, verify the uploaded copy, and record the backup timestamp, size, checksum, destination, and job result in the organisation's operational monitoring.
+
+## Verify a backup
+
+Run:
+
+```sh
+npm run verify:backup -- /secure/backup/path/backup.archive.gz
+```
+
+The verifier requires the adjacent `.sha256` sidecar, checks that it names the selected archive, and recomputes SHA-256. Run verification after upload as well as before any restore. A checksum detects corruption; it does not prove that the database can be restored.
+
+## Restore procedure — destructive
+
+A restore uses `mongorestore --drop` and replaces collections in the target database. Treat this as a destructive production operation.
+
+1. Obtain incident/change approval and identify the exact MongoDB cluster and database.
+2. Prefer restoring into an isolated staging cluster first. Confirm application compatibility and data integrity before production recovery.
+3. Download the archive and checksum from off-site storage and run the verification command above.
+4. Set `MONGODB_URI` to the intended target URI, and set all three explicit safeguards:
+   - `RESTORE_TARGET_DATABASE` must exactly match the database name in the URI.
+   - `RESTORE_TARGET_ACK=YES` confirms the operator checked the target cluster/database.
+   - `RESTORE_CONFIRM=YES` confirms the destructive restore.
+5. Run from `server/`:
+
+```sh
+RESTORE_TARGET_DATABASE=your_database \
+RESTORE_TARGET_ACK=YES \
+RESTORE_CONFIRM=YES \
+npm run restore:database -- /secure/backup/path/backup.archive.gz
+```
+
+6. Keep the application in maintenance mode as appropriate, inspect restore output, run application smoke tests, verify critical collections and tenant boundaries, then return traffic.
+7. Record the restored backup timestamp/checksum, target, approval, operator, validation results, and recovery duration.
+
+Never set the restore confirmation flags in a general application environment or unattended routine. Do not run a restore against production merely to test a backup.
+
+## Restore drills and monitoring
+
+- Perform a documented restore drill at least quarterly and after material changes to backup tooling or MongoDB topology.
+- Measure and record achieved recovery point objective (RPO) and recovery time objective (RTO); set approved targets with the business owner rather than assuming this runbook establishes them.
+- Alert when the latest successful off-site backup is older than 25 hours, when a scheduled job fails, when checksum verification fails, or when storage approaches its configured capacity threshold.
+- Periodically test access to the off-site copy using the credentials and process available during an actual incident.
+- Retain logs without exposing MongoDB URIs, passwords, archive contents, or customer data.
+
+## Implementation status
+
+The repository provides backup creation, SHA-256 sidecar generation, integrity verification, and guarded restore scripts. Scheduling, off-site replication, retention enforcement, alert delivery, and routine restore drills remain deployment responsibilities and are not implemented by these scripts.
