@@ -11,6 +11,7 @@ const { runWithTenant, getFirmId } = require('../../utils/tenantContext');
 
 const router = express.Router();
 const money = n => Number(Number(n || 0).toFixed(2));
+const WEBHOOK_PROCESSING_STALE_AFTER_MS = 15 * 60 * 1000;
 
 function toObjectId(value) {
   if (typeof value !== 'string' || !/^[a-fA-F0-9]{24}$/.test(value)) return null;
@@ -97,6 +98,7 @@ router.post('/webhook', async (req, res) => {
     : crypto.createHash('sha256').update(raw).digest('hex');
   if (!firmObjectId) return res.status(400).json({ error: 'Webhook missing a valid tenant binding', code: 'TENANT_BINDING_REQUIRED' });
 
+  let processingToken = crypto.randomUUID();
   try {
     const result = await runWithTenant({ firmId: String(firmObjectId), webhook: true }, async () => {
       const { webhookSecret } = await gatewaySettings();
@@ -104,18 +106,28 @@ router.post('/webhook', async (req, res) => {
       const expected = crypto.createHmac('sha256', webhookSecret).update(raw).digest('hex');
       if (!secureEqualHex(expected, req.headers['x-razorpay-signature'])) throw Object.assign(new Error('Invalid webhook signature'), { code: 'INVALID_WEBHOOK_SIGNATURE' });
       try {
-        await WebhookEvent.create({ provider: 'razorpay', eventId, eventType: event, signatureValid: true, payload: req.body, status: 'processing' });
+        await WebhookEvent.create({ provider: 'razorpay', eventId, eventType: event, signatureValid: true, payload: req.body, status: 'processing', processingStartedAt: new Date(), processingToken });
       } catch (error) {
         if (error.code !== 11000) throw error;
         // Only retry events whose prior processing attempt failed or was left
         // in the initial received state. A conditional update makes the claim
         // atomic so concurrent provider retries cannot process the same event.
+        const staleBefore = new Date(Date.now() - WEBHOOK_PROCESSING_STALE_AFTER_MS);
+        const retryToken = crypto.randomUUID();
         const retry = await WebhookEvent.findOneAndUpdate(
-          { provider: 'razorpay', eventId, status: { $in: ['failed', 'received'] } },
-          { $set: { status: 'processing', lastError: '' }, $inc: { attempts: 1 } },
+          {
+            provider: 'razorpay', eventId,
+            $or: [
+              { status: { $in: ['failed', 'received'] } },
+              { status: 'processing', processingStartedAt: { $lte: staleBefore } },
+              { status: 'processing', processingStartedAt: { $exists: false }, createdAt: { $lte: staleBefore } }
+            ]
+          },
+          { $set: { status: 'processing', processingStartedAt: new Date(), processingToken: retryToken, lastError: '' }, $inc: { attempts: 1 } },
           { new: true }
         );
         if (!retry) return { duplicate: true };
+        processingToken = retryToken;
       }
       if (['payment.captured','order.paid'].includes(event)) {
         if (!invoiceObjectId) throw Object.assign(new Error('Webhook invoice identifier is invalid'), { code: 'INVALID_GATEWAY_INVOICE' });
@@ -135,7 +147,10 @@ router.post('/webhook', async (req, res) => {
           }
         }
       }
-      await WebhookEvent.updateOne({ provider: 'razorpay', eventId }, { $set: { status: 'processed', processedAt: new Date() } });
+      await WebhookEvent.updateOne(
+        { provider: 'razorpay', eventId, processingToken },
+        { $set: { status: 'processed', processedAt: new Date() } }
+      );
       return { duplicate: false };
     });
     if (result.duplicate) return res.json({ status: 'ok', duplicate: true });
@@ -143,7 +158,10 @@ router.post('/webhook', async (req, res) => {
     res.json({ status: 'ok' });
   } catch (error) {
     const failureCode = error.code === 'INVALID_WEBHOOK_SIGNATURE' ? 'INVALID_WEBHOOK_SIGNATURE' : 'WEBHOOK_PROCESSING_FAILED';
-    await runWithTenant({ firmId: String(firmObjectId), webhook: true }, () => WebhookEvent.updateOne({ provider: 'razorpay', eventId }, { $set: { status: 'failed', lastError: failureCode }, $inc: { attempts: 1 } })).catch(() => {});
+    await runWithTenant({ firmId: String(firmObjectId), webhook: true }, () => WebhookEvent.updateOne(
+      { provider: 'razorpay', eventId, processingToken },
+      { $set: { status: 'failed', lastError: failureCode }, $inc: { attempts: 1 } }
+    )).catch(() => {});
     res.status(failureCode === 'INVALID_WEBHOOK_SIGNATURE' ? 400 : 500).json({ error: failureCode === 'INVALID_WEBHOOK_SIGNATURE' ? 'Invalid webhook signature' : 'Unable to process payment webhook', code: failureCode });
   }
 });
