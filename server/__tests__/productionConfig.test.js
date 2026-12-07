@@ -44,6 +44,29 @@ describe('Production configuration hardening', () => {
     });
   });
 
+  it('matches wildcard development origins by parsed hostname without regex injection', () => {
+    const env = { ...validEnv, NODE_ENV: 'development', ALLOWED_ORIGINS: '*.example.com' };
+    const result = runConfig(env, `
+      const config = require('./src/config');
+      process.stdout.write(JSON.stringify({
+        subdomain: config.isOriginAllowed('https://crm.example.com'),
+        nested: config.isOriginAllowed('https://a.b.example.com'),
+        suffixAttack: config.isOriginAllowed('https://example.com.evil.test'),
+        malformedPattern: config.isOriginAllowed('https://crm.example.com')
+      }));
+    `);
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({
+      subdomain: true, nested: true, suffixAttack: false, malformedPattern: true
+    });
+    const invalidPattern = runConfig({ ...validEnv, NODE_ENV: 'development', ALLOWED_ORIGINS: '*.example.com|evil.test' }, `
+      const config = require('./src/config');
+      process.stdout.write(String(config.isOriginAllowed('https://evil.test')));
+    `);
+    expect(invalidPattern.status).toBe(0);
+    expect(invalidPattern.stdout).toBe('false');
+  });
+
   it('fails startup when ALLOWED_ORIGINS is missing in production', () => {
     const env = { ...validEnv };
     delete env.ALLOWED_ORIGINS;
