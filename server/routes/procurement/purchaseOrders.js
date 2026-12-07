@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const PurchaseOrder = require('../../models/PurchaseOrder');
 const PurchaseRequisition = require('../../models/PurchaseRequisition');
@@ -65,7 +66,7 @@ router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchem
     }
     if (requisitionId) {
       const po = await withTransaction(async session => {
-        const requisition = await PurchaseRequisition.findById(requisitionId).session(session);
+        const requisition = await PurchaseRequisition.findById(new mongoose.Types.ObjectId(requisitionId)).session(session);
         if (!requisition) throw Object.assign(new Error('Purchase requisition not found'), { statusCode: 404 });
         if (requisition.status !== 'approved' || requisition.purchaseOrderId) {
           throw Object.assign(new Error('Only an approved, unconverted requisition can be converted to a purchase order'), { statusCode: 409, code: 'REQUISITION_NOT_CONVERTIBLE' });
@@ -262,7 +263,7 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
         throw Object.assign(new Error('Goods can only be received against an approved purchase order'), { statusCode: 409 });
       }
 
-      const wh = await Warehouse.findById(req.body.warehouseId).session(session);
+      const wh = await Warehouse.findById(new mongoose.Types.ObjectId(req.body.warehouseId)).session(session);
       if (!wh) throw Object.assign(new Error('Warehouse not found'), { statusCode: 404 });
       const grnNo = await generateAtomicDocumentNumber('goodsReceivedNoteNo', 'GRN', 5, session);
       const grnItems = [];
@@ -298,12 +299,12 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
 
         if (accepted <= 0) continue;
         if (item.rawMaterialId) {
-          const material = await RawMaterial.findById(item.rawMaterialId).session(session);
+          const material = await RawMaterial.findById(new mongoose.Types.ObjectId(item.rawMaterialId)).session(session);
           if (!material) throw Object.assign(new Error(`${item.name}: raw material not found`), { statusCode: 404 });
           const existing = await RawMaterialEntry.findOne({
-            rawMaterialId: item.rawMaterialId,
-            warehouseId: wh._id,
-            batchNo: item.batchNo
+            rawMaterialId: { $eq: new mongoose.Types.ObjectId(item.rawMaterialId) },
+            warehouseId: { $eq: wh._id },
+            batchNo: { $eq: item.batchNo }
           }).session(session);
           if (existing && existing.qcStatus !== 'under_test') {
             throw Object.assign(new Error(`${item.name}: batch ${item.batchNo} already has QC status ${existing.qcStatus}; receive it under a distinct batch/lot before new QC`), { statusCode: 409 });
@@ -340,12 +341,12 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
             }], { session });
           }
         } else {
-          const product = await Product.findById(item.productId).session(session);
+          const product = await Product.findById(new mongoose.Types.ObjectId(item.productId)).session(session);
           if (!product) throw Object.assign(new Error(`${item.name}: product not found`), { statusCode: 404 });
           const vendorId = String(po.vendorId || '');
           const filter = {
-            warehouseId: wh._id, productId: product._id, vendorId,
-            packing: 0, batchNo: item.batchNo, qcStatus: 'under_test'
+            warehouseId: { $eq: wh._id }, productId: { $eq: product._id }, vendorId: { $eq: vendorId },
+            packing: { $eq: 0 }, batchNo: { $eq: item.batchNo }, qcStatus: { $eq: 'under_test' }
           };
           const entry = await InventoryEntry.findOneAndUpdate(filter, {
             $inc: { qtyBoxes: accepted },
