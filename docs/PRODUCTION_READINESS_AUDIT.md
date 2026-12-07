@@ -66,16 +66,16 @@ Modals in `campaigns`, `compliance`, `grn`, `incoming-qc`, `inventories`, `invoi
 
 ### 2.2 Inconsistent list-screen creation actions
 **Implementation status (2026-12-07): Partially standardized; original audit inventory was stale.** Contacts and credit notes already use `ListToolbar.primaryAction`; payments already uses `ListToolbar.renderActions` for its distinct receive, make, and gateway-settlement actions. The medical-representatives directory now exposes its permission-gated Add Representative action through `ListToolbar.primaryAction`. The QC-signoff modal action is an in-context manufacturing workflow control, not a list-toolbar action, and should be reviewed against the modal's own action layout rather than forced into this pattern.
-**Remaining:** Re-run the UI conformance script and refresh its baseline from the current source. The baseline still contains historical `hand-built-add-button` entries for contacts, credit notes, medical representatives, and payments; these must be reconciled against the current `ListToolbar` implementations. Keep the QC-signoff modal's contextual workflow action separate from list-level toolbar actions.
+**Implementation status (2026-12-07):** The stale baseline entries for contacts, credit notes, medical representatives, and payments have been removed; the QC-signoff modal's contextual action remains tracked separately. Re-run the conformance script in CI to verify the refreshed baseline against the current parser.
 
 ### 2.3 Password recovery flow is incomplete and stores reset codes unsafely
 **Implementation status (2026-12-07): Backend and login UI implemented in branch; automated verification pending.** The recovery endpoints already existed but exposed an email-derived reset token, stored six-digit reset codes in plaintext, and did not atomically consume successful codes. Reset codes are now HMAC-hashed with the server secret, compared in constant time, expire after 15 minutes, are limited to five attempts, and are atomically consumed once. Responses no longer reveal whether an account exists or return an email-derived token. Production requests do not create a code if the email provider is unavailable. The auth router's existing 20-requests/minute limiter covers both endpoints.
 **Files:** `server/routes/auth/auth.js`, `server/models/Otp.js`, `admin-crm/app/login.tsx`
 **Remaining:** Add automated coverage for expiry, attempt limits, one-time consumption, and reset completion; run the authentication and UI test suites.
 
-### 2.4 No loading skeleton — pages show blank then flash content
-Most list screens show a spinner via `ActivityIndicator`, which causes jarring layout shifts when content loads. The `WorkspaceLoading` / `Skeleton` primitives exist but are inconsistently used.  
-**Fix:** Audit all list screens and replace bare `ActivityIndicator` patterns with `WorkspaceLoading` or placeholder skeleton rows, consistent with `UI_STANDARDS.md` §5.
+### 2.4 Loading skeleton adoption across list screens
+**Implementation status (2026-12-07): Shared table loading state already implemented; screen-by-screen coverage review remains.** `DataTable` returns the shared `TableSkeleton` during initial loading and preserves the table layout. Screens using `DataTable` with `isLoading` therefore do not need to add a separate spinner. The shared `Skeleton` primitive also respects reduced-motion preferences. Remaining work is to identify list screens that bypass `DataTable` and use blank or spinner-only initial states, then migrate those selectively.
+**Files:** `admin-crm/components/DataTable.tsx`, `admin-crm/components/TableSkeleton.tsx`, `admin-crm/components/Skeleton.tsx`.
 
 ### 2.5 Dashboard index.tsx is 1,755 lines — unmaintainable, slow to load
 **File:** `admin-crm/app/index.tsx`  
@@ -103,9 +103,9 @@ Looks unprofessional and leaks internal domain in the UI.
 ### 2.10 `WorkspaceNavigation` tab strip repeats on every screen but is invisible on many routes
 **Implementation status (2026-12-07): Already handled.** `WorkspaceNavigation` returns `null` when no matching navigation group exists or fewer than two permitted tabs remain, so it does not occupy layout space on unrelated routes.
 
-### 2.11 No "back to top" or sticky column headers on long data tables
-On tables with 50+ rows, users scroll far from column headers and lose context.  
-**Fix:** Pin table headers using `stickyHeaderIndices` on the outer `ScrollView` / `FlatList`, or use `DataTable`'s existing sticky support if it has one.
+### 2.11 Sticky headers on long data tables
+**Implementation status (2026-12-07): Already handled for shared DataTable screens.** `DataTable` applies `stickyHeaderIndices` to its list layout when rendering tabular rows, keeping column headers visible during long-list scrolling. Mobile card layouts intentionally omit the table header. A separate back-to-top affordance remains a possible enhancement, not a blocker.
+**File:** `admin-crm/components/DataTable.tsx`.
 
 ### 2.12 Error messages are generic — "Something went wrong" on most failures
 Many `catch` blocks set an error string but the displayed text is too vague for a user to act on.  
