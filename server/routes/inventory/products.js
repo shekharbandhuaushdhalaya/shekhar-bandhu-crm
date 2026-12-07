@@ -244,7 +244,7 @@ router.delete('/:id', authorize('product:delete'), idempotency, async (req, res)
   try {
     const productId = req.params.id;
     
-    const product = await Product.findById(productId);
+    const product = await Product.findOne({ _id: { $eq: productId } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     const productReferenceChecks = [
@@ -319,7 +319,7 @@ router.post('/:id/image/append', authorize('product:edit'), upload.single('image
     }
     if (!isValidImageBuffer(req.file.buffer, req.file.mimetype)) return res.status(400).json({ error: 'Invalid image content. Upload a valid JPEG, PNG or WebP image.' });
     const imageUrl = await uploadImageBuffer(req.file.buffer, 'shekhar-bandhu/products');
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({ _id: { $eq: req.params.id } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     let images = product.image ? product.image.split(',').map(s => s.trim()).filter(Boolean) : [];
@@ -342,7 +342,7 @@ router.post('/:id/image/delete', authorize('product:edit'), idempotency, async (
     const { imageUrl } = req.body;
     if (!imageUrl) return res.status(400).json({ error: 'imageUrl is required' });
 
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({ _id: { $eq: req.params.id } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     let images = product.image ? product.image.split(',').map(s => s.trim()).filter(Boolean) : [];
@@ -392,7 +392,7 @@ router.post('/:id/generate-spc', authorize('product:edit'), idempotency, async (
   try {
     const { stateCode, licenceType, licenceSerial, systemOfMedicine, productSerial, approvalYear } = req.body;
 
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({ _id: { $eq: req.params.id } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     const SystemSettings = require('../../models/SystemSettings');
