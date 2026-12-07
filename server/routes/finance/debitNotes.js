@@ -19,11 +19,10 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
     if (partyId) filter.partyId = { $eq: partyId };
     if (status) filter.status = { $eq: status };
     if (search && String(search).length > 100) return res.status(400).json({ error: 'Search text must be at most 100 characters' });
-    if (search && String(search).length > 100) return res.status(400).json({ error: 'Search text must be at most 100 characters' });
     if (search) filter.$or = [
-      { debitNoteNo: { $regex: String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$regex: search,'), $options: 'i' } },
-      { partyName: { $regex: String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$regex: search,'), $options: 'i' } },
-      { invoiceNo: { $regex: String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$regex: search,'), $options: 'i' } },
+      { debitNoteNo: { $regex: escapeRegex(search), $options: 'i' } },
+      { partyName: { $regex: escapeRegex(search), $options: 'i' } },
+      { invoiceNo: { $regex: escapeRegex(search), $options: 'i' } },
     ];
     res.json(await DebitNote.find(filter).sort({ date: -1 }).lean());
   } catch (err) { res.status(500).json({ error: err.message }); }
