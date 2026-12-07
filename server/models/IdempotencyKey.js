@@ -3,7 +3,7 @@ const tenantPlugin = require('../utils/tenantPlugin');
 const schema = new mongoose.Schema({
   firmId: { type: mongoose.Schema.Types.ObjectId, ref: 'Firm', index: true, default: null },
   key: { type: String, required: true }, method: { type: String, required: true }, path: { type: String, required: true }, fingerprint: { type: String, required: true },
-  status: { type: String, enum: ['processing','completed'], default: 'processing' }, statusCode: { type: Number, default: 200 }, response: { type: mongoose.Schema.Types.Mixed, default: null }, completedAt: { type: Date, default: null }
+  status: { type: String, enum: ['processing','completed','needs_review'], default: 'processing' }, processingStartedAt: { type: Date, default: Date.now }, needsReviewAt: { type: Date, default: null }, statusCode: { type: Number, default: 200 }, response: { type: mongoose.Schema.Types.Mixed, default: null }, completedAt: { type: Date, default: null }
 }, { timestamps: true });
 schema.index({ firmId: 1, key: 1, method: 1, path: 1 }, { unique: true, name: 'firmId_1_key_1_method_1_path_1_unique' });
 schema.index({ completedAt: 1 }, { expireAfterSeconds: 86400, name: 'completedAt_1_ttl' });
