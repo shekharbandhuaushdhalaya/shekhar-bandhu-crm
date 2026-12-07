@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { authorize } = require('../../middleware/authorize');
 const InventoryEntry = require('../../models/InventoryEntry');
 const BatchProduction = require('../../models/BatchProduction');
@@ -132,10 +133,16 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
       const { warehouseId, productId, note, reference, createdBy, vendorId, vendorName, batchNo, mfgDate, expiryDate } = req.body;
       const qtyBoxes = Number(req.body.qtyBoxes);
       const packing = Number(req.body.packing) || 1;
-      if (!warehouseId || !productId || !(qtyBoxes > 0)) throw Object.assign(new Error('warehouseId, productId and positive qtyBoxes are required'), { code: 'INVALID_STOCK_RECEIPT' });
-
+      if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId) ||
+          typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId) || !(qtyBoxes > 0) ||
+          (vendorId !== undefined && vendorId !== '' && (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId))) ||
+          (batchNo !== undefined && (typeof batchNo !== 'string' || batchNo.length > 100))) {
+        throw Object.assign(new Error('Valid warehouse, product, optional vendor/batch identifiers and positive qtyBoxes are required'), { code: 'INVALID_STOCK_RECEIPT' });
+      }
+      const warehouseObjectId = new mongoose.Types.ObjectId(warehouseId);
+      const productObjectId = new mongoose.Types.ObjectId(productId);
       const [warehouse, product] = await Promise.all([
-        Warehouse.findById(warehouseId).session(session), Product.findById(productId).session(session),
+        Warehouse.findById(warehouseObjectId).session(session), Product.findById(productObjectId).session(session),
       ]);
       if (!warehouse) throw Object.assign(new Error('Warehouse not found'), { code: 'WAREHOUSE_NOT_FOUND' });
       if (!product) throw Object.assign(new Error('Product not found'), { code: 'PRODUCT_NOT_FOUND' });
@@ -144,7 +151,7 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
       const resolvedVendorName = vendorName || product.vendorName || '';
       const resolvedBatchNo = String(batchNo || '').trim();
       const productionBatch = resolvedBatchNo
-        ? await BatchProduction.findOne({ batchNo: resolvedBatchNo }).session(session)
+        ? await BatchProduction.findOne({ batchNo: { $eq: resolvedBatchNo } }).session(session)
         : null;
       if (productionBatch) {
         if (['cancelled', 'rejected'].includes(productionBatch.status)) {
@@ -158,12 +165,16 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
         if (!allowedProductIds.has(String(productId))) {
           throw Object.assign(new Error('Receipt product does not match the selected production batch yield'), { statusCode: 409, code: 'PRODUCTION_BATCH_PRODUCT_MISMATCH' });
         }
-        const existingRecall = await Recall.findOne({ batchNo: resolvedBatchNo }).session(session);
+        const existingRecall = await Recall.findOne({ batchNo: { $eq: resolvedBatchNo } }).session(session);
         if (existingRecall) {
           throw Object.assign(new Error('Finished stock cannot be received against a recalled production batch'), { statusCode: 409, code: 'RECALLED_BATCH_RECEIPT_BLOCKED' });
         }
       }
-      let entry = await InventoryEntry.findOne({ warehouseId, productId, vendorId: resolvedVendorId, packing, batchNo: resolvedBatchNo, qcStatus }).session(session);
+      let entry = await InventoryEntry.findOne({
+        warehouseId: { $eq: warehouseObjectId }, productId: { $eq: productObjectId },
+        vendorId: { $eq: resolvedVendorId }, packing: { $eq: packing },
+        batchNo: { $eq: resolvedBatchNo }, qcStatus: { $eq: qcStatus }
+      }).session(session);
       if (!entry) entry = new InventoryEntry({
         warehouseId, warehouseName: warehouse.name, productId,
         productType: product.productType || '', size: product.size || '', colour: product.colour || '', shape: product.shape || '', weight: product.weight || '', hsnCode: product.hsnCode || '',
@@ -186,7 +197,7 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
       if (mfgDate) entry.mfgDate = new Date(mfgDate);
       if (expiryDate) entry.expiryDate = new Date(expiryDate);
       await entry.save({ session });
-      await Product.updateOne({ _id: productId }, { $inc: { stockLevel: qtyBoxes } }, { session });
+      await Product.updateOne({ _id: { $eq: productObjectId } }, { $inc: { stockLevel: qtyBoxes } }, { session });
       await StockLedger.create([{
         productId, warehouseId, warehouseName: warehouse.name, type: 'IN', qtyBoxes, balanceBoxes: entry.qtyBoxes,
         reference: reference || '', note: note || 'Manual stock receipt', createdBy: createdBy || req.user?.name || '', packing,
@@ -267,11 +278,20 @@ router.patch('/:id', authorize('inventory:edit'), idempotency, async (req, res) 
 router.get('/ledger/:productId', authorize('inventory:view'), async (req, res) => {
   try {
     const { warehouseId, packing, vendorId, batchNo, startDate, endDate } = req.query;
-    const filter = { productId: req.params.productId };
-    if (warehouseId) filter.warehouseId = warehouseId;
-    if (packing)     filter.packing  = parseInt(packing);
-    if (vendorId)    filter.vendorId  = vendorId;
-    if (batchNo !== undefined) filter.batchNo = batchNo; // supports empty string to filter unbatched
+    if (typeof req.params.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.productId) ||
+        (warehouseId !== undefined && (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId))) ||
+        (packing !== undefined && (typeof packing !== 'string' || !/^\\d{1,6}$/.test(packing))) ||
+        (vendorId !== undefined && (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId))) ||
+        (batchNo !== undefined && (typeof batchNo !== 'string' || batchNo.length > 100)) ||
+        (startDate !== undefined && (typeof startDate !== 'string' || Number.isNaN(Date.parse(startDate)))) ||
+        (endDate !== undefined && (typeof endDate !== 'string' || Number.isNaN(Date.parse(endDate)))) {
+      return res.status(400).json({ error: 'Invalid stock-ledger filters' });
+    }
+    const filter = { productId: { $eq: new mongoose.Types.ObjectId(req.params.productId) } };
+    if (warehouseId) filter.warehouseId = { $eq: new mongoose.Types.ObjectId(warehouseId) };
+    if (packing) filter.packing = { $eq: parseInt(packing, 10) };
+    if (vendorId) filter.vendorId = { $eq: new mongoose.Types.ObjectId(vendorId) };
+    if (batchNo !== undefined) filter.batchNo = { $eq: batchNo }; // supports empty string to filter unbatched
     
     if (startDate || endDate) {
       filter.createdAt = {};
