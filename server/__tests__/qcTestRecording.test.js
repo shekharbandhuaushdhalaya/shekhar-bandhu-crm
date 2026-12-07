@@ -23,7 +23,7 @@ const router = require('../routes/manufacturing/batchProductions');
 describe('Product-specific QC test recording and independent QA disposition', () => {
   let app;
   const productId = 'product-qc-1';
-  const specId = 'spec-qc-1';
+  const specId = '507f1f77bcf86cd799439023';
   const makeBatch = (overrides = {}) => ({
     _id: 'batch-qc-1', productId, status: 'completed',
     qcSpecificationId: null, qcTests: [], qcStatus: 'pending', updatedAt: new Date(),
