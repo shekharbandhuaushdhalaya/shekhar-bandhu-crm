@@ -308,10 +308,16 @@ function MainLayout() {
     };
 
     const socketHandlers: Record<string, (data: unknown) => void> = {};
+    const cacheInvalidationTimers: Record<string, ReturnType<typeof setTimeout>> = {};
     socketEvents.forEach(eventName => {
       const handler = (data: unknown) => {
         const pattern = socketEventCachePatterns[eventName];
-        api.clearCache(pattern);
+        const cacheKey = pattern || '__all__';
+        if (cacheInvalidationTimers[cacheKey]) clearTimeout(cacheInvalidationTimers[cacheKey]);
+        cacheInvalidationTimers[cacheKey] = setTimeout(() => {
+          api.clearCache(pattern);
+          delete cacheInvalidationTimers[cacheKey];
+        }, 500);
         DeviceEventEmitter.emit(`${eventName}_event`, data);
       };
       socketHandlers[eventName] = handler;
@@ -328,6 +334,7 @@ function MainLayout() {
         window.removeEventListener('keydown', handleGlobalKeyDown);
       }
       if (drawerCloseTimer.current) clearTimeout(drawerCloseTimer.current);
+      Object.values(cacheInvalidationTimers).forEach(timer => clearTimeout(timer));
       socketEvents.forEach(eventName => {
         socket.off(eventName, socketHandlers[eventName]);
       });
