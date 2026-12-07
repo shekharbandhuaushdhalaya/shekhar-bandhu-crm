@@ -1,5 +1,5 @@
 import { DataTable } from '../components/DataTable';
-import { WorkspaceLoading, StatusPill } from './../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceError, StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
