@@ -45,6 +45,25 @@ describe('Payment Gateway - Money Critical Paths', () => {
     jest.clearAllMocks();
   });
 
+  test('rejects object-shaped invoice identifiers before database access', async () => {
+    const createOrder = await request(app)
+      .post('/api/payments/gateway/create-order')
+      .send({ invoiceId: { $ne: null } });
+    expect(createOrder.status).toBe(400);
+    expect(Invoice.findOne).not.toHaveBeenCalled();
+
+    const verify = await request(app)
+      .post('/api/payments/gateway/verify')
+      .send({
+        invoiceId: { $ne: null },
+        razorpay_order_id: 'order-1',
+        razorpay_payment_id: 'payment-1',
+        razorpay_signature: 'signature'
+      });
+    expect(verify.status).toBe(400);
+    expect(SystemSettings.findOne).not.toHaveBeenCalled();
+  });
+
   describe('POST /api/payments/gateway/verify', () => {
     test('successfully verifies valid Razorpay payment signature', async () => {
       const mockInvoice = {
