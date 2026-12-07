@@ -62,7 +62,9 @@ Exit criteria:
 
 ## Phase 3 — Operations, deployment validation and release readiness
 
-**Repository implementation status (2026-12-07):** Implemented the repository-controlled portions of the phase. Added daily encrypted backup workflow with explicit external prerequisites, verified local backup retention pruning, backup failure/recovery GitHub issue alerts, regression tests for Vercel/Nginx report-only CSP headers, and `docs/RELEASE_AND_ROLLBACK.md`. The existing health/readiness endpoints and `.github/workflows/production-health-alerts.yml` provide liveness/readiness and production/deployment-gate alerts.
+**Repository implementation status (2026-12-07):** Implemented and CI-verified the repository-controlled portions of the phase. Added a daily encrypted backup workflow with explicit external prerequisites, verified local backup retention pruning, backup failure/recovery GitHub issue alerts, Vercel/Nginx report-only CSP regression tests, BMR print HTML escaping/QR-image validation and failure-tolerant QR rendering, plus `docs/RELEASE_AND_ROLLBACK.md`. Existing health/readiness endpoints and `.github/workflows/production-health-alerts.yml` provide liveness/readiness and production/deployment-gate alerts.
+
+**CI verification:** Commit 0fbdb015cf23402038b1d589d1ea71d7390ccce4; project quality 47863683713, CodeQL/zero-alert gate 47863683606, and dependency/secret security 47863683497 all passed. Backend ESLint/Jest: 206 suites and 1,067 tests; frontend TypeScript, 131 tests and web export; CodeQL zero-alert gate, both npm audits and Gitleaks all passed.
 
 **External completion gates (not represented as complete):**
 - Configure the dedicated self-hosted runner labelled `backup`, install `mongodump` and `rclone`, add the `MONGODB_URI` and `RCLONE_CONFIG_BASE64` secrets plus `RCLONE_REMOTE_PATH` variable, and verify a real encrypted upload.
