@@ -156,8 +156,10 @@ app.use((req, res, next) => {
 
 io.on('connection', (socket) => {
   socket.join(`firm:${socket.firmId}`);
-  console.log('⚡ Authenticated client connected via WebSocket:', socket.id, `(Firm: ${socket.firmId})`);
-  socket.on('disconnect', () => console.log('🔌 Client disconnected:', socket.id));
+  if (config.isDevelopment) {
+    console.log('⚡ Authenticated client connected via WebSocket:', socket.id, `(Firm: ${socket.firmId})`);
+    socket.on('disconnect', () => console.log('🔌 Client disconnected:', socket.id));
+  }
 });
 
 // Middleware
