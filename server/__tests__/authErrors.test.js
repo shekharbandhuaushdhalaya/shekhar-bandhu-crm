@@ -28,10 +28,24 @@ describe('authentication route error responses', () => {
   beforeAll(() => {
     app = express();
     app.use(express.json());
+    app.set('trust proxy', 1);
     app.use('/api/auth', router);
   });
 
   afterEach(() => jest.clearAllMocks());
+
+  it('rate limits repeated password-reset requests by client IP', async () => {
+    User.findOne.mockResolvedValue(null);
+    let lastResponse;
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      lastResponse = await request(app)
+        .post('/api/auth/forgot-password')
+        .set('X-Forwarded-For', '203.0.113.78')
+        .send({ email: 'unknown@example.com' });
+    }
+    expect(lastResponse.status).toBe(429);
+    expect(lastResponse.body.error).toBe('Too many password reset attempts. Please wait before trying again.');
+  });
 
   it('does not expose OTP storage errors from WhatsApp verification', async () => {
     Otp.findOne.mockRejectedValue(new Error('private OTP database connection details'));
