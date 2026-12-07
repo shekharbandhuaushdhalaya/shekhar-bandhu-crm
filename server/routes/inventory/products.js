@@ -222,7 +222,11 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
         }
       }
       if (hasSharedUpdate) {
-        await Product.updateMany({ parentId: updatedProduct._id }, { $set: syncUpdate });
+        const childProducts = await Product.find({ parentId: updatedProduct._id });
+        for (const childProduct of childProducts) {
+          Object.assign(childProduct, syncUpdate);
+          await childProduct.save();
+        }
       }
     }
 
