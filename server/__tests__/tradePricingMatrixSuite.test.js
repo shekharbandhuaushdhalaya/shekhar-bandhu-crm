@@ -81,7 +81,7 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
   test('POST /api/customer-pricing/resolve auto-applies Super Stockist (45%) discount off MRP', async () => {
     Customer.findById.mockReturnValue({
       lean: jest.fn().mockResolvedValue({
-        _id: 'cust_stockist_1',
+        _id: '507f1f77bcf86cd799439036',
         name: 'Varanasi Super Stockist',
         tradeCategory: 'super_stockist'
       })
@@ -99,7 +99,7 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
 
     Product.findById.mockReturnValue({
       lean: jest.fn().mockResolvedValue({
-        _id: 'prod_100',
+        _id: '507f1f77bcf86cd799439037',
         name: 'Chyawanprash 1kg',
         price: 500,
         mrp: 500,
@@ -110,8 +110,8 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
     const res = await request(app)
       .post('/api/customer-pricing/resolve')
       .send({
-        customerId: 'cust_stockist_1',
-        items: [{ productId: 'prod_100', qty: 10 }]
+        customerId: '507f1f77bcf86cd799439036',
+        items: [{ productId: '507f1f77bcf86cd799439037', qty: 10 }]
       });
 
     expect(res.status).toBe(200);
@@ -125,7 +125,7 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
   test('POST /api/customer-pricing/resolve honors custom Product rule over trade category default', async () => {
     Customer.findById.mockReturnValue({
       lean: jest.fn().mockResolvedValue({
-        _id: 'cust_stockist_1',
+        _id: '507f1f77bcf86cd799439036',
         name: 'Varanasi Super Stockist',
         tradeCategory: 'super_stockist'
       })
@@ -140,7 +140,7 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
 
     Product.findById.mockReturnValue({
       lean: jest.fn().mockResolvedValue({
-        _id: 'prod_100',
+        _id: '507f1f77bcf86cd799439037',
         name: 'Chyawanprash 1kg',
         price: 500,
         mrp: 500
@@ -150,8 +150,8 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
     const res = await request(app)
       .post('/api/customer-pricing/resolve')
       .send({
-        customerId: 'cust_stockist_1',
-        items: [{ productId: 'prod_100', qty: 5 }]
+        customerId: '507f1f77bcf86cd799439036',
+        items: [{ productId: '507f1f77bcf86cd799439037', qty: 5 }]
       });
 
     expect(res.status).toBe(200);
