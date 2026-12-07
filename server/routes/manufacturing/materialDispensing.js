@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const BatchProduction = require('../../models/BatchProduction');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -12,7 +13,8 @@ const router = express.Router();
 
 router.get('/:id/dispensings', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const batch = await BatchProduction.findById(req.params.id).select('_id');
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid batch identifier' });
+    const batch = await BatchProduction.findById(new mongoose.Types.ObjectId(req.params.id)).select('_id');
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
     const records = await MaterialDispensing.find({ batchId: batch._id })
       .sort({ stageIndex: 1, dispensedAt: 1 }).lean();
@@ -23,16 +25,21 @@ router.get('/:id/dispensings', authorize('manufacturing:view'), async (req, res)
 router.post('/:id/dispensings', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated dispensing operator identity is required' });
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid batch identifier' });
     const { stageIndex, items } = req.body;
-    if (!Number.isInteger(stageIndex) || stageIndex < 0 || !Array.isArray(items) || items.length === 0) return res.status(400).json({ error: 'A valid stage index and at least one weighed material lot are required' });
+    if (!Number.isInteger(stageIndex) || stageIndex < 0 || !Array.isArray(items) || items.length === 0 ||
+        items.some(line => !line || typeof line.rawMaterialId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(line.rawMaterialId) ||
+          typeof line.rawMaterialEntryId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(line.rawMaterialEntryId))) {
+      return res.status(400).json({ error: 'A valid stage index and valid weighed material lot identifiers are required' });
+    }
     const result = await withTransaction(async session => {
-      const batch = await BatchProduction.findById(req.params.id).session(session);
+      const batch = await BatchProduction.findById(new mongoose.Types.ObjectId(req.params.id)).session(session);
       if (!batch) throw Object.assign(new Error('Batch production run not found'), { statusCode: 404 });
       if (batch.status !== 'in_progress') throw Object.assign(new Error('Materials can only be dispensed to an in-progress batch'), { statusCode: 409 });
       if (stageIndex >= batch.stages.length) throw Object.assign(new Error('Invalid manufacturing stage index'), { statusCode: 400 });
       const stage = batch.stages[stageIndex];
       if (!stage || !['pending', 'in_progress'].includes(stage.status)) throw Object.assign(new Error('Material dispensing is only allowed before the stage is completed'), { statusCode: 409 });
-      const pending = await MaterialDispensing.find({ batchId: batch._id, stageIndex, status: 'pending_verification' }).session(session).lean();
+      const pending = await MaterialDispensing.find({ batchId: { $eq: batch._id }, stageIndex: { $eq: stageIndex }, status: { $eq: 'pending_verification' } }).session(session).lean();
       const pendingByEntry = new Map();
       for (const record of pending) for (const line of record.items || []) {
         const key = String(line.rawMaterialEntryId);
@@ -52,13 +59,13 @@ router.post('/:id/dispensings', authorize('manufacturing:edit'), idempotency, as
         if (!reservation || (reservation.stageName && reservation.stageName !== stage.name)) throw Object.assign(new Error('The selected stock lot is not reserved for this production batch and stage'), { statusCode: 409 });
         const alreadyPending = pendingByEntry.get(entryKey) || 0;
         if (alreadyPending + qty > Number(reservation.qtyReserved || 0) + 0.0001) throw Object.assign(new Error('Dispensing quantity exceeds the remaining batch reservation for this lot'), { statusCode: 409 });
-        const entry = await RawMaterialEntry.findById(line.rawMaterialEntryId).session(session);
+        const entry = await RawMaterialEntry.findById(new mongoose.Types.ObjectId(line.rawMaterialEntryId)).session(session);
         if (!entry || String(entry.rawMaterialId) !== String(line.rawMaterialId) || entry.qcStatus !== 'approved' ||
             Number(entry.qty || 0) < alreadyPending + qty || Number(entry.reservedQty || 0) < alreadyPending + qty ||
             (entry.expiryDate && new Date(entry.expiryDate) <= new Date())) {
           throw Object.assign(new Error('Selected raw-material lot is missing, expired, not QC-approved, or has insufficient reserved balance'), { statusCode: 409 });
         }
-        const material = await RawMaterial.findById(line.rawMaterialId).session(session);
+        const material = await RawMaterial.findById(new mongoose.Types.ObjectId(line.rawMaterialId)).session(session);
         normalized.push({ rawMaterialId: line.rawMaterialId, rawMaterialEntryId: entry._id, materialName: material ? material.name : '', lotNo: entry.batchNo, qtyDispensed: Number(qty.toFixed(2)), qtyWasted: Number(qtyWasted.toFixed(2)), wastageReason: String(line.wastageReason || '').trim(), unit: line.unit || (material && material.unit) || '' });
         pendingByEntry.set(entryKey, alreadyPending + qty);
       }
@@ -76,10 +83,13 @@ router.post('/:id/dispensings', authorize('manufacturing:edit'), idempotency, as
 router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated dispensing reviewer identity is required' });
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id) ||
+        typeof req.params.dispensingId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.dispensingId)) return res.status(400).json({ error: 'Invalid batch or dispensing identifier' });
+    if (req.body.notes !== undefined && (typeof req.body.notes !== 'string' || req.body.notes.length > 1000)) return res.status(400).json({ error: 'Invalid verification notes' });
     const result = await withTransaction(async session => {
       const batch = await BatchProduction.findById(req.params.id).session(session);
       if (!batch) throw Object.assign(new Error('Batch production run not found'), { statusCode: 404 });
-      const record = await MaterialDispensing.findOne({ _id: req.params.dispensingId, batchId: batch._id }).session(session);
+      const record = await MaterialDispensing.findOne({ _id: { $eq: new mongoose.Types.ObjectId(req.params.dispensingId) }, batchId: { $eq: batch._id } }).session(session);
       if (!record) throw Object.assign(new Error('Material dispensing record not found'), { statusCode: 404 });
       if (record.status !== 'pending_verification') throw Object.assign(new Error('Only pending dispensing records can be verified'), { statusCode: 409 });
       if (String(record.dispensedBy) === String(req.user.id)) throw Object.assign(new Error('Independent dispensing verification is required'), { statusCode: 400 });
@@ -88,7 +98,7 @@ router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:e
       for (const line of record.items) {
         const reservation = (batch.ingredientsReserved || []).find(r => String(r.rawMaterialId) === String(line.rawMaterialId) && String(r.rawMaterialEntryId) === String(line.rawMaterialEntryId));
         if (!reservation || (reservation.stageName && reservation.stageName !== stage.name) || Number(reservation.qtyReserved || 0) + 0.0001 < line.qtyDispensed) throw Object.assign(new Error('Batch reservation changed; dispensing cannot be verified'), { statusCode: 409 });
-        const entry = await RawMaterialEntry.findById(line.rawMaterialEntryId).session(session);
+        const entry = await RawMaterialEntry.findById(new mongoose.Types.ObjectId(String(line.rawMaterialEntryId))).session(session);
         if (!entry || entry.qcStatus !== 'approved' || !entry.warehouseId || Number(entry.qty || 0) < line.qtyDispensed ||
             Number(entry.reservedQty || 0) < line.qtyDispensed || (entry.expiryDate && new Date(entry.expiryDate) <= new Date())) {
           throw Object.assign(new Error('Stock lot eligibility, warehouse assignment or reserved balance changed; dispensing cannot be verified'), { statusCode: 409 });
