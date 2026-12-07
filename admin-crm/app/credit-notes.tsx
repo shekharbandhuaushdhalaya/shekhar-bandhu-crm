@@ -19,13 +19,16 @@ import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { FormField } from '../components/FormField';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
-const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, (char) => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}[char] || char));
+const escapeHtml = (value: unknown): string => {
+  const entities: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  };
+  return String(value ?? '').replace(/[&<>"']/g, (char) => entities[char]);
+};
 
 const getSafeSignatureImageUrl = (value: unknown): string => {
   if (typeof value !== 'string') return '';
@@ -68,7 +71,7 @@ const printCreditNote = (note: CreditNote) => {
   const qrPayload = encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ₹${grandTotal.toFixed(2)} | CGST Rule 53 Compliant`);
   const qrImageUrl = escapeHtml(`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrPayload}`);
 
-  const signatureBlock = (signatureUrl || FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl) ? `
+  const signatureBlock = signatureUrl ? `
     ${signatureUrl ? `<img src="${escapeHtml(signatureUrl)}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" />` : ''}
     <div style="font-weight:bold; font-size: 10px; color: #15803d; margin-bottom: 2px;">
        DIGITALLY SIGNED ${docTitle}
