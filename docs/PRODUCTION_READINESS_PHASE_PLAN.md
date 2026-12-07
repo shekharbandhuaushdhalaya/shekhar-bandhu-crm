@@ -10,12 +10,12 @@ This plan consolidates the remaining audit work into three delivery phases. Each
 
 | Phase | Status | Evidence / remaining gate |
 |---|---|---|
-| Phase 1 — Application reliability, UX and performance | **In progress** | Reliability improvements are recorded for Sales Intelligence, Receivables Ageing, AI Analytics, Inventory Dispatch, Purchase Requisitions, warehouse management, GRN and incoming QC. Dashboard MR & Field analytics now guards stale requests and unmounts; pull-to-refresh is single-flight and unmount-safe. The first dashboard widget (`DashboardPulseMetric`) has been extracted. Dashboard refresh is single-flight and unmount-safe. Medical Representative My Day now invalidates pending representative/workboard requests on unmount. Quality, CodeQL and security workflows now include `audit/**`. Remaining: further dashboard extraction, remaining screen review, modal/UI conformance and accessibility work. The frontend TypeScript check passed after the import corrections, but the frontend test run then exposed a stale dashboard-component assertion and five UI-conformance deviations. The test and controls have since been corrected; fresh frontend tests and the web build are pending. |
+| Phase 1 — Application reliability, UX and performance | **Implementation complete; final CI validation pending** | Dashboard route reduced from ~1,750 to 1,240 lines with six extracted widgets across three component modules. Added expandable permission-filtered navigation groups. Reliability guards now cover dashboard, Sales Intelligence, Ageing, AI Analytics, Inventory Dispatch, Purchase Requisitions, warehouse management, GRN, incoming QC, Compliance, Medical Representatives, Campaigns and My Day. Compliance partial-load errors have a working retry action. UI-conformance baseline only shrank after measured cleanup. Remaining accepted follow-ups (raw-modal migration, custom-list skeleton inventory, documented brand/theme exceptions and further large-tab extraction) are non-blocking and tracked in the audit. |
 | Phase 2 — Security, correctness and automated quality gates | **Queued** | Prior hardening is present in the branch, but current CodeQL alert inventory and fresh automated test/build results have not yet been verified. The previous completed run passed CodeQL, backend lint/Jest, Gitleaks and both npm dependency audits. Frontend typecheck passed after import corrections; frontend tests failed on the stale dashboard test and UI-conformance findings, which have been fixed in the branch. The Expo verification step was interrupted by that test failure, not by an Expo CLI assertion. Fresh test/build and final workflow results are still required. |
 | Phase 3 — Operations, deployment validation and release readiness | **Queued** | CSP deployment inspection, remote monitoring provider integration, automated backup infrastructure and staging restore evidence require deployment/provider access. |
 
-**Latest fully inspected workflow head:** 99c0446d8e73a8a6f285853e9eb92dea52073214. The follow-up UI and screen-lifecycle fixes are committed after that head; fresh workflow runs are required for the current branch tip.  
-**Verification caveat:** The current tip has not yet completed CI. Code changes have not been locally executed in this workflow; automated verification remains an explicit phase gate.
+**Latest inspected workflow head before the final Phase 1 batch:** b661b6991720c01b53bda2996cb2c3572748eadd. CodeQL and project quality were still running; the security workflow failed because a dashboard regression-test regex had a syntax error. The regex has been corrected and the UI baseline reduced from the verified current dashboard count; new workflow runs on the final docs/code tip are required.  
+**Verification caveat:** Do not close Phase 1 until the latest branch-tip quality, CodeQL and dependency/secret workflows succeed. Code changes have not been locally executed in this workflow; automated verification remains an explicit phase gate.
 
 ## Phase 1 — Application reliability, UX and performance
 
@@ -24,8 +24,9 @@ This plan consolidates the remaining audit work into three delivery phases. Each
 Scope:
 - Finish the screen-by-screen reliability review: actionable errors, retry paths, duplicate-submit prevention, stale-response protection and safe unmount handling.
 - Complete the dashboard reliability and performance work, including lazy secondary analytics, request lifecycle safeguards, date-filter behavior and a maintainable component structure.
-- Close remaining high-impact UI consistency and accessibility issues, including modal migration where it improves workflow consistency, loading-state coverage and theme-token drift.
-- Review mobile navigation grouping and the remaining accessibility findings.
+- Close high-impact UI consistency and accessibility issues, including shared field labels, labelled action controls, and accessible navigation group expansion.
+- Review mobile navigation grouping, request lifecycle safety and the remaining accessibility findings.
+- Record non-blocking legacy-modal, custom-list skeleton and intentional brand-colour exceptions explicitly rather than weakening conformance checks.
 - Keep the production-readiness audit and changelog synchronized with implemented work.
 
 Exit criteria:
@@ -33,6 +34,7 @@ Exit criteria:
 - Dashboard sections load only when needed, ignore stale requests, and have clear failure/retry behavior.
 - Dashboard component extraction preserves existing permissions, routes, data semantics and responsive behavior.
 - Relevant UI conformance checks pass, or any remaining exception is explicitly documented with rationale.
+- All accepted Phase 1 follow-ups are visible in the audit and are not misrepresented as completed.
 
 ## Phase 2 — Security, correctness and automated quality gates
 
