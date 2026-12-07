@@ -610,7 +610,7 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), idem
     }
     const expense = await MrExpense.findOneAndUpdate(
       { _id: { $eq: req.params.expenseId } },
-      { $set: { status: { $eq: status }, approvedBy: req.user.id, approvedAt: new Date(), rejectionReason: rejectionReason || '' } },
+      { $set: { status, approvedBy: req.user.id, approvedAt: new Date(), rejectionReason: rejectionReason || '' } },
       { new: true }
     ).populate('approvedBy', 'name');
     if (!expense) return res.status(404).json({ error: 'Expense not found' });
