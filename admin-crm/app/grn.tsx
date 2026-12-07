@@ -98,6 +98,7 @@ export default function GoodsReceivedNotesScreen() {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [error, setError] = useState('');
   const loadRequestSequence = useRef(0);
+  const detailRequestSequence = useRef(0);
 
   const load = useCallback(async (showRefresh = false) => {
     const requestId = ++loadRequestSequence.current;
@@ -130,17 +131,32 @@ export default function GoodsReceivedNotesScreen() {
 
   useEffect(() => {
     const timer = setTimeout(() => { load(); }, 250);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      loadRequestSequence.current += 1;
+    };
   }, [load]);
 
+  useEffect(() => () => {
+    detailRequestSequence.current += 1;
+  }, []);
+
   const openDetail = async (item: Grn) => {
+    const requestId = ++detailRequestSequence.current;
     setSelected(item);
+    setSupplierReturns([]);
     try {
       const detail = await api.getGoodsReceivedNote(item._id);
+      if (requestId !== detailRequestSequence.current) return;
       setSelected(detail);
-      if (detail.status === 'verified') setSupplierReturns(await api.getSupplierReturnsForGrn(item._id));
+      if (detail.status === 'verified') {
+        const returns = await api.getSupplierReturnsForGrn(item._id);
+        if (requestId === detailRequestSequence.current) setSupplierReturns(returns);
+      }
     } catch (err: any) {
-      setError(err?.message || 'Unable to load GRN details');
+      if (requestId === detailRequestSequence.current) {
+        setError(err?.message || 'Unable to load GRN details');
+      }
     }
   };
 
@@ -266,11 +282,11 @@ export default function GoodsReceivedNotesScreen() {
         />
       )}
 
-      <Modal visible={Boolean(selected)} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSelected(null)}>
+      <Modal visible={Boolean(selected)} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => { detailRequestSequence.current += 1; setSelected(null); }}>
         <View style={styles.modal}>
           <View style={styles.modalHeader}>
             <View style={{ flex: 1 }}><Text style={styles.modalTitle}>{selected?.grnNo || 'GRN details'}</Text><Text style={styles.meta}>{selected?.vendorName || 'Supplier'}</Text></View>
-            <Pressable onPress={() => setSelected(null)}><Ionicons name="close" size={26} color={colors.text.primary} /></Pressable>
+            <Pressable onPress={() => { detailRequestSequence.current += 1; setSelected(null); }}><Ionicons name="close" size={26} color={colors.text.primary} /></Pressable>
           </View>
           {selected ? <ScrollView contentContainerStyle={styles.detailContent}>
             <View style={styles.detailCard}>
