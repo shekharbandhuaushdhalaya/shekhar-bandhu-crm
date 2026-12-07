@@ -36,7 +36,7 @@ function verifyTotpTimingSafe(secret, suppliedToken, window = 1) {
   let matched = false;
 
   for (let offset = -window; offset <= window; offset += 1) {
-    const expected = speakeasy.totp.at({
+    const expected = speakeasy.totp({
       secret,
       encoding: 'base32',
       time: now + (offset * 30),
