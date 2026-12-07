@@ -139,7 +139,7 @@ router.post('/webhook', async (req, res) => {
       return { duplicate: false };
     });
     if (result.duplicate) return res.json({ status: 'ok', duplicate: true });
-    if (req.io?.toFirm) req.io.toFirm(String(firmId), 'payment_updated', { type: 'gateway_webhook', invoiceId });
+    if (req.io?.toFirm) req.io.toFirm(String(firmObjectId), 'payment_updated', { type: 'gateway_webhook', invoiceId: invoiceObjectId });
     res.json({ status: 'ok' });
   } catch (error) {
     const failureCode = error.code === 'INVALID_WEBHOOK_SIGNATURE' ? 'INVALID_WEBHOOK_SIGNATURE' : 'WEBHOOK_PROCESSING_FAILED';
