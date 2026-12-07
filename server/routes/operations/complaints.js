@@ -149,7 +149,7 @@ router.patch('/:id', authorize('quality:approve'), validate(schemas.complaintSch
   try {
     const data = { ...req.body };
     if (data.status === 'resolved' && !data.resolvedAt) data.resolvedAt = new Date();
-    const complaint = await Complaint.findByIdAndUpdate(req.params.id, data, { new: true });
+    const complaint = await Complaint.findOneAndUpdate({ _id: { $eq: req.params.id } }, { $set: data }, { new: true, runValidators: true });
     if (!complaint) return res.status(404).json({ error: 'Complaint not found' });
     if (req.io) {
       req.io.emit('complaint_updated', { type: 'updated', id: complaint._id });
@@ -163,7 +163,7 @@ router.patch('/:id', authorize('quality:approve'), validate(schemas.complaintSch
 // DELETE
 router.delete('/:id', authorize('quality:approve'), idempotency, async (req, res) => {
   try {
-    await Complaint.findByIdAndDelete(req.params.id);
+    await Complaint.findOneAndDelete({ _id: { $eq: req.params.id } });
     res.json({ success: true });
   } catch (e) {
     res.status(500).json({ error: e.message });
