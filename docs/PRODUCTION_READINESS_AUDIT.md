@@ -130,9 +130,8 @@ Every tab switch that lands on the dashboard triggers re-fetching all analytics 
 **File:** `admin-crm/app/_layout.tsx`
 
 ### 3.3 `Sidebar` re-renders on every route change — no memoisation
-**File:** `admin-crm/components/Sidebar.tsx`  
-The sidebar is rendered inside the content column and receives `isOnline` and `logout` as props. These are stable but the component is not wrapped in `React.memo`.  
-**Fix:** Wrap `Sidebar` and `TopHeader` in `React.memo`.
+**Implementation status (2026-12-07): Fixed in branch.** `Sidebar` and the layout's `TopHeader` are now wrapped in `React.memo`. The drawer open/close callbacks passed to the header/navigation are stabilized with `useCallback`, so parent layout renders do not invalidate memoization solely because callback identities changed.
+**Files:** `admin-crm/components/Sidebar.tsx`, `admin-crm/app/_layout.tsx`.
 
 ### 3.4 Server: no DB index verification on startup in development
 **Implementation status (2026-12-07): Fixed in branch.** Development startup now launches the existing index verification script as a bounded child process after the HTTP server begins listening. Missing or mismatched indexes are logged as warnings without blocking the application; the check is development-only and has a 30-second timeout.
