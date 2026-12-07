@@ -94,7 +94,7 @@ describe('Payment Gateway - Money Critical Paths', () => {
         ok: true,
         json: async () => ({
           id: razorpay_payment_id, order_id: razorpay_order_id,
-          status: 'captured', amount: 10000, currency: 'INR'
+          status: 'captured', amount: 10000, currency: 'INR', method: 'upi'
         })
       });
       const bodyToSign = `${razorpay_order_id}|${razorpay_payment_id}`;
@@ -119,6 +119,7 @@ describe('Payment Gateway - Money Critical Paths', () => {
         transactionId: razorpay_payment_id,
         gatewayOrderId: razorpay_order_id,
         amount: 100,
+        gatewayMethod: 'upi',
         createdByUserId: '507f1f77bcf86cd799439013',
         createdByName: 'Gateway Operator',
       }));
