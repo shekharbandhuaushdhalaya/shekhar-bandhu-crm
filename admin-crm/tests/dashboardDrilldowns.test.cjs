@@ -108,3 +108,13 @@ test('finished-goods expiry alerts support 30, 60 and 90 day windows with access
   assert.match(source, /accessibilityState=\{\{ selected: expiryAlertDays === days \}\}/);
   assert.match(source, /retryDeferredLoad\('expiry'\)/);
 });
+
+
+test('dashboard overview widgets remain isolated from the route module', () => {
+  const widgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardOverviewWidgets.tsx'), 'utf8');
+  for (const component of ['PipelineChart', 'ActivityFeed', 'LowStockAlerts', 'ExpiryAlerts']) {
+    assert.match(widgets, new RegExp('export function ' + component + '\\b'));
+    assert.match(source, new RegExp(component));
+  }
+  assert.doesNotMatch(source, /function (?:PipelineChart|ActivityFeed|LowStockAlerts|ExpiryAlerts)\\s*\\(/);
+});
