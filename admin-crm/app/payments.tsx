@@ -1,5 +1,6 @@
 import { DataTable, Column } from '../components/DataTable';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { WorkspaceButton } from './../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { ListToolbar } from '../components/ListToolbar';
@@ -838,12 +839,20 @@ export default function PaymentsScreen() {
                   <Ionicons name="card-outline" size={16} color={colors.primary} />
                   <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>Settle Gateway Payout</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.addBtn, { backgroundColor: colors.danger }]} onPress={() => { setAddType('make'); setAddVisible(true); }}>
-                  <Ionicons name="remove" size={20} color="#fff" />
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.addBtn, { backgroundColor: colors.success }]} onPress={() => { setAddType('receive'); setAddVisible(true); }}>
-                  <Ionicons name="add" size={20} color="#fff" />
-                </TouchableOpacity>
+                <WorkspaceButton
+                  label="Make payment"
+                  icon="remove"
+                  color={colors.danger}
+                  onPress={() => { setAddType('make'); setAddVisible(true); }}
+                  style={[styles.addBtn, { width: 'auto', height: 36, borderRadius: 18, paddingHorizontal: 10 }]}
+                />
+                <WorkspaceButton
+                  label="Receive payment"
+                  icon="add"
+                  color={colors.success}
+                  onPress={() => { setAddType('receive'); setAddVisible(true); }}
+                  style={[styles.addBtn, { width: 'auto', height: 36, borderRadius: 18, paddingHorizontal: 10 }]}
+                />
               </View>
             )}
           />
