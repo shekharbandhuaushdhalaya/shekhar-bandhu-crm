@@ -5,6 +5,11 @@ All notable changes to this project are documented here. This project uses the K
 ## [Unreleased]
 
 ### Security
+- Rate-limited MFA login/setup verification and self-service MFA disable attempts to reduce TOTP brute-force exposure.
+- Replaced payment gateway and webhook raw exception responses with controlled errors and sanitized webhook failure codes.
+- Added regression tests for MFA attempt throttling and payment gateway error-response privacy.
+
+### Security
 - Enabled quality, CodeQL and dependency/secret security workflows on the active `audit/**` branches.
 - Hardened password recovery with HMAC-hashed, expiring, attempt-limited reset codes and one-time atomic consumption.
 - Added report-only Content Security Policy and complementary browser security headers to the Vercel and Nginx frontend configurations.
