@@ -36,7 +36,7 @@ function logisticsFields(body = {}) {
 const { recomputeOrderLogisticsFromChallan } = require('../../services/dispatchService');
 async function hydrateDispatchSource(challanId) {
   const challan = await Challan.findOne({
-    _id: challanId,
+    _id: { $eq: challanId },
     challanType: 'sale',
     status: 'finalized',
     inventoryPostingStatus: 'posted',
