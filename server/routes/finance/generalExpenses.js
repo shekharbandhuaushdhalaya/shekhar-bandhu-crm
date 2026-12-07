@@ -7,7 +7,7 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const router = express.Router();
 
 function escapeRegex(value) {
-  return String(value).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\const router = express.Router();');
+  return String(value).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 // GET /api/general-expenses — List general office expenses
