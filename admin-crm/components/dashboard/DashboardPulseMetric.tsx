@@ -1,5 +1,6 @@
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { AppText as Text } from '../AppText';
+import { View } from 'react-native';
 import { Radius, Typography } from '../../constants/theme';
 import { useTheme } from '../../utils/themeContext';
 
