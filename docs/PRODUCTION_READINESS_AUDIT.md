@@ -68,10 +68,9 @@ Untrusted or editable party, invoice, reason, and firm-profile values were inter
 Modals in `campaigns`, `compliance`, `grn`, `incoming-qc`, `inventories`, `invoices`, `manufacturing`, `medicalreps`, `orders`, `parties`, `payments`, `products`, `profile`, `purchase-requisitions`, `queries`, `quotations` bypass the shared `AppModal` which provides consistent backdrop, dismiss, header, footer button layout, and Android back-handler.  
 **Fix:** Progressively migrate raw `Modal` instances to `AppModal`. Manufacturing modals (BMR, BOM, CoA, etc.) and large full-screen forms are exempt per `UI_STANDARDS.md` and can be deferred.
 
-### 2.2 Five screens with hand-built "Add" buttons instead of `ListToolbar.primaryAction`
-**Files:** `contacts.tsx`, `credit-notes.tsx`, `manufacturing/modals/QCSignoffModal.tsx`, `medicalreps.tsx`, `payments.tsx`  
-Inconsistent placement and styling; the button does not automatically move to the right end of the toolbar.  
-**Fix:** Use `ListToolbar` with the `primaryAction` prop.
+### 2.2 Inconsistent list-screen creation actions
+**Implementation status (2026-12-07): Partially standardized; original audit inventory was stale.** Contacts and credit notes already use `ListToolbar.primaryAction`; payments already uses `ListToolbar.renderActions` for its distinct receive, make, and gateway-settlement actions. The medical-representatives directory now exposes its permission-gated Add Representative action through `ListToolbar.primaryAction`. The QC-signoff modal action is an in-context manufacturing workflow control, not a list-toolbar action, and should be reviewed against the modal's own action layout rather than forced into this pattern.
+**Remaining:** Review the other list screens for hand-built creation controls and standardize only those that are semantically equivalent to a toolbar primary action.
 
 ### 2.3 Password recovery flow is incomplete and stores reset codes unsafely
 **Implementation status (2026-12-07): Backend and login UI implemented in branch; automated verification pending.** The recovery endpoints already existed but exposed an email-derived reset token, stored six-digit reset codes in plaintext, and did not atomically consume successful codes. Reset codes are now HMAC-hashed with the server secret, compared in constant time, expire after 15 minutes, are limited to five attempts, and are atomically consumed once. Responses no longer reveal whether an account exists or return an email-derived token. Production requests do not create a code if the email provider is unavailable. The auth router's existing 20-requests/minute limiter covers both endpoints.
