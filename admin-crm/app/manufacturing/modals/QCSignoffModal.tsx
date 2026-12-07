@@ -1,3 +1,4 @@
+import { FormField } from '../../../components/FormField';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
@@ -74,8 +75,9 @@ export default function QCSignoffModal({
           <ScrollView style={styles.modalForm} keyboardShouldPersistTaps="handled">
             <Text style={styles.warningDisclaimer}>This step records manufacturing output and creates a controlled production-transfer Challan. Finished-product QC testing, independent QA disposition and market release are separate steps after completion.</Text>
 
-            <Text style={styles.inputLabel}>Actual Output Yield Size (units) *</Text>
-            <TextInput style={styles.input} placeholder="e.g. 498" placeholderTextColor={colors.text.muted} value={qcYieldQty} onChangeText={setQcYieldQty} keyboardType="numeric" />
+            <FormField label="Actual Output Yield Size (units) *">
+              <TextInput style={styles.input} placeholder="e.g. 498" placeholderTextColor={colors.text.muted} value={qcYieldQty} onChangeText={setQcYieldQty} keyboardType="numeric" />
+            </FormField>
 
             {/* Planned Sizes summary (multi-size batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 0 && (
@@ -160,26 +162,32 @@ export default function QCSignoffModal({
               )}
             </View>
 
-            <Text style={styles.inputLabel}>Waste / Shrinkage Quantity</Text>
-            <TextInput style={styles.input} placeholder="e.g. 2 (leave empty to auto-calculate)" placeholderTextColor={colors.text.muted} value={qcWasteQty} onChangeText={setQcWasteQty} keyboardType="numeric" />
+            <FormField label="Waste / Shrinkage Quantity">
+              <TextInput style={styles.input} placeholder="e.g. 2 (leave empty to auto-calculate)" placeholderTextColor={colors.text.muted} value={qcWasteQty} onChangeText={setQcWasteQty} keyboardType="numeric" />
+            </FormField>
 
-            <Text style={styles.inputLabel}>Waste / Variance Reason</Text>
-            <TextInput style={styles.input} placeholder="e.g. Drying loss, spillage, QC rejects" placeholderTextColor={colors.text.muted} value={qcWasteReason} onChangeText={setQcWasteReason} />
+            <FormField label="Waste / Variance Reason">
+              <TextInput style={styles.input} placeholder="e.g. Drying loss, spillage, QC rejects" placeholderTextColor={colors.text.muted} value={qcWasteReason} onChangeText={setQcWasteReason} />
+            </FormField>
 
             {selectedBatchRun && selectedBatchRun.productionType === 'job_work' && (
               <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, marginVertical: 14 }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 8 }}>Job-work completion references</Text>
-                <Text style={styles.inputLabel}>Job Worker Batch Certificate No. *</Text>
-                <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />
-                <Text style={styles.inputLabel}>Certificate of Analysis (CoA) document reference</Text>
-                <TextInput style={styles.input} placeholder="Document reference" placeholderTextColor={colors.text.muted} value={qcCoaDocumentRef} onChangeText={setQcCoaDocumentRef} />
-                <Text style={styles.inputLabel}>Job-work processing service charges (₹)</Text>
-                <TextInput style={styles.input} placeholder="e.g. 5000" placeholderTextColor={colors.text.muted} value={qcJobWorkCharges} onChangeText={setQcJobWorkCharges} keyboardType="numeric" />
+                <FormField label="Job Worker Batch Certificate No. *">
+                  <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />
+                </FormField>
+                <FormField label="Certificate of Analysis (CoA) document reference">
+                  <TextInput style={styles.input} placeholder="Document reference" placeholderTextColor={colors.text.muted} value={qcCoaDocumentRef} onChangeText={setQcCoaDocumentRef} />
+                </FormField>
+                <FormField label="Job-work processing service charges (₹)">
+                  <TextInput style={styles.input} placeholder="e.g. 5000" placeholderTextColor={colors.text.muted} value={qcJobWorkCharges} onChangeText={setQcJobWorkCharges} keyboardType="numeric" />
+                </FormField>
               </View>
             )}
 
-            <Text style={styles.inputLabel}>Manufacturing completion notes</Text>
-            <TextInput style={[styles.input, { height: 80, paddingVertical: 8 }]} placeholder="Enter quality verification notes..." placeholderTextColor={colors.text.muted} value={qcNotes} onChangeText={setQcNotes} multiline numberOfLines={3} />
+            <FormField label="Manufacturing completion notes">
+              <TextInput style={[styles.input, { height: 80, paddingVertical: 8 }]} placeholder="Enter quality verification notes..." placeholderTextColor={colors.text.muted} value={qcNotes} onChangeText={setQcNotes} multiline numberOfLines={3} />
+            </FormField>
 
             <Text style={styles.warningDisclaimer}>
                Completion does not approve QC or release stock for sale. Finished goods remain market-blocked until independent QC and QA release are complete.
