@@ -5,6 +5,7 @@ All notable changes to this project are documented here. This project uses the K
 ## [Unreleased]
 
 ### Security
+- Enabled quality, CodeQL and dependency/secret security workflows on the active `audit/**` branches.
 - Hardened password recovery with HMAC-hashed, expiring, attempt-limited reset codes and one-time atomic consumption.
 - Added report-only Content Security Policy and complementary browser security headers to the Vercel and Nginx frontend configurations.
 - Escaped dynamic credit/debit note print content and restricted signature image sources to safe HTTPS or raster data URLs.
