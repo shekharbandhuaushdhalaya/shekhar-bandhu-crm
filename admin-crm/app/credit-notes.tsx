@@ -18,28 +18,9 @@ import { usePermission } from '../utils/permissions';
 import { AppModal } from '../components/AppModal';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { FormField } from '../components/FormField';
+import { escapePrintHtml, getSafePrintImageUrl } from '../utils/printHtmlSecurity';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
-const escapeHtml = (value: unknown): string => {
-  const entities: Record<string, string> = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  };
-  return String(value ?? '').replace(/[&<>"']/g, (char) => entities[char]);
-};
-
-const getSafeSignatureImageUrl = (value: unknown): string => {
-  if (typeof value !== 'string') return '';
-  const candidate = value.trim();
-  if (/^https:\/\//i.test(candidate) || /^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/]+=*$/i.test(candidate)) {
-    return candidate;
-  }
-  return '';
-};
-
 const printCreditNote = (note: CreditNote) => {
   if (Platform.OS !== 'web') {
     alert('Print is available on web only.');
@@ -57,23 +38,23 @@ const printCreditNote = (note: CreditNote) => {
   const grandTotal = note.totalAmount || (baseAmt + totalTax);
 
   // All record- and firm-supplied text is escaped before it enters this HTML document.
-  const firmName = escapeHtml(FIRM_DETAILS.name);
-  const firmAddress = escapeHtml(FIRM_DETAILS.address);
-  const firmGstin = escapeHtml(FIRM_DETAILS.gstin);
-  const firmPhone = escapeHtml(FIRM_DETAILS.phone);
-  const noteNo = escapeHtml(note.noteNo);
-  const invoiceNo = escapeHtml(note.invoiceNo || 'N/A');
-  const reason = escapeHtml(note.reason || '');
-  const reasonForIssue = escapeHtml(note.reason || 'Sales Adjustment');
-  const partyName = escapeHtml(note.partyName);
-  const partyType = escapeHtml(note.partyType);
-  const status = escapeHtml(note.status.toUpperCase());
-  const signatureUrl = getSafeSignatureImageUrl(FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl);
+  const firmName = escapePrintHtml(FIRM_DETAILS.name);
+  const firmAddress = escapePrintHtml(FIRM_DETAILS.address);
+  const firmGstin = escapePrintHtml(FIRM_DETAILS.gstin);
+  const firmPhone = escapePrintHtml(FIRM_DETAILS.phone);
+  const noteNo = escapePrintHtml(note.noteNo);
+  const invoiceNo = escapePrintHtml(note.invoiceNo || 'N/A');
+  const reason = escapePrintHtml(note.reason || '');
+  const reasonForIssue = escapePrintHtml(note.reason || 'Sales Adjustment');
+  const partyName = escapePrintHtml(note.partyName);
+  const partyType = escapePrintHtml(note.partyType);
+  const status = escapePrintHtml(note.status.toUpperCase());
+  const signatureUrl = getSafePrintImageUrl(FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl);
   const qrPayload = encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ₹${grandTotal.toFixed(2)} | CGST Rule 53 Compliant`);
-  const qrImageUrl = escapeHtml(`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrPayload}`);
+  const qrImageUrl = escapePrintHtml(`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrPayload}`);
 
   const signatureBlock = signatureUrl ? `
-    <img src="${escapeHtml(signatureUrl)}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" />
+    <img src="${escapePrintHtml(signatureUrl)}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" />
     <div style="font-weight:bold; font-size: 10px; color: #15803d; margin-bottom: 2px;">
        DIGITALLY SIGNED ${docTitle}
     </div>
@@ -142,7 +123,7 @@ const printCreditNote = (note: CreditNote) => {
       <tbody>
         <tr style="border-bottom:1px solid #000;">
           <td style="padding:8px; border-right:1px solid #000;">
-            Adjustment towards ${isCredit ? 'Credit (Discount / Return)' : 'Debit (Price Increase)'} for Invoice ${escapeHtml(note.invoiceNo || 'Ref')}<br/>
+            Adjustment towards ${isCredit ? 'Credit (Discount / Return)' : 'Debit (Price Increase)'} for Invoice ${escapePrintHtml(note.invoiceNo || 'Ref')}<br/>
             <span style="font-size:9px; color:#666;">${reason}</span>
           </td>
           <td style="padding:8px; border-right:1px solid #000; text-align:right;">${baseAmt.toFixed(2)}</td>
