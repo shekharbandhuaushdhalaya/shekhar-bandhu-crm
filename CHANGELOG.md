@@ -28,6 +28,11 @@ All notable changes to this project are documented here. This project uses the K
 - Hardened dashboard MR & Field analytics against stale date-range responses and state updates after tab unmount.
 - Made dashboard pull-to-refresh single-flight, surfaced refresh failures, and prevented refresh state updates after unmount.
 - Extracted the reusable dashboard pulse metric into a dedicated dashboard component module.
+- Extracted dashboard pipeline, activity feed, low-stock and expiry widgets into `DashboardOverviewWidgets.tsx`, and monthly sales and ledger charts into `DashboardFinancialWidgets.tsx`; reduced the dashboard route by approximately 510 lines overall.
+- Added regression tests to keep dashboard overview and financial widgets isolated from the route module.
+- Added expandable, permission-filtered workspace groups and accessible child-route controls to the shared Sidebar used by desktop navigation and the mobile More drawer.
+- Hardened Compliance, Medical Representatives and Campaigns request lifecycles against stale responses and unmounts; added an actionable retry button for partial Compliance data-load failures.
+- Added focused screen-reliability regression tests and reduced the dashboard hard-coded-colour baseline from 18 to the measured 10 remaining occurrences.
 - Invalidated pending Medical Representative My Day workboard requests when the screen unmounts.
 - Improved Receivables Ageing failure recovery with a retryable initial-load state, visible refresh errors, and non-blocking toast feedback for pagination and bill allocation.
 - Hardened AI Analytics request and settings lifecycles, preventing duplicate queries, stale responses, and state updates after unmount.
@@ -50,4 +55,4 @@ All notable changes to this project are documented here. This project uses the K
 - Reduced UI conformance drift in the audited screens and updated the production-readiness audit.
 
 ### Verification
-- Changes in this unreleased branch still require the applicable frontend/backend test suites and deployment validation. Do not treat this section as a release certification.
+- Phase 1 changes are committed on `audit/production-readiness`; final frontend/backend CI, CodeQL and dependency/secret workflow results must pass on the final phase commit before Phase 1 is formally closed. This is not a release certification; deployment validation remains Phase 3.
