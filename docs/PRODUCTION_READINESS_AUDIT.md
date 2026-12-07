@@ -108,8 +108,8 @@ Looks unprofessional and leaks internal domain in the UI.
 **File:** `admin-crm/components/DataTable.tsx`.
 
 ### 2.12 Contextual errors and request lifecycle handling
-**Implementation status (2026-12-07): In progress.** Sales Intelligence surfaces API failures in a retryable error state and guards overlapping dashboard and Customer 360 requests against stale responses and unmounts. Receivables Ageing now shows a retryable workspace error on initial-load failure, retains an inline alert when a refresh fails after data is loaded, and uses shared toast feedback for pagination and bill-allocation validation/API failures instead of blocking native alerts. Continue reviewing other screens for actionable fallback messages and stale-response protection.
-**Files:** `admin-crm/app/sales-intelligence.tsx`, `admin-crm/app/ageing.tsx`.
+**Implementation status (2026-12-07): In progress.** Sales Intelligence surfaces API failures in a retryable error state and guards overlapping dashboard and Customer 360 requests against stale responses and unmounts. Receivables Ageing now shows a retryable workspace error on initial-load failure, retains an inline alert when a refresh fails after data is loaded, and uses shared toast feedback for pagination and bill-allocation validation/API failures instead of blocking native alerts. AI Analytics now prevents duplicate submissions while a query is pending, disables quick prompts and the composer during the request, ignores stale responses, and invalidates in-flight work on unmount. Its settings load and API-key save paths also avoid updating state or showing feedback after the screen has unmounted. Continue reviewing other screens for actionable fallback messages and stale-response protection.
+**Files:** `admin-crm/app/sales-intelligence.tsx`, `admin-crm/app/ageing.tsx`, `admin-crm/app/ai-analytics.tsx`.
 
 ---
 
