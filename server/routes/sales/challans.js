@@ -32,7 +32,7 @@ router.get('/', authorize('challan:view'), async (req, res) => {
     if (challanType !== undefined && typeof challanType !== 'string') return res.status(400).json({ error: 'Invalid Challan type', code: 'INVALID_CHALLAN_TYPE' });
     if (status !== undefined && typeof status !== 'string') return res.status(400).json({ error: 'Invalid Challan status', code: 'INVALID_CHALLAN_STATUS' });
     if (inventoryPostingStatus !== undefined && typeof inventoryPostingStatus !== 'string') return res.status(400).json({ error: 'Invalid inventory posting status', code: 'INVALID_INVENTORY_POSTING_STATUS' });
-    if (typeof page !== 'string' || !/^[1-9]\\d*$/.test(page) || typeof limit !== 'string' || !/^[1-9]\\d*$/.test(limit)) {
+    if (typeof page !== 'string' || !/^[1-9]\d*$/.test(page) || typeof limit !== 'string' || !/^[1-9]\d*$/.test(limit)) {
       return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_CHALLAN_PAGINATION' });
     }
     const filter = {};
@@ -194,10 +194,10 @@ router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.par
 
     const update = { ...req.body, status: 'draft' };
     const nextType = update.challanType || challan.challanType;
-    const nextOrderId = update.salesOrderId === undefined ? challan.salesOrderId : update.salesOrderId;
-    const nextWarehouseId = update.warehouseId || challan.warehouseId;
+    const nextOrderId = update.salesOrderId === undefined ? (challan.salesOrderId ? String(challan.salesOrderId) : null) : update.salesOrderId;
+    const nextWarehouseId = update.warehouseId === undefined ? String(challan.warehouseId || '') : update.warehouseId;
     const nextDestinationId = update.destinationWarehouseId === undefined
-      ? challan.destinationWarehouseId
+      ? (challan.destinationWarehouseId ? String(challan.destinationWarehouseId) : null)
       : update.destinationWarehouseId;
 
     if (nextType === 'sale') {
