@@ -1,4 +1,5 @@
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { WorkspaceButton } from './../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -383,9 +384,12 @@ export default function CreditNotesPage() {
         />
 
         {/* Pinned FAB */}
-        <TouchableOpacity style={styles.fab} onPress={() => setShowModal(true)}>
-          <Ionicons name="add" size={26} color="#fff" />
-        </TouchableOpacity>
+        <WorkspaceButton
+          label="Add credit or debit note"
+          icon="add"
+          onPress={() => setShowModal(true)}
+          style={[styles.fab, { width: 'auto', height: 48, borderRadius: Radius.md, paddingHorizontal: Spacing.md }]}
+        />
       </View>
 
       <CreateCreditNoteModal visible={showModal} onClose={() => { setShowModal(false); fetchNotes(); }} />
