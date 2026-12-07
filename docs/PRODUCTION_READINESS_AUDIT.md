@@ -20,9 +20,9 @@ This document lists every change required to make the CRM user-friendly and prod
 `alert('You do not have permission to perform this action.')` is a native browser dialog that blocks the JS thread and has no styling.  
 **Fix:** Replace with `useToast().showToast(...)` which is already wired everywhere else.
 
-### 1.3 `Alert.alert()` still used in three screens
-**Implementation status (2026-12-07): Fixed.** The three listed screens use `Linking.openURL` and toast-based failure feedback instead of native alerts.
-**Files:** `app/gst-returns.tsx`, `app/invoices/purchase.tsx`, `app/manufacturing/components/BatchProductionsTab.tsx`  
+### 1.3 Native alert dialogs used for document and payment feedback
+**Implementation status (2026-12-07): Fixed in branch.** The three document-opening flows use `Linking.openURL` with toast-based failure feedback. Payment creation and gateway settlement validation, success, and failure feedback in `app/payments.tsx` now use the shared toast system instead of browser/native `alert()` dialogs.
+**Files:** `app/gst-returns.tsx`, `app/invoices/purchase.tsx`, `app/manufacturing/components/BatchProductionsTab.tsx`, `app/payments.tsx`.  
 Listed in `ui-conformance-baseline.json` as `alert-alert` violations. `Alert.alert` is broken on web and shows an unstyled native dialog on mobile.  
 **Fix:** Replace with `useToast` for feedback and `useConfirm` for destructive confirmations.
 
