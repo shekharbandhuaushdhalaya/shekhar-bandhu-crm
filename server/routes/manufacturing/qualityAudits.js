@@ -2,8 +2,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const InternalAudit = require('../../models/InternalAudit');
 const TrainingRecord = require('../../models/TrainingRecord');
-const User = require('../../models/User');
 const { authorize } = require('../../middleware/authorize');
+const { assertFirmMembers, findFirmMemberUser, assertFirmWarehouse } = require('../../utils/qualityAuditScope');
 const idempotency = require('../../middleware/idempotency');
 
 const router = express.Router();
@@ -66,6 +66,8 @@ router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, a
       !auditors.every((id) => mongoose.isValidObjectId(id)) || new Set(auditors.map(String)).size !== auditors.length)) {
       return res.status(400).json({ error: 'Auditors must contain up to 20 unique valid user IDs' });
     }
+    await assertFirmWarehouse(manufacturingUnitId);
+    await assertFirmMembers(auditors || [], req.user?.firmId);
     if (scope !== undefined && (typeof scope !== 'string' || scope.length > MAX_SCOPE)) return res.status(400).json({ error: 'Audit scope must be 2000 characters or fewer' });
     if (findings !== undefined && !validFindings(findings)) return res.status(400).json({ error: 'Audit findings are invalid or exceed the allowed limits' });
     const audit = await InternalAudit.create({
@@ -74,7 +76,7 @@ router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, a
       scope: (scope || '').trim(), findings: findings || [], status: 'scheduled'
     });
     res.status(201).json(audit);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
 });
 
 router.patch('/internal-audits/:id', authorize('manufacturing:audit'), idempotency, async (req, res) => {
@@ -149,8 +151,8 @@ router.post('/training-records', authorize('manufacturing:audit'), idempotency, 
     if (typeof certificateRef !== 'string' || !certificateRef.trim() || certificateRef.trim().length > 500) return res.status(400).json({ error: 'Certificate evidence reference must be 1–500 characters' });
     const start = new Date(trainedOn), end = new Date(validUntil);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > new Date() || end <= start || end <= new Date()) return res.status(400).json({ error: 'Training dates must be valid, not future-dated, and validity must be in the future' });
-    const user = await User.findById(new mongoose.Types.ObjectId(userId));
-    if (!user) return res.status(404).json({ error: 'Operator not found' });
+    const user = await findFirmMemberUser(new mongoose.Types.ObjectId(userId), req.user?.firmId);
+    if (!user) return res.status(404).json({ error: 'Operator not found in the current firm' });
     const record = await TrainingRecord.create({
       userId: new mongoose.Types.ObjectId(userId), userName: user.name || '', topic: topic.trim(), trainedOn: start, validUntil: end,
       trainedBy: req.user.name, trainedByUser: req.user.id, certificateRef: certificateRef.trim(),
