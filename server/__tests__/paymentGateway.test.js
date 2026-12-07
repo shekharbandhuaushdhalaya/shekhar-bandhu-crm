@@ -113,6 +113,35 @@ describe('Payment Gateway - Money Critical Paths', () => {
       expect(response.status).toBe(400);
       expect(response.body.error).toContain('Invalid payment signature');
     });
+
+    test('does not expose internal payment-posting errors to API clients', async () => {
+      const mockInvoice = {
+        _id: '507f1f77bcf86cd799439011',
+        customerId: '507f1f77bcf86cd799439012',
+        type: 'sale',
+        isFinalized: true,
+        gatewayOrderId: 'order_private_error',
+      };
+      const mockSettings = { razorpayKeySecret: 'test_secret_key' };
+      SystemSettings.findOne.mockReturnValue(mockFindOne(mockSettings));
+      Invoice.findOne.mockResolvedValue(mockInvoice);
+      postGatewayPayment.mockRejectedValue(new Error('private database host and credentials'));
+      const razorpay_order_id = 'order_private_error';
+      const razorpay_payment_id = 'pay_private_error';
+      const razorpay_signature = crypto.createHmac('sha256', mockSettings.razorpayKeySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
+
+      const response = await request(app).post('/api/payments/gateway/verify').send({
+        razorpay_order_id, razorpay_payment_id, razorpay_signature, invoiceId: mockInvoice._id,
+      });
+
+      expect(response.status).toBe(500);
+      expect(response.body).toEqual({
+        error: 'Unable to verify and post gateway payment',
+        code: 'GATEWAY_VERIFY_FAILED',
+      });
+      expect(JSON.stringify(response.body)).not.toContain('private database');
+    });
   });
 
   describe('POST /api/payments/gateway/webhook', () => {
