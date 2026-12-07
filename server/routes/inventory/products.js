@@ -243,17 +243,18 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
 router.delete('/:id', authorize('product:delete'), idempotency, async (req, res) => {
   try {
     const productId = req.params.id;
-    
-    const product = await Product.findOne({ _id: { $eq: productId } });
+    if (!mongoose.isValidObjectId(productId)) return res.status(400).json({ error: 'Invalid product identifier' });
+    const safeProductId = new mongoose.Types.ObjectId(productId);
+    const product = await Product.findOne({ _id: { $eq: safeProductId } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     const productReferenceChecks = [
-      { label: 'inventory entries', model: InventoryEntry, filter: { productId } },
+      { label: 'inventory entries', model: InventoryEntry, filter: { productId: { $eq: safeProductId } } },
       { label: 'stock ledger entries', model: StockLedger, filter: { productId } },
       { label: 'bills of materials', model: BillOfMaterials, filter: { productId } },
-      { label: 'production batches', model: BatchProduction, filter: { $or: [{ productId }, { 'plannedYields.productId': productId }, { 'yields.productId': productId }] } },
-      { label: 'production plans', model: ProductionPlan, filter: { 'plannedBatches.productId': productId } },
-      { label: 'invoices', model: Invoice, filter: { 'items.productId': productId } },
+      { label: 'production batches', model: BatchProduction, filter: { $or: [{ productId: { $eq: safeProductId } }, { 'plannedYields.productId': { $eq: safeProductId } }, { 'yields.productId': { $eq: safeProductId } }] } },
+      { label: 'production plans', model: ProductionPlan, filter: { 'plannedBatches.productId': { $eq: safeProductId } } },
+      { label: 'invoices', model: Invoice, filter: { 'items.productId': { $eq: safeProductId } } },
       { label: 'sales orders', model: Order, filter: { 'items.productId': productId } },
       { label: 'quotations', model: Quotation, filter: { 'items.productId': productId } },
       { label: 'sales returns', model: SalesReturn, filter: { 'items.productId': productId } },
