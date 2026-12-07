@@ -7,6 +7,7 @@ import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { useConfirm } from '../utils/ConfirmContext';
+import { useToast } from '../utils/ToastContext';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, useWindowDimensions, DeviceEventEmitter } from 'react-native';
@@ -28,6 +29,7 @@ export const GATEWAY_CLEARING_ACCOUNTS = [
 export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedPartyId, fixedPartyName }: { visible: boolean, onClose: () => void, onSaved: () => void, initialType: 'receive' | 'make', fixedPartyId?: string, fixedPartyName?: string }) {
   const { colors } = useTheme();
   const { user } = useAuth();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
 
@@ -121,13 +123,13 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
 
   const handleSave = async () => {
     if (!partyId || !amount || isNaN(Number(amount)) || Number(amount) <= 0) {
-      alert('Please select a party and enter a valid amount.');
+      showToast('Please select a party and enter a valid amount.', 'error');
       return;
     }
 
     const parsedDate = date ? new Date(date) : new Date();
     if (isNaN(parsedDate.getTime())) {
-      alert('Please enter a valid date (YYYY-MM-DD).');
+      showToast('Please enter a valid date (YYYY-MM-DD).', 'error');
       return;
     }
 
@@ -147,7 +149,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       onSaved();
       onClose();
     } catch (err: any) {
-      alert(err.message);
+      showToast(err?.message || 'Unable to save payment.', 'error');
     }
   };
 
@@ -407,6 +409,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
 
 export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boolean; onClose: () => void; onSaved: () => void }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
 
   const [selectedGateway, setSelectedGateway] = useState('clearing_razorpay');
@@ -426,15 +429,15 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
     const fee = feeAmount.trim() ? Number(feeAmount) : 0;
     const settlementDate = new Date(date);
     if (!Number.isFinite(gross) || gross <= 0) {
-      alert('Please enter a valid gross payout amount.');
+      showToast('Please enter a valid gross payout amount.', 'error');
       return;
     }
     if (!Number.isFinite(fee) || fee < 0 || fee >= gross) {
-      alert('Gateway/courier fee must be a valid amount less than the gross payout.');
+      showToast('Gateway/courier fee must be a valid amount less than the gross payout.', 'error');
       return;
     }
     if (isNaN(settlementDate.getTime())) {
-      alert('Please enter a valid settlement date.');
+      showToast('Please enter a valid settlement date.', 'error');
       return;
     }
     setSubmitting(true);
@@ -452,11 +455,11 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         date: settlementDate.toISOString(),
       });
 
-      alert(` Gateway Payout Settled Successfully! Net ₹${netDeposited.toLocaleString('en-IN')} deposited to Bank Account.`);
+      showToast(`Gateway payout settled. Net ₹${netDeposited.toLocaleString('en-IN')} deposited to Bank Account.`, 'success');
       onSaved();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Settlement failed.');
+      showToast(err?.message || 'Settlement failed.', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -695,7 +698,7 @@ export default function PaymentsScreen() {
           await api.deletePayment(id);
           load();
         } catch (err: any) {
-          alert(err.message);
+          showToast(err?.message || 'Unable to complete payment action.', 'error');
         }
       }
     });
