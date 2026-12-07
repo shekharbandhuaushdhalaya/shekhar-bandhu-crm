@@ -167,6 +167,11 @@ app.use(requestId);
 app.use(compression());
 app.use(cors(corsOptions));
 app.options('/{*splat}', cors(corsOptions));
+// Security headers
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: false,
+}));
 
 // Apply the edge limiter before body parsing and route work. CORS preflight
 // requests are handled above and do not consume the API request budget.
@@ -182,11 +187,6 @@ app.use(express.json({
   verify: (req, res, buf) => {
     req.rawBody = buf;
   }
-}));
-// Security headers
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' },
-  contentSecurityPolicy: false,
 }));
 
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads'), {
