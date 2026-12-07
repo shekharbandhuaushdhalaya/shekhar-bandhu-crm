@@ -10,7 +10,15 @@ const MrTourPlan = require('../models/MrTourPlan');
  * Calculates Haversine GPS straight-line distance in meters between two lat/lng coordinates.
  */
 function getHaversineDistanceInMeters(lat1, lon1, lat2, lon2) {
-  if (!lat1 || !lon1 || !lat2 || !lon2) return null;
+  const coordinates = [lat1, lon1, lat2, lon2].map(Number);
+  if (!coordinates.every(Number.isFinite)) return null;
+  const [latitude1, longitude1, latitude2, longitude2] = coordinates;
+  if (Math.abs(latitude1) > 90 || Math.abs(latitude2) > 90 ||
+      Math.abs(longitude1) > 180 || Math.abs(longitude2) > 180) return null;
+  lat1 = latitude1;
+  lon1 = longitude1;
+  lat2 = latitude2;
+  lon2 = longitude2;
   const R = 6371e3; // Earth radius in meters
   const phi1 = (lat1 * Math.PI) / 180;
   const phi2 = (lat2 * Math.PI) / 180;
