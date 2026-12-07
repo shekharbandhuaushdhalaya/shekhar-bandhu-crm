@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const UserFirm = require('../models/UserFirm');
 const Warehouse = require('../models/Warehouse');
@@ -48,7 +49,11 @@ async function findFirmMemberUser(userId, firmId) {
  * authenticated firm.
  */
 async function assertFirmWarehouse(warehouseId) {
-  const warehouse = await Warehouse.exists({ _id: warehouseId });
+  if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) {
+    throw httpError(400, 'A valid manufacturing location identifier is required');
+  }
+  const safeWarehouseId = mongoose.Types.ObjectId.createFromHexString(warehouseId);
+  const warehouse = await Warehouse.exists({ _id: safeWarehouseId });
   if (!warehouse) throw httpError(404, 'Manufacturing location was not found in the current firm');
 }
 
