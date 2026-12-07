@@ -238,7 +238,13 @@ for (const config of configs) {
         if (found === occurrenceIndex) {
           // Check if socket emission already exists nearby (within 5 lines before)
           const nearby = lines.slice(Math.max(0, i - 5), i).join('\n');
-          if (nearby.includes('req.io')) {
+          const hasSocketEmission = nearby.split('\n').some(previousLine => {
+            const trimmed = previousLine.trim();
+            return trimmed.startsWith('if (req.io') ||
+              trimmed.startsWith('req.io.') ||
+              trimmed.startsWith('req.io?.');
+          });
+          if (hasSocketEmission) {
             break; // Already has socket emission
           }
 
