@@ -224,7 +224,7 @@ export default function LoginScreen() {
                       <Ionicons name="mail-outline" size={18} color={colors.primary} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
-                        placeholder="name@shekharbandhu.com"
+                        placeholder="Enter your email address"
                         placeholderTextColor={colors.text.muted}
                         value={email}
                         onChangeText={setEmail}
