@@ -240,6 +240,16 @@ Focused security regression coverage now includes MFA TOTP comparison and time-w
 
 ---
 
+### 6.13 Phase 2 security regression completion
+
+**Implementation status (2026-12-07): Phase 2 complete — repository-level exit criteria satisfied.** Added focused tests for valid, malformed and incorrect six-digit TOTP codes and verifies that all permitted time steps are evaluated. Extracted credit/debit-note print HTML escaping and signature-image URL validation into `admin-crm/utils/printHtmlSecurity.ts`, with direct regression coverage for HTML-sensitive characters, hostile markup, allowed HTTPS/raster data URLs, and rejected scriptable/SVG/malformed/local-file sources. Password-reset regression coverage now verifies expiry, failed-attempt counter increments, the maximum-attempt response, successful password replacement, refresh-session revocation, and replay rejection.
+
+**Final code verification commit:** `10b3fb6c68473a22e0e17714016a9402e0ad3575`. Backend ESLint/Jest passed (204 suites, 1,059 tests); frontend TypeScript, frontend unit tests and web export passed; CodeQL analysis and zero-open-alert enforcement passed; both npm dependency audits and Gitleaks passed. Workflow runs: project quality `47857014638`, CodeQL `47857014940`, dependency/secret security `47857014561`.
+
+**Files:** `server/__tests__/mfaErrors.test.js`, `server/__tests__/authErrors.test.js`, `admin-crm/utils/printHtmlSecurity.ts`, `admin-crm/tests/printHtmlSecurity.test.cjs`, `admin-crm/scripts/test-frontend.cjs`, and `admin-crm/app/credit-notes.tsx`.
+
+
+
 ## Summary Table
 
 | # | Area | Items | Effort |
@@ -290,7 +300,7 @@ Focused security regression coverage now includes MFA TOTP comparison and time-w
 ### 6.11 Phase 2 authentication and payment-gateway error handling
 **Implementation status (2026-12-07): Implemented and CI-verified on `f726884fd9f88650a11c2ba2aadd8577b38f62e8`.** Added a shared 10-attempt / 15-minute IP rate limit to MFA login verification, MFA setup verification and self-service MFA disable to reduce six-digit TOTP brute-force exposure. Added a regression test that confirms the 11th MFA verification request is rejected. Also rate-limited forgot-password and reset-password requests to five attempts per 15 minutes per client IP, with a regression test confirming the sixth request is rejected. Payment gateway order creation, payment verification and webhook handlers now return controlled client-facing errors rather than exposing provider, database or internal exception messages; webhook failure state records a controlled code. Added a regression test proving payment-posting infrastructure details are not reflected in the API response. Existing controls reviewed in this pass include tenant-scoped public batch verification with a consumer-field allowlist, production fail-closed public tenant configuration, image magic-byte validation, firm membership checks, and atomic refresh-token rotation.
 **Files:** `server/routes/auth/mfa.js`, `server/__tests__/mfaErrors.test.js`, `server/routes/finance/paymentGateway.js`, and `server/__tests__/paymentGateway.test.js`.
-**Verification:** GitHub Actions run `47854404478` passed backend ESLint and Jest (204 suites, 1,052 tests), frontend TypeScript/unit tests/web export; CodeQL run `47854404618` passed analysis and the `Enforce zero open CodeQL alerts on this branch` gate; dependency/secret run `47854404477` passed both npm audits and Gitleaks. Phase 2 remains in progress because the audit's focused verification gaps (including MFA TOTP comparison, print escaping and password-reset lifecycle cases) still require explicit test coverage/review.
+**Verification:** GitHub Actions run `47854404478` passed backend ESLint and Jest (204 suites, 1,052 tests), frontend TypeScript/unit tests/web export; CodeQL run `47854404618` passed analysis and the `Enforce zero open CodeQL alerts on this branch` gate; dependency/secret run `47854404477` passed both npm audits and Gitleaks. The remaining focused regression gaps were subsequently closed and the complete Phase 2 exit criteria were verified in section 6.13.
 
 
 ### 6.12 Phase 2 CI verification and geofencing test isolation
