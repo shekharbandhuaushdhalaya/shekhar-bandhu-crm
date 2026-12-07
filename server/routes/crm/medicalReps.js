@@ -1620,7 +1620,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
 
     const { month } = req.query; // YYYY-MM
     const mrId = req.params.mrId;
-    if (month !== undefined && (typeof month !== 'string' || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(month))) {
+    if (month !== undefined && (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))) {
       return res.status(400).json({ error: 'month must use YYYY-MM format', code: 'INVALID_SCORECARD_MONTH' });
     }
 
