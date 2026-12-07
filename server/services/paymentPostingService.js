@@ -246,11 +246,14 @@ async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrder
   }
   const outstanding = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
   const payAmount = money(amount == null ? outstanding : amount);
-  if (!(outstanding > 0)) throw paymentError('INVOICE_ALREADY_PAID', 'Invoice is already paid');
-  if (payAmount > outstanding + 0.01) throw paymentError('PAYMENT_EXCEEDS_BALANCE', 'Gateway payment exceeds invoice balance');
+  if (!(payAmount > 0)) throw paymentError('INVALID_GATEWAY_PAYMENT_AMOUNT', 'Gateway payment amount must be greater than zero');
   return withTransaction(async session => {
     const fresh = await Invoice.findById(invoice._id).session(session);
     if (!fresh || !fresh.isFinalized || fresh.type !== 'sale' || !fresh.customerId) throw paymentError('INVALID_GATEWAY_INVOICE', 'Invoice is not eligible for gateway payment');
+    const freshOutstanding = money(Math.max(0, Number(fresh.amount || 0) - Number(fresh.amountPaid || 0)));
+    // Record the full captured amount. Any amount above the remaining invoice
+    // balance stays unallocated as customer credit instead of being discarded.
+    const allocationAmount = money(Math.min(freshOutstanding, payAmount));
     const result = await createPaymentInSession({
       paymentData: {
         type: 'receive', partyType: 'Customer', partyId: fresh.customerId,
@@ -260,7 +263,7 @@ async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrder
         createdByUserId: createdByUserId || null,
         createdByName: createdByName || 'Razorpay webhook',
       },
-      allocations: [{ invoiceId: fresh._id, amountAllocated: payAmount }],
+      allocations: allocationAmount > 0 ? [{ invoiceId: fresh._id, amountAllocated: allocationAmount }] : [],
       session,
     });
     fresh.paymentTransactionId = transactionId || fresh.paymentTransactionId;
