@@ -4,9 +4,10 @@ import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
 import { useRouter } from 'expo-router';
-import { View, ScrollView, Platform, Alert } from 'react-native';
+import { View, ScrollView, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
+import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../manufacturingStyles';
 import { HelpTooltip } from '../../../components/HelpTooltip';
 
@@ -40,6 +41,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 }: Props) {
   const router = useRouter();
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
 
   return (
@@ -346,7 +348,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     <View style={{ gap: 4, marginTop: 2 }}>
                       {batch.supportingDocuments.map((doc: any, docIdx: number) => (
                         <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 6, borderWidth: 1, borderColor: colors.border }}>
-                          <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Alert.alert('View Document', doc.url)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: 8 }}>
+                          <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the batch document.', 'error'))} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: 8 }}>
                             <Ionicons name="document-attach-outline" size={13} color={colors.primary} />
                             <Text style={{ ...Typography.eyebrow, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
                           </TouchableOpacity>
