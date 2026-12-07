@@ -79,8 +79,8 @@ Modals in `campaigns`, `compliance`, `grn`, `incoming-qc`, `inventories`, `invoi
 
 ### 2.5 Dashboard index.tsx is approximately 1,760 lines — extraction and maintainability work remains
 **File:** `admin-crm/app/index.tsx`  
-All dashboard widgets (pipeline chart, MR analytics, manufacturing analytics, marketing analytics, activity feed, expiry alerts, monthly sales, radial ledger chart) live in a single file. This causes long initial load and makes tab-switching expensive.  
-**Fix:** Split each major widget into its own file under `components/dashboard/`. Use `lazy` + `Suspense` or existing `freezeOnBlur` to avoid re-rendering dormant tabs.
+The first extraction is complete: the reusable dashboard pulse metric now lives in `admin-crm/components/dashboard/DashboardPulseMetric.tsx` and is imported by the route. Most remaining dashboard widgets and tab content still live in the route file, increasing maintenance cost. Expensive manufacturing, marketing and expiry data are already loaded only when their relevant dashboard section is active, and MR analytics has request-sequence protection.
+**Fix:** Continue extracting stable, self-contained widgets into `components/dashboard/` in behavior-preserving increments. Preserve permission gates, route destinations, responsive layouts and existing lazy data loading; avoid introducing a second lazy-loading mechanism without verifying Expo Router compatibility.
 
 ### 2.6 Mobile bottom tab bar is minimal — only 4 items + "More"
 **File:** `admin-crm/app/_layout.tsx` line 135  
