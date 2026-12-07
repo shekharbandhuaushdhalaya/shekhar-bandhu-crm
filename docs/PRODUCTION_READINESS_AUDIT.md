@@ -209,8 +209,8 @@ Identified from `ui-conformance-baseline.json`: `app/login.tsx` has 3 hard-coded
 ## Priority 6 — Missing Production Infrastructure
 
 ### 6.1 No `CHANGELOG.md` or versioning scheme
-Users and deployers have no way to know what changed between deployments.  
-**Fix:** Adopt semantic versioning in `package.json` and maintain a `CHANGELOG.md`.
+**Implementation status (2026-12-07): Changelog convention added; versioning baseline already exists.** Both `admin-crm/package.json` and `server/package.json` already declare version `1.0.0`, providing a Semantic Versioning baseline for the separately packaged frontend and backend. Added a root `CHANGELOG.md` using Keep a Changelog structure with an `[Unreleased]` section summarizing the production-readiness work on this branch and explicitly warning that it is not release certification.
+**Remaining:** Establish a release process that increments the relevant package version(s), moves reviewed Unreleased entries into a dated release section, and creates matching Git tags/releases.
 
 ### 6.2 No health check endpoint exposed for load balancers
 **Implementation status (2026-12-07): Verified in branch.** Unauthenticated `GET /api/health` provides process liveness and reports database state; `GET /api/ready` returns HTTP 503 until MongoDB is connected and HTTP 200 when ready. Unit tests cover both connected and disconnected readiness plus liveness metadata.
