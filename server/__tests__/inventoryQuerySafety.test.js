@@ -6,6 +6,7 @@ jest.mock('../middleware/authorize', () => ({
   getRolePermissions: jest.fn().mockResolvedValue(['inventory:view'])
 }));
 jest.mock('../middleware/validate', () => ({ validate: () => (req, res, next) => next() }));
+jest.mock('../middleware/idempotency', () => (req, res, next) => next());
 jest.mock('../models/Inventory');
 jest.mock('../models/Warehouse');
 jest.mock('../models/Customer');
