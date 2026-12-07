@@ -4,6 +4,13 @@ All notable changes to this project are documented here. This project uses the K
 
 ## [Unreleased]
 
+### Real-world scenario hardening
+- Added a scenario-driven operational review covering multi-firm access, role separation, procurement/GRN, concurrent inventory, manufacturing exceptions, QC/release, batch traceability, dispatch/returns, finance retries and disaster recovery.
+- Added firm-membership validation for internal-audit assignments and manufacturing training-record operators, plus tenant-scoped validation of the audit location reference.
+- Added focused regression tests for quality-audit tenant references; CI verification is pending.
+- Recorded the unbounded inventory-reconciliation workload and crash-orphaned idempotency processing records as confirmed follow-up risks; neither is marked fixed.
+
+
 ### Manufacturing traceability
 - Completed batch QR traceability: the QR is issued only after finished-product QC approval and independent market release, printed with a label on the BMR, and resolves to the approved consumer-facing medicine and batch details.
 - Added regression coverage for QR issuance, firm/batch token scoping, release eligibility, revocation and safe token-hash persistence; documented the staging scan and recall/expiry/revocation acceptance checks.
