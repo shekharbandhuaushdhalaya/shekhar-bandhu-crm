@@ -1,4 +1,9 @@
-jest.mock('../models/IdempotencyKey');
+jest.mock('../models/IdempotencyKey', () => ({
+  findOne: jest.fn(),
+  findOneAndUpdate: jest.fn(),
+  create: jest.fn(),
+  updateOne: jest.fn()
+}));
 jest.mock('../utils/tenantContext', () => ({ getFirmId: () => 'firm-a' }));
 
 const IdempotencyKey = require('../models/IdempotencyKey');
@@ -6,7 +11,7 @@ const idempotency = require('../middleware/idempotency');
 
 function makeRequest(key = 'request-key-123') {
   return {
-    headers: key === undefined ? {} : { 'idempotency-key': key },
+    headers: key === null ? {} : { 'idempotency-key': key },
     body: { amount: 125 },
     query: {},
     method: 'POST',
@@ -32,7 +37,7 @@ describe('idempotency middleware recovery behavior', () => {
 
   test('does not create a record when no idempotency key is supplied', async () => {
     const next = jest.fn();
-    await idempotency(makeRequest(undefined), makeResponse(), next);
+    await idempotency(makeRequest(null), makeResponse(), next);
     expect(next).toHaveBeenCalledTimes(1);
     expect(IdempotencyKey.create).not.toHaveBeenCalled();
   });
