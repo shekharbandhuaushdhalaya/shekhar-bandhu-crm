@@ -28,18 +28,20 @@ function getHaversineDistanceInMeters(lat1, lon1, lat2, lon2) {
  * Compiles a single-day Daily Call Report (DCR) for an MR.
  */
 async function compileMRDailyCallReport(mrId, targetDate) {
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) throw new Error('A valid medical representative identifier is required');
+  if (targetDate !== undefined && (typeof targetDate !== 'string' && !(targetDate instanceof Date))) throw new Error('A valid report date is required');
   const dateObj = targetDate ? new Date(targetDate) : new Date();
   const startOfDay = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 0, 0, 0);
   const endOfDay = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 23, 59, 59, 999);
 
-  const mr = await MedicalRepresentative.findById(mrId).lean();
+  const mr = await MedicalRepresentative.findOne({ _id: { $eq: mrId } }).lean();
   if (!mr) return null;
 
   const [dailyLog, visits, expenses, sampleBag] = await Promise.all([
-    MrDailyLog.findOne({ mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
-    MrVisit.find({ mrId, date: { $gte: startOfDay, $lte: endOfDay } }).populate('sampleDetails.productId', 'name').lean(),
-    MrExpense.find({ mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
-    MrSampleBag.find({ mrId }).populate('productId', 'name').lean()
+    MrDailyLog.findOne({ mrId: { $eq: mrId }, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
+    MrVisit.find({ mrId: { $eq: mrId }, date: { $gte: startOfDay, $lte: endOfDay } }).populate('sampleDetails.productId', 'name').lean(),
+    MrExpense.find({ mrId: { $eq: mrId }, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
+    MrSampleBag.find({ mrId: { $eq: mrId } }).populate('productId', 'name').lean()
   ]);
 
   const totalVisits = visits.length;
@@ -170,9 +172,12 @@ async function calculateTourPlanCompliance(mrId, month, year) {
   const startOfMonth = new Date(qYear, parseInt(qMonth, 10) - 1, 1);
   const endOfMonth = new Date(qYear, parseInt(qMonth, 10), 0, 23, 59, 59, 999);
 
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+      typeof qMonth !== 'string' || !/^(0[1-9]|1[0-2])$/.test(qMonth) ||
+      !Number.isInteger(qYear) || qYear < 2000 || qYear > 2199) throw new Error('Invalid MR tour-plan report filters');
   const [tourPlan, visits] = await Promise.all([
-    MrTourPlan.findOne({ mrId, month: qMonth, year: qYear }).lean(),
-    MrVisit.find({ mrId, date: { $gte: startOfMonth, $lte: endOfMonth } }).lean()
+    MrTourPlan.findOne({ mrId: { $eq: mrId }, month: { $eq: qMonth }, year: { $eq: qYear } }).lean(),
+    MrVisit.find({ mrId: { $eq: mrId }, date: { $gte: startOfMonth, $lte: endOfMonth } }).lean()
   ]);
 
   if (!tourPlan || !tourPlan.entries || tourPlan.entries.length === 0) {
@@ -243,13 +248,14 @@ async function calculateMRProfitability(mrId, month, year) {
   const startOfMonth = new Date(qYear, parseInt(qMonth, 10) - 1, 1);
   const endOfMonth = new Date(qYear, parseInt(qMonth, 10), 0, 23, 59, 59, 999);
 
+  if (mrId !== undefined && mrId !== null && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) throw new Error('Invalid medical representative identifier');
   const filter = { date: { $gte: startOfMonth, $lte: endOfMonth } };
-  if (mrId) filter.mrId = mrId;
+  if (mrId) filter.mrId = { $eq: mrId };
 
   const [visits, expenses, sampleBags] = await Promise.all([
     MrVisit.find(filter).lean(),
-    MrExpense.find({ ...filter, status: 'approved' }).lean(),
-    MrSampleBag.find(mrId ? { mrId } : {}).populate('productId', 'price mrp').lean()
+    MrExpense.find({ ...filter, status: { $eq: 'approved' } }).lean(),
+    MrSampleBag.find(mrId ? { mrId: { $eq: mrId } } : {}).populate('productId', 'price mrp').lean()
   ]);
 
   const mr = mrId ? await MedicalRepresentative.findById(mrId).lean() : null;
