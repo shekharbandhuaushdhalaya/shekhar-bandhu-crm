@@ -1,6 +1,7 @@
 const express = require('express');
 const request = require('supertest');
 const Otp = require('../models/Otp');
+const User = require('../models/User');
 
 jest.mock('../models/User', () => ({ exists: jest.fn(), findOne: jest.fn(), findById: jest.fn(), updateOne: jest.fn(), create: jest.fn(), findByIdAndUpdate: jest.fn() }));
 jest.mock('../models/Firm', () => ({ create: jest.fn() }));
@@ -17,7 +18,7 @@ jest.mock('../utils/whatsappService', () => ({ sendWhatsAppNotification: jest.fn
 jest.mock('../src/config', () => ({ jwtSecret: 'test-secret', isProduction: false, refreshTokenTtlDays: 30, accessTokenTtl: '15m', twilio: {} }));
 jest.mock('jsonwebtoken', () => ({ sign: jest.fn(() => 'token'), verify: jest.fn() }));
 jest.mock('bcryptjs', () => ({ genSalt: jest.fn(), hash: jest.fn(), compare: jest.fn() }));
-jest.mock('../services/jobQueue', () => ({ registerJobHandler: jest.fn() }));
+jest.mock('../services/jobQueue', () => ({ registerJobHandler: jest.fn(), enqueue: jest.fn().mockResolvedValue({}) }));
 
 const { router } = require('../routes/auth/auth');
 
