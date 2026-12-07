@@ -79,6 +79,12 @@ Phase 3 repository implementation passed all three workflows on `0fbdb015cf23402
 
 Phase 3 is therefore repository-implemented and CI-verified but not fully production-verified. No provider configuration, backup upload, restore drill or live deployment validation is claimed without evidence.
 
+## Medical Representative real-world scenario track
+
+The MR module already provides MR records, territory/account assignments, attendance/GPS, doctor visits, tour/PJP plans, sample bags and acknowledgements, expenses, and performance reporting. This audit now treats those capabilities as one controlled field-sales workflow: territory assignment → approved tour plan → attendance → account visit/product detailing → follow-up → permitted batch-tracked sample handover → quote/order capture → expense submission and approval → manager review. It also covers offline retries, concurrent sample quotas, reassignment, leave, MR deactivation and historical retention.
+
+The first MR code pass corrected tour-plan status persistence and GPS edge cases (zero-valued coordinates and invalid coordinate ranges). The audit also identified higher-risk gaps that remain open: fail-open MR self-scope behavior for unmapped users, destructive deletion of MR history, sample quota race conditions, visit edits that need sample-ledger reconciliation, client-supplied geofence evidence, sample return/recall lifecycle, and sales/commission reconciliation against posted orders/invoices. See [RWA-005 in the real-world scenario audit](docs/REAL_WORLD_SCENARIO_AUDIT.md). CI verification for the latest code changes is pending; the MR track is not yet production-ready.
+
 ## Change and release discipline
 
 - Keep work on `audit/production-readiness`; do not merge to `main` without explicit instruction.
