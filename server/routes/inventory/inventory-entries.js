@@ -284,7 +284,7 @@ router.get('/ledger/:productId', authorize('inventory:view'), async (req, res) =
         (vendorId !== undefined && (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId))) ||
         (batchNo !== undefined && (typeof batchNo !== 'string' || batchNo.length > 100)) ||
         (startDate !== undefined && (typeof startDate !== 'string' || Number.isNaN(Date.parse(startDate)))) ||
-        (endDate !== undefined && (typeof endDate !== 'string' || Number.isNaN(Date.parse(endDate)))) {
+        (endDate !== undefined && (typeof endDate !== 'string' || Number.isNaN(Date.parse(endDate))))) {
       return res.status(400).json({ error: 'Invalid stock-ledger filters' });
     }
     const filter = { productId: { $eq: new mongoose.Types.ObjectId(req.params.productId) } };
