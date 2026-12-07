@@ -588,6 +588,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
 
 export default function PaymentsScreen() {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
