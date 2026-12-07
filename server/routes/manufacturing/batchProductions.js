@@ -391,7 +391,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     const skip = parseInt(req.query.skip) || 0;
     const statusFilter = req.query.status;
     if (statusFilter !== undefined && (typeof statusFilter !== 'string' ||
-        !['planned', 'in_progress', 'completed', 'cancelled', 'on_hold', 'qc_pending', 'qc_approved', 'qc_rejected'].includes(statusFilter))) {
+        !['draft', 'in_progress', 'qc_hold', 'completed', 'cancelled', 'rejected'].includes(statusFilter))) {
       return res.status(400).json({ error: 'Invalid production batch status filter' });
     }
     const filter = statusFilter ? { status: { $eq: statusFilter } } : {};
@@ -901,7 +901,7 @@ router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency,
       return res.status(400).json({ error: 'All 4 line-clearance checklist items must be verified true before submission' });
     }
     const LineClearance = require('../../models/LineClearance');
-    if (typeof phase !== 'string' || !['pre_production', 'post_production', 'line_clearance'].includes(phase)) {
+    if (typeof phase !== 'string' || !['manufacturing', 'filling', 'packing'].includes(phase)) {
       return res.status(400).json({ error: 'Invalid line-clearance phase' });
     }
     const existing = await LineClearance.findOne({ batchId: batch._id, phase: { $eq: phase } });
@@ -1750,7 +1750,7 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
     }
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
     const DeviationCapa = require('../../models/DeviationCapa');
-    const specificationId = batch.qcSpecificationId || req.body.qcSpecificationId;
+    const specificationId = batch.qcSpecificationId ? String(batch.qcSpecificationId) : req.body.qcSpecificationId;
     if (typeof specificationId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(specificationId)) {
       return res.status(409).json({ error: 'Select an approved product-specific quality specification before recording QC tests' });
     }
