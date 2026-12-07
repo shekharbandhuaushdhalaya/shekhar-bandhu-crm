@@ -39,14 +39,15 @@ The internal-audit creation route accepted auditor IDs without checking active m
 
 **Verification:** Code and focused tests committed on this branch; GitHub Actions verification is pending.
 
-### RWA-002 — Inventory reconciliation reads are not bounded by the requested result limit
+### RWA-002 — Inventory reconciliation workload was not bounded by the requested result limit
 
-`server/utils/inventoryReconciliation.js` loads all matching finished-goods entries and raw-material entries into application memory and aggregates all matching ledger slots before applying the discrepancy output limit. The HTTP limit therefore bounds only the returned discrepancy arrays, not the database work or memory use.
+`server/utils/inventoryReconciliation.js` previously loaded all matching inventory/raw-material entries and grouped ledger slots into application memory before applying the response discrepancy limit.
 
-**Risk:** Large production tenants can cause slow reconciliation, elevated memory use or process pressure. A safe fix must preserve detection of ledger-only and balance-only lots and must never report a partial scan as a clean reconciliation.
+**Change made:** Reworked reconciliation as tenant-scoped MongoDB aggregation pipelines that union stored and ledger-only lots, group and compare them in the database, enable disk use for large grouping workloads, and return bounded discrepancy details with complete counts. Both union branches explicitly filter by the active firm. The response now includes `complete` and `truncated`; if the requested result cap is exceeded, `ok` is forced false so a partial scan cannot be mistaken for a clean reconciliation. Finalized-challan inspection is bounded and its truncation is reported. Internal database errors now return a controlled message.
 
-**Status:** Confirmed; implementation and regression coverage pending.
+**Regression coverage added:** Matching and mismatching finished-goods slots, stored-only and ledger-only lots, raw-material-only lots, cross-firm isolation, bounded result behavior, and rejection outside a firm context.
 
+**Verification:** CI verification is pending. The large-tenant query plan and runtime should still be measured against production-like data before go-live.
 ### RWA-003 — Interrupted idempotent requests needed an explicit uncertain-outcome state
 
 `server/middleware/idempotency.js` creates a processing record before the business handler runs. The TTL index expires only records with a non-null `completedAt`, which remains null if the process exits before the response is completed.
