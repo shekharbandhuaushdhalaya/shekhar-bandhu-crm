@@ -1,6 +1,7 @@
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
+import { FormField } from './../components/FormField';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -247,11 +248,10 @@ export default function LoginScreen() {
               {!mfaStep && recoveryStep === 'login' ? (
                 <>
                   {/* Email Field */}
-                  <View style={styles.formGroup}>
-                    <Text style={styles.label}>Email Address</Text>
+                  <FormField label="Email Address" style={styles.formGroup}>
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="mail-outline" size={18} color={colors.primary} style={styles.inputIcon} />
-                      <TextInput
+                      <TextInput accessibilityLabel="Email Address"
                         style={styles.input}
                         placeholder="Enter your email address"
                         placeholderTextColor={colors.text.muted}
@@ -264,14 +264,13 @@ export default function LoginScreen() {
                         onSubmitEditing={() => passwordRef.current?.focus()}
                       />
                     </View>
-                  </View>
+                  </FormField>
 
                   {/* Password Field */}
-                  <View style={styles.formGroup}>
-                    <Text style={styles.label}>Password</Text>
+                  <FormField label="Password" style={styles.formGroup}>
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="lock-closed-outline" size={18} color={colors.primary} style={styles.inputIcon} />
-                      <TextInput
+                      <TextInput accessibilityLabel="Password"
                         ref={passwordRef}
                         style={styles.input}
                         placeholder="••••••••"
@@ -288,7 +287,7 @@ export default function LoginScreen() {
                         <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={18} color={colors.text.muted} />
                       </TouchableOpacity>
                     </View>
-                  </View>
+                  </FormField>
 
                   {/* Submit Action */}
                   <TouchableOpacity style={styles.loginBtn} onPress={() => handleLogin()} disabled={loading} activeOpacity={0.9}>
@@ -318,11 +317,10 @@ export default function LoginScreen() {
                     </Text>
                   </View>
 
-                  <View style={styles.formGroup}>
-                    <Text style={styles.label}>Authenticator Code</Text>
+                  <FormField label="Authenticator Code" style={styles.formGroup}>
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="keypad-outline" size={18} color={colors.primary} style={styles.inputIcon} />
-                      <TextInput
+                      <TextInput accessibilityLabel="Authenticator Code"
                         style={[styles.input, { ...Typography.h2, fontWeight: '700' }]}
                         placeholder="000000"
                         placeholderTextColor={colors.text.muted}
@@ -337,7 +335,7 @@ export default function LoginScreen() {
                         autoFocus
                       />
                     </View>
-                  </View>
+                  </FormField>
 
                   <TouchableOpacity style={styles.loginBtn} onPress={handleMfaVerify} disabled={loading || totpCode.length !== 6} activeOpacity={0.9}>
                     {loading ? (
