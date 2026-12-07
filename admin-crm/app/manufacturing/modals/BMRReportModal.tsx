@@ -73,7 +73,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
 
             <div class="section-title">I. BATCH IDENTIFICATION & REGULATORY METADATA</div>
             <div class="grid-2">
-              <div><strong>Batch No:</strong> ${bmrReport.batchNo}</div>
+              <div><strong>Batch No:</strong> ${escapePrintHtml(bmrReport.batchNo)}</div>
               <div><strong>Product Name:</strong> ${escapePrintHtml(bmrReport.productName)} (${escapePrintHtml(bmrReport.productSku)})</div>
               <div><strong>Planned Batch Qty:</strong> ${escapePrintHtml(bmrReport.plannedQty)} units</div>
               <div><strong>Actual Packaged Yield:</strong> ${escapePrintHtml(bmrReport.actualYieldQty)} units</div>
@@ -137,8 +137,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
 
             <div class="section-title">IV. MATERIAL BALANCE & YIELD VARIANCE</div>
             <div class="grid-2">
-              <div><strong>Theoretical Planned Yield:</strong> ${bmrReport.plannedQty} units</div>
-              <div><strong>Actual Output Yield:</strong> ${bmrReport.actualYieldQty} units</div>
+              <div><strong>Theoretical Planned Yield:</strong> ${escapePrintHtml(bmrReport.plannedQty)} units</div>
+              <div><strong>Actual Output Yield:</strong> ${escapePrintHtml(bmrReport.actualYieldQty)} units</div>
               <div><strong>Scrap / Process Waste:</strong> ${escapePrintHtml(bmrReport.wasteQty)} units</div>
               <div><strong>Yield Variance:</strong> ${escapePrintHtml(`${bmrReport.variancePercent}% ${bmrReport.wasteReason ? `(Reason: ${bmrReport.wasteReason})` : ''}`)}</div>
             </div>
@@ -172,7 +172,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <div class="sig-grid">
               <div class="sig-box">
                 <div>Manufacturing Chemist</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${bmrReport.bmrApprovedByName || 'Not recorded'}</div>
+                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.bmrApprovedByName || 'Not recorded')}</div>
               </div>
               <div class="sig-box">
                 <div>Analytical Chemist (QC)</div>
