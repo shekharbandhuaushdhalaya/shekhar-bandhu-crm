@@ -48,7 +48,7 @@ router.post('/create-order', authorize('payment:create'), idempotency, async (re
     invoice.gatewayOrderId = order.id;
     await invoice.save();
     res.json({ orderId: order.id, amount: order.amount, currency: order.currency, receipt: order.receipt, keyId, invoiceNo: invoice.invoiceNo, customerName: invoice.customerName || '' });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (_) { res.status(502).json({ error: 'Unable to create payment gateway order', code: 'GATEWAY_ORDER_CREATION_FAILED' }); }
 });
 
 router.post('/verify', authorize('payment:create'), idempotency, async (req, res) => {
@@ -68,7 +68,7 @@ router.post('/verify', authorize('payment:create'), idempotency, async (req, res
     const result = await postGatewayPayment({ invoice, transactionId: razorpay_payment_id, gatewayOrderId: razorpay_order_id, createdByUserId: actorId, createdByName: actorName, gatewayData: { razorpay_order_id, razorpay_payment_id, paidAt: new Date(), verified: true } });
     if (req.io) { req.io.emit('payment_updated', { type: 'gateway_verified', invoiceId: invoice._id }); req.io.emit('invoice_updated', { type: 'payment_posted', id: invoice._id }); }
     res.json({ success: true, message: 'Payment verified successfully', invoice: result.invoice, payment: result.payment });
-  } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'GATEWAY_VERIFY_FAILED' }); }
+  } catch (_) { res.status(500).json({ error: 'Unable to verify and post gateway payment', code: 'GATEWAY_VERIFY_FAILED' }); }
 });
 
 router.post('/webhook', async (req, res) => {
@@ -126,8 +126,9 @@ router.post('/webhook', async (req, res) => {
     if (req.io?.toFirm) req.io.toFirm(String(firmId), 'payment_updated', { type: 'gateway_webhook', invoiceId });
     res.json({ status: 'ok' });
   } catch (error) {
-    await runWithTenant({ firmId: String(firmId), webhook: true }, () => WebhookEvent.updateOne({ provider: 'razorpay', eventId }, { $set: { status: 'failed', lastError: error.message }, $inc: { attempts: 1 } })).catch(() => {});
-    res.status(error.code === 'INVALID_WEBHOOK_SIGNATURE' ? 400 : 500).json({ error: error.message, code: error.code || 'WEBHOOK_PROCESSING_FAILED' });
+    const failureCode = error.code === 'INVALID_WEBHOOK_SIGNATURE' ? 'INVALID_WEBHOOK_SIGNATURE' : 'WEBHOOK_PROCESSING_FAILED';
+    await runWithTenant({ firmId: String(firmId), webhook: true }, () => WebhookEvent.updateOne({ provider: 'razorpay', eventId }, { $set: { status: 'failed', lastError: failureCode }, $inc: { attempts: 1 } })).catch(() => {});
+    res.status(failureCode === 'INVALID_WEBHOOK_SIGNATURE' ? 400 : 500).json({ error: failureCode === 'INVALID_WEBHOOK_SIGNATURE' ? 'Invalid webhook signature' : 'Unable to process payment webhook', code: failureCode });
   }
 });
 
