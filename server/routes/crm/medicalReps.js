@@ -324,9 +324,9 @@ router.post('/:mrId/checkout', authorize('mr:attendance'), idempotency, async (r
 
     const ciLat = log.checkIn?.latitude;
     const ciLng = log.checkIn?.longitude;
-    const coLat = req.body.latitude || log.checkOut?.latitude;
-    const coLng = req.body.longitude || log.checkOut?.longitude;
-    if (ciLat && ciLng && coLat && coLng) {
+    const coLat = req.body.latitude ?? log.checkOut?.latitude;
+    const coLng = req.body.longitude ?? log.checkOut?.longitude;
+    if ([ciLat, ciLng, coLat, coLng].every(value => value !== null && value !== undefined && Number.isFinite(Number(value)))) {
       const distMeters = getHaversineDistanceInMeters(ciLat, ciLng, coLat, coLng);
       if (distMeters !== null) {
         log.gpsDistance = Math.round((distMeters / 1000) * 100) / 100;
@@ -409,8 +409,8 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
     }
 
     let doctorVerified = false;
-    if (data.latitude && data.longitude && doctorObj) {
-      if (doctorObj.latitude && doctorObj.longitude) {
+    if (Number.isFinite(data.latitude) && Number.isFinite(data.longitude) && doctorObj) {
+      if (Number.isFinite(doctorObj.latitude) && Number.isFinite(doctorObj.longitude)) {
         const dist = getHaversineDistanceInMeters(data.latitude, data.longitude, doctorObj.latitude, doctorObj.longitude);
         if (dist !== null && dist <= 200) {
           doctorVerified = true;
@@ -710,7 +710,7 @@ router.put('/tour-plans/:id/status', authorize('mr:edit'), idempotency, async (r
     const tourPlan = await MrTourPlan.findOneAndUpdate(
       { _id: { $eq: req.params.id } },
       { $set: {
-        status: { $eq: status },
+        status,
         approvedBy: req.user ? req.user.id : null,
         approvedAt: new Date(),
         rejectionReason: rejectionReason || ''
