@@ -84,6 +84,7 @@ const publicBatchVerificationRoutes = require('./routes/public/batchVerification
 const publicPackVerificationRoutes = require('./routes/public/packVerification');
 
 const http = require('http');
+const { execFile } = require('child_process');
 const { Server } = require('socket.io');
 
 const app = express();
@@ -396,6 +397,18 @@ function startApplication() {
   serverStarted = true;
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Shekhar Bandhu CRM Server running on port ${PORT} with WebSockets enabled`);
+    if (config.isDevelopment) {
+      execFile(process.execPath, [path.join(__dirname, 'scripts/verify-indexes.js')], {
+        timeout: 30000,
+        maxBuffer: 1024 * 1024,
+      }, (error, stdout, stderr) => {
+        if (error) {
+          console.warn('⚠️ Development index verification reported missing or mismatched indexes:', (stdout || stderr || error.message).trim());
+          return;
+        }
+        console.info('ℹ️ Development index verification:', stdout.trim() || 'completed');
+      });
+    }
     const { startOverdueTaskChecker } = require('./utils/taskOverdueChecker');
     startOverdueTaskChecker(io);
     startWorker();
