@@ -250,18 +250,18 @@ router.delete('/:id', authorize('product:delete'), idempotency, async (req, res)
 
     const productReferenceChecks = [
       { label: 'inventory entries', model: InventoryEntry, filter: { productId: { $eq: safeProductId } } },
-      { label: 'stock ledger entries', model: StockLedger, filter: { productId } },
-      { label: 'bills of materials', model: BillOfMaterials, filter: { productId } },
+      { label: 'stock ledger entries', model: StockLedger, filter: { productId: { $eq: safeProductId } } },
+      { label: 'bills of materials', model: BillOfMaterials, filter: { productId: { $eq: safeProductId } } },
       { label: 'production batches', model: BatchProduction, filter: { $or: [{ productId: { $eq: safeProductId } }, { 'plannedYields.productId': { $eq: safeProductId } }, { 'yields.productId': { $eq: safeProductId } }] } },
       { label: 'production plans', model: ProductionPlan, filter: { 'plannedBatches.productId': { $eq: safeProductId } } },
       { label: 'invoices', model: Invoice, filter: { 'items.productId': { $eq: safeProductId } } },
-      { label: 'sales orders', model: Order, filter: { 'items.productId': productId } },
-      { label: 'quotations', model: Quotation, filter: { 'items.productId': productId } },
-      { label: 'sales returns', model: SalesReturn, filter: { 'items.productId': productId } },
-      { label: 'challans', model: Challan, filter: { 'items.productId': productId } },
-      { label: 'product ratings', model: ProductRating, filter: { productId } },
-      { label: 'product enquiries', model: ProductQuery, filter: { productId } },
-      { label: 'quality specifications', model: ProductQualitySpecification, filter: { productId } },
+      { label: 'sales orders', model: Order, filter: { 'items.productId': { $eq: safeProductId } } },
+      { label: 'quotations', model: Quotation, filter: { 'items.productId': { $eq: safeProductId } } },
+      { label: 'sales returns', model: SalesReturn, filter: { 'items.productId': { $eq: safeProductId } } },
+      { label: 'challans', model: Challan, filter: { 'items.productId': { $eq: safeProductId } } },
+      { label: 'product ratings', model: ProductRating, filter: { productId: { $eq: safeProductId } } },
+      { label: 'product enquiries', model: ProductQuery, filter: { productId: { $eq: safeProductId } } },
+      { label: 'quality specifications', model: ProductQualitySpecification, filter: { productId: { $eq: safeProductId } } },
       { label: 'child products', model: Product, filter: { parentId: product._id } },
     ];
 
