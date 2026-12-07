@@ -24,6 +24,7 @@ All notable changes to this project are documented here. This project uses the K
 - Replaced browser/native alert dialogs in payment creation and gateway settlement flows with shared toast feedback for validation, success, and errors.
 - Reconciled the loading and sticky-header audit against the shared `DataTable` skeleton and header behavior; removed obsolete list-toolbar violations from the UI conformance baseline.
 - Hardened Sales Intelligence refresh handling so overlapping requests cannot apply stale results or update state after unmount.
+- Improved Receivables Ageing failure recovery with a retryable initial-load state, visible refresh errors, and non-blocking toast feedback for pagination and bill allocation.
 - Reconciled production-readiness findings with the implemented per-firm rate limiter and the current raw-input conformance baseline.
 - Replaced native alert-based document-opening feedback with platform URL handling and toast feedback.
 - Improved login recovery, field navigation, placeholder text, and unsupported security-claim copy.
