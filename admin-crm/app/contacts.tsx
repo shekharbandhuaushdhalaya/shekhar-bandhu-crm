@@ -1,6 +1,7 @@
 import { DataTable } from '../components/DataTable';
 import { PageHeader } from './../components/PageHeader';
 import { StatusPill } from './../components/WorkspacePrimitives';
+import { WorkspaceButton } from './../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -66,9 +67,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
           title="Contact Profile"
           backButton={onClose}
           renderActions={() => (
-            <TouchableOpacity onPress={() => setLogVisible(true)} accessibilityRole="button" accessibilityLabel="Log interaction">
-              <Ionicons name="add-circle" size={26} color={colors.primary} />
-            </TouchableOpacity>
+            <WorkspaceButton label="Log interaction" icon="add-circle-outline" variant="ghost" onPress={() => setLogVisible(true)} />
           )}
           style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
         />
