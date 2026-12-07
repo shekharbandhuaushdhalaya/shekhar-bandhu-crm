@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
@@ -21,6 +22,18 @@ const config = require('../../src/config');
 const JWT_SECRET = config.jwtSecret;
 if (!JWT_SECRET) {
   throw new Error('JWT_SECRET is not set. Please set it in .env');
+}
+
+
+function normalizeAuthEmail(value) {
+  if (typeof value !== 'string') return '';
+  const email = value.trim().toLowerCase();
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '';
+}
+
+function toFirmObjectId(value) {
+  if (typeof value !== 'string' || !/^[a-fA-F0-9]{24}$/.test(value)) return null;
+  return mongoose.Types.ObjectId.createFromHexString(value);
 }
 
 function hashRefreshToken(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
@@ -99,8 +112,10 @@ router.post('/register', validate(schemas.userSchema), async (req, res) => {
       }
     }
 
-    const { name, email, password, role, canAccessCash } = req.body;
-    
+    const { name, password, role, canAccessCash } = req.body;
+    const email = normalizeAuthEmail(req.body?.email);
+    if (!email) return res.status(400).json({ error: 'A valid email address is required' });
+
     // Check if user already exists
     const existing = await User.findOne({ email }).lean();
     if (existing) {
@@ -131,8 +146,10 @@ router.post('/register', validate(schemas.userSchema), async (req, res) => {
 // POST /api/auth/login — Authenticate user
 router.post('/login', validate(schemas.loginSchema), async (req, res) => {
   try {
-    const { email, password } = req.body;
-    
+    const email = normalizeAuthEmail(req.body?.email);
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!email || !password) return res.status(400).json({ error: 'Invalid email or password' });
+
     const user = await User.findOne({ email }).lean();
     if (!user) {
       const { logAction } = require('../../utils/auditLogger');
@@ -165,7 +182,8 @@ router.post('/login', validate(schemas.loginSchema), async (req, res) => {
       return res.status(400).json({ error: 'Invalid email or password' });
     }
 
-    const requestedFirmId = req.body.firmId || null;
+    const requestedFirmId = req.body?.firmId ? toFirmObjectId(req.body.firmId) : null;
+    if (req.body?.firmId && !requestedFirmId) return res.status(400).json({ error: 'A valid firm identifier is required' });
 
     // If MFA is enabled, issue a short-lived mfaToken instead of full session.
     // Preserve the firm selected on the login form so MFA cannot silently fall
@@ -264,7 +282,8 @@ router.get('/firms', authenticateToken, async (req, res) => {
 });
 
 router.post('/firms/switch', authenticateToken, async (req, res) => {
-  const { firmId } = req.body;
+  const firmId = toFirmObjectId(req.body?.firmId);
+  if (!firmId) return res.status(400).json({ error: 'A valid firm identifier is required' });
   const membership = await UserFirm.findOne({ userId: req.user.id, firmId, active: true }).lean();
   if (!membership) return res.status(403).json({ error: 'You do not have access to this firm' });
   const user = await User.findById(req.user.id).lean();
