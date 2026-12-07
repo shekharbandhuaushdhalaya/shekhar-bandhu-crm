@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const CertificateOfAnalysis = require('../../models/CertificateOfAnalysis');
 const SystemSettings = require('../../models/SystemSettings');
@@ -65,7 +66,8 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
       return res.status(400).json({ error: 'Manufacturing, expiry and testing dates must be valid; expiry must follow manufacture and testing must not precede manufacture or be future-dated' });
     }
     if (!Array.isArray(tests) || tests.length > 200) return res.status(400).json({ error: 'tests must be an array containing no more than 200 entries' });
-    const spec = await ProductQualitySpecification.findById(specificationId).lean();
+    const safeSpecificationId = new mongoose.Types.ObjectId(specificationId);
+    const spec = await ProductQualitySpecification.findById(safeSpecificationId).lean();
     if (!spec || spec.status !== 'approved') return res.status(400).json({ error: 'Only an approved product-specific QC specification can be used' });
     if (!Array.isArray(spec.tests) || spec.tests.length === 0) return res.status(400).json({ error: 'The approved quality specification has no configured tests' });
     const batch = await BatchProduction.findOne().where('batchNo').equals(normalizedBatchNo);
