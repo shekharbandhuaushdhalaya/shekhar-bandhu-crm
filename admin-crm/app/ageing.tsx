@@ -10,16 +10,19 @@ import { api } from '../utils/api';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { useToast } from '../utils/ToastContext';
 import { AppModal } from '../components/AppModal';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export default function AgeingScreen() {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [dateRange, setDateRange] = useState<DashboardDateRange>('thisMonth');
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
@@ -43,7 +46,7 @@ export default function AgeingScreen() {
 
   const loadData = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
-    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
+    setLoading(true); setLoadError(''); setLoadingMore(false); setHasMore(true); setPage(1);
     try {
       const { from, to } = getDashboardDateBounds(dateRange);
       const res = await api.getReceivableAgeing(1, 50, from, to);
@@ -54,7 +57,7 @@ export default function AgeingScreen() {
         setHasMore((res.page || 1) < (res.totalPages || 1));
       }
     } catch (err: any) {
-      if (requestId === loadRequestRef.current) alert(err.message || 'Failed to load ageing report');
+      if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load receivables ageing. Check your connection and retry.');
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
@@ -77,7 +80,7 @@ export default function AgeingScreen() {
       setHasMore(nextPage < (res.totalPages || nextPage));
       setTotalCustomers(res.total ?? totalCustomers);
     } catch (err: any) {
-      if (requestId === loadRequestRef.current) alert(err.message || 'Failed to load more customers');
+      if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more customers. Please retry.', 'error');
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
@@ -119,7 +122,7 @@ export default function AgeingScreen() {
       setAvailablePayments(custPayments);
       setAllocationModalVisible(true);
     } catch (err: any) {
-      if (requestId === allocationRequestRef.current) alert(err.message || 'Failed to fetch customer payments');
+      if (requestId === allocationRequestRef.current) showToast(err?.message || 'Unable to fetch customer payments. Please retry.', 'error');
     }
   };
 
@@ -145,7 +148,7 @@ export default function AgeingScreen() {
 
   const handleSaveAllocation = async () => {
     if (!selectedPayment) {
-      alert('Please select a payment receipt first');
+      showToast('Please select a payment receipt first.', 'error');
       return;
     }
 
@@ -157,32 +160,32 @@ export default function AgeingScreen() {
       if (!rawAmount) continue;
       const amount = Number(rawAmount);
       if (!Number.isFinite(amount) || amount < 0) {
-        alert('Enter a valid, non-negative amount for each invoice');
+        showToast('Enter a valid, non-negative amount for each invoice.', 'error');
         return;
       }
       if (amount === 0) continue;
       const invoice: any = invoiceById.get(invoiceId);
       if (!invoice) {
-        alert('One of the selected invoices is no longer available. Please reopen bill matching.');
+        showToast('One of the selected invoices is no longer available. Please reopen bill matching.', 'error');
         return;
       }
       const outstanding = Number(invoice.outstanding) || 0;
       if (amount > outstanding + 0.005) {
-        alert(`Allocation for ${invoice.invoiceNo || 'an invoice'} exceeds its outstanding balance (₹${outstanding.toFixed(2)})`);
+        showToast(`Allocation for ${invoice.invoiceNo || 'an invoice'} exceeds its outstanding balance (₹${outstanding.toFixed(2)}).`, 'error');
         return;
       }
       payloadAllocations.push({ invoiceId, amount: Math.round(amount * 100) / 100 });
     }
 
     if (payloadAllocations.length === 0) {
-      alert('Please allocate a non-zero amount to at least one invoice');
+      showToast('Please allocate a non-zero amount to at least one invoice.', 'error');
       return;
     }
 
     const totalAllocated = payloadAllocations.reduce((sum, allocation) => sum + allocation.amount, 0);
     const paymentAmount = Number(selectedPayment.amount) || 0;
     if (!Number.isFinite(paymentAmount) || paymentAmount <= 0 || totalAllocated > paymentAmount + 0.005) {
-      alert(`Allocated total (₹${totalAllocated.toFixed(2)}) exceeds payment receipt amount (₹${paymentAmount.toFixed(2)})`);
+      showToast(`Allocated total (₹${totalAllocated.toFixed(2)}) exceeds payment receipt amount (₹${paymentAmount.toFixed(2)}).`, 'error');
       return;
     }
 
@@ -192,7 +195,7 @@ export default function AgeingScreen() {
       setAllocationModalVisible(false);
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Failed to allocate payment');
+      showToast(err?.message || 'Unable to allocate payment. Please retry.', 'error');
     } finally {
       setSavingAllocation(false);
     }
@@ -211,6 +214,8 @@ export default function AgeingScreen() {
     );
   }
 
+  if (loadError && data.customers.length === 0) return <WorkspaceError message={loadError} onRetry={loadData} />;
+
   const { summary } = data;
   const totalReceivables = summary.b0_30 + summary.b31_60 + summary.b61_90 + summary.b90_plus;
 
@@ -222,6 +227,7 @@ export default function AgeingScreen() {
       onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) handleLoadMore(); }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
     >
+      {loadError ? <View accessibilityRole="alert" style={{ padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.danger + '10' }}><Text style={{ ...Typography.bodySm, color: colors.danger }}>{loadError}</Text></View> : null}
       <View style={{ gap: Spacing.xs, marginBottom: Spacing.md }}>
         <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Invoice date window (ageing is calculated as of today)</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm }}>
