@@ -222,7 +222,8 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
         }
       }
       if (hasSharedUpdate) {
-        const childProducts = await Product.find({ parentId: updatedProduct._id });
+        const parentProductId = new mongoose.Types.ObjectId(String(updatedProduct._id));
+        const childProducts = await Product.find().where('parentId').equals(parentProductId);
         for (const childProduct of childProducts) {
           Object.assign(childProduct, syncUpdate);
           await childProduct.save();
