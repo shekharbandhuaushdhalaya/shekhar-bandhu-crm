@@ -34,7 +34,7 @@ describe('Sales Return posting serialization', () => {
       requestedByUserId: 'reviewer-2', challanId: 'challan-1',
       customerId: 'customer-1', warehouseId: 'warehouse-1', items: []
     };
-    SalesReturn.findById = jest.fn(() => ({ session: jest.fn().mockResolvedValue(ret) }));
+    SalesReturn.findOne = jest.fn(() => ({ session: jest.fn().mockResolvedValue(ret) }));
 
     await expect(postSalesReturn('return-1', { id: 'reviewer-2', name: 'Return Requester' }))
       .rejects.toMatchObject({ code: 'RETURN_POST_MAKER_CHECKER_REQUIRED' });
@@ -51,7 +51,7 @@ describe('Sales Return posting serialization', () => {
       _id: 'challan-1', challanType: 'sale', status: 'finalized',
       inventoryPostingStatus: 'posted', customerId: 'customer-1', items: []
     };
-    SalesReturn.findById = jest.fn(() => ({ session: jest.fn().mockResolvedValue(ret) }));
+    SalesReturn.findOne = jest.fn(() => ({ session: jest.fn().mockResolvedValue(ret) }));
     SalesReturn.find = jest.fn(() => {
       const query = {
         select: jest.fn(() => query),
@@ -83,7 +83,7 @@ describe('Sales Return posting serialization', () => {
       challanId: 'challan-1', customerId: 'customer-1', warehouseId: 'warehouse-1',
       items: [], save: jest.fn()
     };
-    SalesReturn.findById = jest.fn(() => ({ session: jest.fn().mockResolvedValue(ret) }));
+    SalesReturn.findOne = jest.fn(() => ({ session: jest.fn().mockResolvedValue(ret) }));
     Challan.findOne = jest.fn(() => ({ session: jest.fn().mockResolvedValue({
       _id: 'challan-1', challanType: 'sale', status: 'finalized',
       inventoryPostingStatus: 'posted', customerId: 'customer-1', items: []
