@@ -84,7 +84,7 @@ router.post('/', authorize('inventory:create'), idempotency, async (req, res) =>
     }
 
     // Never associate a quarantine record with a guessed batch or a different material.
-    const entry = await RawMaterialEntry.findById(rawMaterialEntryId);
+    const entry = await RawMaterialEntry.findOne({ _id: { $eq: rawMaterialEntryId } });
     if (!entry) return res.status(404).json({ error: 'Linked raw-material stock entry not found' });
     const material = await RawMaterial.findById(entry.rawMaterialId).lean();
     if (!material) return res.status(404).json({ error: 'Linked raw-material definition not found' });
