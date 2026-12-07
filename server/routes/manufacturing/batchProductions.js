@@ -420,7 +420,7 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
     const { productId, plannedQty, bomId, manufacturingUnitId } = req.query;
     if (typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId) ||
         (bomId !== undefined && (typeof bomId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(bomId))) ||
-        typeof plannedQty !== 'string' || !/^[0-9]+(?:\\.[0-9]+)?$/.test(plannedQty) || !Number.isFinite(Number(plannedQty)) || Number(plannedQty) <= 0 ||
+        typeof plannedQty !== 'string' || !/^[0-9]+(?:\.[0-9]+)?$/.test(plannedQty) || !Number.isFinite(Number(plannedQty)) || Number(plannedQty) <= 0 ||
         (manufacturingUnitId !== undefined && (typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId))) {
       return res.status(400).json({ error: 'Valid productId, optional bomId and manufacturing unit, and positive plannedQty are required' });
     }
