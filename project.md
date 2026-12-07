@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Status date:** 2026-12-07  
-**Current milestone:** Phase 1 complete; final CI validation passed
+**Current milestone:** Phase 2 in progress; latest CI validation passed
 
 ## Project objective
 
@@ -13,7 +13,7 @@ Maintain a reliable, accessible CRM and operational workspace for Shekhar Bandhu
 | Phase | Focus | Current status |
 |---|---|---|
 | 1 | Application reliability, UX and performance | Complete — all three GitHub Actions workflows passed on `5bdc05057139e09bd0bf250787ac0ae763263d9d` |
-| 2 | Security, correctness and automated quality gates | Next; prioritize current CodeQL/security findings, then full regression coverage |
+| 2 | Security, correctness and automated quality gates | In progress — CI green on `f726884fd9f88650a11c2ba2aadd8577b38f62e8`; focused security-verification gaps remain |
 | 3 | Operations, deployment validation and release readiness | Pending deployment/provider evidence |
 
 The detailed scope, exit criteria and execution rules are maintained in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). The complete findings and accepted follow-ups are maintained in [`docs/PRODUCTION_READINESS_AUDIT.md`](docs/PRODUCTION_READINESS_AUDIT.md).
@@ -56,7 +56,7 @@ Preserve the requested AYUSH manufacturing upgrade: generate a QR code from the 
 
 ## Phase 2 and Phase 3 remaining work
 
-- Phase 2: inspect current CodeQL alerts; fix actionable findings first; add focused security regression tests; run backend/frontend Jest, UI conformance, TypeScript, lint and production builds on the final branch head.
+- Phase 2: CI is green on `f726884fd9f88650a11c2ba2aadd8577b38f62e8` (204 backend suites / 1,052 tests; frontend checks/build; CodeQL zero-alert gate; npm audits; Gitleaks). Continue explicit regression coverage for MFA TOTP comparison, print HTML escaping, and password-reset expiry, attempt limits, one-time consumption and completion before closing the phase.
 - Phase 3: validate CSP against deployed environments, integrate privacy-safe remote error monitoring, configure encrypted off-site backup scheduling/retention/alerts and prove a restore drill, then complete release and rollback readiness.
 
 ## Change and release discipline
