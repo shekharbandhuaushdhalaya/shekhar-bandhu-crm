@@ -120,7 +120,7 @@ function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnl
               <Text style={styles.headerUserName} numberOfLines={1}>{user.name}</Text>
               <StatusPill  label={<>
                   {user.role.toUpperCase()}
-                </>} textStyle={[styles.roleText, { color: roleColors[user.role] || colors.text.muted }]} />
+                </>} textStyle={[styles.roleText, { color: roleColors[user.role] || colors.text.muted }]} accessibilityLabel={`Role: ${user.role}`} />
             </View>
           )}
         </TouchableOpacity>
