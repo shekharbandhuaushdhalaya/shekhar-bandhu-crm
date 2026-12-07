@@ -44,6 +44,9 @@ describe('Payment Gateway - Money Critical Paths', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    WebhookEvent.create.mockResolvedValue({ _id: 'mock_event_id' });
+    WebhookEvent.findOneAndUpdate.mockReset();
+    WebhookEvent.updateOne.mockResolvedValue({ nModified: 1 });
     global.fetch = originalFetch;
   });
 
