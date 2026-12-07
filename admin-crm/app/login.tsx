@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
+import { api } from '../utils/api';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
 
@@ -62,6 +63,10 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [greeting, setGreeting] = useState('Welcome Back');
   const [theme, setTheme] = useState<HeritageTheme>(HERITAGE_THEMES[0]);
+  const [recoveryStep, setRecoveryStep] = useState<'login' | 'request' | 'reset'>('login');
+  const [resetCode, setResetCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [recoveryNotice, setRecoveryNotice] = useState<string | null>(null);
 
   // MFA state
   const [mfaStep, setMfaStep] = useState(false);
@@ -119,6 +124,31 @@ export default function LoginScreen() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRequestPasswordReset = async () => {
+    if (!email.trim()) { setError('Enter your email address first.'); return; }
+    setError(null); setRecoveryNotice(null); setLoading(true);
+    try {
+      const result = await api.requestPasswordReset(email.trim());
+      setRecoveryNotice(result.message || 'If that email address is registered, a reset code has been issued.');
+      setRecoveryStep('reset');
+    } catch (err: any) {
+      setError(err.message || 'Unable to request a password reset. Please try again.');
+    } finally { setLoading(false); }
+  };
+
+  const handleResetPassword = async () => {
+    if (resetCode.length !== 6) { setError('Enter the 6-digit code sent to your email.'); return; }
+    if (newPassword.length < 12) { setError('Your new password must be at least 12 characters.'); return; }
+    setError(null); setLoading(true);
+    try {
+      const result = await api.resetPassword(email.trim(), resetCode, newPassword);
+      setRecoveryNotice(result.message || 'Password reset successfully. You may now sign in.');
+      setRecoveryStep('login'); setResetCode(''); setNewPassword(''); setPassword('');
+    } catch (err: any) {
+      setError(err.message || 'Unable to reset password. Request a new code and try again.');
+    } finally { setLoading(false); }
   };
 
   const isDesktop = width >= 768;
@@ -211,7 +241,7 @@ export default function LoginScreen() {
                 </View>
               )}
 
-              {!mfaStep ? (
+              {!mfaStep && recoveryStep === 'login' ? (
                 <>
                   {/* Email Field */}
                   <View style={styles.formGroup}>
@@ -268,6 +298,9 @@ export default function LoginScreen() {
                       </>
                     )}
                   </TouchableOpacity>
+                  <TouchableOpacity onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} style={{ marginTop: 14, alignItems: 'center' }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Forgot password?</Text>
+                  </TouchableOpacity>
                 </>
               ) : (
                 <>
@@ -318,6 +351,34 @@ export default function LoginScreen() {
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' }}>← Back to Login</Text>
                   </TouchableOpacity>
                 </>
+              ) : (
+                <View>
+                  <Text style={styles.greetingText}>{recoveryStep === 'request' ? 'Reset your password' : 'Enter reset code'}</Text>
+                  <Text style={styles.welcomeSub}>{recoveryStep === 'request' ? 'We will email a one-time code if this account exists.' : 'Enter the 6-digit code sent to your email and choose a new password.'}</Text>
+                  {recoveryNotice ? <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: 12, textAlign: 'center' }}>{recoveryNotice}</Text> : null}
+                  {recoveryStep === 'request' ? (
+                    <TouchableOpacity style={styles.loginBtn} onPress={handleRequestPasswordReset} disabled={loading}>
+                      {loading ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.loginBtnText}>Send reset code</Text>}
+                    </TouchableOpacity>
+                  ) : (
+                    <>
+                      <View style={styles.formGroup}>
+                        <Text style={styles.label}>6-digit reset code</Text>
+                        <TextInput style={styles.input} value={resetCode} onChangeText={v => setResetCode(v.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="000000" />
+                      </View>
+                      <View style={styles.formGroup}>
+                        <Text style={styles.label}>New password</Text>
+                        <TextInput style={styles.input} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="At least 12 characters" />
+                      </View>
+                      <TouchableOpacity style={styles.loginBtn} onPress={handleResetPassword} disabled={loading || resetCode.length !== 6 || newPassword.length < 12}>
+                        {loading ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.loginBtnText}>Reset password</Text>}
+                      </TouchableOpacity>
+                    </>
+                  )}
+                  <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={{ marginTop: 16, alignItems: 'center' }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' }}>← Back to Login</Text>
+                  </TouchableOpacity>
+                </View>
               )}
 
               {!mfaStep ? (
