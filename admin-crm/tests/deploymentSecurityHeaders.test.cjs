@@ -21,6 +21,6 @@ test('Vercel serves a report-only CSP and baseline browser security headers', ()
 test('Nginx serves report-only CSP on both document and immutable asset locations', () => {
   assert.match(nginx, /add_header Content-Security-Policy-Report-Only /);
   assert.doesNotMatch(nginx, /add_header Content-Security-Policy\s+"/);
-  assert.match(nginx, /location ~\* \\\.\(js\|css\|png/);
+  assert.ok(nginx.includes('location ~* \\.(js|css|png'));
   assert.match(nginx, /add_header X-Content-Type-Options "nosniff" always;/);
 });
