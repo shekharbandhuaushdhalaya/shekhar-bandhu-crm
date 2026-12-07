@@ -48,13 +48,25 @@ The internal-audit creation route accepted auditor IDs without checking active m
 **Regression coverage added:** Matching and mismatching finished-goods slots, stored-only and ledger-only lots, raw-material-only lots, cross-firm isolation, bounded result behavior, and rejection outside a firm context.
 
 **Verification:** CI verification is pending. The large-tenant query plan and runtime should still be measured against production-like data before go-live.
-### RWA-003 — Interrupted idempotent requests needed an explicit uncertain-outcome state
+### RWA-003 — Interrupted idempotent requests and provider webhooks needed explicit recovery states
 
 `server/middleware/idempotency.js` creates a processing record before the business handler runs. The TTL index expires only records with a non-null `completedAt`, which remains null if the process exits before the response is completed.
 
-**Change made:** Added the `needs_review` state. A matching request that finds a processing record older than 15 minutes atomically moves it to `needs_review` and returns `IDEMPOTENCY_OUTCOME_UNKNOWN` with an explicit recovery instruction. It does not automatically execute the mutation again, because the original process may have committed its stock/finance write before crashing or losing the response. Malformed supplied idempotency keys now return HTTP 400 rather than silently bypassing idempotency. Added focused tests for no-key requests, malformed keys, in-progress requests, abandoned requests and successful completion.
+**Change made:** Added the `needs_review` state. A matching request that finds a processing record older than 15 minutes atomically moves it to `needs_review` and returns `IDEMPOTENCY_OUTCOME_UNKNOWN`. It does not automatically execute the mutation again, because the original process may have committed its stock/finance write before crashing or losing the response. Malformed supplied idempotency keys now return HTTP 400 rather than silently bypassing idempotency.
 
-**Remaining:** CI verification is pending. A controlled operator workflow for inspecting and resolving `needs_review` records is still required; do not delete or reset these records without reconciling the corresponding business transaction.
+The Razorpay webhook inbox now records a processing timestamp and unique attempt token. Failed/received events and processing events older than 15 minutes can be claimed atomically. The token prevents an older worker from overwriting the status of a newer attempt. Payment posting is protected by the tenant-scoped unique gateway transaction ID, so a retried captured payment cannot create a second receipt.
+
+**Remaining:** CI verification is pending. A controlled operator workflow for inspecting and resolving `needs_review` idempotency records is still required; do not delete or reset these records without reconciling the corresponding business transaction.
+
+### RWA-004 — Gateway verification needed provider-side capture and exact amount evidence
+
+The original checkout verification accepted a valid signature and immediately posted the invoice's full outstanding amount without fetching the payment from Razorpay. This could record an authorised-but-not-captured payment as received, and could misstate partial captures. The server also dynamically required the Razorpay SDK even though it was not declared in the backend package manifest or lockfile.
+
+**Change made:** Replaced the undeclared SDK runtime dependency with a bounded native HTTPS request to Razorpay's fixed API host. Checkout verification now fetches the payment and requires matching payment/order IDs, INR currency, a positive integer paise amount and provider status `captured`. The exact captured amount is posted. Captured amounts above the remaining invoice balance are preserved as unallocated customer credit rather than silently truncated. `order.paid` webhooks without a payment entity are explicitly marked `ignored`; the provider configuration must enable `payment.captured` so the actual transaction can be posted.
+
+**Regression coverage added:** Provider-confirmed captured payment, rejection of authorised-but-uncaptured payment, retryable webhook claim conditions, and incomplete `order.paid` payload handling.
+
+**Verification:** CI is pending. Live Razorpay credentials, sandbox webhook delivery, refund/chargeback handling, settlement reconciliation and finance-team UAT remain outstanding.
 ## Review rules
 
 1. Preserve tenant isolation at both the parent record and every referenced record boundary.
