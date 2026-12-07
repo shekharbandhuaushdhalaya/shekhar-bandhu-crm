@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this project are documented here. This project uses the Keep a Changelog format and Semantic Versioning.
+
+## [Unreleased]
+
+### Security
+- Hardened password recovery with HMAC-hashed, expiring, attempt-limited reset codes and one-time atomic consumption.
+- Added report-only Content Security Policy and complementary browser security headers to the Vercel and Nginx frontend configurations.
+- Escaped dynamic credit/debit note print content and restricted signature image sources to safe HTTPS or raster data URLs.
+- Improved request throttling order and authentication-related protections.
+
+### Reliability and operations
+- Added accessible offline-state feedback and safer socket listener/cache-invalidation lifecycle handling.
+- Added development-time database index verification and documented database backup, verification, and guarded restore procedures.
+- Added health and readiness endpoint verification coverage.
+- Made upload caching revalidate files instead of treating mutable upload URLs as fresh for a full day.
+- Added sanitized frontend error-boundary diagnostics; remote crash reporting remains a deployment/integration task.
+
+### User experience and accessibility
+- Improved form labels and input semantics in audited GRN, incoming-QC, and QC-signoff workflows.
+- Replaced native alert-based document-opening feedback with platform URL handling and toast feedback.
+- Improved login recovery, field navigation, placeholder text, and unsupported security-claim copy.
+- Improved screen-reader announcement of the current user role.
+
+### Maintenance
+- Removed duplicate Docker, ignore, and font-license files.
+- Reduced UI conformance drift in the audited screens and updated the production-readiness audit.
+
+### Verification
+- Changes in this unreleased branch still require the applicable frontend/backend test suites and deployment validation. Do not treat this section as a release certification.
