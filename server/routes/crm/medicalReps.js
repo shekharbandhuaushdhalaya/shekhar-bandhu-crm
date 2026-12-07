@@ -125,13 +125,15 @@ router.get('/:id', authorize('mr:view'), async (req, res, next) => {
 router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.partial()), idempotency, async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
-    const mr = await MedicalRepresentative.findByIdAndUpdate(
-      req.params.id, req.body, { new: true, runValidators: true }
+    const parsedUpdate = schemas.medicalRepSchema.partial().safeParse(req.body);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid medical representative update' });
+    const mr = await MedicalRepresentative.findOneAndUpdate(
+      { _id: { $eq: req.params.id } }, { $set: parsedUpdate.data }, { new: true, runValidators: true }
     );
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     // Revoke system user access if deactivated
-    if (req.body.isActive === false) {
+    if (parsedUpdate.data.isActive === false) {
       const User = require('../../models/User');
       if (mr.email) {
         await User.updateMany({ email: mr.email.toLowerCase() }, { canAccessCash: false, role: 'disabled' });
@@ -203,9 +205,9 @@ router.post('/:mrId/assignments', authorize('mr:edit'), idempotency, async (req,
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
-    const { entityType, entityId, entityName, entityPhone, territory, area, role, priority, preferredVisitDays, preferredVisitTime, startDate, endDate, notes } = req.body;
-    if (!entityType || !entityName) return res.status(400).json({ error: 'entityType and entityName are required' });
-    const assignment = await MrAssignment.create({ mrId: req.params.mrId, entityType, entityId: entityId || null, entityName, entityPhone, territory, area, role, priority, preferredVisitDays, preferredVisitTime, startDate, endDate, notes });
+    const parsedAssignment = schemas.mrAssignmentSchema.safeParse(req.body);
+    if (!parsedAssignment.success) return res.status(400).json({ error: 'Invalid medical representative assignment' });
+    const assignment = await MrAssignment.create({ mrId: req.params.mrId, ...parsedAssignment.data });
     if (req.io) req.io.emit('medrep_updated', { type: 'assignment_created', mrId: req.params.mrId, id: assignment._id });
     res.status(201).json(assignment);
   } catch (err) { res.status(400).json({ error: err.message }); }
@@ -214,7 +216,11 @@ router.post('/:mrId/assignments', authorize('mr:edit'), idempotency, async (req,
 router.put('/assignments/:assignmentId', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     if (typeof req.params.assignmentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.assignmentId)) return res.status(400).json({ error: 'Invalid assignment identifier' });
-    const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, req.body, { new: true, runValidators: true });
+    const parsedUpdate = schemas.mrAssignmentUpdateSchema.safeParse(req.body);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid assignment update' });
+    const assignment = await MrAssignment.findOneAndUpdate(
+      { _id: { $eq: req.params.assignmentId } }, { $set: parsedUpdate.data }, { new: true, runValidators: true }
+    );
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json(assignment);
   } catch (err) { res.status(400).json({ error: err.message }); }
@@ -523,8 +529,10 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
 router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
   try {
     if (typeof req.params.visitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
-    const visit = await MrVisit.findByIdAndUpdate(
-      req.params.visitId, req.body, { new: true, runValidators: true }
+    const parsedUpdate = schemas.mrVisitSchema.partial().safeParse(req.body);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid visit update' });
+    const visit = await MrVisit.findOneAndUpdate(
+      { _id: { $eq: req.params.visitId } }, { $set: parsedUpdate.data }, { new: true, runValidators: true }
     );
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
     if (req.io) {
@@ -597,9 +605,12 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), idem
     if (!['approved', 'rejected'].includes(status)) {
       return res.status(400).json({ error: 'Status must be approved or rejected' });
     }
-    const expense = await MrExpense.findByIdAndUpdate(
-      req.params.expenseId,
-      { status, approvedBy: req.user.id, approvedAt: new Date(), rejectionReason: rejectionReason || '' },
+    if (rejectionReason !== undefined && (typeof rejectionReason !== 'string' || rejectionReason.length > 1000)) {
+      return res.status(400).json({ error: 'Invalid expense rejection reason' });
+    }
+    const expense = await MrExpense.findOneAndUpdate(
+      { _id: { $eq: req.params.expenseId } },
+      { $set: { status: { $eq: status }, approvedBy: req.user.id, approvedAt: new Date(), rejectionReason: rejectionReason || '' } },
       { new: true }
     ).populate('approvedBy', 'name');
     if (!expense) return res.status(404).json({ error: 'Expense not found' });
@@ -690,14 +701,17 @@ router.put('/tour-plans/:id/status', authorize('mr:edit'), idempotency, async (r
       return res.status(400).json({ error: 'Status must be approved or rejected' });
     }
 
-    const tourPlan = await MrTourPlan.findByIdAndUpdate(
-      req.params.id,
-      {
-        status,
+    if (rejectionReason !== undefined && (typeof rejectionReason !== 'string' || rejectionReason.length > 1000)) {
+      return res.status(400).json({ error: 'Invalid tour-plan rejection reason' });
+    }
+    const tourPlan = await MrTourPlan.findOneAndUpdate(
+      { _id: { $eq: req.params.id } },
+      { $set: {
+        status: { $eq: status },
         approvedBy: req.user ? req.user.id : null,
         approvedAt: new Date(),
         rejectionReason: rejectionReason || ''
-      },
+      } },
       { new: true }
     ).populate('approvedBy', 'name');
 
@@ -1376,14 +1390,17 @@ router.put('/leaves/:id/status', authorize('mr:edit'), idempotency, async (req, 
       return res.status(400).json({ error: 'Status must be approved or rejected' });
     }
 
-    const leave = await MrLeave.findByIdAndUpdate(
-      req.params.id,
-      {
-        status,
+    if (rejectionReason !== undefined && (typeof rejectionReason !== 'string' || rejectionReason.length > 1000)) {
+      return res.status(400).json({ error: 'Invalid leave rejection reason' });
+    }
+    const leave = await MrLeave.findOneAndUpdate(
+      { _id: { $eq: req.params.id } },
+      { $set: {
+        status: { $eq: status },
         approvedBy: req.user ? req.user.id : null,
         approvedAt: new Date(),
         rejectionReason: rejectionReason || ''
-      },
+      } },
       { new: true }
     ).populate('mrId', 'name phone');
 
