@@ -196,7 +196,7 @@ describe('Compliance and Operations Features', () => {
 
       // Checkin at close location (Varanasi Ghats ~150 meters away)
       const response = await request(app)
-        .post('/api/medical-reps/mr_001/visits')
+        .post('/api/medical-reps/507f1f77bcf86cd799439031/visits')
         .send({
           doctorName: 'Dr. Ramesh',
           latitude: 25.3180,
