@@ -1,0 +1,153 @@
+name: Encrypted production database backup
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: encrypted-production-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    name: Create, verify and replicate encrypted database backup
+    runs-on: [self-hosted, linux, backup]
+    timeout-minutes: 60
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      RCLONE_CONFIG_BASE64: ${{ secrets.RCLONE_CONFIG_BASE64 }}
+      RCLONE_REMOTE_PATH: ${{ vars.RCLONE_REMOTE_PATH }}
+      BACKUP_DIR: ${{ runner.temp }}/shekhar-bandhu-backups
+      RCLONE_CONFIG: ${{ runner.temp }}/rclone-backup.conf
+      BACKUP_CONFIRM: YES
+      BACKUP_PRUNE_CONFIRM: YES
+      BACKUP_RETENTION_COUNT: "30"
+      NODE_ENV: production
+    steps:
+      - name: Check out protected default branch
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Validate isolated backup runner and encrypted remote configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v mongodump >/dev/null || { echo "mongodump is required on the dedicated backup runner"; exit 1; }
+          command -v rclone >/dev/null || { echo "rclone is required on the dedicated backup runner"; exit 1; }
+          test -n "$MONGODB_URI" || { echo "MONGODB_URI secret is not configured"; exit 1; }
+          test -n "$RCLONE_CONFIG_BASE64" || { echo "RCLONE_CONFIG_BASE64 secret is not configured"; exit 1; }
+          [[ "$RCLONE_REMOTE_PATH" =~ ^[A-Za-z0-9/_-]+$ ]] && [[ "$RCLONE_REMOTE_PATH" != *..* ]] || {
+            echo "RCLONE_REMOTE_PATH must be a relative path containing only letters, digits, slash, underscore and hyphen"
+            exit 1
+          }
+          umask 077
+          printf '%s' "$RCLONE_CONFIG_BASE64" | base64 --decode > "$RCLONE_CONFIG"
+          chmod 600 "$RCLONE_CONFIG"
+          awk '
+            /^\[backup-crypt\]$/ { in_remote=1; found=1; next }
+            /^\[/ { in_remote=0 }
+            in_remote && /^type[[:space:]]*=[[:space:]]*crypt[[:space:]]*$/ { encrypted=1 }
+            END { exit !(found && encrypted) }
+          ' "$RCLONE_CONFIG" || {
+            echo "Rclone config must define [backup-crypt] with type = crypt; plaintext remotes are refused"
+            exit 1
+          }
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+      - name: Create database archive and checksum
+        working-directory: server
+        run: npm run backup:database
+      - name: Verify local archive and replicate through encrypted remote
+        shell: bash
+        working-directory: server
+        run: |
+          set -euo pipefail
+          archive="$(find "$BACKUP_DIR" -maxdepth 1 -type f -name 'shekhar-bandhu-*.archive.gz' -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          test -n "$archive" || { echo "Backup archive was not created"; exit 1; }
+          npm run verify:backup -- "$archive"
+          filename="$(basename "$archive")"
+          remote="backup-crypt:${RCLONE_REMOTE_PATH%/}"
+          rclone copyto "$archive" "$remote/$filename"
+          rclone copyto "$archive.sha256" "$remote/$filename.sha256"
+          rclone check "$BACKUP_DIR" "$remote" --one-way --include "$filename" --include "$filename.sha256"
+          echo "Verified encrypted off-site backup: $filename"
+      - name: Enforce local and encrypted-remote retention
+        working-directory: server
+        run: |
+          set -euo pipefail
+          npm run prune:backups
+          rclone delete "backup-crypt:${RCLONE_REMOTE_PATH%/}" --min-age 45d --include '*.archive.gz' --include '*.sha256'
+      - name: Remove temporary backup material
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$BACKUP_DIR"
+          if [[ -n "${RCLONE_CONFIG:-}" ]]; then rm -f -- "$RCLONE_CONFIG"; fi
+
+  alert-on-failure:
+    if: always() && needs.backup.result == 'failure'
+    needs: [backup]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open deduplicated backup failure alert
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const title = "[backup] Encrypted production database backup failed";
+            const { data: issues } = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+            if (issues.some(item => !item.pull_request && item.title === title)) return;
+            const label = "production-alert";
+            try {
+              await github.rest.issues.getLabel({ owner, repo, name: label });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.issues.createLabel({ owner, repo, name: label, color: "B60205", description: "Automated production operations alerts" });
+            }
+            await github.rest.issues.create({
+              owner, repo, title, labels: [label],
+              body: [
+                "The scheduled encrypted database backup did not complete successfully.",
+                "",
+                "- Workflow run: " + context.serverUrl + "/" + owner + "/" + repo + "/actions/runs/" + context.runId,
+                "- Checked at: " + new Date().toISOString(),
+                "",
+                "Inspect the backup runner, MongoDB connectivity, checksum verification and encrypted remote. Do not delete older restore points until a verified replacement exists."
+              ].join("\n")
+            });
+
+  resolve-alert:
+    if: always() && needs.backup.result == 'success'
+    needs: [backup]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close backup alert after verified recovery
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const title = "[backup] Encrypted production database backup failed";
+            const { data: issues } = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+            const issue = issues.find(item => !item.pull_request && item.title === title);
+            if (!issue) return;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue.number,
+              body: "A subsequent backup completed, passed checksum verification, and was replicated to the configured encrypted remote. Resolved at " + new Date().toISOString() + "."
+            });
+            await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: "closed", state_reason: "completed" });
