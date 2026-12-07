@@ -74,9 +74,9 @@ Inconsistent placement and styling; the button does not automatically move to th
 **Fix:** Use `ListToolbar` with the `primaryAction` prop.
 
 ### 2.3 Password recovery flow is incomplete and stores reset codes unsafely
-**Implementation status (2026-12-07): Backend hardened in branch; login UI integration and automated verification pending.** The recovery endpoints already existed but exposed an email-derived reset token, stored six-digit reset codes in plaintext, and did not atomically consume successful codes. Reset codes are now HMAC-hashed with the server secret, compared in constant time, expire after 15 minutes, are limited to five attempts, and are atomically consumed once. Responses no longer reveal whether an account exists or return an email-derived token. Production requests do not create a code if the email provider is unavailable. The auth router's existing 20-requests/minute limiter covers both endpoints.
+**Implementation status (2026-12-07): Backend and login UI implemented in branch; automated verification pending.** The recovery endpoints already existed but exposed an email-derived reset token, stored six-digit reset codes in plaintext, and did not atomically consume successful codes. Reset codes are now HMAC-hashed with the server secret, compared in constant time, expire after 15 minutes, are limited to five attempts, and are atomically consumed once. Responses no longer reveal whether an account exists or return an email-derived token. Production requests do not create a code if the email provider is unavailable. The auth router's existing 20-requests/minute limiter covers both endpoints.
 **Files:** `server/routes/auth/auth.js`, `server/models/Otp.js`, `admin-crm/app/login.tsx`
-**Remaining:** Add the user-facing forgot/reset password screens and tests for expiry, attempt limits, one-time use, and enumeration resistance.
+**Remaining:** Add automated coverage for expiry, attempt limits, one-time consumption, and reset completion; run the authentication and UI test suites.
 
 ### 2.4 No loading skeleton — pages show blank then flash content
 Most list screens show a spinner via `ActivityIndicator`, which causes jarring layout shifts when content loads. The `WorkspaceLoading` / `Skeleton` primitives exist but are inconsistently used.  
