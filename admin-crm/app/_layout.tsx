@@ -395,12 +395,10 @@ function MainLayout() {
       
       {globalLoading && (
         <Modal transparent visible={globalLoading} animationType="none" onRequestClose={() => undefined}>
-          <View style={{
-            flex: 1, backgroundColor: 'rgba(0,0,0,0.4)',
-            justifyContent: 'center', alignItems: 'center',
-            zIndex: 99999
-          }}>
-            <View accessibilityRole="progressbar" accessibilityLabel="Loading workspace" accessibilityState={{ busy: true }}><AyurvedicLoader /></View>
+          {/* The loader paints its own dimmed full-screen backdrop and centres its card, so this wrapper must
+              fill the modal. A size-less wrapper collapses the card to the width of one word. */}
+          <View style={{ flex: 1 }} accessibilityRole="progressbar" accessibilityLabel="Loading workspace" accessibilityState={{ busy: true }}>
+            <AyurvedicLoader />
           </View>
         </Modal>
       )}

@@ -61,6 +61,7 @@ try {
       'tests/themeContrast.test.cjs',
       'tests/avatar.test.cjs',
       'tests/manufacturingTabs.test.cjs',
+      'tests/loaderOverlay.test.cjs',
       'tests/inventoryReconciliation.test.cjs',
       'tests/errorBoundary.test.cjs',
       'tests/pageHeader.test.cjs',
