@@ -14,7 +14,7 @@ import { api, API_BASE } from '../utils/api';
 import { AuthProvider, useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { ThemeProvider, useTheme, useStyles } from '../utils/themeContext';
-import { ToastProvider } from '../utils/ToastContext';
+import { ToastProvider, useToast } from '../utils/ToastContext';
 import { ConfirmProvider } from '../utils/ConfirmContext';
 import LoginScreen from './login';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -187,6 +187,7 @@ function MobileTabBar({ state, navigation, onMore, permissions }: any) {
 
 function MainLayout() {
   const { user, loading, logout } = useAuth();
+  const { showToast } = useToast();
   const pathname = usePathname();
   const router = useRouter();
   const [isOnline, setIsOnline] = useState(false);
@@ -217,7 +218,7 @@ function MainLayout() {
     });
 
     const forbiddenSub = DeviceEventEmitter.addListener('auth_forbidden', () => {
-      alert('You do not have permission to perform this action.');
+      showToast('You do not have permission to perform this action.', 'error');
     });
 
     const searchSub = DeviceEventEmitter.addListener('open_global_search', () => {
