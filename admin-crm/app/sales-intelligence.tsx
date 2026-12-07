@@ -32,8 +32,10 @@ export default function SalesIntelligence() {
   const [error, setError] = useState('');
   const [customerLoading, setCustomerLoading] = useState(false);
   const customerRequestSequence = useRef(0);
+  const loadRequestSequence = useRef(0);
 
   const load = async () => {
+    const requestId = ++loadRequestSequence.current;
     setLoading(true); setError('');
     try {
       const [a, c, l, m, cu] = await Promise.all([
@@ -43,19 +45,28 @@ export default function SalesIntelligence() {
         req('/sales-intelligence/margin-report'),
         req('/customers?page=1&limit=300'),
       ]);
+      if (requestId !== loadRequestSequence.current) return;
       setActions(a);
       setCollections(c);
       setLost(l);
       setMargin(m);
       setCustomers(Array.isArray(cu) ? cu : cu.data || []);
     } catch (e: any) {
-      setError(e.message || 'Unable to load sales intelligence');
+      if (requestId === loadRequestSequence.current) {
+        setError(e?.message || 'Unable to load sales intelligence. Check your connection and retry.');
+      }
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestSequence.current) setLoading(false);
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    return () => {
+      loadRequestSequence.current += 1;
+      customerRequestSequence.current += 1;
+    };
+  }, []);
 
   const loadCustomer = async (id: string) => {
     const requestId = ++customerRequestSequence.current;
