@@ -244,8 +244,8 @@ async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrder
   if (!invoice || invoice.type !== 'sale' || !invoice.isFinalized || !invoice.customerId) {
     throw paymentError('INVALID_GATEWAY_INVOICE', 'Gateway payments require a finalized customer-linked sale invoice');
   }
-  const outstanding = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
-  const payAmount = money(amount == null ? outstanding : amount);
+  const defaultAmount = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
+  const payAmount = money(amount == null ? defaultAmount : amount);
   if (!(payAmount > 0)) throw paymentError('INVALID_GATEWAY_PAYMENT_AMOUNT', 'Gateway payment amount must be greater than zero');
   return withTransaction(async session => {
     const fresh = await Invoice.findById(invoice._id).session(session);
