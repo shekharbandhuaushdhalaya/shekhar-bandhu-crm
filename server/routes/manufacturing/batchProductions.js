@@ -2336,7 +2336,8 @@ router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res
   try {
     const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
     if (!q) return res.status(400).json({ error: 'A valid search query is required' });
-    const batchNoPattern = new RegExp('^' + escapeRegex(q) + '
+    const batchNoPattern = new RegExp('^' + escapeRegex(q) + '$', 'i');
+    const fb = await BatchProduction.findOne({ batchNo: { $regex: batchNoPattern } })
       .populate('productId', 'name sku')
       .populate('ingredientsConsumed.rawMaterialId', 'name sku unit')
       .lean();
