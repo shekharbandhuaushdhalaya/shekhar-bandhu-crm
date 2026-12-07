@@ -239,13 +239,13 @@ Unhandled server errors go to `processErrorHandlers.js` but there is no integrat
 
 | # | Area | Items | Effort |
 |---|---|---|---|
-| P1 | Correctness & Security | 8 | Medium–High |
+| P1 | Correctness & Security | 9 | Medium–High |
 | P2 | UX / User-Friendliness | 12 | Medium |
 | P3 | Performance | 5 | Low–Medium |
 | P4 | Code Quality | 8 | Medium |
 | P5 | Accessibility | 3 | Low |
 | P6 | Production Infrastructure | 6 | Low–Medium |
-| **Total** | | **42 items** | |
+| **Total** | | **43 items** | |
 
 ---
 
