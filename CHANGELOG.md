@@ -7,10 +7,10 @@ All notable changes to this project are documented here. This project uses the K
 ### Real-world scenario hardening
 - Added a scenario-driven operational review covering multi-firm access, role separation, procurement/GRN, concurrent inventory, manufacturing exceptions, QC/release, batch traceability, dispatch/returns, finance retries and disaster recovery.
 - Added firm-membership validation for internal-audit assignments and manufacturing training-record operators, plus tenant-scoped validation of the audit location reference.
-- Added focused regression tests for quality-audit tenant references; CI verification is pending.
-- Recorded the unbounded inventory-reconciliation workload and crash-orphaned idempotency processing records as confirmed follow-up risks; neither is marked fixed.
-
-
+- Reworked inventory reconciliation to compare stored and ledger-only lots in tenant-scoped database aggregations, bound returned discrepancy details, expose full counts and mark capped scans incomplete.
+- Added an explicit `needs_review` state for idempotent requests abandoned for more than 15 minutes; ambiguous mutations are not automatically replayed. Invalid supplied idempotency keys now return HTTP 400.
+- Added regression tests for quality-audit tenant references, reconciliation scale/isolation/truncation, and idempotency recovery; CI verification is pending.
+- A controlled operator workflow for resolving uncertain idempotency outcomes and production-like reconciliation query-plan verification remain outstanding.
 ### Manufacturing traceability
 - Completed batch QR traceability: the QR is issued only after finished-product QC approval and independent market release, printed with a label on the BMR, and resolves to the approved consumer-facing medicine and batch details.
 - Added regression coverage for QR issuance, firm/batch token scoping, release eligibility, revocation and safe token-hash persistence; documented the staging scan and recall/expiry/revocation acceptance checks.
