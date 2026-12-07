@@ -20,6 +20,11 @@ jest.mock('../models/Payment');
 jest.mock('../models/StockMovement');
 jest.mock('../models/MrDailyLog');
 jest.mock('../models/MrExpense');
+// The visit route performs a non-blocking PJP lookup after creating the visit.
+// Keep this model mocked so the unit test never waits on a real MongoDB connection.
+jest.mock('../models/PermanentJourneyPlan', () => ({
+  findOne: jest.fn().mockResolvedValue(null),
+}));
 jest.mock('../models/RolePermission');
 // The stock-transfer and MR routes exercised here allocate document numbers
 // through the atomic, tenant-scoped Counter model (see utils/documentCounter.js);
