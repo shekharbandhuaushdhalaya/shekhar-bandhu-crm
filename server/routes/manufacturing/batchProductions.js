@@ -420,8 +420,9 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
     const { productId, plannedQty, bomId, manufacturingUnitId } = req.query;
     if (typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId) ||
         (bomId !== undefined && (typeof bomId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(bomId))) ||
-        typeof plannedQty !== 'number' || !Number.isFinite(plannedQty) || plannedQty <= 0) {
-      return res.status(400).json({ error: 'Valid productId, optional bomId and positive plannedQty are required' });
+        typeof plannedQty !== 'string' || !/^[0-9]+(?:\\.[0-9]+)?$/.test(plannedQty) || !Number.isFinite(Number(plannedQty)) || Number(plannedQty) <= 0 ||
+        (manufacturingUnitId !== undefined && (typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId))) {
+      return res.status(400).json({ error: 'Valid productId, optional bomId and manufacturing unit, and positive plannedQty are required' });
     }
 
     const prod = await Product.findById(productId);
@@ -541,8 +542,13 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       }));
     }
 
-    if (!productId || !effectivePlannedQty || !batchNo || !manufacturingUnitId) {
-      return res.status(400).json({ error: 'Product ID, planned quantity, batch number, and manufacturing unit ID are required' });
+    if (typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId) ||
+        typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId) ||
+        (productionPlanId !== undefined && (typeof productionPlanId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productionPlanId))) ||
+        (req.body.bomId !== undefined && (typeof req.body.bomId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.bomId))) ||
+        typeof batchNo !== 'string' || batchNo.trim().length === 0 || batchNo.length > 100 ||
+        (plannedYields !== undefined && (!Array.isArray(plannedYields) || plannedYields.some(y => !y || typeof y.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(y.productId))))) {
+      return res.status(400).json({ error: 'Product, manufacturing unit, optional plan/recipe, batch number or yield identifiers are invalid' });
     }
 
     const valPlanned = Number(effectivePlannedQty);
