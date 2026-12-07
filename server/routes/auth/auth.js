@@ -23,6 +23,13 @@ if (!JWT_SECRET) {
 }
 
 function hashRefreshToken(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
+function hashPasswordResetCode(code) {
+  return crypto.createHmac('sha256', JWT_SECRET).update(`password-reset:${code}`).digest('hex');
+}
+function safeHashEqual(left, right) {
+  if (typeof left !== 'string' || typeof right !== 'string' || left.length !== right.length || !/^[a-f0-9]+$/i.test(left)) return false;
+  return crypto.timingSafeEqual(Buffer.from(left, 'hex'), Buffer.from(right, 'hex'));
+}
 function issueRefreshToken({ userId, firmId, req }) {
   const raw = crypto.randomBytes(48).toString('base64url');
   const sessionId = crypto.randomUUID();
@@ -473,59 +480,85 @@ router.put('/change-password', authenticateToken, validate(schemas.changePasswor
 
 // POST /api/auth/forgot-password — Initiate password reset via email/OTP
 router.post('/forgot-password', async (req, res) => {
+  const genericMessage = 'If that email address is registered, a password reset code has been issued.';
   try {
-    const { email } = req.body;
-    if (!email) return res.status(400).json({ error: 'Email address is required' });
+    const suppliedEmail = typeof req.body.email === 'string' ? req.body.email.trim() : '';
+    if (!suppliedEmail || suppliedEmail.length > 254) {
+      return res.status(400).json({ error: 'A valid email address is required' });
+    }
+    const cleanEmail = suppliedEmail.toLowerCase();
+    const user = await User.findOne({ email: cleanEmail });
+    if (!user) return res.json({ message: genericMessage });
 
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
-    if (!user) {
-      return res.json({ message: 'If that email address is registered, a password reset code has been issued.' });
+    const emailConfigured = Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+    if (config.isProduction && !emailConfigured) {
+      console.error('Password reset email provider is not configured');
+      return res.json({ message: genericMessage });
     }
 
     const code = String(crypto.randomInt(100000, 1000000));
+    const codeHash = hashPasswordResetCode(code);
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
-
     await Otp.findOneAndUpdate(
-      { phone: `email:${user.email}` },
-      { code, attempts: 0, expiresAt },
+      { phone: `email:${cleanEmail}` },
+      { code: '', codeHash, attempts: 0, expiresAt },
       { upsert: true, new: true }
     );
 
-    if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM) {
+    if (emailConfigured) {
       const { enqueue } = require('../../services/jobQueue');
-      await enqueue('email.send', { to: user.email, subject: 'Password reset code', text: `Your password reset OTP is ${code}. It expires in 15 minutes.`, html: `<p>Your password reset OTP is <strong>${code}</strong>.</p><p>It expires in 15 minutes.</p>` });
-    } else if (!config.isProduction) { console.log(`[PASSWORD RESET OTP DEV] ${user.email}: ${code}`); }
+      await enqueue('email.send', {
+        to: cleanEmail,
+        subject: 'Password reset code',
+        text: `Your Shekhar Bandhu password reset code is ${code}. It expires in 15 minutes. If you did not request this, ignore this email.`,
+        html: `<p>Your Shekhar Bandhu password reset code is <strong>${code}</strong>.</p><p>It expires in 15 minutes. If you did not request this, ignore this email.</p>`
+      });
+    } else {
+      console.log(`[PASSWORD RESET OTP DEV] ${cleanEmail}: ${code}`);
+    }
 
-    res.json({ message: 'If that email address is registered, a password reset code has been issued.', resetToken: `email:${user.email}`, ...(config.isProduction ? {} : { devOtp: code }) });
+    return res.json({ message: genericMessage, ...(!config.isProduction ? { devOtp: code } : {}) });
   } catch (err) {
     if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }
 });
 
-// POST /api/auth/reset-password — Complete password reset with code
+// POST /api/auth/reset-password — Complete password reset with a one-time code
 router.post('/reset-password', async (req, res) => {
   try {
-    const { email, code, newPassword } = req.body;
-    if (!email || !code || !newPassword) {
-      return res.status(400).json({ error: 'Email, code, and newPassword are required' });
+    const cleanEmail = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const code = typeof req.body.code === 'string' ? req.body.code.trim() : '';
+    const newPassword = typeof req.body.newPassword === 'string' ? req.body.newPassword : '';
+    if (!cleanEmail || cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+        !/^\d{6}$/.test(code) || newPassword.length < 12 || newPassword.length > 128) {
+      return res.status(400).json({ error: 'Enter a valid email, 6-digit reset code, and a password of at least 12 characters' });
     }
 
-    const cleanEmail = email.trim().toLowerCase();
     const otpRecord = await Otp.findOne({ phone: `email:${cleanEmail}` });
-    if (!otpRecord || otpRecord.expiresAt < new Date()) {
+    if (!otpRecord || !otpRecord.codeHash || otpRecord.expiresAt <= new Date()) {
       return res.status(400).json({ error: 'Invalid or expired reset code' });
     }
     if (otpRecord.attempts >= 5) {
       await Otp.deleteOne({ _id: otpRecord._id });
       return res.status(429).json({ error: 'Too many invalid reset-code attempts. Please request a new code.' });
     }
-    if (otpRecord.code !== code.trim()) {
-      await Otp.updateOne({ _id: otpRecord._id }, { $inc: { attempts: 1 } });
+
+    const suppliedHash = hashPasswordResetCode(code);
+    if (!safeHashEqual(otpRecord.codeHash, suppliedHash)) {
+      await Otp.updateOne({ _id: otpRecord._id, attempts: { $lt: 5 } }, { $inc: { attempts: 1 } });
       return res.status(400).json({ error: 'Invalid or expired reset code' });
     }
 
+    const consumed = await Otp.findOneAndDelete({
+      _id: otpRecord._id,
+      codeHash: otpRecord.codeHash,
+      expiresAt: { $gt: new Date() },
+      attempts: { $lt: 5 }
+    });
+    if (!consumed) return res.status(400).json({ error: 'Invalid or expired reset code' });
+
     const user = await User.findOne({ email: cleanEmail });
-    if (!user) return res.status(404).json({ error: 'User not found' });
+    if (!user) return res.status(400).json({ error: 'Invalid or expired reset code' });
 
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
@@ -536,8 +569,6 @@ router.post('/reset-password', async (req, res) => {
       { userId: user._id, revokedAt: null },
       { $set: { revokedAt: user.passwordChangedAt } }
     );
-
-    await Otp.deleteOne({ phone: `email:${cleanEmail}` });
 
     res.json({ message: 'Password reset successfully. You may now log in with your new password.' });
 
