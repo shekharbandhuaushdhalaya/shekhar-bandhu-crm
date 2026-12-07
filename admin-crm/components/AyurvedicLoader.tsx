@@ -84,6 +84,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     maxWidth: 380,
+    minWidth: 260,
     width: '100%',
     borderWidth: 1,
     ...Shadows.header,
