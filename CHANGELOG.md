@@ -36,11 +36,16 @@ All notable changes to this project are documented here. This project uses the K
 - Hardened warehouse address entry against stale postal-PIN lookups and duplicate save/delete submissions.
 - Reconciled production-readiness findings with the implemented per-firm rate limiter and the current raw-input conformance baseline.
 - Replaced native alert-based document-opening feedback with platform URL handling and toast feedback.
-- Improved login recovery, field navigation, placeholder text, and unsupported security-claim copy.
+- Improved login recovery, field navigation, placeholder text, and unsupported security-claim copy; migrated login and recovery labels to the shared FormField component.
+- Replaced hand-built contact interaction, credit/debit-note creation and payment action buttons with accessible shared WorkspaceButton controls.
+- Added an accessible label and hint to the Medical Representative sample-quantity increment control.
+- Updated dashboard drilldown regression coverage to follow the extracted DashboardPulseMetric component rather than assuming its implementation remains in the route.
+- Hardened GRN list/detail request sequencing and unmount cleanup; invalidated incoming-QC list and pagination requests when the screen unmounts.
 - Improved screen-reader announcement of the current user role.
 
 ### Maintenance
 - Fixed three frontend TypeScript import errors surfaced by the first branch-triggered CI run: the missing `WorkspaceError` import in Receivables Ageing and missing React Native `Alert` imports in GST Returns and purchase-invoice attachment flows.
+- Corrected a stale dashboard accessibility test after component extraction and resolved the newly detected UI-conformance deviations in login, contacts, credit notes and payments.
 - Removed duplicate Docker, ignore, and font-license files.
 - Reduced UI conformance drift in the audited screens and updated the production-readiness audit.
 
