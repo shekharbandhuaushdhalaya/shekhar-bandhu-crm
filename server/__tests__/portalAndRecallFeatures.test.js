@@ -334,7 +334,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         batchNo: 'BATCH-R1', productName: 'Test Product', reason: 'Quality investigation identified a batch concern', severity: 'class_II'
       });
       expect(response.status).toBe(201);
-      expect(BatchProduction.findOne).toHaveBeenCalledWith({ batchNo: 'BATCH-R1' });
+      expect(BatchProduction.findOne).toHaveBeenCalledWith({ batchNo: { $eq: 'BATCH-R1' } });
       expect(InventoryEntry.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({ productId: { $in: ['product-r1'] } }),
         { $set: { marketReleased: false, marketReleasedAt: null, marketReleasedBy: null } }
@@ -495,7 +495,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
 
       expect(response.status).toBe(201);
       expect(Complaint.updateMany).toHaveBeenCalledWith(
-        { batchNo: 'BATCH-R3' }, { $set: { recallId: 'recall-linked' } }
+        { batchNo: { $eq: 'BATCH-R3' } }, { $set: { recallId: 'recall-linked' } }
       );
       expect(DeviationCapa.updateMany).toHaveBeenCalledWith(
         { _id: { $in: ['capa-1'] } },
