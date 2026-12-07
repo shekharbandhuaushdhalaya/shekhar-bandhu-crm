@@ -228,15 +228,6 @@ Identified from `ui-conformance-baseline.json`: `app/login.tsx` has 3 hard-coded
 
 **Files:** `server/services/batchVerificationQr.js`, `server/routes/manufacturing/batchProductions.js`, `server/routes/public/batchVerification.js`, `server/models/BatchProduction.js`, `admin-crm/components/PublicBatchVerificationScreen.tsx`, `admin-crm/app/manufacturing/modals/BMRReportModal.tsx`, `server/__tests__/batchVerificationQr.test.js`, `server/__tests__/batchVerificationQrIssuance.test.js`, `docs/BATCH_QR_TRACEABILITY.md`.
 
-### 6.15 Phase 3 repository implementation and CI verification
-
-**Implementation status (2026-12-07): Repository-controlled work implemented and CI-verified; live deployment evidence remains outstanding.** Added checksum-verified local backup retention (npm run prune:backups) and a daily encrypted MongoDB backup workflow using a dedicated self-hosted Linux runner, an rclone crypt remote, remote copy verification, 30 local verified restore points, 45-day remote age retention, and deduplicated GitHub issue failure/recovery alerts. Added explicit runner/secret/variable requirements and operational instructions. Added Vercel/Nginx report-only CSP header regression tests, BMR print HTML escaping and QR image source validation, and a release/rollback runbook. Existing health/readiness endpoints and production health/deployment-gate monitoring are retained.
-
-**Final implementation verification commit:** 0fbdb015cf23402038b1d589d1ea71d7390ccce4. All three workflows passed on this exact commit: project quality 47863683713, CodeQL 47863683606 (including the zero-open-alert gate), and dependency/secret security 47863683497. Backend ESLint and Jest passed (206 suites, 1,067 tests); frontend TypeScript, 131 frontend tests and web export passed; both dependency audits and Gitleaks passed.
-
-**External completion gates:** The backup runner, mongodump/rclone tools, MONGODB_URI and RCLONE_CONFIG_BASE64 secrets, RCLONE_REMOTE_PATH variable, provider-side storage and alert subscriptions must be configured before scheduled backups execute. A remote error-monitoring provider has not been selected or configured; DSNs, SDK/lockfile integration, source-map/release configuration and event-delivery verification remain outstanding. Live CSP inspection/enforcement, production health-alert delivery to a named on-call owner, real off-site backup and restore-drill evidence, staging UAT, and approved release/deployment IDs remain deployment/operator tasks. Do not declare full production readiness until those records are attached.
-
-**Files:** .github/workflows/encrypted-database-backup.yml, server/utils/backupRetention.js, server/scripts/prune-backups.js, server/__tests__/backupRetention.test.js, admin-crm/tests/deploymentSecurityHeaders.test.cjs, admin-crm/tests/bmrPrintSecurity.test.cjs, admin-crm/app/manufacturing/modals/BMRReportModal.tsx, docs/OPERATIONS.md, docs/RELEASE_AND_ROLLBACK.md.
 ### 6.7 Production-readiness branch was excluded from automated workflows
 **Implementation status (2026-12-07): Fixed in branch.** The quality, CodeQL and dependency/secret security workflows only subscribed to `main`, `work/**`, `project/**` and `refactor/**`; the active `audit/production-readiness` branch therefore received no automatic push or pull-request runs. Added `audit/**` to both push and pull-request branch filters in all three workflows. A successful run is still required to verify the change and the application itself.
 **Files:** `.github/workflows/quality.yml`, `.github/workflows/codeql.yml`, `.github/workflows/security-audit.yml`.
@@ -266,6 +257,16 @@ Focused security regression coverage now includes MFA TOTP comparison and time-w
 **Files:** `server/__tests__/mfaErrors.test.js`, `server/__tests__/authErrors.test.js`, `admin-crm/utils/printHtmlSecurity.ts`, `admin-crm/tests/printHtmlSecurity.test.cjs`, `admin-crm/scripts/test-frontend.cjs`, and `admin-crm/app/credit-notes.tsx`.
 
 
+
+### 6.15 Phase 3 repository implementation and CI verification
+
+**Implementation status (2026-12-07): Repository-controlled work implemented and CI-verified; live deployment evidence remains outstanding.** Added checksum-verified local backup retention (npm run prune:backups) and a daily encrypted MongoDB backup workflow using a dedicated self-hosted Linux runner, an rclone crypt remote, remote copy verification, 30 local verified restore points, 45-day remote age retention, and deduplicated GitHub issue failure/recovery alerts. Added explicit runner/secret/variable requirements and operational instructions. Added Vercel/Nginx report-only CSP header regression tests, BMR print HTML escaping and QR image source validation, and a release/rollback runbook. Existing health/readiness endpoints and production health/deployment-gate monitoring are retained.
+
+**Final implementation verification commit:** 0fbdb015cf23402038b1d589d1ea71d7390ccce4. All three workflows passed on this exact commit: project quality 47863683713, CodeQL 47863683606 (including the zero-open-alert gate), and dependency/secret security 47863683497. Backend ESLint and Jest passed (206 suites, 1,067 tests); frontend TypeScript, 131 frontend tests and web export passed; both dependency audits and Gitleaks passed.
+
+**External completion gates:** The backup runner, mongodump/rclone tools, MONGODB_URI and RCLONE_CONFIG_BASE64 secrets, RCLONE_REMOTE_PATH variable, provider-side storage and alert subscriptions must be configured before scheduled backups execute. A remote error-monitoring provider has not been selected or configured; DSNs, SDK/lockfile integration, source-map/release configuration and event-delivery verification remain outstanding. Live CSP inspection/enforcement, production health-alert delivery to a named on-call owner, real off-site backup and restore-drill evidence, staging UAT, and approved release/deployment IDs remain deployment/operator tasks. Do not declare full production readiness until those records are attached.
+
+**Files:** .github/workflows/encrypted-database-backup.yml, server/utils/backupRetention.js, server/scripts/prune-backups.js, server/__tests__/backupRetention.test.js, admin-crm/tests/deploymentSecurityHeaders.test.cjs, admin-crm/tests/bmrPrintSecurity.test.cjs, admin-crm/app/manufacturing/modals/BMRReportModal.tsx, docs/OPERATIONS.md, docs/RELEASE_AND_ROLLBACK.md.
 
 ## Summary Table
 
