@@ -40,7 +40,10 @@ export default function MrMyDay() {
       }
     }
   };
-  useEffect(() => { loadRepresentatives(); }, []);
+  useEffect(() => {
+    void loadRepresentatives();
+    return () => { requestSequence.current += 1; };
+  }, []);
 
   const load = async (mrId: string, keepLoading = false) => {
     const requestId = ++requestSequence.current;
