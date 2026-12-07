@@ -17,6 +17,16 @@ This plan consolidates the remaining audit work into three delivery phases. Each
 **Phase 1 verified commit:** `5bdc05057139e09bd0bf250787ac0ae763263d9d`. GitHub Actions runs 47817746912 (project quality), 47817746743 (CodeQL), and 47817746721 (dependency and secret security) all completed successfully on this exact commit. Backend ESLint/Jest, frontend TypeScript, frontend unit tests, Expo web export, Expo tooling verification, both npm dependency audits, Gitleaks and CodeQL passed.
 **Verification caveat:** This closes Phase 1's repository-level exit criteria. It does not certify deployment/provider-dependent Phase 3 work. Verification was performed by GitHub Actions on the recorded commit; no separate local execution is claimed.
 
+## Additional delivery track — real-world operating scenarios
+
+**Status: In progress; separate from the three completed repository phases.** The three-phase production-readiness plan established baseline reliability, security and operational automation. The additional scenario pass now challenges end-to-end business behavior under actual operating conditions: cross-firm references, permission separation, partial GRNs, concurrent stock issues, lot expiry/recall, BOM changes, production shortages/cancellations, failed QC/retests, release gates, duplicate/out-of-order payments, offline retries, process crashes and backup restoration.
+
+The scenario matrix and evidence ledger are maintained in [`docs/REAL_WORLD_SCENARIO_AUDIT.md`](REAL_WORLD_SCENARIO_AUDIT.md). First implementation: quality-audit assignments and training-record operators are now checked against active firm membership, and the audit location reference is checked through the tenant-scoped warehouse model. Focused tests have been added; CI is pending.
+
+The first pass also identified two open engineering risks: inventory reconciliation performs unbounded reads before applying its response limit, and an idempotency record can remain permanently processing if the process crashes before response completion. These are tracked as explicit fixes, not accepted behavior.
+
+**Exit criteria:** Each scenario has explicit expected business behavior, tenant/permission checks, negative and retry/concurrency regression tests where applicable, CI evidence on the exact branch head, and staging evidence for environment-dependent behavior. This track does not certify AYUSH/GMP/legal compliance and does not replace quality/regulatory approval or production UAT.
+
 ## Phase 1 — Application reliability, UX and performance
 
 **Objective:** Make the day-to-day CRM workflows predictable, responsive and maintainable.
