@@ -383,11 +383,15 @@ async function dispositionSalesReturnItem(returnId, itemIndex, { disposition, ac
       warehouseId: ret.warehouseId, productId: item.productId, vendorId: item.vendorId || '',
       packing: item.packing || 1, batchNo: item.batchNo || ''
     };
-    const held = await InventoryEntry.findOne({ ...slot, qcStatus: { $eq: 'under_test' } }).session(session);
+    const slotFilter = {
+      warehouseId: { $eq: slot.warehouseId }, productId: { $eq: slot.productId },
+      vendorId: { $eq: slot.vendorId }, packing: { $eq: slot.packing }, batchNo: { $eq: slot.batchNo }
+    };
+    const held = await InventoryEntry.findOne({ ...slotFilter, qcStatus: { $eq: 'under_test' } }).session(session);
     if (!held || Number(held.qtyBoxes || 0) < Number(item.qty || 0)) throw err('RETURN_QC_HOLD_STOCK_MISSING', 'Returned quantity is not available in the QC-hold stock bucket');
     held.qtyBoxes = Number(held.qtyBoxes || 0) - Number(item.qty || 0);
     await held.save({ session });
-    let destination = await InventoryEntry.findOne({ ...slot, qcStatus: { $eq: disposition } }).session(session);
+    let destination = await InventoryEntry.findOne({ ...slotFilter, qcStatus: { $eq: disposition } }).session(session);
     if (!destination) {
       const source = held.toObject();
       delete source._id;
