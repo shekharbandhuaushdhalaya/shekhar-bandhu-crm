@@ -259,7 +259,7 @@ async function findExistingGatewayPayment({ invoice, transactionId, gatewayOrder
   return { invoice: currentInvoice || invoice, payment: existing, duplicate: true };
 }
 
-async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrderId, gatewayData, createdByUserId = null, createdByName = '' }) {
+async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrderId, gatewayMethod = '', gatewayData, createdByUserId = null, createdByName = '' }) {
   if (!invoice || invoice.type !== 'sale' || !invoice.isFinalized || !invoice.customerId) {
     throw paymentError('INVALID_GATEWAY_INVOICE', 'Gateway payments require a finalized customer-linked sale invoice');
   }
@@ -284,6 +284,7 @@ async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrder
           partyName: fresh.customerName, amount: payAmount, mode: 'regular', paymentMethod: 'UPI',
           referenceNo: transactionId || '', notes: `Gateway payment for ${fresh.invoiceNo}`,
           gatewayTransactionId: transactionId || '', gatewayOrderId: gatewayOrderId || '',
+          gatewayMethod: String(gatewayMethod || '').slice(0, 40),
           createdByUserId: createdByUserId || null,
           createdByName: createdByName || 'Razorpay webhook',
         },
