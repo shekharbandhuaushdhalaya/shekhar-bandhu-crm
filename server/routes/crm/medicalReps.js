@@ -368,6 +368,10 @@ router.get('/:mrId/visits', authorize('mr:view'), async (req, res) => {
 
 router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSchema), idempotency, async (req, res) => {
   try {
+
+    if (req.body?.doctorId !== undefined && (typeof req.body.doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.doctorId))) return res.status(400).json({ error: 'Invalid doctor identifier' });
+    if (req.body?.doctorName !== undefined && (typeof req.body.doctorName !== 'string' || req.body.doctorName.length > 120)) return res.status(400).json({ error: 'Invalid doctor name' });
+    if (req.body?.sampleDetails !== undefined && (!Array.isArray(req.body.sampleDetails) || req.body.sampleDetails.some(sample => !sample || typeof sample.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(sample.productId)))) return res.status(400).json({ error: 'Invalid sample product identifiers' });
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const data = { ...req.body, mrId: req.params.mrId };
     if (!data.date) data.date = new Date();
@@ -1656,6 +1660,8 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), async (req, res) => {
 // GET /api/medical-reps/:mrId/scorecard?month=YYYY-MM — MR Performance Scorecard
 router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
   try {
+
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
     const SampleConversion = require('../../models/SampleConversion');
 
