@@ -47,6 +47,19 @@ describe('authentication route error responses', () => {
     expect(lastResponse.body.error).toBe('Too many password reset attempts. Please wait before trying again.');
   });
 
+  it('rejects object-shaped email and firm identifiers before database access', async () => {
+    const login = await request(app).post('/api/auth/login').send({
+      email: { $ne: null }, password: 'not-a-real-password'
+    });
+    expect(login.status).toBe(400);
+    expect(User.findOne).not.toHaveBeenCalled();
+
+    const firmSwitch = await request(app).post('/api/auth/firms/switch').send({
+      firmId: { $ne: null }
+    });
+    expect(firmSwitch.status).toBe(400);
+  });
+
   it('does not expose OTP storage errors from WhatsApp verification', async () => {
     Otp.findOne.mockRejectedValue(new Error('private OTP database connection details'));
 
