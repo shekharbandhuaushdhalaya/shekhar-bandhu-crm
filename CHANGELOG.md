@@ -55,4 +55,4 @@ All notable changes to this project are documented here. This project uses the K
 - Reduced UI conformance drift in the audited screens and updated the production-readiness audit.
 
 ### Verification
-- Phase 1 changes are committed on `audit/production-readiness`; final frontend/backend CI, CodeQL and dependency/secret workflow results must pass on the final phase commit before Phase 1 is formally closed. This is not a release certification; deployment validation remains Phase 3.
+- Phase 1 is complete on `audit/production-readiness`. Commit `5bdc05057139e09bd0bf250787ac0ae763263d9d` passed project quality (backend ESLint/Jest, frontend TypeScript/tests/web export), CodeQL, both npm dependency audits, Expo tooling verification and Gitleaks. This is not a release certification; deployment validation remains Phase 3.
