@@ -87,16 +87,30 @@ describe('tenant-scoped idempotency', () => {
     expect(idempotency.createFingerprint(first)).toBe(idempotency.createFingerprint(second));
   });
 
-  test('does not delete or replace an old processing record', async () => {
-    IdempotencyKey.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({
-      _id: 'still-running', fingerprint: idempotency.createFingerprint(req),
+  test('moves a stale processing record to needs-review without replaying the mutation', async () => {
+    const fingerprint = idempotency.createFingerprint(req);
+    const stale = {
+      _id: 'stale-record', fingerprint,
       status: 'processing', createdAt: new Date(Date.now() - 60 * 60 * 1000)
-    }) });
+    };
+    IdempotencyKey.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue(stale) });
+    IdempotencyKey.findOneAndUpdate = jest.fn().mockReturnValue({
+      lean: jest.fn().mockResolvedValue({ ...stale, status: 'needs_review' })
+    });
+
     await idempotency(req, res, next);
+
+    expect(IdempotencyKey.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: 'stale-record', status: 'processing' },
+      { $set: { status: 'needs_review', needsReviewAt: expect.any(Date) } },
+      { new: true }
+    );
     expect(res.status).toHaveBeenCalledWith(409);
-    expect(res.body.code).toBe('IDEMPOTENCY_REQUEST_IN_PROGRESS');
+    expect(res.body.code).toBe('IDEMPOTENCY_OUTCOME_UNKNOWN');
+    expect(res.body.recoveryRequired).toBe(true);
     expect(IdempotencyKey.deleteOne).not.toHaveBeenCalled();
     expect(IdempotencyKey.create).not.toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
   });
 
   test('routes response persistence failures to Express error handling without sending success', async () => {
