@@ -1,0 +1,79 @@
+# Real-World Scenario Audit
+
+**Working branch:** `audit/production-readiness`  
+**Started:** 2026-12-07  
+**Status:** In progress — scenario-driven code review and hardening  
+**Rule:** A feature is not considered production-ready merely because its route or UI exists. Each scenario needs a defined expected outcome, automated regression coverage where practical, and staging evidence for environment-dependent behavior.
+
+## Objective
+
+Review the application as an operating Ayurvedic medicine business, not as a collection of screens. Exercise realistic day-to-day and failure conditions across CRM, sales, procurement, inventory, manufacturing, quality, traceability, finance, users, and operations.
+
+This review does not claim AYUSH/GMP/legal compliance. Product configuration, statutory requirements, validated procedures, authorised signatories, and deployment evidence must be confirmed by the responsible quality and regulatory personnel.
+
+## Scenario catalogue and exit evidence
+
+| Domain | Real-world scenario | Expected system behaviour | Current review status |
+|---|---|---|---|
+| Identity and tenancy | A user switches firms, is removed from a firm, or submits another firm's record ID | Every read, write, assignment, notification and reference remains scoped to an active firm membership | Focused quality-audit reference checks implemented; broader route-by-route review pending |
+| Roles and separation of duties | The same person attempts to create, approve and release a controlled record | Enforce configured permissions and required independent approvals; preserve actor and timestamp evidence | Existing QC/release gates identified; end-to-end role matrix and negative tests pending |
+| CRM and field operations | Two reps update the same doctor/contact; an offline rep retries a visit | No silent overwrite or duplicate activity; stale requests are ignored; retry is safe and visible | Existing lifecycle protections identified; concurrent-edit and offline replay tests pending |
+| Procurement and GRN | Partial delivery, excess delivery, damaged goods, supplier return, duplicate invoice/GRN | Accepted, quarantined and rejected quantities reconcile; duplicate posting is prevented; supplier and lot evidence is retained | Workflow inventory and exception-path tests pending |
+| Inventory and warehouses | Two users issue the last available stock; a transfer is interrupted; a lot expires or is recalled | No negative/duplicated stock; ledger and balance update atomically; FEFO and blocked-lot rules are enforced | Ledger/idempotency foundations identified; concurrency, rollback and high-volume reconciliation tests pending |
+| Manufacturing planning | BOM changes after planning; a raw-material lot is short, rejected or expired; a plan is cancelled | Batch uses an immutable approved BOM snapshot; reservations are released/reallocated correctly; rejected lots cannot be consumed | Existing reservation and BOM snapshot mechanisms identified; adversarial lifecycle tests pending |
+| BMR and process execution | Operator skips a stage, records abnormal loss, uses overdue equipment or lacks current training | Required stages, line clearance, equipment status, operator qualification and deviations block inappropriate progression | Existing BMR/equipment/training controls identified; full state-transition and evidence audit pending |
+| QC and market release | A test fails, a retest is entered, QC approves but QA/market release is incomplete | Failed/invalid tests cannot be bypassed; retests retain history; QC approval and independent market release remain distinct | QR path and release gate present; role-separation and staging rehearsal pending |
+| Batch and pack traceability | Customer scans a QR for a valid, expired, recalled, revoked, wrong-firm or unknown batch | Only the intended consumer allowlist is disclosed; status is accurate and no private supplier/manufacturing data leaks | Public batch QR path and regression tests present; full cross-firm and physical-label UAT pending |
+| Sales, dispatch and returns | Order is partially fulfilled, dispatch is retried, goods are returned or a complaint triggers a recall | Reserved, dispatched, returned and saleable quantities reconcile; affected batches can be located and blocked | Workflow-by-workflow code review and scenario tests pending |
+| Finance and GST | Payment webhook is duplicated or delayed; gateway is unavailable; credit note is reversed | Settlement is idempotent; ledger postings balance; provider errors do not leak secrets; reconciliation is auditable | Gateway error handling and tests present; full duplicate/out-of-order settlement and accounting tests pending |
+| Reliability and recovery | Browser loses network during save; API times out after database commit; process restarts mid-request | User sees an actionable state; retries do not duplicate business actions; stale processing locks recover safely | Existing idempotency/offline mechanisms identified; crash-window and replay tests pending |
+| Operations and security | Database becomes unavailable; backup is corrupt; deployment has bad configuration; credentials are exposed | Readiness fails closed; backups are independently verified and restorable; secrets are not logged; rollback is documented | Repository runbooks and CI gates present; live restore, monitoring and deployment drills pending |
+
+## Confirmed findings from the first code pass
+
+### RWA-001 — Quality audit references were not checked against the active firm
+
+The internal-audit creation route accepted auditor IDs without checking active membership in the authenticated firm. The training-record creation route looked up a global User record by ID without first verifying that the user belonged to the current firm. The audit location reference was also accepted without confirming that the referenced warehouse-backed location belonged to the current tenant.
+
+**Change made:** Added `server/utils/qualityAuditScope.js` and regression tests. Internal audit creation now verifies the location through the tenant-scoped Warehouse model and verifies every auditor against active `UserFirm` membership. Training-record creation resolves the operator only after active membership in the current firm is confirmed. Route responses preserve intentional 403/404 validation statuses.
+
+**Verification:** Code and focused tests committed on this branch; GitHub Actions verification is pending.
+
+### RWA-002 — Inventory reconciliation reads are not bounded by the requested result limit
+
+`server/utils/inventoryReconciliation.js` loads all matching finished-goods entries and raw-material entries into application memory and aggregates all matching ledger slots before applying the discrepancy output limit. The HTTP limit therefore bounds only the returned discrepancy arrays, not the database work or memory use.
+
+**Risk:** Large production tenants can cause slow reconciliation, elevated memory use or process pressure. A safe fix must preserve detection of ledger-only and balance-only lots and must never report a partial scan as a clean reconciliation.
+
+**Status:** Confirmed; implementation and regression coverage pending.
+
+### RWA-003 — An interrupted idempotent request can leave a permanent processing record
+
+`server/middleware/idempotency.js` creates a processing record before the business handler runs. The schema's TTL index is based on `completedAt`, which remains null if the process exits before the response is completed. The middleware intentionally never steals a processing record based only on age, so a retry with that key can remain blocked indefinitely.
+
+**Risk:** A crash or abrupt process termination in the request window can leave a business action requiring manual intervention. Recovery must not allow a second stock/finance mutation while the first may still be running.
+
+**Status:** Confirmed; design and tests for safe lease/recovery semantics pending.
+
+## Review rules
+
+1. Preserve tenant isolation at both the parent record and every referenced record boundary.
+2. Treat stock, payment, manufacturing and approval actions as state transitions, not generic CRUD.
+3. Prefer atomic database operations or transactions for multi-record business invariants; document any deployment requirement such as MongoDB replica-set transactions.
+4. Every retryable mutation must have a defined idempotency contract and a tested crash window.
+5. Do not silently repair financial, inventory, batch, QC or audit history. Use explicit adjustment/reversal records with actor, reason and timestamp.
+6. Use server-side pagination or bounded aggregation for operational lists and reports. A truncated report must say it is incomplete.
+7. Never weaken a test baseline to make CI green. Update baselines only after reviewing the actual behavior and documenting intentional exceptions.
+8. Separate repository verification from staging UAT, regulatory review and live operational evidence.
+
+## Definition of done
+
+A scenario is complete only when:
+- the expected business rule is explicit;
+- the API and UI enforce the rule;
+- tenant and permission boundaries are covered;
+- duplicate, concurrent, invalid-input and failure/retry paths are tested;
+- audit evidence is retained where the workflow is controlled;
+- CI passes on the exact branch head; and
+- any required staging or live evidence is clearly recorded as pending until performed.
+
