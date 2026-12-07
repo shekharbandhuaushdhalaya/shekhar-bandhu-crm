@@ -47,6 +47,12 @@ Raw inputs bypass the shared border, error-state, label, and accessibility wirin
 **Implementation status (2026-12-07): Verified in branch.** TOTP verification generates each permitted time-step with the supported `speakeasy.totp()` API and checks fixed-length codes using `crypto.timingSafeEqual` comparisons.
 **Needs backend verification.** TOTP comparison must use a timing-safe method (e.g. `crypto.timingSafeEqual`) to prevent timing attacks. Flag for security review before go-live.
 
+### 1.9 Credit/debit note print HTML accepts unescaped record content
+**Implementation status (2026-12-07): Fixed in branch; automated verification pending.** The print document now HTML-escapes firm and note fields before interpolation, validates signature image sources to HTTPS or raster base64 data URLs, and attribute-escapes image URLs. Invalid signature sources are omitted rather than inserted into markup.
+**File:** `admin-crm/app/credit-notes.tsx` — `printCreditNote()`
+Untrusted or editable party, invoice, reason, and firm-profile values were interpolated directly into a document written with `document.write()`, allowing markup/script injection in the print window.
+**Fix:** Escape all dynamic text and validate image URL schemes before constructing the print document.
+
 ### 1.8 `console.log` socket connections in production
 **Implementation status (2026-12-07): Fixed.** Connection and disconnect diagnostics are gated by `config.isDevelopment`.
 **File:** `server/server.js` lines 159–160  
