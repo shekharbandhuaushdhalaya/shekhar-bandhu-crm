@@ -86,7 +86,7 @@ describe('GET /api/medical-reps/:mrId/expenses keeps its filter, approver names 
     MrExpense.find.mockReturnValue(q);
     const res = await request(app).get('/api/medical-reps/mr101/expenses?status=pending');
     expect(res.status).toBe(200);
-    expect(MrExpense.find).toHaveBeenCalledWith(expect.objectContaining({ mrId: 'mr101', status: 'pending' }));
+    expect(MrExpense.find).toHaveBeenCalledWith(expect.objectContaining({ mrId: 'mr101', status: { $eq: 'pending' } }));
     expect(q.populate).toHaveBeenCalledWith('approvedBy', 'name');
   });
 
@@ -146,7 +146,7 @@ describe('GET /api/quotations applies the mode filter used by the admin screen',
     Quotation.countDocuments.mockResolvedValue(1);
     const res = await request(app).get('/api/quotations?filter=pakka&page=1&limit=20');
     expect(res.status).toBe(200);
-    expect(Quotation.find).toHaveBeenCalledWith({ mode: 'pakka' });
+    expect(Quotation.find).toHaveBeenCalledWith({ mode: { $eq: 'pakka' } });
     expect(res.body).toMatchObject({ items: [{ _id: 'q1', mode: 'pakka' }], total: 1, page: 1, limit: 20 });
   });
 
