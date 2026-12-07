@@ -430,7 +430,7 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
 
     let bom;
     if (bomId) {
-      bom = await BillOfMaterials.findById(bomId);
+      bom = await BillOfMaterials.findById(new mongoose.Types.ObjectId(bomId));
     } else {
       bom = await BillOfMaterials.findOne({ productId, isDefault: true }) || await BillOfMaterials.findOne({ productId });
     }
@@ -579,7 +579,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       let linkedPlannedBatch = null;
       if (productionPlanId && jobWorkMode === 'direct_purchase') throw new Error('A reserved production-plan batch cannot use direct-purchase job-work mode');
       if (productionPlanId) {
-        linkedPlan = await ProductionPlan.findById(productionPlanId).session(session);
+        linkedPlan = await ProductionPlan.findById(new mongoose.Types.ObjectId(productionPlanId)).session(session);
         if (!linkedPlan) throw new Error('Production plan not found');
         if (!['approved', 'in_production'].includes(linkedPlan.status)) throw new Error('Only an approved production plan can create its planned batches');
         linkedPlannedBatch = (linkedPlan.plannedBatches || [])[plannedBatchIndex];
@@ -589,7 +589,10 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
           throw new Error('Batch product, quantity or manufacturing unit does not match the approved production plan');
         }
         if (linkedPlan.batchIds?.length >= linkedPlan.plannedBatches.length) throw new Error('All planned batches have already been created');
-        const existingPlannedBatch = await BatchProduction.findOne({ productionPlanId: linkedPlan._id, plannedBatchIndex }).session(session);
+        if (!Number.isInteger(Number(plannedBatchIndex)) || Number(plannedBatchIndex) < 0 || Number(plannedBatchIndex) > 1000) throw new Error('Invalid planned batch index');
+        const existingPlannedBatch = await BatchProduction.findOne({
+          productionPlanId: { $eq: linkedPlan._id }, plannedBatchIndex: { $eq: Number(plannedBatchIndex) }
+        }).session(session);
         if (existingPlannedBatch) throw new Error('This planned batch has already been created');
       }
 
@@ -628,7 +631,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         };
       } else {
         if (req.body.bomId) {
-          bom = await BillOfMaterials.findById(req.body.bomId).session(session);
+          bom = await BillOfMaterials.findById(new mongoose.Types.ObjectId(req.body.bomId)).session(session);
           if (!bom) throw new Error('Selected recipe formulation was not found');
         } else {
           bom = await BillOfMaterials.findOne({ productId, isDefault: true }).session(session);
@@ -1164,7 +1167,9 @@ router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate
       currentStage.operatorTrainingTopic = training.topic;
       if (currentStage.equipmentId) {
         const Equipment = require('../../models/Equipment');
-        const equipment = await Equipment.findById(currentStage.equipmentId).lean();
+        const equipmentId = currentStage?.equipmentId ? String(currentStage.equipmentId) : '';
+        if (!/^[a-fA-F0-9]{24}$/.test(equipmentId)) return res.status(400).json({ error: 'A valid stage equipment identifier is required' });
+        const equipment = await Equipment.findById(new mongoose.Types.ObjectId(equipmentId)).lean();
         if (!equipment || equipment.status !== 'active') return res.status(400).json({ error: 'Selected equipment is unavailable or not active' });
         const latestCalibration = (equipment.calibrationLogs || []).slice().sort((x, y) => new Date(y.calibratedOn || 0) - new Date(x.calibratedOn || 0))[0];
         if (!latestCalibration || latestCalibration.status !== 'verified' || !latestCalibration.verifiedBy ||
