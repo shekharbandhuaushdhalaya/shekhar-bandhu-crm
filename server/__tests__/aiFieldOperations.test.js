@@ -42,7 +42,7 @@ describe('Module 1: AI & Intelligent Field Operations', () => {
       });
 
       const res = await request(app)
-        .post('/api/medical-reps/mr101/optimize-route')
+        .post('/api/medical-reps/507f1f77bcf86cd799439011/optimize-route')
         .send({ dayOfWeek: 'Monday', currentLat: 25.30, currentLng: 82.95 });
 
       expect(res.status).toBe(200);
@@ -58,7 +58,7 @@ describe('Module 1: AI & Intelligent Field Operations', () => {
       });
 
       const res = await request(app)
-        .post('/api/medical-reps/mr999/optimize-route')
+        .post('/api/medical-reps/507f1f77bcf86cd799439099/optimize-route')
         .send({ dayOfWeek: 'Monday' });
 
       expect(res.status).toBe(403);
