@@ -323,3 +323,18 @@ Focused security regression coverage now includes MFA TOTP comparison and time-w
 
 ### 6.12 Phase 2 CI verification and geofencing test isolation
 **Implementation status (2026-12-07): CI green on the current branch head.** The sole remaining Jest failure on the previous commit was a geofenced MR visit test timing out while its post-creation Permanent Journey Plan lookup used an unmocked model. The test now mocks the non-blocking PJP lookup. Commit `f726884fd9f88650a11c2ba2aadd8577b38f62e8` passed all three workflows: backend ESLint/Jest (204 suites and 1,052 tests), frontend TypeScript/unit tests/web export, CodeQL analysis with zero-open-alert enforcement, both npm dependency audits and Gitleaks.
+
+
+---
+
+### 6.16 Real-world scenario audit — new end-to-end pass
+
+**Status (2026-12-07): In progress.** The previous production-readiness phases established repository controls and CI gates. This additional pass tests whether those controls preserve business invariants during realistic daily operations, concurrency, invalid references, partial failures, retries and recovery. The scenario matrix and evidence rules are maintained in [`docs/REAL_WORLD_SCENARIO_AUDIT.md`](REAL_WORLD_SCENARIO_AUDIT.md).
+
+**Implemented in this pass:** Quality audit creation now verifies that the referenced warehouse-backed manufacturing location belongs to the active tenant, all assigned auditors are active members of the authenticated firm, and a training-record operator is an active member before resolving their global User identity. Added focused helper tests for active membership, missing membership, missing firm context and tenant-scoped warehouse existence. These changes are committed on `audit/production-readiness`; CI verification is pending.
+
+**Confirmed follow-up risks (not fixed yet):**
+- `server/utils/inventoryReconciliation.js` reads all matching inventory/raw-material entries and all grouped ledger slots into process memory before applying the response discrepancy limit. This is not bounded work at production scale. Any replacement must preserve detection of both ledger-only and stored-only lots and explicitly mark truncated scans incomplete.
+- `server/middleware/idempotency.js` creates a processing record before the handler executes, while the TTL index expires only records with a non-null `completedAt`. A process crash before completion can leave a key permanently in `processing`. Recovery must be designed around a safe lease/ownership model so a slow in-flight financial or stock operation cannot be duplicated.
+
+**Scope:** Tenant/reference integrity, separation of duties, concurrent inventory and finance mutations, GRN/returns, manufacturing and QC state transitions, public QR edge cases, offline retries, bounded reporting, and restore/release drills. Repository CI and real staging evidence are recorded separately; this pass does not imply AYUSH/GMP/legal certification or production deployment approval.
