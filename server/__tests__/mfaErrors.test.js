@@ -1,13 +1,14 @@
 const express = require('express');
 const request = require('supertest');
 const User = require('../models/User');
+const speakeasy = require('speakeasy');
 
 jest.mock('../middleware/authenticateJWT', () => ({
   authenticateJWT: (req, res, next) => { req.user = { id: '507f1f77bcf86cd799439011', name: 'Admin', role: 'admin', firmRole: 'admin', firmId: '507f1f77bcf86cd799439012' }; next(); },
 }));
 jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../src/config', () => ({ jwtSecret: 'test-secret', accessTokenTtl: '15m', refreshTokenTtlDays: 30 }));
-jest.mock('speakeasy', () => ({ generateSecret: jest.fn(), totp: { verify: jest.fn() } }));
+jest.mock('speakeasy', () => ({ generateSecret: jest.fn(), totp: jest.fn(() => '123456') }));
 jest.mock('qrcode', () => ({ toDataURL: jest.fn() }));
 jest.mock('bcryptjs', () => ({ compare: jest.fn() }));
 jest.mock('jsonwebtoken', () => ({ verify: jest.fn(() => ({ id: '507f1f77bcf86cd799439011', mfaPending: true })), sign: jest.fn(() => 'access-token') }));
@@ -40,6 +41,41 @@ describe('MFA route error responses', () => {
     }
     expect(lastResponse.status).toBe(429);
     expect(lastResponse.body.error).toBe('Too many MFA attempts. Please wait before trying again.');
+  });
+
+  it('verifies a valid six-digit TOTP across the complete permitted time window', async () => {
+    const user = { mfaSecret: 'TESTBASE32SECRET', mfaEnabled: false, save: jest.fn().mockResolvedValue(undefined) };
+    jest.spyOn(User, 'findById').mockReturnValue({
+      select: jest.fn().mockResolvedValue(user),
+    });
+    speakeasy.totp.mockClear();
+
+    const res = await request(app)
+      .post('/api/auth/mfa/verify-setup')
+      .send({ token: '123456' });
+
+    expect(res.status).toBe(200);
+    expect(user.mfaEnabled).toBe(true);
+    expect(user.save).toHaveBeenCalledTimes(1);
+    // The implementation compares all three permitted time steps, even after a match.
+    expect(speakeasy.totp).toHaveBeenCalledTimes(3);
+  });
+
+  it('rejects malformed TOTP input without activating MFA', async () => {
+    const user = { mfaSecret: 'TESTBASE32SECRET', mfaEnabled: false, save: jest.fn() };
+    jest.spyOn(User, 'findById').mockReturnValue({
+      select: jest.fn().mockResolvedValue(user),
+    });
+    speakeasy.totp.mockClear();
+
+    const res = await request(app)
+      .post('/api/auth/mfa/verify-setup')
+      .send({ token: '12x456' });
+
+    expect(res.status).toBe(400);
+    expect(user.mfaEnabled).toBe(false);
+    expect(user.save).not.toHaveBeenCalled();
+    expect(speakeasy.totp).toHaveBeenCalledTimes(3);
   });
 
   it('does not expose storage errors from MFA setup', async () => {
