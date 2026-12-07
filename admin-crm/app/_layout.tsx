@@ -301,12 +301,15 @@ function MainLayout() {
       query_updated: 'queries',
     };
 
+    const socketHandlers: Record<string, (data: unknown) => void> = {};
     socketEvents.forEach(eventName => {
-      socket.on(eventName, (data) => {
+      const handler = (data: unknown) => {
         const pattern = socketEventCachePatterns[eventName];
         api.clearCache(pattern);
         DeviceEventEmitter.emit(`${eventName}_event`, data);
-      });
+      };
+      socketHandlers[eventName] = handler;
+      socket.on(eventName, handler);
     });
 
     return () => {
@@ -320,7 +323,7 @@ function MainLayout() {
       }
       if (drawerCloseTimer.current) clearTimeout(drawerCloseTimer.current);
       socketEvents.forEach(eventName => {
-        socket.off(eventName);
+        socket.off(eventName, socketHandlers[eventName]);
       });
     };
   }, []);
