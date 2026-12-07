@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const PurchaseRequisition = require('../../models/PurchaseRequisition');
 const SupplierQuotation = require('../../models/SupplierQuotation');
 const Vendor = require('../../models/Vendor');
@@ -178,7 +179,8 @@ router.post('/:id/quotations', authorize('vendor:create'), idempotency, async (r
     const requisition = await PurchaseRequisition.findById(req.params.id);
     if (!requisition) return res.status(404).json({ error: 'Purchase requisition not found' });
     if (requisition.status !== 'approved' || requisition.purchaseOrderId) return res.status(409).json({ error: 'Supplier quotations can only be recorded against an approved, unconverted requisition' });
-    const vendor = await Vendor.findById(req.body.vendorId);
+    if (typeof req.body.vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.vendorId)) return res.status(400).json({ error: 'A valid supplier identifier is required' });
+    const vendor = await Vendor.findById(new mongoose.Types.ObjectId(req.body.vendorId));
     if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
     const { items, vendorQuoteReference, evidenceRef } = req.body;
     if (!Array.isArray(items) || items.length !== requisition.items.length || !String(vendorQuoteReference || '').trim() || !String(evidenceRef || '').trim()) {
