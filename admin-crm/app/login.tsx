@@ -240,6 +240,9 @@ export default function LoginScreen() {
                   <Text style={styles.errorText}>{error}</Text>
                 </View>
               )}
+              {recoveryNotice && recoveryStep === 'login' ? (
+                <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: 12, textAlign: 'center' }}>{recoveryNotice}</Text>
+              ) : null}
 
               {!mfaStep && recoveryStep === 'login' ? (
                 <>
