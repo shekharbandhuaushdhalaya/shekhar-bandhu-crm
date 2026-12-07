@@ -175,7 +175,13 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid product identifier' });
     const parsedUpdate = schemas.productSchema.partial().safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid product update fields' });
-    const updateData = parsedUpdate.data;
+    // Zod defaults on optional fields may still be materialized by partial schemas.
+    // A PUT must only apply keys the caller actually supplied, or unrelated fields
+    // (including name components) can be reset during a partial edit.
+    const suppliedUpdateKeys = new Set(Object.keys(req.body || {}));
+    const updateData = Object.fromEntries(
+      Object.entries(parsedUpdate.data).filter(([key]) => suppliedUpdateKeys.has(key))
+    );
     const oldProduct = await Product.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!oldProduct) return res.status(404).json({ error: 'Product not found' });
 
