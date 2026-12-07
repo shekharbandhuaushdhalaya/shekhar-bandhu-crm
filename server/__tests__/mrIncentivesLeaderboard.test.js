@@ -31,7 +31,7 @@ describe('Module 3: Analytics & MR Performance Incentives', () => {
 
   describe('GET /api/mr-incentives/:mrId/scorecard', () => {
     test('calculates real-time coverage %, sample conversion %, and estimated commission payout', async () => {
-      MedicalRepresentative.findById.mockReturnValue({
+      MedicalRepresentative.findOne.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ _id: 'mr101', name: 'Rohan Sharma' })
       });
       Doctor.find.mockReturnValue({
