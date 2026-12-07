@@ -352,6 +352,42 @@ describe('Payment Gateway - Money Critical Paths', () => {
       expect(postGatewayPayment).not.toHaveBeenCalled();
     });
 
+    test('records order.paid without a payment entity as ignored for payment.captured follow-up', async () => {
+      const mockInvoice = {
+        _id: '507f1f77bcf86cd799439011',
+        customerId: '507f1f77bcf86cd799439012',
+        type: 'sale',
+        isFinalized: true,
+        gatewayOrderId: 'order_without_payment_entity',
+      };
+      const mockSettings = { razorpayWebhookSecret: 'webhook_secret_key' };
+      SystemSettings.findOne.mockReturnValue(mockFindOne(mockSettings));
+      Invoice.findOne.mockResolvedValue(mockInvoice);
+
+      const payload = {
+        event: 'order.paid',
+        payload: { order: { entity: {
+          id: 'order_without_payment_entity',
+          notes: { firmId: '507f1f77bcf86cd799439099', invoiceId: '507f1f77bcf86cd799439011' }
+        } } }
+      };
+      const raw = JSON.stringify(payload);
+      const signature = crypto.createHmac('sha256', mockSettings.razorpayWebhookSecret)
+        .update(Buffer.from(raw)).digest('hex');
+      const response = await request(app).post('/api/payments/gateway/webhook')
+        .set('x-razorpay-signature', signature)
+        .set('x-razorpay-event-id', 'evt_order_paid_no_payment')
+        .set('Content-Type', 'application/json').send(raw);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ status: 'ok', ignored: true });
+      expect(postGatewayPayment).not.toHaveBeenCalled();
+      expect(WebhookEvent.updateOne).toHaveBeenCalledWith(
+        { provider: 'razorpay', eventId: 'evt_order_paid_no_payment', processingToken: expect.any(String) },
+        { $set: { status: 'ignored', lastError: 'ORDER_PAID_WITHOUT_PAYMENT_ENTITY', processedAt: expect.any(Date) } }
+      );
+    });
+
     test('rejects webhook on invalid signature', async () => {
       const mockSettings = {
         razorpayWebhookSecret: 'webhook_secret_key',
