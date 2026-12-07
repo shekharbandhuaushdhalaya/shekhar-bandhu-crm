@@ -12,6 +12,7 @@ jest.mock('../models/UserFirm', () => ({ findOne: jest.fn(), findOneAndUpdate: j
 jest.mock('../models/RefreshSession', () => ({ create: jest.fn(), findOne: jest.fn(), findOneAndUpdate: jest.fn(), updateOne: jest.fn(), updateMany: jest.fn(), find: jest.fn() }));
 jest.mock('../models/Otp', () => ({ findOne: jest.fn(), findOneAndDelete: jest.fn(), findOneAndUpdate: jest.fn(), deleteOne: jest.fn(), updateOne: jest.fn() }));
 jest.mock('../utils/agentTracker', () => ({ trackAgentActivity: jest.fn() }));
+jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next(), getRolePermissions: jest.fn() }));
 jest.mock('../middleware/idempotency', () => (req, res, next) => next());
 jest.mock('../middleware/validate', () => ({ validate: () => (req, res, next) => next() }));
