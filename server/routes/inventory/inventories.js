@@ -1,4 +1,5 @@
 const express = require('express');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const Inventory = require('../../models/Inventory');
 const Product = require('../../models/Product');
 const Warehouse = require('../../models/Warehouse');
@@ -20,13 +21,17 @@ const router = express.Router();
 router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
     const { search } = req.query;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
+      return res.status(400).json({ error: 'Inventory search must be plain text of at most 100 characters' });
+    }
     const filter = {};
 
     if (search) {
+      const pattern = escapeRegex(search);
       filter.$or = [
-        { itemName: { $regex: search, $options: 'i' } },
-        { itemSku: { $regex: search, $options: 'i' } },
-        { warehouse: { $regex: search, $options: 'i' } },
+        { itemName: { $regex: pattern, $options: 'i' } },
+        { itemSku: { $regex: pattern, $options: 'i' } },
+        { warehouse: { $regex: pattern, $options: 'i' } },
       ];
     }
 
@@ -51,7 +56,10 @@ router.put('/:id', authorize('inventory:edit'), async (_req, res) => {
 
 // Helper: Ensure a dealer consignment location warehouse exists for a customer
 async function getOrCreateDealerWarehouse(customerId, dealerName) {
-  let warehouse = await Warehouse.findOne({ customerId, type: 'dealer_consignment' });
+  if (typeof customerId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(customerId)) {
+    throw Object.assign(new Error('A valid dealer customer identifier is required'), { statusCode: 400 });
+  }
+  let warehouse = await Warehouse.findOne({ customerId: { $eq: customerId }, type: { $eq: 'dealer_consignment' } });
   if (!warehouse) {
     const cust = await Customer.findById(customerId);
     const name = dealerName || (cust ? (cust.company || cust.name) : 'Dealer Consignment');
@@ -74,6 +82,11 @@ async function getOrCreateDealerWarehouse(customerId, dealerName) {
 router.post('/consignment/dispatch', authorize('inventory:create'), validate(schemas.consignmentDispatchSchema), idempotency, async (req, res) => {
   try {
     const { sourceWarehouseId, customerId, dealerName, items, notes } = req.body;
+    if (typeof sourceWarehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(sourceWarehouseId) ||
+        typeof customerId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(customerId) ||
+        !Array.isArray(items) || items.some(item => !item || typeof item.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId))) {
+      return res.status(400).json({ error: 'Consignment dispatch contains invalid warehouse, customer or product identifiers' });
+    }
     const [sourceWh, customer] = await Promise.all([Warehouse.findById(sourceWarehouseId), Customer.findById(customerId)]);
     if (!sourceWh) return res.status(404).json({ error: 'Source warehouse not found' });
     if (!customer) return res.status(404).json({ error: 'Dealer customer not found' });
@@ -103,8 +116,11 @@ router.post('/consignment/dispatch', authorize('inventory:create'), validate(sch
 router.get('/consignment/dealer-stock', authorize('inventory:view'), async (req, res) => {
   try {
     const { customerId } = req.query;
-    const filter = { type: 'dealer_consignment' };
-    if (customerId) filter.customerId = customerId;
+    if (customerId !== undefined && (typeof customerId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(customerId))) {
+      return res.status(400).json({ error: 'Invalid dealer customer identifier' });
+    }
+    const filter = { type: { $eq: 'dealer_consignment' } };
+    if (customerId) filter.customerId = { $eq: customerId };
 
     const dealerWarehouses = await Warehouse.find(filter).lean();
     const dealerWhIds = dealerWarehouses.map(w => w._id);
@@ -156,6 +172,15 @@ router.get('/consignment/dealer-stock', authorize('inventory:view'), async (req,
 router.post('/consignment/settle', authorize('inventory:edit', 'order:create', 'challan:create'), validate(schemas.consignmentSettleSchema), idempotency, async (req, res) => {
   try {
     const { dealerWarehouseId, destinationWarehouseId, soldItems = [], returnedItems = [], notes } = req.body;
+    if (typeof dealerWarehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(dealerWarehouseId) ||
+        (destinationWarehouseId !== undefined && (typeof destinationWarehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(destinationWarehouseId))) ||
+        !Array.isArray(soldItems) || !Array.isArray(returnedItems) ||
+        [...soldItems, ...returnedItems].some(item => !item || typeof item.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId))) {
+      return res.status(400).json({ error: 'Consignment settlement contains invalid warehouse or product identifiers' });
+    }
+    if (returnedItems.length && !destinationWarehouseId) {
+      return res.status(400).json({ error: 'A destination warehouse is required for returned goods' });
+    }
     if (soldItems.length && returnedItems.length) {
       return res.status(400).json({
         error: 'Post sold and returned consignment quantities as separate settlement requests so each physical workflow is atomic and retryable.',
