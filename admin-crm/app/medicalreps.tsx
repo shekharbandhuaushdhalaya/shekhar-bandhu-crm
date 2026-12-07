@@ -142,11 +142,32 @@ export default function MedicalRepsScreen() {
   const [expensesHasMore, setExpensesHasMore] = useState(false);
   const [activityLoadingMore, setActivityLoadingMore] = useState(false);
   const activityRequestRef = useRef(0);
+  const mountedRef = useRef(true);
+  const productsRequestRef = useRef(0);
+  const dashboardRequestRef = useRef(0);
   const [dateRange, setDateRange] = useState('thisMonth');
 
-  const loadProducts = useCallback(async () => {
-    try { setProducts(await api.getProducts()); } catch (err: any) { showToast(err?.message || 'Unable to load products', 'error'); }
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      refreshRequestRef.current += 1;
+      mrRequestRef.current += 1;
+      activityRequestRef.current += 1;
+      productsRequestRef.current += 1;
+      dashboardRequestRef.current += 1;
+    };
   }, []);
+
+  const loadProducts = useCallback(async () => {
+    const requestId = ++productsRequestRef.current;
+    try {
+      const result = await api.getProducts();
+      if (mountedRef.current && requestId === productsRequestRef.current) setProducts(result);
+    } catch (err: any) {
+      if (mountedRef.current && requestId === productsRequestRef.current) showToast(err?.message || 'Unable to load products', 'error');
+    }
+  }, [showToast]);
 
   const loadMrs = useCallback(async () => {
     const requestId = ++mrRequestRef.current;
@@ -166,7 +187,11 @@ export default function MedicalRepsScreen() {
         const defaultMrId = loggedInMr ? loggedInMr._id : active[0]._id;
         setSelectedMrId(prev => prev || defaultMrId);
       }
-    } catch (err: any) { showToast(err?.message || 'Unable to load medical representatives', 'error'); } finally { setLoading(false); }
+    } catch (err: any) {
+      if (mountedRef.current && requestId === mrRequestRef.current) showToast(err?.message || 'Unable to load medical representatives', 'error');
+    } finally {
+      if (mountedRef.current && requestId === mrRequestRef.current) setLoading(false);
+    }
   }, [mrSearch, user]);
 
   const loadMoreMrs = useCallback(async () => {
@@ -206,8 +231,13 @@ export default function MedicalRepsScreen() {
       if (requestId !== activityRequestRef.current) return;
       setAssignments(result.items || []);
       setAssignmentHasMore((result.page || 1) < (result.totalPages || 1));
-    } catch (err: any) { setAssignments([]); showToast(err?.message || 'Unable to load portfolio assignments', 'error'); }
-  }, []);
+    } catch (err: any) {
+      if (mountedRef.current && requestId === activityRequestRef.current) {
+        setAssignments([]);
+        showToast(err?.message || 'Unable to load portfolio assignments', 'error');
+      }
+    }
+  }, [showToast]);
 
   const loadAttendance = useCallback(async (mrId: string) => {
     if (!mrId) return;
@@ -220,8 +250,10 @@ export default function MedicalRepsScreen() {
       if (requestId !== activityRequestRef.current) return;
       setAttendanceLogs(result.items || []);
       setAttendanceHasMore((result.page || 1) < (result.totalPages || 1));
-    } catch (err: any) { showToast(err?.message || 'Unable to load attendance records', 'error'); }
-  }, []);
+    } catch (err: any) {
+      if (mountedRef.current && requestId === activityRequestRef.current) showToast(err?.message || 'Unable to load attendance records', 'error');
+    }
+  }, [showToast]);
 
   const loadVisits = useCallback(async (mrId: string) => {
     if (!mrId) return;
@@ -234,8 +266,10 @@ export default function MedicalRepsScreen() {
       if (requestId !== activityRequestRef.current) return;
       setVisits(result.items || []);
       setVisitsHasMore((result.page || 1) < (result.totalPages || 1));
-    } catch (err: any) { showToast(err?.message || 'Unable to load visit records', 'error'); }
-  }, []);
+    } catch (err: any) {
+      if (mountedRef.current && requestId === activityRequestRef.current) showToast(err?.message || 'Unable to load visit records', 'error');
+    }
+  }, [showToast]);
 
   const loadExpenses = useCallback(async (mrId: string) => {
     if (!mrId) return;
@@ -248,8 +282,10 @@ export default function MedicalRepsScreen() {
       if (requestId !== activityRequestRef.current) return;
       setExpenses(result.items || []);
       setExpensesHasMore((result.page || 1) < (result.totalPages || 1));
-    } catch (err: any) { showToast(err?.message || 'Unable to load expense claims', 'error'); }
-  }, []);
+    } catch (err: any) {
+      if (mountedRef.current && requestId === activityRequestRef.current) showToast(err?.message || 'Unable to load expense claims', 'error');
+    }
+  }, [showToast]);
 
   const loadMoreMrActivity = useCallback(async () => {
     if (!selectedMrId || activityLoadingMore) return;
@@ -287,9 +323,11 @@ export default function MedicalRepsScreen() {
         setAssignmentHasMore(nextPage < (result.totalPages || nextPage));
       }
     } catch (err: any) {
-      showToast(err?.message || 'Unable to load more activity', 'error');
+      if (mountedRef.current && requestId === activityRequestRef.current) {
+        showToast(err?.message || 'Unable to load more activity', 'error');
+      }
     } finally {
-      if (requestId === activityRequestRef.current) {
+      if (mountedRef.current && requestId === activityRequestRef.current) {
         setActivityLoadingMore(false);
       }
     }
@@ -299,6 +337,7 @@ export default function MedicalRepsScreen() {
   const handleLoadMoreMrActivity = useInfiniteScrollTrigger(loadMoreMrActivity, activityLoadingMore, activeActivityHasMore);
 
   const loadDashboard = useCallback(async () => {
+    const requestId = ++dashboardRequestRef.current;
     try {
       const now = new Date();
       let from: string | undefined;
@@ -314,8 +353,11 @@ export default function MedicalRepsScreen() {
         from = new Date(now.getFullYear(), q * 3, 1).toISOString();
         to = now.toISOString();
       }
-      setDashboard(await api.getMrDashboard(from, to));
-    } catch (err: any) { showToast(err?.message || 'Unable to load medical representative dashboard', 'error'); }
+      const result = await api.getMrDashboard(from, to);
+      if (mountedRef.current && requestId === dashboardRequestRef.current) setDashboard(result);
+    } catch (err: any) {
+      if (mountedRef.current && requestId === dashboardRequestRef.current) showToast(err?.message || 'Unable to load medical representative dashboard', 'error');
+    }
   }, [dateRange, showToast]);
 
   useEffect(() => {
@@ -344,7 +386,7 @@ export default function MedicalRepsScreen() {
       else if (activeTab === 'visits' && selectedMrId) await loadVisits(selectedMrId);
       else if (activeTab === 'expenses' && selectedMrId) await loadExpenses(selectedMrId);
     } finally {
-      if (refreshId === refreshRequestRef.current) setRefreshing(false);
+      if (mountedRef.current && refreshId === refreshRequestRef.current) setRefreshing(false);
     }
   }, [activeTab, selectedMrId, loadMrs, loadDashboard, loadAssignments, loadAttendance, loadVisits, loadExpenses]);
 
