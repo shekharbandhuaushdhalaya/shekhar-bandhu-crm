@@ -6,7 +6,7 @@ jest.mock('../models/User', () => ({ exists: jest.fn(), findOne: jest.fn(), find
 jest.mock('../models/Firm', () => ({ create: jest.fn() }));
 jest.mock('../models/UserFirm', () => ({ findOne: jest.fn(), findOneAndUpdate: jest.fn(), create: jest.fn(), updateOne: jest.fn() }));
 jest.mock('../models/RefreshSession', () => ({ create: jest.fn(), findOne: jest.fn(), findOneAndUpdate: jest.fn(), updateOne: jest.fn(), find: jest.fn() }));
-jest.mock('../models/Otp', () => ({ findOne: jest.fn(), findOneAndFind: jest.fn(), findOneAndDelete: jest.fn(), findOneAndUpdate: jest.fn(), deleteOne: jest.fn(), updateOne: jest.fn() }));
+jest.mock('../models/Otp', () => ({ findOne: jest.fn(), findOneAndDelete: jest.fn(), findOneAndUpdate: jest.fn(), deleteOne: jest.fn(), updateOne: jest.fn() }));
 jest.mock('../utils/agentTracker', () => ({ trackAgentActivity: jest.fn() }));
 jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next(), getRolePermissions: jest.fn() }));
 jest.mock('../middleware/idempotency', () => (req, res, next) => next());
@@ -43,4 +43,37 @@ describe('authentication route error responses', () => {
     expect(res.body.error).toBe('Unable to complete authentication request');
     expect(res.body.error).not.toContain('database connection');
   });
+  it('stores only a peppered hash for password reset codes and does not expose a reset token', async () => {
+    User.findOne.mockResolvedValue({ _id: 'user-1', email: 'person@example.com' });
+    Otp.findOneAndUpdate.mockResolvedValue({});
+    const res = await request(app)
+      .post('/api/auth/forgot-password')
+      .send({ email: 'PERSON@example.com' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.message).toMatch(/If that email address is registered/);
+    expect(res.body).not.toHaveProperty('resetToken');
+    expect(Otp.findOneAndUpdate).toHaveBeenCalledWith(
+      { phone: 'email:person@example.com' },
+      expect.objectContaining({
+        code: '',
+        codeHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+        attempts: 0,
+        expiresAt: expect.any(Date)
+      }),
+      { upsert: true, new: true }
+    );
+  });
+
+  it('returns the same password-reset response for an unknown email without creating an OTP', async () => {
+    User.findOne.mockResolvedValue(null);
+    const res = await request(app)
+      .post('/api/auth/forgot-password')
+      .send({ email: 'unknown@example.com' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.message).toMatch(/If that email address is registered/);
+    expect(Otp.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
 });
