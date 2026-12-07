@@ -1,5 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const BatchProduction = require('../../models/BatchProduction');
 const ProductionPlan = require('../../models/ProductionPlan');
 const { transferPlanReservations } = require('../../services/productionPlanReservationService');
@@ -2333,11 +2334,1024 @@ router.patch('/:id/cancel', authorize('manufacturing:edit'), validate(schemas.ba
 // GET /api/batch-productions/genealogy/search — Search genealogy by Finished Goods Batch No or Raw Material Batch No
 router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const q = (req.query.q || '').trim();
-    if (!q) return res.status(400).json({ error: 'Search query is required' });
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    if (!q) return res.status(400).json({ error: 'A valid search query is required' });
+    const batchNoPattern = new RegExp('^' + escapeRegex(q) + '
+      .populate('productId', 'name sku')
+      .populate('ingredientsConsumed.rawMaterialId', 'name sku unit')
+      .lean();
+
+    if (fb) {
+      const enrichedIngredients = [];
+      for (const ing of fb.ingredientsConsumed) {
+        const entry = await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean();
+        enrichedIngredients.push({
+          rawMaterialId: ing.rawMaterialId,
+          rawMaterialEntryId: ing.rawMaterialEntryId,
+          qtyConsumed: ing.qtyConsumed,
+          batchNo: ing.batchNo,
+          sourceBatch: entry ? {
+            vendorName: entry.vendorName || 'Direct',
+            purchaseRate: entry.purchaseRate || 0,
+            originalQty: (entry.qty || 0) + ing.qtyConsumed,
+            expiryDate: entry.expiryDate
+          } : null
+        });
+      }
+      return res.json({
+        type: 'batch',
+        data: {
+          batchNo: fb.batchNo,
+          productName: fb.productId ? fb.productId.name : 'Unknown',
+          productSku: fb.productId ? fb.productId.sku : '',
+          status: fb.status,
+          startDate: fb.startDate,
+          endDate: fb.endDate,
+          plannedQty: fb.plannedQty,
+          actualYieldQty: fb.actualYieldQty || 0,
+          wasteQty: fb.wasteQty || 0,
+          wasteReason: fb.wasteReason || '',
+          variancePercent: fb.variancePercent || 0,
+          qcStatus: fb.qcStatus || 'pending',
+          qcParameters: fb.qcParameters || null,
+          ingredients: enrichedIngredients
+        }
+      });
+    }
+
+    // 2. Otherwise, check if it matches a Consumed Raw Material Batch No
+    const matchingBatches = await BatchProduction.find({
+      'ingredientsConsumed.batchNo': { $regex: batchNoPattern }
+    })
+      .populate('productId', 'name sku')
+      .populate('ingredientsConsumed.rawMaterialId', 'name sku unit')
+      .lean();
+
+    if (matchingBatches.length > 0) {
+      const firstMatch = matchingBatches[0];
+      const matchedIng = firstMatch.ingredientsConsumed.find(i => i.batchNo.toLowerCase() === q.toLowerCase());
+      const rmName = matchedIng && matchedIng.rawMaterialId ? matchedIng.rawMaterialId.name : 'Raw Material';
+      const rmSku = matchedIng && matchedIng.rawMaterialId ? matchedIng.rawMaterialId.sku : '';
+      const rmUnit = matchedIng && matchedIng.rawMaterialId ? matchedIng.rawMaterialId.unit : '';
+
+      return res.json({
+        type: 'material_batch',
+        data: {
+          rawMaterialBatchNo: q,
+          rawMaterialName: rmName,
+          rawMaterialSku: rmSku,
+          totalBatchesUsedIn: matchingBatches.length,
+          batches: matchingBatches.map(b => {
+            const ingUsed = b.ingredientsConsumed.find(i => i.batchNo.toLowerCase() === q.toLowerCase());
+            return {
+              batchProductionId: b._id,
+              batchNo: b.batchNo,
+              productName: b.productId ? b.productId.name : 'Unknown',
+              productSku: b.productId ? b.productId.sku : '',
+              status: b.status,
+              totalConsumed: ingUsed ? ingUsed.qtyConsumed : 0,
+              unit: rmUnit
+            };
+          })
+        }
+      });
+    }
+
+    return res.status(404).json({ error: `No genealogy record found matching batch number "${q}"` });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/batch-productions/:id/genealogy — Full genealogy with raw material entry details
+router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) => {
+  try {
+    const batch = await BatchProduction.findById(req.params.id)
+      .populate('productId', 'name sku')
+      .populate('ingredientsConsumed.rawMaterialId', 'name sku unit')
+      .lean();
+
+    if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
+
+    const enrichedIngredients = [];
+    for (const ing of batch.ingredientsConsumed) {
+      const entry = await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean();
+      enrichedIngredients.push({
+        rawMaterialId: ing.rawMaterialId,
+        rawMaterialEntryId: ing.rawMaterialEntryId,
+        qtyConsumed: ing.qtyConsumed,
+        batchNo: ing.batchNo,
+        sourceBatch: entry ? {
+          vendorName: entry.vendorName || 'Direct',
+          purchaseRate: entry.purchaseRate || 0,
+          originalQty: (entry.qty || 0) + ing.qtyConsumed,
+          expiryDate: entry.expiryDate
+        } : null
+      });
+    }
+
+    res.json({
+      batchNo: batch.batchNo,
+      productName: batch.productId ? batch.productId.name : 'Unknown',
+      productSku: batch.productId ? batch.productId.sku : '',
+      status: batch.status,
+      startDate: batch.startDate,
+      endDate: batch.endDate,
+      plannedQty: batch.plannedQty,
+      actualYieldQty: batch.actualYieldQty || 0,
+      wasteQty: batch.wasteQty || 0,
+      wasteReason: batch.wasteReason || '',
+      variancePercent: batch.variancePercent || 0,
+      qcStatus: batch.qcStatus || 'pending',
+      qcParameters: batch.qcParameters || null,
+      ingredients: enrichedIngredients
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/batch-productions/:id/bmr-report — System-generated internal batch manufacturing record.
+router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) => {
+  try {
+    const batch = await BatchProduction.findById(req.params.id)
+      .populate('productId')
+      .populate('ingredientsConsumed.rawMaterialId')
+      .lean();
+    if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
+    const batchVerificationQr = await createBatchVerificationQr(batch);
+
+    const RawMaterialEntry = require('../../models/RawMaterialEntry');
+    const SystemSettings = require('../../models/SystemSettings');
+    const LineClearance = require('../../models/LineClearance');
+    const RetentionSample = require('../../models/RetentionSample');
+    const MaterialDispensing = require('../../models/MaterialDispensing');
+    const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
+    const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
+    const DeviationCapa = require('../../models/DeviationCapa');
+    const settings = await SystemSettings.findOne().lean() || {};
+    const [lineClearance, retentionSamples, dispensingRecords, qualitySpecification, openQcDeviations] = await Promise.all([
+      LineClearance.find({ batchId: batch._id }).lean(),
+      RetentionSample.find({ batchId: batch._id }).lean(),
+      MaterialDispensing.find({ batchId: batch._id }).sort({ stageIndex: 1, dispensedAt: 1 }).lean(),
+      batch.qcSpecificationId ? ProductQualitySpecification.findById(batch.qcSpecificationId).lean() : Promise.resolve(null),
+      DeviationCapa.find({ batchId: batch._id, deviationType: 'qc_failure', status: { $ne: 'closed' } }).lean()
+    ]);
+
+    const enrichedIngredients = [];
+    const unverifiedIngredients = [];
+    const missingPharmacopoeiaReferences = [];
+    for (const ing of (batch.ingredientsConsumed || [])) {
+      const entry = ing.rawMaterialEntryId ? await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean() : null;
+      const rm = ing.rawMaterialId || {};
+      let pharmacopoeiaEntry = null;
+      if (rm.name) {
+        const escapedName = rm.name.trim().replace(/[.*+?^{}()|[\]\\]/g, '\\$&');
+        const escapedBot = (rm.botanicalName || '').trim().replace(/[.*+?^{}()|[\]\\]/g, '\\$&');
+        const searchConds = [{ ayurvedicName: new RegExp('^' + escapedName + '$', 'i') }];
+        if (escapedBot) searchConds.push({ botanicalName: new RegExp('^' + escapedBot + '$', 'i') });
+        pharmacopoeiaEntry = await PharmacopoeiaEntry.findOne({ $or: searchConds }).lean();
+      }
+      const referenceVerified = Boolean(pharmacopoeiaEntry && pharmacopoeiaEntry.verified === true);
+      if (!pharmacopoeiaEntry) {
+        missingPharmacopoeiaReferences.push({ rawMaterialId: rm._id || ing.rawMaterialId || null, name: rm.name || null });
+      } else if (!referenceVerified) {
+        unverifiedIngredients.push({
+          rawMaterialId: rm._id || ing.rawMaterialId || null,
+          name: rm.name || null,
+          botanicalName: pharmacopoeiaEntry.botanicalName || rm.botanicalName || null,
+          monographRef: pharmacopoeiaEntry.monographRef || rm.monographRef || null,
+          source: pharmacopoeiaEntry.source || null
+        });
+      }
+      const purchaseRate = entry && Number.isFinite(Number(entry.purchaseRate)) ? Number(entry.purchaseRate) : null;
+      enrichedIngredients.push({
+        name: rm.name || null,
+        botanicalName: rm.botanicalName || (referenceVerified ? pharmacopoeiaEntry.botanicalName : null),
+        partUsed: rm.partUsed || (referenceVerified ? pharmacopoeiaEntry.partUsed || null : null),
+        pharmacopoeialStandard: rm.pharmacopoeialStandard || (referenceVerified ? pharmacopoeiaEntry.pharmacopoeialStandard || null : null),
+        monographRef: rm.monographRef || (referenceVerified ? pharmacopoeiaEntry.monographRef || null : null),
+        pharmacopoeiaReference: pharmacopoeiaEntry ? {
+          source: pharmacopoeiaEntry.source || null,
+          verified: referenceVerified,
+          standard: referenceVerified ? pharmacopoeiaEntry.pharmacopoeialStandard || null : null,
+          monographRef: pharmacopoeiaEntry.monographRef || null
+        } : null,
+        isScheduleE1: rm.isScheduleE1 === true,
+        code: rm.sku || rm.code || null,
+        rawMaterialId: rm._id || ing.rawMaterialId || null,
+        rawMaterialEntryId: ing.rawMaterialEntryId || null,
+        stockLotNo: entry ? entry.batchNo || null : ing.batchNo || null,
+        batchNo: ing.batchNo || (entry ? entry.batchNo || null : null),
+        qtyConsumed: Number.isFinite(Number(ing.qtyConsumed)) ? Number(ing.qtyConsumed) : null,
+        qtyWasted: Number.isFinite(Number(ing.qtyWasted)) ? Number(ing.qtyWasted) : 0,
+        wastageReason: ing.wastageReason || null,
+        unit: rm.unit || null,
+        purchaseRate,
+        itemCost: purchaseRate === null ? null : Number((Number(ing.qtyConsumed || 0) * purchaseRate).toFixed(2)),
+        stageIndex: ing.stageIndex ?? null,
+        dispensingNo: ing.dispensingNo || null
+      });
+    }
+
+    const product = batch.productId || null;
+    const yieldProdIds = new Set();
+    (batch.plannedYields || []).forEach(y => { if (y.productId) yieldProdIds.add(y.productId.toString()); });
+    (batch.yields || []).forEach(y => { if (y.productId) yieldProdIds.add(y.productId.toString()); });
+    const yieldProducts = yieldProdIds.size > 0
+      ? await Product.find({ _id: { $in: [...yieldProdIds] } }).select('name size sku category').lean()
+      : [];
+    const yieldProdMap = {};
+    yieldProducts.forEach(p => { yieldProdMap[p._id.toString()] = p; });
+
+    const mandatoryQcTests = qualitySpecification && qualitySpecification.status === 'approved'
+      ? (qualitySpecification.tests || []).filter(test => test.mandatory !== false)
+      : [];
+    const qcTests = batch.qcTests || [];
+    const qcTestsByCode = new Map(qcTests.map(test => [String(test.code || '').trim().toLowerCase(), test]));
+    const missingEvidence = [];
+    if (!batch.bomSnapshot || !Array.isArray(batch.bomSnapshot.ingredients) || batch.bomSnapshot.ingredients.length === 0) {
+      missingEvidence.push('Pinned batch formula snapshot is missing');
+    }
+    if (!batch.bmrApprovedBy || !batch.bmrApprovedByName || !batch.bmrApprovedAt) missingEvidence.push('Pre-execution BMR approval identity or timestamp is missing');
+    missingEvidence.push(...getMaterialGenealogyIssues(batch, dispensingRecords));
+    if (missingPharmacopoeiaReferences.length) missingEvidence.push('One or more consumed materials lack a pharmacopoeia reference record');
+    if (unverifiedIngredients.length) missingEvidence.push('One or more pharmacopoeia references are not verified');
+    if (!batch.stages || batch.stages.length === 0) missingEvidence.push('Manufacturing stage execution records are missing');
+    else {
+      for (const stage of batch.stages) {
+        if (!['completed', 'skipped'].includes(stage.status)) missingEvidence.push('Stage is not completed or formally skipped: ' + stage.name);
+        if (stage.status === 'completed' && (!stage.performedBy || !stage.performedByName)) missingEvidence.push('Stage operator identity is missing: ' + stage.name);
+        if (stage.status === 'completed' && (!stage.equipmentId || stage.equipmentCalibrationStatus !== 'valid')) missingEvidence.push('Verified equipment calibration evidence is missing: ' + stage.name);
+        if (['completed', 'skipped'].includes(stage.status) &&
+          (!stage.performedBy || !stage.verifiedBy || !stage.verifiedAt ||
+            String(stage.performedBy) === String(stage.verifiedBy))) {
+          missingEvidence.push('Independent four-eye stage verification is missing: ' + stage.name);
+        }
+        if (stage.status === 'skipped' && !String(stage.notes || '').trim()) missingEvidence.push('Documented reason for skipped stage is missing: ' + stage.name);
+        if (stage.status === 'completed' && !stage.operatorTrainingRecordId) missingEvidence.push('Operator training evidence is missing: ' + stage.name);
+      }
+    }
+    for (const phase of ['manufacturing', 'filling', 'packing']) {
+      const verifiedClearance = lineClearance.some(record => record.phase === phase && record.cleared === true &&
+        record.submittedBy && record.verifiedBy && String(record.submittedBy) !== String(record.verifiedBy) &&
+        record.verifiedAt && record.clearedBy && record.clearedAt && record.checklist &&
+        record.checklist.equipmentCleaned && record.checklist.previousMaterialsRemoved &&
+        record.checklist.previousLabelsDocumentsRemoved && record.checklist.areaVisuallyInspected);
+      if (!verifiedClearance) missingEvidence.push('Verified ' + phase + ' line-clearance record is missing or incomplete');
+    }
+    if (!qualitySpecification || qualitySpecification.status !== 'approved' ||
+      String(qualitySpecification.productId) !== String(product ? product._id : batch.productId) ||
+      !qualitySpecification.approvedBy || !qualitySpecification.approvedAt ||
+      (qualitySpecification.effectiveDate && new Date(qualitySpecification.effectiveDate) > new Date())) {
+      missingEvidence.push('Effective, approved product-specific quality specification is missing');
+    }
+    if (!mandatoryQcTests.length) missingEvidence.push('Approved quality specification has no mandatory test requirements');
+    for (const specTest of mandatoryQcTests) {
+      const recorded = qcTestsByCode.get(String(specTest.code || '').trim().toLowerCase());
+      if (!recorded) missingEvidence.push('Mandatory finished-product QC test is not recorded: ' + specTest.code);
+      else if (!['pass', 'fail'].includes(String(recorded.status || '').toLowerCase()) ||
+        !recorded.testedBy || !recorded.testedByName || !recorded.testedAt ||
+        ((recorded.result === undefined || recorded.result === null || String(recorded.result).trim() === '') &&
+          (recorded.numericResult === undefined || recorded.numericResult === null))) {
+        missingEvidence.push('Finished-product QC test evidence is incomplete: ' + specTest.code);
+      }
+    }
+    if (batch.qcStatus !== 'approved') missingEvidence.push('Finished-product QC approval is not recorded');
+    if ((batch.qcTests || []).some(test => String(test.status || '').toLowerCase() === 'fail')) missingEvidence.push('One or more finished-product QC tests have failed');
+    if (!batch.releasedBy || !batch.releasedByName || !batch.releasedAt) missingEvidence.push('Independent finished-batch QA release is missing');
+    if (batch.actualYieldQty === undefined || batch.actualYieldQty === null) missingEvidence.push('Actual batch yield is not recorded');
+    if (Number(batch.wasteQty || 0) > 0 && !batch.wasteReason) missingEvidence.push('Recorded production wastage has no reason');
+    missingEvidence.push(...getRetentionSampleIssues(batch, retentionSamples));
+    missingEvidence.push(...getPackagingReconciliationIssues(batch, dispensingRecords));
+    for (const deviation of openQcDeviations) {
+      missingEvidence.push('Open QC failure Deviation/CAPA must be independently verified and closed before release: ' + deviation.deviationNo);
+    }
+    const hasUnverifiedReferences = unverifiedIngredients.length > 0;
+    const bmrComplete = missingEvidence.length === 0;
+    res.json({
+      documentType: 'system_generated_batch_manufacturing_record',
+      title: 'BATCH MANUFACTURING RECORD — INTERNAL SYSTEM-GENERATED RECORD',
+      notice: 'This is an internal system-generated batch record, not an official statutory form, government certificate, GMP certificate, or regulatory approval. Completeness reflects only evidence currently recorded in this system.',
+      officialStatutoryForm: false,
+      documentStatus: bmrComplete ? 'READY_FOR_QA_REVIEW' : 'DRAFT_INCOMPLETE',
+      bmrComplete,
+      missingEvidence,
+      generatedAt: new Date().toISOString(),
+      batchNo: batch.batchNo || null,
+      batchVerificationQr,
+      hasUnverifiedReferences,
+      unverifiedIngredients,
+      missingPharmacopoeiaReferences,
+      organizationDetails: {
+        firmName: settings.firmName || null,
+        firmAddress: settings.firmAddress || null,
+        manufacturingLicenseNo: settings.manufacturingLicenseNo || null,
+        gmpCertificateNo: settings.gmpCertificateNo || null,
+        stateUtCode: settings.stateUtCode || null
+      },
+      productDetails: {
+        name: product ? product.name || null : null,
+        sku: product ? product.sku || null : null,
+        price: product && product.price !== undefined ? product.price : null,
+        size: product ? product.size || null : null,
+        category: product ? product.category || null : null
+      },
+      plannedQty: batch.plannedQty ?? null,
+      actualYieldQty: batch.actualYieldQty ?? null,
+      mfgDate: batch.mfgDate || null,
+      expiryDate: batch.expiryDate || null,
+      shelfLifeMonths: batch.shelfLifeMonths ?? null,
+      bmrApproval: {
+        userId: batch.bmrApprovedBy || null,
+        name: batch.bmrApprovedByName || null,
+        approvedAt: batch.bmrApprovedAt || null
+      },
+      independentQaRelease: batch.releasedBy && batch.releasedByName && batch.releasedAt
+        ? { userId: batch.releasedBy, name: batch.releasedByName, releasedAt: batch.releasedAt }
+        : null,
+      plannedYields: (batch.plannedYields || []).map(y => ({
+        productId: y.productId ? y.productId.toString() : null,
+        plannedQty: y.plannedQty ?? null,
+        size: y.size || (y.productId ? (yieldProdMap[y.productId.toString()]?.size || null) : null),
+        productName: y.productId ? (yieldProdMap[y.productId.toString()]?.name || null) : null
+      })),
+      yields: (batch.yields || []).map(y => ({
+        productId: y.productId ? y.productId.toString() : null,
+        actualYieldQty: y.actualYieldQty ?? null,
+        packing: y.packing ?? null,
+        size: y.size || (y.productId ? (yieldProdMap[y.productId.toString()]?.size || null) : null),
+        productName: y.productId ? (yieldProdMap[y.productId.toString()]?.name || null) : null
+      })),
+      wasteQty: batch.wasteQty ?? null,
+      wasteReason: batch.wasteReason || null,
+      variancePercent: batch.variancePercent ?? null,
+      batchStatus: batch.status || null,
+      startDate: batch.startDate || null,
+      endDate: batch.endDate || null,
+      qcNotes: batch.qcNotes || null,
+      qcPassedBy: batch.qcPassedBy || null,
+      qcStatus: batch.qcStatus || null,
+      qcParameters: batch.qcParameters || null,
+      qcSpecification: qualitySpecification ? {
+        id: qualitySpecification._id,
+        version: qualitySpecification.specificationVersion || null,
+        status: qualitySpecification.status || null,
+        approvedBy: qualitySpecification.approvedBy || null,
+        approvedAt: qualitySpecification.approvedAt || null
+      } : null,
+      qcTests,
+      rawMaterialCost: batch.rawMaterialCost ?? null,
+      overheadCost: batch.overheadCost ?? null,
+      unitProductionCost: batch.unitProductionCost ?? null,
+      stages: batch.stages || [],
+      ingredients: enrichedIngredients,
+      bomSnapshot: batch.bomSnapshot || null,
+      materialDispensingRecords: dispensingRecords || [],
+      lineClearance: lineClearance || [],
+      labelReconciliation: batch.labelReconciliation || [],
+      retentionSamples: retentionSamples || []
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/batch-productions/:id/coa — evidence-based internal QC summary, never an official certificate.
+router.get('/:id/coa', authorize('manufacturing:view'), async (req, res) => {
+  try {
+    const batch = await BatchProduction.findById(req.params.id).populate('productId').lean();
+    if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
+    const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
+    const product = batch.productId || {};
+    const approvedSpec = batch.qcSpecificationId
+      ? await ProductQualitySpecification.findById(batch.qcSpecificationId).lean()
+      : null;
+    const now = new Date();
+    const specMatchesProduct = Boolean(approvedSpec &&
+      String(approvedSpec.productId) === String(product._id || batch.productId));
+    const specApproved = Boolean(specMatchesProduct && approvedSpec.status === 'approved' &&
+      approvedSpec.approvedBy && approvedSpec.approvedAt &&
+      (!approvedSpec.effectiveDate || new Date(approvedSpec.effectiveDate) <= now));
+    const requiredTests = specApproved && Array.isArray(approvedSpec.tests)
+      ? approvedSpec.tests.filter(test => test.mandatory !== false)
+      : [];
+    const recordedTests = Array.isArray(batch.qcTests) ? batch.qcTests : [];
+    const recordedByCode = new Map(recordedTests.map(test => [String(test.code || '').trim().toLowerCase(), test]));
+    const requiredResults = requiredTests.map(specTest => {
+      const recorded = recordedByCode.get(String(specTest.code || '').trim().toLowerCase());
+      if (!recorded) return {
+        code: specTest.code, parameter: specTest.name, category: specTest.category || '',
+        specification: specTest.specification || '', methodReference: specTest.methodReference || '',
+        unit: specTest.unit || '', result: null, numericResult: null, status: 'NOT_RECORDED',
+        testedBy: null, testedByUser: null, testedAt: null, remarks: ''
+      };
+      return {
+        code: recorded.code, parameter: recorded.name, category: recorded.category || specTest.category || '',
+        specification: specTest.specification || '', methodReference: specTest.methodReference || recorded.methodReference || '',
+        result: recorded.result === undefined ? null : recorded.result,
+        numericResult: recorded.numericResult === undefined ? null : recorded.numericResult,
+        unit: recorded.unit || specTest.unit || '',
+        status: String(recorded.status || 'not_tested').toLowerCase(),
+        testedBy: recorded.testedByName || null, testedByUser: recorded.testedBy || null,
+        testedAt: recorded.testedAt || null, remarks: recorded.remarks || ''
+      };
+    });
+    const requiredCodes = new Set(requiredTests.map(test => String(test.code || '').trim().toLowerCase()));
+    const additionalResults = Array.from(recordedByCode.values())
+      .filter(test => !requiredCodes.has(String(test.code || '').trim().toLowerCase()))
+      .map(test => ({
+        code: test.code, parameter: test.name, category: test.category || '',
+        specification: test.specification || '', methodReference: test.methodReference || '',
+        result: test.result === undefined ? null : test.result,
+        numericResult: test.numericResult === undefined ? null : test.numericResult,
+        unit: test.unit || '', status: String(test.status || 'not_tested').toLowerCase(),
+        testedBy: test.testedByName || null, testedByUser: test.testedBy || null,
+        testedAt: test.testedAt || null, remarks: test.remarks || ''
+      }));
+    const testResults = requiredResults.concat(additionalResults);
+    const missingEvidence = [];
+    if (!approvedSpec || !specMatchesProduct || !specApproved) {
+      missingEvidence.push('An effective, approved product-specific quality specification with approval identity and timestamp is required');
+    }
+    if (specApproved && requiredTests.length === 0) {
+      missingEvidence.push('The approved quality specification contains no mandatory test requirements');
+    }
+    if (!testResults.length) missingEvidence.push('No specification-linked batch QC test results are recorded');
+    for (const test of requiredResults) {
+      const hasResult = test.result !== null && test.result !== undefined && String(test.result).trim() !== '';
+      if (test.status === 'NOT_RECORDED') missingEvidence.push('Required QC test not recorded: ' + test.code);
+      else if (!hasResult && (test.numericResult === null || test.numericResult === undefined)) missingEvidence.push('QC result value is missing: ' + test.code);
+      if (!['pass', 'fail'].includes(test.status)) missingEvidence.push('QC disposition is incomplete: ' + test.code);
+      if (!test.testedBy || !test.testedByUser || !test.testedAt) missingEvidence.push('QC tester identity or timestamp is missing: ' + test.code);
+    }
+    if (!batch.qcPassedBy || !batch.qcPassedByUser) missingEvidence.push('Identified QC analyst disposition is missing');
+    if (batch.qcStatus !== 'approved') missingEvidence.push('Batch QC disposition is not recorded as approved');
+    if (!batch.releasedBy || !batch.releasedByName || !batch.releasedAt) missingEvidence.push('Independent finished-batch QA release evidence is missing');
+    const hasFailedTest = testResults.some(test => test.status === 'fail') || batch.qcStatus === 'rejected';
+    const mandatoryTestsPassed = requiredResults.length > 0 && requiredResults.every(test => test.status === 'pass');
+    const qcEvidenceReady = specApproved && requiredTests.length > 0 && mandatoryTestsPassed &&
+      Boolean(batch.qcPassedBy && batch.qcPassedByUser) && batch.qcStatus === 'approved';
+    const qaReleaseRecorded = Boolean(batch.releasedBy && batch.releasedByName && batch.releasedAt);
+    const overallResult = hasFailedTest ? 'REJECTED' : (qcEvidenceReady && qaReleaseRecorded ? 'PASS' : 'PENDING');
+    res.json({
+      documentType: 'system_generated_qc_summary',
+      title: 'BATCH QC TEST SUMMARY — NOT A CERTIFICATE OF ANALYSIS',
+      notice: 'System-generated internal QC summary only. It is not a statutory Certificate of Analysis, laboratory certificate, government-issued certificate, or market-release authorisation.',
+      officialCertificate: false,
+      requiresAuthorisedQASignature: true,
+      documentStatus: hasFailedTest ? 'REJECTED' : (qcEvidenceReady ? (qaReleaseRecorded ? 'RELEASE_RECORDED' : 'READY_FOR_QA_REVIEW') : 'INCOMPLETE'),
+      overallResult,
+      qcEvidenceReady,
+      qaReleaseRecorded,
+      missingEvidence,
+      batchDetails: {
+        batchNo: batch.batchNo || null,
+        productName: product.name || null,
+        productSku: product.sku || null,
+        plannedQuantity: batch.plannedQty ?? null,
+        actualYieldQuantity: batch.actualYieldQty ?? null,
+        manufacturingDate: batch.mfgDate || null,
+        expiryDate: batch.expiryDate || null,
+        specificationId: batch.qcSpecificationId || null,
+        specificationVersion: specApproved ? approvedSpec.specificationVersion : null,
+        pharmacopoeialStandard: specApproved ? approvedSpec.pharmacopoeialStandard : null,
+        monographReference: specApproved ? approvedSpec.monographReference || null : null
+      },
+      testResults,
+      recordedQcDisposition: batch.qcStatus || null,
+      qcAnalyst: batch.qcPassedBy ? { name: batch.qcPassedBy, userId: batch.qcPassedByUser || null } : null,
+      independentQaRelease: qaReleaseRecorded
+        ? { userId: batch.releasedBy, name: batch.releasedByName, releasedAt: batch.releasedAt }
+        : null,
+      generatedAt: new Date().toISOString()
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PATCH /api/batch-productions/:id/documents — Add a supporting document
+router.patch('/:id/documents', authorize('manufacturing:edit'), validate(schemas.batchDocumentAddSchema), idempotency, async (req, res) => {
+  try {
+    const { name, url } = req.body;
+    if (!name || !url) return res.status(400).json({ error: 'Document name and url are required' });
+
+    const batch = await BatchProduction.findById(req.params.id);
+    if (!batch) return res.status(404).json({ error: 'Batch not found' });
+
+    const { getRenamedFilename, appendDocument } = require('../../utils/documentHelper');
+    const cleanDocName = getRenamedFilename(name, 'batch', batch.batchNo || batch._id);
+    const updatedBatch = await appendDocument(BatchProduction, req.params.id, cleanDocName, url);
+
+    res.json(updatedBatch);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/batch-productions/:id/documents — Remove a supporting document
+router.delete('/:id/documents', authorize('manufacturing:edit'), validate(schemas.batchDocumentRemoveSchema), idempotency, async (req, res) => {
+  try {
+    const { url } = req.body;
+    if (!url) return res.status(400).json({ error: 'Document URL is required' });
+
+    const { removeDocument } = require('../../utils/documentHelper');
+    const updatedBatch = await removeDocument(BatchProduction, req.params.id, url);
+
+    res.json(updatedBatch);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/batch-productions/analytics/yield-variance — Yield vs Planned Variance Dashboard
+router.get('/analytics/yield-variance', authorize('manufacturing:view'), async (req, res) => {
+  try {
+    const batches = await BatchProduction.find({ status: { $in: ['released', 'completed', 'qc_passed'] } })
+      .populate('productId', 'name sku')
+      .sort({ endDate: -1 })
+      .lean();
+
+    let totalPlanned = 0;
+    let totalActual = 0;
+    const batchMetrics = batches.map(b => {
+      const planned = b.plannedQty || 1;
+      const actual = b.actualYieldQty !== null && b.actualYieldQty !== undefined ? b.actualYieldQty : planned;
+      const yieldEfficiency = Number(((actual / planned) * 100).toFixed(1));
+      const processLossPercent = Number((((planned - actual) / planned) * 100).toFixed(1));
+
+      totalPlanned += planned;
+      totalActual += actual;
+
+      return {
+        _id: b._id,
+        batchNo: b.batchNo,
+        productName: b.productId ? b.productId.name : 'Unknown Product',
+        plannedQty: planned,
+        actualYieldQty: actual,
+        varianceQty: actual - planned,
+        yieldEfficiencyPercent: yieldEfficiency,
+        processLossPercent: Math.max(0, processLossPercent),
+        qcStatus: b.qcStatus || 'pending',
+        unitProductionCost: b.unitProductionCost || 0
+      };
+    });
+
+    const averageYieldEfficiency = totalPlanned > 0 ? Number(((totalActual / totalPlanned) * 100).toFixed(1)) : 100;
+
+    res.json({
+      averageYieldEfficiencyPercent: averageYieldEfficiency,
+      totalBatchesAnalyzed: batches.length,
+      batchMetrics
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ─── FEATURE 10: Packing Material Reconciliation & Schedule T Audit ───
+
+// POST /api/batch-productions/:id/label-reconciliation — Submit packaging reconciliation for independent verification.
+router.post('/:id/label-reconciliation', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+  try {
+    const { items } = req.body;
+    const batch = await BatchProduction.findById(req.params.id);
+    if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
+    if (batch.releasedBy || ['cancelled', 'rejected'].includes(batch.status)) {
+      return res.status(409).json({ error: 'Released, cancelled or rejected batch packaging records cannot be changed' });
+    }
+    if (!req.user || !req.user.id || !req.user.name) {
+      return res.status(401).json({ error: 'Authenticated packaging reconciliation operator identity is required' });
+    }
+    if (!batch.bomSnapshot || !Array.isArray(batch.bomSnapshot.ingredients)) {
+      return res.status(409).json({ error: 'A pinned batch formula snapshot is required for packaging reconciliation' });
+    }
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: 'Reconciliation items array is required' });
+    }
+    const packagingIds = new Set(batch.bomSnapshot.ingredients
+      .filter(ingredient => ingredient.itemType === 'packaging')
+      .map(ingredient => String(ingredient.rawMaterialId)));
+    const submittedIds = new Set();
+    const reconciledItems = [];
+    for (const item of items) {
+      const rawMaterialId = String(item.rawMaterialId || '');
+      if (!rawMaterialId || !packagingIds.has(rawMaterialId)) {
+        return res.status(400).json({ error: 'Only packaging materials present in the pinned batch formula can be reconciled', rawMaterialId });
+      }
+      if (submittedIds.has(rawMaterialId) || (batch.labelReconciliation || []).some(existing => String(existing.rawMaterialId) === rawMaterialId)) {
+        return res.status(409).json({ error: 'Packaging material already has a reconciliation record; use a controlled correction workflow instead of overwriting it', rawMaterialId });
+      }
+      submittedIds.add(rawMaterialId);
+      const issued = (batch.ingredientsConsumed || [])
+        .filter(consumed => String(consumed.rawMaterialId) === rawMaterialId && Boolean(consumed.dispensingNo))
+        .reduce((sum, consumed) => sum + Number(consumed.qtyConsumed || 0), 0);
+      if (issued <= 0) {
+        return res.status(409).json({ error: 'Packaging material must have independently verified dispensing before reconciliation', rawMaterialId });
+      }
+      const used = Number(item.qtyUsed);
+      const damaged = Number(item.qtyDamaged || 0);
+      const returned = Number(item.qtyReturnedToStore || 0);
+      if (![used, damaged, returned].every(Number.isFinite) || used < 0 || damaged < 0 || returned < 0) {
+        return res.status(400).json({ error: 'Used, damaged and returned quantities must be valid non-negative numbers', rawMaterialId });
+      }
+      if (used + damaged + returned > issued + 0.0001) {
+        return res.status(400).json({ error: 'Accounted packaging quantity cannot exceed independently verified issued quantity', rawMaterialId, issued });
+      }
+      const material = await RawMaterial.findById(rawMaterialId).lean();
+      if (!material) return res.status(404).json({ error: 'Packaging material not found', rawMaterialId });
+      reconciledItems.push({
+        rawMaterialId,
+        name: material.name,
+        qtyIssued: Number(issued.toFixed(4)),
+        qtyUsed: Number(used.toFixed(4)),
+        qtyDamaged: Number(damaged.toFixed(4)),
+        qtyReturnedToStore: Number(returned.toFixed(4)),
+        unaccountedQty: Number(Math.max(0, issued - used - damaged - returned).toFixed(4)),
+        discrepancyPct: Number((Math.max(0, issued - used - damaged - returned) / issued * 100).toFixed(2)),
+        discrepancyFlagged: issued - used - damaged - returned > 0.01,
+        auditStatus: 'pending',
+        reconciled: false,
+        reconciledBy: req.user.id,
+        reconciledByName: req.user.name,
+        reconciledAt: new Date(),
+        discrepancyNote: String(item.discrepancyNote || '').trim()
+      });
+    }
+    batch.labelReconciliation = (batch.labelReconciliation || []).concat(reconciledItems);
+    await batch.save();
+    res.status(201).json({
+      success: true,
+      batchId: batch._id,
+      overallAuditStatus: 'PENDING_INDEPENDENT_VERIFICATION',
+      reconciledItems: batch.labelReconciliation
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PATCH /api/batch-productions/:id/label-reconciliation/:itemId/verify — Independent verification of packaging reconciliation.
+router.patch('/:id/label-reconciliation/:itemId/verify', authorize('manufacturing:complete'), idempotency, async (req, res) => {
+  try {
+    const batch = await BatchProduction.findById(req.params.id);
+    if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
+    if (batch.releasedBy) return res.status(409).json({ error: 'Released batch packaging reconciliation is immutable' });
+    if (!req.user || !req.user.id || !req.user.name) {
+      return res.status(401).json({ error: 'Authenticated independent verifier identity is required' });
+    }
+    const item = (batch.labelReconciliation || []).id(req.params.itemId);
+    if (!item) return res.status(404).json({ error: 'Packaging reconciliation item not found' });
+    if (item.reconciled && item.auditStatus !== 'pending') {
+      return res.status(409).json({ error: 'Packaging reconciliation has already been independently verified' });
+    }
+    if (String(item.reconciledBy) === String(req.user.id)) {
+      return res.status(409).json({ error: 'The reconciliation operator cannot independently verify the same record' });
+    }
+    const issued = Number(item.qtyIssued || 0);
+    const accounted = Number(item.qtyUsed || 0) + Number(item.qtyDamaged || 0) + Number(item.qtyReturnedToStore || 0);
+    if (!Number.isFinite(issued) || issued <= 0 || accounted > issued + 0.0001) {
+      return res.status(409).json({ error: 'Packaging reconciliation quantities are invalid and cannot be verified' });
+    }
+    const unaccounted = Math.max(0, issued - accounted);
+    const flagged = unaccounted > 0.01;
+    const discrepancyNote = String(req.body.discrepancyNote || item.discrepancyNote || '').trim();
+    if (flagged && !discrepancyNote) {
+      return res.status(400).json({ error: 'A discrepancy investigation note is required when packaging quantity remains unaccounted' });
+    }
+    item.unaccountedQty = Number(unaccounted.toFixed(4));
+    item.discrepancyPct = Number((unaccounted / issued * 100).toFixed(2));
+    item.discrepancyFlagged = flagged;
+    item.auditStatus = flagged ? 'flagged' : 'passed';
+    item.reconciled = true;
+    item.verifiedBy = req.user.id;
+    item.verifiedByName = req.user.name;
+    item.verifiedAt = new Date();
+    item.discrepancyNote = discrepancyNote;
+    if (flagged) {
+      batch.deviations.push({
+        type: 'process_loss',
+        description: 'Packaging material reconciliation discrepancy on batch ' + batch.batchNo + ' for material ' + item.name,
+        detectedAt: new Date(),
+        status: 'open'
+      });
+      if (req.io) req.io.emit('quality_alert', {
+        type: 'label_reconciliation_discrepancy', batchId: batch._id, batchNo: batch.batchNo
+      });
+    }
+    await batch.save();
+    res.json({
+      success: true,
+      batchId: batch._id,
+      auditStatus: item.auditStatus,
+      reconciled: item.reconciled,
+      verifiedBy: item.verifiedByName,
+      verifiedAt: item.verifiedAt
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/batch-productions/:id/label-reconciliation-report — Internal packaging reconciliation record
+router.get('/:id/label-reconciliation-report', authorize('manufacturing:view'), async (req, res) => {
+  try {
+    const batch = await BatchProduction.findById(req.params.id).populate('productId', 'name sku').lean();
+    if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
+    const SystemSettings = require('../../models/SystemSettings');
+    const settings = await SystemSettings.findOne().lean() || {};
+    const items = batch.labelReconciliation || [];
+    const hasFlagged = items.some(item => item.discrepancyFlagged || item.auditStatus === 'flagged');
+    const allReconciled = items.length > 0 && items.every(item => item.reconciled && item.auditStatus === 'passed');
+    res.json({
+      documentType: 'INTERNAL_PACKAGING_MATERIAL_RECONCILIATION',
+      title: 'Packaging Material Reconciliation Record',
+      notice: 'System-generated internal record. It is not an official AYUSH, Schedule T, government, or regulatory audit certificate.',
+      officialRegulatoryReport: false,
+      firmDetails: {
+        name: settings.firmName || null, address: settings.firmAddress || null,
+        manufacturingLicenseNo: settings.manufacturingLicenseNo || null,
+        gmpCertificateNo: settings.gmpCertificateNo || null
+      },
+      batchDetails: {
+        batchNo: batch.batchNo || null, productName: batch.productId ? batch.productId.name : null,
+        status: batch.status || null, manufacturingDate: batch.mfgDate || null, expiryDate: batch.expiryDate || null
+      },
+      auditSummary: {
+        totalPackagingItems: items.length,
+        auditResult: hasFlagged ? 'FLAGGED_REQUIRES_INVESTIGATION' : (allReconciled ? 'RECONCILED' : 'INCOMPLETE'),
+        maxDiscrepancyPct: items.length > 0 ? Math.max(...items.map(item => item.discrepancyPct || 0)) : null
+      },
+      reconciliationItems: items
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ─── FEATURE 12: Job-Work & Loan-License Manufacturing Module ───
+
+// GET /api/batch-productions/job-work-summary — Ledger summary of outsourcing job work
+router.get('/job-work-summary', authorize('manufacturing:view'), async (req, res) => {
+  try {
+    const jobBatches = await BatchProduction.find({ productionType: 'job_work' })
+      .populate('jobWorkerId', 'name phone vendorType')
+      .populate('productId', 'name')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    let totalJobWorkCharges = 0;
+    let totalDispatched = 0;
+    let totalReceived = 0;
+
+    const summaryList = jobBatches.map(b => {
+      totalJobWorkCharges += (b.jobWorkCharges || 0);
+      totalDispatched += (b.expectedYieldQty || b.plannedQty || 0);
+      totalReceived += (b.receivedYieldQty || 0);
+
+      return {
+        _id: b._id,
+        batchNo: b.batchNo,
+        productName: b.productId ? b.productId.name : 'N/A',
+        jobWorkerName: b.jobWorkerName || (b.jobWorkerId ? b.jobWorkerId.name : 'Third-Party Vendor'),
+        jobWorkStatus: b.jobWorkStatus || 'pending',
+        challanRef: b.jobWorkerChallanRef,
+        dispatchedAt: b.dispatchedAt,
+        expectedYieldQty: b.expectedYieldQty || b.plannedQty,
+        receivedYieldQty: b.receivedYieldQty,
+        conversionLossPct: b.conversionLossPct,
+        jobWorkCharges: b.jobWorkCharges || 0
+      };
+    });
+
+    res.json({
+      totalJobWorkOrders: jobBatches.length,
+      totalJobWorkCharges,
+      averageConversionLossPct: totalDispatched > 0 ? Number((((totalDispatched - totalReceived) / totalDispatched) * 100).toFixed(2)) : 0,
+      orders: summaryList
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/batch-productions/:id/job-work/dispatch — Dispatch raw materials/bulk to job worker vendor
+router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+  try {
+    const { jobWorkerId, jobWorkerName, expectedYieldQty, jobWorkCharges } = req.body || {};
+    if (!/^[a-f0-9]{24}$/i.test(String(req.params.id || ''))) {
+      return res.status(400).json({ error: 'A valid batch identifier is required', code: 'INVALID_BATCH_ID' });
+    }
+    if (jobWorkerId !== undefined && jobWorkerId !== null &&
+        (typeof jobWorkerId !== 'string' || !/^[a-f0-9]{24}$/i.test(jobWorkerId))) {
+      return res.status(400).json({ error: 'jobWorkerId must be a valid vendor identifier', code: 'INVALID_JOB_WORKER' });
+    }
+    if (jobWorkerName !== undefined &&
+        (typeof jobWorkerName !== 'string' || !jobWorkerName.trim() || jobWorkerName.trim().length > 120)) {
+      return res.status(400).json({ error: 'jobWorkerName must be 1–120 characters', code: 'INVALID_JOB_WORKER_NAME' });
+    }
+
+    const batch = await BatchProduction.findById(req.params.id);
+    if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
+    if (batch.jobWorkStatus !== 'pending') {
+      return res.status(409).json({ error: 'Only a pending job-work batch can be dispatched', code: 'JOB_WORK_ALREADY_DISPATCHED' });
+    }
+    const expected = expectedYieldQty === undefined ? Number(batch.plannedQty) : Number(expectedYieldQty);
+    const charges = jobWorkCharges === undefined ? 0 : Number(jobWorkCharges);
+    if (!Number.isFinite(expected) || expected <= 0 || !Number.isFinite(charges) || charges < 0) {
+      return res.status(400).json({ error: 'Expected yield must be positive and job-work charges must be non-negative', code: 'INVALID_JOB_WORK_QUANTITY' });
+    }
+    if (jobWorkerId) {
+      const vendorId = new mongoose.Types.ObjectId(jobWorkerId);
+      const vendor = await Vendor.findOne({ _id: vendorId }).select('_id').lean();
+      if (!vendor) return res.status(400).json({ error: 'Selected job worker vendor does not exist', code: 'JOB_WORKER_NOT_FOUND' });
+    }
+
+    const challanNo = await generateAtomicDocumentNumber('jobWorkChallanNo', 'JW-CHALLAN-', 6);
+    const dispatchedAt = new Date();
+    const update = {
+      productionType: 'job_work',
+      jobWorkStatus: 'dispatched_to_vendor',
+      jobWorkerName: (jobWorkerName || batch.jobWorkerName || 'Contract Manufacturer').trim(),
+      jobWorkerChallanRef: challanNo,
+      dispatchedAt,
+      expectedYieldQty: expected,
+      jobWorkCharges: charges,
+      jobWorkDispatchedBy: req.user?.id || null
+    };
+    if (jobWorkerId) update.jobWorkerId = jobWorkerId;
+    const dispatched = await BatchProduction.findOneAndUpdate(
+      { _id: batch._id, jobWorkStatus: 'pending' },
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+    if (!dispatched) {
+      return res.status(409).json({ error: 'Batch job-work state changed during dispatch; reload before retrying', code: 'JOB_WORK_DISPATCH_CONCURRENT_UPDATE' });
+    }
+
+    res.json({
+      success: true,
+      message: `Job Work material dispatched to ${dispatched.jobWorkerName} under Delivery Challan ${challanNo}`,
+      challanNo,
+      batch: dispatched
+    });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({ error: err.message, code: err.code || 'JOB_WORK_DISPATCH_FAILED' });
+  }
+});
+
+// POST /api/batch-productions/:id/job-work/receive — Record cumulative received bulk/finished goods & conversion loss
+router.post('/:id/job-work/receive', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+  try {
+    const { receivedYieldQty, jobWorkerCertificateRef, coaDocumentRef, status } = req.body || {};
+    if (!/^[a-f0-9]{24}$/i.test(String(req.params.id || ''))) {
+      return res.status(400).json({ error: 'A valid batch identifier is required', code: 'INVALID_BATCH_ID' });
+    }
+    if (status !== undefined) {
+      return res.status(400).json({ error: 'Job-work receipt status is calculated from received quantity and cannot be supplied', code: 'INVALID_JOB_WORK_STATUS' });
+    }
+    for (const [field, value] of [['jobWorkerCertificateRef', jobWorkerCertificateRef], ['coaDocumentRef', coaDocumentRef]]) {
+      if (value !== undefined && (typeof value !== 'string' || value.trim().length > 200)) {
+        return res.status(400).json({ error: field + ' must be text of at most 200 characters', code: 'INVALID_JOB_WORK_DOCUMENT_REFERENCE' });
+      }
+    }
+    const received = Number(receivedYieldQty);
+    if (receivedYieldQty === undefined || receivedYieldQty === null || !Number.isFinite(received) || received <= 0) {
+      return res.status(400).json({ error: 'receivedYieldQty must be a positive finite number', code: 'INVALID_RECEIVED_YIELD' });
+    }
+
+    const batch = await BatchProduction.findById(req.params.id);
+    if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
+    if (!['dispatched_to_vendor', 'received_partially'].includes(batch.jobWorkStatus)) {
+      return res.status(409).json({ error: 'Only dispatched or partially received job-work batches can record a receipt', code: 'JOB_WORK_NOT_RECEIVABLE' });
+    }
+    const previousReceived = Number(batch.receivedYieldQty || 0);
+    if (received < previousReceived) {
+      return res.status(400).json({ error: 'Cumulative received yield cannot be lower than the quantity already recorded', code: 'JOB_WORK_RECEIPT_CANNOT_DECREASE' });
+    }
+    const expected = Number(batch.expectedYieldQty || batch.plannedQty);
+    if (!Number.isFinite(expected) || expected <= 0) {
+      return res.status(409).json({ error: 'The dispatched batch has no valid expected yield', code: 'INVALID_EXPECTED_YIELD' });
+    }
+    const lossQty = Math.max(0, expected - received);
+    const lossPct = Number(((lossQty / expected) * 100).toFixed(2));
+    const nextStatus = received >= expected ? 'received_fully' : 'received_partially';
+    const update = {
+      receivedYieldQty: received,
+      actualYieldQty: received,
+      conversionLossPct: lossPct,
+      jobWorkStatus: nextStatus
+    };
+    if (jobWorkerCertificateRef !== undefined) update.jobWorkerCertificateRef = jobWorkerCertificateRef.trim();
+    if (coaDocumentRef !== undefined) update.coaDocumentRef = coaDocumentRef.trim();
+
+    const receivedBatch = await BatchProduction.findOneAndUpdate(
+      { _id: batch._id, jobWorkStatus: batch.jobWorkStatus, receivedYieldQty: previousReceived },
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+    if (!receivedBatch) {
+      return res.status(409).json({ error: 'Job-work receipt changed concurrently; reload and reconcile the cumulative received quantity', code: 'JOB_WORK_RECEIPT_CONCURRENT_UPDATE' });
+    }
+
+    res.json({
+      success: true,
+      message: `Received cumulative quantity of ${received} units from Job Worker. Conversion Loss: ${lossPct}%`,
+      batch: receivedBatch
+    });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({ error: err.message, code: err.code || 'JOB_WORK_RECEIVE_FAILED' });
+  }
+});
+
+// ─── Controlled two-person electronic signature for critical BMR stages ───
+router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+  try {
+    const crypto = require('crypto');
+    const AuditLog = require('../../models/AuditLog');
+    const { role, comments } = req.body || {};
+    if (!/^[a-f0-9]{24}$/i.test(String(req.params.id || ''))) {
+      return res.status(400).json({ error: 'A valid batch identifier is required', code: 'INVALID_BATCH_ID' });
+    }
+    const idx = Number(req.params.stageIndex);
+    if (!Number.isInteger(idx) || idx < 0) return res.status(400).json({ error: 'Invalid BMR stage index' });
+    if (!req.user?.id) return res.status(401).json({ error: 'Authenticated user is required for electronic signature' });
+    if (!['chemist', 'qa'].includes(role)) return res.status(400).json({ error: 'role must be chemist or qa' });
+    if (comments !== undefined && (typeof comments !== 'string' || comments.length > 1000)) {
+      return res.status(400).json({ error: 'Signature comments must be text of at most 1000 characters', code: 'INVALID_ESIGN_COMMENTS' });
+    }
+
+    const batch = await BatchProduction.findById(req.params.id);
+    if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
+    if (idx >= batch.stages.length) return res.status(400).json({ error: 'Invalid BMR stage index' });
+    if (!batch.updatedAt) return res.status(409).json({ error: 'Batch must have a persisted version before signing', code: 'BMR_SIGNATURE_VERSION_REQUIRED' });
+
+    const stage = batch.stages[idx];
+    const now = new Date();
+    const userId = req.user.id;
+    const userName = req.user.name || req.user.email || 'Authenticated User';
+    const payload = `${batch._id}:${batch.batchNo}:${stage.name}:${role}:${userId}:${now.toISOString()}`;
+    const hash = crypto.createHash('sha256').update(payload).digest('hex');
+    const signature = { userId, userName, signedAt: now, signatureHash: hash, comments: comments || '' };
+    const set = {};
+    if (role === 'chemist') {
+      if (stage.chemistSignature?.userId) return res.status(409).json({ error: 'A chemist signature is already recorded for this stage', code: 'BMR_CHEMIST_SIGNATURE_EXISTS' });
+      if (stage.qaSignature?.userId && String(stage.qaSignature.userId) === String(userId)) return res.status(400).json({ error: 'The same user cannot perform both BMR signatures' });
+      set[`stages.${idx}.chemistSignature`] = signature;
+    } else {
+      if (!stage.chemistSignature?.userId) return res.status(400).json({ error: 'Manufacturing Chemist signature is required before QA signature' });
+      if (stage.qaSignature?.userId) return res.status(409).json({ error: 'A QA signature is already recorded for this stage', code: 'BMR_QA_SIGNATURE_EXISTS' });
+      if (String(stage.chemistSignature.userId) === String(userId)) return res.status(400).json({ error: 'The same user cannot perform both BMR signatures' });
+      set[`stages.${idx}.qaSignature`] = signature;
+      set[`stages.${idx}.isDualSigned`] = true;
+      set[`stages.${idx}.status`] = 'completed';
+      set[`stages.${idx}.completedAt`] = now;
+      set[`stages.${idx}.verifiedBy`] = userId;
+      set[`stages.${idx}.verifiedByName`] = userName;
+      set[`stages.${idx}.verifiedAt`] = now;
+    }
+
+    const signedBatch = await BatchProduction.findOneAndUpdate(
+      { _id: batch._id, updatedAt: batch.updatedAt },
+      { $set: set },
+      { new: true, runValidators: true }
+    );
+    if (!signedBatch) {
+      return res.status(409).json({ error: 'BMR stage changed concurrently; reload the stage before signing', code: 'BMR_SIGNATURE_CONCURRENT_UPDATE' });
+    }
+    const signedStage = signedBatch.stages[idx];
+    await AuditLog.create({ action: `BMR_STAGE_${role.toUpperCase()}_ESIGN`, module: 'manufacturing', user: userId, userName, details: `${role} electronic signature recorded for Batch ${signedBatch.batchNo}, Stage '${signedStage.name}'. Hash: ${hash}`, entityId: signedBatch._id, entityType: 'BatchProduction' }).catch(() => { });
+    res.json({ success: true, stage: signedStage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${signedStage.name}' is now dual-signed.` });
+  } catch (e) { res.status(500).json({ error: e.message, code: e.code || 'BMR_SIGNATURE_FAILED' }); }
+});
+
+
+ // Permanently revoke an issued public batch QR after a controlled QA decision.
+router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempotency, async (req, res) => {
+  try {
+    const reason = String(req.body?.reason || '').trim();
+    if (reason.length < 10 || reason.length > 500) return res.status(400).json({ error: 'A revocation reason of 10–500 characters is required', code: 'BATCH_QR_REVOCATION_REASON_REQUIRED' });
+    if (!req.user?.id || !req.user?.name) return res.status(401).json({ error: 'Authenticated QA releaser identity is required' });
+    const batch = await BatchProduction.findById(req.params.id).select('+batchVerification.tokenHash');
+    if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
+    if (!batch.batchVerification?.tokenHash) return res.status(409).json({ error: 'No batch verification QR has been issued', code: 'BATCH_QR_NOT_ISSUED' });
+    if (batch.batchVerification.revokedAt) return res.status(409).json({ error: 'Batch verification QR is already revoked', code: 'BATCH_QR_ALREADY_REVOKED' });
+    const revokedAt = new Date();
+    const updated = await BatchProduction.findOneAndUpdate({ _id: batch._id, updatedAt: batch.updatedAt, 'batchVerification.tokenHash': batch.batchVerification.tokenHash, 'batchVerification.revokedAt': null }, { $set: { 'batchVerification.revokedAt': revokedAt, 'batchVerification.revokedBy': req.user.id, 'batchVerification.revocationReason': reason } }, { new: true, runValidators: true });
+    if (!updated) return res.status(409).json({ error: 'Batch QR changed concurrently; reload before retrying', code: 'BATCH_QR_REVOCATION_CONFLICT' });
+    req.io?.emit('mfg_batch_qr_revoked', { batchNo: updated.batchNo, revokedAt });
+    return res.json({ success: true, batchNo: updated.batchNo, revokedAt });
+  } catch (err) {
+    return res.status(500).json({ error: 'Unable to revoke batch QR', code: 'BATCH_QR_REVOCATION_FAILED' });
+  }
+});
+
+module.exports = router;
+, 'i');
 
     // 1. Check if it matches a Finished Goods Batch No
-    const fb = await BatchProduction.findOne({ batchNo: { $regex: new RegExp('^' + q + '$', 'i') } })
+    const fb = await BatchProduction.findOne({ batchNo: { $regex: batchNoPattern } })
       .populate('productId', 'name sku')
       .populate('ingredientsConsumed.rawMaterialId', 'name sku unit')
       .lean();
