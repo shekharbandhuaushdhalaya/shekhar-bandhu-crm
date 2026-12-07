@@ -47,14 +47,13 @@ The internal-audit creation route accepted auditor IDs without checking active m
 
 **Status:** Confirmed; implementation and regression coverage pending.
 
-### RWA-003 — An interrupted idempotent request can leave a permanent processing record
+### RWA-003 — Interrupted idempotent requests needed an explicit uncertain-outcome state
 
-`server/middleware/idempotency.js` creates a processing record before the business handler runs. The schema's TTL index is based on `completedAt`, which remains null if the process exits before the response is completed. The middleware intentionally never steals a processing record based only on age, so a retry with that key can remain blocked indefinitely.
+`server/middleware/idempotency.js` creates a processing record before the business handler runs. The TTL index expires only records with a non-null `completedAt`, which remains null if the process exits before the response is completed.
 
-**Risk:** A crash or abrupt process termination in the request window can leave a business action requiring manual intervention. Recovery must not allow a second stock/finance mutation while the first may still be running.
+**Change made:** Added the `needs_review` state. A matching request that finds a processing record older than 15 minutes atomically moves it to `needs_review` and returns `IDEMPOTENCY_OUTCOME_UNKNOWN` with an explicit recovery instruction. It does not automatically execute the mutation again, because the original process may have committed its stock/finance write before crashing or losing the response. Malformed supplied idempotency keys now return HTTP 400 rather than silently bypassing idempotency. Added focused tests for no-key requests, malformed keys, in-progress requests, abandoned requests and successful completion.
 
-**Status:** Confirmed; design and tests for safe lease/recovery semantics pending.
-
+**Remaining:** CI verification is pending. A controlled operator workflow for inspecting and resolving `needs_review` records is still required; do not delete or reset these records without reconciling the corresponding business transaction.
 ## Review rules
 
 1. Preserve tenant isolation at both the parent record and every referenced record boundary.
