@@ -1,0 +1,66 @@
+# Production Readiness — Three-Phase Completion Plan
+
+**Working branch:** audit/production-readiness  
+**Baseline audit:** docs/PRODUCTION_READINESS_AUDIT.md  
+**Planning date:** 2026-12-07
+
+This plan consolidates the remaining audit work into three delivery phases. Each phase is a coherent implementation and verification milestone. A phase is not considered complete merely because code or documentation has been committed.
+
+## Phase 1 — Application reliability, UX and performance
+
+**Objective:** Make the day-to-day CRM workflows predictable, responsive and maintainable.
+
+Scope:
+- Finish the screen-by-screen reliability review: actionable errors, retry paths, duplicate-submit prevention, stale-response protection and safe unmount handling.
+- Complete the dashboard reliability and performance work, including lazy secondary analytics, request lifecycle safeguards, date-filter behavior and a maintainable component structure.
+- Close remaining high-impact UI consistency and accessibility issues, including modal migration where it improves workflow consistency, loading-state coverage and theme-token drift.
+- Review mobile navigation grouping and the remaining accessibility findings.
+- Keep the production-readiness audit and changelog synchronized with implemented work.
+
+Exit criteria:
+- No known unguarded high-impact asynchronous workflow found in the reviewed screens.
+- Dashboard sections load only when needed, ignore stale requests, and have clear failure/retry behavior.
+- Dashboard component extraction preserves existing permissions, routes, data semantics and responsive behavior.
+- Relevant UI conformance checks pass, or any remaining exception is explicitly documented with rationale.
+
+## Phase 2 — Security, correctness and automated quality gates
+
+**Objective:** Close security and correctness risks and prove the application with repeatable automated checks.
+
+Scope:
+- Re-scan current CodeQL alerts and resolve all actionable findings on this branch before unrelated cleanup.
+- Review authentication, password recovery, MFA, tenant isolation, rate limiting, print/export HTML, file handling and public batch-verification data exposure.
+- Add or repair focused regression tests for each security/correctness fix.
+- Run backend Jest, frontend Jest, UI conformance, TypeScript checks, lint and production builds; repair failures rather than suppressing them.
+- Review workflow configuration so CI actually runs for the branch and reports meaningful status checks.
+
+Exit criteria:
+- No actionable CodeQL alerts remain in the target branch, or any accepted exception is documented with evidence and owner.
+- All required automated suites and builds pass on the final phase commit.
+- No test is skipped, weakened or baseline-expanded merely to make CI green without a reviewed justification.
+- The final commit has fresh successful GitHub Actions results.
+
+## Phase 3 — Operations, deployment validation and release readiness
+
+**Objective:** Verify the production environment can be deployed, monitored, recovered and maintained safely.
+
+Scope:
+- Deploy and validate report-only CSP on each frontend hosting target; inspect real browser violations across authentication, dashboard, uploads, print/export and Socket.IO, then tighten policy safely.
+- Select and integrate remote error monitoring for web/native frontend and Node backend, with privacy-safe capture, release identifiers, source maps and alert routing.
+- Configure automated encrypted off-site database backups, retention, backup-age alerts and restore drills.
+- Validate health/readiness probes, deployment environment variables, secrets, CORS/proxy settings, upload behavior and operational runbooks.
+- Complete release versioning, changelog review, release notes and go-live checklist. Preserve the manufacturing traceability requirement: batch-number QR label generated on the BMR after QC signoff, with a scan resolving to the approved medicine/batch details.
+
+Exit criteria:
+- Staging deployment passes smoke tests and CSP validation without blocking required workflows.
+- Backup automation and a documented restore drill are evidenced.
+- Monitoring and alert routing are tested without leaking sensitive data.
+- Release checklist, rollback procedure, operational ownership and version/tag are recorded.
+
+## Execution rules
+
+1. Work sequentially: finish Phase 1 before declaring Phase 2 complete, and finish Phase 2 before declaring Phase 3 complete.
+2. Keep all work on audit/production-readiness; do not merge to main unless explicitly requested.
+3. Prefer cohesive commits per deliverable; update the audit and changelog alongside implementation.
+4. Never claim tests, CI, deployment, backup automation or monitoring are verified unless the corresponding tool output or deployment evidence confirms it.
+5. Mark externally dependent tasks as blocked on deployment/provider access, not complete.
