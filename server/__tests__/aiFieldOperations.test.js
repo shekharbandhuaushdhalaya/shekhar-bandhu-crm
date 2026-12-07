@@ -18,7 +18,7 @@ jest.mock('../models/MrSampleBag', () => ({
 
 jest.mock('../middleware/authorize', () => ({
   authorize: () => (req, res, next) => {
-    req.user = { id: 'usr1', _id: 'usr1', role: 'mr', mrId: 'mr101', permissions: ['mr:view', 'mr:visit'] };
+    req.user = { id: 'usr1', _id: 'usr1', role: 'mr', mrId: '507f1f77bcf86cd799439011', permissions: ['mr:view', 'mr:visit'] };
     next();
   },
 }));
@@ -54,7 +54,7 @@ describe('Module 1: AI & Intelligent Field Operations', () => {
 
     test('returns 403 when MR tries to optimize route for another MR', async () => {
       MedicalRepresentative.findOne.mockReturnValue({
-        lean: jest.fn().mockResolvedValue({ _id: 'mr101', email: 'mr101@crm.com' })
+        lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439011', email: 'mr101@crm.com' })
       });
 
       const res = await request(app)
@@ -70,7 +70,7 @@ describe('Module 1: AI & Intelligent Field Operations', () => {
     test('dispatches post-visit e-brochure & sample handover receipt message', async () => {
       MrVisit.findById.mockResolvedValue({
         _id: 'v101',
-        mrId: 'mr101',
+        mrId: '507f1f77bcf86cd799439011',
         doctorName: 'Dr. Verma',
         mrName: 'Vikram Singh',
         samplesGiven: [{ productName: 'Abhayarishta', qty: 2 }],
