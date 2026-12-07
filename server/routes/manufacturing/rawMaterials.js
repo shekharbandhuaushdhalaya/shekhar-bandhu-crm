@@ -396,7 +396,6 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
     if (!rawMaterial) return res.status(404).json({ error: 'Raw material not found' });
 
     // Aggregate remaining stock quantity across all stock entries for this raw material
-    const mongoose = require('mongoose');
     const stockAgg = await RawMaterialEntry.aggregate([
       { $match: { rawMaterialId: new mongoose.Types.ObjectId(req.params.id) } },
       { $group: { _id: null, totalQty: { $sum: '$qty' } } }
