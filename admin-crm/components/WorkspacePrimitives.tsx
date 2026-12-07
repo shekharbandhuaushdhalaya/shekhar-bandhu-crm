@@ -168,12 +168,12 @@ export function QuickActionGrid({ items, accessibilityLabel = 'Quick actions' }:
   );
 }
 
-export function StatusPill({ label, status, tone, color, style, textStyle }: { textStyle?: StyleProp<TextStyle>; label: ReactNode; status?: string; tone?: StatusTone; color?: string; style?: StyleProp<ViewStyle> }) {
+export function StatusPill({ label, status, tone, color, style, textStyle, accessibilityLabel }: { textStyle?: StyleProp<TextStyle>; label: ReactNode; status?: string; tone?: StatusTone; color?: string; style?: StyleProp<ViewStyle>; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const resolvedTone = tone ?? (status ? getStatusTone(status) : 'neutral');
   const fg = color || StyleSheet.flatten(textStyle)?.color || (resolvedTone === 'neutral' ? colors.text.secondary : colors[resolvedTone]);
-  return <View style={[styles.statusPill, style, { backgroundColor: withAlpha(String(fg), 0.06), flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
+  return <View accessible={!!accessibilityLabel} accessibilityRole="text" accessibilityLabel={accessibilityLabel} style={[styles.statusPill, style, { backgroundColor: withAlpha(String(fg), 0.06), flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
     <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />
     <Text style={[styles.statusText, { color: fg }]}>{label}</Text>
   </View>;
