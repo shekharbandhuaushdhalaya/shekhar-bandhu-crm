@@ -275,7 +275,7 @@ function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] 
     { name: 'Mar', index: 2 },
   ];
 
-  const match = activeFY.match(/FY (\\d{4})/);
+  const match = activeFY.match(/FY (\d{4})/);
   const startYear = match ? parseInt(match[1]) : currentFYStart;
   const invoiceSales = getMonthlySalesByFinancialYear(sales, startYear);
 
