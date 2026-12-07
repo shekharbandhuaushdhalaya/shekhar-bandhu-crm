@@ -8,6 +8,7 @@ import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api, Dispatch, Challan } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useConfirm } from '../utils/ConfirmContext';
+import { useToast } from '../utils/ToastContext';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { ListToolbar } from '../components/ListToolbar';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
@@ -21,6 +22,7 @@ export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
+  const { showToast } = useToast();
 
   const [refreshing, setRefreshing] = useState(false);
   const refreshRequestRef = useRef(0);
@@ -66,6 +68,7 @@ export default function InventoryDispatchScreen() {
   // Status update
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [updatingDisp, setUpdatingDisp] = useState<Dispatch | null>(null);
+  const [savingStatus, setSavingStatus] = useState(false);
   const [statusVal, setStatusVal] = useState<Dispatch['status']>('dispatched');
 
   const loadRequestRef = useRef(0);
@@ -197,11 +200,13 @@ export default function InventoryDispatchScreen() {
   };
 
   const handleUpdateStatus = async () => {
-    if (!updatingDisp) return;
+    if (!updatingDisp || savingStatus) return;
+    setSavingStatus(true);
     try {
       await api.updateDispatch(updatingDisp._id, { status: statusVal });
-      setShowStatusModal(false); setUpdatingDisp(null); await load();
-    } catch (e: any) { alert(e.message); }
+      setShowStatusModal(false); setUpdatingDisp(null); showToast('Dispatch status updated successfully.', 'success'); await load();
+    } catch (e: any) { showToast(e?.message || 'Unable to update dispatch status. Please retry.', 'error'); }
+    finally { setSavingStatus(false); }
   };
 
   const handleDeleteDispatch = (id: string) => {
@@ -211,8 +216,13 @@ export default function InventoryDispatchScreen() {
       destructive: true,
       iconName: 'trash',
       onConfirm: async () => {
-        await api.deleteDispatch(id);
-        await load();
+        try {
+          await api.deleteDispatch(id);
+          showToast('Dispatch deleted successfully.', 'success');
+          await load();
+        } catch (e: any) {
+          showToast(e?.message || 'Unable to delete dispatch. Please retry.', 'error');
+        }
       }
     });
   };
