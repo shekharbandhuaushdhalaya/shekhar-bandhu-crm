@@ -220,13 +220,21 @@ Identified from `ui-conformance-baseline.json`: `app/login.tsx` has 3 hard-coded
 **Remaining:** Integrate a supported remote provider for both Expo web/native and Node server, configure deployment secrets and release/source-map upload, then verify captured exceptions and alert routing in staging.
 
 
+### 6.14 Batch-number QR label and public traceability
+
+**Implementation status (2026-12-07): Implemented in repository; staging UAT remains required.** The manufacturing release path issues a deterministic firm-and-batch-scoped QR only after a completed batch has recorded finished-product QC approval and a separate independent market-release identity/timestamp. The generated label is included in the BMR HTML/PDF and native print layout. Opening/reprinting the BMR retries QR issuance if rendering was unavailable at release time. The public scan route resolves the token hash in the configured public-tenant context and displays the consumer-facing medicine allowlist, batch number, manufacturing/expiry dates and manufacturer details. Expiry, recall and revocation override the positive verification status. The database stores only the token hash; the raw token is embedded in the QR URL. A QA-authorized revocation endpoint requires a substantive reason.
+
+**Security and UAT caveat:** The implementation deliberately gates issuance more strictly than QC signoff alone: the independent market release must also be complete. This prevents a QC-approved but unreleased batch from appearing market-verified. The public page verifies the manufacturer's batch record; it does not authenticate an individual serialized pack or replace statutory labelling/certification. Complete the staging scan, cross-tenant isolation, expiry/recall/revocation and printed-BMR checks in `docs/production-readiness-uat-and-batch-rehearsal.md` before production use.
+
+**Files:** `server/services/batchVerificationQr.js`, `server/routes/manufacturing/batchProductions.js`, `server/routes/public/batchVerification.js`, `server/models/BatchProduction.js`, `admin-crm/components/PublicBatchVerificationScreen.tsx`, `admin-crm/app/manufacturing/modals/BMRReportModal.tsx`, `server/__tests__/batchVerificationQr.test.js`, `server/__tests__/batchVerificationQrIssuance.test.js`, `docs/BATCH_QR_TRACEABILITY.md`.
+
 ### 6.7 Production-readiness branch was excluded from automated workflows
 **Implementation status (2026-12-07): Fixed in branch.** The quality, CodeQL and dependency/secret security workflows only subscribed to `main`, `work/**`, `project/**` and `refactor/**`; the active `audit/production-readiness` branch therefore received no automatic push or pull-request runs. Added `audit/**` to both push and pull-request branch filters in all three workflows. A successful run is still required to verify the change and the application itself.
 **Files:** `.github/workflows/quality.yml`, `.github/workflows/codeql.yml`, `.github/workflows/security-audit.yml`.
 
 ### 6.6 Backup scripts exist but no automated scheduling is documented
-**Implementation status (2026-12-07): Operational runbook added; automation remains outstanding.** `docs/OPERATIONS.md` now documents the backup/verification/guarded-restore commands, minimum daily schedule, 30-day retention recommendation, off-site encrypted storage, quarterly restore drills, and a 25-hour backup-age alert. The repository still has no committed scheduler, remote-storage integration, retention enforcement, or alert implementation; these must be configured in the deployment environment.
-**Files:** `server/scripts/backup-database.js`, `server/scripts/verify-backup.js`, `server/scripts/restore-database.js`, `docs/OPERATIONS.md`.
+**Implementation status (2026-12-07): Repository automation implemented; environment activation and restore evidence remain outstanding.** Added `server/utils/backupRetention.js` and `npm run prune:backups`, which only prunes timestamped archives after checksum verification, preserves unverifiable files, and requires explicit production confirmation. Added `.github/workflows/encrypted-database-backup.yml` to run daily on a dedicated self-hosted Linux backup runner, create/checksum a MongoDB archive, replicate it through an rclone `crypt` remote, verify the uploaded copy, retain 30 local verified archives and apply 45-day remote age retention. Failed jobs open a deduplicated GitHub issue; a subsequent verified success closes it. Activation requires the dedicated runner label, `mongodump`/`rclone`, `MONGODB_URI` and `RCLONE_CONFIG_BASE64` secrets, and `RCLONE_REMOTE_PATH` repository variable. No actual off-site backup or restore drill is claimed until that infrastructure is configured and evidence is attached.
+**Files:** `.github/workflows/encrypted-database-backup.yml`, `server/scripts/backup-database.js`, `server/scripts/verify-backup.js`, `server/scripts/prune-backups.js`, `server/utils/backupRetention.js`, `server/utils/backupIntegrity.js`, `server/__tests__/backupRetention.test.js`, `docs/OPERATIONS.md`.
 
 ---
 
@@ -236,7 +244,7 @@ Identified from `ui-conformance-baseline.json`: `app/login.tsx` has 3 hard-coded
 
 Commit `10b3fb6c68473a22e0e17714016a9402e0ad3575` passed all three GitHub Actions workflows: project quality run `47857014638`, CodeQL run `47857014940`, and dependency/secret security run `47857014561`. Backend ESLint and Jest passed (204 suites, 1,059 tests); frontend TypeScript, frontend unit tests and web export passed; CodeQL analysis and the zero-open-alert gate passed; both npm dependency audits and Gitleaks passed.
 
-Focused security regression coverage now includes MFA TOTP comparison and time-window behavior, print HTML escaping/signature URL validation, and password-reset expiry, failed-attempt counting, maximum-attempt handling, successful completion, session invalidation and one-time use. The QR-on-BMR-after-QC-signoff manufacturing traceability request remains a separate feature requirement and is not claimed as delivered by this security phase.
+Focused security regression coverage now includes MFA TOTP comparison and time-window behavior, print HTML escaping/signature URL validation, and password-reset expiry, failed-attempt counting, maximum-attempt handling, successful completion, session invalidation and one-time use. The QR-on-BMR traceability feature was delivered separately and is tracked in section 6.14; its deployed UAT and regulatory labelling review remain release gates.
 
 ---
 
