@@ -69,6 +69,7 @@ try {
       'tests/inventoryReconciliation.test.cjs',
       'tests/errorBoundary.test.cjs',
       'tests/deploymentSecurityHeaders.test.cjs',
+      'tests/bmrPrintSecurity.test.cjs',
       'tests/pageHeader.test.cjs',
       'tests/apiCache.test.cjs'
     ]);
