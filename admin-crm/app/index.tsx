@@ -544,21 +544,28 @@ function FullMrAnalyticsTab() {
   const [mrDashboard, setMrDashboard] = useState<MrDashboardSummary | null>(null);
   const [dateRange, setDateRange] = useState<'thisMonth' | 'lastMonth' | 'thisQuarter'>('thisMonth');
   const [loadError, setLoadError] = useState<string | null>(null);
+  const loadRequestSequence = useRef(0);
 
   const loadData = useCallback(async () => {
+    const requestId = ++loadRequestSequence.current;
     try {
       const { from, to } = getDashboardDateBounds(dateRange);
       const data = await api.getMrDashboard(from, to);
+      if (requestId !== loadRequestSequence.current) return;
       setMrDashboard(data);
       setLoadError(null);
     } catch (error) {
+      if (requestId !== loadRequestSequence.current) return;
       console.error('Error loading MR field analytics:', error);
       setLoadError('MR field analytics could not be loaded. Check your connection and try again.');
     }
   }, [dateRange]);
 
   useEffect(() => {
-    loadData();
+    void loadData();
+    return () => {
+      loadRequestSequence.current += 1;
+    };
   }, [loadData]);
 
   if (!mrDashboard) {
