@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Status date:** 2026-12-07  
-**Current milestone:** QR batch traceability implemented; Phase 3 repository work delivered; deployment evidence pending
+**Current milestone:** QR batch traceability implemented; Phase 3 repository implementation CI-verified; deployment/provider evidence pending
 
 ## Project objective
 
@@ -66,10 +66,13 @@ Implemented on `audit/production-readiness`:
 - Regression tests protecting Vercel/Nginx report-only CSP headers.
 - Existing liveness/readiness endpoints and production health/deployment-gate alert workflow retained and documented.
 - Formal release and rollback procedure in `docs/RELEASE_AND_ROLLBACK.md`.
+- BMR print HTML now escapes all dynamic record fields, validates the QR image source, and remains available if QR rendering must be retried.
 
 External gates still need real environment access: configure the runner and repository secrets/variable, verify encrypted off-site backup delivery, select/configure remote error monitoring and alert routing, inspect deployed CSP reports before enforcement, test production health alerts with the named on-call owner, and complete a real staging restore drill plus UAT/manufacturing rehearsal. See `docs/PRODUCTION_READINESS_PHASE_PLAN.md` and `docs/OPERATIONS.md`.
 
-Phase 3 is therefore repository-implemented but not fully production-verified. No provider configuration, backup upload, restore drill or live deployment validation is claimed without evidence.
+Phase 3 repository implementation passed all three workflows on `0fbdb015cf23402038b1d589d1ea71d7390ccce4`: project quality `47863683713`, CodeQL `47863683606`, and dependency/secret security `47863683497`. Backend ESLint/Jest passed (206 suites, 1,067 tests); frontend TypeScript, 131 tests and web export passed; CodeQL zero-alert enforcement, both dependency audits and Gitleaks passed.
+
+Phase 3 is therefore repository-implemented and CI-verified but not fully production-verified. No provider configuration, backup upload, restore drill or live deployment validation is claimed without evidence.
 
 ## Change and release discipline
 
