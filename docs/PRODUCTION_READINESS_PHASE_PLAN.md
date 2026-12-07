@@ -27,6 +27,14 @@ Remaining in this track: a controlled operator workflow for resolving `needs_rev
 
 **Exit criteria:** Each scenario has explicit expected business behavior, tenant/permission checks, negative and retry/concurrency regression tests where applicable, CI evidence on the exact branch head, and staging evidence for environment-dependent behavior. This track does not certify AYUSH/GMP/legal compliance and does not replace quality/regulatory approval or production UAT.
 
+### Medical Representative field-operations track
+
+**Status: scenario defined; implementation hardening in progress.** Review the MR workflow as a field-sales operation, not a collection of attendance and visit screens. Scope includes MR onboarding/deactivation, effective territory and account assignment, tour-plan approval, attendance and privacy-aware location evidence, doctor/chemist/stockist visits, approved product detailing, follow-up tasks, batch/expiry-aware promotional samples, recipient acknowledgement, order/quote capture, expense maker-checker approval, target attribution, returns/recalls, offline retry and manager dashboards.
+
+Initial code fixes corrected tour-plan status persistence and valid GPS coordinate handling. The scenario audit identified unresolved security and operational gaps: fail-open self-scope for users without an MR mapping, destructive deletion of field history, sample quota concurrency, sample/visit edit reconciliation, client-controlled GPS evidence, missing sample return/recall coverage, and sales/commission calculations that need posted-order/invoice reconciliation. These are recorded as RWA-005 in the scenario audit.
+
+**Exit criteria:** every MR route has an explicit firm/role/self-scope rule; MR deactivation preserves audit and financial/sample history; sample issue/consumption/return is batch-traceable and transaction-safe; quota enforcement survives concurrent requests; visit and expense history is corrected by auditable reversals; order and commission metrics reconcile to posted commercial records; mobile/offline and manager workflows pass focused regression tests and staging UAT. Promotional content and sample policies require quality/legal approval. This work does not certify regulatory compliance.
+
 ## Phase 1 — Application reliability, UX and performance
 
 **Objective:** Make the day-to-day CRM workflows predictable, responsive and maintainable.
