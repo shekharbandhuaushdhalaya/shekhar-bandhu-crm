@@ -221,6 +221,11 @@ Identified from `ui-conformance-baseline.json`: `app/login.tsx` has 3 hard-coded
 **Files:** `admin-crm/components/ErrorBoundary.tsx`, `admin-crm/tests/errorBoundary.test.cjs`, `server/server.js`, `server/utils/processErrorHandlers.js`.
 **Remaining:** Integrate a supported remote provider for both Expo web/native and Node server, configure deployment secrets and release/source-map upload, then verify captured exceptions and alert routing in staging.
 
+
+### 6.7 Production-readiness branch was excluded from automated workflows
+**Implementation status (2026-12-07): Fixed in branch.** The quality, CodeQL and dependency/secret security workflows only subscribed to `main`, `work/**`, `project/**` and `refactor/**`; the active `audit/production-readiness` branch therefore received no automatic push or pull-request runs. Added `audit/**` to both push and pull-request branch filters in all three workflows. A successful run is still required to verify the change and the application itself.
+**Files:** `.github/workflows/quality.yml`, `.github/workflows/codeql.yml`, `.github/workflows/security-audit.yml`.
+
 ### 6.6 Backup scripts exist but no automated scheduling is documented
 **Implementation status (2026-12-07): Operational runbook added; automation remains outstanding.** `docs/OPERATIONS.md` now documents the backup/verification/guarded-restore commands, minimum daily schedule, 30-day retention recommendation, off-site encrypted storage, quarterly restore drills, and a 25-hour backup-age alert. The repository still has no committed scheduler, remote-storage integration, retention enforcement, or alert implementation; these must be configured in the deployment environment.
 **Files:** `server/scripts/backup-database.js`, `server/scripts/verify-backup.js`, `server/scripts/restore-database.js`, `docs/OPERATIONS.md`.
