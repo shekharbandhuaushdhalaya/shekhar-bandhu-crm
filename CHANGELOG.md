@@ -6,6 +6,7 @@ All notable changes to this project are documented here. This project uses the K
 
 ### Security
 - Rate-limited MFA login/setup verification and self-service MFA disable attempts to reduce TOTP brute-force exposure.
+- Rate-limited password-reset request and completion endpoints to reduce reset-code brute force and email-abuse exposure.
 - Replaced payment gateway and webhook raw exception responses with controlled errors and sanitized webhook failure codes.
 - Added regression tests for MFA attempt throttling and payment gateway error-response privacy.
 
