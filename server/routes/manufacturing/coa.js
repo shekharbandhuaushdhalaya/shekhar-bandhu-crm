@@ -68,7 +68,7 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
     const spec = await ProductQualitySpecification.findById(specificationId).lean();
     if (!spec || spec.status !== 'approved') return res.status(400).json({ error: 'Only an approved product-specific QC specification can be used' });
     if (!Array.isArray(spec.tests) || spec.tests.length === 0) return res.status(400).json({ error: 'The approved quality specification has no configured tests' });
-    const batch = await BatchProduction.findOne({ batchNo: { $eq: normalizedBatchNo } });
+    const batch = await BatchProduction.findOne().where('batchNo').equals(normalizedBatchNo);
     if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
     if (String(batch.productId) !== String(spec.productId)) return res.status(400).json({ error: 'QC specification does not belong to this batch product' });
 
