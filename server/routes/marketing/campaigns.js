@@ -98,8 +98,8 @@ router.put('/:id', authorize('campaign:edit'), validate(schemas.campaignSchema.p
 // POST /api/campaigns/:id/launch — Launch/publish a campaign
 router.post('/:id/launch', authorize('campaign:publish'), idempotency, async (req, res) => {
   try {
-    const campaign = await Campaign.findByIdAndUpdate(
-      req.params.id,
+    const campaign = await Campaign.findOneAndUpdate(
+      { _id: { $eq: req.params.id } }, 
       { status: 'running', launchedAt: new Date() },
       { new: true }
     ).populate('createdBy', 'name email').lean();
@@ -113,8 +113,8 @@ router.post('/:id/launch', authorize('campaign:publish'), idempotency, async (re
 // POST /api/campaigns/:id/pause — Pause a running campaign
 router.post('/:id/pause', authorize('campaign:publish'), idempotency, async (req, res) => {
   try {
-    const campaign = await Campaign.findByIdAndUpdate(
-      req.params.id,
+    const campaign = await Campaign.findOneAndUpdate(
+      { _id: { $eq: req.params.id } }, 
       { status: 'paused' },
       { new: true }
     ).populate('createdBy', 'name email').lean();
@@ -128,8 +128,8 @@ router.post('/:id/pause', authorize('campaign:publish'), idempotency, async (req
 // POST /api/campaigns/:id/complete — Mark campaign as completed
 router.post('/:id/complete', authorize('campaign:publish'), idempotency, async (req, res) => {
   try {
-    const campaign = await Campaign.findByIdAndUpdate(
-      req.params.id,
+    const campaign = await Campaign.findOneAndUpdate(
+      { _id: { $eq: req.params.id } }, 
       { status: 'completed', completedAt: new Date() },
       { new: true }
     ).populate('createdBy', 'name email').lean();
