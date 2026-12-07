@@ -19,8 +19,14 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
     const { batchNo, status } = req.query;
     const filter = {};
-    if (batchNo) filter.batchNo = batchNo;
-    if (status) filter.status = status;
+    if (batchNo !== undefined) {
+      if (typeof batchNo !== 'string' || !batchNo.trim() || batchNo.trim().length > 100) return res.status(400).json({ error: 'Invalid batch number filter' });
+      filter.batchNo = { $eq: batchNo.trim() };
+    }
+    if (status !== undefined) {
+      if (typeof status !== 'string' || status.length > 30) return res.status(400).json({ error: 'Invalid recall status filter' });
+      filter.status = { $eq: status };
+    }
     const recalls = await Recall.find(filter).sort({ createdAt: -1 }).lean();
     res.json(recalls);
   } catch (err) {
