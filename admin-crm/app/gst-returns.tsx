@@ -5,14 +5,16 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Alert, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Linking, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api, getApiBaseUrl } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { useToast } from '../utils/ToastContext';
 
 function GstReturnsPage() {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const [view, setView] = useState<'gstr1' | 'gstr3b'>('gstr1');
   const [month, setMonth] = useState(new Date().getMonth() + 1);
@@ -117,7 +119,7 @@ function GstReturnsPage() {
               if (Platform.OS === 'web') {
                 window.open(url, '_blank');
               } else {
-                Alert.alert('Download JSON Utility', `Offline JSON URL:\n${url}`);
+                Linking.openURL(url).catch(() => showToast('Unable to open the JSON export URL.', 'error'));
               }
             }}
           >
@@ -132,7 +134,7 @@ function GstReturnsPage() {
               if (Platform.OS === 'web') {
                 window.open(url, '_blank');
               } else {
-                Alert.alert('Download CSV Spreadsheet', `Offline CSV URL:\n${url}`);
+                Linking.openURL(url).catch(() => showToast('Unable to open the CSV export URL.', 'error'));
               }
             }}
           >
@@ -177,7 +179,7 @@ function GstReturnsPage() {
             filingStatus.filing.supportingDocuments?.length > 0 ? (
               <TouchableOpacity 
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary + '15', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}
-                onPress={() => Platform.OS === 'web' ? window.open(filingStatus.filing.supportingDocuments[0].url, '_blank') : Alert.alert('View Document', filingStatus.filing.supportingDocuments[0].url)}
+                onPress={() => Platform.OS === 'web' ? window.open(filingStatus.filing.supportingDocuments[0].url, '_blank') : Linking.openURL(filingStatus.filing.supportingDocuments[0].url).catch(() => showToast('Unable to open the receipt.', 'error'))}
               >
                 <Ionicons name="document-attach" size={13} color={colors.primary} />
                 <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>View Receipt</Text>
