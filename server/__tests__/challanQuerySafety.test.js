@@ -27,6 +27,7 @@ describe('Challan query input validation', () => {
 
   test('rejects object-shaped sales order identifiers before database lookup', async () => {
     const response = await request(app).post('/api/challans').send({
+      challanNo: 'CH-SEC-01',
       challanType: 'sale',
       salesOrderId: { $ne: null },
       warehouseId: '507f1f77bcf86cd799439011',
