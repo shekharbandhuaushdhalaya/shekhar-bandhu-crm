@@ -191,7 +191,10 @@ app.use(express.json({
 }));
 
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads'), {
-  maxAge: config.isProduction ? '1d' : 0,
+  // Upload filenames are not content-addressed, so require revalidation to avoid stale replacements.
+  maxAge: 0,
+  etag: true,
+  lastModified: true,
   dotfiles: 'deny',
 }));
 const { formatRequestLog, registerRequestLogTokens } = require('./utils/requestLogger');
