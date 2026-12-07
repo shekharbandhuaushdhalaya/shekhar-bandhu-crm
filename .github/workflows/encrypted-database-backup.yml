@@ -23,8 +23,6 @@ jobs:
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
       RCLONE_CONFIG_BASE64: ${{ secrets.RCLONE_CONFIG_BASE64 }}
       RCLONE_REMOTE_PATH: ${{ vars.RCLONE_REMOTE_PATH }}
-      BACKUP_DIR: ${{ runner.temp }}/shekhar-bandhu-backups
-      RCLONE_CONFIG: ${{ runner.temp }}/rclone-backup.conf
       BACKUP_CONFIRM: YES
       BACKUP_PRUNE_CONFIRM: YES
       BACKUP_RETENTION_COUNT: "30"
@@ -45,6 +43,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          BACKUP_DIR="$RUNNER_TEMP/shekhar-bandhu-backups"
+          RCLONE_CONFIG="$RUNNER_TEMP/rclone-backup.conf"
+          echo "BACKUP_DIR=$BACKUP_DIR" >> "$GITHUB_ENV"
+          echo "RCLONE_CONFIG=$RCLONE_CONFIG" >> "$GITHUB_ENV"
           command -v mongodump >/dev/null || { echo "mongodump is required on the dedicated backup runner"; exit 1; }
           command -v rclone >/dev/null || { echo "rclone is required on the dedicated backup runner"; exit 1; }
           test -n "$MONGODB_URI" || { echo "MONGODB_URI secret is not configured"; exit 1; }
