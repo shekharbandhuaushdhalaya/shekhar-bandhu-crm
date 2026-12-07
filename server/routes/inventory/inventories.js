@@ -199,7 +199,7 @@ router.post('/consignment/settle', authorize('inventory:edit', 'order:create', '
       if (!destWh) return res.status(404).json({ error: 'Destination main warehouse not found' });
       const items = [];
       for (const row of returnedItems) {
-        const product = await Product.findById(new mongoose.Types.ObjectId(row.productId));
+        const product = await Product.findOne({ _id: { $eq: new mongoose.Types.ObjectId(row.productId) } });
         if (!product) return res.status(404).json({ error: `Product not found: ${row.productId}` });
         items.push({ productId: product._id, name: product.name, qty: Number(row.qtyBoxes || 0), billableQty: 0, freeQty: 0, packing: Number(row.packing || 1), batchNo: row.batchNo || '', rate: 0, gstRate: 0, hsnCode: product.hsnCode || '' });
       }
@@ -214,7 +214,7 @@ router.post('/consignment/settle', authorize('inventory:edit', 'order:create', '
       const fulfillmentItems = [];
       let baseAmount = 0, taxAmount = 0;
       for (const row of soldItems) {
-        const product = await Product.findById(row.productId);
+        const product = await Product.findOne({ _id: { $eq: row.productId } });
         if (!product) return res.status(404).json({ error: `Product not found: ${row.productId}` });
         const qty = Number(row.qtyBoxes || 0);
         const pricing = await resolvePrice(customer, product, qty);
