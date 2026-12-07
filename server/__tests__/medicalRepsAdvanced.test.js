@@ -77,6 +77,17 @@ describe('MR Advanced Suite Models & Performance Summary API', () => {
     expect(sb.batchNo).toBe('BATCH-2026-01');
   });
 
+  it('rejects malformed and parameter-tampered scorecard month values', async () => {
+    const mr = await MedicalRepresentative.create({
+      name: 'Scorecard Validation MR', code: 'MR-VAL-01',
+      email: 'scorecard-validation@example.com', phone: '9876500001'
+    });
+    const malformed = await request(app).get(`/api/medical-reps/${mr._id}/scorecard?month=2026-99`);
+    expect(malformed.status).toBe(400);
+    const repeated = await request(app).get(`/api/medical-reps/${mr._id}/scorecard?month=2026-01&month=2026-02`);
+    expect(repeated.status).toBe(400);
+  });
+
   it('calculates non-zero incentivePayout in performance scorecard endpoint when MR has sales', async () => {
     const mr = await MedicalRepresentative.create({
       name: 'Rakesh Verma',
