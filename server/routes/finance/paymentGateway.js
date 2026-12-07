@@ -71,13 +71,18 @@ router.post('/create-order', authorize('payment:create'), idempotency, async (re
     if (!settings?.paymentGatewayEnabled || !keyId || !keySecret) return res.status(400).json({ error: 'Payment gateway is not configured.' });
     const firmId = getFirmId();
     if (!firmId) return res.status(500).json({ error: 'Tenant context missing', code: 'TENANT_CONTEXT_REQUIRED' });
+    const requestedAmountPaise = Math.round(outstanding * 100);
     const order = await razorpayApiRequest({
       keyId, keySecret, method: 'POST', path: '/orders',
       payload: {
-        amount: Math.round(outstanding * 100), currency: 'INR', receipt: invoice.invoiceNo,
+        amount: requestedAmountPaise, currency: 'INR', receipt: invoice.invoiceNo,
         notes: { firmId: String(firmId), invoiceId: String(invoice._id), invoiceNo: invoice.invoiceNo },
       }
     });
+    if (!order || typeof order.id !== 'string' || !/^order_[A-Za-z0-9]+$/.test(order.id) ||
+        order.amount !== requestedAmountPaise || order.currency !== 'INR') {
+      throw Object.assign(new Error('Razorpay returned an invalid order response'), { code: 'INVALID_GATEWAY_ORDER_RESPONSE' });
+    }
     invoice.gatewayOrderId = order.id;
     await invoice.save();
     res.json({ orderId: order.id, amount: order.amount, currency: order.currency, receipt: order.receipt, keyId, invoiceNo: invoice.invoiceNo, customerName: invoice.customerName || '' });
