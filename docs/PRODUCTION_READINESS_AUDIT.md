@@ -258,3 +258,8 @@ Identified from `ui-conformance-baseline.json`: `app/login.tsx` has 3 hard-coded
 8. Remove/improve "Secure SSL" footer text (P2.9)
 9. `Alert.alert` → `useToast`/`useConfirm` in 3 files (P1.3)
 10. Add `React.memo` to Sidebar and TopHeader (P3.3)
+
+
+### 6.8 Frontend TypeScript gate exposed missing component and platform imports
+**Implementation status (2026-12-07): Fixed in branch; fresh CI verification pending.** The first push-triggered quality/security runs exposed three TypeScript errors: `WorkspaceError` was used by Receivables Ageing without being imported, and `Alert.prompt` was referenced in the GST Returns and purchase-invoice attachment flows after the React Native `Alert` import had been removed. Restored the shared `WorkspaceError` import and the required React Native `Alert` imports. The frontend typecheck, tests and web build must rerun on the resulting branch head before this is considered verified.
+**Files:** `admin-crm/app/ageing.tsx`, `admin-crm/app/gst-returns.tsx`, `admin-crm/app/invoices/purchase.tsx`.
