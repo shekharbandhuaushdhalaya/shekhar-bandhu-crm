@@ -219,6 +219,7 @@ async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) 
   const references = finalized.length
     ? await StockLedger.distinct('reference', {
       ...(safeWarehouseId ? { warehouseId: safeWarehouseId } : {}),
+      ...(safeProductId ? { productId: safeProductId } : {}),
       reference: { $in: finalized.map((challan) => challan.challanNo) }
     })
     : [];
@@ -227,7 +228,8 @@ async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) 
     .filter((challan) => !referenceSet.has(challan.challanNo))
     .slice(0, safeLimit);
 
-  const truncated = finished.truncated || raw.truncated || checkedFinalizedChallans > safeLimit;
+  const challansTruncated = checkedFinalizedChallans > safeLimit;
+  const truncated = finished.truncated || raw.truncated || challansTruncated;
   const complete = !truncated;
   const hasDiscrepancies = finished.discrepancyCount > 0 ||
     raw.discrepancyCount > 0 || orphanPostedChallans.length > 0;
@@ -247,7 +249,7 @@ async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) 
     discrepancyCounts: {
       inventory: finished.discrepancyCount,
       rawMaterials: raw.discrepancyCount,
-      orphanPostedChallans: Math.max(0, checkedFinalizedChallans - references.length)
+      orphanPostedChallans: challansTruncated ? null : orphanPostedChallans.length
     }
   };
 }
