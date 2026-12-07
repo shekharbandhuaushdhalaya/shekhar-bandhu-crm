@@ -175,6 +175,10 @@ function facetSummary(result, limit) {
  * of discrepancy details plus complete counts.
  */
 async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) {
+  // Validate caller-controlled filters before checking tenant context so malformed
+  // input is consistently rejected without any database access.
+  const safeWarehouseId = toOptionalObjectId(warehouseId, 'warehouseId');
+  const safeProductId = toOptionalObjectId(productId, 'productId');
   const firmId = getFirmId();
   if (!firmId) {
     const error = new Error('An active firm context is required for inventory reconciliation');
@@ -185,8 +189,6 @@ async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) 
   const tenantId = firmId instanceof mongoose.Types.ObjectId
     ? firmId
     : new mongoose.Types.ObjectId(String(firmId));
-  const safeWarehouseId = toOptionalObjectId(warehouseId, 'warehouseId');
-  const safeProductId = toOptionalObjectId(productId, 'productId');
   const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 5000) : 500;
 
   const [inventoryResult, rawResult, checkedLedgerRows, checkedRawMaterialLedgerRows] = await Promise.all([
