@@ -191,6 +191,8 @@ function MainLayout() {
   const pathname = usePathname();
   const router = useRouter();
   const [isOnline, setIsOnline] = useState(false);
+  const [hasNetworkStatus, setHasNetworkStatus] = useState(false);
+  const [isOfflineBannerDismissed, setIsOfflineBannerDismissed] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDrawerMounted, setIsDrawerMounted] = useState(false);
   const drawerCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -206,7 +208,10 @@ function MainLayout() {
 
   useEffect(() => {
     const unsubscribeNetInfo = NetInfo.addEventListener(state => {
-      setIsOnline(!!state.isConnected);
+      const online = !!state.isConnected;
+      setIsOnline(online);
+      setHasNetworkStatus(true);
+      if (online) setIsOfflineBannerDismissed(false);
     });
 
     const sub = DeviceEventEmitter.addListener('global_loader', (data) => {
@@ -378,6 +383,22 @@ function MainLayout() {
   return (
     <View style={[styles.wrapper, isDesktop && styles.wrapperDesktop]}>
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+
+      {hasNetworkStatus && !isOnline && !isOfflineBannerDismissed && (
+        <View style={styles.offlineBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          <Ionicons name="cloud-offline-outline" size={18} color={colors.warning} />
+          <Text style={styles.offlineBannerText}>You're offline — changes may not save.</Text>
+          <TouchableOpacity
+            onPress={() => setIsOfflineBannerDismissed(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss offline notification"
+            hitSlop={8}
+            style={styles.offlineBannerDismiss}
+          >
+            <Ionicons name="close" size={18} color={colors.text.secondary} />
+          </TouchableOpacity>
+        </View>
+      )}
       
       {globalLoading && (
         <Modal transparent visible={globalLoading} animationType="none" onRequestClose={() => undefined}>
@@ -566,6 +587,26 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   wrapper: {
     flex: 1,
     backgroundColor: colors.bg.primary,
+  },
+  offlineBanner: {
+    minHeight: 44,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    backgroundColor: colors.warningLight,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.warning,
+  },
+  offlineBannerText: {
+    ...Typography.bodySm,
+    color: colors.text.primary,
+    fontWeight: '600',
+    flex: 1,
+  },
+  offlineBannerDismiss: {
+    padding: 4,
   },
   mainContainer: {
     flex: 1,
