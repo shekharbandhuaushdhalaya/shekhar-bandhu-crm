@@ -7,10 +7,8 @@ const otpSchema = new mongoose.Schema({
     unique: true,
     trim: true
   },
-  code: { 
-    type: String, 
-    required: true 
-  },
+  code: { type: String, default: '' },
+  codeHash: { type: String, default: null },
   attempts: {
     type: Number,
     default: 0,
