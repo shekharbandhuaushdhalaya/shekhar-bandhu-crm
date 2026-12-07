@@ -9,6 +9,7 @@ import * as Print from 'expo-print';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
+import { escapePrintHtml, getSafePrintImageUrl } from '../../../utils/printHtmlSecurity';
 
 interface Props {
   visible: boolean;
@@ -30,11 +31,12 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
     if (bmrReport) {
       const header = bmrReport.organizationDetails || bmrReport.ayushHeader || {};
       const manufacturingLineClearance = (bmrReport.lineClearance || []).find((record: any) => record.phase === 'manufacturing' && record.cleared === true);
+      const qrImageDataUrl = getSafePrintImageUrl(bmrReport.batchVerificationQr?.qrImageDataUrl);
       const html = `
           <!DOCTYPE html>
           <html>
           <head>
-            <title>INTERNAL_BMR_${bmrReport.batchNo}</title>
+            <title>INTERNAL_BMR_${escapePrintHtml(bmrReport.batchNo)}</title>
             <style>
               body { font-family: 'Arial', sans-serif; padding: 20px; color: #111; font-size: 12px; }
               .header { text-align: center; border-bottom: 2px solid #1b4d3e; padding-bottom: 10px; margin-bottom: 15px; }
@@ -58,12 +60,12 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
           </head>
           <body>
             <div class="header">
-              <h1 class="firm-title">${header.firmName || FIRM_DETAILS.name}</h1>
-              <div class="firm-subtitle">${header.firmAddress || FIRM_DETAILS.address}</div>
+              <h1 class="firm-title">${escapePrintHtml(header.firmName || FIRM_DETAILS.name)}</h1>
+              <div class="firm-subtitle">${escapePrintHtml(header.firmAddress || FIRM_DETAILS.address)}</div>
               <div class="lic-badges">
-                <span class="lic-badge">AYUSH Mfg Lic No: ${header.manufacturingLicenseNo || 'Not recorded'}</span>
-                <span class="lic-badge">AYUSH GMP Cert: ${header.gmpCertificateNo || 'Not recorded'}</span>
-                <span class="lic-badge">Dosage Category: ${bmrReport.productCategory || bmrReport.productDetails?.category || 'Not recorded'}</span>
+                <span class="lic-badge">AYUSH Mfg Lic No: ${escapePrintHtml(header.manufacturingLicenseNo || 'Not recorded')}</span>
+                <span class="lic-badge">AYUSH GMP Cert: ${escapePrintHtml(header.gmpCertificateNo || 'Not recorded')}</span>
+                <span class="lic-badge">Dosage Category: ${escapePrintHtml(bmrReport.productCategory || bmrReport.productDetails?.category || 'Not recorded')}</span>
               </div>
               <h3 style="margin-top:12px; margin-bottom:0; letter-spacing:1px; color:#333;">INTERNAL BATCH MANUFACTURING RECORD (BMR)</h3>
               <div style="font-size:10px; color:#666;">Internal record only — confirm applicable licence and Schedule T requirements with authorised QA.</div>
@@ -72,13 +74,13 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <div class="section-title">I. BATCH IDENTIFICATION & REGULATORY METADATA</div>
             <div class="grid-2">
               <div><strong>Batch No:</strong> ${bmrReport.batchNo}</div>
-              <div><strong>Product Name:</strong> ${bmrReport.productName} (${bmrReport.productSku})</div>
-              <div><strong>Planned Batch Qty:</strong> ${bmrReport.plannedQty} units</div>
-              <div><strong>Actual Packaged Yield:</strong> ${bmrReport.actualYieldQty} units</div>
-              <div><strong>Mfg Date:</strong> ${fmtDate(bmrReport.mfgDate)}</div>
-              <div><strong>Expiry Date:</strong> ${fmtDate(bmrReport.expiryDate)} (${bmrReport.shelfLifeMonths ? bmrReport.shelfLifeMonths + ' Months' : 'Not recorded'})</div>
-              <div><strong>Pre-BMR Approval:</strong> ${bmrReport.bmrApprovedByName ? `${bmrReport.bmrApprovedByName} (${fmtDateTime(bmrReport.bmrApprovedAt)})` : 'Pending'}</div>
-              <div><strong>Line Clearance:</strong> ${manufacturingLineClearance ? `${manufacturingLineClearance.clearedByName} (${fmtDateTime(manufacturingLineClearance.clearedAt)})` : 'Pending'}</div>
+              <div><strong>Product Name:</strong> ${escapePrintHtml(bmrReport.productName)} (${escapePrintHtml(bmrReport.productSku)})</div>
+              <div><strong>Planned Batch Qty:</strong> ${escapePrintHtml(bmrReport.plannedQty)} units</div>
+              <div><strong>Actual Packaged Yield:</strong> ${escapePrintHtml(bmrReport.actualYieldQty)} units</div>
+              <div><strong>Mfg Date:</strong> ${escapePrintHtml(fmtDate(bmrReport.mfgDate))}</div>
+              <div><strong>Expiry Date:</strong> ${escapePrintHtml(fmtDate(bmrReport.expiryDate))} (${escapePrintHtml(bmrReport.shelfLifeMonths ? bmrReport.shelfLifeMonths + ' Months' : 'Not recorded')})</div>
+              <div><strong>Pre-BMR Approval:</strong> ${escapePrintHtml(bmrReport.bmrApprovedByName ? `${bmrReport.bmrApprovedByName} (${fmtDateTime(bmrReport.bmrApprovedAt)})` : 'Pending')}</div>
+              <div><strong>Line Clearance:</strong> ${escapePrintHtml(manufacturingLineClearance ? `${manufacturingLineClearance.clearedByName} (${fmtDateTime(manufacturingLineClearance.clearedAt)})` : 'Pending')}</div>
             </div>
 
             <div class="section-title">II. BOTANICAL RAW MATERIALS & MASTER RECIPE TRACEABILITY</div>
@@ -96,12 +98,12 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               <tbody>
                 ${(bmrReport.ingredients || []).map((ing: any) => `
                   <tr>
-                    <td><strong>${ing.name}</strong> ${ing.isScheduleE1 ? '<span class="badge-e1"> E1 POISON</span>' : ''}</td>
-                    <td><em>${ing.botanicalName || '—'}</em></td>
-                    <td>${ing.partUsed || '—'}</td>
-                    <td>${ing.batchNo}</td>
-                    <td>${ing.qtyConsumed} ${ing.unit}</td>
-                    <td>${ing.pharmacopoeialStandard || 'API'} ${ing.monographRef ? `(${ing.monographRef})` : ''}</td>
+                    <td><strong>${escapePrintHtml(ing.name)}</strong> ${ing.isScheduleE1 ? '<span class="badge-e1"> E1 POISON</span>' : ''}</td>
+                    <td><em>${escapePrintHtml(ing.botanicalName || '—')}</em></td>
+                    <td>${escapePrintHtml(ing.partUsed || '—')}</td>
+                    <td>${escapePrintHtml(ing.batchNo)}</td>
+                    <td>${escapePrintHtml(ing.qtyConsumed)} ${escapePrintHtml(ing.unit)}</td>
+                    <td>${escapePrintHtml(ing.pharmacopoeialStandard || 'API')} ${escapePrintHtml(ing.monographRef ? `(${ing.monographRef})` : '')}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -122,12 +124,12 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               <tbody>
                 ${(bmrReport.stages || []).map((s: any, idx: number) => `
                   <tr>
-                    <td>${idx + 1}</td>
-                    <td><strong>${s.name}</strong></td>
-                    <td>${(s.status || 'pending').toUpperCase()}</td>
-                    <td>${fmtDateTime(s.startedAt)}</td>
-                    <td>${fmtDateTime(s.completedAt)}</td>
-                    <td>${s.completedBy || '—'}</td>
+                    <td>${escapePrintHtml(idx + 1)}</td>
+                    <td><strong>${escapePrintHtml(s.name)}</strong></td>
+                    <td>${escapePrintHtml((s.status || 'pending').toUpperCase())}</td>
+                    <td>${escapePrintHtml(fmtDateTime(s.startedAt))}</td>
+                    <td>${escapePrintHtml(fmtDateTime(s.completedAt))}</td>
+                    <td>${escapePrintHtml(s.completedBy || '—')}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -137,8 +139,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <div class="grid-2">
               <div><strong>Theoretical Planned Yield:</strong> ${bmrReport.plannedQty} units</div>
               <div><strong>Actual Output Yield:</strong> ${bmrReport.actualYieldQty} units</div>
-              <div><strong>Scrap / Process Waste:</strong> ${bmrReport.wasteQty} units</div>
-              <div><strong>Yield Variance:</strong> ${bmrReport.variancePercent}% ${bmrReport.wasteReason ? `(Reason: ${bmrReport.wasteReason})` : ''}</div>
+              <div><strong>Scrap / Process Waste:</strong> ${escapePrintHtml(bmrReport.wasteQty)} units</div>
+              <div><strong>Yield Variance:</strong> ${escapePrintHtml(`${bmrReport.variancePercent}% ${bmrReport.wasteReason ? `(Reason: ${bmrReport.wasteReason})` : ''}`)}</div>
             </div>
 
             <div class="section-title">V. QC LABORATORY PHYSICOCHEMICAL TESTING & LIMITS</div>
@@ -154,18 +156,18 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               <tbody>
                 ${(bmrReport.qcTests || []).length ? (bmrReport.qcTests || []).map((test: any) => `
                   <tr>
-                    <td>${test.name || test.code || 'Unnamed test'}</td>
-                    <td>${test.specification || 'Not recorded'}</td>
-                    <td>${test.result ?? test.numericResult ?? 'Not recorded'} ${test.unit || ''}</td>
-                    <td>${String(test.status || 'not_tested').replace('_', ' ').toUpperCase()}</td>
+                    <td>${escapePrintHtml(test.name || test.code || 'Unnamed test')}</td>
+                    <td>${escapePrintHtml(test.specification || 'Not recorded')}</td>
+                    <td>${escapePrintHtml(test.result ?? test.numericResult ?? 'Not recorded')} ${escapePrintHtml(test.unit || '')}</td>
+                    <td>${escapePrintHtml(String(test.status || 'not_tested').replace('_', ' ').toUpperCase())}</td>
                   </tr>
                 `).join('') : '<tr><td colspan="4">No specification-linked QC test results are recorded. No pass is implied.</td></tr>'}
               </tbody>
             </table>
 
             <div class="qr-label">
-              ${bmrReport.batchVerificationQr?.qrImageDataUrl ? '<img src="' + bmrReport.batchVerificationQr.qrImageDataUrl + '" alt="Batch verification QR" />' : ''}
-              <div><div class="qr-title">BATCH MEDICINE VERIFICATION</div><div><strong>Batch No:</strong> ${bmrReport.batchNo}</div><div class="qr-caption">${bmrReport.batchVerificationQr?.verifyUrl ? 'Scan to verify medicine identity, batch dates and current release status. Recorded scans: ' + (bmrReport.batchVerificationQr.scanCount || 0) : 'QR label is issued only after independent QC approval and market release.'}</div></div>
+              ${qrImageDataUrl ? '<img src="' + escapePrintHtml(qrImageDataUrl) + '" alt="Batch verification QR" />' : ''}
+              <div><div class="qr-title">BATCH MEDICINE VERIFICATION</div><div><strong>Batch No:</strong> ${escapePrintHtml(bmrReport.batchNo)}</div><div class="qr-caption">${escapePrintHtml(bmrReport.batchVerificationQr?.verifyUrl ? 'Scan to verify medicine identity, batch dates and current release status. Recorded scans: ' + (bmrReport.batchVerificationQr.scanCount || 0) : 'QR label is issued only after independent QC approval and market release.')}</div></div>
             </div>
             <div class="sig-grid">
               <div class="sig-box">
@@ -174,11 +176,11 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               </div>
               <div class="sig-box">
                 <div>Analytical Chemist (QC)</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${bmrReport.qcPassedBy || 'Not recorded'}</div>
+                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.qcPassedBy || 'Not recorded')}</div>
               </div>
               <div class="sig-box">
                 <div>Quality Assurance (QA Releaser)</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${bmrReport.releasedByName || 'Not recorded'}</div>
+                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.releasedByName || 'Not recorded')}</div>
               </div>
             </div>
             <script>window.onload = function() { window.print(); };</script>
