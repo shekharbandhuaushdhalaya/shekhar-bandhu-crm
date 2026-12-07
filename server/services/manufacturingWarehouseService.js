@@ -1,10 +1,13 @@
+const mongoose = require('mongoose');
 const Warehouse = require('../models/Warehouse');
 
 async function resolveManufacturingWarehouse(manufacturingUnitId, session = null) {
   if (!manufacturingUnitId) {
     const e = new Error('Manufacturing unit is required'); e.code = 'MANUFACTURING_UNIT_REQUIRED'; throw e;
   }
-  let q = Warehouse.findOne({ manufacturingUnitId, type: 'manufacturing' });
+  const unitId = typeof manufacturingUnitId === 'string' ? manufacturingUnitId : String(manufacturingUnitId || '');
+  if (!/^[a-fA-F0-9]{24}$/.test(unitId)) { const e = new Error('A valid manufacturing unit identifier is required'); e.code = 'INVALID_MANUFACTURING_UNIT_ID'; throw e; }
+  let q = Warehouse.findOne({ manufacturingUnitId: { $eq: new mongoose.Types.ObjectId(unitId) }, type: { $eq: 'manufacturing' } });
   if (session) q = q.session(session);
   const warehouse = await q;
   if (!warehouse) {
