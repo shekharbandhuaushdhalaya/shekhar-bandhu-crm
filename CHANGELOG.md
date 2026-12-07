@@ -26,6 +26,7 @@ All notable changes to this project are documented here. This project uses the K
 - Hardened Sales Intelligence refresh handling so overlapping requests cannot apply stale results or update state after unmount.
 - Improved Receivables Ageing failure recovery with a retryable initial-load state, visible refresh errors, and non-blocking toast feedback for pagination and bill allocation.
 - Hardened AI Analytics request and settings lifecycles, preventing duplicate queries, stale responses, and state updates after unmount.
+- Replaced Inventory Dispatch status-update and deletion alerts/silent failures with shared toast feedback and duplicate-submit protection.
 - Reconciled production-readiness findings with the implemented per-firm rate limiter and the current raw-input conformance baseline.
 - Replaced native alert-based document-opening feedback with platform URL handling and toast feedback.
 - Improved login recovery, field navigation, placeholder text, and unsupported security-claim copy.
