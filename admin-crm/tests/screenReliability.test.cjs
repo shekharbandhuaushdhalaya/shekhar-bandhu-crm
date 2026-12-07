@@ -1,0 +1,61 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = (relativePath) => fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
+
+test('dashboard overview widgets are extracted and remain in the dashboard component layer', () => {
+  const route = read('app/index.tsx');
+  const widgets = read('components/dashboard/DashboardOverviewWidgets.tsx');
+  for (const name of ['PipelineChart', 'ActivityFeed', 'LowStockAlerts', 'ExpiryAlerts']) {
+    assert.match(widgets, new RegExp('export function ' + name + '\\b'));
+    assert.match(route, new RegExp(name));
+    assert.doesNotMatch(route, new RegExp('function ' + name + '\\s*\\('));
+  }
+});
+
+test('compliance requests ignore stale responses and provide an actual retry action', () => {
+  const source = read('app/compliance.tsx');
+  assert.match(source, /const loadRequestRef = useRef\(0\)/);
+  assert.match(source, /requestId !== loadRequestRef\.current/);
+  assert.match(source, /mountedRef\.current = false/);
+  assert.match(source, /const warehouseRequestRef = useRef\(0\)/);
+  assert.match(source, /Retry compliance records/);
+  assert.match(source, /onPress=\{load\}/);
+});
+
+test('medical representative data loads are sequenced and invalidated on unmount', () => {
+  const source = read('app/medicalreps.tsx');
+  assert.match(source, /mountedRef\.current = false/);
+  assert.match(source, /mrRequestRef\.current \+= 1/);
+  assert.match(source, /activityRequestRef\.current \+= 1/);
+  assert.match(source, /productsRequestRef\.current \+= 1/);
+  assert.match(source, /dashboardRequestRef\.current \+= 1/);
+  assert.match(source, /requestId === dashboardRequestRef\.current/);
+  assert.match(source, /requestId === productsRequestRef\.current/);
+});
+
+test('campaign list and social-account requests are invalidated when their effects clean up', () => {
+  const source = read('app/campaigns.tsx');
+  assert.match(source, /socialAccountsRequestRef\.current \+= 1/);
+  assert.match(source, /requestId === socialAccountsRequestRef\.current/);
+  assert.match(source, /return \(\) => \{ requestSequence\.current \+= 1; \}/);
+});
+
+test('mobile and desktop workspace navigation exposes expandable, permission-filtered child routes', () => {
+  const source = read('components/Sidebar.tsx');
+  assert.match(source, /Expand.*navigation/);
+  assert.match(source, /accessibilityState=\{\{ expanded \}\}/);
+  assert.match(source, /visibleItems\.map\(item =>/);
+  assert.match(source, /!item\.permission \|\| perm\.can\(item\.permission\)/);
+  assert.match(source, /accessibilityState=\{\{ selected: itemActive \}\}/);
+});
+
+test('GRN and incoming-QC pending list/detail requests are invalidated on unmount', () => {
+  const grn = read('app/grn.tsx');
+  const qc = read('app/incoming-qc.tsx');
+  assert.match(grn, /loadRequestSequence\.current \+= 1/);
+  assert.match(grn, /detailRequestSequence\.current \+= 1/);
+  assert.match(qc, /loadRequestRef\.current \+= 1/);
+});
