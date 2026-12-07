@@ -5,6 +5,9 @@ All notable changes to this project are documented here. This project uses the K
 ## [Unreleased]
 
 ### Real-world scenario hardening
+- Added the real-world MR field-operations scenario track: territory/account assignment, approved tour plans, attendance, doctor visits, follow-ups, batch-tracked sample handover, order capture, expense approval, offline retries and manager oversight.
+- Corrected MR tour-plan status persistence and GPS coordinate edge cases, including valid zero-valued coordinates and invalid latitude/longitude ranges.
+- Documented MR risks requiring further implementation: fail-open self-scope for unmapped users, destructive history deletion, concurrent sample quota checks, sample-ledger reconciliation, geofence evidence quality, sample returns/recalls and posted-order sales attribution. CI verification is pending.
 - Added a scenario-driven operational review covering multi-firm access, role separation, procurement/GRN, concurrent inventory, manufacturing exceptions, QC/release, batch traceability, dispatch/returns, finance retries and disaster recovery.
 - Added firm-membership validation for internal-audit assignments and manufacturing training-record operators, plus tenant-scoped validation of the audit location reference.
 - Reworked inventory reconciliation to compare stored and ledger-only lots in tenant-scoped database aggregations, bound returned discrepancy details, expose full counts and mark capped scans incomplete.
