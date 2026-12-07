@@ -10,6 +10,9 @@ All notable changes to this project are documented here. This project uses the K
 - Reworked inventory reconciliation to compare stored and ledger-only lots in tenant-scoped database aggregations, bound returned discrepancy details, expose full counts and mark capped scans incomplete.
 - Added an explicit `needs_review` state for idempotent requests abandoned for more than 15 minutes; ambiguous mutations are not automatically replayed. Invalid supplied idempotency keys now return HTTP 400.
 - Added regression tests for quality-audit tenant references, reconciliation scale/isolation/truncation, and idempotency recovery; CI verification is pending.
+- Hardened Razorpay checkout verification to fetch provider payment state and record only captured INR payments at the exact captured amount; overpayments remain unallocated customer credit.
+- Added stale webhook claim recovery with per-attempt tokens, and explicitly ignore `order.paid` payloads that lack the payment entity while requiring the `payment.captured` event for posting.
+- Removed the undeclared Razorpay SDK runtime import and use a bounded request to the fixed provider API host.
 - A controlled operator workflow for resolving uncertain idempotency outcomes and production-like reconciliation query-plan verification remain outstanding.
 ### Manufacturing traceability
 - Completed batch QR traceability: the QR is issued only after finished-product QC approval and independent market release, printed with a label on the BMR, and resolves to the approved consumer-facing medicine and batch details.
