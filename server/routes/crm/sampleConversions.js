@@ -10,9 +10,9 @@ router.get('/', authorize('mr:view'), async (req, res) => {
   try {
     const { mrId, doctorId, status } = req.query;
     const filter = {};
-    if (mrId) filter.mrId = mrId;
-    if (doctorId) filter.doctorId = doctorId;
-    if (status) filter.conversionStatus = status;
+    if (mrId) filter.mrId = { $eq: mrId };
+    if (doctorId) filter.doctorId = { $eq: doctorId };
+    if (status) filter.conversionStatus = { $eq: status };
 
     const records = await SampleConversion.find(filter).sort({ givenDate: -1 }).lean();
 
