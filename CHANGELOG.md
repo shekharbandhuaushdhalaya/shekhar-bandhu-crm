@@ -28,6 +28,7 @@ All notable changes to this project are documented here. This project uses the K
 - Hardened dashboard MR & Field analytics against stale date-range responses and state updates after tab unmount.
 - Made dashboard pull-to-refresh single-flight, surfaced refresh failures, and prevented refresh state updates after unmount.
 - Extracted the reusable dashboard pulse metric into a dedicated dashboard component module.
+- Invalidated pending Medical Representative My Day workboard requests when the screen unmounts.
 - Improved Receivables Ageing failure recovery with a retryable initial-load state, visible refresh errors, and non-blocking toast feedback for pagination and bill allocation.
 - Hardened AI Analytics request and settings lifecycles, preventing duplicate queries, stale responses, and state updates after unmount.
 - Replaced Inventory Dispatch status-update and deletion alerts/silent failures with shared toast feedback and duplicate-submit protection.
