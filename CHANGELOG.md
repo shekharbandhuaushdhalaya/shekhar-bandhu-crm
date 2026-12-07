@@ -12,6 +12,7 @@ All notable changes to this project are documented here. This project uses the K
 
 ### Reliability and operations
 - Added accessible offline-state feedback and safer socket listener/cache-invalidation lifecycle handling.
+- Memoized the sidebar and top header, stabilizing drawer callbacks to reduce avoidable navigation-shell renders.
 - Added development-time database index verification and documented database backup, verification, and guarded restore procedures.
 - Added health and readiness endpoint verification coverage.
 - Made upload caching revalidate files instead of treating mutable upload URLs as fresh for a full day.
@@ -19,6 +20,7 @@ All notable changes to this project are documented here. This project uses the K
 
 ### User experience and accessibility
 - Improved form labels and input semantics in audited GRN, incoming-QC, and QC-signoff workflows.
+- Standardized the medical-representatives creation action in the list toolbar.
 - Replaced native alert-based document-opening feedback with platform URL handling and toast feedback.
 - Improved login recovery, field navigation, placeholder text, and unsupported security-claim copy.
 - Improved screen-reader announcement of the current user role.
