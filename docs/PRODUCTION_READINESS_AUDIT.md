@@ -1,0 +1,255 @@
+# Production Readiness Audit
+**Branch:** `audit/production-readiness`  
+**Date:** 2026-12-07  
+**Auditor:** Claude Sonnet 4.6 (manual code review, no agents)
+
+This document lists every change required to make the CRM user-friendly and production-grade, grouped by priority. Each item is grounded in direct code inspection.
+
+---
+
+## Priority 1 — Correctness & Security (ship blockers)
+
+### 1.1 Rate limit is global, not per-tenant
+**File:** `server/server.js` line 193  
+`rateLimit` is applied at the express app level, so 100 req/min is shared across all users of all firms. A single heavy-use firm can deny service to others.  
+**Fix:** Apply a stricter per-IP limit globally and a separate per-`firmId` limit on authenticated routes using the `firmId` already decoded from the JWT.
+
+### 1.2 `alert()` used for permission errors — no UX, no mobile support
+**File:** `admin-crm/app/_layout.tsx` line 221  
+`alert('You do not have permission to perform this action.')` is a native browser dialog that blocks the JS thread and has no styling.  
+**Fix:** Replace with `useToast().showToast(...)` which is already wired everywhere else.
+
+### 1.3 `Alert.alert()` still used in three screens
+**Files:** `app/gst-returns.tsx`, `app/invoices/purchase.tsx`, `app/manufacturing/components/BatchProductionsTab.tsx`  
+Listed in `ui-conformance-baseline.json` as `alert-alert` violations. `Alert.alert` is broken on web and shows an unstyled native dialog on mobile.  
+**Fix:** Replace with `useToast` for feedback and `useConfirm` for destructive confirmations.
+
+### 1.4 Raw `TextInput` from `react-native` still in QC/GRN screens
+**Files:** `app/grn.tsx` (8 usages), `app/incoming-qc.tsx` (14), `app/manufacturing/components/RawMaterialsTab.tsx`, `app/manufacturing/modals/FinishedProductQcModal.tsx`  
+Raw inputs bypass the shared border, error-state, label, and accessibility wiring in `AppTextInput`.  
+**Fix:** Replace with `AppTextInput` inside `FormField`. This is a UI standards violation tracked in the conformance baseline.
+
+### 1.5 Hand-built labels in QC/GRN screens (accessibility gap)
+**Files:** `app/grn.tsx` (6), `app/incoming-qc.tsx` (5), `app/manufacturing/modals/QCSignoffModal.tsx` (7)  
+`hand-label` violations: custom `<Text>` above inputs instead of `FormField`, meaning inputs have no programmatic label association.  
+**Fix:** Wrap in `FormField` with the `label` prop. Screen readers cannot currently describe these fields.
+
+### 1.6 Hard-coded hex colours in 17 screen files
+**Files tracked in** `ui-conformance-baseline.json` under `hard-coded-colour` — 74 hits in `campaigns.tsx` alone, 18 in `index.tsx`, etc.  
+Hard-coded colours do not respect the app's dark mode and break if the brand palette changes.  
+**Fix:** Replace every inline hex with tokens from `useTheme().colors` or `constants/theme`. Exempt: white/black text on coloured buttons per `UI_STANDARDS.md`.
+
+### 1.7 MFA TOTP code sent as plain string — no constant-time comparison server-side
+**Needs backend verification.** TOTP comparison must use a timing-safe method (e.g. `crypto.timingSafeEqual`) to prevent timing attacks. Flag for security review before go-live.
+
+### 1.8 `console.log` socket connections in production
+**File:** `server/server.js` lines 159–160  
+`console.log('⚡ Authenticated client connected...')` and disconnect log run on every WebSocket connect/disconnect, polluting production logs and leaking socket IDs.  
+**Fix:** Gate behind `config.isDevelopment` or replace with structured logger at debug level.
+
+---
+
+## Priority 2 — UX / User-Friendliness
+
+### 2.1 Raw `Modal` used in 32 places — inconsistent dismiss, no backdrop animation
+**File:** `ui-conformance-baseline.json` — `raw-modal` violations across 29 files  
+Modals in `campaigns`, `compliance`, `grn`, `incoming-qc`, `inventories`, `invoices`, `manufacturing`, `medicalreps`, `orders`, `parties`, `payments`, `products`, `profile`, `purchase-requisitions`, `queries`, `quotations` bypass the shared `AppModal` which provides consistent backdrop, dismiss, header, footer button layout, and Android back-handler.  
+**Fix:** Progressively migrate raw `Modal` instances to `AppModal`. Manufacturing modals (BMR, BOM, CoA, etc.) and large full-screen forms are exempt per `UI_STANDARDS.md` and can be deferred.
+
+### 2.2 Five screens with hand-built "Add" buttons instead of `ListToolbar.primaryAction`
+**Files:** `contacts.tsx`, `credit-notes.tsx`, `manufacturing/modals/QCSignoffModal.tsx`, `medicalreps.tsx`, `payments.tsx`  
+Inconsistent placement and styling; the button does not automatically move to the right end of the toolbar.  
+**Fix:** Use `ListToolbar` with the `primaryAction` prop.
+
+### 2.3 "Forgot password" is completely absent
+**File:** `admin-crm/app/login.tsx`  
+The login form has no password reset path. Users who forget their password have no self-service option.  
+**Fix:** Add a "Forgot password?" link that triggers an email-based reset flow on the server.
+
+### 2.4 No loading skeleton — pages show blank then flash content
+Most list screens show a spinner via `ActivityIndicator`, which causes jarring layout shifts when content loads. The `WorkspaceLoading` / `Skeleton` primitives exist but are inconsistently used.  
+**Fix:** Audit all list screens and replace bare `ActivityIndicator` patterns with `WorkspaceLoading` or placeholder skeleton rows, consistent with `UI_STANDARDS.md` §5.
+
+### 2.5 Dashboard index.tsx is 1,755 lines — unmaintainable, slow to load
+**File:** `admin-crm/app/index.tsx`  
+All dashboard widgets (pipeline chart, MR analytics, manufacturing analytics, marketing analytics, activity feed, expiry alerts, monthly sales, radial ledger chart) live in a single file. This causes long initial load and makes tab-switching expensive.  
+**Fix:** Split each major widget into its own file under `components/dashboard/`. Use `lazy` + `Suspense` or existing `freezeOnBlur` to avoid re-rendering dormant tabs.
+
+### 2.6 Mobile bottom tab bar is minimal — only 4 items + "More"
+**File:** `admin-crm/app/_layout.tsx` line 135  
+Mobile users are forced into a hamburger drawer for most navigation. The "More" drawer is a flat long list with no grouping.  
+**Fix:** Group the "More" drawer into the same categories as the sidebar (Sales, Manufacturing, Finance, etc.) with section headers, matching the desktop sidebar experience.
+
+### 2.7 Offline state is detected but never communicated to the user
+**File:** `admin-crm/app/_layout.tsx` line 207 — `isOnline` state is tracked via `NetInfo` but only passed to Sidebar where it shows a small dot. No banner or toast is shown when connectivity drops.  
+**Fix:** Show a dismissible banner ("You're offline — changes may not save") when `isOnline` becomes false, and auto-dismiss when connectivity is restored.
+
+### 2.8 Search placeholder email is internal brand (`name@shekharbandhu.com`)
+**File:** `admin-crm/app/login.tsx` line 227  
+Looks unprofessional and leaks internal domain in the UI.  
+**Fix:** Change to generic `you@example.com` or `Enter your email address`.
+
+### 2.9 "Secure SSL Encrypted Gateway" footer text has no icon or substance
+**File:** `admin-crm/app/login.tsx` line 334  
+Filler security text with no padlock icon or link. Either display a real trust signal (e.g. lock icon + "256-bit TLS") or remove it.
+
+### 2.10 `WorkspaceNavigation` tab strip repeats on every screen but is invisible on many routes
+**File:** `admin-crm/app/_layout.tsx` line 416  
+`WorkspaceNavigation` renders on every route. On routes with no tabs (e.g. profile), it renders nothing but still occupies layout space.  
+**Fix:** Only render `WorkspaceNavigation` when tabs exist for the current route.
+
+### 2.11 No "back to top" or sticky column headers on long data tables
+On tables with 50+ rows, users scroll far from column headers and lose context.  
+**Fix:** Pin table headers using `stickyHeaderIndices` on the outer `ScrollView` / `FlatList`, or use `DataTable`'s existing sticky support if it has one.
+
+### 2.12 Error messages are generic — "Something went wrong" on most failures
+Many `catch` blocks set an error string but the displayed text is too vague for a user to act on.  
+**Fix:** Audit the `catch` blocks in all screen-level `loadData` functions and show the actual server error message (or a contextual one like "Could not load invoices — check your connection").
+
+---
+
+## Priority 3 — Performance
+
+### 3.1 Dashboard makes 10+ concurrent API calls on mount with no debounce
+**File:** `admin-crm/app/index.tsx`  
+Every tab switch that lands on the dashboard triggers re-fetching all analytics simultaneously. `freezeOnBlur` helps but on first load everything fires at once.  
+**Fix:** Stagger or lazily load secondary analytics (MR, marketing, manufacturing) only when their tab is active. Add a 300 ms debounce on the date-range selector to avoid hammering the API on rapid changes.
+
+### 3.2 `api.clearCache(pattern)` invalidates entire cache on every socket event
+**File:** `admin-crm/app/_layout.tsx` lines 265–310  
+Every socket event wipes the whole matching cache prefix. If 5 events fire within a second (e.g. a batch update), the client makes 5 round trips for the same data.  
+**Fix:** Debounce or coalesce cache-busting events within a 500 ms window per pattern.
+
+### 3.3 `Sidebar` re-renders on every route change — no memoisation
+**File:** `admin-crm/components/Sidebar.tsx`  
+The sidebar is rendered inside the content column and receives `isOnline` and `logout` as props. These are stable but the component is not wrapped in `React.memo`.  
+**Fix:** Wrap `Sidebar` and `TopHeader` in `React.memo`.
+
+### 3.4 Server: no DB index verification on startup in development
+**File:** `server/scripts/verify-indexes.js` exists but isn't wired to the dev startup.  
+Missing indexes on large collections cause slow queries.  
+**Fix:** Run `verify-indexes` check during server startup in development and log warnings for any missing indexes.
+
+### 3.5 Images served with `maxAge: '1d'` but no content-hash in filenames
+**File:** `server/server.js` line 181  
+One-day cache means stale uploads are served for up to 24 h after update. Using content-addressed filenames (hash in the filename) allows long cache lifetimes without stale content.  
+**Fix:** Either increase cache to `'7d'` and use etag validation (already default in express-static), or move uploads to a CDN with proper cache-control.
+
+---
+
+## Priority 4 — Code Quality & Maintainability
+
+### 4.1 Duplicate file names with trailing space (`Dockerfile 2`, `.dockerignore 2`)
+**Files:** `admin-crm/Dockerfile 2`, `admin-crm/.dockerignore 2`, font license files with ` 2` suffix.  
+These are accidental duplicates from a copy-paste. They will be included in Docker builds and confuse tooling.  
+**Fix:** Delete all `* 2` duplicate files.
+
+### 4.2 `any` types used extensively — TypeScript strictness is low
+**Files:** `_layout.tsx` (`user: any`, `socket.user`, `socket.firmId`), `index.tsx` (`mfgAnalytics: any`), sidebar (`state: any`, `navigation: any`).  
+`any` defeats TypeScript and hides bugs.  
+**Fix:** Define proper interfaces for `AuthUser`, `SocketUser`, `MfgAnalytics`, and `TabBarState`. Enable `"strict": true` in `tsconfig.json` incrementally.
+
+### 4.3 `useEffect` missing dependency in `FullMrAnalyticsTab`
+**File:** `admin-crm/app/index.tsx` line 560  
+`useEffect(() => { loadData(); }, [loadData])` — `loadData` is defined with `useCallback([dateRange])` but `setLoadError` is captured from the outer scope without being listed.  
+**Fix:** Add `setLoadError` to the `useCallback` dependency array (or move it inside).
+
+### 4.4 Regex in `getMonthlySalesByFinancialYear` uses escaped backslash incorrectly
+**File:** `admin-crm/app/index.tsx` line 278  
+`const match = activeFY.match(/FY (\\d{4})/)` — the double-backslash in a regex literal is a literal backslash followed by `d`, not `\d`. The regex never matches.  
+**Fix:** Change to `/FY (\d{4})/` (single backslash in a regex literal).  
+**Impact:** The monthly sales bar chart currently always falls back to `currentFYStart` and never parses a selected year. This is a silent data-display bug.
+
+### 4.5 `socket.off(eventName)` removes all listeners, not just the one added
+**File:** `admin-crm/app/_layout.tsx` line 322  
+`socket.off(eventName)` without passing the handler reference removes every listener for that event, including any added by other components.  
+**Fix:** Store the handler reference when adding and pass it to `socket.off` on cleanup.
+
+### 4.6 `DeviceEventEmitter` used as a cross-component bus — not type-safe
+**File:** `_layout.tsx` throughout  
+`DeviceEventEmitter.emit('global_loader', ...)` and `DeviceEventEmitter.emit('open_global_search')` are stringly typed and can silently break if the event name changes.  
+**Fix:** Define an event-type registry and use a typed event bus (e.g. a small Zustand store or a typed `EventEmitter` wrapper).
+
+### 4.7 `server/server.js` is a 500+ line God file
+All Express setup, socket.io config, middleware, route mounting, DB connection, and process handlers are in one file.  
+**Fix:** Extract into `src/app.js` (middleware + routes), `src/socket.js` (socket config), and `src/db.js` (MongoDB connection). `server.js` becomes a thin entrypoint.
+
+### 4.8 `UI_STANDARDS.md` conformance has 100+ outstanding violations
+The `ui-conformance-baseline.json` documents real drift between the standard and what ships. 74 hard-coded colours in `campaigns.tsx` alone.  
+**Fix:** Run `node scripts/ui-conformance.cjs --update` after each fix to ratchet the baseline downward. Set a CI gate that fails if the count increases.
+
+---
+
+## Priority 5 — Accessibility
+
+### 5.1 Login form: pressing Enter on Email field submits form, not tab-to-next
+**File:** `admin-crm/app/login.tsx` line 235  
+`onSubmitEditing={() => handleLogin()}` submits immediately on the email field. Expected behaviour: move focus to the password field.  
+**Fix:** Add a `ref` to the password input and call `passwordRef.current?.focus()` on email submit.
+
+### 5.2 Role badge in header uses uppercase `user.role.toUpperCase()` with no accessible label
+**File:** `admin-crm/app/_layout.tsx` line 122  
+Uppercase text in `StatusPill` looks like a label but has no `accessibilityLabel` distinct from its visual text. Screen readers read "ADMIN" as individual letters.  
+**Fix:** Add `accessibilityLabel={`Role: ${user.role}`}` to the `StatusPill`.
+
+### 5.3 Dark mode — several hard-coded colours have insufficient contrast in dark theme
+Identified from `ui-conformance-baseline.json`: `app/login.tsx` has 3 hard-coded colours (`BRAND_GREEN`, `BRAND_GOLD`, `CREAM_BG`) that are only suitable for light mode. The left art panel uses a dark overlay but the text is `#ffffff` on the brand's dark forest green — passable but not tested.  
+**Fix:** Remove inline constants and use `colors.primary`, `colors.text.primary` etc. from `useTheme()`.
+
+---
+
+## Priority 6 — Missing Production Infrastructure
+
+### 6.1 No `CHANGELOG.md` or versioning scheme
+Users and deployers have no way to know what changed between deployments.  
+**Fix:** Adopt semantic versioning in `package.json` and maintain a `CHANGELOG.md`.
+
+### 6.2 No health check endpoint exposed for load balancers
+**File:** `server/utils/healthChecks.js` exists but verify it is registered at a stable path (`/health` or `/api/health`) with no auth required.  
+**Fix:** Confirm the route and add a readiness check that includes DB connectivity.
+
+### 6.3 No `robots.txt` or `meta noindex` on the admin app
+If the app is deployed at a public URL, search engines may index it.  
+**Fix:** Add `robots.txt` with `Disallow: /` for the admin web build, or add `<meta name="robots" content="noindex">` to the HTML template.
+
+### 6.4 `Content-Security-Policy` is disabled in Helmet
+**File:** `server/server.js` line 176 — `contentSecurityPolicy: false`  
+CSP is a critical XSS mitigation. It's disabled wholesale.  
+**Fix:** Define a strict CSP that allows only the app's own origin, the socket.io connection, and any CDN assets. Test iteratively — start in `report-only` mode.
+
+### 6.5 No error tracking / crash reporting integrated
+Unhandled server errors go to `processErrorHandlers.js` but there is no integration with Sentry, Datadog, or similar. Frontend errors go to `ErrorBoundary` but are silently swallowed.  
+**Fix:** Integrate Sentry (or equivalent) for both server and client. Wire `ErrorBoundary` to report to Sentry before showing the fallback UI.
+
+### 6.6 Backup scripts exist but no automated scheduling is documented
+**Files:** `server/scripts/restore-database.js`, `verify-backup.js` etc. exist. No `cron` or cloud-scheduler configuration is committed.  
+**Fix:** Document the backup schedule, storage location, and restore procedure in a `docs/OPERATIONS.md`. Add a monitoring alert if a backup hasn't run in 25 h.
+
+---
+
+## Summary Table
+
+| # | Area | Items | Effort |
+|---|---|---|---|
+| P1 | Correctness & Security | 8 | Medium–High |
+| P2 | UX / User-Friendliness | 12 | Medium |
+| P3 | Performance | 5 | Low–Medium |
+| P4 | Code Quality | 8 | Medium |
+| P5 | Accessibility | 3 | Low |
+| P6 | Production Infrastructure | 6 | Low–Medium |
+| **Total** | | **42 items** | |
+
+---
+
+## Quick wins (can be fixed in one session)
+
+1. `alert()` → `useToast()` in `_layout.tsx` (P1.2)
+2. Delete `Dockerfile 2`, `.dockerignore 2`, font `* 2` duplicates (P4.1)
+3. Fix regex in `getMonthlySalesByFinancialYear` — silent chart bug (P4.4)
+4. Fix `socket.off` to pass handler reference (P4.5)
+5. `console.log` socket events gated by env (P1.8)
+6. Login email field `onSubmitEditing` → focus password (P5.1)
+7. Change login placeholder email to generic (P2.8)
+8. Remove/improve "Secure SSL" footer text (P2.9)
+9. `Alert.alert` → `useToast`/`useConfirm` in 3 files (P1.3)
+10. Add `React.memo` to Sidebar and TopHeader (P3.3)
