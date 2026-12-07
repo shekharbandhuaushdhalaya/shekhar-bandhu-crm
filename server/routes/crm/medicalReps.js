@@ -1941,7 +1941,7 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), async (req, res) => {
     const { dayOfWeek, areaName, currentLat, currentLng } = req.body;
     const filter = { assignedMrId: req.params.mrId };
     if (dayOfWeek) filter.preferredVisitDay = dayOfWeek;
-    if (areaName) filter.areaName = { $regex: escapeRegex(areaName), $options: 'i' };
+    if (areaName) filter.areaName = { $eq: areaName };
 
     const rawDoctors = await Doctor.find(filter).lean();
 
