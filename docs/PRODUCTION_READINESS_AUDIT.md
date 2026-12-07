@@ -34,7 +34,7 @@ Raw inputs bypass the shared border, error-state, label, and accessibility wirin
 **Fix:** Replace with `AppTextInput` inside `FormField`. This is a UI standards violation tracked in the conformance baseline.
 
 ### 1.5 Hand-built labels in QC/GRN screens (accessibility gap)
-**Implementation status (2026-12-07): Fixed for the audited fields.** Six GRN, five incoming-QC, and seven QC-signoff label/input pairs now use `FormField`, which associates labels and descriptions with their controls.
+**Implementation status (2026-12-07): Fixed for the audited fields.** GRN, incoming-QC, and QC-signoff input fields now use `FormField` (including conditional supplier-return fields, inspection evidence, QA disposition fields, and the warehouse selector), which associates labels and descriptions with their controls.
 **Files:** `app/grn.tsx` (6), `app/incoming-qc.tsx` (5), `app/manufacturing/modals/QCSignoffModal.tsx` (7)  
 `hand-label` violations: custom `<Text>` above inputs instead of `FormField`, meaning inputs have no programmatic label association.  
 **Fix:** Wrap in `FormField` with the `label` prop. Screen readers cannot currently describe these fields.
