@@ -143,10 +143,9 @@ One-day cache means stale uploads are served for up to 24 h after update. Using 
 
 ## Priority 4 — Code Quality & Maintainability
 
-### 4.1 Duplicate file names with trailing space (`Dockerfile 2`, `.dockerignore 2`)
-**Files:** `admin-crm/Dockerfile 2`, `admin-crm/.dockerignore 2`, font license files with ` 2` suffix.  
-These are accidental duplicates from a copy-paste. They will be included in Docker builds and confuse tooling.  
-**Fix:** Delete all `* 2` duplicate files.
+### 4.1 Duplicate file names with trailing space (`Dockerfile 2`, `.dockerignore 2`, font license files with ` 2` suffix)
+**Implementation status (2026-12-07): Fixed in branch.** Removed six duplicate files: the extra Dockerfile, extra .dockerignore, and four duplicate Inter/Manrope license files. The canonical Dockerfile (Node 24) and original ignore/license files remain.
+**Verification:** The duplicates were identified from the Git tree; each font/ignore duplicate had the same blob as its canonical file. The duplicate Dockerfile was an obsolete Node 20 copy superseded by the canonical Node 24 Dockerfile.
 
 ### 4.2 `any` types used extensively — TypeScript strictness is low
 **Files:** `_layout.tsx` (`user: any`, `socket.user`, `socket.firmId`), `index.tsx` (`mfgAnalytics: any`), sidebar (`state: any`, `navigation: any`).  
