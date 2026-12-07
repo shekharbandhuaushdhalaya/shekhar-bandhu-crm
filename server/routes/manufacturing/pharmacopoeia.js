@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
@@ -68,6 +69,33 @@ async function ensureSeedSynced() {
 }
 
 // Startup safety check: detect duplicate ayurvedicName entries before index reliance (Gap 5)
+
+function parseMonographUpdate(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const updates = {};
+  const stringFields = ['ayurvedicName', 'botanicalName', 'family', 'partUsed', 'monographRef', 'virya', 'vipaka', 'dosage', 'description'];
+  for (const field of stringFields) {
+    if (body[field] === undefined) continue;
+    if (typeof body[field] !== 'string' || body[field].length > 4000) return null;
+    updates[field] = body[field];
+  }
+  const arrayFields = ['synonyms', 'therapeuticUses', 'rasa', 'guna'];
+  for (const field of arrayFields) {
+    if (body[field] === undefined) continue;
+    if (!Array.isArray(body[field]) || body[field].length > 100 || body[field].some(value => typeof value !== 'string' || value.length > 200)) return null;
+    updates[field] = body[field];
+  }
+  if (body.pharmacopoeialStandard !== undefined) {
+    if (!['API', 'AFI', 'IP', 'BP', 'USP', 'House Standard'].includes(body.pharmacopoeialStandard)) return null;
+    updates.pharmacopoeialStandard = body.pharmacopoeialStandard;
+  }
+  if (body.source !== undefined) {
+    if (!['manual', 'AI-generated', 'GBIF'].includes(body.source)) return null;
+    updates.source = body.source;
+  }
+  return updates;
+}
+
 async function checkDuplicatePharmacopoeiaEntries() {
   try {
     const duplicates = await PharmacopoeiaEntry.aggregate([
@@ -108,6 +136,9 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=300');
 
     const { search, q, standard, page, limit, all } = req.query;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) return res.status(400).json({ error: 'Invalid pharmacopoeia search term' });
+    if (q !== undefined && (typeof q !== 'string' || q.length > 100)) return res.status(400).json({ error: 'Invalid pharmacopoeia search term' });
+    if (standard !== undefined && (typeof standard !== 'string' || !['all', 'API', 'AFI', 'IP', 'BP', 'USP', 'House Standard'].includes(standard))) return res.status(400).json({ error: 'Invalid pharmacopoeial standard' });
     const queryTerm = (search || q || '').trim();
 
     const filter = {};
@@ -121,7 +152,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       ];
     }
     if (standard && standard !== 'all') {
-      filter.pharmacopoeialStandard = standard;
+      filter.pharmacopoeialStandard = { $eq: standard };
     }
 
     let query = PharmacopoeiaEntry.find(filter).sort({ ayurvedicName: 1 });
@@ -151,7 +182,9 @@ router.get('/unverified', authorize('manufacturing:view'), async (req, res) => {
 // GET /api/pharmacopoeia/search — Instant search by herb name or alias
 router.get('/search', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const queryTerm = (req.query.q || req.query.query || '').trim();
+    const rawQueryTerm = req.query.q ?? req.query.query;
+    if (typeof rawQueryTerm !== 'string' || rawQueryTerm.length > 100) return res.status(400).json({ error: 'Search query parameter q must be plain text' });
+    const queryTerm = rawQueryTerm.trim();
     if (!queryTerm) return res.status(400).json({ error: 'Search query parameter q is required' });
 
     const escaped = escapeRegex(queryTerm);
@@ -225,7 +258,8 @@ router.post('/import-to-raw-materials', authorize('manufacturing:create'), idemp
     let itemsToImport = [];
 
     if (monographId) {
-      const entry = await PharmacopoeiaEntry.findById(monographId).lean();
+      if (typeof monographId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(monographId)) return res.status(400).json({ error: 'Invalid monograph identifier' });
+      const entry = await PharmacopoeiaEntry.findById(new mongoose.Types.ObjectId(monographId)).lean();
       if (!entry) return res.status(404).json({ error: 'Monograph entry not found' });
       itemsToImport.push(entry);
     } else if (importAll) {
@@ -311,9 +345,13 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
 // PUT /api/pharmacopoeia/:id/verify — Approve and optionally update monograph fields
 router.put('/:id/verify', authorize('quality:approve'), idempotency, async (req, res) => {
   try {
-    const updateData = { ...req.body, verified: true };
-    const updated = await PharmacopoeiaEntry.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid monograph identifier' });
+    const updateData = parseMonographUpdate(req.body);
+    if (!updateData) return res.status(400).json({ error: 'Invalid monograph update fields' });
+    const updated = await PharmacopoeiaEntry.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!updated) return res.status(404).json({ error: 'Monograph not found' });
+    Object.assign(updated, updateData, { verified: true });
+    await updated.save();
     res.json(updated);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -323,8 +361,13 @@ router.put('/:id/verify', authorize('quality:approve'), idempotency, async (req,
 // PUT /api/pharmacopoeia/:id — Update pharmacopoeia entry
 router.put('/:id', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   try {
-    const updated = await PharmacopoeiaEntry.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid monograph identifier' });
+    const updateData = parseMonographUpdate(req.body);
+    if (!updateData || Object.keys(updateData).length === 0) return res.status(400).json({ error: 'Invalid monograph update fields' });
+    const updated = await PharmacopoeiaEntry.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!updated) return res.status(404).json({ error: 'Monograph not found' });
+    Object.assign(updated, updateData);
+    await updated.save();
     res.json(updated);
   } catch (err) {
     res.status(500).json({ error: err.message });
