@@ -10,7 +10,7 @@ This document lists every change required to make the CRM user-friendly and prod
 ## Priority 1 — Correctness & Security (ship blockers)
 
 ### 1.1 Rate limit is global, not per-tenant
-**Implementation status (2026-12-07): Verified in branch.** A 100-request/minute global IP limiter remains in `server/server.js`; authenticated requests also pass through a shared 600-request/minute firm-keyed limiter in `authenticateJWT.js` after membership resolution.
+**Implementation status (2026-12-07): Verified in branch.** A 100-request/minute global IP limiter runs after CORS preflight handling but before body parsing; authenticated requests also pass through a shared 600-request/minute firm-keyed limiter in `authenticateJWT.js` after membership resolution.
 **File:** `server/server.js` line 193  
 `rateLimit` is applied at the express app level, so 100 req/min is shared across all users of all firms. A single heavy-use firm can deny service to others.  
 **Fix:** Apply a stricter per-IP limit globally and a separate per-`firmId` limit on authenticated routes using the `firmId` already decoded from the JWT.
