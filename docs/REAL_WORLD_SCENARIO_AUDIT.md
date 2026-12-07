@@ -67,6 +67,40 @@ The original checkout verification accepted a valid signature and immediately po
 **Regression coverage added:** Provider-confirmed captured payment, rejection of authorised-but-uncaptured payment, retryable webhook claim conditions, and incomplete `order.paid` payload handling.
 
 **Verification:** CI is pending. Live Razorpay credentials, sandbox webhook delivery, refund/chargeback handling, settlement reconciliation and finance-team UAT remain outstanding.
+
+### RWA-005 — Medical Representative field operations need an end-to-end control review
+
+**Existing capability found:** The branch already contains MR master records, doctor/chemist/stockist assignments, daily attendance and GPS fields, visit records, monthly sample quotas, MR sample bags, tour/PJP planning, expense claims and approvals, sales-performance summaries, and sample acknowledgement flows. This is a substantial starting point, but the presence of screens/routes is not evidence that the complete field-sales process is safe.
+
+**Real-world scenario to validate:** A manager assigns a territory and doctor/chemist/stockist portfolio to an active MR. The MR submits a monthly tour plan, receives approval, checks in for the working day, visits assigned accounts, records product detailing and professional feedback, records a follow-up date, and captures an order enquiry or customer order. If promotional samples are permitted, the MR receives only approved, unexpired, non-recalled batch stock into a field bag; each handover records product, batch, quantity, visit and recipient acknowledgement. At day end the MR checks out and submits travel/field expenses with receipts. A manager reviews coverage, follow-ups, sample reconciliation, expenses and target performance. An offline retry, duplicate submit, reassignment, leave, device loss, stock return or MR exit must not duplicate transactions or erase evidence.
+
+**Expected controls:**
+- Firm-scoped MR, user, doctor/account, territory, assignment, visit, sample, expense and order references; an MR account can access only its own records while managers receive only their authorised reporting scope.
+- Approved territory and account assignments with effective dates, primary/secondary ownership and auditable handover when an MR joins, leaves or changes territory.
+- Tour plan lifecycle (draft → submitted → approved/rejected), immutable approval actor/time and controlled resubmission; visits report planned-vs-actual without silently rewriting approved plans.
+- Attendance and visit timestamps are server-recorded; GPS is supporting evidence, not proof by itself. Store coordinate accuracy/source and make location collection transparent and purpose-limited. Permit documented exceptions where connectivity or device permissions fail.
+- Visit records retain doctor/account, purpose, products discussed, outcome, professional feedback, next action and due follow-up. Do not collect patient-identifiable clinical information unless a separately approved lawful workflow requires it.
+- Product detailing uses current approved product information and approved promotional material only. No unsupported therapeutic claims, inducements or prescription-linked rewards; legal/quality review is required for promotional policies.
+- Sample allocation and handover are batch/expiry aware and reconcile warehouse → MR bag → doctor/account → returned/damaged/expired stock. Capture batch number, quantity, issue/consumption/return actor and timestamp; block quarantined, rejected, expired and recalled lots. Acknowledgement must be attributable and replay-resistant.
+- Monthly doctor sample limits must remain correct under concurrent visits; quota checks and stock consumption need one transaction or an equivalent atomic reservation.
+- Follow-up tasks have owner, due date, outcome and overdue escalation. Order capture creates or links to a real quote/order with pricing/credit/stock checks; a visit's free-text order amount is not treated as booked revenue.
+- Expenses retain receipts, policy limits, maker-checker approval and reversal history. MR deactivation preserves attendance, visit, expense, sample and approval evidence; it must revoke access without deleting business history.
+- Targets, sales attribution and commissions use approved order/invoice/collection definitions, effective territory ownership and reversals/returns; avoid hard-coded targets or counting cancelled/returned sales as achieved.
+- Offline queues use idempotency keys and conflict handling; stale edits cannot overwrite later manager decisions or sample balances.
+
+**Findings from code inspection:**
+1. verifyMrAccess returns true when the authenticated user has neither mrId nor an email-linked MR record. It therefore fails open for users whose role is not one of the three explicitly privileged roles. A complete route-by-route scope matrix is required before treating MR self-service access as secure.
+2. The MR master delete route permanently deletes the MR and cascades deletion of attendance, visits, expenses, tour plans and sample-bag rows. This destroys operational and audit evidence. Deactivation should revoke login access while preserving records; any financial/sample corrections should use reversal/adjustment records.
+3. Visit sample quota is calculated before the transaction that consumes the MR sample bag. Two concurrent visits can both pass the quota check. Move quota reservation/checking into the transaction with an appropriate concurrency strategy and test simultaneous requests.
+4. Visit update/delete and expense delete paths need immutable-history/reversal rules. A visit edit must not silently change already-consumed sample quantities; approved expenses must not be erased.
+5. The current geofence trusts client-provided coordinates and treats them as a verification signal. It needs accuracy/source metadata and anti-spoofing/exception policy; distance alone is not proof of a physical visit.
+6. Sample issue/consumption needs full lifecycle coverage for returns, damaged stock, expiry, recalls and batch traceability, not only positive allocation and visit consumption.
+7. Sales-performance reporting must reconcile actual order/invoice status, returns and collections. A visit's orderTaken flag and orderAmount must not be mistaken for posted sales or commission entitlement.
+
+**Code fixes made in this pass:** Corrected the tour-plan approval update to persist the selected status value rather than an $eq query expression. Corrected Haversine coordinate validation so latitude/longitude values of zero are valid, invalid coordinate ranges are rejected, and checkout coordinate selection does not discard zero. These fixes are narrow regression targets; CI verification is pending.
+
+**Still open:** Centralise MR self-scope enforcement across every route; replace destructive deletion with deactivation/retention; add transaction-safe sample quota enforcement and sample returns/recall handling; bind visit edits to sample ledger adjustments; harden attendance/visit evidence and privacy; reconcile orders/commissions; add focused concurrency, tenant-isolation, role and lifecycle tests; complete mobile/offline field UAT. Do not describe the MR module as production-ready until these are verified.
+
 ## Review rules
 
 1. Preserve tenant isolation at both the parent record and every referenced record boundary.
