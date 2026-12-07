@@ -18,7 +18,7 @@ router.get('/calculate', authorize('mr:view'), async (req, res) => {
     const targetYear = year ? parseInt(year, 10) : new Date().getFullYear();
 
     const mrFilter = {};
-    if (mrId) mrFilter._id = mrId;
+    if (mrId) mrFilter._id = { $eq: mrId };
 
     const mrs = await MedicalRepresentative.find(mrFilter).lean();
     const results = [];
@@ -54,15 +54,15 @@ router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
     const targetMonth = month ? parseInt(month, 10) : new Date().getMonth() + 1;
     const targetYear = year ? parseInt(year, 10) : new Date().getFullYear();
 
-    const mr = await MedicalRepresentative.findById(req.params.mrId).lean();
+    const mr = await MedicalRepresentative.findOne({ _id: { $eq: req.params.mrId } }).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     const startDate = new Date(targetYear, targetMonth - 1, 1);
     const endDate = new Date(targetYear, targetMonth, 0, 23, 59, 59);
 
     const [assignedDoctors, visits, salesInvoices] = await Promise.all([
-      Doctor.find({ assignedMrId: req.params.mrId }).lean(),
-      MrVisit.find({ mrId: req.params.mrId, date: { $gte: startDate, $lte: endDate } }).lean(),
+      Doctor.find({ assignedMrId: { $eq: req.params.mrId } }).lean(),
+      MrVisit.find({ mrId: { $eq: req.params.mrId }, date: { $gte: startDate, $lte: endDate } }).lean(),
       Invoice.find({
         type: 'sale',
         isFinalized: true,
