@@ -130,9 +130,9 @@ The sidebar is rendered inside the content column and receives `isOnline` and `l
 **Fix:** Wrap `Sidebar` and `TopHeader` in `React.memo`.
 
 ### 3.4 Server: no DB index verification on startup in development
-**File:** `server/scripts/verify-indexes.js` exists but isn't wired to the dev startup.  
-Missing indexes on large collections cause slow queries.  
-**Fix:** Run `verify-indexes` check during server startup in development and log warnings for any missing indexes.
+**Implementation status (2026-12-07): Fixed in branch.** Development startup now launches the existing index verification script as a bounded child process after the HTTP server begins listening. Missing or mismatched indexes are logged as warnings without blocking the application; the check is development-only and has a 30-second timeout.
+**File:** `server/server.js`; reuses `server/scripts/verify-indexes.js`.
+
 
 ### 3.5 Images served with `maxAge: '1d'` but no content-hash in filenames
 **File:** `server/server.js` line 181  
@@ -210,8 +210,9 @@ Users and deployers have no way to know what changed between deployments.
 **Fix:** Adopt semantic versioning in `package.json` and maintain a `CHANGELOG.md`.
 
 ### 6.2 No health check endpoint exposed for load balancers
-**File:** `server/utils/healthChecks.js` exists but verify it is registered at a stable path (`/health` or `/api/health`) with no auth required.  
-**Fix:** Confirm the route and add a readiness check that includes DB connectivity.
+**Implementation status (2026-12-07): Verified in branch.** Unauthenticated `GET /api/health` provides process liveness and reports database state; `GET /api/ready` returns HTTP 503 until MongoDB is connected and HTTP 200 when ready. Unit tests cover both connected and disconnected readiness plus liveness metadata.
+**Files:** `server/server.js`, `server/utils/healthChecks.js`, `server/__tests__/healthChecks.test.js`.
+
 
 ### 6.3 No `robots.txt` or `meta noindex` on the admin app
 If the app is deployed at a public URL, search engines may index it.  
