@@ -6,7 +6,7 @@ jest.mock('../models/User', () => ({ exists: jest.fn(), findOne: jest.fn(), find
 jest.mock('../models/Firm', () => ({ create: jest.fn() }));
 jest.mock('../models/UserFirm', () => ({ findOne: jest.fn(), findOneAndUpdate: jest.fn(), create: jest.fn(), updateOne: jest.fn() }));
 jest.mock('../models/RefreshSession', () => ({ create: jest.fn(), findOne: jest.fn(), findOneAndUpdate: jest.fn(), updateOne: jest.fn(), find: jest.fn() }));
-jest.mock('../models/Otp', () => ({ findOne: jest.fn(), findOneAndUpdate: jest.fn(), deleteOne: jest.fn(), updateOne: jest.fn() }));
+jest.mock('../models/Otp', () => ({ findOne: jest.fn(), findOneAndFind: jest.fn(), findOneAndDelete: jest.fn(), findOneAndUpdate: jest.fn(), deleteOne: jest.fn(), updateOne: jest.fn() }));
 jest.mock('../utils/agentTracker', () => ({ trackAgentActivity: jest.fn() }));
 jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next(), getRolePermissions: jest.fn() }));
 jest.mock('../middleware/idempotency', () => (req, res, next) => next());
