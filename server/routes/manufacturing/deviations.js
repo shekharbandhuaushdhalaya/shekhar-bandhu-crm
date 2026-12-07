@@ -64,7 +64,7 @@ router.post('/', authorize('manufacturing:edit'), validate(schemas.deviationCapa
   try {
     const { batchId, deviationType, description, rootCause, correctiveAction, preventiveAction, stageId, stageName } = req.body;
 
-    const batch = await BatchProduction.findById(batchId);
+    const batch = await BatchProduction.findOne({ _id: { $eq: batchId } });
     if (!batch) return res.status(404).json({ error: 'Batch not found' });
 
     const deviationNo = await generateAtomicDocumentNumber('deviationNo_DEV', 'DEV-', 5);
