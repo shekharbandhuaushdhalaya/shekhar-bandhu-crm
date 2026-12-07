@@ -41,10 +41,10 @@ Listed in `ui-conformance-baseline.json` as `alert-alert` violations. `Alert.ale
 **Fix:** Replace product UI colours with `useTheme().colors` or `constants/theme`; retain legitimate third-party platform branding and print/PDF template colours.
 
 ### 1.7 MFA TOTP verification comparison
-**Implementation status (2026-12-07): Fixed in branch; automated verification pending.** TOTP verification generates each permitted time-step with the supported `speakeasy.totp()` API and checks fixed-length codes using `crypto.timingSafeEqual` comparisons. The earlier plaintext-comparison concern is addressed in code; run the MFA/authentication tests and include the flow in security validation before go-live.
+**Implementation status (2026-12-07): Fixed and regression-tested.** TOTP verification generates every permitted time-step with `speakeasy.totp()` and checks fixed-length values with `crypto.timingSafeEqual`. Tests cover a valid code, malformed input, a well-formed incorrect code, and the requirement to evaluate all three permitted time steps even when no candidate matches. Verified by backend Jest on the Phase 2 completion commit.
 
 ### 1.9 Credit/debit note print HTML accepts unescaped record content
-**Implementation status (2026-12-07): Fixed in branch; automated verification pending.** The print document now HTML-escapes firm and note fields before interpolation, validates signature image sources to HTTPS or raster base64 data URLs, and attribute-escapes image URLs. Invalid signature sources are omitted rather than inserted into markup.
+**Implementation status (2026-12-07): Fixed and regression-tested.** Extracted the HTML escaping and signature-image source allowlist into `admin-crm/utils/printHtmlSecurity.ts`; the credit/debit-note print document uses these helpers for dynamic text and image attributes. Tests cover all HTML-sensitive characters, hostile markup, supported HTTPS/raster data URLs, and rejection of scriptable, SVG, malformed, protocol-relative and local-file sources.
 **File:** `admin-crm/app/credit-notes.tsx` — `printCreditNote()`
 Untrusted or editable party, invoice, reason, and firm-profile values were interpolated directly into a document written with `document.write()`, allowing markup/script injection in the print window.
 **Fix:** Escape all dynamic text and validate image URL schemes before constructing the print document.
@@ -69,9 +69,8 @@ Modals in `campaigns`, `compliance`, `grn`, `incoming-qc`, `inventories`, `invoi
 **Implementation status (2026-12-07):** The stale baseline entries for contacts, credit notes, medical representatives, and payments have been removed; the QC-signoff modal's contextual action remains tracked separately. Re-run the conformance script in CI to verify the refreshed baseline against the current parser.
 
 ### 2.3 Password recovery flow is incomplete and stores reset codes unsafely
-**Implementation status (2026-12-07): Backend and login UI implemented in branch; automated verification pending.** The recovery endpoints already existed but exposed an email-derived reset token, stored six-digit reset codes in plaintext, and did not atomically consume successful codes. Reset codes are now HMAC-hashed with the server secret, compared in constant time, expire after 15 minutes, are limited to five attempts, and are atomically consumed once. Responses no longer reveal whether an account exists or return an email-derived token. Production requests do not create a code if the email provider is unavailable. The auth router's existing 20-requests/minute limiter covers both endpoints.
-**Files:** `server/routes/auth/auth.js`, `server/models/Otp.js`, `admin-crm/app/login.tsx`
-**Remaining:** Add automated coverage for expiry, attempt limits, one-time consumption, and reset completion; run the authentication and UI test suites.
+**Implementation status (2026-12-07): Fixed and regression-tested.** Reset codes are HMAC-hashed with the server secret, compared in constant time, expire after 15 minutes, are limited to five attempts, and are atomically consumed once. Responses do not reveal whether an account exists or return an email-derived token; production requests do not create a code when the email provider is unavailable. Regression tests cover expiry, incrementing a failed attempt without consuming the code, rejecting attempts at the limit, successful password replacement, session revocation, and replay rejection. The login recovery UI is implemented. The shared reset limiter is applied to both request and completion endpoints.
+**Files:** `server/routes/auth/auth.js`, `server/models/Otp.js`, `server/__tests__/authErrors.test.js`, `admin-crm/app/login.tsx`
 
 ### 2.4 Loading skeleton adoption across list screens
 **Implementation status (2026-12-07): Shared table loading state already implemented; screen-by-screen coverage review remains.** `DataTable` returns the shared `TableSkeleton` during initial loading and preserves the table layout. Screens using `DataTable` with `isLoading` therefore do not need to add a separate spinner. The shared `Skeleton` primitive also respects reduced-motion preferences. Remaining work is to identify list screens that bypass `DataTable` and use blank or spinner-only initial states, then migrate those selectively.
@@ -228,6 +227,16 @@ Identified from `ui-conformance-baseline.json`: `app/login.tsx` has 3 hard-coded
 ### 6.6 Backup scripts exist but no automated scheduling is documented
 **Implementation status (2026-12-07): Operational runbook added; automation remains outstanding.** `docs/OPERATIONS.md` now documents the backup/verification/guarded-restore commands, minimum daily schedule, 30-day retention recommendation, off-site encrypted storage, quarterly restore drills, and a 25-hour backup-age alert. The repository still has no committed scheduler, remote-storage integration, retention enforcement, or alert implementation; these must be configured in the deployment environment.
 **Files:** `server/scripts/backup-database.js`, `server/scripts/verify-backup.js`, `server/scripts/restore-database.js`, `docs/OPERATIONS.md`.
+
+---
+
+## Phase 2 completion verification
+
+**Status: Complete — repository-level exit criteria satisfied on `10b3fb6c68473a22e0e17714016a9402e0ad3575`.**
+
+Commit `10b3fb6c68473a22e0e17714016a9402e0ad3575` passed all three GitHub Actions workflows: project quality run `47857014638`, CodeQL run `47857014940`, and dependency/secret security run `47857014561`. Backend ESLint and Jest passed (204 suites, 1,059 tests); frontend TypeScript, frontend unit tests and web export passed; CodeQL analysis and the zero-open-alert gate passed; both npm dependency audits and Gitleaks passed.
+
+Focused security regression coverage now includes MFA TOTP comparison and time-window behavior, print HTML escaping/signature URL validation, and password-reset expiry, failed-attempt counting, maximum-attempt handling, successful completion, session invalidation and one-time use. The QR-on-BMR-after-QC-signoff manufacturing traceability request remains a separate feature requirement and is not claimed as delivered by this security phase.
 
 ---
 
