@@ -87,8 +87,8 @@ Mobile users are forced into a hamburger drawer for most navigation. The "More" 
 **Fix:** Group the "More" drawer into the same categories as the sidebar (Sales, Manufacturing, Finance, etc.) with section headers, matching the desktop sidebar experience.
 
 ### 2.7 Offline state is detected but never communicated to the user
-**File:** `admin-crm/app/_layout.tsx` line 207 — `isOnline` state is tracked via `NetInfo` but only passed to Sidebar where it shows a small dot. No banner or toast is shown when connectivity drops.  
-**Fix:** Show a dismissible banner ("You're offline — changes may not save") when `isOnline` becomes false, and auto-dismiss when connectivity is restored.
+**Implementation status (2026-12-07): Fixed in branch.** The authenticated workspace now shows an accessible, dismissible offline banner after the first connectivity event. The banner is hidden until network state is known, and it automatically clears when connectivity returns.
+**File:** `admin-crm/app/_layout.tsx` — `NetInfo` drives the banner state; the existing sidebar connectivity indicator remains in place.
 
 ### 2.8 Search placeholder email is internal brand (`name@shekharbandhu.com`)
 **Implementation status (2026-12-07): Fixed.** The login field uses a generic email prompt.
