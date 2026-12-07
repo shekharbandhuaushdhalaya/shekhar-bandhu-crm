@@ -302,7 +302,7 @@ export default function LoginScreen() {
                     <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Forgot password?</Text>
                   </TouchableOpacity>
                 </>
-              ) : (
+              ) : mfaStep ? (
                 <>
                   {/* MFA Step 2 — TOTP entry */}
                   <View style={{ alignItems: 'center', marginBottom: 20 }}>
@@ -355,6 +355,10 @@ export default function LoginScreen() {
                 <View>
                   <Text style={styles.greetingText}>{recoveryStep === 'request' ? 'Reset your password' : 'Enter reset code'}</Text>
                   <Text style={styles.welcomeSub}>{recoveryStep === 'request' ? 'We will email a one-time code if this account exists.' : 'Enter the 6-digit code sent to your email and choose a new password.'}</Text>
+                  <View style={styles.formGroup}>
+                    <Text style={styles.label}>Email Address</Text>
+                    <TextInput style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="Enter your email address" />
+                  </View>
                   {recoveryNotice ? <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: 12, textAlign: 'center' }}>{recoveryNotice}</Text> : null}
                   {recoveryStep === 'request' ? (
                     <TouchableOpacity style={styles.loginBtn} onPress={handleRequestPasswordReset} disabled={loading}>
