@@ -159,7 +159,7 @@ router.post('/training-records', authorize('manufacturing:audit'), idempotency, 
       status: 'pending_verification'
     });
     res.status(201).json(record);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
 });
 
 module.exports = router;
