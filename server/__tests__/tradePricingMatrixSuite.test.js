@@ -79,7 +79,7 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
   });
 
   test('POST /api/customer-pricing/resolve auto-applies Super Stockist (45%) discount off MRP', async () => {
-    Customer.findById.mockReturnValue({
+    Customer.findOne.mockReturnValue({
       lean: jest.fn().mockResolvedValue({
         _id: '507f1f77bcf86cd799439036',
         name: 'Varanasi Super Stockist',
@@ -97,7 +97,7 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
       lean: jest.fn().mockResolvedValue(null) // No specific product override rule
     });
 
-    Product.findById.mockReturnValue({
+    Product.findOne.mockReturnValue({
       lean: jest.fn().mockResolvedValue({
         _id: '507f1f77bcf86cd799439037',
         name: 'Chyawanprash 1kg',
@@ -123,7 +123,7 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
   });
 
   test('POST /api/customer-pricing/resolve honors custom Product rule over trade category default', async () => {
-    Customer.findById.mockReturnValue({
+    Customer.findOne.mockReturnValue({
       lean: jest.fn().mockResolvedValue({
         _id: '507f1f77bcf86cd799439036',
         name: 'Varanasi Super Stockist',
@@ -138,7 +138,7 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
       })
     });
 
-    Product.findById.mockReturnValue({
+    Product.findOne.mockReturnValue({
       lean: jest.fn().mockResolvedValue({
         _id: '507f1f77bcf86cd799439037',
         name: 'Chyawanprash 1kg',
