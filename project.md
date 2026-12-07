@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Status date:** 2026-12-07  
-**Current milestone:** Phase 2 in progress; latest CI validation passed
+**Current milestone:** QR batch traceability implemented; Phase 3 repository work delivered; deployment evidence pending
 
 ## Project objective
 
@@ -14,7 +14,7 @@ Maintain a reliable, accessible CRM and operational workspace for Shekhar Bandhu
 |---|---|---|
 | 1 | Application reliability, UX and performance | Complete — all three GitHub Actions workflows passed on `5bdc05057139e09bd0bf250787ac0ae763263d9d` |
 | 2 | Security, correctness and automated quality gates | Complete — all three GitHub Actions workflows passed on `10b3fb6c68473a22e0e17714016a9402e0ad3575` (204 backend suites / 1,059 tests) |
-| 3 | Operations, deployment validation and release readiness | Pending deployment/provider evidence |
+| 3 | Operations, deployment validation and release readiness | Repository implementation delivered; external deployment/provider/restore evidence pending |
 
 The detailed scope, exit criteria and execution rules are maintained in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). The complete findings and accepted follow-ups are maintained in [`docs/PRODUCTION_READINESS_AUDIT.md`](docs/PRODUCTION_READINESS_AUDIT.md).
 
@@ -52,20 +52,24 @@ These remain visible in the audit and are not represented as completed:
 
 ## Manufacturing traceability requirement
 
-Preserve the requested AYUSH manufacturing upgrade: generate a QR code from the provided batch number, print the QR with a label on the Batch Manufacturing Record (BMR) after QC signoff, and have a scan resolve to the approved medicine and batch details. Implementation and regulatory validation must be tracked as a separate feature requirement; this status document does not claim it is already delivered.
+**Implemented on this branch; staging acceptance remains pending.** A firm-and-batch-scoped QR is issued after finished-product QC approval and separate independent market release. The QR label is embedded in the BMR print/export. Scanning opens the public verification page with the consumer-approved medicine details, batch number, manufacturing/expiry dates and manufacturer information. Expired, recalled and revoked batches do not show as verified. The raw token is not stored in the database; only its hash is persisted. See [`docs/BATCH_QR_TRACEABILITY.md`](docs/BATCH_QR_TRACEABILITY.md). The independent market-release gate is intentionally stricter than QC signoff alone.
 
 ## Phase 2 completion evidence
 
 Phase 2 is complete on `10b3fb6c68473a22e0e17714016a9402e0ad3575`. GitHub Actions runs `47857014638` (project quality), `47857014940` (CodeQL), and `47857014561` (dependency and secret security) all passed on the same commit. Backend ESLint/Jest passed (204 suites, 1,059 tests); frontend TypeScript, unit tests and web export passed; CodeQL zero-open-alert enforcement, both npm audits and Gitleaks passed. Focused tests cover MFA TOTP timing-safe comparison, print HTML escaping/signature URL validation, and password-reset expiry, failed-attempt increments, maximum attempts, successful completion, session revocation and replay rejection.
 
-## Phase 3 remaining work
+## Phase 3 repository delivery and remaining external gates
 
-- Validate CSP against deployed environments.
-- Integrate privacy-safe remote error monitoring for frontend and backend.
-- Configure encrypted off-site backup scheduling, retention and alerts, and prove a restore drill.
-- Complete release and rollback readiness with staging evidence.
+Implemented on `audit/production-readiness`:
+- Daily encrypted off-site MongoDB backup workflow using a dedicated self-hosted Linux runner and an rclone `crypt` remote; checksum verification, 30 verified local restore points, 45-day remote age retention and deduplicated GitHub issue alerts.
+- Safe local backup pruning command with checksum verification and explicit production confirmation.
+- Regression tests protecting Vercel/Nginx report-only CSP headers.
+- Existing liveness/readiness endpoints and production health/deployment-gate alert workflow retained and documented.
+- Formal release and rollback procedure in `docs/RELEASE_AND_ROLLBACK.md`.
 
-The requested batch-number QR label on the BMR after QC signoff, with scan-to-approved-batch details, remains a separate manufacturing feature requirement and is not part of the Phase 2 security completion claim.
+External gates still need real environment access: configure the runner and repository secrets/variable, verify encrypted off-site backup delivery, select/configure remote error monitoring and alert routing, inspect deployed CSP reports before enforcement, test production health alerts with the named on-call owner, and complete a real staging restore drill plus UAT/manufacturing rehearsal. See `docs/PRODUCTION_READINESS_PHASE_PLAN.md` and `docs/OPERATIONS.md`.
+
+Phase 3 is therefore repository-implemented but not fully production-verified. No provider configuration, backup upload, restore drill or live deployment validation is claimed without evidence.
 
 ## Change and release discipline
 
