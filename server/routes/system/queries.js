@@ -51,16 +51,16 @@ router.get('/', authorize('contact:view'), async (req, res) => {
 router.patch('/:id/status', authorize('contact:edit'), idempotency, async (req, res) => {
   try {
     const { status } = req.body;
-    if (!['pending', 'contacted', 'converted', 'closed'].includes(status)) {
-      return res.status(400).json({ error: 'Invalid status value' });
-    }
+    const allowedStatuses = ['pending', 'contacted', 'converted', 'closed'];
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id) ||
-        typeof status !== 'string' || !['open', 'in_progress', 'resolved', 'closed'].includes(status)) return res.status(400).json({ error: 'Invalid query identifier or status' });
-    const updated = await ProductQuery.findById(new mongoose.Types.ObjectId(req.params.id));
-    if (updated) {
-      updated.status = status;
-      await updated.save();
+        typeof status !== 'string' || !allowedStatuses.includes(status)) {
+      return res.status(400).json({ error: 'Invalid query identifier or status' });
     }
+    const updated = await ProductQuery.findByIdAndUpdate(
+      new mongoose.Types.ObjectId(req.params.id),
+      { $set: { status } },
+      { new: true, runValidators: true }
+    );
     if (!updated) return res.status(404).json({ error: 'Query not found' });
     res.json(updated);
   } catch (err) {
