@@ -6,17 +6,22 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
 const router = express.Router();
 
+function escapeRegex(value) {
+  return String(value).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\const router = express.Router();');
+}
+
 // GET /api/general-expenses — List general office expenses
 router.get('/', authorize('report:view'), async (req, res) => {
   try {
     const { category, search, dateFrom, dateTo } = req.query;
     const filter = {};
-    if (category && category !== 'all') filter.category = category;
+    if (category && category !== 'all') filter.category = { $eq: category };
+    if (search && String(search).length > 100) return res.status(400).json({ error: 'Search text must be at most 100 characters' });
     if (search) {
       filter.$or = [
-        { expenseNo: { $regex: search, $options: 'i' } },
-        { title: { $regex: search, $options: 'i' } },
-        { vendorName: { $regex: search, $options: 'i' } }
+        { expenseNo: { $regex: escapeRegex(search), $options: 'i' } },
+        { title: { $regex: escapeRegex(search), $options: 'i' } },
+        { vendorName: { $regex: escapeRegex(search), $options: 'i' } }
       ];
     }
     if (dateFrom || dateTo) {
