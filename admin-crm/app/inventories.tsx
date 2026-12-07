@@ -2970,9 +2970,9 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                     const expDate = vd.expiryDate ? new Date(vd.expiryDate) : null;
                     const daysLeft = expDate ? Math.floor((expDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)) : null;
                     const expiryColor = daysLeft === null ? colors.text.muted
-                      : daysLeft < 0 ? '#ef4444'
-                      : daysLeft <= 30 ? '#f97316'
-                      : daysLeft <= 90 ? '#eab308'
+                      : daysLeft < 0 ? colors.danger
+                      : daysLeft <= 30 ? colors.caution
+                      : daysLeft <= 90 ? colors.warning
                       : colors.text.muted;
                     const expiryLabel = daysLeft === null ? ''
                       : daysLeft < 0 ? '  EXPIRED'

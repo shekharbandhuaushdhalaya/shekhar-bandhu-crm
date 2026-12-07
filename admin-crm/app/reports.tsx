@@ -828,9 +828,9 @@ export default function ReportsScreen() {
                 {[
                   { label: 'NOT YET DUE', value: agingData.notDue, color: colors.success },
                   { label: '1–30 DAYS', value: agingData.days0_30, color: colors.warning },
-                  { label: '31–60 DAYS', value: agingData.days31_60, color: '#f97316' },
+                  { label: '31–60 DAYS', value: agingData.days31_60, color: colors.caution },
                   { label: '61–90 DAYS', value: agingData.days61_90, color: colors.danger },
-                  { label: '> 90 DAYS', value: agingData.days90Plus, color: '#7f1d1d' },
+                  { label: '> 90 DAYS', value: agingData.days90Plus, color: colors.critical },
                 ].map(item => (
                   <View key={item.label} style={[styles.agingCard, { borderTopColor: item.color, borderTopWidth: 3 }]}>
                     <Text style={[styles.agingCardLabel, { color: item.color }]}>{item.label}</Text>

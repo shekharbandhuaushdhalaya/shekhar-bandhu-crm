@@ -38,8 +38,9 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 
 ## Colour and type
 - Use tokens from `useTheme()` and `constants/theme`; no hex colours in screens.
-  Exempt: white/black text on coloured buttons, third-party brand colours, and print/PDF HTML templates
-  (these must stay black on white).
+  Exempt, and recorded in `scripts/ui-conformance.cjs`: white/black text on coloured buttons; third-party brand colours
+  (Facebook, Instagram, LinkedIn, WhatsApp, Google); print/PDF templates (must stay black on white); the mock social posts
+  in `campaigns` (they imitate each platform); and the brand login screen.
 - Compact type scale only (`Typography.*`); do not set ad-hoc font sizes.
 
 ## Known exceptions (tracked, not hidden)

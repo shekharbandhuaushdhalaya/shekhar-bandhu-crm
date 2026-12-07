@@ -1468,8 +1468,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={acc.connected}
                         onValueChange={() => toggleAccountConnection(acc.id)}
-                        trackColor={{ false: '#767577', true: colors.primary + '80' }}
-                        thumbColor={acc.connected ? colors.primary : '#f4f3f4'}
+                        trackColor={{ false: colors.border, true: colors.primary + '80' }}
+                        thumbColor={acc.connected ? colors.primary : colors.bg.secondary}
                         style={Platform.OS === 'web' ? { transform: [{ scale: 0.8 }] } : { transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
                       />
                     </View>

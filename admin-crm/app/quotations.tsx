@@ -1840,7 +1840,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemRowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
   itemNameText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' },
   itemQtyText: { ...Typography.bodySm, color: colors.primary, fontWeight: '700' },
-  printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#2563eb', borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: 8 },
+  printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: 8 },
   printBtnText: { ...Typography.body, color: '#fff', fontWeight: '700' },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6, borderWidth: 1, borderColor: colors.primary + '40', backgroundColor: colors.primary + '10' },
   actionBtnText: { ...Typography.caption, fontWeight: '700' },

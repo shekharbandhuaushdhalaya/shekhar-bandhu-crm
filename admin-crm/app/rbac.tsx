@@ -52,7 +52,7 @@ function getRoleColor(role: string, colors: typeof LightColors): string {
   if (role === 'admin') return colors.danger;
   if (role === 'manager') return colors.warning;
   if (role === 'agent') return colors.success;
-  return colors.info || '#6366f1';
+  return colors.info;
 }
 
 export default function RbacScreen() {
@@ -460,7 +460,7 @@ export default function RbacScreen() {
                       return (
                         <View style={{ marginTop: 6 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-                            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isOnline ? colors.success : '#999' }} />
+                            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isOnline ? colors.success : colors.text.muted }} />
                             <Text style={{ ...Typography.caption, color: isOnline ? colors.success : colors.text.muted, fontWeight: isOnline ? '600' : '400' }}>
                               {isOnline ? 'Online' : 'Offline'}
                             </Text>

@@ -31,16 +31,9 @@
     "app/quotations.tsx": 2
   },
   "raw-textinput": {
-    "app/grn.tsx": 8,
-    "app/incoming-qc.tsx": 14,
-    "app/manufacturing/components/RawMaterialsTab.tsx": 1,
-    "app/manufacturing/modals/FinishedProductQcModal.tsx": 3
+    "app/manufacturing/components/RawMaterialsTab.tsx": 1
   },
-  "hand-label": {
-    "app/grn.tsx": 6,
-    "app/incoming-qc.tsx": 5,
-    "app/manufacturing/modals/QCSignoffModal.tsx": 7
-  },
+  "hand-label": {},
   "alert-alert": {
     "app/gst-returns.tsx": 3,
     "app/invoices/purchase.tsx": 1,
@@ -56,23 +49,7 @@
     "app/payments.tsx": 1
   },
   "hard-coded-colour": {
-    "app/campaigns.tsx": 74,
-    "app/compliance.tsx": 2,
-    "app/index.tsx": 18,
-    "app/inventories.tsx": 3,
-    "app/inventorydispatch.tsx": 1,
-    "app/invoices/purchase.tsx": 2,
-    "app/invoices/sale.tsx": 1,
-    "app/login.tsx": 3,
-    "app/manufacturing/components/MRPPlanTab.tsx": 1,
-    "app/manufacturing/modals/BMRReportModal.tsx": 4,
-    "app/manufacturing/modals/CoAModal.tsx": 3,
-    "app/parties/customers.tsx": 2,
-    "app/parties/vendors.tsx": 2,
-    "app/products/modals/ProductDetailModal.tsx": 1,
-    "app/profile.tsx": 7,
-    "app/quotations.tsx": 1,
-    "app/rbac.tsx": 2,
-    "app/reports.tsx": 4
+    "app/index.tsx": 12,
+    "app/manufacturing/components/MRPPlanTab.tsx": 1
   }
 }

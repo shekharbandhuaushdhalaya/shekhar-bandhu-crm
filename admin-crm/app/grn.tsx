@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { PageHeader } from '../components/PageHeader';
@@ -11,6 +11,8 @@ import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
+import { AppTextInput as TextInput } from '../components/AppTextInput';
+import { FormField } from '../components/FormField';
 
 type SupplierReturnAction = 'approve' | 'reject' | 'dispatch' | 'resolve';
 type SupplierReturnRecord = {
@@ -340,10 +342,12 @@ export default function GoodsReceivedNotesScreen() {
         <View style={styles.overlay}><View style={styles.reviewCard}>
           <Text style={styles.modalTitle}>Request supplier return</Text>
           <Text style={styles.meta}>{selected?.items?.[returnItemIndex]?.name || 'Rejected material'} · Rejected quantity: {selected?.items?.[returnItemIndex]?.qtyRejected || 0}</Text>
-          <Text style={styles.fieldLabel}>Return quantity *</Text>
-          <TextInput value={returnQty} onChangeText={setReturnQty} keyboardType="decimal-pad" placeholder="Quantity" placeholderTextColor={colors.text.muted} style={styles.textArea} />
-          <Text style={styles.fieldLabel}>Reason *</Text>
-          <TextInput multiline value={returnReason} onChangeText={setReturnReason} placeholder="Describe rejection / supplier issue" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+          <FormField label="Return quantity" required>
+            <TextInput value={returnQty} onChangeText={setReturnQty} keyboardType="decimal-pad" placeholder="Quantity" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+          </FormField>
+          <FormField label="Reason" required>
+            <TextInput multiline value={returnReason} onChangeText={setReturnReason} placeholder="Describe rejection / supplier issue" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+          </FormField>
           <Text style={styles.fieldLabel}>Requested resolution</Text>
           {(['replacement_requested','return_to_supplier','debit_note_requested'] as const).map(value => <Pressable key={value} onPress={() => setReturnResolution(value)} style={styles.actionRow}>
             <Text style={styles.detailLine}>{returnResolution === value ? '●' : '○'} {value.replace(/_/g, ' ')}</Text>
@@ -362,12 +366,14 @@ export default function GoodsReceivedNotesScreen() {
           <Text style={styles.modalTitle}>{supplierReturnAction === 'approve' ? 'Approve supplier return' : supplierReturnAction === 'reject' ? 'Reject supplier return' : supplierReturnAction === 'dispatch' ? 'Record supplier handover' : 'Resolve supplier return'}</Text>
           <Text style={styles.meta}>{activeSupplierReturn?.returnNo} · {activeSupplierReturn?.itemName}</Text>
           {supplierReturnAction === 'approve' || supplierReturnAction === 'reject' ? <>
-            <Text style={styles.fieldLabel}>Independent review notes *</Text>
-            <TextInput multiline value={supplierReturnNotes} onChangeText={setSupplierReturnNotes} placeholder="Record the review and decision basis" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+            <FormField label="Independent review notes" required>
+              <TextInput multiline value={supplierReturnNotes} onChangeText={setSupplierReturnNotes} placeholder="Record the review and decision basis" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+            </FormField>
             {supplierReturnAction === 'reject' ? <><Text style={styles.fieldLabel}>Rejection reason *</Text><TextInput multiline value={supplierReturnReason} onChangeText={setSupplierReturnReason} placeholder="Explain why this request is rejected" placeholderTextColor={colors.text.muted} style={styles.textArea} /></> : null}
           </> : <>
-            <Text style={styles.fieldLabel}>{supplierReturnAction === 'dispatch' ? 'Dispatch / handover reference *' : 'Supplier response reference *'}</Text>
-            <TextInput value={supplierReturnReference} onChangeText={setSupplierReturnReference} placeholder="Enter a traceable reference" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+            <FormField label={`${supplierReturnAction === 'dispatch' ? 'Dispatch / handover reference *' : 'Supplier response reference *'}`}>
+              <TextInput value={supplierReturnReference} onChangeText={setSupplierReturnReference} placeholder="Enter a traceable reference" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+            </FormField>
             {supplierReturnAction === 'resolve' && activeSupplierReturn?.resolutionType === 'replacement_requested' ? <><Text style={styles.fieldLabel}>Replacement batch number *</Text><TextInput value={replacementBatchNo} onChangeText={setReplacementBatchNo} placeholder="Supplier replacement batch" placeholderTextColor={colors.text.muted} style={styles.textArea} /></> : null}
             {supplierReturnAction === 'resolve' && activeSupplierReturn?.resolutionType === 'debit_note_requested' ? <Text style={styles.meta}>This records supplier debit-note evidence only. It does not create an accounting entry.</Text> : null}
           </>}
@@ -385,11 +391,13 @@ export default function GoodsReceivedNotesScreen() {
           <View style={styles.reviewCard}>
             <Text style={styles.modalTitle}>{decision === 'verified' ? 'Verify GRN' : 'Reject GRN'}</Text>
             <Text style={styles.meta}>Enter a meaningful independent review note. The server enforces maker-checker separation and required CoA references.</Text>
-            <Text style={styles.fieldLabel}>Verification notes *</Text>
-            <TextInput multiline value={notes} onChangeText={setNotes} placeholder="Record checks performed and findings" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+            <FormField label="Verification notes" required>
+              <TextInput multiline value={notes} onChangeText={setNotes} placeholder="Record checks performed and findings" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+            </FormField>
             {decision === 'rejected' ? <>
-              <Text style={styles.fieldLabel}>Rejection reason *</Text>
-              <TextInput multiline value={rejectionReason} onChangeText={setRejectionReason} placeholder="Explain why the receipt is rejected" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+              <FormField label="Rejection reason" required>
+                <TextInput multiline value={rejectionReason} onChangeText={setRejectionReason} placeholder="Explain why the receipt is rejected" placeholderTextColor={colors.text.muted} style={styles.textArea} />
+              </FormField>
             </> : null}
             <View style={styles.actionRow}>
               <Pressable disabled={busy} onPress={() => setReviewOpen(false)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>

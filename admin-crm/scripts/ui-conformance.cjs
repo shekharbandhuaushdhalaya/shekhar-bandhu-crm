@@ -7,6 +7,10 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const BASELINE = path.join(ROOT, 'tests', 'ui-conformance-baseline.json');
 
+const TEXT_ON_COLOUR = new Set(['#FFF', '#FFFFFF', '#000', '#000000']);
+// Third-party brand colours (social/payment platforms) are fixed by those brands and must not be themed.
+const BRAND_COLOURS = new Set(['#1877f2', '#25d366', '#e1306c', '#ea4335', '#4285f4', '#34a853', '#fbbc05', '#0a66c2', '#0077b5']);
+
 const RULES = {
   'raw-modal': { message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.', count: t => (t.match(/<Modal\b/g) || []).length },
   'raw-textinput': {
@@ -25,9 +29,17 @@ const RULES = {
     count: t => (t.match(/<TouchableOpacity\b[^\n]*>\s*\n?\s*<Ionicons name="add[a-z-]*"/g) || []).length,
   },
   'hard-coded-colour': {
-    message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text and print templates are exempt).',
-    count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;/.test(l)) // CSS declarations end in ';' (print templates)
-      .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !['#FFF', '#FFFFFF', '#000', '#000000'].includes(h.toUpperCase())).length, 0),
+    message: 'Use theme tokens from useTheme() instead of hard-coded colours (see the exemptions in docs/UI_STANDARDS.md).',
+    count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|#[0-9A-Fa-f]{3,6}\s*;/.test(l)) // CSS declarations end in ';' (print templates)
+      .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || [])
+        .filter(h => !TEXT_ON_COLOUR.has(h.toUpperCase()) && !BRAND_COLOURS.has(h.toLowerCase())).length, 0),
+    // Files whose colours are intentionally fixed, with the reason.
+    exemptFiles: {
+      'app/campaigns.tsx': 'mock social posts must look like each platform (Facebook, Instagram, LinkedIn, WhatsApp, Google)',
+      'app/login.tsx': 'brand login screen with its own palette, shown before the themed app',
+      'app/manufacturing/modals/BMRReportModal.tsx': 'print/PDF template: must stay black on white',
+      'app/manufacturing/modals/CoAModal.tsx': 'print/PDF template: must stay black on white',
+    },
   },
 };
 
@@ -46,6 +58,7 @@ function measure() {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const text = fs.readFileSync(file, 'utf8');
     for (const [rule, def] of Object.entries(RULES)) {
+      if (def.exemptFiles && def.exemptFiles[rel]) continue;
       const n = def.count(text);
       if (n > 0) result[rule][rel] = n;
     }
