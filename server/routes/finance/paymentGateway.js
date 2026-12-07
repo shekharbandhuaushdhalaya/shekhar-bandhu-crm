@@ -39,7 +39,7 @@ router.post('/create-order', authorize('payment:create'), idempotency, async (re
   try {
     const invoiceId = toObjectId(req.body?.invoiceId);
     if (!invoiceId) return res.status(400).json({ error: 'A valid invoice identifier is required', code: 'INVALID_GATEWAY_INVOICE_ID' });
-    const invoice = await Invoice.findOne({ _id: invoiceObjectId, type: 'sale', isFinalized: true });
+    const invoice = await Invoice.findOne({ _id: invoiceId, type: 'sale', isFinalized: true });
     if (!invoice || !invoice.customerId) return res.status(404).json({ error: 'Finalized customer-linked Sale Invoice not found', code: 'INVALID_GATEWAY_INVOICE' });
     const outstanding = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
     if (!(outstanding > 0)) return res.status(409).json({ error: 'Invoice is already paid', code: 'INVOICE_ALREADY_PAID' });
@@ -71,7 +71,7 @@ router.post('/verify', authorize('payment:create'), idempotency, async (req, res
     if (!keySecret) return res.status(400).json({ error: 'Payment gateway not configured' });
     const expected = crypto.createHmac('sha256', keySecret).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
     if (!secureEqualHex(expected, razorpay_signature)) return res.status(400).json({ error: 'Invalid payment signature', code: 'INVALID_GATEWAY_SIGNATURE' });
-    const invoice = await Invoice.findOne({ _id: invoiceId, type: 'sale', isFinalized: true });
+    const invoice = await Invoice.findOne({ _id: invoiceObjectId, type: 'sale', isFinalized: true });
     if (!invoice || !invoice.customerId) return res.status(404).json({ error: 'Eligible invoice not found', code: 'INVALID_GATEWAY_INVOICE' });
     if (!invoice.gatewayOrderId || invoice.gatewayOrderId !== razorpay_order_id) return res.status(409).json({ error: 'Gateway order does not belong to this CRM invoice', code: 'GATEWAY_ORDER_MISMATCH' });
     const actorId = req.user?.id || req.user?._id;
