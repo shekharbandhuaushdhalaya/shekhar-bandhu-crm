@@ -169,22 +169,44 @@ router.post('/webhook', async (req, res) => {
         if (!retry) return { duplicate: true };
         processingToken = retryToken;
       }
-      if (['payment.captured','order.paid'].includes(event)) {
+      if (['payment.captured', 'order.paid'].includes(event)) {
         if (!invoiceObjectId) throw Object.assign(new Error('Webhook invoice identifier is invalid'), { code: 'INVALID_GATEWAY_INVOICE' });
         const invoice = await Invoice.findOne({ _id: invoiceObjectId, type: 'sale', isFinalized: true });
         if (!invoice || !invoice.customerId) throw Object.assign(new Error('Webhook invoice is not eligible'), { code: 'INVALID_GATEWAY_INVOICE' });
         const paymentId = paymentEntity?.id;
         const gatewayOrderId = paymentEntity?.order_id || orderEntity?.id;
-        if (!invoice.gatewayOrderId || invoice.gatewayOrderId !== gatewayOrderId) throw Object.assign(new Error('Webhook gateway order does not match invoice'), { code: 'GATEWAY_ORDER_MISMATCH' });
-        const outstanding = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
-        if (outstanding > 0 && paymentId) {
-          try {
-            await postGatewayPayment({ invoice, amount: Math.min(outstanding, Number(paymentEntity?.amount || orderEntity?.amount_paid || 0) / 100 || outstanding), transactionId: paymentId, gatewayOrderId, gatewayData: { event, webhook: true, capturedAt: new Date() } });
-          } catch (error) {
-            if (error?.code !== 11000) throw error;
-            // A distinct provider event can repeat the same transaction ID;
-            // the unique Payment gatewayTransactionId makes that a safe no-op.
-          }
+        if (!paymentId && event === 'order.paid') {
+          // order.paid payloads may not include the captured payment entity.
+          // Keep an explicit ignored record; payment.captured must be enabled
+          // in the provider dashboard to post the actual money movement.
+          await WebhookEvent.updateOne(
+            { provider: 'razorpay', eventId, processingToken },
+            { $set: { status: 'ignored', lastError: 'ORDER_PAID_WITHOUT_PAYMENT_ENTITY', processedAt: new Date() } }
+          );
+          return { duplicate: false, ignored: true };
+        }
+        if (typeof paymentId !== 'string' || !paymentId || typeof gatewayOrderId !== 'string' ||
+            !invoice.gatewayOrderId || invoice.gatewayOrderId !== gatewayOrderId) {
+          throw Object.assign(new Error('Webhook payment or order identifier is invalid'), { code: 'GATEWAY_ORDER_MISMATCH' });
+        }
+        const amountPaise = Number(paymentEntity?.amount);
+        if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
+          throw Object.assign(new Error('Webhook captured amount is invalid'), { code: 'INVALID_GATEWAY_PAYMENT_AMOUNT' });
+        }
+        try {
+          // Record the full captured amount. If it exceeds the invoice balance,
+          // paymentPostingService preserves the remainder as unallocated credit.
+          await postGatewayPayment({
+            invoice,
+            amount: money(amountPaise / 100),
+            transactionId: paymentId,
+            gatewayOrderId,
+            gatewayData: { event, webhook: true, capturedAt: new Date(), amountPaise, currency: paymentEntity.currency || 'INR' }
+          });
+        } catch (error) {
+          if (error?.code !== 11000) throw error;
+          // A provider retry or a second event can repeat the same transaction
+          // ID; the unique Payment gatewayTransactionId makes that a safe no-op.
         }
       }
       await WebhookEvent.updateOne(
@@ -194,8 +216,8 @@ router.post('/webhook', async (req, res) => {
       return { duplicate: false };
     });
     if (result.duplicate) return res.json({ status: 'ok', duplicate: true });
-    if (req.io?.toFirm) req.io.toFirm(String(firmObjectId), 'payment_updated', { type: 'gateway_webhook', invoiceId: invoiceObjectId });
-    res.json({ status: 'ok' });
+    if (!result.ignored && req.io?.toFirm) req.io.toFirm(String(firmObjectId), 'payment_updated', { type: 'gateway_webhook', invoiceId: invoiceObjectId });
+    res.json(result.ignored ? { status: 'ok', ignored: true } : { status: 'ok' });
   } catch (error) {
     const failureCode = error.code === 'INVALID_WEBHOOK_SIGNATURE' ? 'INVALID_WEBHOOK_SIGNATURE' : 'WEBHOOK_PROCESSING_FAILED';
     await runWithTenant({ firmId: String(firmObjectId), webhook: true }, () => WebhookEvent.updateOne(
