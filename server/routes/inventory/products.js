@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
 const StockLedger = require('../../models/StockLedger');
@@ -112,8 +113,9 @@ router.post('/', authorize('product:create'), validate(schemas.productSchema), i
       return res.status(400).json({ error: 'A product with this combination of Type, Size, Colour, Shape, and Weight already exists.' });
     }
 
+    if (req.body.parentId !== undefined && (typeof req.body.parentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.parentId))) return res.status(400).json({ error: 'Invalid parent product identifier' });
     if (req.body.parentId) {
-      const parent = await Product.findById(req.body.parentId).lean();
+      const parent = await Product.findById(new mongoose.Types.ObjectId(req.body.parentId)).lean();
       if (parent) {
         req.body.name = parent.name;
         req.body.category = parent.category;
@@ -170,50 +172,52 @@ router.post('/', authorize('product:create'), validate(schemas.productSchema), i
 // PUT /api/products/:id — Update product specifications
 router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.partial()), idempotency, async (req, res) => {
   try {
-    const oldProduct = await Product.findById(req.params.id);
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid product identifier' });
+    const parsedUpdate = schemas.productSchema.partial().safeParse(req.body);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid product update fields' });
+    const updateData = parsedUpdate.data;
+    const oldProduct = await Product.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!oldProduct) return res.status(404).json({ error: 'Product not found' });
 
     // Partial edits must not replace an existing product name with "Unnamed Product".
     // When a size/shape/colour edit intentionally relies on an auto-generated name,
     // build it from the complete effective specification, not only the submitted fields.
     const hasNameComponentChange = ['size', 'shape', 'colour']
-      .some(field => req.body[field] !== undefined);
-    if (req.body.name === undefined && hasNameComponentChange) {
-      const effectiveSpecs = { ...oldProduct.toObject(), ...req.body };
+      .some(field => updateData[field] !== undefined);
+    if (updateData.name === undefined && hasNameComponentChange) {
+      const effectiveSpecs = { ...oldProduct.toObject(), ...updateData };
       const nameParts = [];
       if (effectiveSpecs.size) nameParts.push(effectiveSpecs.size);
       if (effectiveSpecs.shape) nameParts.push(effectiveSpecs.shape);
       if (effectiveSpecs.colour) nameParts.push(effectiveSpecs.colour);
-      req.body.name = nameParts.length > 0 ? nameParts.join(' ') : 'Unnamed Product';
+      updateData.name = nameParts.length > 0 ? nameParts.join(' ') : 'Unnamed Product';
     }
 
-    const hasSpecChange = ['name', 'productType', 'size', 'shape'].some(k => req.body[k] !== undefined);
+    const hasSpecChange = ['name', 'productType', 'size', 'shape'].some(k => updateData[k] !== undefined);
     if (hasSpecChange) {
-      const mergedObj = Object.assign({}, oldProduct.toObject(), req.body);
+      const mergedObj = Object.assign({}, oldProduct.toObject(), updateData);
       let computedSku = generateSku(mergedObj);
-      let skuConflict = await Product.findOne({ sku: computedSku, _id: { $ne: req.params.id } }).lean();
+      let skuConflict = await Product.findOne({ sku: computedSku, _id: { $ne: oldProduct._id } }).lean();
       let counter = 1;
       while (skuConflict) {
         computedSku = `${generateSku(mergedObj)}-${counter}`;
-        skuConflict = await Product.findOne({ sku: computedSku, _id: { $ne: req.params.id } }).lean();
+        skuConflict = await Product.findOne({ sku: computedSku, _id: { $ne: oldProduct._id } }).lean();
         counter++;
       }
-      req.body.sku = computedSku;
+      updateData.sku = computedSku;
     }
 
-    const updatedProduct = await Product.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
+    Object.assign(oldProduct, updateData);
+    await oldProduct.save();
+    const updatedProduct = oldProduct;
 
     if (updatedProduct && !updatedProduct.parentId) {
       const sharedFields = ['name', 'category', 'description', 'disease', 'ingredients', 'image', 'productType', 'colour', 'shape', 'weight', 'hsnCode', 'gstRate', 'suggestedDosage', 'benefits'];
       const syncUpdate = {};
       let hasSharedUpdate = false;
       for (const field of sharedFields) {
-        if (req.body[field] !== undefined) {
-          syncUpdate[field] = req.body[field];
+        if (updateData[field] !== undefined) {
+          syncUpdate[field] = updateData[field];
           hasSharedUpdate = true;
         }
       }
@@ -227,7 +231,7 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
     await logAction({
       action: 'UPDATE_PRODUCT',
       description: `Updated product: ${updatedProduct.name} (SKU: ${updatedProduct.sku})`,
-      details: { productId: updatedProduct._id, name: updatedProduct.name, sku: updatedProduct.sku, changes: Object.keys(req.body) },
+      details: { productId: updatedProduct._id, name: updatedProduct.name, sku: updatedProduct.sku, changes: Object.keys(updateData) },
       req
     });
   } catch (err) {
