@@ -73,13 +73,13 @@ async function ensureSeedSynced() {
 function parseMonographUpdate(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const updates = {};
-  const stringFields = ['ayurvedicName', 'botanicalName', 'family', 'partUsed', 'monographRef', 'virya', 'vipaka', 'dosage', 'description'];
+  const stringFields = ['ayurvedicName', 'botanicalName', 'acceptedScientificName', 'botanicalAuthority', 'family', 'genus', 'species', 'taxonomicRank', 'taxonomicStatus', 'taxonomySource', 'partUsed', 'monographRef', 'virya', 'vipaka', 'dosage', 'description'];
   for (const field of stringFields) {
     if (body[field] === undefined) continue;
     if (typeof body[field] !== 'string' || body[field].length > 4000) return null;
     updates[field] = body[field];
   }
-  const arrayFields = ['synonyms', 'therapeuticUses', 'rasa', 'guna'];
+  const arrayFields = ['synonyms', 'commonNames', 'therapeuticUses', 'rasa', 'guna'];
   for (const field of arrayFields) {
     if (body[field] === undefined) continue;
     if (!Array.isArray(body[field]) || body[field].length > 100 || body[field].some(value => typeof value !== 'string' || value.length > 200)) return null;
@@ -92,6 +92,10 @@ function parseMonographUpdate(body) {
   if (body.source !== undefined) {
     if (!['manual', 'AI-generated', 'GBIF'].includes(body.source)) return null;
     updates.source = body.source;
+  }
+  if (body.isScheduleE1 !== undefined) {
+    if (typeof body.isScheduleE1 !== 'boolean') return null;
+    updates.isScheduleE1 = body.isScheduleE1;
   }
   return updates;
 }
