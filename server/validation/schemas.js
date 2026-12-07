@@ -684,6 +684,23 @@ const mrCheckinSchema = z.object({
   startKmReading: z.number().optional(),
 });
 
+const mrAssignmentUpdateSchema = z.object({
+  entityType: z.enum(['doctor', 'chemist', 'stockist', 'institution', 'distributor', 'other']).optional(),
+  entityId: objectId.optional().nullable(),
+  entityName: z.string().trim().min(1).optional(),
+  entityPhone: z.string().trim().max(30).optional(),
+  territory: z.string().trim().max(120).optional(),
+  area: z.string().trim().max(120).optional(),
+  role: z.enum(['primary', 'secondary', 'temporary']).optional(),
+  priority: z.enum(['A', 'B', 'C', 'normal']).optional(),
+  preferredVisitDays: z.array(z.string().max(20)).optional(),
+  preferredVisitTime: z.string().max(40).optional(),
+  startDate: z.string().or(z.date()).optional(),
+  endDate: z.string().or(z.date()).nullable().optional(),
+  notes: z.string().max(2000).optional(),
+  isActive: z.boolean().optional(),
+});
+
 const mrVisitSchema = z.object({
   doctorId: objectId.optional().nullable(),
   doctorRefModel: z.enum(['Contact', 'Customer']).optional().default('Contact'),
@@ -1174,6 +1191,7 @@ module.exports = {
   medicalRepSchema,
   mrCheckinSchema,
   mrVisitSchema,
+  mrAssignmentUpdateSchema,
   mrExpenseSchema,
   mrTourPlanSchema,
   mrSampleIssueSchema,
