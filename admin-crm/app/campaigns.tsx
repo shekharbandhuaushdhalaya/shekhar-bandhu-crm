@@ -51,6 +51,7 @@ export default function CampaignsScreen() {
   const [totalCampaigns, setTotalCampaigns] = useState(0);
   const [loadError, setLoadError] = useState('');
   const requestSequence = useRef(0);
+  const socialAccountsRequestRef = useRef(0);
   const [search, setSearch] = useListState('campSearch', '');
   const [statusFilter, setStatusFilter] = useState('');
   const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
@@ -85,7 +86,15 @@ export default function CampaignsScreen() {
 
   // Fetch social accounts connected status
   useEffect(() => {
-    api.getSocialAccounts().then(setSocialAccounts).catch(err => console.error('Failed to load accounts:', err));
+    const requestId = ++socialAccountsRequestRef.current;
+    api.getSocialAccounts()
+      .then(accounts => {
+        if (requestId === socialAccountsRequestRef.current) setSocialAccounts(accounts);
+      })
+      .catch(err => {
+        if (requestId === socialAccountsRequestRef.current) console.error('Failed to load accounts:', err);
+      });
+    return () => { socialAccountsRequestRef.current += 1; };
   }, []);
 
   const fetchCampaigns = useCallback(async () => {
@@ -112,6 +121,7 @@ export default function CampaignsScreen() {
 
   useEffect(() => {
     fetchCampaigns();
+    return () => { requestSequence.current += 1; };
   }, [fetchCampaigns]);
   const loadMoreCampaigns = useCallback(async () => {
     if (!hasMore || loadingMore || loading) return;
