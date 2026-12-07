@@ -116,7 +116,7 @@ test('dashboard overview widgets remain isolated from the route module', () => {
     assert.match(widgets, new RegExp('export function ' + component + '\\b'));
     assert.match(source, new RegExp(component));
   }
-  assert.doesNotMatch(source, /function (?:PipelineChart|ActivityFeed|LowStockAlerts|ExpiryAlerts)\\s*\\(/);
+  assert.doesNotMatch(source, /function (?:PipelineChart|ActivityFeed|LowStockAlerts|ExpiryAlerts)\s*\(/);
 });
 
 
