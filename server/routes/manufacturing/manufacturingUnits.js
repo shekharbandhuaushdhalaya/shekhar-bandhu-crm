@@ -61,6 +61,8 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.manufacturi
 // PUT /api/manufacturing-units/:id — Update a manufacturing unit
 router.put('/:id', authorize('manufacturing:edit'), validate(schemas.manufacturingUnitSchema.partial()), idempotency, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid manufacturing unit identifier' });
+    const unitId = new mongoose.Types.ObjectId(req.params.id);
     const { name, code, addressLine1, city, state, pincode, contactPerson, phone, isActive } = req.body;
     const updateFields = {};
 
@@ -75,8 +77,8 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.manufacturi
     if (isActive !== undefined) updateFields.isActive = isActive;
 
     const updated = await ManufacturingUnit.findOneAndUpdate(
-      { _id: { $eq: req.params.id } }, 
-      updateFields,
+      { _id: { $eq: unitId } },
+      { $set: updateFields },
       { new: true, runValidators: true }
     );
     if (!updated) return res.status(404).json({ error: 'Manufacturing unit not found' });
