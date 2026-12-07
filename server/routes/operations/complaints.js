@@ -153,8 +153,10 @@ router.patch('/:id', authorize('quality:approve'), validate(schemas.complaintSch
     if (!parsed.success) return res.status(400).json({ error: 'Invalid complaint update fields' });
     const data = { ...parsed.data };
     if (data.status === 'resolved' && !data.resolvedAt) data.resolvedAt = new Date();
-    const complaint = await Complaint.findOneAndUpdate({ _id: { $eq: new mongoose.Types.ObjectId(req.params.id) } }, { $set: data }, { new: true, runValidators: true });
+    const complaint = await Complaint.findOne({ _id: { $eq: new mongoose.Types.ObjectId(req.params.id) } });
     if (!complaint) return res.status(404).json({ error: 'Complaint not found' });
+    Object.assign(complaint, data);
+    await complaint.save();
     if (req.io) {
       req.io.emit('complaint_updated', { type: 'updated', id: complaint._id });
     }
