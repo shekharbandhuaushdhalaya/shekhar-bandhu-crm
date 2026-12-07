@@ -53,7 +53,7 @@ router.post('/', authorize('inventory:create'), validate(schemas.warehouseSchema
 // PUT /api/warehouses/:id
 router.put('/:id', authorize('inventory:edit'), validate(schemas.warehouseSchema.partial()), idempotency, async (req, res) => {
   try {
-    const warehouse = await Warehouse.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const warehouse = await Warehouse.findOneAndUpdate({ _id: { $eq: req.params.id } }, { $set: req.body }, { new: true, runValidators: true });
     if (!warehouse) return res.status(404).json({ error: 'Warehouse not found' });
     if (req.io) {
       req.io.emit('warehouse_updated', { type: 'updated', id: warehouse._id });
