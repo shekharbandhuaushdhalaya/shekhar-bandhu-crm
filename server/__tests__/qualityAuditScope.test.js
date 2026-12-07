@@ -50,11 +50,15 @@ describe('quality audit tenant reference validation', () => {
   });
 
   it('requires the manufacturing location to exist in the active tenant', async () => {
-    Warehouse.exists.mockResolvedValue({ _id: 'warehouse-a' });
-    await expect(assertFirmWarehouse('warehouse-a')).resolves.toBeUndefined();
+    const warehouseId = '507f1f77bcf86cd799439011';
+    Warehouse.exists.mockResolvedValue({ _id: warehouseId });
+    await expect(assertFirmWarehouse(warehouseId)).resolves.toBeUndefined();
+    expect(Warehouse.exists).toHaveBeenCalledWith({ _id: expect.any(require('mongoose').Types.ObjectId) });
 
     Warehouse.exists.mockResolvedValue(null);
-    await expect(assertFirmWarehouse('warehouse-b'))
+    await expect(assertFirmWarehouse('507f1f77bcf86cd799439012'))
       .rejects.toMatchObject({ status: 404 });
+    await expect(assertFirmWarehouse('not-an-object-id'))
+      .rejects.toMatchObject({ status: 400 });
   });
 });
