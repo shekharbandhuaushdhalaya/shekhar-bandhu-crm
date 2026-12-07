@@ -127,7 +127,7 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
       </View>
     </View>
   );
-}
+});
 
 // Sidebar extracted to components/Sidebar.tsx
 
