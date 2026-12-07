@@ -43,7 +43,6 @@
     "app/manufacturing/modals/QCSignoffModal.tsx": 1
   },
   "hard-coded-colour": {
-    "app/compliance.tsx": 2,
     "app/index.tsx": 18,
     "app/inventories.tsx": 3,
     "app/inventorydispatch.tsx": 1,
@@ -58,7 +57,6 @@
     "app/quotations.tsx": 1,
     "app/rbac.tsx": 2,
     "app/reports.tsx": 4,
-    "app/invoices/purchase.tsx": 2,
     "app/campaigns.tsx": 65
   }
 }
