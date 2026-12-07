@@ -62,7 +62,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
     // SampleConversion are both created with the transaction session. See
     // routes/crm/medicalReps.js.
     test('POST /api/mr-sample-stock/issue-to-doctor decrements stock and creates MrSampleIssuance and SampleConversion records', async () => {
-      consumeSamplesFromMr.mockResolvedValue({ mrId: 'mr_101', productId: 'prod_101', qty: 15 });
+      consumeSamplesFromMr.mockResolvedValue({ mrId: '507f1f77bcf86cd799439033', productId: '507f1f77bcf86cd799439035', qty: 15 });
       Product.findById.mockReturnValue({
         session: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue({ price: 150, name: 'Ashwagandha Churna' })
@@ -70,12 +70,12 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       });
       MedicalRepresentative.findById.mockReturnValue({
         session: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue({ _id: 'mr_101', name: 'Ramesh' })
+          lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439033', name: 'Ramesh' })
         })
       });
       Doctor.findById.mockReturnValue({
         session: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue({ _id: 'doc_101', name: 'Dr. S. K. Roy' })
+          lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439034', name: 'Dr. S. K. Roy' })
         })
       });
       MrSampleIssuance.create.mockImplementation(async ([data]) => [{
@@ -90,23 +90,23 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       const res = await request(app)
         .post('/api/mr-sample-stock/issue-to-doctor')
         .send({
-          mrId: 'mr_101',
-          doctorId: 'doc_101',
-          productId: 'prod_101',
+          mrId: '507f1f77bcf86cd799439033',
+          doctorId: '507f1f77bcf86cd799439034',
+          productId: '507f1f77bcf86cd799439035',
           qty: 5,
           unitCost: 150
         });
 
       expect(res.status).toBe(201);
       expect(consumeSamplesFromMr).toHaveBeenCalledWith(expect.objectContaining({
-        mrId: 'mr_101',
-        sampleDetails: [expect.objectContaining({ productId: 'prod_101', qty: 5 })]
+        mrId: '507f1f77bcf86cd799439033',
+        sampleDetails: [expect.objectContaining({ productId: '507f1f77bcf86cd799439035', qty: 5 })]
       }));
       expect(MrSampleIssuance.create).toHaveBeenCalledWith(
         [expect.objectContaining({
-          mrId: 'mr_101',
-          doctorId: 'doc_101',
-          productId: 'prod_101',
+          mrId: '507f1f77bcf86cd799439033',
+          doctorId: '507f1f77bcf86cd799439034',
+          productId: '507f1f77bcf86cd799439035',
           qty: 5,
           unitCost: 150
         })],
@@ -114,9 +114,9 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       );
       expect(SampleConversion.create).toHaveBeenCalledWith(
         [expect.objectContaining({
-          mrId: 'mr_101',
-          doctorId: 'doc_101',
-          productId: 'prod_101',
+          mrId: '507f1f77bcf86cd799439033',
+          doctorId: '507f1f77bcf86cd799439034',
+          productId: '507f1f77bcf86cd799439035',
           samplesQtyGiven: 5,
           conversionStatus: 'pending'
         })],
@@ -128,7 +128,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
   describe('3b. Doctor ROI & MR Rollup Reports', () => {
     test('GET /api/doctors/:id/sample-roi computes total sample cost, rx revenue, and ROI ratio', async () => {
       Doctor.findById.mockReturnValue({
-        lean: jest.fn().mockResolvedValue({ _id: 'doc_101', name: 'Dr. S. K. Roy' })
+        lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439034', name: 'Dr. S. K. Roy' })
       });
       SampleConversion.find.mockReturnValue({
         lean: jest.fn().mockResolvedValue([])
@@ -148,7 +148,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
 
       const res = await request(app).get('/api/doctors/doc_101/sample-roi');
       expect(res.status).toBe(200);
-      expect(res.body.doctorId).toBe('doc_101');
+      expect(res.body.doctorId).toBe('507f1f77bcf86cd799439034');
       expect(res.body.totalRxRevenue).toBe(15000);
       expect(res.body.totalSampleCost).toBe(2000); // (10*100) + (5*200) = 2000
       expect(res.body.roiRatio).toBe(7.5); // 15000 / 2000 = 7.5
@@ -156,7 +156,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
 
     test('GET /api/doctors/:id/sample-roi uses converted SampleConversion revenue when available', async () => {
       Doctor.findById.mockReturnValue({
-        lean: jest.fn().mockResolvedValue({ _id: 'doc_101', name: 'Dr. S. K. Roy' })
+        lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439034', name: 'Dr. S. K. Roy' })
       });
       SampleConversion.find.mockReturnValue({
         lean: jest.fn().mockResolvedValue([
@@ -183,11 +183,11 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
 
     test('GET /api/medical-reps/:id/sample-roi computes MR aggregate ROI across assigned doctors', async () => {
       MedicalRepresentative.findById.mockReturnValue({
-        lean: jest.fn().mockResolvedValue({ _id: 'mr_101', name: 'Ramesh' })
+        lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439033', name: 'Ramesh' })
       });
       Doctor.find.mockReturnValue({
         lean: jest.fn().mockResolvedValue([
-          { _id: 'doc_101', name: 'Dr. S. K. Roy' },
+          { _id: '507f1f77bcf86cd799439034', name: 'Dr. S. K. Roy' },
           { _id: 'doc_102', name: 'Dr. P. Sharma' }
         ])
       });
@@ -207,7 +207,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
 
       const res = await request(app).get('/api/medical-reps/mr_101/sample-roi');
       expect(res.status).toBe(200);
-      expect(res.body.mrId).toBe('mr_101');
+      expect(res.body.mrId).toBe('507f1f77bcf86cd799439033');
       expect(res.body.doctorCount).toBe(2);
       expect(res.body.totalSampleCost).toBe(1000);
       expect(res.body.totalRxRevenue).toBe(5000);
@@ -224,7 +224,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       });
 
       // 2026-09-07 is a Monday
-      const res = await request(app).get('/api/mr-tour-plans/suggest?mrId=mr_101&date=2026-09-07&lat=25.30&lng=82.96');
+      const res = await request(app).get('/api/mr-tour-plans/suggest?mrId=507f1f77bcf86cd799439033&date=2026-09-07&lat=25.30&lng=82.96');
       if (res.status !== 200) console.log('SUGGEST ERROR PAYLOAD:', res.body);
       expect(res.status).toBe(200);
       expect(res.body.dayOfWeek).toBe('Monday');
