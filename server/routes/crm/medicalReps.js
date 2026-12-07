@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const mongoose = require('mongoose');
@@ -127,9 +128,10 @@ router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.parti
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const parsedUpdate = schemas.medicalRepSchema.partial().safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid medical representative update' });
-    const mr = await MedicalRepresentative.findOneAndUpdate(
-      { _id: { $eq: req.params.id } }, { $set: parsedUpdate.data }, { new: true, runValidators: true }
-    );
+    const mr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(req.params.id));
+    if (!mr) return res.status(404).json({ error: 'MR not found' });
+    Object.assign(mr, parsedUpdate.data);
+    await mr.save();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     // Revoke system user access if deactivated
@@ -218,9 +220,10 @@ router.put('/assignments/:assignmentId', authorize('mr:edit'), idempotency, asyn
     if (typeof req.params.assignmentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.assignmentId)) return res.status(400).json({ error: 'Invalid assignment identifier' });
     const parsedUpdate = schemas.mrAssignmentUpdateSchema.safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid assignment update' });
-    const assignment = await MrAssignment.findOneAndUpdate(
-      { _id: { $eq: req.params.assignmentId } }, { $set: parsedUpdate.data }, { new: true, runValidators: true }
-    );
+    const assignment = await MrAssignment.findById(new mongoose.Types.ObjectId(req.params.assignmentId));
+    if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
+    Object.assign(assignment, parsedUpdate.data);
+    await assignment.save();
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json(assignment);
   } catch (err) { res.status(400).json({ error: err.message }); }
@@ -531,9 +534,10 @@ router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitS
     if (typeof req.params.visitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
     const parsedUpdate = schemas.mrVisitSchema.partial().safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid visit update' });
-    const visit = await MrVisit.findOneAndUpdate(
-      { _id: { $eq: req.params.visitId } }, { $set: parsedUpdate.data }, { new: true, runValidators: true }
-    );
+    const visit = await MrVisit.findById(new mongoose.Types.ObjectId(req.params.visitId));
+    if (!visit) return res.status(404).json({ error: 'Visit not found' });
+    Object.assign(visit, parsedUpdate.data);
+    await visit.save();
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
     if (req.io) {
       req.io.emit('medrep_updated', { type: 'visit_updated', visitId: visit._id });
@@ -568,7 +572,7 @@ router.get('/:mrId/expenses', authorize('mr:view'), async (req, res) => {
       if (from) filter.date.$gte = new Date(from);
       if (to) filter.date.$lte = new Date(to);
     }
-    if (typeof status === 'string' && status) filter.status = status; // string only: blocks operator objects
+    if (typeof status === 'string' && status) filter.status = { $eq: status };
     const hasPagination = page !== undefined;
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
@@ -1371,7 +1375,7 @@ router.get('/leaves', authorize('mr:view'), async (req, res) => {
     if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid leave status' });
     const { mrId, status } = req.query;
     const filter = {};
-    if (mrId) filter.mrId = mrId;
+    if (mrId) filter.mrId = { $eq: mrId };
     if (status && status !== 'all') filter.status = { $eq: status };
 
     const leaves = await MrLeave.find(filter).populate('mrId', 'name code territory').sort({ startDate: -1 }).lean();
@@ -1803,8 +1807,8 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => 
     }
 
     const { dayOfWeek, areaName } = req.query;
-    const filter = { assignedMrId: req.params.mrId };
-    if (dayOfWeek) filter.preferredVisitDay = dayOfWeek;
+    const filter = { assignedMrId: { $eq: req.params.mrId } };
+    if (dayOfWeek) filter.preferredVisitDay = { $eq: dayOfWeek };
     if (areaName) filter.areaName = { $eq: areaName };
 
     const doctors = await Doctor.find(filter).lean();
