@@ -193,9 +193,8 @@ The `ui-conformance-baseline.json` documents real drift between the standard and
 **Fix:** Add a `ref` to the password input and call `passwordRef.current?.focus()` on email submit.
 
 ### 5.2 Role badge in header uses uppercase `user.role.toUpperCase()` with no accessible label
-**File:** `admin-crm/app/_layout.tsx` line 122  
-Uppercase text in `StatusPill` looks like a label but has no `accessibilityLabel` distinct from its visual text. Screen readers read "ADMIN" as individual letters.  
-**Fix:** Add `accessibilityLabel={`Role: ${user.role}`}` to the `StatusPill`.
+**Implementation status (2026-12-07): Fixed in branch.** `StatusPill` now accepts an optional accessible label, and the header announces the role as a phrase (for example, “Role: admin”) rather than relying on the visually uppercased badge text.
+**Files:** `admin-crm/components/WorkspacePrimitives.tsx`, `admin-crm/app/_layout.tsx`.
 
 ### 5.3 Dark mode — several hard-coded colours have insufficient contrast in dark theme
 Identified from `ui-conformance-baseline.json`: `app/login.tsx` has 3 hard-coded colours (`BRAND_GREEN`, `BRAND_GOLD`, `CREAM_BG`) that are only suitable for light mode. The left art panel uses a dark overlay but the text is `#ffffff` on the brand's dark forest green — passable but not tested.  
