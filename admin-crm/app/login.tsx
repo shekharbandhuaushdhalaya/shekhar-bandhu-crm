@@ -356,10 +356,9 @@ export default function LoginScreen() {
                 <View>
                   <Text style={styles.greetingText}>{recoveryStep === 'request' ? 'Reset your password' : 'Enter reset code'}</Text>
                   <Text style={styles.welcomeSub}>{recoveryStep === 'request' ? 'We will email a one-time code if this account exists.' : 'Enter the 6-digit code sent to your email and choose a new password.'}</Text>
-                  <View style={styles.formGroup}>
-                    <Text style={styles.label}>Email Address</Text>
-                    <TextInput style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="Enter your email address" />
-                  </View>
+                  <FormField label="Email Address" style={styles.formGroup}>
+                    <TextInput accessibilityLabel="Email Address" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="Enter your email address" />
+                  </FormField>
                   {recoveryNotice ? <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: 12, textAlign: 'center' }}>{recoveryNotice}</Text> : null}
                   {recoveryStep === 'request' ? (
                     <TouchableOpacity style={styles.loginBtn} onPress={handleRequestPasswordReset} disabled={loading}>
@@ -367,14 +366,12 @@ export default function LoginScreen() {
                     </TouchableOpacity>
                   ) : (
                     <>
-                      <View style={styles.formGroup}>
-                        <Text style={styles.label}>6-digit reset code</Text>
-                        <TextInput style={styles.input} value={resetCode} onChangeText={v => setResetCode(v.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="000000" />
-                      </View>
-                      <View style={styles.formGroup}>
-                        <Text style={styles.label}>New password</Text>
-                        <TextInput style={styles.input} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="At least 12 characters" />
-                      </View>
+                      <FormField label="6-digit reset code" style={styles.formGroup}>
+                        <TextInput accessibilityLabel="6-digit reset code" style={styles.input} value={resetCode} onChangeText={v => setResetCode(v.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="000000" />
+                      </FormField>
+                      <FormField label="New password" style={styles.formGroup}>
+                        <TextInput accessibilityLabel="New password" style={styles.input} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="At least 12 characters" />
+                      </FormField>
                       <TouchableOpacity style={styles.loginBtn} onPress={handleResetPassword} disabled={loading || resetCode.length !== 6 || newPassword.length < 12}>
                         {loading ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.loginBtnText}>Reset password</Text>}
                       </TouchableOpacity>
