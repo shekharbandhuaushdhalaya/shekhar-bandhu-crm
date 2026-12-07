@@ -4,11 +4,15 @@ const request = require('supertest');
 jest.mock('../models/InternalAudit');
 jest.mock('../models/TrainingRecord');
 jest.mock('../models/User');
+jest.mock('../models/UserFirm');
+jest.mock('../models/Warehouse');
 jest.mock('../models/RolePermission');
 
 const InternalAudit = require('../models/InternalAudit');
 const TrainingRecord = require('../models/TrainingRecord');
 const User = require('../models/User');
+const UserFirm = require('../models/UserFirm');
+const Warehouse = require('../models/Warehouse');
 const RolePermission = require('../models/RolePermission');
 const router = require('../routes/manufacturing/qualityAudits');
 
@@ -22,7 +26,7 @@ describe('Manufacturing quality audit lifecycle validation', () => {
     app = express();
     app.use(express.json());
     app.use((req, res, next) => {
-      req.user = { id: userId, name: 'QA Auditor', role: 'admin' };
+      req.user = { id: userId, name: 'QA Auditor', role: 'admin', firmId: '507f1f77bcf86cd799439099' };
       next();
     });
     app.use('/api/manufacturing/quality-audits', router);
@@ -31,6 +35,8 @@ describe('Manufacturing quality audit lifecycle validation', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
+    Warehouse.exists = jest.fn().mockResolvedValue({ _id: userId });
+    UserFirm.exists = jest.fn().mockResolvedValue({ _id: userId });
     audit = {
       _id: auditId, status: 'scheduled', scheduledDate: new Date(Date.now() - 86400000),
       findings: [], save: jest.fn().mockResolvedValue(true)
@@ -77,7 +83,7 @@ describe('Manufacturing quality audit lifecycle validation', () => {
     expect(missingEvidence.status).toBe(400);
     expect(User.findById).not.toHaveBeenCalled();
 
-    User.findById.mockResolvedValue({ name: 'Operator One' });
+    User.findById.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({ name: 'Operator One' }) }) });
     TrainingRecord.create.mockResolvedValue({ status: 'pending_verification' });
     const valid = await request(app).post('/api/manufacturing/quality-audits/training-records').send({
       userId, topic: 'GMP', trainedOn: new Date(Date.now() - 1000),
