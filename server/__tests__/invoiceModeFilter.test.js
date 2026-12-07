@@ -6,8 +6,8 @@ describe('sale invoice mode filter', () => {
   });
 
   test('a specific mode remains available to filtered invoice workspaces', () => {
-    expect(applyInvoiceModeFilter({ type: 'sale' }, 'regular')).toEqual({ type: 'sale', mode: 'regular' });
-    expect(applyInvoiceModeFilter({ type: 'sale' }, 'cash')).toEqual({ type: 'sale', mode: 'cash' });
+    expect(applyInvoiceModeFilter({ type: 'sale' }, 'regular')).toEqual({ type: 'sale', mode: { $eq: 'regular' } });
+    expect(applyInvoiceModeFilter({ type: 'sale' }, 'cash')).toEqual({ type: 'sale', mode: { $eq: 'cash' } });
   });
 
   test('missing mode preserves all-mode behavior', () => {
