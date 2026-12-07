@@ -11,7 +11,7 @@ router.post('/generate', authorize('invoice:create'), async (req, res) => {
     const { invoiceId, vehicleNo, transporterId, transporterName } = req.body;
     if (!invoiceId) return res.status(400).json({ error: 'invoiceId is required' });
 
-    const invoice = await Invoice.findById(invoiceId).lean();
+    const invoice = await Invoice.findOne({ _id: { $eq: invoiceId } }).lean();
     if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
 
     const settings = await SystemSettings.findOne({ key: 'company_config' }).lean() || {};
