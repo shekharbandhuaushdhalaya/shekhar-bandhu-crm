@@ -389,8 +389,12 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     const limit = Math.min(parseInt(req.query.limit) || 0, 500);
     const skip = parseInt(req.query.skip) || 0;
-    const statusFilter = req.query.status || '';
-    const filter = statusFilter ? { status: statusFilter } : {};
+    const statusFilter = req.query.status;
+    if (statusFilter !== undefined && (typeof statusFilter !== 'string' ||
+        !['planned', 'in_progress', 'completed', 'cancelled', 'on_hold', 'qc_pending', 'qc_approved', 'qc_rejected'].includes(statusFilter))) {
+      return res.status(400).json({ error: 'Invalid production batch status filter' });
+    }
+    const filter = statusFilter ? { status: { $eq: statusFilter } } : {};
     let query = BatchProduction.find(filter)
       .select('-bomSnapshot.stages')
       .populate('productId', 'name sku size packing')
@@ -414,8 +418,10 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
   try {
     const { productId, plannedQty, bomId, manufacturingUnitId } = req.query;
-    if (!productId || !plannedQty) {
-      return res.status(400).json({ error: 'productId and plannedQty are required' });
+    if (typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId) ||
+        (bomId !== undefined && (typeof bomId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(bomId))) ||
+        typeof plannedQty !== 'number' || !Number.isFinite(plannedQty) || plannedQty <= 0) {
+      return res.status(400).json({ error: 'Valid productId, optional bomId and positive plannedQty are required' });
     }
 
     const prod = await Product.findById(productId);
@@ -895,7 +901,10 @@ router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency,
       return res.status(400).json({ error: 'All 4 line-clearance checklist items must be verified true before submission' });
     }
     const LineClearance = require('../../models/LineClearance');
-    const existing = await LineClearance.findOne({ batchId: batch._id, phase });
+    if (typeof phase !== 'string' || !['pre_production', 'post_production', 'line_clearance'].includes(phase)) {
+      return res.status(400).json({ error: 'Invalid line-clearance phase' });
+    }
+    const existing = await LineClearance.findOne({ batchId: batch._id, phase: { $eq: phase } });
     if (existing) {
       return res.status(409).json({ error: 'A line-clearance record already exists for this batch phase; do not overwrite the submitted or verified record' });
     }
@@ -1537,6 +1546,9 @@ router.patch('/:id/complete', authorize('manufacturing:complete'), validate(sche
       });
     }
 
+    if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) {
+      return res.status(400).json({ error: 'A valid finished-goods warehouse is required' });
+    }
     const warehouse = await Warehouse.findById(warehouseId);
     if (!warehouse) {
       return res.status(404).json({ error: 'Finished-goods storage warehouse was not found.' });
@@ -1739,7 +1751,7 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
     const DeviationCapa = require('../../models/DeviationCapa');
     const specificationId = batch.qcSpecificationId || req.body.qcSpecificationId;
-    if (!specificationId) {
+    if (typeof specificationId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(specificationId)) {
       return res.status(409).json({ error: 'Select an approved product-specific quality specification before recording QC tests' });
     }
     const spec = await ProductQualitySpecification.findById(specificationId).lean();
