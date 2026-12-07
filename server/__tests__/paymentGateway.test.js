@@ -257,13 +257,29 @@ describe('Payment Gateway - Money Critical Paths', () => {
 
       expect(response.status).toBe(200);
       expect(WebhookEvent.findOneAndUpdate).toHaveBeenCalledWith(
-        { provider: 'razorpay', eventId: 'evt_retry_001', status: { $in: ['failed', 'received'] } },
-        { $set: { status: 'processing', lastError: '' }, $inc: { attempts: 1 } },
+        expect.objectContaining({
+          provider: 'razorpay',
+          eventId: 'evt_retry_001',
+          $or: expect.arrayContaining([
+            { status: { $in: ['failed', 'received'] } },
+            expect.objectContaining({ status: 'processing', processingStartedAt: { $lte: expect.any(Date) } }),
+            expect.objectContaining({ status: 'processing', processingStartedAt: { $exists: false }, createdAt: { $lte: expect.any(Date) } })
+          ])
+        }),
+        {
+          $set: expect.objectContaining({
+            status: 'processing',
+            processingStartedAt: expect.any(Date),
+            processingToken: expect.any(String),
+            lastError: ''
+          }),
+          $inc: { attempts: 1 }
+        },
         { new: true }
       );
       expect(postGatewayPayment).toHaveBeenCalled();
       expect(WebhookEvent.updateOne).toHaveBeenCalledWith(
-        { provider: 'razorpay', eventId: 'evt_retry_001' },
+        { provider: 'razorpay', eventId: 'evt_retry_001', processingToken: expect.any(String) },
         { $set: { status: 'processed', processedAt: expect.any(Date) } }
       );
     });
