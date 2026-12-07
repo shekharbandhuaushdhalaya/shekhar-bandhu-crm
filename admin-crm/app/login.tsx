@@ -1,17 +1,12 @@
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
-
-// Premium Ayurvedic Color Theme constants
-const BRAND_GREEN = '#1A3F24'; // Deep forest herbal green
-const BRAND_GOLD = '#C29F68';  // Warm golden highlight
-const CREAM_BG = '#FAF8F5';    // Herbal cream soft background
 
 // Ayurvedic Heritage Themes for the Left Pane
 interface HeritageTheme {
@@ -58,6 +53,7 @@ export default function LoginScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { width } = useWindowDimensions();
+  const passwordRef = useRef<React.ElementRef<typeof TextInput>>(null);
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -170,12 +166,12 @@ export default function LoginScreen() {
                   />
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                  <Ionicons name={theme.icon as any} size={24} color={BRAND_GOLD} />
+                  <Ionicons name={theme.icon as any} size={24} color={colors.warning} />
                   <Text style={styles.artTitle}>{theme.title}</Text>
                 </View>
                 <Text style={styles.artSubtitle}>{theme.subtitle}</Text>
                 <View style={styles.artDivider} />
-                <Text style={{ ...Typography.h3, fontWeight: '700', color: BRAND_GOLD, fontStyle: 'italic', marginBottom: 12 }}>
+                <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.warning, fontStyle: 'italic', marginBottom: 12 }}>
                   {theme.quote}
                 </Text>
                 <Text style={styles.artDescription}>
@@ -232,7 +228,7 @@ export default function LoginScreen() {
                         autoCapitalize="none"
                         autoCorrect={false}
                         returnKeyType="next"
-                        onSubmitEditing={() => handleLogin()}
+                        onSubmitEditing={() => passwordRef.current?.focus()}
                       />
                     </View>
                   </View>
@@ -243,6 +239,7 @@ export default function LoginScreen() {
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="lock-closed-outline" size={18} color={colors.primary} style={styles.inputIcon} />
                       <TextInput
+                        ref={passwordRef}
                         style={styles.input}
                         placeholder="••••••••"
                         placeholderTextColor={colors.text.muted}
@@ -330,9 +327,6 @@ export default function LoginScreen() {
               ) : null}
             </View>
 
-            <Text style={styles.footerText}>
-               Secure SSL Encrypted Gateway
-            </Text>
           </ScrollView>
         </View>
 
