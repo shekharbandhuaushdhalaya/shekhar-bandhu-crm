@@ -8,7 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight } from '../constants/theme';
 import { View, StyleSheet, ActivityIndicator, useWindowDimensions, Modal, Pressable, ScrollView, Image, DeviceEventEmitter, Platform } from 'react-native';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import { api, API_BASE } from '../utils/api';
 import { AuthProvider, useAuth } from '../utils/auth';
@@ -31,7 +31,7 @@ import PublicPackVerificationScreen from '../components/PublicPackVerificationSc
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
-function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnline: boolean; logout: () => void; toggleSidebar?: () => void }) {
+const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnline: boolean; logout: () => void; toggleSidebar?: () => void }) {
   const { themeMode, toggleTheme, colors } = useTheme();
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
@@ -342,17 +342,17 @@ function MainLayout() {
     };
   }, []);
 
-  const openSidebar = () => {
+  const openSidebar = useCallback(() => {
     if (drawerCloseTimer.current) clearTimeout(drawerCloseTimer.current);
     setIsDrawerMounted(true);
     setIsSidebarOpen(true);
-  };
+  }, []);
 
-  const closeSidebar = () => {
+  const closeSidebar = useCallback(() => {
     setIsSidebarOpen(false);
     if (drawerCloseTimer.current) clearTimeout(drawerCloseTimer.current);
     drawerCloseTimer.current = setTimeout(() => setIsDrawerMounted(false), 220);
-  };
+  }, []);
 
   const drawerProgress = useSharedValue(0);
   useEffect(() => {
@@ -589,7 +589,7 @@ export default function RootLayout() {
       </ThemeProvider>
     </SafeAreaProvider>
   );
-}
+});
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   wrapper: {
