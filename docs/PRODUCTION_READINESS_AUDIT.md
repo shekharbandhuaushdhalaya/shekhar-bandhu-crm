@@ -134,9 +134,8 @@ The sidebar is rendered inside the content column and receives `isOnline` and `l
 
 
 ### 3.5 Images served with `maxAge: '1d'` but no content-hash in filenames
-**File:** `server/server.js` line 181  
-One-day cache means stale uploads are served for up to 24 h after update. Using content-addressed filenames (hash in the filename) allows long cache lifetimes without stale content.  
-**Fix:** Either increase cache to `'7d'` and use etag validation (already default in express-static), or move uploads to a CDN with proper cache-control.
+**Implementation status (2026-12-07): Fixed in branch.** `/uploads` now sends `Cache-Control` with `max-age=0` and explicitly retains ETag/Last-Modified validators. Browsers and intermediaries must revalidate cached uploads, preventing a replaced file at the same URL from remaining fresh for a full day. This trades some cache efficiency for correctness until uploads use content-addressed names.
+**File:** `server/server.js`.
 
 ---
 
