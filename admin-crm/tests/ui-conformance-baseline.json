@@ -36,10 +36,6 @@
   "hand-tabs": {},
   "own-status-badge": {},
   "hand-built-add-button": {
-    "app/contacts.tsx": 1,
-    "app/credit-notes.tsx": 1,
-    "app/medicalreps.tsx": 1,
-    "app/payments.tsx": 1,
     "app/manufacturing/modals/QCSignoffModal.tsx": 1
   },
   "hard-coded-colour": {
