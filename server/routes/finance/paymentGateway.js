@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const crypto = require('crypto');
 const SystemSettings = require('../../models/SystemSettings');
 const WebhookEvent = require('../../models/WebhookEvent');
@@ -10,6 +11,11 @@ const { runWithTenant, getFirmId } = require('../../utils/tenantContext');
 
 const router = express.Router();
 const money = n => Number(Number(n || 0).toFixed(2));
+
+function toObjectId(value) {
+  if (typeof value !== 'string' || !/^[a-fA-F0-9]{24}$/.test(value)) return null;
+  return mongoose.Types.ObjectId.createFromHexString(value);
+}
 
 function secureEqualHex(a, b) {
   try {
@@ -31,7 +37,9 @@ async function gatewaySettings() {
 
 router.post('/create-order', authorize('payment:create'), idempotency, async (req, res) => {
   try {
-    const invoice = await Invoice.findOne({ _id: req.body.invoiceId, type: 'sale', isFinalized: true });
+    const invoiceId = toObjectId(req.body?.invoiceId);
+    if (!invoiceId) return res.status(400).json({ error: 'A valid invoice identifier is required', code: 'INVALID_GATEWAY_INVOICE_ID' });
+    const invoice = await Invoice.findOne({ _id: invoiceObjectId, type: 'sale', isFinalized: true });
     if (!invoice || !invoice.customerId) return res.status(404).json({ error: 'Finalized customer-linked Sale Invoice not found', code: 'INVALID_GATEWAY_INVOICE' });
     const outstanding = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
     if (!(outstanding > 0)) return res.status(409).json({ error: 'Invoice is already paid', code: 'INVOICE_ALREADY_PAID' });
@@ -53,8 +61,12 @@ router.post('/create-order', authorize('payment:create'), idempotency, async (re
 
 router.post('/verify', authorize('payment:create'), idempotency, async (req, res) => {
   try {
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, invoiceId } = req.body;
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !invoiceId) return res.status(400).json({ error: 'Missing payment verification fields' });
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+    const invoiceObjectId = toObjectId(req.body?.invoiceId);
+    if (typeof razorpay_order_id !== 'string' || typeof razorpay_payment_id !== 'string' ||
+        typeof razorpay_signature !== 'string' || !invoiceObjectId) {
+      return res.status(400).json({ error: 'Valid payment verification fields are required', code: 'INVALID_GATEWAY_VERIFICATION_INPUT' });
+    }
     const { keySecret } = await gatewaySettings();
     if (!keySecret) return res.status(400).json({ error: 'Payment gateway not configured' });
     const expected = crypto.createHmac('sha256', keySecret).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
@@ -77,13 +89,16 @@ router.post('/webhook', async (req, res) => {
   const paymentEntity = req.body?.payload?.payment?.entity;
   const orderEntity = req.body?.payload?.order?.entity;
   const notes = orderEntity?.notes || paymentEntity?.notes || {};
-  const firmId = notes.firmId;
-  const invoiceId = notes.invoiceId;
-  const eventId = String(req.headers['x-razorpay-event-id'] || req.body?.id || crypto.createHash('sha256').update(raw).digest('hex'));
-  if (!firmId) return res.status(400).json({ error: 'Webhook missing tenant binding', code: 'TENANT_BINDING_REQUIRED' });
+  const firmObjectId = toObjectId(notes.firmId);
+  const invoiceObjectId = toObjectId(notes.invoiceId);
+  const suppliedEventId = req.headers['x-razorpay-event-id'] || req.body?.id;
+  const eventId = typeof suppliedEventId === 'string' && suppliedEventId.length > 0 && suppliedEventId.length <= 200
+    ? suppliedEventId
+    : crypto.createHash('sha256').update(raw).digest('hex');
+  if (!firmObjectId) return res.status(400).json({ error: 'Webhook missing a valid tenant binding', code: 'TENANT_BINDING_REQUIRED' });
 
   try {
-    const result = await runWithTenant({ firmId: String(firmId), webhook: true }, async () => {
+    const result = await runWithTenant({ firmId: String(firmObjectId), webhook: true }, async () => {
       const { webhookSecret } = await gatewaySettings();
       if (!webhookSecret) throw Object.assign(new Error('Webhook secret is not configured for this firm'), { code: 'WEBHOOK_NOT_CONFIGURED' });
       const expected = crypto.createHmac('sha256', webhookSecret).update(raw).digest('hex');
@@ -102,8 +117,9 @@ router.post('/webhook', async (req, res) => {
         );
         if (!retry) return { duplicate: true };
       }
-      if (['payment.captured','order.paid'].includes(event) && invoiceId) {
-        const invoice = await Invoice.findOne({ _id: invoiceId, type: 'sale', isFinalized: true });
+      if (['payment.captured','order.paid'].includes(event)) {
+        if (!invoiceObjectId) throw Object.assign(new Error('Webhook invoice identifier is invalid'), { code: 'INVALID_GATEWAY_INVOICE' });
+        const invoice = await Invoice.findOne({ _id: invoiceObjectId, type: 'sale', isFinalized: true });
         if (!invoice || !invoice.customerId) throw Object.assign(new Error('Webhook invoice is not eligible'), { code: 'INVALID_GATEWAY_INVOICE' });
         const paymentId = paymentEntity?.id;
         const gatewayOrderId = paymentEntity?.order_id || orderEntity?.id;
@@ -127,7 +143,7 @@ router.post('/webhook', async (req, res) => {
     res.json({ status: 'ok' });
   } catch (error) {
     const failureCode = error.code === 'INVALID_WEBHOOK_SIGNATURE' ? 'INVALID_WEBHOOK_SIGNATURE' : 'WEBHOOK_PROCESSING_FAILED';
-    await runWithTenant({ firmId: String(firmId), webhook: true }, () => WebhookEvent.updateOne({ provider: 'razorpay', eventId }, { $set: { status: 'failed', lastError: failureCode }, $inc: { attempts: 1 } })).catch(() => {});
+    await runWithTenant({ firmId: String(firmObjectId), webhook: true }, () => WebhookEvent.updateOne({ provider: 'razorpay', eventId }, { $set: { status: 'failed', lastError: failureCode }, $inc: { attempts: 1 } })).catch(() => {});
     res.status(failureCode === 'INVALID_WEBHOOK_SIGNATURE' ? 400 : 500).json({ error: failureCode === 'INVALID_WEBHOOK_SIGNATURE' ? 'Invalid webhook signature' : 'Unable to process payment webhook', code: failureCode });
   }
 });
