@@ -20,7 +20,8 @@ async function resolvePricedRows(customer, rawItems) {
   for (const row of rawItems || []) {
     const qty = Number(row.qty || 0);
     if (!(qty > 0)) throw salesOrderError('INVALID_QUANTITY', 'Every order quantity must be greater than zero');
-    const product = await Product.findById(row.productId);
+    if (typeof row.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(row.productId)) throw salesOrderError('INVALID_PRODUCT_ID', 'Every order line requires a valid product identifier');
+    const product = await Product.findOne({ _id: { $eq: row.productId } });
     if (!product) throw salesOrderError('PRODUCT_NOT_FOUND', `Product not found: ${row.productId}`, 404);
     productRows.push({ product, qty });
   }
@@ -33,13 +34,14 @@ async function resolvePricedRows(customer, rawItems) {
 async function resolveFixedPricedRows(customer, rawItems) {
   const items = [];
   for (const row of rawItems || []) {
+    if (typeof row.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(row.productId)) throw salesOrderError('INVALID_PRODUCT_ID', 'Every fixed-price line requires a valid product identifier');
     const qty = Number(row.qty || 0);
     const price = Number(row.price ?? row.rate ?? 0);
     const freeQty = Number(row.freeQty || 0);
     if (!(qty > 0) || !Number.isFinite(price) || price < 0 || !Number.isFinite(freeQty) || freeQty < 0) {
       throw salesOrderError('INVALID_ORDER_ITEM', 'Every fixed-price order line requires a positive quantity and non-negative price/free quantity');
     }
-    const product = await Product.findById(row.productId);
+    const product = await Product.findOne({ _id: { $eq: row.productId } });
     if (!product) throw salesOrderError('PRODUCT_NOT_FOUND', `Product not found: ${row.productId}`, 404);
     items.push({
       productId: product._id,
@@ -71,18 +73,22 @@ async function resolveFixedPricedRows(customer, rawItems) {
 }
 
 async function createSalesOrder(payload, options = {}) {
-  const customer = options.customer || await Customer.findById(payload.customerId);
+  if (!options.customer && (typeof payload.customerId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(payload.customerId))) {
+    throw salesOrderError('INVALID_CUSTOMER_ID', 'A valid customer identifier is required');
+  }
+  const customer = options.customer || await Customer.findOne({ _id: { $eq: payload.customerId } });
   if (!customer) throw salesOrderError('CUSTOMER_NOT_FOUND', 'Customer not found', 404);
 
   const clientOrderRef = String(payload.clientOrderRef || '').trim();
   if (clientOrderRef) {
-    const existing = await Order.findOne({ clientOrderRef, customerId: customer._id });
+    const existing = await Order.findOne({ clientOrderRef: { $eq: clientOrderRef }, customerId: { $eq: customer._id } });
     if (existing) return { order: existing, idempotent: true, approvalRequired: existing.approvalRequired };
   }
 
   let warehouse = null;
   if (payload.warehouseId) {
-    warehouse = await Warehouse.findById(payload.warehouseId);
+    if (typeof payload.warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(payload.warehouseId)) throw salesOrderError('INVALID_WAREHOUSE_ID', 'A valid warehouse identifier is required');
+    warehouse = await Warehouse.findOne({ _id: { $eq: payload.warehouseId } });
     if (!warehouse) throw salesOrderError('WAREHOUSE_NOT_FOUND', 'Warehouse not found', 404);
   }
 
@@ -254,15 +260,18 @@ async function resolveRequestedLots({ order, orderItem, requestRow, warehouse })
   const lots = [];
 
   if (requestRow.inventoryEntryId) {
-    const entry = await InventoryEntry.findOne({ _id: requestRow.inventoryEntryId, ...commonFilter }).lean();
+    if (typeof requestRow.inventoryEntryId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(requestRow.inventoryEntryId)) throw salesOrderError('INVALID_INVENTORY_ENTRY_ID', 'A valid stock-lot identifier is required');
+    const entry = await InventoryEntry.findOne({ _id: { $eq: requestRow.inventoryEntryId }, ...commonFilter }).lean();
     if (!entry || Number(entry.qtyBoxes || 0) < qty) {
       throw salesOrderError('BATCH_STOCK_UNAVAILABLE', `${orderItem.name}: selected stock slot is unavailable or insufficient`, 409);
     }
     await assertMarketReleasedEntry(entry);
     lots.push({ ...base, qty, inventoryEntryId: entry._id, batchNo: entry.batchNo || '', vendorId: entry.vendorId || '', vendorName: entry.vendorName || '' });
   } else if (requestRow.batchNo) {
-    const batchFilter = { ...commonFilter, batchNo: requestRow.batchNo };
-    if (requestRow.vendorId) batchFilter.vendorId = requestRow.vendorId;
+    if (typeof requestRow.batchNo !== 'string' || requestRow.batchNo.length > 100) throw salesOrderError('INVALID_BATCH_NO', 'A valid batch number is required');
+    if (requestRow.vendorId !== undefined && (typeof requestRow.vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(requestRow.vendorId))) throw salesOrderError('INVALID_VENDOR_ID', 'A valid vendor identifier is required');
+    const batchFilter = { ...commonFilter, batchNo: { $eq: requestRow.batchNo } };
+    if (requestRow.vendorId) batchFilter.vendorId = { $eq: requestRow.vendorId };
     const matches = await InventoryEntry.find(batchFilter).limit(2).lean();
     if (!matches.length) throw salesOrderError('BATCH_STOCK_UNAVAILABLE', `${orderItem.name}: selected batch is unavailable`, 409);
     if (matches.length > 1 && !requestRow.vendorId) {
@@ -306,13 +315,15 @@ async function createDraftFulfillment(order, payload) {
   }
   if (!order.customerId) throw salesOrderError('ORDER_CUSTOMER_REQUIRED', 'Sales Order must be linked to a customer', 409);
 
-  const warehouseId = payload.warehouseId || order.warehouseId;
-  const warehouse = await Warehouse.findById(warehouseId);
+  const warehouseId = payload.warehouseId || (order.warehouseId ? String(order.warehouseId) : '');
+  if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) throw salesOrderError('INVALID_WAREHOUSE_ID', 'A valid fulfillment warehouse identifier is required');
+  const warehouse = await Warehouse.findOne({ _id: { $eq: warehouseId } });
   if (!warehouse) throw salesOrderError('WAREHOUSE_NOT_FOUND', 'Warehouse not found', 404);
 
   const challanItems = [];
   for (const row of payload.items || []) {
-    const orderItem = order.items.find((item) => String(item.productId) === String(row.productId));
+    if (typeof row.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(row.productId)) throw salesOrderError('INVALID_PRODUCT_ID', 'Every fulfillment line requires a valid product identifier');
+    const orderItem = order.items.find((item) => String(item.productId) === row.productId);
     if (!orderItem) throw salesOrderError('ORDER_ITEM_NOT_FOUND', 'Item does not belong to this order', 409);
     challanItems.push(...await resolveRequestedLots({ order, orderItem, requestRow: row, warehouse }));
   }
