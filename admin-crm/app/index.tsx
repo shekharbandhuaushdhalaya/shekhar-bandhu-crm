@@ -1268,6 +1268,8 @@ export default function DashboardScreen() {
   const [deferredErrors, setDeferredErrors] = useState<{ mfg: string | null; marketing: string | null; expiry: string | null }>({ mfg: null, marketing: null, expiry: null });
   const deferredLoadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dashboardLoadSequence = useRef(0);
+  const isMountedRef = useRef(true);
+  const refreshInFlightRef = useRef(false);
   
   const { user } = useAuth();
   const perm = usePermission();
@@ -1377,12 +1379,16 @@ export default function DashboardScreen() {
     }, 150);
   }, [canQueryAnalytics, canViewContacts, canViewProducts, canViewCustomers, canViewVendors, canViewInvoices, canViewChallans, canViewInventory]);
 
-  useEffect(() => () => {
-    dashboardLoadSequence.current += 1;
-    if (deferredLoadTimer.current) {
-      clearTimeout(deferredLoadTimer.current);
-      deferredLoadTimer.current = null;
-    }
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      dashboardLoadSequence.current += 1;
+      if (deferredLoadTimer.current) {
+        clearTimeout(deferredLoadTimer.current);
+        deferredLoadTimer.current = null;
+      }
+    };
   }, []);
 
   // Load expensive dashboard sections only when their tab is opened. This
@@ -1499,13 +1505,22 @@ export default function DashboardScreen() {
   }, [load]);
 
   const onRefresh = useCallback(async () => {
+    if (refreshInFlightRef.current) return;
+    refreshInFlightRef.current = true;
     setRefreshing(true);
     try {
       api.clearCache();
       await api.checkConnection();
+      if (!isMountedRef.current) return;
       await load();
+    } catch (error) {
+      console.error('Error refreshing dashboard:', error);
+      if (isMountedRef.current) {
+        setDashboardLoadError('Dashboard refresh failed. Check your connection and try again.');
+      }
     } finally {
-      setRefreshing(false);
+      refreshInFlightRef.current = false;
+      if (isMountedRef.current) setRefreshing(false);
     }
   }, [load]);
 
