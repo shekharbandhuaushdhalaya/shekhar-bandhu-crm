@@ -72,7 +72,7 @@ const printCreditNote = (note: CreditNote) => {
   const qrImageUrl = escapeHtml(`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrPayload}`);
 
   const signatureBlock = signatureUrl ? `
-    ${signatureUrl ? `<img src="${escapeHtml(signatureUrl)}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" />` : ''}
+    <img src="${escapeHtml(signatureUrl)}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" />
     <div style="font-weight:bold; font-size: 10px; color: #15803d; margin-bottom: 2px;">
        DIGITALLY SIGNED ${docTitle}
     </div>
