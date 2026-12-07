@@ -73,8 +73,8 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.manufacturi
     if (phone !== undefined) updateFields.phone = phone.trim();
     if (isActive !== undefined) updateFields.isActive = isActive;
 
-    const updated = await ManufacturingUnit.findByIdAndUpdate(
-      req.params.id,
+    const updated = await ManufacturingUnit.findOneAndUpdate(
+      { _id: { $eq: req.params.id } }, 
       updateFields,
       { new: true, runValidators: true }
     );
@@ -90,12 +90,12 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
   try {
     // Check if any batches exist under this unit
     const BatchProduction = require('../../models/BatchProduction');
-    const hasBatches = await BatchProduction.countDocuments({ manufacturingUnitId: req.params.id });
+    const hasBatches = await BatchProduction.countDocuments({ manufacturingUnitId: { $eq: req.params.id } });
     if (hasBatches > 0) {
       return res.status(400).json({ error: 'Cannot delete manufacturing unit with active or historical batch records' });
     }
 
-    const deleted = await ManufacturingUnit.findByIdAndDelete(req.params.id);
+    const deleted = await ManufacturingUnit.findOneAndDelete({ _id: { $eq: req.params.id } });
     if (!deleted) return res.status(404).json({ error: 'Manufacturing unit not found' });
     if (req.io) {
       req.io.emit('mfg_unit_updated', { type: 'deleted', id: req.params.id });
