@@ -134,13 +134,13 @@ describe('Payment Gateway - Money Critical Paths', () => {
         customerId: '507f1f77bcf86cd799439012',
         type: 'sale',
         isFinalized: true,
-        gatewayOrderId: 'order_authorized_only',
+        gatewayOrderId: 'order_authorizedonly',
       };
       const mockSettings = { razorpayKeyId: 'test_key_id', razorpayKeySecret: 'test_secret_key' };
       SystemSettings.findOne.mockReturnValue(mockFindOne(mockSettings));
       Invoice.findOne.mockResolvedValue(mockInvoice);
-      const razorpay_order_id = 'order_authorized_only';
-      const razorpay_payment_id = 'pay_authorized_only';
+      const razorpay_order_id = 'order_authorizedonly';
+      const razorpay_payment_id = 'pay_authorizedonly';
       global.fetch = jest.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
@@ -187,14 +187,14 @@ describe('Payment Gateway - Money Critical Paths', () => {
         customerId: '507f1f77bcf86cd799439012',
         type: 'sale',
         isFinalized: true,
-        gatewayOrderId: 'order_private_error',
+        gatewayOrderId: 'order_privateerror',
       };
       const mockSettings = { razorpayKeyId: 'test_key_id', razorpayKeySecret: 'test_secret_key' };
       SystemSettings.findOne.mockReturnValue(mockFindOne(mockSettings));
       Invoice.findOne.mockResolvedValue(mockInvoice);
       postGatewayPayment.mockRejectedValue(new Error('private database host and credentials'));
-      const razorpay_order_id = 'order_private_error';
-      const razorpay_payment_id = 'pay_private_error';
+      const razorpay_order_id = 'order_privateerror';
+      const razorpay_payment_id = 'pay_privateerror';
       global.fetch = jest.fn().mockResolvedValue({
         ok: true,
         json: async () => ({ id: razorpay_payment_id, order_id: razorpay_order_id, status: 'captured', amount: 10000, currency: 'INR' })
