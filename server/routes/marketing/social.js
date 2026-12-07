@@ -138,7 +138,7 @@ router.get('/accounts', authorize('campaign:view'), async (req, res) => {
 // 4. DELETE /api/social/accounts/:id -> Disconnect an integration
 router.delete('/accounts/:id', authorize('campaign:edit'), idempotency, async (req, res) => {
   try {
-    await SocialIntegration.findByIdAndDelete(req.params.id);
+    await SocialIntegration.findOneAndDelete({ _id: { $eq: req.params.id } });
     res.json({ message: 'Account disconnected successfully' });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -158,7 +158,7 @@ router.post('/publish', authorize('campaign:publish'), idempotency, async (req, 
 
   try {
     for (const platform of platforms) {
-      const integration = await SocialIntegration.findOne({ platform, isActive: true });
+      const integration = await SocialIntegration.findOne({ platform: { $eq: platform }, isActive: true });
 
       if (!integration) {
         errors.push({ platform, error: 'Integration token is missing or not active.' });
