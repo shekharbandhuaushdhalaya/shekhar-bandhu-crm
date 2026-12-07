@@ -112,8 +112,15 @@ router.post('/trade-matrix', authorize('pricing:edit'), idempotency, async (req,
 router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResolveSchema), async (req, res) => {
   try {
     const { customerId, items } = req.body;
+    if (typeof customerId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(customerId) ||
+        !Array.isArray(items) || items.some(item => !item || !(
+          (typeof item.productId === 'string' && /^[a-fA-F0-9]{24}$/.test(item.productId)) ||
+          (typeof item.rawMaterialId === 'string' && /^[a-fA-F0-9]{24}$/.test(item.rawMaterialId))
+        ) || (item.qty !== undefined && (!Number.isFinite(Number(item.qty)) || Number(item.qty) <= 0)))) {
+      return res.status(400).json({ error: 'Customer pricing requires valid customer, item and quantity values' });
+    }
 
-    const customer = await Customer.findById(customerId).lean();
+    const customer = await Customer.findOne({ _id: { $eq: customerId } }).lean();
     const customerDefaultDiscount = customer ? (customer.discountPercent || 0) : 0;
     const tradeCategory = customer ? (customer.tradeCategory || 'distributor') : 'distributor';
 
@@ -136,8 +143,8 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
       let unit = '';
 
       if (productId) {
-        rule = await CustomerPricing.findOne({ customerId, productId }).lean();
-        const prod = await Product.findById(productId).lean();
+        rule = await CustomerPricing.findOne({ customerId: { $eq: customerId }, productId: { $eq: productId } }).lean();
+        const prod = await Product.findOne({ _id: { $eq: productId } }).lean();
         if (prod) {
           standardPrice = prod.price || prod.mrp || 0;
           itemName = prod.name;
@@ -145,8 +152,8 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
           unit = prod.unit || 'pcs';
         }
       } else if (rawMaterialId) {
-        rule = await CustomerPricing.findOne({ customerId, rawMaterialId }).lean();
-        const rm = await RawMaterial.findById(rawMaterialId).lean();
+        rule = await CustomerPricing.findOne({ customerId: { $eq: customerId }, rawMaterialId: { $eq: rawMaterialId } }).lean();
+        const rm = await RawMaterial.findOne({ _id: { $eq: rawMaterialId } }).lean();
         if (rm) {
           standardPrice = 0;
           itemName = rm.name;
@@ -200,7 +207,8 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
 // GET /api/customer-pricing/:customerId — Get all special pricing rules for a customer
 router.get('/:customerId', authorize('pricing:view'), async (req, res) => {
   try {
-    const pricing = await CustomerPricing.find({ customerId: req.params.customerId })
+    if (typeof req.params.customerId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.customerId)) return res.status(400).json({ error: 'Invalid customer identifier' });
+    const pricing = await CustomerPricing.find({ customerId: { $eq: req.params.customerId } })
       .populate('productId', 'name sku mrp price category unit')
       .populate('rawMaterialId', 'name sku unit category')
       .lean();
@@ -213,16 +221,23 @@ router.get('/:customerId', authorize('pricing:view'), async (req, res) => {
 // PUT /api/customer-pricing/:customerId — Upsert customer pricing rule for product or raw material
 router.put('/:customerId', authorize('pricing:edit'), validate(schemas.customerPricingSchema), idempotency, async (req, res) => {
   try {
-    const { productId, rawMaterialId, customRate, discountPercent, volumeTiers, validUntil } = req.body;
+    const parsedPricing = schemas.customerPricingSchema.safeParse(req.body);
+    if (!parsedPricing.success) return res.status(400).json({ error: 'Invalid customer pricing rule' });
+    const { productId, rawMaterialId, customRate, discountPercent, volumeTiers, validUntil } = parsedPricing.data;
     const customerId = req.params.customerId;
+    if (typeof customerId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(customerId) ||
+        (productId !== undefined && (typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId))) ||
+        (rawMaterialId !== undefined && (typeof rawMaterialId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(rawMaterialId)))) {
+      return res.status(400).json({ error: 'Invalid customer or item identifier' });
+    }
 
     if (!productId && !rawMaterialId) {
       return res.status(400).json({ error: 'Either productId or rawMaterialId must be specified' });
     }
 
-    const query = { customerId };
-    if (productId) query.productId = productId;
-    if (rawMaterialId) query.rawMaterialId = rawMaterialId;
+    const query = { customerId: { $eq: customerId } };
+    if (productId) query.productId = { $eq: productId };
+    if (rawMaterialId) query.rawMaterialId = { $eq: rawMaterialId };
 
     const update = {
       customRate: customRate !== undefined && customRate !== null ? Number(customRate) : null,
@@ -233,7 +248,7 @@ router.put('/:customerId', authorize('pricing:edit'), validate(schemas.customerP
 
     const pricing = await CustomerPricing.findOneAndUpdate(
       query,
-      update,
+      { $set: update },
       { upsert: true, new: true, runValidators: true }
     ).populate('productId', 'name sku price').populate('rawMaterialId', 'name sku');
 
@@ -250,9 +265,11 @@ router.put('/:customerId', authorize('pricing:edit'), validate(schemas.customerP
 router.delete('/:customerId/:itemType/:itemId', authorize('pricing:delete'), idempotency, async (req, res) => {
   try {
     const { customerId, itemType, itemId } = req.params;
-    const query = { customerId };
-    if (itemType === 'product') query.productId = itemId;
-    else if (itemType === 'rawMaterial') query.rawMaterialId = itemId;
+    if (typeof customerId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(customerId) ||
+        typeof itemId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(itemId)) return res.status(400).json({ error: 'Invalid customer or item identifier' });
+    const query = { customerId: { $eq: customerId } };
+    if (itemType === 'product') query.productId = { $eq: itemId };
+    else if (itemType === 'rawMaterial') query.rawMaterialId = { $eq: itemId };
     else query._id = itemId;
 
     await CustomerPricing.findOneAndDelete(query);
