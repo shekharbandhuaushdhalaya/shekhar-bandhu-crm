@@ -48,7 +48,7 @@ router.get('/', authorize('quotation:view'), async (req, res) => {
     }
 
     const filter = {};
-    if (mode && mode !== 'all') filter.mode = mode;
+    if (mode && mode !== 'all') filter.mode = { $eq: mode };
 
     const safeSearch = (search || '').trim();
     if (safeSearch) {
