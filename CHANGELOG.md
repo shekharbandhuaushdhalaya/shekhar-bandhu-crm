@@ -22,6 +22,7 @@ All notable changes to this project are documented here. This project uses the K
 - Improved form labels and input semantics in audited GRN, incoming-QC, and QC-signoff workflows.
 - Standardized the medical-representatives creation action in the list toolbar.
 - Replaced browser/native alert dialogs in payment creation and gateway settlement flows with shared toast feedback for validation, success, and errors.
+- Reconciled the loading and sticky-header audit against the shared `DataTable` skeleton and header behavior; removed obsolete list-toolbar violations from the UI conformance baseline.
 - Reconciled production-readiness findings with the implemented per-firm rate limiter and the current raw-input conformance baseline.
 - Replaced native alert-based document-opening feedback with platform URL handling and toast feedback.
 - Improved login recovery, field navigation, placeholder text, and unsupported security-claim copy.
