@@ -701,6 +701,11 @@ const mrAssignmentUpdateSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+const mrAssignmentSchema = mrAssignmentUpdateSchema.extend({
+  entityType: z.enum(['doctor', 'chemist', 'stockist', 'institution', 'distributor', 'other']),
+  entityName: z.string().trim().min(1),
+});
+
 const mrVisitSchema = z.object({
   doctorId: objectId.optional().nullable(),
   doctorRefModel: z.enum(['Contact', 'Customer']).optional().default('Contact'),
@@ -1192,6 +1197,7 @@ module.exports = {
   mrCheckinSchema,
   mrVisitSchema,
   mrAssignmentUpdateSchema,
+  mrAssignmentSchema,
   mrExpenseSchema,
   mrTourPlanSchema,
   mrSampleIssueSchema,
