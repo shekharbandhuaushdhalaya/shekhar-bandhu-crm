@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { StatusPill } from '../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
