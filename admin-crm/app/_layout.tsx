@@ -208,7 +208,8 @@ function MainLayout() {
 
   useEffect(() => {
     const unsubscribeNetInfo = NetInfo.addEventListener(state => {
-      const online = !!state.isConnected;
+      const online = state.isInternetReachable ?? state.isConnected;
+      if (online === null) return;
       setIsOnline(online);
       setHasNetworkStatus(true);
       if (online) setIsOfflineBannerDismissed(false);
