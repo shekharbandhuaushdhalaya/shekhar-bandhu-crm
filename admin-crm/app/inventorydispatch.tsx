@@ -483,9 +483,10 @@ export default function InventoryDispatchScreen() {
         onClose={() => setShowStatusModal(false)}
         title={`Update Status: ${updatingDisp?.dispatchNo}`}
         size="md"
+        loading={savingStatus}
         footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: () => setShowStatusModal(false) },
-          { label: 'Update', variant: 'primary', onPress: handleUpdateStatus },
+          { label: 'Cancel', variant: 'secondary', onPress: () => setShowStatusModal(false), disabled: savingStatus },
+          { label: 'Update', variant: 'primary', onPress: handleUpdateStatus, loading: savingStatus },
         ]}
       >
         <View style={styles.modalForm}>
