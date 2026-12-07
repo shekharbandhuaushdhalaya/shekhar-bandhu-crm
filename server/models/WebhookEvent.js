@@ -7,6 +7,8 @@ const webhookEventSchema = new mongoose.Schema({
   signatureValid: { type: Boolean, default: false },
   payload: { type: mongoose.Schema.Types.Mixed, default: {} },
   status: { type: String, enum: ['received','processing','processed','failed','ignored'], default: 'received' },
+  processingStartedAt: { type: Date, default: null },
+  processingToken: { type: String, default: '' },
   attempts: { type: Number, default: 0 },
   lastError: { type: String, default: '' },
   processedAt: { type: Date, default: null }
