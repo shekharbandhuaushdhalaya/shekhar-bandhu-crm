@@ -69,6 +69,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
   const { user } = useAuth();
   const perm = usePermission();
   const { confirm } = useConfirm();
+  const { showToast } = useToast();
 
   if (!invoice) return null;
 
