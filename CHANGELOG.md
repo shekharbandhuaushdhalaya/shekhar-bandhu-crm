@@ -40,6 +40,7 @@ All notable changes to this project are documented here. This project uses the K
 - Improved screen-reader announcement of the current user role.
 
 ### Maintenance
+- Fixed three frontend TypeScript import errors surfaced by the first branch-triggered CI run: the missing `WorkspaceError` import in Receivables Ageing and missing React Native `Alert` imports in GST Returns and purchase-invoice attachment flows.
 - Removed duplicate Docker, ignore, and font-license files.
 - Reduced UI conformance drift in the audited screens and updated the production-readiness audit.
 
