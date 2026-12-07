@@ -116,6 +116,29 @@ describe('authentication route error responses', () => {
     expect(User.findOne).not.toHaveBeenCalled();
   });
 
+  it('increments the failed reset-code attempt counter without consuming the code', async () => {
+    const otpRecord = {
+      _id: 'otp-attempt',
+      codeHash: 'a'.repeat(64),
+      attempts: 4,
+      expiresAt: new Date(Date.now() + 60_000),
+    };
+    Otp.findOne.mockResolvedValue(otpRecord);
+
+    const res = await request(app)
+      .post('/api/auth/reset-password')
+      .set('X-Forwarded-For', '198.51.100.24')
+      .send({ email: 'person@example.com', code: '123456', newPassword: 'a-strong-new-password' });
+
+    expect(res.status).toBe(400);
+    expect(Otp.updateOne).toHaveBeenCalledWith(
+      { _id: 'otp-attempt', attempts: { $lt: 5 } },
+      { $inc: { attempts: 1 } }
+    );
+    expect(Otp.findOneAndDelete).not.toHaveBeenCalled();
+    expect(User.findOne).not.toHaveBeenCalled();
+  });
+
   it('deletes a reset code after its failed-attempt limit is reached', async () => {
     Otp.findOne.mockResolvedValue({
       _id: 'otp-locked',
