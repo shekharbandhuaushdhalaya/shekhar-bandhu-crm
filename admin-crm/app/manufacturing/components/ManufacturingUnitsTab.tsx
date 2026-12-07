@@ -1,4 +1,3 @@
-import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import React from 'react';
 import { View } from 'react-native';
@@ -6,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { Radius, Typography } from '../../../constants/theme';
 import { createStyles } from '../manufacturingStyles';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface Props {
   manufacturingUnits: any[];
@@ -28,13 +28,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
           </Text>
         </View>
 
-        <TouchableOpacity
-          style={styles.primaryBtn}
-          onPress={onAddUnit}
-        >
-          <Ionicons name="add-circle-outline" size={16} color="#fff" />
-          <Text style={styles.primaryBtnText}>+ Define New Unit</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="Define New Unit" icon="add-circle-outline" onPress={onAddUnit} />
       </View>
 
       {manufacturingUnits.length > 0 ? (
@@ -83,13 +77,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
         <View style={styles.emptyContainer}>
           <Ionicons name="business-outline" size={48} color={colors.text.secondary} />
           <Text style={styles.emptyText}>No manufacturing units defined yet.</Text>
-          <TouchableOpacity
-            style={[styles.primaryBtn, { marginTop: 12 }]}
-            onPress={onAddUnit}
-          >
-            <Ionicons name="add" size={16} color="#fff" />
-            <Text style={styles.primaryBtnText}>Define First Unit</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Define First Unit" icon="add" onPress={onAddUnit} style={{ marginTop: 12 }} />
         </View>
       )}
     </View>

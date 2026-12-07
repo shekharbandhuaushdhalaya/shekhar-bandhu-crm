@@ -19,6 +19,8 @@ import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { PageHeader } from '../components/PageHeader';
 import AyurvedicLoader from '../components/AyurvedicLoader';
 import { FormField } from '../components/FormField';
+import { WorkspaceButton } from '../components/WorkspaceButton';
+import { WorkspaceTabs } from '../components/WorkspacePrimitives';
 
 export default function ProfileScreen() {
   const { user, updateUser, switchFirm } = useAuth();
@@ -1691,13 +1693,7 @@ export default function ProfileScreen() {
             <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>Manufacturing Facilities & Units</Text>
           </View>
           {canEdit && (
-            <TouchableOpacity
-              style={[styles.btnPrimary, { width: 'auto', paddingHorizontal: 14, height: 38, marginTop: 0 }]}
-              onPress={() => setUnitModalVisible(true)}
-            >
-              <Ionicons name="add-circle-outline" size={16} color="#fff" />
-              <Text style={styles.btnText}>+ Define Unit</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Define Unit" icon="add-circle-outline" onPress={() => setUnitModalVisible(true)} style={{ marginTop: 0, width: 'auto' }} />
           )}
         </View>
 
@@ -1783,42 +1779,16 @@ export default function ProfileScreen() {
         title="Settings & Profile" 
         subtitle="Manage credentials, workspace preferences, and application settings."
       />
-      {/* Tab Selectors with Visual Status Badges */}
-      <View style={styles.tabContainer}>
-        <TouchableOpacity
-          style={[styles.tabButton, activeTab === 'profile' && styles.tabActiveButton]}
-          onPress={() => setActiveTab('profile')}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="key-outline" size={16} color={activeTab === 'profile' ? colors.primary : colors.text.secondary} />
-          <Text style={[styles.tabText, activeTab === 'profile' && styles.tabActiveText]}>My Credentials</Text>
-          <View style={{ backgroundColor: colors.success + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, marginLeft: 6 }}>
-            <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.success }}> Active Keys</Text>
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tabButton, activeTab === 'company' && styles.tabActiveButton]}
-          onPress={() => setActiveTab('company')}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="business-outline" size={16} color={activeTab === 'company' ? colors.primary : colors.text.secondary} />
-          <Text style={[styles.tabText, activeTab === 'company' && styles.tabActiveText]}>Company Configuration</Text>
-          <View style={{ backgroundColor: colors.primary + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, marginLeft: 6 }}>
-            <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.primary }}> GST Verified</Text>
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tabButton, activeTab === 'units' && styles.tabActiveButton]}
-          onPress={() => setActiveTab('units')}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="hammer-outline" size={16} color={activeTab === 'units' ? colors.primary : colors.text.secondary} />
-          <Text style={[styles.tabText, activeTab === 'units' && styles.tabActiveText]}>Manufacturing Facilities</Text>
-          <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, marginLeft: 6 }}>
-            <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.warning }}>{manufacturingUnits.length} Units</Text>
-          </View>
-        </TouchableOpacity>
-      </View>
+      {/* Tabs */}
+      <WorkspaceTabs
+        tabs={[
+          { id: 'profile', label: 'My Credentials', icon: 'key-outline' },
+          { id: 'company', label: 'Company Configuration', icon: 'business-outline' },
+          { id: 'units', label: 'Manufacturing Facilities', icon: 'hammer-outline', badge: manufacturingUnits.length },
+        ] as { id: 'profile' | 'company' | 'units'; label: string; icon: any; badge?: number }[]}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
       <View style={styles.layoutGrid}>
         <View style={{ flex: 1 }}>
@@ -2034,34 +2004,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.lg,
-  },
-  tabContainer: {
-    flexDirection: 'row',
-    backgroundColor: colors.bg.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: Radius.md,
-    padding: 4,
-    marginBottom: Spacing.lg,
-  },
-  tabButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    borderRadius: Radius.sm,
-  },
-  tabActiveButton: {
-    backgroundColor: colors.bg.primary,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabActiveText: {
-    color: colors.primary,
-    fontWeight: '800',
   },
   layoutGrid: {
     width: '100%',

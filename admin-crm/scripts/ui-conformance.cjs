@@ -20,6 +20,10 @@ const RULES = {
   'alert-alert': { message: 'Use useConfirm for confirmations and useToast for messages instead of Alert.alert.', count: t => (t.match(/\bAlert\.alert\(/g) || []).length },
   'hand-tabs': { message: 'Use WorkspaceTabs instead of hand-built tab rows.', count: t => (t.match(/styles\.(?:tabRow|tabButton|tabBar|tabItem)\b/g) || []).length },
   'own-status-badge': { message: 'Use StatusPill instead of a hand-built status badge.', count: t => (t.match(/styles\.\w*(?:statusBadge|statusChip|statusPill)\w*/g) || []).length },
+  'hand-built-add-button': {
+    message: 'Use WorkspaceButton (primary for page actions, secondary for add-a-row) instead of a hand-built add button.',
+    count: t => (t.match(/<TouchableOpacity\b[^\n]*>\s*\n?\s*<Ionicons name="add[a-z-]*"/g) || []).length,
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text and print templates are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;/.test(l)) // CSS declarations end in ';' (print templates)

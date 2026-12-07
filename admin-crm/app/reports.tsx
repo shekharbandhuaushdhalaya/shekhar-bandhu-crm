@@ -3,7 +3,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Pressable, Platform, Alert, ActivityIndicator } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Spacing, Radius, LightColors, Typography , Shadows} from '../constants/theme';
@@ -17,6 +17,7 @@ import * as Sharing from 'expo-sharing';
 import GstReturnsPage from './gst-returns';
 import UnauthorizedScreen from '../components/UnauthorizedScreen';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
+import { useToast } from '../utils/ToastContext';
 
 const isIntegerQty = (unit?: string, category?: string) => {
   const u = (unit || '').toLowerCase().trim();
@@ -27,6 +28,7 @@ const isIntegerQty = (unit?: string, category?: string) => {
 type ReportTab = 'accounting' | 'gst' | 'aging' | 'manufacturing' | 'rawmaterials';
 
 export default function ReportsScreen() {
+  const { showToast } = useToast();
   const { user } = useAuth();
   const perm = usePermission();
   const { colors } = useTheme();
@@ -363,7 +365,7 @@ export default function ReportsScreen() {
           w.focus();
           setTimeout(() => { w.print(); w.close(); }, 250);
         } else {
-          Alert.alert('Pop-up blocked', 'Allow pop-ups for this site to print or export the report.');
+          showToast(`Pop-up blocked: Allow pop-ups for this site to print or export the report.`, 'error');
         }
       } else {
         const { uri } = await Print.printToFileAsync({ html });
@@ -371,7 +373,7 @@ export default function ReportsScreen() {
       }
     } catch (e: any) {
       console.error('Failed to export report:', e);
-      Alert.alert('Report export failed', e?.message || 'Unable to generate or share the report. Please retry.');
+      showToast(`Report export failed: ${e?.message || 'Unable to generate or share the report. Please retry.'}`, 'error');
     }
   };
 
@@ -512,7 +514,7 @@ export default function ReportsScreen() {
           w.focus();
           setTimeout(() => { w.print(); w.close(); }, 250);
         } else {
-          Alert.alert('Pop-up blocked', 'Allow pop-ups for this site to print or export the report.');
+          showToast(`Pop-up blocked: Allow pop-ups for this site to print or export the report.`, 'error');
         }
       } else {
         const { uri } = await Print.printToFileAsync({ html });
@@ -520,7 +522,7 @@ export default function ReportsScreen() {
       }
     } catch (e: any) {
       console.error('Failed to export report:', e);
-      Alert.alert('Report export failed', e?.message || 'Unable to generate or share the report. Please retry.');
+      showToast(`Report export failed: ${e?.message || 'Unable to generate or share the report. Please retry.'}`, 'error');
     }
   };
 

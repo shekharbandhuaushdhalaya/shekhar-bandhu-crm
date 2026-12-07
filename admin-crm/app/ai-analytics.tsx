@@ -2,13 +2,15 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, Platform, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, ActivityIndicator, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { useToast } from '../utils/ToastContext';
 
 export default function AiAnalyticsPage() {
+  const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
@@ -37,7 +39,7 @@ export default function AiAnalyticsPage() {
       }
     } catch (err: any) {
       console.error('Failed to load system settings:', err);
-      Alert.alert('AI settings unavailable', err?.message || 'Could not load the saved AI configuration. Please retry.');
+      showToast(`AI settings unavailable: ${err?.message || 'Could not load the saved AI configuration. Please retry.'}`, 'error');
     }
   };
 
@@ -46,9 +48,9 @@ export default function AiAnalyticsPage() {
       setSavingKey(true);
       await api.updateSystemSettings({ geminiApiKey: apiKey.trim() });
       setShowKeyInput(false);
-      Alert.alert('AI Settings Saved', 'Gemini API Key saved successfully!');
+      showToast(`AI Settings Saved: Gemini API Key saved successfully!`, 'success');
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to save API key.');
+      showToast(`Error: ${err.message || 'Failed to save API key.'}`, 'error');
     } finally {
       setSavingKey(false);
     }

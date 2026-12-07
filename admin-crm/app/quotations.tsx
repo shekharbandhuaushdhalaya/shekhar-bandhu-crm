@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import * as Print from 'expo-print';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, FlatList, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions, ActivityIndicator, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows} from '../constants/theme';
 import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../utils/api';
@@ -20,6 +20,8 @@ import { ListToolbar } from '../components/ListToolbar';
 import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
+import { WorkspaceButton } from '../components/WorkspaceButton';
+import { useToast } from '../utils/ToastContext';
 
 // ── Print Quotation ──────────────────────────────────────────────────────────────
 const numberToWords = (num: number): string => {
@@ -720,6 +722,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
 }
 
 function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Quotation | null }) {
+  const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { width: winWidth } = useWindowDimensions();
@@ -813,7 +816,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
           }
         } catch (err: any) {
           console.error('Failed to fetch initial data in Challan modal:', err);
-          Alert.alert('Unable to open Challan', err?.message || 'Products, customers, and warehouses could not be loaded. Please close and retry.');
+          showToast(`Unable to open Challan: ${err?.message || 'Products, customers, and warehouses could not be loaded. Please close and retry.'}`, 'error');
         }
       };
       loadData();
@@ -830,7 +833,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
         } catch (err: any) {
           console.error('Failed to fetch warehouse inventory:', err);
           setWarehouseInventory([]);
-          Alert.alert('Inventory unavailable', err?.message || 'Could not load stock for this warehouse. Please retry before adding items.');
+          showToast(`Inventory unavailable: ${err?.message || 'Could not load stock for this warehouse. Please retry before adding items.'}`, 'error');
         }
       };
       loadWarehouseInventory();
@@ -1273,10 +1276,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, marginBottom: 8 }}>
             <Text style={styles.sectionTitle}>Quotation Items</Text>
-            <TouchableOpacity style={styles.addItemRowBtn} onPress={addItemRow}>
-              <Ionicons name="add" size={14} color={colors.primary} />
-              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Add Item</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Add Item" icon="add" onPress={addItemRow} variant="secondary" />
           </View>
 
           {items.map((it, idx) => {
@@ -1844,7 +1844,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   printBtnText: { ...Typography.body, color: '#fff', fontWeight: '700' },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6, borderWidth: 1, borderColor: colors.primary + '40', backgroundColor: colors.primary + '10' },
   actionBtnText: { ...Typography.caption, fontWeight: '700' },
-  addItemRowBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, borderWidth: 1, borderColor: colors.primary + '30', backgroundColor: colors.primary + '08' },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, height: 40, color: colors.text.primary },
   itemRemoveBtn: { width: 40, height: 40, borderRadius: 6, borderWidth: 1, borderColor: colors.danger + '30', backgroundColor: colors.danger + '08', alignItems: 'center', justifyContent: 'center' }
 });

@@ -2,13 +2,14 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, ScrollView, StyleSheet, Alert, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError, WorkspaceBreadcrumbs } from '../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
+import { useToast } from '../utils/ToastContext';
 
 const req = <T = any,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
 
@@ -16,6 +17,7 @@ type Tab = 'actions' | 'customer' | 'collections' | 'lost' | 'margin';
 const money = (v: unknown) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
 
 export default function SalesIntelligence() {
+  const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const [tab, setTab] = useState<Tab>('actions');
@@ -68,7 +70,7 @@ export default function SalesIntelligence() {
       const customerData = await req(`/sales-intelligence/customers/${id}/360`);
       if (requestId === customerRequestSequence.current) setC360(customerData);
     } catch (e: any) {
-      if (requestId === customerRequestSequence.current) Alert.alert('Customer 360', e.message);
+      if (requestId === customerRequestSequence.current) showToast(`Customer 360: ${e.message}`, 'error');
     } finally {
       if (requestId === customerRequestSequence.current) setCustomerLoading(false);
     }

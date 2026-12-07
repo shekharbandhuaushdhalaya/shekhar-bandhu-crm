@@ -1363,7 +1363,7 @@ export default function MedicalRepsScreen() {
 
                   <StatusPill  label={<>
                       {v.purpose.toUpperCase()}
-                    </>} textStyle={[styles.statusBadgePillText, { color: v.purpose === 'promotion' ? colors.primary : colors.warning }]} />
+                    </>} color={v.purpose === 'promotion' ? colors.primary : colors.warning} />
                 </View>
 
                 <View style={styles.visitCardMetaRow}>
@@ -1577,14 +1577,7 @@ export default function MedicalRepsScreen() {
                 keyboardType="numeric"
                 placeholder="Qty"
               />
-              <TouchableOpacity
-                style={[styles.primaryCtaBtn, { height: 38, paddingHorizontal: 12 }]}
-                onPress={handleAddSampleProduct}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="add-circle-outline" size={16} color="#fff" />
-                <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Add Sample</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Add Sample" icon="add-circle-outline" onPress={handleAddSampleProduct} />
             </View>
 
             {visitForm.sampleDetails.length > 0 && (
@@ -1653,7 +1646,7 @@ export default function MedicalRepsScreen() {
             <Text style={styles.pageSectionTitle}>MR Portfolio & Assignments</Text>
             <Text style={styles.pageSectionSubtitle}>Assign people, accounts and territories with primary, backup or temporary ownership.</Text>
           </View>
-          {perm.can('mr:edit') && selectedMrId ? <TouchableOpacity style={styles.primaryCtaBtn} onPress={() => { setAssignmentForm({ entityType: 'doctor', entityName: '', area: '', territory: selectedMr?.territory || '', role: 'primary', priority: 'normal', preferredVisitDays: [], notes: '' }); setAssignmentModal(true); }}><Ionicons name="add" size={18} color="#fff" /><Text style={styles.primaryCtaBtnText}>Add Assignment</Text></TouchableOpacity> : null}
+          {perm.can('mr:edit') && selectedMrId ? <WorkspaceButton label="Add Assignment" icon="add" onPress={() => { setAssignmentForm({ entityType: 'doctor', entityName: '', area: '', territory: selectedMr?.territory || '', role: 'primary', priority: 'normal', preferredVisitDays: [], notes: '' }); setAssignmentModal(true); }} /> : null}
         </View>
         {mrSelector(setSelectedMrId, selectedMrId)}
         {selectedMrId ? <>
@@ -1742,7 +1735,6 @@ export default function MedicalRepsScreen() {
           <View style={{ gap: 10 }}>
             {expenses.filter(e => expenseFilter === 'all' || e.status === expenseFilter).map(e => {
               const iconName = categoryIcons[e.category] || 'cash-outline';
-              const statusBg = e.status === 'approved' ? colors.successLight : e.status === 'rejected' ? colors.dangerLight : colors.warningLight;
               const statusFg = e.status === 'approved' ? colors.success : e.status === 'rejected' ? colors.danger : colors.warning;
 
               // Resolve MR name for display
@@ -1774,10 +1766,7 @@ export default function MedicalRepsScreen() {
                   </View>
 
                   <View style={styles.expenseCardFooter}>
-                    <View style={[styles.statusBadgePill, { backgroundColor: statusBg }]}>
-                      <View style={[styles.statusDot, { backgroundColor: statusFg }]} />
-                      <Text style={[styles.statusBadgePillText, { color: statusFg }]}>{e.status.toUpperCase()}</Text>
-                    </View>
+                    <StatusPill label={e.status.toUpperCase()} color={statusFg} />
 
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
                       <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -2186,16 +2175,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  statusBadgePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radius.sm,
-    justifyContent: 'center',
-  },
-  statusBadgePillText: { ...Typography.eyebrow, fontWeight: '700' },
   timeTimelineGrid: {
     flexDirection: 'row',
     gap: 10,

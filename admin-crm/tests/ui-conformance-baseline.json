@@ -34,8 +34,7 @@
     "app/grn.tsx": 8,
     "app/incoming-qc.tsx": 14,
     "app/manufacturing/components/RawMaterialsTab.tsx": 1,
-    "app/manufacturing/modals/FinishedProductQcModal.tsx": 3,
-    "app/purchase-requisitions.tsx": 8
+    "app/manufacturing/modals/FinishedProductQcModal.tsx": 3
   },
   "hand-label": {
     "app/grn.tsx": 6,
@@ -43,27 +42,18 @@
     "app/manufacturing/modals/QCSignoffModal.tsx": 7
   },
   "alert-alert": {
-    "app/ai-analytics.tsx": 3,
     "app/gst-returns.tsx": 3,
     "app/invoices/purchase.tsx": 1,
-    "app/manufacturing/components/BatchProductionsTab.tsx": 1,
-    "app/queries.tsx": 1,
-    "app/quotations.tsx": 2,
-    "app/reports.tsx": 4,
-    "app/sales-intelligence.tsx": 1,
-    "app/sales-returns.tsx": 7,
-    "app/sales-workspace.tsx": 12
+    "app/manufacturing/components/BatchProductionsTab.tsx": 1
   },
-  "hand-tabs": {
-    "app/doctors.tsx": 2,
-    "app/profile.tsx": 3,
-    "app/rbac.tsx": 1
-  },
-  "own-status-badge": {
-    "app/compliance.tsx": 2,
-    "app/manufacturing/components/BatchProductionsTab.tsx": 1,
-    "app/medicalreps.tsx": 3,
-    "app/queries.tsx": 1
+  "hand-tabs": {},
+  "own-status-badge": {},
+  "hand-built-add-button": {
+    "app/contacts.tsx": 1,
+    "app/credit-notes.tsx": 1,
+    "app/manufacturing/modals/QCSignoffModal.tsx": 1,
+    "app/medicalreps.tsx": 1,
+    "app/payments.tsx": 1
   },
   "hard-coded-colour": {
     "app/campaigns.tsx": 74,

@@ -81,7 +81,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               </View>
               <StatusPill  label={<>
                   {batch.status.toUpperCase()}
-                </>} textStyle={[styles.statusBadgeText, { color: getStatusColor(batch.status) }]} />
+                </>} color={getStatusColor(batch.status)} />
             </View>
 
             {/* Planned Sizes (multi-size batch) */}

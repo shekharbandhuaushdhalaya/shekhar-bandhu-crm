@@ -18,6 +18,7 @@ import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
 import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
+import { WorkspaceTabs } from '../components/WorkspacePrimitives';
 
 type ViewTab = 'directory' | 'matrix' | 'events';
 
@@ -284,23 +285,15 @@ export default function DoctorsScreen() {
       ) : null}
 
       {/* Tabs */}
-      <View style={styles.tabBar}>
-        {[
+      <WorkspaceTabs
+        tabs={[
           { id: 'directory', label: 'Doctor Directory List', icon: 'list-outline' },
           { id: 'matrix', label: 'Classification & Call Compliance', icon: 'grid-outline' },
           { id: 'events', label: 'Birthdays & Reminders', icon: 'gift-outline' },
-        ].map(t => (
-          <TouchableOpacity
-            key={t.id}
-            style={[styles.tabItem, activeTab === t.id && styles.tabItemActive]}
-            onPress={() => setActiveTab(t.id as ViewTab)}
-            activeOpacity={0.7}
-          >
-            <Ionicons name={t.icon as any} size={16} color={activeTab === t.id ? colors.primary : colors.text.muted} />
-            <Text style={[styles.tabText, activeTab === t.id && styles.tabTextActive]}>{t.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+        ] as { id: ViewTab; label: string; icon: any }[]}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
       {/* ── 1. DIRECTORY LIST TAB ────────────────────────────────────────── */}
       {activeTab === 'directory' && (
@@ -724,30 +717,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
   },
   primaryBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  tabBar: {
-    flexDirection: 'row',
-    backgroundColor: colors.bg.secondary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingHorizontal: Spacing.md,
-  },
-  tabItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  tabItemActive: {
-    borderBottomColor: colors.primary,
-  },
-  tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
-  tabTextActive: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
   controlsBar: {
     flexDirection: 'row',
     alignItems: 'center',
