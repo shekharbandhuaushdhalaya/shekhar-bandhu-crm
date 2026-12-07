@@ -30,7 +30,7 @@ const authenticateToken = hardenedAuthenticateToken;
 // comparison rather than relying on a variable-time string comparison.
 function verifyTotpTimingSafe(secret, suppliedToken, window = 1) {
   const normalized = String(suppliedToken ?? '').trim();
-  const validFormat = /^\\d{6}$/.test(normalized);
+  const validFormat = /^\d{6}$/.test(normalized);
   const candidate = Buffer.from(validFormat ? normalized : '000000', 'utf8');
   const now = Math.floor(Date.now() / 1000);
   let matched = false;
