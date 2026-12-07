@@ -57,6 +57,7 @@ const paymentSchema = new mongoose.Schema({
     trim: true 
   },
   gatewayTransactionId: { type: String, default: '', trim: true },
+  gatewayMethod: { type: String, default: '', trim: true, maxlength: 40 },
   gatewayOrderId: { type: String, default: '', trim: true },
   notes: { 
     type: String, 
