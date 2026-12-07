@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const Vendor = require('../../models/Vendor');
@@ -105,11 +106,14 @@ router.put('/:id', authorize('vendor:edit'), validate(schemas.vendorSchema.parti
       data.company = req.body.registeredName ?? req.body.company;
     }
     delete data.cashBalance;
-    const vendor = await Vendor.findByIdAndUpdate(
-      req.params.id,
-      data,
-      { new: true, runValidators: true }
-    );
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid vendor identifier' });
+    const parsedUpdate = schemas.vendorSchema.partial().safeParse(data);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid vendor update fields' });
+    const vendor = await Vendor.findById(new mongoose.Types.ObjectId(req.params.id));
+    if (vendor) {
+      Object.assign(vendor, parsedUpdate.data);
+      await vendor.save();
+    }
     if (!vendor) return res.status(404).json({ error: 'Vendor not found' });
 
     const doc = vendor.toObject();
