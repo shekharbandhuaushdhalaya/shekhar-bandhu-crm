@@ -1,12 +1,15 @@
 const express = require('express');
 const request = require('supertest');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const Otp = require('../models/Otp');
 const User = require('../models/User');
+const RefreshSession = require('../models/RefreshSession');
 
 jest.mock('../models/User', () => ({ exists: jest.fn(), findOne: jest.fn(), findById: jest.fn(), updateOne: jest.fn(), create: jest.fn(), findByIdAndUpdate: jest.fn() }));
 jest.mock('../models/Firm', () => ({ create: jest.fn() }));
 jest.mock('../models/UserFirm', () => ({ findOne: jest.fn(), findOneAndUpdate: jest.fn(), create: jest.fn(), updateOne: jest.fn() }));
-jest.mock('../models/RefreshSession', () => ({ create: jest.fn(), findOne: jest.fn(), findOneAndUpdate: jest.fn(), updateOne: jest.fn(), find: jest.fn() }));
+jest.mock('../models/RefreshSession', () => ({ create: jest.fn(), findOne: jest.fn(), findOneAndUpdate: jest.fn(), updateOne: jest.fn(), updateMany: jest.fn(), find: jest.fn() }));
 jest.mock('../models/Otp', () => ({ findOne: jest.fn(), findOneAndDelete: jest.fn(), findOneAndUpdate: jest.fn(), deleteOne: jest.fn(), updateOne: jest.fn() }));
 jest.mock('../utils/agentTracker', () => ({ trackAgentActivity: jest.fn() }));
 jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next(), getRolePermissions: jest.fn() }));
@@ -91,6 +94,95 @@ describe('authentication route error responses', () => {
       }),
       { upsert: true, new: true }
     );
+  });
+
+  it('rejects an expired password reset code', async () => {
+    Otp.findOne.mockResolvedValue({
+      _id: 'otp-expired',
+      codeHash: 'a'.repeat(64),
+      attempts: 0,
+      expiresAt: new Date(Date.now() - 1000),
+    });
+
+    const res = await request(app)
+      .post('/api/auth/reset-password')
+      .set('X-Forwarded-For', '198.51.100.21')
+      .send({ email: 'person@example.com', code: '123456', newPassword: 'a-strong-new-password' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Invalid or expired reset code');
+    expect(Otp.findOneAndDelete).not.toHaveBeenCalled();
+    expect(User.findOne).not.toHaveBeenCalled();
+  });
+
+  it('deletes a reset code after its failed-attempt limit is reached', async () => {
+    Otp.findOne.mockResolvedValue({
+      _id: 'otp-locked',
+      codeHash: 'a'.repeat(64),
+      attempts: 5,
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+
+    const res = await request(app)
+      .post('/api/auth/reset-password')
+      .set('X-Forwarded-For', '198.51.100.22')
+      .send({ email: 'person@example.com', code: '123456', newPassword: 'a-strong-new-password' });
+
+    expect(res.status).toBe(429);
+    expect(Otp.deleteOne).toHaveBeenCalledWith({ _id: 'otp-locked' });
+    expect(Otp.findOneAndDelete).not.toHaveBeenCalled();
+  });
+
+  it('consumes a valid reset code once, updates the password, and rejects replay', async () => {
+    const code = '246810';
+    const codeHash = crypto.createHmac('sha256', 'test-secret')
+      .update(`password-reset:${code}`)
+      .digest('hex');
+    const otpRecord = {
+      _id: 'otp-valid',
+      codeHash,
+      attempts: 0,
+      expiresAt: new Date(Date.now() + 60_000),
+    };
+    const user = {
+      _id: 'user-reset',
+      email: 'person@example.com',
+      save: jest.fn().mockResolvedValue(undefined),
+    };
+    Otp.findOne
+      .mockResolvedValueOnce(otpRecord)
+      .mockResolvedValueOnce(null);
+    Otp.findOneAndDelete.mockResolvedValueOnce(otpRecord);
+    User.findOne.mockResolvedValue(user);
+    bcrypt.genSalt.mockResolvedValue('test-salt');
+    bcrypt.hash.mockResolvedValue('new-password-hash');
+    RefreshSession.updateMany.mockResolvedValue({ modifiedCount: 1 });
+
+    const first = await request(app)
+      .post('/api/auth/reset-password')
+      .set('X-Forwarded-For', '198.51.100.23')
+      .send({ email: 'PERSON@example.com', code, newPassword: 'a-strong-new-password' });
+
+    expect(first.status).toBe(200);
+    expect(user.password).toBe('new-password-hash');
+    expect(user.mustChangePassword).toBe(false);
+    expect(user.save).toHaveBeenCalledTimes(1);
+    expect(Otp.findOneAndDelete).toHaveBeenCalledWith(expect.objectContaining({
+      _id: 'otp-valid',
+      codeHash,
+      expiresAt: expect.objectContaining({ $gt: expect.any(Date) }),
+      attempts: { $lt: 5 },
+    }));
+    expect(RefreshSession.updateMany).toHaveBeenCalled();
+
+    const replay = await request(app)
+      .post('/api/auth/reset-password')
+      .set('X-Forwarded-For', '198.51.100.23')
+      .send({ email: 'person@example.com', code, newPassword: 'another-strong-password' });
+
+    expect(replay.status).toBe(400);
+    expect(Otp.findOneAndDelete).toHaveBeenCalledTimes(1);
+    expect(user.save).toHaveBeenCalledTimes(1);
   });
 
   it('returns the same password-reset response for an unknown email without creating an OTP', async () => {
