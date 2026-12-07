@@ -229,7 +229,7 @@ describe('5 CRM Enhancements Integration Suite', () => {
       });
 
       const res = await request(app)
-        .post('/api/medical-reps/mr_1/optimize-route')
+        .post('/api/medical-reps/507f1f77bcf86cd799439032/optimize-route')
         .send({ areaName: 'Varanasi' });
 
       expect(res.status).toBe(200);
