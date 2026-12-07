@@ -58,6 +58,8 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
     if (typeof batchNo !== 'string' || batchNo.trim().length > 100 || typeof productName !== 'string' || productName.trim().length > 200 || String(remarks || '').length > 2000 || !isObjectId(specificationId)) {
       return res.status(400).json({ error: 'CoA identifiers or text fields are invalid or exceed their permitted length' });
     }
+    const normalizedBatchNo = batchNo.trim();
+    if (!/^[A-Za-z0-9 ._/-]{1,100}$/.test(normalizedBatchNo)) return res.status(400).json({ error: 'Batch number contains unsupported characters' });
     const mfgDate = new Date(manufacturingDate), expDate = new Date(expiryDate), testDate = new Date(testingDate);
     if ([mfgDate, expDate, testDate].some(date => Number.isNaN(date.getTime())) || expDate <= mfgDate || testDate < mfgDate || testDate > new Date()) {
       return res.status(400).json({ error: 'Manufacturing, expiry and testing dates must be valid; expiry must follow manufacture and testing must not precede manufacture or be future-dated' });
@@ -66,7 +68,7 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
     const spec = await ProductQualitySpecification.findById(specificationId).lean();
     if (!spec || spec.status !== 'approved') return res.status(400).json({ error: 'Only an approved product-specific QC specification can be used' });
     if (!Array.isArray(spec.tests) || spec.tests.length === 0) return res.status(400).json({ error: 'The approved quality specification has no configured tests' });
-    const batch = await BatchProduction.findOne({ batchNo: { $eq: batchNo.trim() } });
+    const batch = await BatchProduction.findOne({ batchNo: { $eq: normalizedBatchNo } });
     if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
     if (String(batch.productId) !== String(spec.productId)) return res.status(400).json({ error: 'QC specification does not belong to this batch product' });
 
