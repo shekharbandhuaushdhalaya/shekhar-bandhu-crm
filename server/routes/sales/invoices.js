@@ -54,6 +54,8 @@ const router = express.Router();
 router.get('/sales', authorize('invoice:view'), async (req, res) => {
   try {
     const { search, mode, page, limit } = req.query;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) return res.status(400).json({ error: 'Invoice search must be plain text of at most 100 characters' });
+    if (mode !== undefined && (typeof mode !== 'string' || !['all', 'regular', 'pakka', 'cash'].includes(mode))) return res.status(400).json({ error: 'Invalid invoice mode filter' });
     const filter = { type: 'sale' };
 
     if (search) {
@@ -115,6 +117,8 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
 router.get('/purchases', authorize('invoice:view'), async (req, res) => {
   try {
     const { search, mode, page, limit } = req.query;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) return res.status(400).json({ error: 'Invoice search must be plain text of at most 100 characters' });
+    if (mode !== undefined && (typeof mode !== 'string' || !['all', 'regular', 'pakka', 'cash'].includes(mode))) return res.status(400).json({ error: 'Invalid invoice mode filter' });
     const filter = { type: 'purchase' };
 
     if (search) {
@@ -126,7 +130,7 @@ router.get('/purchases', authorize('invoice:view'), async (req, res) => {
     }
 
     if (mode && mode !== 'all') {
-      filter.mode = mode;
+      filter.mode = { $eq: mode };
     }
 
     const pageNum = parseInt(page);
