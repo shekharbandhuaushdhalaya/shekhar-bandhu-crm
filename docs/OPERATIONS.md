@@ -10,6 +10,19 @@ The repository includes a guarded retention command for local verified archives,
 
 ## Prerequisites
 
+### Scheduled encrypted off-site backup workflow
+
+The repository includes `.github/workflows/encrypted-database-backup.yml`. After it is merged to `main`, it runs daily at 02:17 UTC and can be dispatched manually from `main`. It intentionally targets a dedicated self-hosted Linux runner labelled `backup`; the runner must have `mongodump` and `rclone`, network access to the production MongoDB and approved backup storage, and an ephemeral/isolated execution environment.
+
+Configure these GitHub repository secrets and variable before enabling the workflow:
+
+- Secret `MONGODB_URI`: least-privilege MongoDB backup connection URI.
+- Secret `RCLONE_CONFIG_BASE64`: base64-encoded rclone config with a `[backup-crypt]` remote whose `type = crypt`; its underlying remote must point to approved encrypted off-site storage. Keep all backend credentials inside this secret.
+- Variable `RCLONE_REMOTE_PATH`: relative destination path using letters, digits, slash, underscore and hyphen only.
+
+The workflow refuses to run without these settings or if the configured remote is not an rclone crypt remote. It creates and checksum-verifies the archive, copies the archive and sidecar to the crypt remote, checks the uploaded copies, retains 30 verified local archives and applies a 45-day remote age-based retention policy. A failed run opens a deduplicated GitHub issue; a subsequent verified success closes it. Subscribe the named backup/on-call owner to repository issue notifications. The runner label, secrets, variable, storage lifecycle/access policy and notification delivery are deployment configuration and must be verified by the operator. Do not place production MongoDB credentials on a general-purpose runner.
+
+
 - Node.js dependencies installed in `server/`.
 - MongoDB Database Tools installed and `mongodump` / `mongorestore` available on the job runner's PATH.
 - A dedicated MongoDB credential with the minimum privileges required for backup or restore.
