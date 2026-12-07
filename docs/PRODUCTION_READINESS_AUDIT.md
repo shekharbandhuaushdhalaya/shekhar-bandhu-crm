@@ -121,9 +121,8 @@ Every tab switch that lands on the dashboard triggers re-fetching all analytics 
 **Fix:** Stagger or lazily load secondary analytics (MR, marketing, manufacturing) only when their tab is active. Add a 300 ms debounce on the date-range selector to avoid hammering the API on rapid changes.
 
 ### 3.2 `api.clearCache(pattern)` invalidates entire cache on every socket event
-**File:** `admin-crm/app/_layout.tsx` lines 265–310  
-Every socket event wipes the whole matching cache prefix. If 5 events fire within a second (e.g. a batch update), the client makes 5 round trips for the same data.  
-**Fix:** Debounce or coalesce cache-busting events within a 500 ms window per pattern.
+**Implementation status (2026-12-07): Fixed in branch.** Socket events still notify their listeners immediately, but cache invalidations are now coalesced for 500 ms per cache pattern. Bursts affecting the same data set trigger one invalidation rather than repeated network refetches. Pending timers are cleared when the layout unmounts.
+**File:** `admin-crm/app/_layout.tsx`
 
 ### 3.3 `Sidebar` re-renders on every route change — no memoisation
 **File:** `admin-crm/components/Sidebar.tsx`  
