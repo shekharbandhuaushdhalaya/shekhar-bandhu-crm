@@ -9,7 +9,8 @@ function sampleError(code, message) { const e = new Error(message); e.code = cod
 
 async function resolveSourceWarehouse(warehouseId, session) {
   if (warehouseId) {
-    const w = await Warehouse.findById(warehouseId).session(session);
+    if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) throw sampleError('INVALID_WAREHOUSE_ID', 'A valid sample source warehouse identifier is required');
+    const w = await Warehouse.findOne({ _id: { $eq: warehouseId } }).session(session);
     if (!w) throw sampleError('WAREHOUSE_NOT_FOUND', 'Sample source warehouse not found');
     return w;
   }
@@ -28,14 +29,15 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
       const requested = items[idx];
       const qty = Number(requested.qty || 0);
       if (!requested.productId || !(qty > 0)) continue;
-      const product = await Product.findById(requested.productId).session(session);
+      const product = await Product.findOne({ _id: { $eq: requested.productId } }).session(session);
       if (!product) throw sampleError('PRODUCT_NOT_FOUND', 'Sample product not found');
       const now = new Date();
       const filter = {
         warehouseId: warehouse._id, productId: product._id, qcStatus: 'approved', qtyBoxes: { $gt: 0 },
         $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }],
       };
-      if (requested.batchNo) filter.batchNo = requested.batchNo;
+      if (requested.batchNo !== undefined && (typeof requested.batchNo !== 'string' || requested.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
+      if (requested.batchNo) filter.batchNo = { $eq: requested.batchNo };
       const entries = await InventoryEntry.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
       const available = entries.reduce((sum, e) => sum + Number(e.qtyBoxes || 0), 0);
       if (available + 1e-9 < qty) throw sampleError('INSUFFICIENT_SAMPLE_STOCK', `${product.name}: requested ${qty}, approved stock available ${available}`);
@@ -73,12 +75,16 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
 }
 
 async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) || !Array.isArray(sampleDetails)) {
+    throw sampleError('INVALID_SAMPLE_CONSUMPTION', 'Valid MR and sample details are required');
+  }
   for (const sample of sampleDetails || []) {
     const qty = Number(sample.qty || 0);
-    if (!sample.productId || !(qty > 0)) continue;
+    if (typeof sample.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(sample.productId) || !(qty > 0)) continue;
     const now = new Date();
-    const filter = { mrId, productId: sample.productId, qty: { $gt: 0 }, $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] };
-    if (sample.batchNo) filter.batchNo = sample.batchNo;
+    const filter = { mrId: { $eq: mrId }, productId: { $eq: sample.productId }, qty: { $gt: 0 }, $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] };
+    if (sample.batchNo !== undefined && (typeof sample.batchNo !== 'string' || sample.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
+    if (sample.batchNo) filter.batchNo = { $eq: sample.batchNo };
     const bags = await MrSampleBag.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
     const available = bags.reduce((sum, b) => sum + Number(b.qty || 0), 0);
     if (available + 1e-9 < qty) throw sampleError('INSUFFICIENT_MR_SAMPLE_STOCK', `${sample.name || 'Sample'}: MR bag has ${available}, requested ${qty}`);
