@@ -45,7 +45,7 @@ Hard-coded colours do not respect the app's dark mode and break if the brand pal
 **Fix:** Replace every inline hex with tokens from `useTheme().colors` or `constants/theme`. Exempt: white/black text on coloured buttons per `UI_STANDARDS.md`.
 
 ### 1.7 MFA TOTP code sent as plain string — no constant-time comparison server-side
-**Implementation status (2026-12-07): Verified in branch.** TOTP verification checks each permitted time-step using fixed-length `crypto.timingSafeEqual` comparisons.
+**Implementation status (2026-12-07): Verified in branch.** TOTP verification generates each permitted time-step with the supported `speakeasy.totp()` API and checks fixed-length codes using `crypto.timingSafeEqual` comparisons.
 **Needs backend verification.** TOTP comparison must use a timing-safe method (e.g. `crypto.timingSafeEqual`) to prevent timing attacks. Flag for security review before go-live.
 
 ### 1.8 `console.log` socket connections in production
