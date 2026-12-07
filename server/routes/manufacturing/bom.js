@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const BillOfMaterials = require('../../models/BillOfMaterials');
 const Product = require('../../models/Product');
 const RawMaterial = require('../../models/RawMaterial');
@@ -70,11 +71,14 @@ router.get('/:productId', authorize('manufacturing:view'), async (req, res) => {
 router.post('/', authorize('manufacturing:create'), validate(schemas.bomSchema), idempotency, async (req, res) => {
   try {
     const { productId, recipeName, isDefault, batchYieldSize, ingredients, isActive, productionNotes, overheadCost, stages, defaultProductionType, defaultJobWorkMode, defaultPackagingMode, defaultJobWorkerId, formulationBasis, formulationBasisUnit } = req.body;
-    if (!productId || !batchYieldSize || !ingredients || !Array.isArray(ingredients) || ingredients.length === 0) {
+    if (typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId) ||
+        !batchYieldSize || !Array.isArray(ingredients) || ingredients.length === 0 ||
+        ingredients.some(ing => !ing || typeof ing.rawMaterialId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(ing.rawMaterialId))) {
       return res.status(400).json({ error: 'Missing required formulation fields' });
     }
 
-    const prod = await Product.findById(productId);
+    const productObjectId = new mongoose.Types.ObjectId(productId);
+    const prod = await Product.findById(productObjectId);
     if (!prod) return res.status(404).json({ error: 'Finished product not found' });
 
     // Validate ingredients list
@@ -97,7 +101,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.bomSchema),
     // Packaging is a first-class BOM component. If an older client omits itemType,
     // derive it from the material master so bottles, caps, labels, cartons, etc.
     // are still deducted as packaging rather than formulation ingredients.
-    const materialIds = validatedIngredients.map(i => i.rawMaterialId);
+    const materialIds = validatedIngredients.map(i => new mongoose.Types.ObjectId(i.rawMaterialId));
     const materialDocs = await RawMaterial.find({ _id: { $in: materialIds } })
       .select('_id materialType category')
       .lean();
@@ -127,7 +131,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.bomSchema),
     const isDef = isDefault || false;
 
     // Check if BOM already exists for this product and name
-    let bom = await BillOfMaterials.findOne({ productId, recipeName: name });
+    let bom = await BillOfMaterials.findOne({ productId: { $eq: productObjectId }, recipeName: { $eq: name } });
     const yieldBase = Number(batchYieldSize) && Number(batchYieldSize) > 0 ? Number(batchYieldSize) : 100;
     if (bom) {
       // Update existing BOM
@@ -168,7 +172,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.bomSchema),
     // Toggle defaults
     if (bom.isDefault) {
       await BillOfMaterials.updateMany(
-        { productId, _id: { $ne: bom._id } },
+        { productId: { $eq: productObjectId }, _id: { $ne: bom._id } },
         { $set: { isDefault: false } }
       );
     }
@@ -189,9 +193,11 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.bomSchema),
             return `${name} (${pct}%)`;
           })
           .join(', ');
-        await Product.findByIdAndUpdate(productId, { ingredients: ingredientsString });
+        prod.ingredients = ingredientsString;
+        await prod.save();
       } else {
-        await Product.findByIdAndUpdate(productId, { ingredients: '' });
+        prod.ingredients = '';
+        await prod.save();
       }
     }
 
