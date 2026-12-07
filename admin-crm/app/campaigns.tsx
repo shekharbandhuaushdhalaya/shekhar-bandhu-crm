@@ -16,15 +16,6 @@ import { ListToolbar } from '../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { FormField } from '../components/FormField';
 
-const STATUS_COLORS: Record<string, string> = {
-  draft: '#6b7280',
-  scheduled: '#3b82f6',
-  running: '#10b981',
-  paused: '#f59e0b',
-  completed: '#6366f1',
-  cancelled: '#ef4444',
-};
-
 const toSocialPosts = (items: Campaign[]) => items
   .filter((campaign: any) => campaign.platform === 'social_media' || campaign.content)
   .map((campaign: any) => ({
@@ -327,9 +318,9 @@ export default function CampaignsScreen() {
       <View style={styles.statsRow}>
         {[
           { label: 'Total', value: stats.total, color: colors.text.primary },
-          { label: 'Running', value: stats.running, color: '#10b981' },
-          { label: 'Draft', value: stats.draft, color: '#6b7280' },
-          { label: 'Completed', value: stats.completed, color: '#6366f1' },
+          { label: 'Running', value: stats.running, color: colors.success },
+          { label: 'Draft', value: stats.draft, color: colors.text.muted },
+          { label: 'Completed', value: stats.completed, color: colors.purple },
         ].map(s => (
           <View key={s.label} style={styles.statBox}>
             <Text style={[styles.statValue, { color: s.color }]}>{s.value}</Text>
