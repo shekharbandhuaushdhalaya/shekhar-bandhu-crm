@@ -98,7 +98,7 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
       const settings = await SystemSettings.findOne({ key: 'company_config' }) || {};
       const pfx = settings.challanPrefix || 'CH';
       challanNo = await generateAtomicDocumentNumber(`challanNo_${pfx}`, `${pfx}-`, 5);
-    } else if (await Challan.exists({ challanNo })) {
+    } else if (await Challan.exists({ challanNo: { $eq: challanNo } })) {
       return res.status(409).json({ error: `Challan number ${challanNo} already exists`, code: 'DUPLICATE_CHALLAN_NO' });
     }
 
@@ -133,7 +133,9 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
       if (!data.customerId) {
         return res.status(409).json({ error: 'The linked Sales Order has no customer', code: 'ORDER_CUSTOMER_REQUIRED' });
       }
-      const customer = await Customer.findById(data.customerId);
+      const customerId = data.customerId ? String(data.customerId) : '';
+      if (!/^[a-fA-F0-9]{24}$/.test(customerId)) return res.status(400).json({ error: 'A valid customer identifier is required', code: 'INVALID_CUSTOMER_ID' });
+      const customer = await Customer.findById(new mongoose.Types.ObjectId(customerId));
       if (!customer) return res.status(404).json({ error: 'Selected customer not found', code: 'CUSTOMER_NOT_FOUND' });
       data.partyName = customer.company || customer.name || data.partyName;
       data.gstin = data.gstin || customer.gstin || '';
@@ -154,7 +156,7 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
     data.warehouseName = warehouse.name;
 
     if (data.challanType !== 'sale') {
-      const destination = await Warehouse.findById(data.destinationWarehouseId);
+      const destination = await Warehouse.findById(new mongoose.Types.ObjectId(data.destinationWarehouseId));
       if (!destination) return res.status(404).json({ error: 'Destination warehouse not found', code: 'DESTINATION_WAREHOUSE_NOT_FOUND' });
       data.destinationWarehouseName = destination.name;
     }
@@ -233,7 +235,7 @@ router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.par
     update.warehouseName = warehouse.name;
 
     if (nextType !== 'sale') {
-      const destination = await Warehouse.findById(nextDestinationId);
+      const destination = await Warehouse.findById(new mongoose.Types.ObjectId(nextDestinationId));
       if (!destination) return res.status(404).json({ error: 'Destination warehouse not found', code: 'DESTINATION_WAREHOUSE_NOT_FOUND' });
       update.destinationWarehouseId = destination._id;
       update.destinationWarehouseName = destination.name;
