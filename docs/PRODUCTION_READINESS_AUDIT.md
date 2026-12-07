@@ -39,10 +39,9 @@ Raw inputs bypass the shared border, error-state, label, and accessibility wirin
 `hand-label` violations: custom `<Text>` above inputs instead of `FormField`, meaning inputs have no programmatic label association.  
 **Fix:** Wrap in `FormField` with the `label` prop. Screen readers cannot currently describe these fields.
 
-### 1.6 Hard-coded hex colours in 17 screen files
-**Files tracked in** `ui-conformance-baseline.json` under `hard-coded-colour` — 74 hits in `campaigns.tsx` alone, 18 in `index.tsx`, etc.  
-Hard-coded colours do not respect the app's dark mode and break if the brand palette changes.  
-**Fix:** Replace every inline hex with tokens from `useTheme().colors` or `constants/theme`. Exempt: white/black text on coloured buttons per `UI_STANDARDS.md`.
+### 1.6 Hard-coded hex colours in screen files
+**Implementation status (2026-12-07): In progress.** The unused campaign status palette was removed and the campaign status metrics now use `colors.success`, `colors.text.muted`, and `colors.purple`. The login screen's unused brand constants were removed and its heritage highlight now uses `colors.warning`. The conformance baseline was recalculated for the ten screens touched in this audit pass. Remaining colour drift includes 65 campaign preview hits (mostly platform mockup colours that need careful review) and the other screens listed in `admin-crm/tests/ui-conformance-baseline.json`.
+**Fix:** Replace product UI colours with `useTheme().colors` or `constants/theme`; retain legitimate third-party platform branding and print/PDF template colours.
 
 ### 1.7 MFA TOTP code sent as plain string — no constant-time comparison server-side
 **Implementation status (2026-12-07): Verified in branch.** TOTP verification generates each permitted time-step with the supported `speakeasy.totp()` API and checks fixed-length codes using `crypto.timingSafeEqual` comparisons.
@@ -102,9 +101,7 @@ Looks unprofessional and leaks internal domain in the UI.
 Filler security text with no padlock icon or link. Either display a real trust signal (e.g. lock icon + "256-bit TLS") or remove it.
 
 ### 2.10 `WorkspaceNavigation` tab strip repeats on every screen but is invisible on many routes
-**File:** `admin-crm/app/_layout.tsx` line 416  
-`WorkspaceNavigation` renders on every route. On routes with no tabs (e.g. profile), it renders nothing but still occupies layout space.  
-**Fix:** Only render `WorkspaceNavigation` when tabs exist for the current route.
+**Implementation status (2026-12-07): Already handled.** `WorkspaceNavigation` returns `null` when no matching navigation group exists or fewer than two permitted tabs remain, so it does not occupy layout space on unrelated routes.
 
 ### 2.11 No "back to top" or sticky column headers on long data tables
 On tables with 50+ rows, users scroll far from column headers and lose context.  
