@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Status date:** 2026-12-07  
-**Current milestone:** QR batch traceability implemented; Phase 3 repository implementation CI-verified; deployment/provider evidence pending
+**Current milestone:** Real-world scenario audit in progress; QR batch traceability implemented; Phase 3 repository implementation CI-verified; deployment/provider evidence pending
 
 ## Project objective
 
@@ -17,6 +17,11 @@ Maintain a reliable, accessible CRM and operational workspace for Shekhar Bandhu
 | 3 | Operations, deployment validation and release readiness | Repository implementation CI-verified; external deployment/provider/restore evidence pending |
 
 The detailed scope, exit criteria and execution rules are maintained in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). The complete findings and accepted follow-ups are maintained in [`docs/PRODUCTION_READINESS_AUDIT.md`](docs/PRODUCTION_READINESS_AUDIT.md).
+
+## Real-world operating scenario pass
+
+A new end-to-end review is underway in [`docs/REAL_WORLD_SCENARIO_AUDIT.md`](docs/REAL_WORLD_SCENARIO_AUDIT.md). It covers tenant membership, roles and separation of duties, procurement/GRN, concurrent inventory, manufacturing exceptions, QC and release, batch/pack traceability, sales/dispatch/returns, finance, offline retries and disaster recovery. The first pass found and addressed missing firm-membership checks for quality-audit assignments and training-record operators. The new focused regression tests are committed, but CI verification is pending. The same pass has recorded two additional confirmed engineering risks—unbounded inventory-reconciliation reads and idempotency records that can remain stuck after a process crash—which are not yet fixed.
+
 
 ## Phase 1 implementation summary
 
