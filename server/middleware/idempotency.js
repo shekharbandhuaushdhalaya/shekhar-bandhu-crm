@@ -50,7 +50,11 @@ module.exports = async function idempotency(req, res, next) {
   }
 
   const key = rawKey.trim();
-  if (key.length < 8 || key.length > 200 || /[\u0000-\u001f\u007f]/.test(key)) {
+  const hasControlCharacters = [...key].some(character => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
+  if (key.length < 8 || key.length > 200 || hasControlCharacters) {
     return res.status(400).json({ error: 'Idempotency-Key must be 8–200 characters and contain no control characters', code: 'INVALID_IDEMPOTENCY_KEY' });
   }
 
