@@ -93,9 +93,7 @@ module.exports = {
     if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
     for (const item of allowedOrigins) {
       if (typeof item === 'string' && item.startsWith('*.')) {
-        const domain = item.slice(2).replace(/\./g, '\\.');
-        const regex = new RegExp(`^https?:\\/\\/([^.]+\\.)*${domain}$`, 'i');
-        if (regex.test(origin)) return true;
+        if (matchesWildcardOrigin(origin, item)) return true;
       }
     }
     return false;
