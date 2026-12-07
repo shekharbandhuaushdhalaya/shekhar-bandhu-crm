@@ -6,6 +6,7 @@ const Invoice = require('../models/Invoice');
 const WebhookEvent = require('../models/WebhookEvent');
 const { postGatewayPayment } = require('../services/paymentPostingService');
 const paymentGatewayRouter = require('../routes/finance/paymentGateway');
+const originalFetch = global.fetch;
 
 jest.mock('../models/SystemSettings');
 jest.mock('../models/Invoice');
@@ -43,6 +44,7 @@ describe('Payment Gateway - Money Critical Paths', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    global.fetch = originalFetch;
   });
 
   test('rejects object-shaped invoice identifiers before database access', async () => {
@@ -78,6 +80,7 @@ describe('Payment Gateway - Money Critical Paths', () => {
       };
 
       const mockSettings = {
+        razorpayKeyId: 'test_key_id',
         razorpayKeySecret: 'test_secret_key',
       };
 
@@ -87,6 +90,13 @@ describe('Payment Gateway - Money Critical Paths', () => {
 
       const razorpay_order_id = 'order_abc123';
       const razorpay_payment_id = 'pay_xyz789';
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          id: razorpay_payment_id, order_id: razorpay_order_id,
+          status: 'captured', amount: 10000, currency: 'INR'
+        })
+      });
       const bodyToSign = `${razorpay_order_id}|${razorpay_payment_id}`;
       const razorpay_signature = crypto
         .createHmac('sha256', mockSettings.razorpayKeySecret)
@@ -108,6 +118,7 @@ describe('Payment Gateway - Money Critical Paths', () => {
         invoice: mockInvoice,
         transactionId: razorpay_payment_id,
         gatewayOrderId: razorpay_order_id,
+        amount: 100,
         createdByUserId: '507f1f77bcf86cd799439013',
         createdByName: 'Gateway Operator',
       }));
@@ -115,6 +126,7 @@ describe('Payment Gateway - Money Critical Paths', () => {
 
     test('fails verification on invalid payment signature', async () => {
       const mockSettings = {
+        razorpayKeyId: 'test_key_id',
         razorpayKeySecret: 'test_secret_key',
       };
 
@@ -141,12 +153,16 @@ describe('Payment Gateway - Money Critical Paths', () => {
         isFinalized: true,
         gatewayOrderId: 'order_private_error',
       };
-      const mockSettings = { razorpayKeySecret: 'test_secret_key' };
+      const mockSettings = { razorpayKeyId: 'test_key_id', razorpayKeySecret: 'test_secret_key' };
       SystemSettings.findOne.mockReturnValue(mockFindOne(mockSettings));
       Invoice.findOne.mockResolvedValue(mockInvoice);
       postGatewayPayment.mockRejectedValue(new Error('private database host and credentials'));
       const razorpay_order_id = 'order_private_error';
       const razorpay_payment_id = 'pay_private_error';
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ id: razorpay_payment_id, order_id: razorpay_order_id, status: 'captured', amount: 10000, currency: 'INR' })
+      });
       const razorpay_signature = crypto.createHmac('sha256', mockSettings.razorpayKeySecret)
         .update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
 
