@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const ProductQuery = require('../../models/ProductQuery');
 const Contact = require('../../models/Contact');
 const { validate } = require('../../middleware/validate');
@@ -53,11 +54,13 @@ router.patch('/:id/status', authorize('contact:edit'), idempotency, async (req, 
     if (!['pending', 'contacted', 'converted', 'closed'].includes(status)) {
       return res.status(400).json({ error: 'Invalid status value' });
     }
-    const updated = await ProductQuery.findByIdAndUpdate(
-      req.params.id,
-      { status },
-      { new: true }
-    );
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id) ||
+        typeof status !== 'string' || !['open', 'in_progress', 'resolved', 'closed'].includes(status)) return res.status(400).json({ error: 'Invalid query identifier or status' });
+    const updated = await ProductQuery.findById(new mongoose.Types.ObjectId(req.params.id));
+    if (updated) {
+      updated.status = status;
+      await updated.save();
+    }
     if (!updated) return res.status(404).json({ error: 'Query not found' });
     res.json(updated);
   } catch (err) {
