@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const Inventory = require('../../models/Inventory');
 const Product = require('../../models/Product');
@@ -61,7 +62,7 @@ async function getOrCreateDealerWarehouse(customerId, dealerName) {
   }
   let warehouse = await Warehouse.findOne({ customerId: { $eq: customerId }, type: { $eq: 'dealer_consignment' } });
   if (!warehouse) {
-    const cust = await Customer.findById(customerId);
+    const cust = await Customer.findById(new mongoose.Types.ObjectId(customerId));
     const name = dealerName || (cust ? (cust.company || cust.name) : 'Dealer Consignment');
     warehouse = await Warehouse.create({
       name: `Dealer Stock - ${name}`,
@@ -87,14 +88,14 @@ router.post('/consignment/dispatch', authorize('inventory:create'), validate(sch
         !Array.isArray(items) || items.some(item => !item || typeof item.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId))) {
       return res.status(400).json({ error: 'Consignment dispatch contains invalid warehouse, customer or product identifiers' });
     }
-    const [sourceWh, customer] = await Promise.all([Warehouse.findById(sourceWarehouseId), Customer.findById(customerId)]);
+    const [sourceWh, customer] = await Promise.all([Warehouse.findById(new mongoose.Types.ObjectId(sourceWarehouseId)), Customer.findById(customerId)]);
     if (!sourceWh) return res.status(404).json({ error: 'Source warehouse not found' });
     if (!customer) return res.status(404).json({ error: 'Dealer customer not found' });
     const dealerWh = await getOrCreateDealerWarehouse(customerId, dealerName);
     const challanNo = await generateAtomicDocumentNumber('challanNo_transfer', 'TR-', 6);
     const physicalItems = [];
     for (const item of items || []) {
-      const product = await Product.findById(item.productId);
+      const product = await Product.findById(new mongoose.Types.ObjectId(item.productId));
       if (!product) return res.status(404).json({ error: `Product not found: ${item.productId}` });
       physicalItems.push({ productId: product._id, name: product.name, qty: Number(item.qtyBoxes || 0), billableQty: 0, freeQty: 0, packing: Number(item.packing || 1), batchNo: item.batchNo || '', vendorId: item.vendorId || '', rate: 0, gstRate: 0, hsnCode: product.hsnCode || '' });
     }
@@ -187,18 +188,18 @@ router.post('/consignment/settle', authorize('inventory:edit', 'order:create', '
         code: 'SPLIT_CONSIGNMENT_SETTLEMENT_REQUIRED',
       });
     }
-    const dealerWh = await Warehouse.findById(dealerWarehouseId);
+    const dealerWh = await Warehouse.findById(new mongoose.Types.ObjectId(dealerWarehouseId));
     if (!dealerWh || dealerWh.type !== 'dealer_consignment') return res.status(404).json({ error: 'Dealer consignment stock location not found' });
     const customer = await Customer.findById(dealerWh.customerId);
     if (!customer) return res.status(409).json({ error: 'Dealer warehouse is not linked to an active customer', code: 'CUSTOMER_REQUIRED' });
 
     let returnChallan = null;
     if (returnedItems.length) {
-      const destWh = await Warehouse.findById(destinationWarehouseId);
+      const destWh = await Warehouse.findById(new mongoose.Types.ObjectId(destinationWarehouseId));
       if (!destWh) return res.status(404).json({ error: 'Destination main warehouse not found' });
       const items = [];
       for (const row of returnedItems) {
-        const product = await Product.findById(row.productId);
+        const product = await Product.findById(new mongoose.Types.ObjectId(row.productId));
         if (!product) return res.status(404).json({ error: `Product not found: ${row.productId}` });
         items.push({ productId: product._id, name: product.name, qty: Number(row.qtyBoxes || 0), billableQty: 0, freeQty: 0, packing: Number(row.packing || 1), batchNo: row.batchNo || '', rate: 0, gstRate: 0, hsnCode: product.hsnCode || '' });
       }
