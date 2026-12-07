@@ -4,6 +4,7 @@ const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { extractXmlTagValues } = require('../../utils/xmlTagParser');
 
 const router = express.Router();
 
