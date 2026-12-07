@@ -46,24 +46,26 @@ describe('idempotency middleware recovery behavior', () => {
   });
 
   test('keeps a recent processing request locked', async () => {
+    const req = makeRequest();
     IdempotencyKey.findOne.mockReturnValue(findOneResult({
       _id: 'record-1',
-      fingerprint: expect.any(String),
+      fingerprint: idempotency.createFingerprint(req),
       status: 'processing',
       processingStartedAt: new Date()
     }));
     const res = makeResponse();
-    await idempotency(makeRequest(), res, jest.fn());
+    await idempotency(req, res, jest.fn());
     expect(res.status).toHaveBeenCalledWith(409);
     expect(res.body.code).toBe('IDEMPOTENCY_REQUEST_IN_PROGRESS');
     expect(IdempotencyKey.create).not.toHaveBeenCalled();
   });
 
   test('moves an abandoned processing request to outcome-unknown instead of replaying its mutation', async () => {
+    const req = makeRequest();
     const stale = new Date(Date.now() - idempotency.PROCESSING_STALE_AFTER_MS - 1000);
     IdempotencyKey.findOne.mockReturnValue(findOneResult({
       _id: 'record-stale',
-      fingerprint: require('crypto').createHash('sha256').update(JSON.stringify({ amount: 125 })).digest('hex'),
+      fingerprint: idempotency.createFingerprint(req),
       status: 'processing',
       processingStartedAt: stale
     }));
@@ -71,7 +73,7 @@ describe('idempotency middleware recovery behavior', () => {
       lean: jest.fn().mockResolvedValue({ status: 'needs_review' })
     });
     const res = makeResponse();
-    await idempotency(makeRequest(), res, jest.fn());
+    await idempotency(req, res, jest.fn());
     expect(IdempotencyKey.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'record-stale', status: 'processing' },
       expect.objectContaining({ $set: expect.objectContaining({ status: 'needs_review' }) }),
