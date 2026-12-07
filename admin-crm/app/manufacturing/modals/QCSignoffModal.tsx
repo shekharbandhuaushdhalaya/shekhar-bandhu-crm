@@ -150,7 +150,7 @@ export default function QCSignoffModal({
               </>
             )}
 
-            <Text style={styles.inputLabel}>Target Storage Warehouse (Finished Goods) *</Text>
+            <FormField label="Target Storage Warehouse (Finished Goods) *">
             <View style={styles.pickerWrapper}>
               {Platform.OS === 'web' ? (
                 <select value={qcWarehouseId} onChange={(e: any) => setQcWarehouseId(e.target.value)} style={{ ...Typography.bodySm, flex: 1, padding: 8, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}>
@@ -161,6 +161,7 @@ export default function QCSignoffModal({
                 <TextInput style={styles.input} placeholder="Warehouse ID" value={qcWarehouseId} onChangeText={setQcWarehouseId} />
               )}
             </View>
+            </FormField>
 
             <FormField label="Waste / Shrinkage Quantity">
               <TextInput style={styles.input} placeholder="e.g. 2 (leave empty to auto-calculate)" placeholderTextColor={colors.text.muted} value={qcWasteQty} onChangeText={setQcWasteQty} keyboardType="numeric" />
