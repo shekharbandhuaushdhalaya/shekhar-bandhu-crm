@@ -10,26 +10,31 @@ This document lists every change required to make the CRM user-friendly and prod
 ## Priority 1 — Correctness & Security (ship blockers)
 
 ### 1.1 Rate limit is global, not per-tenant
+**Implementation status (2026-12-07): Verified in branch.** A 100-request/minute global IP limiter remains in `server/server.js`; authenticated requests also pass through a shared 600-request/minute firm-keyed limiter in `authenticateJWT.js` after membership resolution.
 **File:** `server/server.js` line 193  
 `rateLimit` is applied at the express app level, so 100 req/min is shared across all users of all firms. A single heavy-use firm can deny service to others.  
 **Fix:** Apply a stricter per-IP limit globally and a separate per-`firmId` limit on authenticated routes using the `firmId` already decoded from the JWT.
 
 ### 1.2 `alert()` used for permission errors — no UX, no mobile support
+**Implementation status (2026-12-07): Fixed.** Permission-denied socket events use the shared toast.
 **File:** `admin-crm/app/_layout.tsx` line 221  
 `alert('You do not have permission to perform this action.')` is a native browser dialog that blocks the JS thread and has no styling.  
 **Fix:** Replace with `useToast().showToast(...)` which is already wired everywhere else.
 
 ### 1.3 `Alert.alert()` still used in three screens
+**Implementation status (2026-12-07): Fixed.** The three listed screens use `Linking.openURL` and toast-based failure feedback instead of native alerts.
 **Files:** `app/gst-returns.tsx`, `app/invoices/purchase.tsx`, `app/manufacturing/components/BatchProductionsTab.tsx`  
 Listed in `ui-conformance-baseline.json` as `alert-alert` violations. `Alert.alert` is broken on web and shows an unstyled native dialog on mobile.  
 **Fix:** Replace with `useToast` for feedback and `useConfirm` for destructive confirmations.
 
 ### 1.4 Raw `TextInput` from `react-native` still in QC/GRN screens
+**Implementation status (2026-12-07): Verified in branch.** GRN, incoming QC, raw-materials, finished-product QC, and QC signoff screens import the shared `AppTextInput` wrapper.
 **Files:** `app/grn.tsx` (8 usages), `app/incoming-qc.tsx` (14), `app/manufacturing/components/RawMaterialsTab.tsx`, `app/manufacturing/modals/FinishedProductQcModal.tsx`  
 Raw inputs bypass the shared border, error-state, label, and accessibility wiring in `AppTextInput`.  
 **Fix:** Replace with `AppTextInput` inside `FormField`. This is a UI standards violation tracked in the conformance baseline.
 
 ### 1.5 Hand-built labels in QC/GRN screens (accessibility gap)
+**Implementation status (2026-12-07): Fixed for the audited fields.** Six GRN, five incoming-QC, and seven QC-signoff label/input pairs now use `FormField`, which associates labels and descriptions with their controls.
 **Files:** `app/grn.tsx` (6), `app/incoming-qc.tsx` (5), `app/manufacturing/modals/QCSignoffModal.tsx` (7)  
 `hand-label` violations: custom `<Text>` above inputs instead of `FormField`, meaning inputs have no programmatic label association.  
 **Fix:** Wrap in `FormField` with the `label` prop. Screen readers cannot currently describe these fields.
@@ -40,9 +45,11 @@ Hard-coded colours do not respect the app's dark mode and break if the brand pal
 **Fix:** Replace every inline hex with tokens from `useTheme().colors` or `constants/theme`. Exempt: white/black text on coloured buttons per `UI_STANDARDS.md`.
 
 ### 1.7 MFA TOTP code sent as plain string — no constant-time comparison server-side
+**Implementation status (2026-12-07): Verified in branch.** TOTP verification checks each permitted time-step using fixed-length `crypto.timingSafeEqual` comparisons.
 **Needs backend verification.** TOTP comparison must use a timing-safe method (e.g. `crypto.timingSafeEqual`) to prevent timing attacks. Flag for security review before go-live.
 
 ### 1.8 `console.log` socket connections in production
+**Implementation status (2026-12-07): Fixed.** Connection and disconnect diagnostics are gated by `config.isDevelopment`.
 **File:** `server/server.js` lines 159–160  
 `console.log('⚡ Authenticated client connected...')` and disconnect log run on every WebSocket connect/disconnect, polluting production logs and leaking socket IDs.  
 **Fix:** Gate behind `config.isDevelopment` or replace with structured logger at debug level.
@@ -85,6 +92,7 @@ Mobile users are forced into a hamburger drawer for most navigation. The "More" 
 **Fix:** Show a dismissible banner ("You're offline — changes may not save") when `isOnline` becomes false, and auto-dismiss when connectivity is restored.
 
 ### 2.8 Search placeholder email is internal brand (`name@shekharbandhu.com`)
+**Implementation status (2026-12-07): Fixed.** The login field uses a generic email prompt.
 **File:** `admin-crm/app/login.tsx` line 227  
 Looks unprofessional and leaks internal domain in the UI.  
 **Fix:** Change to generic `you@example.com` or `Enter your email address`.
@@ -155,12 +163,14 @@ These are accidental duplicates from a copy-paste. They will be included in Dock
 **Fix:** Add `setLoadError` to the `useCallback` dependency array (or move it inside).
 
 ### 4.4 Regex in `getMonthlySalesByFinancialYear` uses escaped backslash incorrectly
+**Implementation status (2026-12-07): Fixed.** Financial-year parsing uses `/FY (\d{4})/`.
 **File:** `admin-crm/app/index.tsx` line 278  
 `const match = activeFY.match(/FY (\\d{4})/)` — the double-backslash in a regex literal is a literal backslash followed by `d`, not `\d`. The regex never matches.  
 **Fix:** Change to `/FY (\d{4})/` (single backslash in a regex literal).  
 **Impact:** The monthly sales bar chart currently always falls back to `currentFYStart` and never parses a selected year. This is a silent data-display bug.
 
 ### 4.5 `socket.off(eventName)` removes all listeners, not just the one added
+**Implementation status (2026-12-07): Fixed.** Socket cleanup removes only the exact handler registered by this layout.
 **File:** `admin-crm/app/_layout.tsx` line 322  
 `socket.off(eventName)` without passing the handler reference removes every listener for that event, including any added by other components.  
 **Fix:** Store the handler reference when adding and pass it to `socket.off` on cleanup.
