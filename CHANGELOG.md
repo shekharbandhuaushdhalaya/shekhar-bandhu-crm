@@ -12,6 +12,7 @@ All notable changes to this project are documented here. This project uses the K
 - Added a daily encrypted off-site MongoDB backup workflow using a dedicated self-hosted Linux runner and an rclone crypt remote, with local/remote verification, retention and deduplicated failure/recovery alerts. Runner, secret and storage setup remain deployment prerequisites.
 - Added checksum-verified local backup retention pruning with explicit production confirmation and regression coverage for invalid archives, symlinks and paired checksum deletion.
 - Added release/rollback procedure and CSP report-only header regression tests for Vercel and Nginx.
+- Escaped all dynamic BMR print HTML fields, validated the generated QR image source, and kept BMR retrieval available when QR rendering fails so issuance can be retried.
 
 ### Security
 - Rate-limited MFA login/setup verification and self-service MFA disable attempts to reduce TOTP brute-force exposure.
