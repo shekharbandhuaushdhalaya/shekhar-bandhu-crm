@@ -220,11 +220,9 @@ Users and deployers have no way to know what changed between deployments.
 ### 6.3 No `robots.txt` or `meta noindex` on the admin app
 **Implementation status (2026-12-07): Fixed in branch.** Added `admin-crm/public/robots.txt` with `Disallow: /`; Expo web exports copy public assets into the web output. This is crawler guidance, not access control: the app and API must continue enforcing authentication and authorization independently.
 
-### 6.4 `Content-Security-Policy` is disabled in Helmet
-**File:** `server/server.js` line 176 — `contentSecurityPolicy: false`  
-CSP is a critical XSS mitigation. It's disabled wholesale.  
-**Fix:** Define a strict CSP that allows only the app's own origin, the socket.io connection, and any CDN assets. Test iteratively — start in `report-only` mode.
-
+### 6.4 Content Security Policy was not configured at the web-hosting layer
+**Implementation status (2026-12-07): Report-only policy added to Vercel and Nginx frontend deployments.** The Express service is an API (JSON responses and Socket.IO), while the browser document is served by the frontend host; setting Helmet's document CSP on API responses would not protect the hosted Expo web app. Added a report-only policy to `admin-crm/vercel.json` and `admin-crm/nginx.conf`, including restrictive defaults, no objects/frames, same-origin base/form actions, and explicit image/font/connect allowances for deployed API and WebSocket origins. Inline scripts/styles remain allowed for Expo's generated web output, so this is a monitoring baseline rather than a final strict policy. Nginx's immutable asset location receives the CSP header explicitly because its local `add_header` directives override inherited server-level headers.
+**Remaining:** Deploy to each hosting target, inspect browser CSP violations/console across login, dashboards, uploads, print/export and Socket.IO flows, then tighten directives (especially inline script/style and external `https:`/`wss:` allowances) before enforcing the policy. Do not switch to enforcement without validating the actual deployed origin and dependencies.
 ### 6.5 No error tracking / crash reporting integrated
 Unhandled server errors go to `processErrorHandlers.js` but there is no integration with Sentry, Datadog, or similar. Frontend errors go to `ErrorBoundary` but are silently swallowed.  
 **Fix:** Integrate Sentry (or equivalent) for both server and client. Wire `ErrorBoundary` to report to Sentry before showing the fallback UI.
