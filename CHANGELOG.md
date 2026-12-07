@@ -28,6 +28,7 @@ All notable changes to this project are documented here. This project uses the K
 - Hardened AI Analytics request and settings lifecycles, preventing duplicate queries, stale responses, and state updates after unmount.
 - Replaced Inventory Dispatch status-update and deletion alerts/silent failures with shared toast feedback and duplicate-submit protection.
 - Hardened Purchase Requisitions against duplicate review/draft submissions and stale supplier-quotation responses after modal changes.
+- Hardened warehouse address entry against stale postal-PIN lookups and duplicate save/delete submissions.
 - Reconciled production-readiness findings with the implemented per-firm rate limiter and the current raw-input conformance baseline.
 - Replaced native alert-based document-opening feedback with platform URL handling and toast feedback.
 - Improved login recovery, field navigation, placeholder text, and unsupported security-claim copy.
