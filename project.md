@@ -13,7 +13,7 @@ Maintain a reliable, accessible CRM and operational workspace for Shekhar Bandhu
 | Phase | Focus | Current status |
 |---|---|---|
 | 1 | Application reliability, UX and performance | Complete — all three GitHub Actions workflows passed on `5bdc05057139e09bd0bf250787ac0ae763263d9d` |
-| 2 | Security, correctness and automated quality gates | In progress — CI green on `f726884fd9f88650a11c2ba2aadd8577b38f62e8`; focused security-verification gaps remain |
+| 2 | Security, correctness and automated quality gates | Complete — all three GitHub Actions workflows passed on `10b3fb6c68473a22e0e17714016a9402e0ad3575` (204 backend suites / 1,059 tests) |
 | 3 | Operations, deployment validation and release readiness | Pending deployment/provider evidence |
 
 The detailed scope, exit criteria and execution rules are maintained in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). The complete findings and accepted follow-ups are maintained in [`docs/PRODUCTION_READINESS_AUDIT.md`](docs/PRODUCTION_READINESS_AUDIT.md).
@@ -54,10 +54,18 @@ These remain visible in the audit and are not represented as completed:
 
 Preserve the requested AYUSH manufacturing upgrade: generate a QR code from the provided batch number, print the QR with a label on the Batch Manufacturing Record (BMR) after QC signoff, and have a scan resolve to the approved medicine and batch details. Implementation and regulatory validation must be tracked as a separate feature requirement; this status document does not claim it is already delivered.
 
-## Phase 2 and Phase 3 remaining work
+## Phase 2 completion evidence
 
-- Phase 2: CI is green on `f726884fd9f88650a11c2ba2aadd8577b38f62e8` (204 backend suites / 1,052 tests; frontend checks/build; CodeQL zero-alert gate; npm audits; Gitleaks). Continue explicit regression coverage for MFA TOTP comparison, print HTML escaping, and password-reset expiry, attempt limits, one-time consumption and completion before closing the phase.
-- Phase 3: validate CSP against deployed environments, integrate privacy-safe remote error monitoring, configure encrypted off-site backup scheduling/retention/alerts and prove a restore drill, then complete release and rollback readiness.
+Phase 2 is complete on `10b3fb6c68473a22e0e17714016a9402e0ad3575`. GitHub Actions runs `47857014638` (project quality), `47857014940` (CodeQL), and `47857014561` (dependency and secret security) all passed on the same commit. Backend ESLint/Jest passed (204 suites, 1,059 tests); frontend TypeScript, unit tests and web export passed; CodeQL zero-open-alert enforcement, both npm audits and Gitleaks passed. Focused tests cover MFA TOTP timing-safe comparison, print HTML escaping/signature URL validation, and password-reset expiry, failed-attempt increments, maximum attempts, successful completion, session revocation and replay rejection.
+
+## Phase 3 remaining work
+
+- Validate CSP against deployed environments.
+- Integrate privacy-safe remote error monitoring for frontend and backend.
+- Configure encrypted off-site backup scheduling, retention and alerts, and prove a restore drill.
+- Complete release and rollback readiness with staging evidence.
+
+The requested batch-number QR label on the BMR after QC signoff, with scan-to-approved-batch details, remains a separate manufacturing feature requirement and is not part of the Phase 2 security completion claim.
 
 ## Change and release discipline
 
