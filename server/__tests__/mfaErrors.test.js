@@ -24,10 +24,23 @@ describe('MFA route error responses', () => {
   beforeAll(() => {
     app = express();
     app.use(express.json());
+    app.set('trust proxy', 1);
     app.use('/api/auth/mfa', mfaRoutes);
   });
 
   afterEach(() => jest.restoreAllMocks());
+
+  it('rate limits repeated MFA login verification attempts by client IP', async () => {
+    let lastResponse;
+    for (let attempt = 0; attempt < 11; attempt += 1) {
+      lastResponse = await request(app)
+        .post('/api/auth/mfa/verify')
+        .set('X-Forwarded-For', '203.0.113.77')
+        .send({});
+    }
+    expect(lastResponse.status).toBe(429);
+    expect(lastResponse.body.error).toBe('Too many MFA attempts. Please wait before trying again.');
+  });
 
   it('does not expose storage errors from MFA setup', async () => {
     jest.spyOn(User, 'findById').mockReturnValue({
