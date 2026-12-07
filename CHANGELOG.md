@@ -4,6 +4,15 @@ All notable changes to this project are documented here. This project uses the K
 
 ## [Unreleased]
 
+### Manufacturing traceability
+- Completed batch QR traceability: the QR is issued only after finished-product QC approval and independent market release, printed with a label on the BMR, and resolves to the approved consumer-facing medicine and batch details.
+- Added regression coverage for QR issuance, firm/batch token scoping, release eligibility, revocation and safe token-hash persistence; documented the staging scan and recall/expiry/revocation acceptance checks.
+
+### Reliability and operations
+- Added a daily encrypted off-site MongoDB backup workflow using a dedicated self-hosted Linux runner and an rclone crypt remote, with local/remote verification, retention and deduplicated failure/recovery alerts. Runner, secret and storage setup remain deployment prerequisites.
+- Added checksum-verified local backup retention pruning with explicit production confirmation and regression coverage for invalid archives, symlinks and paired checksum deletion.
+- Added release/rollback procedure and CSP report-only header regression tests for Vercel and Nginx.
+
 ### Security
 - Rate-limited MFA login/setup verification and self-service MFA disable attempts to reduce TOTP brute-force exposure.
 - Rate-limited password-reset request and completion endpoints to reduce reset-code brute force and email-abuse exposure.
