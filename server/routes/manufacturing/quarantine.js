@@ -9,6 +9,9 @@ const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { logAction } = require('../../utils/auditLogger');
 const { escapeRegex } = require('../../utils/escapeRegex');
+const MrSampleReturn = require('../../models/MrSampleReturn');
+const { disposeMrSampleReturn } = require('../../services/mrSampleInventoryService');
+const { withTransaction } = require('../../utils/withTransaction');
 
 // GET /api/manufacturing/quarantine — List raw material quarantine lots
 router.get('/', authorize('inventory:view'), async (req, res) => {
@@ -340,6 +343,41 @@ router.patch('/:id/release', authorize('quality:approve'), idempotency, async (r
       ['QUARANTINE_STOCK_LINK_REQUIRED','QUARANTINE_STOCK_LINK_INVALID'].includes(err.code) ? 422 :
       ['QUARANTINE_GRN_VERIFICATION_REQUIRED','QUARANTINE_INSPECTION_INCOMPLETE','QUARANTINE_INSPECTION_MAKER_CHECKER_REQUIRED','QUARANTINE_SPECIFICATION_REQUIRED','QUARANTINE_SPECIFICATION_TESTS_INCOMPLETE'].includes(err.code) ? 409 : 500;
     res.status(status).json({ error: err.message });
+  }
+});
+
+
+ 
+// PATCH /api/manufacturing/quarantine/mr-sample-returns/:id/disposition
+// Returned promotional medicines remain quarantined until independently witnessed destruction.
+router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'), idempotency, async (req, res) => {
+  try {
+    const actorId = String(req.user?.id || req.user?._id || '');
+    const actorName = req.user?.name || req.user?.email || '';
+    const { witnessId, method, reason, evidenceRef } = req.body || {};
+    const record = await withTransaction(session => disposeMrSampleReturn({
+      returnId: req.params.id,
+      actorId,
+      actorName,
+      witnessId,
+      method,
+      reason,
+      evidenceRef,
+      session
+    }));
+    await logAction({
+      action: 'MR_SAMPLE_RETURN_DESTROYED',
+      description: 'Quality-approved destruction of quarantined MR sample return ' + record.returnNo,
+      details: { returnId: record._id, returnNo: record.returnNo, method, evidenceRef: String(evidenceRef).trim() },
+      req
+    });
+    res.json(record);
+  } catch (err) {
+    const status = err.code === 'SAMPLE_RETURN_NOT_FOUND' ? 404 :
+      ['SAMPLE_RETURN_ALREADY_DISPOSED', 'SAMPLE_RETURN_DISPOSITION_CONFLICT'].includes(err.code) ? 409 :
+      ['SAMPLE_RETURN_MAKER_CHECKER_REQUIRED', 'SAMPLE_RETURN_WITNESS_REQUIRED', 'SAMPLE_RETURN_WITNESS_NOT_FOUND'].includes(err.code) ? 403 :
+      err.code === 'INVALID_SAMPLE_RETURN_DISPOSITION' ? 400 : 500;
+    res.status(status).json({ error: err.message, code: err.code || 'SAMPLE_RETURN_DISPOSITION_FAILED' });
   }
 });
 
