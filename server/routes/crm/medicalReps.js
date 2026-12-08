@@ -13,6 +13,7 @@ const MrExpense = require('../../models/MrExpense');
 const MrTourPlan = require('../../models/MrTourPlan');
 const MrSampleBag = require('../../models/MrSampleBag');
 const MrSampleReturn = require('../../models/MrSampleReturn');
+const Recall = require('../../models/Recall');
 const Contact = require('../../models/Contact');
 const Customer = require('../../models/Customer');
 const Doctor = require('../../models/Doctor');
@@ -51,6 +52,7 @@ async function requireMrScope(req, res, next) {
 
 const { verifyMrAccess } = require('../../utils/medicalRepAccess');
 const { requireMrBodyScope, requireMrOrganizationScope, requireMrQueryScope, requireMrRecordScope } = require('../../middleware/requireMrScope');
+const { buildMrSampleStockExceptionReport, REPORT_LIMIT } = require('../../services/mrSampleStockExceptions');
 
 // ─── MR Master CRUD ───
 
@@ -133,6 +135,34 @@ router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), ide
       return res.status(400).json({ error: `A Medical Representative with this ${fieldMsg} already exists.` });
     }
     res.status(400).json({ error: err.message });
+  }
+});
+
+// Organization-level exception queue for field sample custody. Only firm admins/owners
+// may view cross-MR data; tenant plugins scope every source query to the active firm.
+router.get('/sample-stock-exceptions', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
+  try {
+    const [bags, returns, recalls] = await Promise.all([
+      MrSampleBag.find({ qty: { $gt: 0 } }).sort({ updatedAt: 1, _id: 1 }).limit(REPORT_LIMIT + 1)
+        .populate('mrId', 'name code').populate('productId', 'name sku').lean(),
+      MrSampleReturn.find({ status: 'quarantined' }).sort({ returnedAt: 1, _id: 1 }).limit(REPORT_LIMIT + 1)
+        .populate('mrId', 'name code').populate('items.productId', 'name sku').lean(),
+      Recall.find({ status: { $in: ['initiated', 'in_progress'] } }).select('productId batchNo status').limit(REPORT_LIMIT + 1).lean()
+    ]);
+    const truncated = {
+      fieldBags: bags.length > REPORT_LIMIT,
+      quarantinedReturns: returns.length > REPORT_LIMIT,
+      activeRecalls: recalls.length > REPORT_LIMIT
+    };
+    const report = buildMrSampleStockExceptionReport({
+      bags: bags.slice(0, REPORT_LIMIT),
+      returns: returns.slice(0, REPORT_LIMIT),
+      recalls: recalls.slice(0, REPORT_LIMIT),
+      limit: REPORT_LIMIT
+    });
+    res.json({ ...report, truncated, complete: !Object.values(truncated).some(Boolean) });
+  } catch (err) {
+    sendInternalError(err, req, res);
   }
 });
 
