@@ -55,7 +55,7 @@ describe('batch verification QR issuance', () => {
     const result = await createBatchVerificationQr(batch);
 
     expect(result).toMatchObject({
-      status: 'ACTIVE',
+      status: 'PENDING_RELEASE',
       batchNo: 'AY-2026-001',
       verifyUrl: `https://crm.example.test/verify/batch/${token}`,
       qrImageDataUrl: 'data:image/png;base64,QRIMAGE',
@@ -74,6 +74,25 @@ describe('batch verification QR issuance', () => {
       errorCorrectionLevel: 'M',
       width: 320
     }));
+  });
+
+  test('marks the existing QR active only after independent market release', async () => {
+    const releasedBatch = {
+      ...batch,
+      releasedBy: '65a000000000000000000003',
+      releasedAt: new Date('2026-12-01T11:00:00Z')
+    };
+    const token = deriveBatchVerificationToken({
+      firmId: '65a000000000000000000010',
+      batchId: batch._id,
+      secret: 'test-jwt-secret-with-at-least-32-characters'
+    });
+    const tokenHash = hashBatchVerificationToken(token);
+    BatchProduction.findById
+      .mockReturnValueOnce(leanResult({ batchVerification: { tokenHash, issuedAt: new Date() } }))
+      .mockReturnValueOnce(leanResult({ batchVerification: { tokenHash, issuedAt: new Date(), scanCount: 0 } }));
+    const result = await createBatchVerificationQr(releasedBatch);
+    expect(result.status).toBe('ACTIVE');
   });
 
   test('does not issue a BMR QR before completed independent QC signoff', async () => {
