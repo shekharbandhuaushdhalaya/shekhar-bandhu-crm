@@ -175,6 +175,13 @@ function CustomerDetailModal({
   const isCash = !customer.gstin || !customer.gstin.trim();
   const billing = customer.billingAddress || { street: '', city: '', pin: '', state: '' };
   const shipping = customer.shippingAddress || { street: '', city: '', pin: '', state: '' };
+  const customerTimeline = [
+    ...customerOrders.map((row: any) => ({ id: `order-${row._id}`, date: row.createdAt, title: 'Sales order', reference: row.orderNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0) })),
+    ...(customerLedger?.entries || []).map((row: any) => ({ id: `ledger-${row.id}`, date: row.date, title: row.documentType || 'Ledger entry', reference: row.documentNo || '', detail: row.debit > 0 ? 'Debit' : 'Credit', amount: Number(row.debit || row.credit || 0) })),
+    ...customerReturns.map((row: any) => ({ id: `return-${row._id}`, date: row.createdAt, title: 'Sales return', reference: row.returnNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0) })),
+  ].filter((event: any) => event.date && Number.isFinite(new Date(event.date).getTime()))
+    .sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 12);
 
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
@@ -436,6 +443,32 @@ function CustomerDetailModal({
               )}
             </View>
           ) : null}
+
+          <View style={{ marginTop: 20 }}>
+            <View style={styles.infoSectionHeader}>
+              <Text style={styles.infoSectionTitle}>Recent Activity Timeline</Text>
+            </View>
+            {loadingCustomer360 ? (
+              <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+            ) : customerTimeline.length === 0 ? (
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8 }}>No dated customer activity is available in the records you can access.</Text>
+            ) : (
+              <View style={{ marginTop: 8, gap: 10 }}>
+                {customerTimeline.map((event: any) => (
+                  <View key={event.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                    <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: colors.primary }} />
+                    <View style={{ flex: 1, paddingBottom: 9, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                        <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{event.title} · {event.reference}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{new Date(event.date).toLocaleDateString('en-IN')}</Text>
+                      </View>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>{event.detail}{event.amount > 0 ? ` · ₹${event.amount.toLocaleString('en-IN')}` : ''}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
 
           {canViewCustomerReturns ? (
             <View style={{ marginTop: 20 }}>
