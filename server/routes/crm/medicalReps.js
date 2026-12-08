@@ -107,6 +107,9 @@ router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), ide
 router.get('/:id', authorize('mr:view'), async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) return next();
   try {
+    if (!(await verifyMrAccess(req, req.params.id, MedicalRepresentative))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
     const mr = await MedicalRepresentative.findById(req.params.id)
       .populate('reportingTo', 'name email')
       .lean();
@@ -120,6 +123,9 @@ router.get('/:id', authorize('mr:view'), async (req, res, next) => {
 router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.partial()), idempotency, async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (!(await verifyMrAccess(req, req.params.id, MedicalRepresentative))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
     const parsedUpdate = schemas.medicalRepSchema.partial().safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid medical representative update' });
     const mr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(req.params.id));
@@ -149,6 +155,9 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) {
       return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    }
+    if (!(await verifyMrAccess(req, req.params.id, MedicalRepresentative))) {
+      return res.status(403).json({ error: 'Access denied' });
     }
     const mr = await MedicalRepresentative.findById(req.params.id);
     if (!mr) return res.status(404).json({ error: 'MR not found' });
