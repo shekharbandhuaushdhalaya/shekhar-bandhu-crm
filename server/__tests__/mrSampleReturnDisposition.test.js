@@ -1,10 +1,20 @@
 jest.mock('../models/MrSampleReturn', () => ({ findById: jest.fn(), findOneAndUpdate: jest.fn() }));
 jest.mock('../models/User', () => ({ findById: jest.fn() }));
 jest.mock('../models/UserFirm', () => ({ findOne: jest.fn() }));
+jest.mock('../models/InventoryEntry', () => ({ findById: jest.fn() }));
+jest.mock('../models/Product', () => ({ findById: jest.fn() }));
+jest.mock('../models/Recall', () => ({ findOne: jest.fn() }));
+jest.mock('../models/StockLedger', () => ({ create: jest.fn() }));
+jest.mock('../models/BatchProduction', () => ({ findById: jest.fn() }));
 
 const MrSampleReturn = require('../models/MrSampleReturn');
 const User = require('../models/User');
 const UserFirm = require('../models/UserFirm');
+const InventoryEntry = require('../models/InventoryEntry');
+const Product = require('../models/Product');
+const Recall = require('../models/Recall');
+const StockLedger = require('../models/StockLedger');
+const BatchProduction = require('../models/BatchProduction');
 const { disposeMrSampleReturn } = require('../services/mrSampleInventoryService');
 
 const RETURN_ID = '507f1f77bcf86cd799439011';
@@ -98,6 +108,15 @@ describe('MR sample return quality disposition', () => {
       }) } },
       { new: true, session, runValidators: true }
     );
+  });
+
+  test('blocks warehouse re-entry when original source-lot lineage is absent', async () => {
+    existing.items = [{ productId: '507f1f77bcf86cd799439020', qty: 1, condition: 'sealed', sourceAllocations: [] }];
+    await expect(disposeMrSampleReturn({ ...validInput, outcome: 'returned_to_warehouse', method: 'independent_qc_reinspection' }))
+      .rejects.toMatchObject({ code: 'SAMPLE_RETURN_SOURCE_LINEAGE_REQUIRED' });
+    expect(InventoryEntry.findById).not.toHaveBeenCalled();
+    expect(StockLedger.create).not.toHaveBeenCalled();
+    existing.items = undefined;
   });
 
   test('does not permit a second disposition after the record leaves quarantine', async () => {

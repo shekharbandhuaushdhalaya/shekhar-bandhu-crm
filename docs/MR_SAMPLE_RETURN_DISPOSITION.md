@@ -5,8 +5,10 @@
 1. The MR or authorised warehouse operator records a batch-specific return. The transaction decrements only the MR field-bag balance and creates a return record with status `quarantined`. New field-bag allocations retain the exact source inventory-entry and warehouse references, source batch, packing, expiry, manufacturing and cost evidence. Doctor handovers consume and preserve the same source-allocation split.
 2. The return remains outside saleable warehouse inventory. It is visible in the quality queue:
    `GET /api/manufacturing/quarantine/mr-sample-returns`
-3. A user with `quality:approve` may record a terminal destruction disposition:
+3. A user with `quality:approve` may record one terminal disposition:
    `PATCH /api/manufacturing/quarantine/mr-sample-returns/:id/disposition`
+   - `outcome: destroyed` records witnessed destruction; `outcome: returned_to_warehouse` is available only for sealed stock with complete original source-entry lineage and independent QC reinspection.
+   - Re-entry posts an IN ledger movement to the exact original inventory entry/warehouse and updates product stock in the same transaction. It is blocked for recalled/expired lots, unapproved or unreleased source stock, or manufacturing batches without current release evidence.
 4. The disposition requires:
    - a different approver from the original return recorder;
    - a third person who is an active member of the same firm as the request;
@@ -36,7 +38,7 @@ Disposition body:
 ## Safety boundaries
 
 - No returned unit is reintroduced into saleable inventory by this workflow.
-- The only terminal outcome currently supported is witnessed destruction.
+- The terminal outcomes are witnessed destruction or a controlled return to the exact original lot after independent QC reinspection.
 - Legacy field-bag quantities without a complete source-allocation breakdown remain blocked from reusable returns and require controlled physical/source-document reconciliation. The current return workflow still does not reintroduce any returned sample to warehouse stock; independent quality reinspection and a controlled receipt against the original lot are separate acceptance requirements.
 - Expired, recalled or damaged product handling must also follow the organisation's approved quality, recall and waste-disposal procedures. This software workflow is not a compliance certification.
 - Production use requires the organisation's quality owner to approve the destruction SOP and verify evidence retention in staging.

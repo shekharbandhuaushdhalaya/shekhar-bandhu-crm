@@ -12,8 +12,8 @@ const mrSampleReturnSchema = new mongoose.Schema({
   // authorised quality disposition workflow accepts or rejects it.
   status: { type: String, enum: ['quarantined', 'disposed'], default: 'quarantined' },
   disposition: {
-    outcome: { type: String, enum: ['destroyed'] },
-    method: { type: String, enum: ['incineration', 'authorized_waste_contractor', 'other'] },
+    outcome: { type: String, enum: ['destroyed', 'returned_to_warehouse'] },
+    method: { type: String, enum: ['incineration', 'authorized_waste_contractor', 'other', 'independent_qc_reinspection'] },
     reason: { type: String, trim: true, minlength: 10, maxlength: 1000 },
     evidenceRef: { type: String, trim: true, maxlength: 500 },
     disposedAt: { type: Date },

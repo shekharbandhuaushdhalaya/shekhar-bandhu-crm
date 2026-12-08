@@ -363,6 +363,13 @@ A scenario is complete only when:
 - Doctor handovers consume the source allocations FIFO and carry source-entry, warehouse and expiry references into issuance batch allocations.
 - MR returns consume the same source-allocation split and persist it on quarantined return lines; legacy bags without complete source lineage cannot be returned as reusable stock.
 
-**Safety boundary:** Returned samples remain quarantined and are not automatically made saleable. A future quality-controlled re-entry workflow must revalidate source lot status, expiry, recall status, physical seal/condition and independent QC before posting a receipt to the original warehouse lot.
+**Safety boundary:** Returned samples remain quarantined until a quality approver and independent witness complete disposition. A controlled `returned_to_warehouse` disposition is now available only for sealed stock with complete source lineage; it revalidates the original inventory entry, warehouse, packing, expiry, release state, recall state and linked manufacturing batch, then posts the receipt to the exact original lot in the same transaction. Damaged/expired/recalled/untraceable stock remains ineligible for re-entry.
 
 **Verification:** Focused cost/lineage regression and full CI are pending on the resulting commit. Existing field-bag records require source-document reconciliation; this change does not fabricate lineage for historical stock.
+
+
+## Phase 1 — RWA-017: controlled warehouse re-entry for sealed MR sample returns
+
+**Change made:** Extended the existing independent quality disposition to support `returned_to_warehouse` in addition to witnessed destruction. Re-entry requires sealed condition, complete source allocation quantities, exact source inventory-entry/warehouse/batch/packing/expiry evidence, original market release, current manufacturing batch release (where applicable), no matching recall, independent quality approver, a third-party same-firm witness and an evidence reference. The transaction increments the original InventoryEntry and Product stock balances and writes a deterministic IN StockLedger movement against that exact source lot. Legacy or incomplete lineage fails closed. Regression coverage verifies that missing lineage cannot trigger any inventory or ledger mutation.
+
+**Operational acceptance:** The quality owner must approve the physical seal/reinspection SOP, test source-lot re-entry in staging and confirm the warehouse's FEFO selection and ledger balance after the receipt. The feature is not a substitute for physical inspection or owner signoff.
