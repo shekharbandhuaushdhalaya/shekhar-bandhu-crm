@@ -12,7 +12,7 @@ const medicalRepRoutes = require('../routes/crm/medicalReps');
 
 let mongoServer;
 let app;
-let currentUser = { id: 'admin1', role: 'admin', email: 'admin@company.com' };
+let currentUser = { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@company.com' };
 
 describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () => {
   beforeAll(async () => {
@@ -43,7 +43,7 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     await Doctor.deleteMany({});
     await MrDailyLog.deleteMany({});
     await MrVisit.deleteMany({});
-    currentUser = { id: 'admin1', role: 'admin', email: 'admin@company.com' };
+    currentUser = { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@company.com' };
   });
 
   it('assigns doctors to MR with area name & turn day', async () => {
