@@ -8,15 +8,18 @@
 
 Maintain a reliable, accessible CRM and operational workspace for Shekhar Bandhu Aushadhalaya, including sales, customer/vendor management, inventory, manufacturing, quality/compliance, medical-representative workflows, finance and public batch verification.
 
-## Delivery phases
+## Master project delivery phases
 
-| Phase | Focus | Current status |
+The complete project is now organised into three business-outcome phases. The authoritative scope, deliverables, exit criteria and execution order are maintained in [`docs/PROJECT_DELIVERY_ROADMAP.md`](docs/PROJECT_DELIVERY_ROADMAP.md).
+
+| Master phase | Focus | Current status |
 |---|---|---|
-| 1 | Application reliability, UX and performance | Complete — all three GitHub Actions workflows passed on `5bdc05057139e09bd0bf250787ac0ae763263d9d` |
-| 2 | Security, correctness and automated quality gates | Complete — all three GitHub Actions workflows passed on `10b3fb6c68473a22e0e17714016a9402e0ad3575` (204 backend suites / 1,059 tests) |
-| 3 | Operations, deployment validation and release readiness | Repository implementation CI-verified; external deployment/provider/restore evidence pending |
+| 1 — Business Operations Foundation | CRM, MR field operations, sales, procurement, inventory, dispatch, finance and operational controls | **In progress** — existing modules are being audited and hardened against complete real-world workflows |
+| 2 — Manufacturing, Quality and Traceability | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Partially implemented** — QR traceability exists; end-to-end lifecycle validation remains |
+| 3 — Intelligence, Automation and Production Readiness | Management analytics, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | **Later phase** — engineering foundations exist; complete operational evidence remains |
 
-The detailed scope, exit criteria and execution rules are maintained in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). The complete findings and accepted follow-ups are maintained in [`docs/PRODUCTION_READINESS_AUDIT.md`](docs/PRODUCTION_READINESS_AUDIT.md).
+The historical engineering milestones (application reliability, security/correctness, and repository operations work) remain recorded in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). They are groundwork and verification history; they do not replace the master business-outcome phases.
+
 
 ## Real-world operating scenario pass
 
