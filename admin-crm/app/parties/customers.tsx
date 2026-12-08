@@ -361,6 +361,7 @@ function AddEditCustomerModal({
   const canAccessCash = user?.canAccessCash ?? false;
 
   const [customerType, setCustomerType] = useState<'gst' | 'cash'>('gst');
+  const [customerSegment, setCustomerSegment] = useState<'b2c' | 'b2b' | 'doctor'>('b2b');
   const [recordTracking, setRecordTracking] = useState<'invoice_ledger' | 'cash_ledger'>('invoice_ledger');
   const [company, setCompany] = useState('');
   const [contactPerson, setContactPerson] = useState('');
@@ -415,6 +416,7 @@ function AddEditCustomerModal({
   useEffect(() => {
     if (customer) {
       setCustomerType(customer.customerType || 'gst');
+      setCustomerSegment(customer.customerSegment || 'b2b');
       setCompany(customer.company || '');
       setContactPerson(customer.contactPerson || customer.name || '');
       setPhone(customer.phone || '');
@@ -590,7 +592,8 @@ function AddEditCustomerModal({
   };
 
   const handleSave = async () => {
-    const isCash = customerType === 'cash';
+    if (customerSegment === 'doctor') { alert('Doctor profiles are created and approved through the Medical Representative lifecycle.'); return; }
+    const isCash = customerSegment === 'b2c' || customerType === 'cash';
     const primaryName = isCash ? contactPerson.trim() : company.trim();
 
     if (!primaryName) {
@@ -670,9 +673,23 @@ function AddEditCustomerModal({
         />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
-          {canAccessCash && (
+          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Business Segment</Text></View>
+          {customer?.customerSegment === 'doctor' ? (
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 12 }}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
+          ) : (
+            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
+              {([{ value: 'b2c', label: 'B2C · Individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · Business', icon: 'business-outline' }] as const).map(option => (
+                <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? colors.primary + '14' : colors.bg.card }]}>
+                  <Ionicons name={option.icon as any} size={16} color={customerSegment === option.value ? colors.primary : colors.text.muted} />
+                  <Text style={[styles.typeSelectorText, { color: customerSegment === option.value ? colors.primary : colors.text.secondary }]}>{option.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+
+          {customerSegment === 'b2b' && canAccessCash && (
             <>
-              <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Customer Type Selection</Text></View>
+              <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Tax / Billing Registration</Text></View>
 
               <View style={styles.formGroup}>
                 <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
@@ -746,7 +763,7 @@ function AddEditCustomerModal({
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General Profile</Text></View>
 
-          {customerType === 'gst' ? (
+          {customerSegment === 'b2b' && customerType === 'gst' ? (
             <FormField label="Company / Business Name" required error={showErrors && !company.trim() ? 'Company Name is required' : undefined}>
               <View style={styles.formInput}>
                 <Ionicons name="business" size={16} color={colors.text.muted} />
@@ -755,7 +772,7 @@ function AddEditCustomerModal({
             </FormField>
           ) : null}
 
-          <FormField label={customerType === 'cash' ? 'Customer / Contact Name' : 'Contact Person'} required={customerType === 'cash'} error={showErrors && customerType === 'cash' && !contactPerson.trim() ? 'Contact Name is required' : undefined}>
+          <FormField label={customerSegment === 'b2c' || customerType === 'cash' ? 'Customer Name' : 'Contact Person'} required={customerSegment === 'b2c' || customerType === 'cash'} error={showErrors && (customerSegment === 'b2c' || customerType === 'cash') && !contactPerson.trim() ? 'Customer Name is required' : undefined}>
             <View style={styles.formInput}>
               <Ionicons name="person" size={16} color={colors.text.muted} />
               <TextInput style={styles.formInputText} placeholder="e.g. Clark Kent" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
@@ -1528,6 +1545,7 @@ export default function CustomersScreen() {
   }, [params.search]);
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<'gst' | 'cash'>('customers_tab', 'gst');
+  const [customerSegmentFilter, setCustomerSegmentFilter] = useListState<'b2c' | 'b2b' | 'doctor'>('customers_segment', 'b2b');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   // Initial-load flag so DataTable shows its skeleton instead of an empty table.
@@ -1555,7 +1573,7 @@ export default function CustomersScreen() {
     if (page === 1) setListLoading(true);
     else setLoadingMore(true);
     try {
-      const res = await api.getCustomers(debouncedSearch, activeTab, page, limit);
+      const res = await api.getCustomers(debouncedSearch, customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter);
       if (res && res.data) {
         if (page === 1) setCustomers(res.data);
         else setCustomers(prev => {
@@ -1574,9 +1592,9 @@ export default function CustomersScreen() {
       setLoadingMore(false);
       setRefreshing(false);
     }
-  }, [debouncedSearch, activeTab, page]);
+  }, [debouncedSearch, activeTab, page, customerSegmentFilter]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, activeTab]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, activeTab, customerSegmentFilter]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -1715,6 +1733,13 @@ export default function CustomersScreen() {
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
 
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm }}>
+          {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
+            <TouchableOpacity key={item.value} onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: Radius.md, borderWidth: 1, borderColor: customerSegmentFilter === item.value ? colors.primary : colors.border, backgroundColor: customerSegmentFilter === item.value ? colors.primary + '14' : colors.bg.card }}>
+              <Text style={{ ...Typography.caption, fontWeight: '700', color: customerSegmentFilter === item.value ? colors.primary : colors.text.secondary }}>{item.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
         <View style={{ zIndex: 1100, position: 'relative' }}>
           <ListToolbar
             searchValue={search}
@@ -1790,7 +1815,7 @@ export default function CustomersScreen() {
             onRowPress={(c) => { setSelectedCust(c); setLedgerVisible(true); }}
             ListEmptyComponent={
               <EmptyState title={<>
-                No {activeTab === 'gst' ? 'GST' : 'Cash / Unregistered'} customers registered
+                No {customerSegmentFilter === 'b2c' ? 'B2C' : customerSegmentFilter === 'doctor' ? 'Doctor / HCP' : 'B2B'} records registered
               </>} />
             }
           />
