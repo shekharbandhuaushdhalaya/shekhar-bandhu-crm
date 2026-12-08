@@ -1,7 +1,7 @@
 const express = require('express');
 const request = require('supertest');
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Contact = require('../models/Contact');
 const Customer = require('../models/Customer');
@@ -16,7 +16,7 @@ let currentUser = { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin
 
 describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () => {
   beforeAll(async () => {
-    mongoServer = await MongoMemoryServer.create();
+    mongoServer = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     await mongoose.connect(mongoServer.getUri());
 
     app = express();
