@@ -1,3 +1,7 @@
+### Finance reconciliation delivery note — 2026-12-08
+
+The Phase 1 finance work now includes a bounded bank reconciliation review API and explicit manual confirmation of evidence-backed matches. It does not automatically post money or create ledger entries. Scan caps are visible as incomplete results; confirmation is tenant-scoped, transactional, reviewer-attributed and guarded against duplicate payment assignment. API tests cover normal confirmation and key conflict paths. Staging validation with the deployed MongoDB topology and finance-owner acceptance remain exit gates.
+
 # Shekhar Bandhu CRM — Master Five-Phase Improvement Roadmap
 
 **Working branch:** `project/production-readiness`  
