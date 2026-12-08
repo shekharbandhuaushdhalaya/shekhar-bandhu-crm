@@ -8,6 +8,7 @@ const SalesTarget = require('../models/SalesTarget');
 const Invoice = require('../models/Invoice');
 const MrTourPlan = require('../models/MrTourPlan');
 const MrSampleBag = require('../models/MrSampleBag');
+const Doctor = require('../models/Doctor');
 const medicalRepsRouter = require('../routes/crm/medicalReps');
 
 jest.mock('../middleware/authorize', () => ({
@@ -41,6 +42,58 @@ describe('MR Advanced Suite Models & Performance Summary API', () => {
     await MedicalRepresentative.deleteMany({});
     await SalesTarget.deleteMany({});
     await Invoice.deleteMany({});
+    await Doctor.deleteMany({});
+  });
+
+
+  it('requires an auditable reason before a superior assigns doctors', async () => {
+    const mr = await MedicalRepresentative.create({
+      name: 'Assignment Control MR', code: 'MR-ASG-01',
+      email: 'assignment-control@example.com', phone: '9876500091'
+    });
+    const response = await request(app).post('/api/medical-reps/assign-doctors').send({
+      mrId: String(mr._id), doctorIds: []
+    });
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatch(/reason is required/i);
+  });
+
+  it('prevents pending or inactive doctor nominations from bypassing superior approval', async () => {
+    const mr = await MedicalRepresentative.create({
+      name: 'Assignment Approval MR', code: 'MR-ASG-02',
+      email: 'assignment-approval@example.com', phone: '9876500092'
+    });
+    const doctor = await Doctor.create({
+      name: 'Pending Doctor Nomination', approvalStatus: 'pending', isActive: false
+    });
+    const response = await request(app).post('/api/medical-reps/assign-doctors').send({
+      mrId: String(mr._id), doctorIds: [String(doctor._id)], reason: 'Portfolio onboarding'
+    });
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('DOCTOR_APPROVAL_REQUIRED');
+    const unchanged = await Doctor.findById(doctor._id).lean();
+    expect(unchanged.assignedMrId).toBeNull();
+  });
+
+  it('prevents legacy bulk assignment from moving a doctor owned by another MR', async () => {
+    const mr = await MedicalRepresentative.create({
+      name: 'Target Assignment MR', code: 'MR-ASG-03',
+      email: 'target-assignment@example.com', phone: '9876500093'
+    });
+    const owner = await MedicalRepresentative.create({
+      name: 'Current Doctor Owner', code: 'MR-ASG-04',
+      email: 'current-owner@example.com', phone: '9876500094'
+    });
+    const doctor = await Doctor.create({
+      name: 'Assigned Doctor', approvalStatus: 'approved', isActive: true, assignedMrId: owner._id
+    });
+    const response = await request(app).post('/api/medical-reps/assign-doctors').send({
+      mrId: String(mr._id), doctorIds: [String(doctor._id)], reason: 'Territory realignment'
+    });
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('DOCTOR_TRANSFER_REQUIRED');
+    const unchanged = await Doctor.findById(doctor._id).lean();
+    expect(String(unchanged.assignedMrId)).toBe(String(owner._id));
   });
 
   it('validates MrTourPlan creation correctly', () => {
