@@ -56,7 +56,9 @@ The internal-audit creation route accepted auditor IDs without checking active m
 
 The Razorpay webhook inbox now records a processing timestamp and unique attempt token. Failed/received events and processing events older than 15 minutes can be claimed atomically. The token prevents an older worker from overwriting the status of a newer attempt. Payment posting is protected by the tenant-scoped unique gateway transaction ID, so a retried captured payment cannot create a second receipt.
 
-**Verification:** The idempotency and webhook changes passed the required checks on `8013164`; the current branch head is being revalidated. A controlled operator workflow for inspecting and resolving `needs_review` records is still required; do not delete or reset these records without reconciling the corresponding business transaction.
+**Change made:** Added a firm-scoped administrator/owner-only reconciliation API at `/api/system/idempotency-reconciliation`. Operators can inspect a bounded queue and resolve a `needs_review` record only after recording whether the original mutation committed, a substantive reason and a reconciliation reference. The update is conditional on the record still being `needs_review`, so competing operators cannot resolve it twice. The original key moves to a permanent `resolved_committed` or `resolved_not_committed` state and is never replayed; callers must use the recorded business reference or create a new idempotency key only after confirming no effect. Fingerprints and stored response payloads are not exposed by the queue. A compound firm/status/review-time index supports the queue.
+
+**Verification:** PR #132 passed backend ESLint/Jest, frontend typecheck/unit tests/web export, CodeQL, dependency audits and Gitleaks. Production-like crash-window testing and operator UAT remain required.
 
 ### RWA-004 — Gateway verification needed provider-side capture and exact amount evidence
 
