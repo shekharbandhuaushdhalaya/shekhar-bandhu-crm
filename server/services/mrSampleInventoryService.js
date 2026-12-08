@@ -130,7 +130,11 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
       let remaining = qty;
       for (const entry of entries) {
         if (remaining <= 1e-9) break;
-        const take = Math.min(remaining, Number(entry.qtyBoxes || 0));
+        const entryQty = Number(entry.qtyBoxes || 0);
+        if (!Number.isInteger(entryQty)) {
+          throw sampleError('SAMPLE_STOCK_QUANTITY_INVALID', 'Fractional warehouse sample stock must be reconciled before allocation');
+        }
+        const take = Math.min(remaining, entryQty);
         if (!(take > 0)) continue;
         entry.qtyBoxes = Number(entry.qtyBoxes || 0) - take;
         await entry.save({ session });
@@ -199,8 +203,12 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
     let remaining = qty;
     for (const bag of bags) {
       if (remaining <= 1e-9) break;
-      const take = Math.min(remaining, Number(bag.qty || 0));
-      bag.qty = Number(bag.qty || 0) - take;
+      const bagQty = Number(bag.qty || 0);
+      if (!Number.isInteger(bagQty)) {
+        throw sampleError('MR_SAMPLE_STOCK_QUANTITY_INVALID', 'Fractional MR field-bag stock must be reconciled before doctor handover');
+      }
+      const take = Math.min(remaining, bagQty);
+      bag.qty = bagQty - take;
       await bag.save({ session });
       allocations.push({
         productId: String(sample.productId),
