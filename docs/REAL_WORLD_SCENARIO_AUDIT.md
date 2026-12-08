@@ -260,7 +260,12 @@ A scenario is complete only when:
 **Limitations:** This is a currency-separation safeguard, not an FX accounting feature. Any converted reporting must use an approved rate source, rate date, rounding policy and audit trail.
 
 
-### RWA-018 — MR field-stock expiry and recall screening
+### RWA-018 — MR field-stock expiry and recall screeningRWA-018 — MR field-stock expiry and recall screening
+
+### RWA-019 — MR sample custody exception queue
+- Organization admins/owners can review a bounded, firm-scoped exception queue for active recalled product+batch pairs, expired/near-expiry stock, missing expiry, missing batch lineage and quarantined sample returns.
+- Cross-MR visibility is protected by the organization-scope guard; ordinary MR/superior access remains limited to the existing MR-specific endpoints.
+- Quarantined returns are reported separately and are never presented as usable stock. Each source is capped and the response marks truncation rather than implying completeness.
 
 **Risk:** MR field bags previously treated missing expiry dates as eligible for doctor handover, and recall screening matched only batch number. Unknown-expiry stock could therefore be distributed without verified shelf-life evidence, while a batch label reused by another product could cause an unrelated recall match.
 
