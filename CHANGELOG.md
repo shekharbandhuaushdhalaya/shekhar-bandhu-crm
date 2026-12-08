@@ -177,5 +177,8 @@ All notable changes to this project are documented here. This project uses the K
 - Prevented ordinary field users from bypassing doctor approval through the legacy doctor-create endpoint; protected doctor-book assignment from generic doctor edits.
 - Added superior-controlled MR territory/reporting/doctor-book transfers with territory propagation, explicit retain/reassign/unassign operations, effective-dated assignment history and transactional audit records.
 - Extended MR data access to configured reporting superiors and scoped doctor list, detail, matrix and event endpoints to the user's assigned doctor book.
-- Added unified B2C, B2B and Doctor/HCP customer segments, B2B account subtypes, linked HCP directory profiles and distinct UI filters. HCP profiles remain separate from financial debtor workflows.
+- Added unified B2C, B2B and Doctor/HCP customer segments, B2B account subtypes, linked HCP directory profiles and distinct UI filters. HCP profiles use non-credit cash tracking defaults and remain separate from trade-credit debtor workflows.
+- Blocked generic customer create/update/delete and portal-access routes from bypassing or mutating the Doctor/HCP approval lifecycle.
+- Preserved superior access to inactive-MR portfolios for doctor-book and sample handover; tightened territory changes so managers cannot operate outside explicitly assigned territory scope.
+- Corrected transactional doctor assignment to retain Mongoose documents through the audit-backed save operation.
 - Added regression tests for governance model contracts and multi-level superior access. Current CI and staging UAT are pending; no claim of production readiness is made.
