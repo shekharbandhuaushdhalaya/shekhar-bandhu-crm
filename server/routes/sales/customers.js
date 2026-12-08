@@ -48,16 +48,18 @@ router.get('/', authorize('customer:view'), async (req, res) => {
     const safeSearch = (search || '').trim();
     if (safeSearch) {
       // $text receives only a validated scalar; request data never controls MongoDB operators or query structure.
-      filter.$text = { $search: safeSearch };
+      filter.$text = mongoose.trusted({ $search: safeSearch });
     }
-    if (segment && segment !== 'all') filter.customerSegment = segment === 'b2b' ? { $in: ['b2b', null] } : segment;
+    if (segment && segment !== 'all') filter.customerSegment = segment === 'b2b' ? mongoose.trusted({ $in: ['b2b', null] }) : segment;
     if (mode === 'cash') {
-      filter.$or = filter.$or ? [{ $and: [{ $or: filter.$or }, { gstin: { $in: [null, ''] } }] }] : [{ gstin: { $in: [null, ''] } }];
+      filter.gstin = mongoose.trusted({ $in: [null, ''] });
     } else if (mode === 'gst') {
-      filter.gstin = { $nin: [null, ''] };
+      filter.gstin = mongoose.trusted({ $nin: [null, ''] });
     }
 
-    let query = Customer.find(filter).sort({ createdAt: -1 });
+    // Mongoose sanitizes any untrusted nested filter values; only the explicit server-authored operators above are marked trusted.
+    const safeFilter = mongoose.sanitizeFilter(filter);
+    let query = Customer.find(safeFilter).sort({ createdAt: -1 });
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     const customers = await query.lean();
     const sanitized = customers.map(c => {
@@ -65,7 +67,7 @@ router.get('/', authorize('customer:view'), async (req, res) => {
       return c;
     });
     if (hasPagination) {
-      const total = await Customer.countDocuments(filter);
+      const total = await Customer.countDocuments(safeFilter);
       return res.json({ data: sanitized, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
     }
     res.json(sanitized);
