@@ -2189,6 +2189,10 @@ class ApiClient {
   }
 
   // ─── MR API Methods ───
+  async transferMedicalRep(mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/mrs/${mrId}/transfer`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-transfer-${mrId}`) }, body: JSON.stringify(data) });
+    return res.json();
+  }
   async getMRs(search?: string, active?: string, page?: number, limit?: number): Promise<MedicalRepresentative[] | { items: MedicalRepresentative[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
