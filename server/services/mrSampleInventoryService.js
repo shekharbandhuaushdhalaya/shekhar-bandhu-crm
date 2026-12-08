@@ -16,6 +16,10 @@ async function reserveDoctorMonthlySampleQuota({ doctorId, visitDate, requestedQ
     throw sampleError('INVALID_SAMPLE_QUOTA_RESERVATION', 'Valid doctor, visit date, sample quantity, quota and transaction session are required');
   }
 
+  if (requestedQty > monthlyQuota) {
+    throw sampleError('SAMPLE_MONTHLY_QUOTA_EXCEEDED', 'The doctor monthly sample quota would be exceeded; no samples were consumed');
+  }
+
   const periodKey = `y${visitDate.getFullYear()}${String(visitDate.getMonth() + 1).padStart(2, '0')}`;
   const usagePath = `sampleQuotaUsage.${periodKey}`;
   const updatedDoctor = await Doctor.findOneAndUpdate(
