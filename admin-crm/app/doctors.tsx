@@ -200,8 +200,8 @@ export default function DoctorsScreen() {
   };
 
   useEffect(() => {
-    loadMRs();
-  }, [loadMRs]);
+    if (isOrgAdmin) loadMRs();
+  }, [loadMRs, isOrgAdmin]);
 
   useEffect(() => {
     if (activeTab === 'directory') {
