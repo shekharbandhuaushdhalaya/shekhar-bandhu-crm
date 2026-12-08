@@ -649,6 +649,9 @@ router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(M
     if (req.io) req.io.emit('medrep_updated', { type: 'visit_cancelled', visitId: visit._id });
     res.json({ message: 'Visit cancelled; audit history retained', visit });
   } catch (err) {
+    if (['VISIT_ALREADY_CANCELLED', 'SAMPLE_RETURN_REQUIRED'].includes(err.code)) {
+      return res.status(409).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
