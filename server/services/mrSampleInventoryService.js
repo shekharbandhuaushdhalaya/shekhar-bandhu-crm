@@ -1,5 +1,6 @@
 const MrSampleBag = require('../models/MrSampleBag');
 const Doctor = require('../models/Doctor');
+const MrVisit = require('../models/MrVisit');
 const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
 const Warehouse = require('../models/Warehouse');
@@ -8,7 +9,7 @@ const { withTransaction } = require('../utils/withTransaction');
 
 function sampleError(code, message) { const e = new Error(message); e.code = code; return e; }
 
-async function reserveDoctorMonthlySampleQuota({ doctorId, visitDate, requestedQty, monthlyQuota, session }) {
+async function reserveDoctorMonthlySampleQuota({ doctorId, doctorName = '', visitDate, requestedQty, monthlyQuota, session }) {
   if (typeof doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(doctorId) ||
       !(visitDate instanceof Date) || Number.isNaN(visitDate.getTime()) ||
       !Number.isFinite(requestedQty) || requestedQty <= 0 ||
@@ -22,6 +23,36 @@ async function reserveDoctorMonthlySampleQuota({ doctorId, visitDate, requestedQ
 
   const periodKey = `y${visitDate.getFullYear()}${String(visitDate.getMonth() + 1).padStart(2, '0')}`;
   const usagePath = `sampleQuotaUsage.${periodKey}`;
+  const doctorUsage = await Doctor.findById(doctorId).select(usagePath).session(session).lean();
+  if (!doctorUsage) throw sampleError('SAMPLE_DOCTOR_NOT_FOUND', 'Doctor record not found for monthly sample quota reservation');
+
+  const existingUsage = doctorUsage.sampleQuotaUsage?.get?.(periodKey) ?? doctorUsage.sampleQuotaUsage?.[periodKey];
+  if (existingUsage === undefined || existingUsage === null) {
+    const startOfMonth = new Date(visitDate.getFullYear(), visitDate.getMonth(), 1);
+    const startOfNextMonth = new Date(visitDate.getFullYear(), visitDate.getMonth() + 1, 1);
+    const legacyFilter = {
+      date: { $gte: startOfMonth, $lt: startOfNextMonth },
+      $or: [
+        { doctorId: { $eq: doctorId } },
+        ...(typeof doctorName === 'string' && doctorName.trim()
+          ? [{ doctorName: { $eq: doctorName.trim() } }]
+          : [])
+      ]
+    };
+    const legacyVisits = await MrVisit.find(legacyFilter).select('sampleDetails').session(session).lean();
+    const legacyUsedQty = legacyVisits.reduce((total, visit) =>
+      total + (visit.sampleDetails || []).reduce((sum, sample) => sum + (Number(sample.qty) || 0), 0), 0);
+
+    // Seed the usage counter once from historical visits created before this
+    // counter existed. The conditional write makes concurrent first reservations
+    // converge on one baseline; the transaction retries on a competing write.
+    await Doctor.updateOne(
+      { _id: { $eq: doctorId }, [usagePath]: { $exists: false } },
+      { $set: { [usagePath]: legacyUsedQty } },
+      { session, runValidators: true }
+    );
+  }
+
   const updatedDoctor = await Doctor.findOneAndUpdate(
     {
       _id: { $eq: doctorId },
