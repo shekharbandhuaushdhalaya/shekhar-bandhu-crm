@@ -45,19 +45,22 @@ describe('MR invoiced sales attribution', () => {
       endDate
     });
 
-    expect(summary.get(MR_A)).toEqual({
+    expect(summary.get(MR_A)).toMatchObject({
       grossInvoicedSales: 1000,
       creditNoteValue: 100,
       netInvoicedSales: 900,
       invoiceCount: 1,
-      creditNoteCount: 1
+      creditNoteCount: 1,
+      currency: 'INR',
+      currencyBreakdown: { INR: { grossInvoicedSales: 1000, creditNoteValue: 100, netInvoicedSales: 900, invoiceCount: 1, creditNoteCount: 1 } }
     });
-    expect(summary.get(MR_B)).toEqual({
+    expect(summary.get(MR_B)).toMatchObject({
       grossInvoicedSales: 500,
       creditNoteValue: 50,
       netInvoicedSales: 450,
       invoiceCount: 1,
-      creditNoteCount: 1
+      creditNoteCount: 1,
+      currency: 'INR'
     });
 
     const invoiceFilter = Invoice.find.mock.calls[0][0];
@@ -73,6 +76,33 @@ describe('MR invoiced sales attribution', () => {
       status: 'finalized',
       date: { $gte: startDate, $lte: endDate }
     }));
+  });
+
+  test('keeps foreign-currency MR invoices and their credits separate from INR KPIs', async () => {
+    Invoice.find.mockImplementation(filter => leanQuery(filter._id?.$in
+      ? [{ _id: INVOICE_A, mrId: MR_A, currency: 'USD' }]
+      : [
+          { _id: INVOICE_A, mrId: MR_A, amount: 100, currency: 'USD' },
+          { _id: INVOICE_B, mrId: MR_A, amount: 2000, currency: 'INR' }
+        ]));
+    CreditNote.find.mockReturnValue(leanQuery([
+      { invoiceId: INVOICE_A, totalAmount: 10 },
+      { invoiceId: INVOICE_B, totalAmount: 200 }
+    ]));
+
+    const summary = await getMRInvoicedSalesSummary({ mrIds: [MR_A] });
+    expect(summary.get(MR_A)).toMatchObject({
+      grossInvoicedSales: 2000,
+      creditNoteValue: 200,
+      netInvoicedSales: 1800,
+      invoiceCount: 1,
+      creditNoteCount: 1,
+      currency: 'INR',
+      currencyBreakdown: {
+        INR: { grossInvoicedSales: 2000, creditNoteValue: 200, netInvoicedSales: 1800 },
+        USD: { grossInvoicedSales: 100, creditNoteValue: 10, netInvoicedSales: 90, invoiceCount: 1, creditNoteCount: 1 }
+      }
+    });
   });
 
   test('returns an empty result without querying when no MR identifiers are supplied', async () => {
