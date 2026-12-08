@@ -142,7 +142,7 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 - Ensure controlled documents have versions, effective dates, review/approval history and obsolete-document controls.
 - Map configurable records and controls to requirements confirmed by the organisation's quality/regulatory personnel.
 
-### Phase 4 exit criteria
+### Phase 3 exit criteria
 - A representative batch can be followed from approved BOM and raw-material lots through BMR, QC, QA release, finished stock, dispatch and consumer QR verification.
 - Invalid, expired, recalled, quarantined and unreleased materials/batches are blocked at every relevant transition.
 - Every controlled transition has authorised actor, timestamp, reason and immutable/reversal evidence.
@@ -190,7 +190,7 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 - Publish user guides, support/escalation ownership, release notes and incident procedures.
 - Obtain business, security, operations and quality sign-off before production release.
 
-### Phase 3 exit criteria
+### Phase 4 exit criteria
 - Management KPIs reconcile to underlying operational and financial records.
 - Forecasts and automated actions disclose assumptions, ownership and audit history.
 - Performance and accessibility targets are measured and accepted.
