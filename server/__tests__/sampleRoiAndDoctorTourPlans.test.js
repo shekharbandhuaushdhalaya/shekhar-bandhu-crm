@@ -104,7 +104,8 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
     expect(getRes.status).toBe(403);
     expect(putRes.status).toBe(403);
     expect(deleteRes.status).toBe(403);
-    expect(MedicalRepresentative.findById).not.toHaveBeenCalled();
+    // The scope guard performs a read-only reporting-line lookup before denying access.
+    expect(MedicalRepresentative.findById).toHaveBeenCalledTimes(3);
   });
 
   describe('3a. Sample Issuance Log', () => {
