@@ -26,7 +26,7 @@ const { getHaversineDistanceInMeters, getMRInvoicedSalesSummary, compileMRDailyC
 const { safeEscapeRegex, sendWhatsAppNotification } = require('../../utils/whatsappService');
 const config = require('../../src/config');
 const { withTransaction } = require('../../utils/withTransaction');
-const { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota } = require('../../services/mrSampleInventoryService');
+const { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, recordMrSampleIssuances } = require('../../services/mrSampleInventoryService');
 const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const idempotency = require('../../middleware/idempotency');
 const MrSampleOtp = require('../../models/MrSampleOtp');
@@ -1400,16 +1400,16 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
       });
       const consumed = await consumeSamplesFromMr({ mrId, sampleDetails: [{ productId, qty: qtyVal, batchNo }], session });
       const prod = await Product.findOne({ _id: { $eq: productId } }).session(session).lean();
-      // A field handover is not a cost source. Do not accept a caller-supplied
-      // cost or substitute the product's selling price/MRP for actual sample COGS.
-      // Until source-batch cost is carried through the MR bag, keep ROI incomplete.
-      const [created] = await MrSampleIssuance.create([{
-        mrId, doctorId, productId, qty: qtyVal, unitCost: 0, date: visitDate,
-        batchAllocations: consumed.allocations.map(({ batchNo: allocatedBatchNo, qty: allocatedQty }) => ({
-          batchNo: allocatedBatchNo,
-          qty: allocatedQty
-        }))
-      }], { session });
+      // COGS is derived only from explicit source InventoryEntry purchase-rate basis
+      // carried through the MR field bag. Unknown legacy source costs remain unavailable;
+      // never substitute the product's selling price or MRP for actual sample COGS.
+      const [created] = await recordMrSampleIssuances({
+        mrId,
+        doctorId,
+        date: visitDate,
+        allocations: consumed.allocations,
+        session
+      });
 
       const SampleConversion = require('../../models/SampleConversion');
       const mrObj = req.body.mrName ? null : await MedicalRepresentative.findOne({ _id: { $eq: mrId } }).session(session).lean();
