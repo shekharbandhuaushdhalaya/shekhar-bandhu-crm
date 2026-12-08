@@ -412,14 +412,30 @@ async function calculateMRProfitability(mrId, month, year) {
   const creditNoteValue = [...salesByMr.values()].reduce((sum, row) => sum + row.creditNoteValue, 0);
   const netInvoicedSales = [...salesByMr.values()].reduce((sum, row) => sum + row.netInvoicedSales, 0);
   const totalApprovedExpenses = expenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
-  const hasSampleHandovers = visits.some(visit =>
+  const sampleVisits = visits.filter(visit =>
     (visit.sampleDetails || []).some(sample => Number(sample.qty || 0) > 0)
   );
-  const hasUncostedIssuances = sampleIssuances.some(issuance => !(Number(issuance.unitCost) > 0));
-  const totalSampleCost = hasSampleHandovers || hasUncostedIssuances
+  const issuedQtyByVisitProduct = new Map();
+  for (const issuance of sampleIssuances) {
+    if (!issuance.visitId) continue;
+    const key = `${String(issuance.visitId)}:${String(issuance.productId)}`;
+    issuedQtyByVisitProduct.set(key, (issuedQtyByVisitProduct.get(key) || 0) + Number(issuance.qty || 0));
+  }
+  const hasUnrecordedVisitHandovers = sampleVisits.some(visit =>
+    (visit.sampleDetails || []).some(sample => {
+      const requestedQty = Number(sample.qty || 0);
+      if (!(requestedQty > 0)) return false;
+      const key = `${String(visit._id)}:${String(sample.productId)}`;
+      return (issuedQtyByVisitProduct.get(key) || 0) < requestedQty;
+    })
+  );
+  const hasUncostedIssuances = sampleIssuances.some(issuance =>
+    issuance.costStatus !== 'verified' || !(Number(issuance.unitCost) > 0)
+  );
+  const totalSampleCost = hasUnrecordedVisitHandovers || hasUncostedIssuances
     ? null
     : Number(sampleIssuances.reduce((sum, issuance) => sum + (Number(issuance.qty || 0) * Number(issuance.unitCost || 0)), 0).toFixed(2));
-  const sampleCostStatus = hasSampleHandovers
+  const sampleCostStatus = hasUnrecordedVisitHandovers
     ? 'visit_handover_cost_not_recorded'
     : hasUncostedIssuances
       ? 'sample_issuance_unit_cost_missing'
