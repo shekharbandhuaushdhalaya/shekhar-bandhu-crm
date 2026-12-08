@@ -2181,37 +2181,52 @@ router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), requ
   }
 });
 
-// GET /api/medical-reps/:mrId/sales-performance — MR sales order ledger, commissions & target progress
+// GET /api/medical-reps/:mrId/sales-performance — order enquiries, posted invoices and configured target progress
 router.get('/:mrId/sales-performance', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
     const Order = require('../../models/Order');
-    const SalesTarget = require('../../models/SalesTarget');
     const mrId = req.params.mrId;
-
-    const orders = await Order.find({ mrId }).sort({ createdAt: -1 }).lean();
-    const totalSalesBooked = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
-    const totalCommissionEarned = orders.reduce((sum, o) => sum + (o.commissionAmount || 0), 0);
+    const mr = await MedicalRepresentative.findById(mrId).lean();
+    if (!mr) return res.status(404).json({ error: 'Medical representative not found' });
 
     const now = new Date();
     const month = now.getMonth() + 1;
     const year = now.getFullYear();
-    const targetDoc = await SalesTarget.findOne({ agentId: mrId, month, year }).lean();
-
-    const targetAmount = targetDoc ? targetDoc.targetAmount : 100000;
-    const achievedAmount = targetDoc ? (targetDoc.achievedAmount || totalSalesBooked) : totalSalesBooked;
-    const achievementPercentage = targetAmount > 0 ? Number(((achievedAmount / targetAmount) * 100).toFixed(1)) : 100;
+    const startDate = new Date(year, month - 1, 1, 0, 0, 0, 0);
+    const endDate = new Date(year, month, 0, 23, 59, 59, 999);
+    const [orders, salesByMr] = await Promise.all([
+      Order.find({ mrId: { $eq: mrId } }).sort({ createdAt: -1 }).limit(100).lean(),
+      getMRInvoicedSalesSummary({ mrIds: [mrId], startDate, endDate })
+    ]);
+    const sales = salesByMr.get(String(mrId)) || {
+      grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0
+    };
+    const configuredTarget = Number(mr.targetConfig?.sales || mr.monthlyTarget || 0);
+    const targetAmount = configuredTarget > 0 ? configuredTarget : null;
+    const approvedOrders = orders.filter(order =>
+      order.approvalStatus === 'approved' && !['cancelled', 'rejected', 'draft'].includes(order.status)
+    );
 
     res.json({
       mrId,
-      totalOrdersBooked: orders.length,
-      totalSalesBooked,
-      totalCommissionEarned,
+      totalOrdersBooked: approvedOrders.length,
+      orderEnquiryValue: approvedOrders.reduce((sum, order) => sum + Number(order.totalAmount || 0), 0),
+      totalSalesBooked: sales.netInvoicedSales,
+      grossInvoicedSales: sales.grossInvoicedSales,
+      creditNoteValue: sales.creditNoteValue,
+      invoiceCount: sales.invoiceCount,
+      creditNoteCount: sales.creditNoteCount,
+      totalCommissionEarned: null,
+      commissionStatus: 'policy_not_configured',
+      salesMetric: 'net_invoiced_sales',
       monthlyTarget: {
         month,
         year,
         targetAmount,
-        achievedAmount,
-        achievementPercentage
+        achievedAmount: sales.netInvoicedSales,
+        achievementPercentage: targetAmount
+          ? Number(((sales.netInvoicedSales / targetAmount) * 100).toFixed(1))
+          : null
       },
       orders
     });
