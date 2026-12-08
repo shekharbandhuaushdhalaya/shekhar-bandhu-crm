@@ -104,26 +104,26 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
   describe('Feature 3: Digital Sample Handover E-Sign & WhatsApp Acknowledgment', () => {
     test('POST /api/medical-reps/visits/:visitId/send-sample-ack-whatsapp dispatches 1-tap link', async () => {
       MrVisit.findById.mockResolvedValue({
-        _id: 'visit_123',
+        _id: '507f1f77bcf86cd799439123',
         doctorName: 'R. K. Pandey',
         phone: '9876543210',
         sampleDetails: [{ name: 'Chyawanprash Special', qty: 2 }]
       });
 
       const res = await request(app)
-        .post('/api/medical-reps/visits/visit_123/send-sample-ack-whatsapp')
+        .post('/api/medical-reps/visits/507f1f77bcf86cd799439123/send-sample-ack-whatsapp')
         .send({ doctorPhone: '9876543210' });
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.status).toBe('dispatched');
-      expect(res.body.ackUrl).toContain('visitId=visit_123');
+      expect(res.body.ackUrl).toContain('visitId=507f1f77bcf86cd799439123');
     });
 
     test('POST /api/medical-reps/visits/:visitId/acknowledge-samples updates digital sample confirmation', async () => {
       const mockSave = jest.fn().mockResolvedValue(true);
       const mockVisit = {
-        _id: 'visit_123',
+        _id: '507f1f77bcf86cd799439123',
         doctorName: 'R. K. Pandey',
         sampleAcknowledged: false,
         save: mockSave
@@ -131,7 +131,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       MrVisit.findById.mockResolvedValue(mockVisit);
 
       const res = await request(app)
-        .post('/api/medical-reps/visits/visit_123/acknowledge-samples')
+        .post('/api/medical-reps/visits/507f1f77bcf86cd799439123/acknowledge-samples')
         .send({ doctorSignature: 'data:image/png;base64,sampleSig' });
 
       expect(res.status).toBe(200);
