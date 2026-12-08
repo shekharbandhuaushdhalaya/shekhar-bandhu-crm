@@ -23,6 +23,25 @@ function getInventoryEntryUnitCostPerBox(entry) {
   return null;
 }
 
+function mergeBagUnitCost({ previousQty, previousUnitCostPerBox, previousCostStatus, incomingQty, incomingUnitCostPerBox }) {
+  const oldQty = Number(previousQty || 0);
+  const addQty = Number(incomingQty || 0);
+  const incomingCost = Number(incomingUnitCostPerBox || 0);
+  if (!Number.isInteger(addQty) || addQty < 1) return { unitCostPerBox: 0, costStatus: 'missing' };
+  if (oldQty <= 0) {
+    return incomingCost > 0
+      ? { unitCostPerBox: incomingCost, costStatus: 'verified' }
+      : { unitCostPerBox: 0, costStatus: 'missing' };
+  }
+  if (previousCostStatus === 'verified' && Number(previousUnitCostPerBox) > 0 && incomingCost > 0) {
+    return {
+      unitCostPerBox: Number(((oldQty * Number(previousUnitCostPerBox) + addQty * incomingCost) / (oldQty + addQty)).toFixed(6)),
+      costStatus: 'verified'
+    };
+  }
+  return { unitCostPerBox: 0, costStatus: 'missing' };
+}
+
 function calculateWeightedSampleCost(allocations) {
   if (!Array.isArray(allocations) || allocations.length === 0 ||
       allocations.some(item => item.costStatus !== 'verified' || !Number.isFinite(Number(item.unitCostPerBox)) || Number(item.unitCostPerBox) <= 0 ||
@@ -212,15 +231,15 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
         if (!bag) bag = new MrSampleBag({ mrId, productId: product._id, batchNo: entry.batchNo || '', qty: 0 });
         const previousQty = Number(bag.qty || 0);
         const incomingUnitCost = getInventoryEntryUnitCostPerBox(entry);
-        if (previousQty <= 0) {
-          bag.unitCostPerBox = incomingUnitCost || 0;
-          bag.costStatus = incomingUnitCost ? 'verified' : 'missing';
-        } else if (bag.costStatus === 'verified' && incomingUnitCost) {
-          bag.unitCostPerBox = Number(((previousQty * Number(bag.unitCostPerBox || 0) + take * incomingUnitCost) / (previousQty + take)).toFixed(6));
-        } else {
-          bag.unitCostPerBox = 0;
-          bag.costStatus = 'missing';
-        }
+        const mergedCost = mergeBagUnitCost({
+          previousQty,
+          previousUnitCostPerBox: bag.unitCostPerBox,
+          previousCostStatus: bag.costStatus,
+          incomingQty: take,
+          incomingUnitCostPerBox: incomingUnitCost
+        });
+        bag.unitCostPerBox = mergedCost.unitCostPerBox;
+        bag.costStatus = mergedCost.costStatus;
         bag.qty = previousQty + take;
         bag.expiryDate = entry.expiryDate || bag.expiryDate || null;
         bag.allocatedBy = actorId || null;
@@ -426,4 +445,4 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
   return disposed;
 }
 
-module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn, getInventoryEntryUnitCostPerBox, calculateWeightedSampleCost, recordMrSampleIssuances };
+module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn, getInventoryEntryUnitCostPerBox, mergeBagUnitCost, calculateWeightedSampleCost, recordMrSampleIssuances };
