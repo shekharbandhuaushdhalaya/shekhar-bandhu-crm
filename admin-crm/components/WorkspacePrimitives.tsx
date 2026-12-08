@@ -4,7 +4,7 @@ import { WorkspaceButton } from './WorkspaceButton';
 import { Skeleton } from './Skeleton';
 export { WorkspaceButton } from './WorkspaceButton';
 export { WorkspaceTransition } from './WorkspaceTransition';
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useCallback, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, ViewStyle, useWindowDimensions, StyleProp, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -40,21 +40,72 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
 export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessibilityLabel = 'Workspace navigation' }: { tabs: { id: T; label: string; icon?: keyof typeof Ionicons.glyphMap; badge?: number }[]; value: T; onChange: (id: T) => void; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const scrollRef = useRef<ScrollView>(null);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [contentWidth, setContentWidth] = useState(0);
+  const [scrollOffset, setScrollOffset] = useState(0);
+  const maxOffset = Math.max(0, contentWidth - viewportWidth);
+  const canScrollLeft = scrollOffset > 2;
+  const canScrollRight = scrollOffset < maxOffset - 2;
+  const updateMetrics = useCallback((offset: number) => {
+    setScrollOffset(Math.max(0, Math.min(offset, maxOffset)));
+  }, [maxOffset]);
+  const scrollByPage = (direction: -1 | 1) => {
+    const distance = Math.max(180, viewportWidth * 0.7);
+    const nextOffset = Math.max(0, Math.min(scrollOffset + direction * distance, maxOffset));
+    scrollRef.current?.scrollTo({ x: nextOffset, animated: true });
+    updateMetrics(nextOffset);
+  };
+
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScrollView} contentContainerStyle={styles.tabs} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
-      {tabs.map((tab) => {
-        const active = tab.id === value;
-        return (
-          <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
-            {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={16} color={active ? colors.primary : colors.text.muted} /> : null}
-            <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
-            {typeof tab.badge === 'number' && tab.badge > 0 ? (
-              <View style={[styles.tabBadge, active && styles.tabBadgeActive]}><Text style={[styles.tabBadgeText, active && styles.tabBadgeTextActive]}>{tab.badge}</Text></View>
-            ) : null}
-          </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
+    <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%' }}>
+      {canScrollLeft ? (
+        <TouchableOpacity
+          onPress={() => scrollByPage(-1)}
+          style={{ width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.bg.secondary }}
+          accessibilityRole="button"
+          accessibilityLabel="Scroll navigation tabs left"
+        >
+          <Ionicons name="chevron-back" size={18} color={colors.text.secondary} />
+        </TouchableOpacity>
+      ) : null}
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={[styles.tabsScrollView, { flex: 1, minWidth: 0 }]}
+        contentContainerStyle={styles.tabs}
+        accessibilityRole="tablist"
+        accessibilityLabel={accessibilityLabel}
+        onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
+        onContentSizeChange={(width) => setContentWidth(width)}
+        onScroll={(event) => setScrollOffset(event.nativeEvent.contentOffset.x)}
+        scrollEventThrottle={16}
+      >
+        {tabs.map((tab) => {
+          const active = tab.id === value;
+          return (
+            <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
+              {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={16} color={active ? colors.primary : colors.text.muted} /> : null}
+              <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
+              {typeof tab.badge === 'number' && tab.badge > 0 ? (
+                <View style={[styles.tabBadge, active && styles.tabBadgeActive]}><Text style={[styles.tabBadgeText, active && styles.tabBadgeTextActive]}>{tab.badge}</Text></View>
+              ) : null}
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+      {canScrollRight ? (
+        <TouchableOpacity
+          onPress={() => scrollByPage(1)}
+          style={{ width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary }}
+          accessibilityRole="button"
+          accessibilityLabel="Scroll navigation tabs right"
+        >
+          <Ionicons name="chevron-forward" size={18} color={colors.text.secondary} />
+        </TouchableOpacity>
+      ) : null}
+    </View>
   );
 }
 
