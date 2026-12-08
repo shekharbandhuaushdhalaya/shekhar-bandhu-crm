@@ -14,6 +14,8 @@ All notable changes to this project are documented here. This project uses the K
 - Replaced destructive visit and pending-expense deletion with reasoned cancellation records; visits with sample handovers cannot be cancelled until sample reconciliation is complete.
 - Made visit sample handovers immutable through ordinary edits and added expense submitter identity, maker-checker approval and optimistic review-state checks.
 - Excluded cancelled visits and unapproved expenses from selected operational reporting totals; approved expense deletion now requires a controlled reversal.
+- Visit cancellation now updates the visit and reverses its PJP target/adherence in the same transaction, unless another active same-doctor visit still satisfies that target.
+- Unified the legacy MR analytics leaderboard with invoice-backed sales and cancellation-aware field metrics.
 
 ### Medical Representative sample quota integrity
 - Replaced read-before-write monthly sample quota checks with an atomic tenant-scoped monthly reservation inside the visit/sample-consumption transaction.
