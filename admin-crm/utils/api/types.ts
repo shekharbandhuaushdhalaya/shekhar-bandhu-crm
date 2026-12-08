@@ -1121,7 +1121,12 @@ export type MrExpense = {
   latitude?: number;
   longitude?: number;
   location?: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  createdBy?: string | null;
+  createdByName?: string;
+  cancelledBy?: string | null;
+  cancelledAt?: string | null;
+  cancellationReason?: string;
   approvedBy?: { _id: string; name?: string } | null;
   approvedAt?: string;
   rejectionReason?: string;
