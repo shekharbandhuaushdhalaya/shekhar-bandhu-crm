@@ -20,6 +20,9 @@ async function reverseApprovedMrExpense({ expenseId, actorId, reason, reference 
   if (existing.status !== 'approved') {
     throw expenseError('EXPENSE_REVERSAL_STATE_CONFLICT', 'Only approved expense claims can be reversed');
   }
+  if (!existing.createdBy || !existing.approvedBy) {
+    throw expenseError('EXPENSE_REVERSAL_MAKER_CHECKER_METADATA_REQUIRED', 'Legacy approved claims without submitter and approver identities require a controlled finance migration before reversal');
+  }
   if ((existing.createdBy && String(existing.createdBy) === actorId) ||
       (existing.approvedBy && String(existing.approvedBy) === actorId)) {
     throw expenseError('EXPENSE_REVERSAL_MAKER_CHECKER_REQUIRED', 'The original submitter and original approver cannot reverse the same expense claim');
