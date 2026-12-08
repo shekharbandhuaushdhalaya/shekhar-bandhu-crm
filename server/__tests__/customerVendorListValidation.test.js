@@ -28,6 +28,13 @@ describe('customer and vendor list query safeguards', () => {
     expect(source).toContain('Doctor/HCP profiles are created only through the approved MR onboarding workflow');
   });
 
+  test('customer exports retain B2C, B2B and HCP classification', () => {
+    const source = fs.readFileSync(path.join(__dirname, '../routes/sales/customers.js'), 'utf8');
+    expect(source).toContain('CustomerSegment,PartySubType');
+    expect(source).toContain("const segment = c.customerSegment || 'b2b'");
+    expect(source).toContain('const subType = c.partySubType ||');
+  });
+
   test('vendor search and pagination are validated and bounded', () => {
     const handler = readListHandler('../routes/sales/vendors.js', "// POST /api/vendors");
     expect(handler).toContain("const allowedQueryKeys = new Set(['search', 'page', 'limit'])");
