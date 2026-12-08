@@ -15,6 +15,7 @@ jest.mock('../models/StockLedger');
 jest.mock('../models/Contact');
 jest.mock('../models/Doctor');
 jest.mock('../models/Invoice');
+jest.mock('../models/CreditNote');
 jest.mock('../models/Warehouse');
 jest.mock('../models/Payment');
 jest.mock('../models/StockMovement');
@@ -61,6 +62,7 @@ const StockLedger = require('../models/StockLedger');
 const Contact = require('../models/Contact');
 const Doctor = require('../models/Doctor');
 const Invoice = require('../models/Invoice');
+const CreditNote = require('../models/CreditNote');
 const Warehouse = require('../models/Warehouse');
 const Payment = require('../models/Payment');
 const StockMovement = require('../models/StockMovement');
@@ -213,14 +215,24 @@ describe('Compliance and Operations Features', () => {
       expect(response.body.doctorVerified).toBe(true);
     });
 
-    test('GET /medical-reps/commission/calculate computes commission payouts', async () => {
-      MedicalRepresentative.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: '507f1f77bcf86cd799439031', name: 'Rajesh', monthlyTarget: 10000 }]) });
-      MrVisit.aggregate.mockResolvedValue([{ _id: '507f1f77bcf86cd799439031', totalSales: 12000 }]);
+    test('GET /medical-reps/commission/calculate reports invoice-backed sales without inventing commission', async () => {
+      const mrId = '507f1f77bcf86cd799439031';
+      MedicalRepresentative.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: mrId, name: 'Rajesh', monthlyTarget: 10000 }]) });
+      Invoice.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([{ _id: '507f1f77bcf86cd799439041', mrId, amount: 12000 }])
+      });
+      CreditNote.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([])
+      });
 
       const response = await request(app).get('/api/medical-reps/commission/calculate?month=07&year=2026');
       expect(response.status).toBe(200);
+      expect(response.body.report[0].actualSales).toBe(12000);
       expect(response.body.report[0].achievementPct).toBe(120);
-      expect(response.body.report[0].calculatedCommission).toBe(600); // 5% of 12000
+      expect(response.body.report[0].calculatedCommission).toBeNull();
+      expect(response.body.report[0].commissionStatus).toBe('policy_not_configured');
     });
   });
 
