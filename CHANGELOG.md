@@ -1,3 +1,12 @@
+## 2026-12-08 — Phase 1: controlled bank reconciliation review and confirmation
+
+- Bank statement/payment matching remains suggestion-only and is explicitly marked incomplete when either bounded scan reaches its 2,000-row safety limit.
+- Candidate matching is indexed by direction and cents, preserves the one-cent tolerance, prioritises exact references and avoids suggesting one ledger payment against multiple statement lines.
+- Manual confirmation requires an active payment, matching direction/amount plus exact reference or the permitted date window, authenticated reviewer identity and substantive review notes.
+- Confirmation uses a transaction, conditional unmatched-row update, tenant-scoped uniqueness and conflict responses to prevent duplicate payment assignment under concurrency. It does not create, reverse or post a ledger transaction.
+- Added API regression tests for bounded scans, successful confirmation, mismatched evidence, already-reconciled payments, missing review evidence and concurrent update conflicts.
+- Full CI verification is running on the resulting branch commit; do not treat the change as accepted until all workflows pass.
+
 ## 2026-12-08 — Phase 1: commission policy approval governance
 
 - Added commission policy view/manage/approve permissions.
