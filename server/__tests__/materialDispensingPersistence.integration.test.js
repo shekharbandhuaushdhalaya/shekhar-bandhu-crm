@@ -58,6 +58,7 @@ describe('Material dispensing persistence and genealogy integration', () => {
         batchNo: 'ASH-INT-LOT-01',
         qty: 100,
         reservedQty: 10,
+        expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
         purchaseRate: 2,
         warehouseId: warehouse._id,
         warehouseName: warehouse.name,
