@@ -761,6 +761,7 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requ
 router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
   try {
     const actorId = String(req.user?.id || req.user?._id || '');
+    if (!/^[a-fA-F0-9]{24}$/.test(actorId)) return res.status(403).json({ error: 'Authenticated expense reversal identity is required' });
     const { reason, reference } = req.body || {};
     const expense = await reverseApprovedMrExpense({
       expenseId: req.params.expenseId,
@@ -787,6 +788,7 @@ router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requ
       err.code === 'EXPENSE_REVERSAL_MAKER_CHECKER_REQUIRED' ? 403 :
       ['EXPENSE_REVERSAL_STATE_CONFLICT', 'EXPENSE_REVERSAL_CONCURRENT_UPDATE'].includes(err.code) ? 409 :
       err.code === 'INVALID_EXPENSE_REVERSAL' ? 400 : 500;
+    if (status === 500) return sendInternalError(err, req, res);
     return res.status(status).json({ error: err.message || 'Unable to reverse expense claim', code: err.code || 'EXPENSE_REVERSAL_FAILED' });
   }
 });
