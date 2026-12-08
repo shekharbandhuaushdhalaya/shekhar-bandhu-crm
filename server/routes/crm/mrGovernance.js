@@ -251,18 +251,29 @@ router.post('/doctors', authorize('mr:create'), idempotency, async (req, res) =>
     if (!snapshot) return res.status(400).json({ error: 'Valid doctor name and details are required' });
     const chain = await buildApprovalChain(mr);
     const duplicates = await findDuplicateDoctors(snapshot);
-    const doctor = await Doctor.create({
-      ...snapshot, assignedMrId: mr._id, areaName: snapshot.areaName || mr.territory || '',
-      approvalStatus: 'pending', isActive: false, submittedByMrId: mr._id,
-      assignmentHistory: [{ mrId: mr._id, territory: mr.territory || '', changedBy: actorId(req), reason: 'Initial MR doctor nomination', effectiveAt: new Date() }]
-    });
-    const request = await DoctorApprovalRequest.create({
-      requestNo: 'DCR-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(doctor._id).slice(-6).toUpperCase(),
-      doctorId: doctor._id, mrId: mr._id, submittedBy: actorId(req), submittedByName: actorName(req),
-      doctorSnapshot: snapshot, approvalChain: chain, duplicateCandidates: duplicates.map(d => d._id),
-      duplicateCheckStatus: duplicates.length ? 'possible_match' : 'clear',
-      events: [{ action: 'submitted', actorId: actorId(req), actorName: actorName(req), roleTitle: 'Medical Representative', comments: duplicates.length ? 'Potential duplicate requires review.' : 'Submitted for approval.' }]
-    });
+    const session = await mongoose.startSession();
+    let doctor;
+    let request;
+    try {
+      await session.withTransaction(async () => {
+        doctor = new Doctor({
+          ...snapshot, assignedMrId: mr._id, areaName: snapshot.areaName || mr.territory || '',
+          approvalStatus: 'pending', isActive: false, submittedByMrId: mr._id,
+          assignmentHistory: [{ mrId: mr._id, territory: mr.territory || '', changedBy: actorId(req), reason: 'Initial MR doctor nomination', effectiveAt: new Date() }]
+        });
+        await doctor.save({ session });
+        request = new DoctorApprovalRequest({
+          requestNo: 'DCR-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(doctor._id).slice(-6).toUpperCase(),
+          doctorId: doctor._id, mrId: mr._id, submittedBy: actorId(req), submittedByName: actorName(req),
+          doctorSnapshot: snapshot, approvalChain: chain, duplicateCandidates: duplicates.map(d => d._id),
+          duplicateCheckStatus: duplicates.length ? 'possible_match' : 'clear',
+          events: [{ action: 'submitted', actorId: actorId(req), actorName: actorName(req), roleTitle: 'Medical Representative', comments: duplicates.length ? 'Potential duplicate requires review.' : 'Submitted for approval.' }]
+        });
+        await request.save({ session });
+      });
+    } finally {
+      await session.endSession();
+    }
     res.status(201).json({ doctor, approvalRequest: request, duplicateCandidates: duplicates });
     await logAction({ action: 'DOCTOR_ONBOARDING_SUBMITTED', description: 'MR submitted a doctor for approval', details: { doctorId: doctor._id, requestId: request._id, mrId: mr._id, duplicateCount: duplicates.length }, req });
   } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
