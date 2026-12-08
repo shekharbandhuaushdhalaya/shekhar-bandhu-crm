@@ -1573,7 +1573,7 @@ export default function CustomersScreen() {
     if (page === 1) setListLoading(true);
     else setLoadingMore(true);
     try {
-      const res = await api.getCustomers(debouncedSearch, customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter);
+      const res = await api.getCustomers(debouncedSearch, customerSegmentFilter === 'doctor' ? 'all' : customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter);
       if (res && res.data) {
         if (page === 1) setCustomers(res.data);
         else setCustomers(prev => {
