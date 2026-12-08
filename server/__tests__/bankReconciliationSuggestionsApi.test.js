@@ -72,16 +72,18 @@ describe('Bank reconciliation API', () => {
     const paymentRows = Array.from({ length: 2001 }, (_, i) => ({
       _id: String(i), status: 'active', type: 'receive', amount: 100 + i, date: new Date('2026-11-20')
     }));
-    const bankQuery = query(bankRows);
+    const pendingQuery = query(bankRows);
+    const exceptionQuery = query([]);
     const paymentQuery = query(paymentRows);
-    BankStatement.find.mockReturnValue(bankQuery);
+    BankStatement.find.mockReturnValueOnce(pendingQuery).mockReturnValueOnce(exceptionQuery);
     Payment.find.mockReturnValue(paymentQuery);
 
     const response = await request(app).get('/api/bank-reconciliations');
 
     expect(response.status).toBe(200);
-    expect(bankQuery.sort).toHaveBeenCalledWith({ transactionDate: 1, _id: 1 });
-    expect(bankQuery.limit).toHaveBeenCalledWith(2001);
+    expect(pendingQuery.sort).toHaveBeenCalledWith({ transactionDate: 1, _id: 1 });
+    expect(pendingQuery.limit).toHaveBeenCalledWith(1001);
+    expect(exceptionQuery.limit).toHaveBeenCalledWith(1001);
     expect(paymentQuery.limit).toHaveBeenCalledWith(2001);
     expect(response.body).toMatchObject({
       reviewRequired: true,
@@ -90,14 +92,47 @@ describe('Bank reconciliation API', () => {
       totalBankLinesAnalyzed: 2000,
       ledgerPaymentsAnalyzed: 2000,
       hasMoreBankLines: true,
+      hasMorePendingReview: true,
+      hasMoreExceptions: false,
       hasMoreLedgerPayments: true
     });
     expect(response.body.warning).toMatch(/partial/);
     expect(response.body.matches.length).toBeLessThanOrEqual(2000);
   });
 
+  test('keeps exceptions visible even when pending statements exceed their scan bucket', async () => {
+    const pendingRows = Array.from({ length: 1001 }, (_, i) => ({
+      _id: `pending-${i}`, transactionDate: new Date('2026-11-20'), credit: 100, debit: 0, status: 'unmatched', reviewStatus: 'pending'
+    }));
+    const exceptionRow = {
+      _id: 'exception-1', transactionDate: new Date('2026-11-19'), credit: 0, debit: 25,
+      status: 'flagged', reviewStatus: 'exception'
+    };
+    BankStatement.find
+      .mockReturnValueOnce(query(pendingRows))
+      .mockReturnValueOnce(query([exceptionRow]));
+    Payment.find.mockReturnValue(query([]));
+    BankStatement.countDocuments
+      .mockResolvedValueOnce(1002)
+      .mockResolvedValueOnce(1001)
+      .mockResolvedValueOnce(1)
+      .mockResolvedValueOnce(0);
+
+    const response = await request(app).get('/api/bank-reconciliations');
+
+    expect(response.status).toBe(200);
+    expect(response.body.complete).toBe(false);
+    expect(response.body.pendingReviewCount).toBe(1001);
+    expect(response.body.exceptionCount).toBe(1);
+    expect(response.body.reviewQueue).toEqual(expect.arrayContaining([
+      expect.objectContaining({ bankStatementId: 'exception-1', reviewStatus: 'exception' })
+    ]));
+    expect(response.body.hasMorePendingReview).toBe(true);
+    expect(response.body.hasMoreExceptions).toBe(false);
+  });
+
   test('marks a scan complete when both source queries fit within the cap', async () => {
-    BankStatement.find.mockReturnValue(query([]));
+    BankStatement.find.mockReturnValueOnce(query([])).mockReturnValueOnce(query([]));
     Payment.find.mockReturnValue(query([]));
 
     const response = await request(app).get('/api/bank-reconciliations');

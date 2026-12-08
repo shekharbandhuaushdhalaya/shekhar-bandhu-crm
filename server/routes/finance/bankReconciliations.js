@@ -12,21 +12,37 @@ const RECONCILIATION_SCAN_LIMIT = 2000;
 // GET /api/bank-reconciliations — bounded review suggestions only; never auto-post.
 router.get('/', authorize('payment:view'), async (req, res) => {
   try {
-    const [bankRows, paymentRows, totalStatementEntries, verifiedPostedCount] = await Promise.all([
-      BankStatement.find({ reviewStatus: { $ne: 'verified_posted' } })
+    // Split the bounded bank-line scan into pending and exception buckets so an
+    // old exception backlog cannot starve new statement lines from the review queue.
+    const perQueueLimit = Math.floor(RECONCILIATION_SCAN_LIMIT / 2);
+    const pendingFilter = { reviewStatus: { $in: ['pending', null] } };
+    const exceptionFilter = { reviewStatus: 'exception' };
+    const [pendingRows, exceptionRows, paymentRows, totalStatementEntries, pendingReviewCount, exceptionCount, verifiedPostedCount] = await Promise.all([
+      BankStatement.find(pendingFilter)
         .sort({ transactionDate: 1, _id: 1 })
-        .limit(RECONCILIATION_SCAN_LIMIT + 1)
+        .limit(perQueueLimit + 1)
+        .lean(),
+      BankStatement.find(exceptionFilter)
+        .sort({ transactionDate: 1, _id: 1 })
+        .limit(perQueueLimit + 1)
         .lean(),
       Payment.find({ status: 'active' })
         .sort({ date: 1, _id: 1 })
         .limit(RECONCILIATION_SCAN_LIMIT + 1)
         .lean(),
       BankStatement.countDocuments({}),
+      BankStatement.countDocuments(pendingFilter),
+      BankStatement.countDocuments(exceptionFilter),
       BankStatement.countDocuments({ reviewStatus: 'verified_posted' })
     ]);
-    const hasMoreBankLines = bankRows.length > RECONCILIATION_SCAN_LIMIT;
+    const hasMorePendingReview = pendingRows.length > perQueueLimit;
+    const hasMoreExceptions = exceptionRows.length > perQueueLimit;
+    const hasMoreBankLines = hasMorePendingReview || hasMoreExceptions;
     const hasMoreLedgerPayments = paymentRows.length > RECONCILIATION_SCAN_LIMIT;
-    const bankStatements = bankRows.slice(0, RECONCILIATION_SCAN_LIMIT);
+    const bankStatements = [
+      ...pendingRows.slice(0, perQueueLimit),
+      ...exceptionRows.slice(0, perQueueLimit)
+    ];
     const ledgerPayments = paymentRows.slice(0, RECONCILIATION_SCAN_LIMIT);
     const reviewQueue = bankStatements;
     const result = suggestBankStatementMatches({ bankStatements: reviewQueue.filter(row => ['unmatched', 'flagged'].includes(row.status)), ledgerPayments });
@@ -35,8 +51,8 @@ router.get('/', authorize('payment:view'), async (req, res) => {
       reconciliationMode: 'mandatory_authority_review_no_automatic_ledger_posting',
       reviewRequired: true,
       totalStatementEntries: Number(totalStatementEntries || 0),
-      pendingReviewCount: reviewQueue.filter(row => row.reviewStatus !== 'exception').length,
-      exceptionCount: reviewQueue.filter(row => row.reviewStatus === 'exception').length,
+      pendingReviewCount: Number(pendingReviewCount || 0),
+      exceptionCount: Number(exceptionCount || 0),
       verifiedPostedCount: Number(verifiedPostedCount || 0),
       reviewQueue: reviewQueue.map(row => ({
         bankStatementId: row._id,
@@ -60,6 +76,8 @@ router.get('/', authorize('payment:view'), async (req, res) => {
       totalBankLinesAnalyzed: bankStatements.length,
       ledgerPaymentsAnalyzed: ledgerPayments.length,
       hasMoreBankLines,
+      hasMorePendingReview,
+      hasMoreExceptions,
       hasMoreLedgerPayments,
       matchedCount: result.matches.length,
       unreconciledCount: result.unreconciledBankLines.length,
