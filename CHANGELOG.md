@@ -68,6 +68,9 @@ All notable changes to this project are documented here. This project uses the K
 
 ## [Unreleased]
 
+- Added a firm-scoped, admin/owner-only MR sample-stock exception queue with bounded results and explicit truncation metadata.
+- Added regression coverage for recall matching by product plus batch, expiry exceptions, missing batch lineage and quarantined-return isolation.
+
 ### MR sample handover and record-scope integrity
 - Closed the monthly quota bypass in direct MR-to-doctor sample issuance by reserving quota atomically in the same transaction as field-bag consumption and issuance/conversion writes.
 - Reject zero, negative, fractional and invalid-date direct sample handovers before stock mutation; respect explicitly configured zero doctor quotas in the visit flow.
