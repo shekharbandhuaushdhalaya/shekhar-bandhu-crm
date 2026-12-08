@@ -258,3 +258,14 @@ A scenario is complete only when:
 **Regression coverage added:** Mixed INR/USD invoices and linked credit notes remain in separate currency buckets while the INR KPI includes only INR invoice and credit-note amounts.
 
 **Limitations:** This is a currency-separation safeguard, not an FX accounting feature. Any converted reporting must use an approved rate source, rate date, rounding policy and audit trail.
+
+
+### RWA-018 — MR field-stock expiry and recall screening
+
+**Risk:** MR field bags previously treated missing expiry dates as eligible for doctor handover, and recall screening matched only batch number. Unknown-expiry stock could therefore be distributed without verified shelf-life evidence, while a batch label reused by another product could cause an unrelated recall match.
+
+**Change made:** Sample consumption now requires an explicit expiry date on or after the current date. Missing-expiry legacy quantities are not eligible for issue and must be reconciled to their source warehouse lot. Recall screening now matches both product ID and batch number, within the tenant-scoped recall model, before any bag quantity is decremented.
+
+**Regression coverage added:** Tests assert that unknown-expiry stock is excluded from eligible field-bag queries and that recall lookup uses the exact product plus batch pair before stock mutation.
+
+**Limitations:** This closes the MR handover eligibility gap, not the full stock reconciliation requirement. A bounded, firm-scoped exception view spanning warehouse inventory, MR field bags and quarantined returns—with damage, near-expiry, expired, recalled and missing-lineage classifications—remains to be implemented and tested. No returned promotional stock is eligible for re-entry; the existing witnessed-destruction workflow remains in force.
