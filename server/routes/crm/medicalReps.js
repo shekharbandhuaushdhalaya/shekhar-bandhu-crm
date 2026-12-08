@@ -547,6 +547,19 @@ router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVi
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid visit update' });
     const visit = await MrVisit.findById(new mongoose.Types.ObjectId(req.params.visitId));
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
+    if (Object.prototype.hasOwnProperty.call(parsedUpdate.data, 'sampleDetails')) {
+      const normalizeSamples = rows => (rows || []).map(row => ({
+        productId: String(row.productId || ''),
+        batchNo: String(row.batchNo || ''),
+        qty: Number(row.qty || 0)
+      })).sort((a, b) => a.productId.localeCompare(b.productId) || a.batchNo.localeCompare(b.batchNo));
+      if (JSON.stringify(normalizeSamples(visit.sampleDetails)) !== JSON.stringify(normalizeSamples(parsedUpdate.data.sampleDetails))) {
+        return res.status(409).json({
+          error: 'Sample handovers are immutable after visit posting; record a controlled sample return or adjustment instead.',
+          code: 'SAMPLE_LEDGER_ADJUSTMENT_REQUIRED'
+        });
+      }
+    }
     Object.assign(visit, parsedUpdate.data);
     await visit.save();
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
@@ -561,12 +574,27 @@ router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVi
 
 router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
   try {
-    const visit = await MrVisit.findByIdAndDelete(req.params.visitId);
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+    if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'VISIT_CANCELLATION_REASON_REQUIRED' });
+    const actorId = req.user?.id || req.user?._id;
+    if (!actorId) return res.status(403).json({ error: 'Authenticated cancellation identity is required' });
+    const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'visit_deleted', visitId: req.params.visitId });
+    if (visit.status === 'cancelled') return res.status(409).json({ error: 'Visit is already cancelled', code: 'VISIT_ALREADY_CANCELLED' });
+    const issuedQty = (visit.sampleDetails || []).reduce((sum, item) => sum + Math.max(0, Number(item.qty || 0)), 0);
+    if (issuedQty > 0) {
+      return res.status(409).json({
+        error: 'This visit has recorded sample handovers. Reconcile or return the samples before cancelling the visit.',
+        code: 'SAMPLE_RETURN_REQUIRED'
+      });
     }
-    res.json({ message: 'Visit deleted' });
+    visit.status = 'cancelled';
+    visit.cancelledAt = new Date();
+    visit.cancelledBy = actorId;
+    visit.cancellationReason = reason;
+    await visit.save();
+    if (req.io) req.io.emit('medrep_updated', { type: 'visit_cancelled', visitId: visit._id });
+    res.json({ message: 'Visit cancelled; audit history retained', visit });
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -601,7 +629,14 @@ router.get('/:mrId/expenses', authorize('mr:view'), requireMrScope, async (req, 
 
 router.post('/:mrId/expenses', authorize('mr:expenses'), requireMrScope, validate(schemas.mrExpenseSchema), idempotency, async (req, res) => {
   try {
-    const data = { ...req.body, mrId: req.params.mrId };
+    const actorId = req.user?.id || req.user?._id;
+    if (!actorId) return res.status(403).json({ error: 'Authenticated expense submitter identity is required' });
+    const data = {
+      ...req.body,
+      mrId: req.params.mrId,
+      createdBy: actorId,
+      createdByName: req.user?.name || req.user?.email || ''
+    };
     if (!data.date) data.date = new Date();
     const expense = await MrExpense.create(data);
     if (req.io) {
@@ -616,36 +651,63 @@ router.post('/:mrId/expenses', authorize('mr:expenses'), requireMrScope, validat
 router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
   try {
     if (typeof req.params.expenseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.expenseId)) return res.status(400).json({ error: 'Invalid expense identifier' });
+    const approverId = req.user?.id || req.user?._id;
+    if (!approverId) return res.status(403).json({ error: 'Authenticated expense reviewer identity is required' });
     const { status, rejectionReason } = req.body;
-    if (!['approved', 'rejected'].includes(status)) {
-      return res.status(400).json({ error: 'Status must be approved or rejected' });
-    }
+    if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Status must be approved or rejected' });
     if (rejectionReason !== undefined && (typeof rejectionReason !== 'string' || rejectionReason.length > 1000)) {
       return res.status(400).json({ error: 'Invalid expense rejection reason' });
     }
-    const expense = await MrExpense.findOneAndUpdate(
-      { _id: { $eq: req.params.expenseId } },
-      { $set: { status, approvedBy: req.user.id, approvedAt: new Date(), rejectionReason: rejectionReason || '' } },
-      { new: true }
-    ).populate('approvedBy', 'name');
-    if (!expense) return res.status(404).json({ error: 'Expense not found' });
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'expense_approved', expenseId: expense._id });
+    if (status === 'rejected' && String(rejectionReason || '').trim().length < 10) {
+      return res.status(400).json({ error: 'A substantive rejection reason of at least 10 characters is required', code: 'EXPENSE_REJECTION_REASON_REQUIRED' });
     }
+    const existing = await MrExpense.findById(req.params.expenseId);
+    if (!existing) return res.status(404).json({ error: 'Expense not found' });
+    if (existing.status !== 'pending') return res.status(409).json({ error: 'Only pending expenses can be reviewed', code: 'EXPENSE_REVIEW_STATE_CONFLICT' });
+    if (existing.createdBy && String(existing.createdBy) === String(approverId)) {
+      return res.status(403).json({ error: 'Expense submitter cannot approve or reject their own claim', code: 'EXPENSE_MAKER_CHECKER_REQUIRED' });
+    }
+    const filter = { _id: existing._id, status: 'pending' };
+    if (existing.updatedAt) filter.updatedAt = existing.updatedAt;
+    const expense = await MrExpense.findOneAndUpdate(
+      filter,
+      { $set: { status, approvedBy: approverId, approvedAt: new Date(), rejectionReason: rejectionReason || '' } },
+      { new: true, runValidators: true }
+    ).populate('approvedBy', 'name');
+    if (!expense) return res.status(409).json({ error: 'Expense changed during review; reload and review it again', code: 'EXPENSE_REVIEW_CONCURRENT_UPDATE' });
+    if (req.io) req.io.emit('medrep_updated', { type: 'expense_reviewed', expenseId: expense._id });
     res.json(expense);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
 router.delete('/expenses/:expenseId', authorize('mr:delete'), requireMrRecordScope(MrExpense, 'expenseId', 'Expense'), idempotency, async (req, res) => {
   try {
-    const expense = await MrExpense.findByIdAndDelete(req.params.expenseId);
-    if (!expense) return res.status(404).json({ error: 'Expense not found' });
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'expense_deleted', expenseId: req.params.expenseId });
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+    if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'EXPENSE_CANCELLATION_REASON_REQUIRED' });
+    const actorId = req.user?.id || req.user?._id;
+    if (!actorId) return res.status(403).json({ error: 'Authenticated cancellation identity is required' });
+    const existing = await MrExpense.findById(req.params.expenseId);
+    if (!existing) return res.status(404).json({ error: 'Expense not found' });
+    if (existing.status !== 'pending') {
+      return res.status(409).json({
+        error: existing.status === 'approved'
+          ? 'Approved expenses cannot be deleted; use a controlled financial reversal.'
+          : 'Only pending expenses can be cancelled.',
+        code: existing.status === 'approved' ? 'APPROVED_EXPENSE_REVERSAL_REQUIRED' : 'EXPENSE_CANCELLATION_STATE_CONFLICT'
+      });
     }
-    res.json({ message: 'Expense deleted' });
+    const filter = { _id: existing._id, status: 'pending' };
+    if (existing.updatedAt) filter.updatedAt = existing.updatedAt;
+    const expense = await MrExpense.findOneAndUpdate(
+      filter,
+      { $set: { status: 'cancelled', cancelledAt: new Date(), cancelledBy: actorId, cancellationReason: reason } },
+      { new: true, runValidators: true }
+    );
+    if (!expense) return res.status(409).json({ error: 'Expense changed before cancellation; reload and retry', code: 'EXPENSE_CANCELLATION_CONCURRENT_UPDATE' });
+    if (req.io) req.io.emit('medrep_updated', { type: 'expense_cancelled', expenseId: expense._id });
+    res.json({ message: 'Expense cancelled; audit history retained', expense });
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -846,7 +908,7 @@ router.get('/doctors/matrix', authorize('mr:view'), requireMrQueryScope('mrId', 
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
     const visitsThisMonth = await MrVisit.find({
-      date: { $gte: startOfMonth, $lte: endOfMonth }
+      date: { $gte: startOfMonth, $lte: endOfMonth }, status: { $ne: 'cancelled' }
     }).lean();
 
     const visitCounts = {};
@@ -1170,7 +1232,7 @@ router.get('/dashboard/summary', authorize('mr:view'), requireMrQueryScope('mrId
     const expenseFilter = { mrId: { $in: mrIds }, ...dateFilter };
 
     const [visits, expenses, attendance] = await Promise.all([
-      MrVisit.find(visitFilter).lean(),
+      MrVisit.find({ ...visitFilter, status: { $ne: 'cancelled' } }).lean(),
       MrExpense.find(expenseFilter).lean(),
       MrDailyLog.find({ mrId: { $in: mrIds }, ...dateFilter }).lean(),
     ]);
@@ -1231,7 +1293,7 @@ router.get('/dashboard/summary', authorize('mr:view'), requireMrQueryScope('mrId
 router.get('/expenses/all', authorize('mr:approveExpenses'), requireMrOrganizationScope(), async (req, res) => {
   try {
 
-    if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid expense status' });
+    if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected', 'cancelled'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid expense status' });
     if (req.query.from !== undefined && (typeof req.query.from !== 'string' || Number.isNaN(Date.parse(req.query.from)))) return res.status(400).json({ error: 'Invalid expense start date' });
     if (req.query.to !== undefined && (typeof req.query.to !== 'string' || Number.isNaN(Date.parse(req.query.to)))) return res.status(400).json({ error: 'Invalid expense end date' });
     if (req.query.limit !== undefined && (typeof req.query.limit !== 'string' || !/^[1-9]\d{0,2}$/.test(req.query.limit) || Number(req.query.limit) > 500)) return res.status(400).json({ error: 'Invalid expense limit' });
