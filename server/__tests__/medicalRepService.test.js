@@ -7,7 +7,6 @@ const { getMRInvoicedSalesSummary } = require('../services/medicalRepService');
 
 const MR_A = '507f1f77bcf86cd799439011';
 const MR_B = '507f1f77bcf86cd799439022';
-const MR_OTHER = '507f1f77bcf86cd799439033';
 const INVOICE_A = '607f1f77bcf86cd799439011';
 const INVOICE_B = '607f1f77bcf86cd799439022';
 const INVOICE_OTHER = '607f1f77bcf86cd799439033';
