@@ -6,6 +6,8 @@ const { escapeRegex } = require('../../utils/escapeRegex');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
 const Doctor = require('../../models/Doctor');
 const User = require('../../models/User');
+const UserFirm = require('../../models/UserFirm');
+const idempotency = require('../../middleware/idempotency');
 const Customer = require('../../models/Customer');
 const SalesHierarchyNode = require('../../models/SalesHierarchyNode');
 const DoctorApprovalRequest = require('../../models/DoctorApprovalRequest');
@@ -75,6 +77,7 @@ async function buildApprovalChain(mr) {
     seen.add(key);
     const node = await getHierarchy(cursor);
     if (!node) break;
+    if (chain.length && Number(node.levelOrder) <= Number(chain[chain.length - 1].levelOrder)) throw Object.assign(new Error('Hierarchy level order must increase at every superior level'), { status: 409 });
     chain.push({ approverUserId: node.userId, roleTitle: node.title, levelKey: node.levelKey, levelOrder: node.levelOrder, dueAt: depth === 0 ? new Date(Date.now() + 48 * 60 * 60 * 1000) : null });
     cursor = node.parentUserId || null;
   }
@@ -142,7 +145,7 @@ router.get('/hierarchy', authorize('mr:manageHierarchy'), async (req, res) => {
   res.json(nodes);
 });
 
-router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), async (req, res) => {
+router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), idempotency, async (req, res) => {
   try {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Only an administrator can configure hierarchy levels and reporting lines' });
     const { userId } = req.params;
@@ -150,8 +153,12 @@ router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), async (req, re
     const { title, levelKey, levelOrder, parentUserId, region, zone, territories } = req.body || {};
     if (!clean(title) || !clean(levelKey) || !Number.isInteger(levelOrder) || levelOrder < 1 || levelOrder > 20) return res.status(400).json({ error: 'Title, level key and level order (1–20) are required' });
     if (parentUserId && (!ID.test(parentUserId) || parentUserId === userId)) return res.status(400).json({ error: 'Invalid reporting superior' });
-    if (!await User.exists({ _id: userId })) return res.status(404).json({ error: 'User not found' });
-    if (parentUserId && !await User.exists({ _id: parentUserId })) return res.status(404).json({ error: 'Reporting superior not found' });
+    const membership = await UserFirm.findOne({ userId, firmId: req.user.firmId, active: true }).lean();
+    if (!membership) return res.status(404).json({ error: 'User does not have active membership in this firm' });
+    if (parentUserId) {
+      const parentMembership = await UserFirm.findOne({ userId: parentUserId, firmId: req.user.firmId, active: true }).lean();
+      if (!parentMembership) return res.status(404).json({ error: 'Reporting superior does not have active membership in this firm' });
+    }
     let cursor = parentUserId;
     const seen = new Set([userId]);
     for (let depth = 0; cursor && depth < 20; depth += 1) {
@@ -192,7 +199,7 @@ router.get('/my-doctor-requests', authorize('mr:view'), async (req, res) => {
   res.json(requests);
 });
 
-router.post('/doctors', authorize('mr:create'), async (req, res) => {
+router.post('/doctors', authorize('mr:create'), idempotency, async (req, res) => {
   try {
     const mr = await getActorMr(req);
     if (!mr || !mr.isActive) return res.status(403).json({ error: 'Active medical representative profile not found' });
@@ -217,7 +224,7 @@ router.post('/doctors', authorize('mr:create'), async (req, res) => {
   } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
 });
 
-router.post('/approvals/:requestId/duplicate-review', authorize('mr:approveDoctors'), async (req, res) => {
+router.post('/approvals/:requestId/duplicate-review', authorize('mr:approveDoctors'), idempotency, async (req, res) => {
   try {
     if (!ID.test(req.params.requestId)) return res.status(400).json({ error: 'Invalid request identifier' });
     const { outcome, comments } = req.body || {};
@@ -237,7 +244,7 @@ router.post('/approvals/:requestId/duplicate-review', authorize('mr:approveDocto
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), async (req, res) => {
+router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), idempotency, async (req, res) => {
   const session = await mongoose.startSession();
   try {
     if (!ID.test(req.params.requestId)) return res.status(400).json({ error: 'Invalid request identifier' });
@@ -297,7 +304,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), as
   finally { await session.endSession(); }
 });
 
-router.post('/approvals/:requestId/resubmit', authorize('mr:create'), async (req, res) => {
+router.post('/approvals/:requestId/resubmit', authorize('mr:create'), idempotency, async (req, res) => {
   try {
     if (!ID.test(req.params.requestId)) return res.status(400).json({ error: 'Invalid request identifier' });
     const mr = await getActorMr(req);
@@ -321,7 +328,7 @@ router.post('/approvals/:requestId/resubmit', authorize('mr:create'), async (req
   } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
 });
 
-router.post('/approvals/:requestId/delegate', authorize('mr:approveDoctors'), async (req, res) => {
+router.post('/approvals/:requestId/delegate', authorize('mr:approveDoctors'), idempotency, async (req, res) => {
   try {
     if (!ID.test(req.params.requestId) || !ID.test(req.body?.delegateToUserId || '')) return res.status(400).json({ error: 'Valid request and delegate user are required' });
     const request = await DoctorApprovalRequest.findById(req.params.requestId);
@@ -339,7 +346,7 @@ router.post('/approvals/:requestId/delegate', authorize('mr:approveDoctors'), as
 });
 
 // A superior may transfer an MR's territory, reporting line and selected doctor book.
-router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), async (req, res) => {
+router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotency, async (req, res) => {
   const session = await mongoose.startSession();
   try {
     if (!ID.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid MR identifier' });
@@ -388,6 +395,7 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), async (req
           const targetMr = await MedicalRepresentative.findById(item.targetMrId).session(session);
           if (!targetMr || !targetMr.isActive) throw new Error('Target MR is not active');
           if (!await canManageMr(req, targetMr)) throw new Error('Target MR is outside your reporting authority');
+          if (!isAdmin(req) && actorNode?.territories?.length && !actorNode.territories.includes(targetMr.territory || '')) throw new Error('Target MR is outside your assigned territory scope');
           doctor.assignmentHistory.push({ mrId: targetMr._id, previousMrId: mr._id, territory: targetMr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
           doctor.assignedMrId = targetMr._id;
           doctor.areaName = targetMr.territory || '';
