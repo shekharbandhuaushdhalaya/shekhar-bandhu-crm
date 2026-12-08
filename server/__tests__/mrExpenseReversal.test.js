@@ -54,6 +54,13 @@ describe('approved MR expense reversal', () => {
     expect(MrExpense.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
+  test('blocks legacy approved claims without complete submitter and approver identity metadata', async () => {
+    MrExpense.findById.mockResolvedValue({ ...existing, createdBy: null });
+    await expect(reverseApprovedMrExpense(validInput))
+      .rejects.toMatchObject({ code: 'EXPENSE_REVERSAL_MAKER_CHECKER_METADATA_REQUIRED' });
+    expect(MrExpense.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
   test.each([SUBMITTER_ID, APPROVER_ID])('enforces separation from original submitter and approver', async actorId => {
     await expect(reverseApprovedMrExpense({ ...validInput, actorId }))
       .rejects.toMatchObject({ code: 'EXPENSE_REVERSAL_MAKER_CHECKER_REQUIRED' });
