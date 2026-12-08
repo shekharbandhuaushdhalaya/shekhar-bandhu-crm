@@ -39,7 +39,7 @@ This review does not claim AYUSH/GMP/legal compliance. Product configuration, st
 |---|---|---|---|
 | Identity and tenancy | A user switches firms, is removed from a firm, or submits another firm's record ID | Every read, write, assignment, notification and reference remains scoped to an active firm membership | Quality-audit firm references and MR record self-scope hardened; broader cross-domain tenant review remains |
 | Roles and separation of duties | The same person attempts to create, approve and release a controlled record | Enforce configured permissions and required independent approvals; preserve actor and timestamp evidence | Existing QC/release gates identified; end-to-end role matrix and negative tests pending |
-| CRM and field operations | Two reps update the same doctor/contact; an offline rep retries a visit | No silent overwrite or duplicate activity; stale requests are ignored; retry is safe and visible | MR self-scope, audit-preserving edits, atomic quota reservation and invoice-backed reporting hardened; witnessed sample destruction and finance-referenced expense claim reversal implemented; batch re-entry, offline replay and field UAT remain |
+| CRM and field operations | Two reps update the same doctor/contact; an offline rep retries a visit | No silent overwrite or duplicate activity; stale requests are ignored; retry is safe and visible | MR self-scope, audit-preserving edits, atomic explicit-quota reservation, invoice-backed reporting, source-lot sample cost/return/re-entry, witnessed destruction and finance-referenced expense claim reversal implemented; offline replay and field UAT remain |
 | Procurement and GRN | Partial delivery, excess delivery, damaged goods, supplier return, duplicate invoice/GRN | Accepted, quarantined and rejected quantities reconcile; duplicate posting is prevented; supplier and lot evidence is retained | Workflow inventory and exception-path tests pending |
 | Inventory and warehouses | Two users issue the last available stock; a transfer is interrupted; a lot expires or is recalled | No negative/duplicated stock; ledger and balance update atomically; FEFO and blocked-lot rules are enforced | Ledger/idempotency foundations identified; concurrency, rollback and high-volume reconciliation tests pending |
 | Manufacturing planning | BOM changes after planning; a raw-material lot is short, rejected or expired; a plan is cancelled | Batch uses an immutable approved BOM snapshot; reservations are released/reallocated correctly; rejected lots cannot be consumed | Existing reservation and BOM snapshot mechanisms identified; adversarial lifecycle tests pending |
@@ -120,7 +120,7 @@ The original checkout verification accepted a valid signature and immediately po
 5. The current geofence trusts client-provided coordinates and treats them as a verification signal. It needs accuracy/source metadata and anti-spoofing/exception policy; distance alone is not proof of a physical visit.
 6. Sample issue/consumption needs full lifecycle coverage for returns, damaged stock, expiry, recalls and batch traceability, not only positive allocation and visit consumption.
 7. **Corrected in RWA-008:** MR DCR, dashboard, leaderboard, scorecard, sales-performance and incentive reports now use finalized invoice sales less finalized customer credit notes; visit-entered amounts remain order enquiries, not sales. Dispatch, collections, chargebacks and full return reconciliation remain open.
-8. `server/services/medicalRepService.js` previously derived daily order value, leaderboard target achievement and MR profitability from visit-level `orderAmount`/`orderTaken` fields, fallback targets/commission rates and a fallback sample unit cost. **Corrected in RWA-008:** sales reports use posted invoices and customer credit notes, targets require explicit configuration, and commission/ROI remain unavailable rather than using invented rates or costs. Verified issuance unit costs are used only where present; visit handover cost remains unrecorded until the sample workflow captures it.
+8. `server/services/medicalRepService.js` previously derived daily order value, leaderboard target achievement and MR profitability from visit-level `orderAmount`/`orderTaken` fields, fallback targets/commission rates and a fallback sample unit cost. **Corrected in RWA-008/RWA-014:** sales reports use posted invoices and customer credit notes, targets require explicit configuration, and commission/ROI remain unavailable rather than using invented rates or costs. Verified per-box/per-piece source costs now flow through field-bag allocations and visit/direct handover issuance records; legacy unknown-cost inventory remains uncosted pending reconciliation.
 
 **Code fixes made in this pass:** Corrected tour-plan approval status persistence and GPS coordinate edge cases. Closed fail-open MR self-scope and applied authenticated self-scope middleware to all 24 :mrId routes, plus visit/expense/assignment record IDs and MR body/query selectors including doctor matrix and event views. Added regression coverage for identity scope. Replaced destructive MR deletion with auditable deactivation. Doctor monthly sample quota is now an atomic transaction reservation, with first-use seeding from legacy visit handovers and concurrent quota tests. Visit sample handovers are immutable; no-sample visits can be cancelled with reason and retained history, with transactional PJP adherence reversal. Pending expenses can be cancelled with reason, approved expenses cannot be deleted, and new expense claims enforce maker-checker approval. MR financial metrics now use net invoiced sales, configured targets and no invented commission/ROI values. Frontend labels now distinguish order enquiries from invoiced sales and describe MR deactivation accurately. Focused middleware, quota, audit-history, invoice-attribution and UI regression tests have been added. CI verification for RWA-012/013 passed: 217 backend Jest suites, 1,144 tests, backend ESLint, frontend TypeScript/unit tests/web export, CodeQL, dependency audits and Gitleaks.
 
@@ -166,7 +166,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** An MR identity attempting another representative's detail, update and deactivation endpoints receives 403, and no target record lookup is performed.
 
-**Verification:** Fresh branch-head CI is running; do not treat this finding as CI-verified until all required workflows pass.
+**Verification:** All required CI workflows passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`; latest documentation follow-up is being revalidated.
 
 ### RWA-008 — MR sales, target, commission and ROI metrics were not grounded in the commercial ledger
 
@@ -176,7 +176,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Invoice attribution tests cover source-MR precedence, assigned-MR attribution, customer credit-note subtraction and empty scopes. Incentive route tests cover missing target configuration, null commission payout, invoice-backed sales and manager-only leaderboard access. Frontend assertions protect the distinction between order enquiries and invoiced sales and prevent the old arithmetic ROI label from returning.
 
-**Remaining:** Configure an effective-dated and approved commission policy; record verified cost for every sample handover and product COGS; reconcile invoice sales with dispatch, collections, returns and chargebacks; update any remaining legacy analytics consumers; complete business-owner approval and field UAT. Invoiced sales are not the same as cash collected.
+**Remaining:** Finance must approve and activate the effective-dated commission policy and its payout semantics; commission remains unavailable until the payout workflow reconciles to source ledgers. Reconcile legacy inventory entries with unknown purchase-rate basis and product COGS against source invoices; complete business-owner approval and field UAT. Invoice sales are not the same as cash collected; dispatch/collection/refund/chargeback acceptance remains separate.
 
 
 ### RWA-011 — MR sample handovers needed strict batch and recall controls
@@ -187,9 +187,9 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Invalid allocation and consumption lines, empty allocations, fractional legacy balances, exact batch-split handover, recalled-batch rejection before stock mutation, batch-specific quarantined returns and server-derived expiry, QR issuance after QC signoff, and public `NOT_RELEASED` status before independent market release.
 
-**Remaining:** Quality review and controlled release/rejection of quarantined MR returns, damaged/expired/recall disposition reconciliation and warehouse re-entry remain required. Existing legacy MR bag rows with missing batch identifiers are deliberately excluded from doctor handover until they are reconciled. Source-batch cost is not yet carried through the bag and ROI remains unavailable when cost evidence is missing.
+**Remaining:** Damaged/expired/recalled returns require their approved disposition and reconciliation; legacy MR bag rows with missing batch identifiers/lineage remain excluded from doctor handover until reconciled. Source-batch cost is carried through verified allocations; legacy unknown-cost records remain uncosted. Staging field-operations UAT remains separate.
 
-**Verification:** Awaiting all required CI workflows on the latest branch commit; staging field-operations UAT remains separate.
+**Verification:** All required CI workflows passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`; current documentation-only follow-up commits are undergoing a fresh CI run.
 
 ### RWA-012 — Quarantined MR sample returns needed an independent, witnessed final disposition
 
@@ -295,7 +295,7 @@ A scenario is complete only when:
 
 **Regression coverage added:** Tests assert that unknown-expiry stock is excluded from eligible field-bag queries and that recall lookup uses the exact product plus batch pair before stock mutation.
 
-**Limitations:** This closes the MR handover eligibility gap, not the full stock reconciliation requirement. A bounded, firm-scoped exception view spanning warehouse inventory, MR field bags and quarantined returns—with damage, near-expiry, expired, recalled and missing-lineage classifications—remains to be implemented and tested. No returned promotional stock is eligible for re-entry; the existing witnessed-destruction workflow remains in force.
+**Limitations:** The bounded firm-scoped exception queue surfaces the implemented MR custody and batch/expiry/recall exceptions, but its completeness and usability must be validated against production-like stock volumes and source-data quality. Damaged, expired, recalled and missing-lineage returns remain blocked from re-entry and require the applicable approved disposition. Sealed, traceable, unexpired and non-recalled samples may re-enter only the exact source lot after independent QC and witness approval.
 
 
 ### RWA-020 — Raw-material expiry eligibility at production reservation
@@ -387,7 +387,7 @@ A scenario is complete only when:
 
 **Safety boundary:** Returned samples remain quarantined until a quality approver and independent witness complete disposition. A controlled `returned_to_warehouse` disposition is now available only for sealed stock with complete source lineage; it revalidates the original inventory entry, warehouse, packing, expiry, release state, recall state and linked manufacturing batch, then posts the receipt to the exact original lot in the same transaction. Damaged/expired/recalled/untraceable stock remains ineligible for re-entry.
 
-**Verification:** Focused cost/lineage regression and full CI are pending on the resulting commit. Existing field-bag records require source-document reconciliation; this change does not fabricate lineage for historical stock.
+**Verification:** Focused cost/lineage regression and full CI passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`. Existing field-bag records still require source-document reconciliation; this change does not fabricate lineage for historical stock.
 
 
 ## Phase 1 — RWA-017: controlled warehouse re-entry for sealed MR sample returns
