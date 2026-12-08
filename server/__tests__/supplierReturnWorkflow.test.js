@@ -89,12 +89,50 @@ describe('Supplier return lifecycle', () => {
     expect(record.save).not.toHaveBeenCalled();
   });
 
+  test('creates an accepted-stock return only against the exact verified GRN source lot', async () => {
+    const expiryDate = new Date('2027-12-31T00:00:00.000Z');
+    const grn = {
+      _id: 'grn-accepted-1', grnNo: 'GRN-ACCEPTED-1', status: 'verified',
+      poId: 'po-accepted-1', poNo: 'PO-ACCEPTED-1', vendorId: 'vendor-1', vendorName: 'Supplier',
+      warehouseId: 'warehouse-1',
+      items: [{ productId: 'product-1', name: 'Finished Product', qtyAccepted: 5, qtyRejected: 0,
+        inventoryEntryId: 'entry-1', batchNo: 'BATCH-1', expiryDate }]
+    };
+    const source = { productId: 'product-1', warehouseId: 'warehouse-1', vendorId: 'vendor-1',
+      batchNo: 'BATCH-1', qcStatus: 'approved', marketReleased: true, expiryDate, qtyBoxes: 5 };
+    GoodsReceivedNote.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(grn) });
+    SupplierReturn.find.mockReturnValue({ session: jest.fn().mockResolvedValue([]) });
+    InventoryEntry.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(source) });
+    Recall.findOne.mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    GoodsReceivedNote.findOneAndUpdate.mockResolvedValue({ _id: grn._id });
+    SupplierReturn.create.mockResolvedValue([{
+      _id: 'return-accepted-request-1', returnNo: 'SR-000001', returnType: 'accepted_stock',
+      sourceInventoryEntryId: 'entry-1', sourceWarehouseId: 'warehouse-1', qty: 2
+    }]);
+
+    const response = await request(app)
+      .post('/api/purchase-orders/grn/grn-accepted-1/supplier-returns')
+      .set('Idempotency-Key', 'supplier-return-accepted-request-1')
+      .send({ itemIndex: 0, qty: 2, returnType: 'accepted_stock', resolutionType: 'return_to_supplier',
+        reason: 'Defect found after release; supplier agreed to take back.' });
+
+    expect(response.status).toBe(201);
+    expect(SupplierReturn.create).toHaveBeenCalledWith([expect.objectContaining({
+      returnType: 'accepted_stock', sourceInventoryEntryId: 'entry-1',
+      sourceWarehouseId: 'warehouse-1', qty: 2, batchNo: 'BATCH-1'
+    })], { session: {} });
+    expect(GoodsReceivedNote.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: grn._id, status: 'verified' }, { $inc: { returnReservationVersion: 1 } },
+      { new: true, session: {} }
+    );
+  });
+
   test('dispatches accepted finished goods back to the supplier with atomic stock and ledger updates', async () => {
     const expiryDate = new Date('2027-12-31T00:00:00.000Z');
     const record = {
       _id: 'return-accepted-1', returnNo: 'SR-ACCEPTED-1', status: 'approved',
       returnType: 'accepted_stock', resolutionType: 'return_to_supplier', qty: 2,
-      sourceInventoryEntryId: 'entry-accepted-1', productId: 'product-accepted-1', batchNo: 'BATCH-ACCEPTED-1',
+      sourceInventoryEntryId: 'entry-accepted-1', sourceWarehouseId: 'warehouse-1', vendorId: 'vendor-1', productId: 'product-accepted-1', batchNo: 'BATCH-ACCEPTED-1',
       reason: 'Supplier quality issue discovered after QC release'
     };
     const source = {

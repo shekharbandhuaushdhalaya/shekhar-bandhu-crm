@@ -534,7 +534,7 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
           if (!sourceRawMaterialEntryId) throw Object.assign(new Error('GRN does not retain the accepted raw-material stock entry; reconcile the source record before return'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_ENTRY_MISSING' });
           const source = await RawMaterialEntry.findById(sourceRawMaterialEntryId).session(session);
           if (!source || String(source.rawMaterialId) !== String(item.rawMaterialId) || String(source.warehouseId) !== String(grn.warehouseId) ||
-              String(source.batchNo || '') !== String(item.batchNo || '') || source.qcStatus !== 'approved' ||
+              String(source.batchNo || '') !== String(item.batchNo || '') || String(source.vendorId || '') !== String(grn.vendorId || '') || source.qcStatus !== 'approved' ||
               !source.expiryDate || new Date(source.expiryDate) <= new Date() ||
               Number(source.qty || 0) - Number(source.reservedQty || 0) < Number(b.qty)) {
             throw Object.assign(new Error('Accepted raw-material stock is not QC-approved, unexpired or available after reservations'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_STOCK_INELIGIBLE' });
@@ -545,7 +545,7 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
           const source = await InventoryEntry.findById(sourceInventoryEntryId).session(session);
           const recall = await Recall.findOne({ productId: { $eq: item.productId }, batchNo: { $eq: item.batchNo } }).session(session).lean();
           if (!source || String(source.productId) !== String(item.productId) || String(source.warehouseId) !== String(grn.warehouseId) ||
-              String(source.batchNo || '') !== String(item.batchNo || '') || source.qcStatus !== 'approved' || source.marketReleased !== true ||
+              String(source.batchNo || '') !== String(item.batchNo || '') || String(source.vendorId || '') !== String(grn.vendorId || '') || source.qcStatus !== 'approved' || source.marketReleased !== true ||
               !source.expiryDate || new Date(source.expiryDate) <= new Date() || Number(source.qtyBoxes || 0) < Number(b.qty) || recall) {
             throw Object.assign(new Error('Accepted product stock is not QC-approved, market-released, unexpired or available, or is recalled'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_STOCK_INELIGIBLE' });
           }
