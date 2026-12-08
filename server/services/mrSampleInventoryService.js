@@ -344,6 +344,8 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
     if (!updatedBag) {
       throw sampleError('MR_SAMPLE_RETURN_STOCK_CONFLICT', 'Returned quantity exceeds the available batch-specific MR field-bag balance');
     }
+    const returnedUnitCostPerBox = updatedBag.costStatus === 'verified' ? Number(updatedBag.unitCostPerBox || 0) : 0;
+    const returnedCostStatus = updatedBag.costStatus === 'verified' && returnedUnitCostPerBox > 0 ? 'verified' : 'missing';
     if (Number(updatedBag.qty || 0) <= 0) {
       updatedBag.unitCostPerBox = 0;
       updatedBag.costStatus = 'missing';
@@ -354,8 +356,8 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
       batchNo: item.batchNo.trim(),
       qty: Number(item.qty),
       expiryDate: updatedBag.expiryDate || null,
-      unitCostPerBox: updatedBag.costStatus === 'verified' ? Number(updatedBag.unitCostPerBox || 0) : 0,
-      costStatus: updatedBag.costStatus === 'verified' ? 'verified' : 'missing',
+      unitCostPerBox: returnedUnitCostPerBox,
+      costStatus: returnedCostStatus,
       condition: item.condition,
       notes: item.notes || ''
     });
