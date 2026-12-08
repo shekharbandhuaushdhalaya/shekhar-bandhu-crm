@@ -42,6 +42,15 @@ function outcomeNeedsReview(res) {
   });
 }
 
+function outcomeResolved(res, existing) {
+  return res.status(409).json({
+    error: 'This idempotency key has been reconciled by an authorised operator. Do not replay it; use the recorded business reference to continue.',
+    code: 'IDEMPOTENCY_OUTCOME_RESOLVED',
+    outcome: existing.resolvedOutcome,
+    reference: existing.resolutionReference
+  });
+}
+
 module.exports = async function idempotency(req, res, next) {
   const rawKey = req.headers['idempotency-key'];
   if (rawKey === undefined) return next();
@@ -87,6 +96,7 @@ module.exports = async function idempotency(req, res, next) {
       if (existing) {
         if (existing.status === 'completed') return res.status(existing.statusCode || 200).json(existing.response);
         if (existing.status === 'needs_review') return outcomeNeedsReview(res);
+        if (existing.status === 'resolved_committed' || existing.status === 'resolved_not_committed') return outcomeResolved(res, existing);
         return inProgress(res);
       }
     }
@@ -105,6 +115,7 @@ module.exports = async function idempotency(req, res, next) {
       if (raced && raced.fingerprint !== fingerprint) return conflict(res);
       if (raced?.status === 'completed') return res.status(raced.statusCode || 200).json(raced.response);
       if (raced?.status === 'needs_review') return outcomeNeedsReview(res);
+      if (raced?.status === 'resolved_committed' || raced?.status === 'resolved_not_committed') return outcomeResolved(res, raced);
       return inProgress(res);
     }
 
