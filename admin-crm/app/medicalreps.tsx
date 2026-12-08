@@ -919,7 +919,7 @@ export default function MedicalRepsScreen() {
             </View>
           </View>
           <ResponsiveSelect label="Reports to" groups={parentGroups} value={hierarchyParentUserId} onChange={setHierarchyParentUserId} placeholder="Select immediate superior..." searchable />
-          <View style={styles.rowForm}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}>
               <FormField label="Region">
                 <TextInput style={styles.fieldInput} value={hierarchyRegion} onChangeText={setHierarchyRegion} placeholder="Region" placeholderTextColor={colors.text.muted} />
