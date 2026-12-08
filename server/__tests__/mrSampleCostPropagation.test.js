@@ -3,6 +3,7 @@ jest.mock('../models/MrSampleIssuance', () => ({ create: jest.fn() }));
 const MrSampleIssuance = require('../models/MrSampleIssuance');
 const {
   getInventoryEntryUnitCostPerBox,
+  mergeBagUnitCost,
   calculateWeightedSampleCost,
   recordMrSampleIssuances
 } = require('../services/mrSampleInventoryService');
@@ -28,6 +29,33 @@ describe('MR sample cost propagation', () => {
   test('does not infer cost from a legacy or unknown purchase-rate basis', () => {
     expect(getInventoryEntryUnitCostPerBox({ purchaseRate: 12.5, purchaseRateBasis: 'unknown', packing: 10 })).toBeNull();
     expect(getInventoryEntryUnitCostPerBox({ purchaseRate: 0, purchaseRateBasis: 'per_box', packing: 10 })).toBeNull();
+  });
+
+  test('merges known field-bag cost using the remaining quantity weight', () => {
+    expect(mergeBagUnitCost({
+      previousQty: 2,
+      previousUnitCostPerBox: 10,
+      previousCostStatus: 'verified',
+      incomingQty: 1,
+      incomingUnitCostPerBox: 16
+    })).toEqual({ unitCostPerBox: 12, costStatus: 'verified' });
+  });
+
+  test('does not promote a field bag with any unknown source cost to verified', () => {
+    expect(mergeBagUnitCost({
+      previousQty: 2,
+      previousUnitCostPerBox: 0,
+      previousCostStatus: 'missing',
+      incomingQty: 1,
+      incomingUnitCostPerBox: 16
+    })).toEqual({ unitCostPerBox: 0, costStatus: 'missing' });
+    expect(mergeBagUnitCost({
+      previousQty: 0,
+      previousUnitCostPerBox: 0,
+      previousCostStatus: 'missing',
+      incomingQty: 1,
+      incomingUnitCostPerBox: null
+    })).toEqual({ unitCostPerBox: 0, costStatus: 'missing' });
   });
 
   test('calculates weighted average per-box cost across source batches', () => {
