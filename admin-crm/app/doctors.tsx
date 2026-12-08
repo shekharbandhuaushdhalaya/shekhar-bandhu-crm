@@ -54,6 +54,7 @@ export default function DoctorsScreen() {
   const [approvalInbox, setApprovalInbox] = useState<any[]>([]);
   const [myDoctorRequests, setMyDoctorRequests] = useState<any[]>([]);
   const [approvalComments, setApprovalComments] = useState<Record<string, string>>({});
+  const [resubmittingRequestId, setResubmittingRequestId] = useState<string | null>(null);
   const userRole = String(user?.role || '').toLowerCase();
   const isOrgAdmin = ['admin', 'owner'].includes(userRole);
   const canNominateDoctor = perm.can('mr:create') && (isOrgAdmin || Boolean(user?.mrId) || ['mr', 'agent'].includes(userRole));
@@ -271,6 +272,24 @@ export default function DoctorsScreen() {
     setDoctorModal(true);
   };
 
+  const handleOpenResubmitModal = (request: any) => {
+    const snapshot = request.doctorSnapshot || request.doctorId || {};
+    setEditingDoctor(null);
+    setResubmittingRequestId(request._id);
+    setDoctorForm({
+      name: snapshot.name || '', clinicName: snapshot.clinicName || '',
+      specialization: snapshot.specialization || '', category: snapshot.category || '',
+      phone: snapshot.phone || '', email: snapshot.email || '', address: snapshot.address || '',
+      city: snapshot.city || '', pincode: snapshot.pincode || '', preferredTime: snapshot.preferredTime || '',
+      preferredVisitDay: snapshot.preferredVisitDay || '',
+      monthlySampleQuota: snapshot.monthlySampleQuota == null ? '' : String(snapshot.monthlySampleQuota),
+      assignedMrId: '', birthday: snapshot.birthday ? new Date(snapshot.birthday).toISOString().split('T')[0] : '',
+      anniversary: snapshot.anniversary ? new Date(snapshot.anniversary).toISOString().split('T')[0] : '',
+      notes: snapshot.notes || ''
+    });
+    setDoctorModal(true);
+  };
+
   const handleSaveDoctor = async () => {
     if (!doctorForm.name.trim()) {
       showToast('Doctor name is required', 'info');
@@ -300,6 +319,10 @@ export default function DoctorsScreen() {
       if (editingDoctor) {
         await api.updateDoctor(editingDoctor._id, payload);
         showToast('Doctor record updated successfully', 'success');
+      } else if (resubmittingRequestId) {
+        delete payload.assignedMrId;
+        await api.resubmitDoctorApproval(resubmittingRequestId, payload);
+        showToast('Corrected doctor nomination resubmitted to your reporting superior.', 'success');
       } else if (isOrgAdmin) {
         await api.createDoctor(payload);
         showToast('Doctor record created and activated by administrator.', 'success');
@@ -311,7 +334,9 @@ export default function DoctorsScreen() {
 
       setDoctorModal(false);
       setEditingDoctor(null);
+      setResubmittingRequestId(null);
       loadDoctors(1, false);
+      if (activeTab === 'my-requests') loadMyDoctorRequests();
     } catch (err: any) {
       showToast(err.message || 'Failed to save doctor', 'error');
     }
@@ -615,6 +640,9 @@ export default function DoctorsScreen() {
                 </View>
                 <Text style={styles.specText}>{request.requestNo} · {request.approvalChain?.[request.currentApprovalIndex]?.roleTitle || 'Approval chain complete'}</Text>
                 {request.rejectionReason ? <Text style={styles.specText}>Reason: {request.rejectionReason}</Text> : null}
+                {request.status === 'returned_for_correction' ? (
+                  <WorkspaceButton label="Correct & resubmit" icon="create-outline" onPress={() => handleOpenResubmitModal(request)} />
+                ) : null}
               </View>
             ))}
           </View>
@@ -625,11 +653,11 @@ export default function DoctorsScreen() {
       <AppModal
         visible={doctorModal}
         onClose={() => setDoctorModal(false)}
-        title={editingDoctor ? 'Edit Doctor Record' : 'Add New Doctor'}
+        title={editingDoctor ? 'Edit Doctor Record' : resubmittingRequestId ? 'Correct Doctor Nomination' : 'Add New Doctor'}
         size="md"
         footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: () => setDoctorModal(false) },
-          { label: editingDoctor ? 'Save Changes' : 'Create Doctor', variant: 'primary', onPress: handleSaveDoctor },
+          { label: 'Cancel', variant: 'secondary', onPress: () => { setDoctorModal(false); setResubmittingRequestId(null); } },
+          { label: editingDoctor ? 'Save Changes' : resubmittingRequestId ? 'Resubmit for Approval' : 'Create Doctor', variant: 'primary', onPress: handleSaveDoctor },
         ]}
       >
         <View style={{ padding: Spacing.lg }}>
