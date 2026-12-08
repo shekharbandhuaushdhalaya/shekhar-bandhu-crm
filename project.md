@@ -1,8 +1,8 @@
 # Shekhar Bandhu CRM — Project Status
 
-**Working branch:** `phase1/mr-enterprise-lifecycle-integrated` (PR #136 into `audit/production-readiness`)  
+**Working branch:** `audit/production-readiness`  
 **Status date:** 2026-12-08  
-**Current milestone:** Phase 1 integration candidate in PR #136;  MR sample movements now enforce released batch/recall controls, preserve handover batch splits and route returns into quarantine; BMR QR is issued after QC signoff while public verification remains gated on market release. RWA-012/013 implementation PR checks passed: 217 backend suites and 1,144 tests, frontend typecheck/unit tests/web export, CodeQL, dependency audits and Gitleaks.
+**Current milestone:** PRs #136–#142 have been integrated into `audit/production-readiness`; MR hierarchy, doctor approval, customer segmentation, sample traceability, operator reconciliation and raw-material expiry gates are integrated. Manufacturing reservations now require known future expiry at each controlled transition; public batch verification hardening is continuing. Latest integrated PR checks passed for #142; staging and operational acceptance gates remain open.
 
 ## Project objective
 
@@ -14,8 +14,8 @@ The complete project is now organised into three business-outcome phases. The au
 
 | Master phase | Focus | Current status |
 |---|---|---|
-| 1 — Business Operations Foundation | CRM, MR field operations, sales, procurement, inventory, dispatch, finance and operational controls | **Integrated implementation awaiting combined CI** — hierarchy/doctor approvals, sample COGS, operator idempotency recovery and sales-fulfillment exception reporting are combined in PR #136; staging, finance, quality and field acceptance gates remain |
-| 2 — Manufacturing, Quality and Traceability | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Partially implemented** — BMR QR label is generated after independent QC signoff; public verification remains `NOT_RELEASED` until separate market release; end-to-end lifecycle validation remains |
+| 1 — Business Operations Foundation | CRM, MR field operations, sales, procurement, inventory, dispatch, finance and operational controls | **Code hardening integrated; operational acceptance remains** — MR hierarchy/doctor approvals, sample COGS, sample return controls, operator idempotency recovery, sales-fulfillment exception reporting and currency-safe KPIs are integrated; staging, finance, quality and field acceptance gates remain |
+| 2 — Manufacturing, Quality and Traceability | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Partially implemented** — BMR QR label is generated after independent QC signoff; public verification remains `NOT_RELEASED` until separate market release and now fails closed when expiry is missing; end-to-end lifecycle validation remains |
 | 3 — Intelligence, Automation and Production Readiness | Management analytics, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | **Later phase** — engineering foundations exist; complete operational evidence remains |
 
 The historical engineering milestones (application reliability, security/correctness, and repository operations work) remain recorded in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). They are groundwork and verification history; they do not replace the master business-outcome phases.

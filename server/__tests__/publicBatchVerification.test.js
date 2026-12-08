@@ -65,6 +65,24 @@ describe('public batch verification privacy and status', () => {
     expect(res.body.verified).toBe(false);
   });
 
+  test('fails closed when a released batch has no valid expiry date', async () => {
+    BatchProduction.findOne.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
+      _id: '65a000000000000000000005', batchNo: 'AY-2026-003', productId: '65a000000000000000000001',
+      status: 'completed', qcStatus: 'approved', qcApprovedByUser: 'qa', qcApprovedAt: new Date(),
+      releasedBy: 'release', releasedAt: new Date(), batchVerification: { revokedAt: null },
+      expiryDate: null
+    }) });
+    Product.findById.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({ name: 'Medicine' }) }) });
+    SystemSettings.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({}) }) });
+    Recall.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    BatchProduction.updateOne.mockResolvedValue({ modifiedCount: 1 });
+    const res = await request(app).get('/api/public/batch-verification/' + 'd'.repeat(64));
+    expect(res.status).toBe(200);
+    expect(res.body.verificationStatus).toBe('EXPIRY_UNKNOWN');
+    expect(res.body.verified).toBe(false);
+    expect(res.body.batch.expiryDate).toBeNull();
+  });
+
   test('marks recalled batches as not verified', async () => {
     BatchProduction.findOne.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
       _id: '65a000000000000000000003', batchNo: 'AY-2026-001', productId: '65a000000000000000000001',
