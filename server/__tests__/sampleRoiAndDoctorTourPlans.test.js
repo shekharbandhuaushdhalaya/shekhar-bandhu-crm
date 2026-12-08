@@ -12,6 +12,9 @@ jest.mock('../services/mrSampleInventoryService');
 jest.mock('../utils/withTransaction', () => ({
   withTransaction: jest.fn(work => work(null)),
 }));
+jest.mock('../utils/documentCounter', () => ({
+  generateAtomicDocumentNumber: jest.fn().mockResolvedValue('MRR-000001')
+}));
 jest.mock('../models/MrSampleIssuance');
 jest.mock('../models/MedicalRepresentative');
 jest.mock('../models/MrVisit');
@@ -29,7 +32,7 @@ const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Product = require('../models/Product');
 const RolePermission = require('../models/RolePermission');
 const SampleConversion = require('../models/SampleConversion');
-const { consumeSamplesFromMr, reserveDoctorMonthlySampleQuota } = require('../services/mrSampleInventoryService');
+const { consumeSamplesFromMr, reserveDoctorMonthlySampleQuota, returnSamplesFromMr } = require('../services/mrSampleInventoryService');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
 
@@ -57,6 +60,38 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
   beforeEach(() => {
     jest.clearAllMocks();
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
+  });
+
+  test('POST /api/medical-reps/:mrId/sample-stock/return records an authenticated batch-specific quarantined return', async () => {
+    const mrId = '507f1f77bcf86cd799439033';
+    returnSamplesFromMr.mockResolvedValue({
+      _id: 'return_1',
+      returnNo: 'MRR-000001',
+      mrId,
+      status: 'quarantined',
+      items: [{ productId: '507f1f77bcf86cd799439035', batchNo: 'BATCH-2026-001', qty: 2, condition: 'sealed' }]
+    });
+    const res = await request(app)
+      .post(`/api/medical-reps/${mrId}/sample-stock/return`)
+      .send({
+        reason: 'Territory transfer stock reconciliation',
+        items: [{
+          productId: '507f1f77bcf86cd799439035',
+          batchNo: 'BATCH-2026-001',
+          qty: 2,
+          condition: 'sealed'
+        }]
+      });
+    expect(res.status).toBe(201);
+    expect(res.body.status).toBe('quarantined');
+    expect(returnSamplesFromMr).toHaveBeenCalledWith(expect.objectContaining({
+      mrId,
+      actorId: '507f1f77bcf86cd799439011',
+      actorName: 'Test Manager',
+      reason: 'Territory transfer stock reconciliation',
+      returnNo: 'MRR-000001',
+      session: null
+    }));
   });
 
   test('MR master detail, update and deactivation routes deny another representative record', async () => {
