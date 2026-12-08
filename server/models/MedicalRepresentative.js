@@ -23,6 +23,15 @@ const medicalRepresentativeSchema = new mongoose.Schema({
     orders: { type: Number, default: 0 },
   },
   reportingTo:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  territoryHistory: [{
+    territory: { type: String, default: '' },
+    territories: [{ type: String, trim: true }],
+    reportingTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    changedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    reason: { type: String, default: '' },
+    effectiveAt: { type: Date, default: Date.now }
+  }],
+
   dateOfJoining: { type: Date, default: Date.now },
   isActive:      { type: Boolean, default: true },
   deactivatedAt: { type: Date, default: null },
@@ -34,5 +43,6 @@ const medicalRepresentativeSchema = new mongoose.Schema({
   notes:         { type: String, default: '' },
 }, { timestamps: true });
 
+medicalRepresentativeSchema.index({ reportingTo: 1, isActive: 1 });
 medicalRepresentativeSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('MedicalRepresentative', medicalRepresentativeSchema);
