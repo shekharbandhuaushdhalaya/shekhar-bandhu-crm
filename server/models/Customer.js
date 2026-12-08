@@ -55,7 +55,7 @@ const customerSchema = new mongoose.Schema({
   volumeTier: { type: String, enum: ['tier_1', 'tier_2', 'tier_3', 'none'], default: 'none' },
 }, { timestamps: true });
 
-customerSchema.index({ name: 'text', company: 'text', email: 'text' });
+customerSchema.index({ name: 'text', company: 'text', email: 'text', contactPerson: 'text', gstin: 'text' });
 customerSchema.index({ createdAt: -1 });
 
 customerSchema.plugin(tenantPlugin);
