@@ -102,6 +102,18 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Still open:** Complete the route-by-route access review for endpoints addressed by visit/expense/assignment IDs or query selectors; add transaction-safe sample quota enforcement and sample returns/recall handling; bind visit edits to sample ledger adjustments; harden attendance/visit evidence and privacy; replace visit-declared sales/profitability with ledger-backed order/invoice/collection/return reporting and configured policy values; add focused concurrency, tenant-isolation, role and lifecycle tests; complete mobile/offline field UAT. The latest branch CI run must pass before these code changes are treated as verified. Do not describe the MR module as production-ready until these are verified.
 
+### RWA-006 — MR record-ID and selector routes needed consistent self-scope enforcement
+
+**Risk:** Direct MR-scoped routes already used the shared `verifyMrAccess` guard, but several routes selected records by visit, expense, assignment, tour-plan or leave IDs, or accepted an MR identifier through query/body fields without applying the same identity check. A caller with a broad `mr:view`/edit permission could potentially access another representative's record by supplying its identifier. Unfiltered aggregate reports also needed an explicit organisation-role boundary.
+
+**Change made:** Added `server/middleware/requireMrScope.js` with reusable guards for record references, body selectors, query selectors and organisation-wide reports. Applied record ownership checks to assignment edits, visit edits/deletes/check-out and visit notification/acknowledgement actions, expense deletion, and MR sample-ROI lookup. Applied MR body/query checks to leave applications, bulk doctor assignment, check-in, sample issuance, tour-plan compliance/suggestions, dashboard summaries, visit lists, leave lists and ROI reports. Organisation-wide assignment lookups, approval queues/actions, leaderboards, commission reports, sample distributions and heatmaps now require an explicitly privileged organisation role. The leave approval update was also corrected to persist the selected status value rather than a MongoDB query expression.
+
+**Regression coverage added:** New middleware tests cover own-record access, cross-MR denial, missing and malformed records, body/query selector validation, manager-only unfiltered reporting and organisation-wide report restrictions.
+
+**Verification:** GitHub Actions is running on commit `79e2bc13dddd3a0a3f226682638a336c30c25837`; do not treat this finding as CI-verified until all required workflows complete successfully.
+
+**Remaining:** Review ID-based mutations for immutable history/reversal semantics, verify all query/body selector routes in the full route matrix, and run mobile/offline field UAT. The new middleware enforces MR ownership; it does not replace tenant-plugin firm isolation or route-specific permission checks.
+
 ## Review rules
 
 1. Preserve tenant isolation at both the parent record and every referenced record boundary.
