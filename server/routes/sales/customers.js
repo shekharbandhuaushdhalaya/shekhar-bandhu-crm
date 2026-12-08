@@ -177,11 +177,13 @@ router.delete('/:id', authorize('customer:delete'), idempotency, async (req, res
 router.get('/export-csv', authorize('customer:view'), async (req, res) => {
   try {
     const customers = await Customer.find({}).lean();
-    let csv = 'Name,Company,Email,Phone,GSTIN,State,VolumeTier,CreditLimit,OutstandingBalance\n';
+    let csv = 'Name,Company,CustomerSegment,PartySubType,Email,Phone,GSTIN,State,VolumeTier,CreditLimit,OutstandingBalance\n';
 
     customers.forEach(c => {
       const name = `"${(c.name || '').replace(/"/g, '""')}"`;
       const company = `"${(c.company || '').replace(/"/g, '""')}"`;
+      const segment = c.customerSegment || 'b2b';
+      const subType = c.partySubType || '';
       const email = c.email || '';
       const phone = c.phone || '';
       const gstin = c.gstin || '';
@@ -189,7 +191,7 @@ router.get('/export-csv', authorize('customer:view'), async (req, res) => {
       const tier = c.volumeTier || 'none';
       const limit = c.creditLimit || 0;
       const balance = c.regularBalance || 0;
-      csv += `${name},${company},${email},${phone},${gstin},${state},${tier},${limit},${balance}\n`;
+      csv += `${name},${company},${segment},${subType},${email},${phone},${gstin},${state},${tier},${limit},${balance}\n`;
     });
 
     res.setHeader('Content-Type', 'text/csv');
