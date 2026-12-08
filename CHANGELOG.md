@@ -228,3 +228,8 @@ All notable changes to this project are documented here. This project uses the K
 - Bound retained MR location breadcrumbs to 500 points and expose explicit truncation metadata instead of allowing unbounded growth.
 - Preserve unknown accuracy as unknown, accept pings only during active attendance, and ensure check-in/check-out timestamps are server-owned.
 - Add regression coverage for invalid coordinates, bounded retention and client timestamp spoofing. Client-reported GPS is still supporting evidence, not proof of physical presence.
+
+### Consolidated working branch — 2026-12-08
+- Created `project/production-readiness` from the verified integration tip after PR #144 merged; this is now the single long-lived branch for all future project work.
+- Reviewed older feature branches for content already present and closed stale duplicate PRs #131–#135 instead of merging their divergent historical snapshots.
+- Retained `main` untouched. The older `feat/ui-gaps-qa-colours` branch has divergent UI snapshots; any useful remaining changes must be selectively ported after review, not merged wholesale.
