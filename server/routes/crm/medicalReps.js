@@ -1218,7 +1218,7 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
       return res.status(400).json({ error: 'Valid MR, doctor and product identifiers are required' });
     }
     const qtyVal = Number(qty);
-    if (!Number.isFinite(qtyVal) || qtyVal <= 0) return res.status(400).json({ error: 'Sample quantity must be a positive number' });
+    if (!Number.isInteger(qtyVal) || qtyVal < 1) return res.status(400).json({ error: 'Sample quantity must be a positive whole number' });
     if (typeof batchNo !== 'string' || batchNo.length > 100) return res.status(400).json({ error: 'Invalid sample batch number' });
     const visitDate = date === undefined ? new Date() : new Date(date);
     if (Number.isNaN(visitDate.getTime())) return res.status(400).json({ error: 'Invalid sample issuance date' });
