@@ -11,12 +11,14 @@ function buildMrSampleStockExceptionReport({ bags = [], returns = [], recalls = 
   if (!Number.isInteger(limit) || limit < 1 || limit > REPORT_LIMIT) throw new TypeError('Invalid report limit');
   const recallKeys = new Set(recalls.map(item => recallKey(item.productId, item.batchNo)).filter(Boolean));
   const items = [];
+  let reportTruncated = false;
   const totals = {
     expired: { records: 0, quantity: 0 }, near_expiry: { records: 0, quantity: 0 },
     missing_expiry: { records: 0, quantity: 0 }, recalled: { records: 0, quantity: 0 },
     missing_batch_lineage: { records: 0, quantity: 0 }, quarantined_return: { records: 0, quantity: 0 }
   };
   for (const bag of bags.slice(0, limit)) {
+    if (items.length >= limit) { reportTruncated = true; break; }
     const quantity = Math.max(0, Number(bag.qty) || 0);
     if (!quantity) continue;
     const key = recallKey(bag.productId, bag.batchNo);
@@ -38,8 +40,10 @@ function buildMrSampleStockExceptionReport({ bags = [], returns = [], recalls = 
     });
   }
   for (const record of returns.slice(0, limit)) {
+    if (items.length >= limit) { reportTruncated = true; break; }
     if (record.status !== 'quarantined') continue;
     for (const line of record.items || []) {
+      if (items.length >= limit) { reportTruncated = true; break; }
       const quantity = Math.max(0, Number(line.qty) || 0);
       if (!quantity) continue;
       totals.quarantined_return.records += 1;
@@ -54,6 +58,6 @@ function buildMrSampleStockExceptionReport({ bags = [], returns = [], recalls = 
       });
     }
   }
-  return { generatedAt: new Date(currentTime), nearExpiryDays: 30, limit, items, totals, quarantinedReturnsAreNotUsableStock: true };
+  return { generatedAt: new Date(currentTime), nearExpiryDays: 30, limit, items, totals, truncated: reportTruncated, quarantinedReturnsAreNotUsableStock: true };
 }
 module.exports = { buildMrSampleStockExceptionReport, REPORT_LIMIT };
