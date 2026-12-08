@@ -1,3 +1,7 @@
+## Bank reconciliation review — 2026-12-08
+
+The finance reconciliation API now provides bounded suggestion-only matching (2,000 rows per side), explicit partial-result warnings, exact-reference preference, one-cent tolerance and date-window fallback. A reviewer can confirm a match with authenticated identity and notes; the server revalidates evidence and applies a transactional conditional update with duplicate-payment protection. This links an existing bank statement line to an existing payment only—it does not post or alter money. Automated tests cover success, mismatch, duplicate assignment, missing evidence and concurrency conflicts. CI and production-like finance UAT must pass before this work is considered accepted.
+
 # Shekhar Bandhu CRM — Project Status
 
 **Working branch:** `project/production-readiness`  
