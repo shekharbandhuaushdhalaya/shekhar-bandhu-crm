@@ -153,7 +153,6 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           qty: 5
         });
 
-      if (res.status !== 201) console.log('DIRECT SAMPLE ISSUE ERROR:', res.body);
       expect(res.status).toBe(201);
       expect(reserveDoctorMonthlySampleQuota).toHaveBeenCalledWith(expect.objectContaining({
         doctorId: '507f1f77bcf86cd799439034',
