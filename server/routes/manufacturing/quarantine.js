@@ -354,8 +354,8 @@ router.get('/mr-sample-returns', authorize('quality:approve'), async (req, res) 
   try {
     const pageRaw = req.query.page;
     const limitRaw = req.query.limit;
-    if ((pageRaw !== undefined && (typeof pageRaw !== 'string' || !/^[1-9]\\d*$/.test(pageRaw))) ||
-        (limitRaw !== undefined && (typeof limitRaw !== 'string' || !/^[1-9]\\d*$/.test(limitRaw)))) {
+    if ((pageRaw !== undefined && (typeof pageRaw !== 'string' || !/^[1-9]\d*$/.test(pageRaw))) ||
+        (limitRaw !== undefined && (typeof limitRaw !== 'string' || !/^[1-9]\d*$/.test(limitRaw)))) {
       return res.status(400).json({ error: 'page and limit must be positive whole numbers' });
     }
     const page = pageRaw === undefined ? 1 : Number(pageRaw);
