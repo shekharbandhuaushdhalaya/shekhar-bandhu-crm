@@ -26,6 +26,7 @@ export interface NavigationGroupMetadata {
 }
 
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
+  { key: 'approvals', label: 'Approval Centre', icon: 'checkmark-done-outline', defaultPath: '/approval-centre', routePaths: ['/approval-centre'] },
   { key: 'sales', label: 'Sales & Orders', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence'] },
   { key: 'field-team', label: 'CRM & Field Operations', icon: 'people-outline', defaultPath: '/parties/customers', routePaths: ['/parties/customers', '/leads', '/contacts', '/doctors', '/medicalreps', '/mr-my-day', '/campaigns', '/queries', '/salescrm', '/pipeline'] },
   { key: 'inventory', label: 'Inventory Operations', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing'] },
@@ -38,6 +39,7 @@ export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
 
 /** Known application routes, with the longest/specific paths listed first. */
 export const APP_ROUTES: RouteMetadata[] = [
+  { path: '/approval-centre', title: 'Approval Centre', icon: 'checkmark-done-outline', activeIcon: 'checkmark-done', navigationGroup: 'approvals' },
   // Sales & Orders
   { path: '/sales-returns', title: 'Sales Returns', icon: 'return-up-back-outline', activeIcon: 'return-up-back', permission: 'invoice:view', navigationGroup: 'sales' },
   { path: '/invoices/sale', title: 'Sales Invoices', icon: 'receipt-outline', activeIcon: 'receipt', permission: 'invoice:view', navigationGroup: 'sales' },
