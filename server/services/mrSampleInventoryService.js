@@ -5,6 +5,7 @@ const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
 const Warehouse = require('../models/Warehouse');
 const StockLedger = require('../models/StockLedger');
+const Recall = require('../models/Recall');
 const { withTransaction } = require('../utils/withTransaction');
 
 function sampleError(code, message) { const e = new Error(message); e.code = code; return e; }
@@ -115,7 +116,8 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
       if (!product) throw sampleError('PRODUCT_NOT_FOUND', 'Sample product not found');
       const now = new Date();
       const filter = {
-        warehouseId: warehouse._id, productId: product._id, qcStatus: 'approved', qtyBoxes: { $gt: 0 },
+        warehouseId: warehouse._id, productId: product._id, qcStatus: 'approved',
+        marketReleased: true, batchNo: { $type: 'string', $ne: '' }, qtyBoxes: { $gt: 0 },
         $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }],
       };
       if (requested.batchNo !== undefined && (typeof requested.batchNo !== 'string' || requested.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
@@ -178,7 +180,20 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
     const filter = { mrId: { $eq: mrId }, productId: { $eq: sample.productId }, qty: { $gt: 0 }, $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] };
     if (sample.batchNo !== undefined && (typeof sample.batchNo !== 'string' || sample.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
     if (sample.batchNo) filter.batchNo = { $eq: sample.batchNo };
+    // Batch-less legacy bag rows cannot be safely issued to a doctor: they
+    // cannot be screened against expiry/recall or traced back to warehouse lots.
+    filter.batchNo = sample.batchNo
+      ? { $eq: sample.batchNo }
+      : { $type: 'string', $ne: '' };
     const bags = await MrSampleBag.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
+    const batchNumbers = Array.from(new Set(bags.map(bag => String(bag.batchNo || '')).filter(Boolean)));
+    if (batchNumbers.length) {
+      const recalled = await Recall.find({ batchNo: { $in: batchNumbers } })
+        .select('batchNo').session(session).lean();
+      if (recalled.length) {
+        throw sampleError('RECALLED_SAMPLE_BATCH_BLOCKED', 'Recalled sample batches cannot be handed to doctors');
+      }
+    }
     const available = bags.reduce((sum, b) => sum + Number(b.qty || 0), 0);
     if (available + 1e-9 < qty) throw sampleError('INSUFFICIENT_MR_SAMPLE_STOCK', `${sample.name || 'Sample'}: MR bag has ${available}, requested ${qty}`);
     let remaining = qty;
