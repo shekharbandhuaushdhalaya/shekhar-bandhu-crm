@@ -123,3 +123,11 @@ Production availability projections, plan approval, batch reservations, dispensi
 
 ### MR location evidence safeguard
 Background MR GPS collection now validates coordinate/speed/accuracy inputs, accepts legitimate zero-valued coordinates, is limited to an active check-in and retains at most 500 breadcrumbs with a visible truncation flag. Missing accuracy is not represented as zero, and attendance timestamps are server-owned. Client-reported GPS remains supporting evidence only; privacy/retention approval, anti-spoofing policy and field UAT remain outstanding.
+
+## Canonical working branch policy (2026-12-08)
+
+- The consolidated long-lived working branch is `project/production-readiness`. All future implementation, fixes, tests and project documentation for this roadmap must be committed to this branch.
+- This branch was created from the verified `audit/production-readiness` integration tip after PR #144 merged. The audit branch is retained as its integration history/reference; `main` remains untouched.
+- The earlier feature branches and PRs were reviewed for unique content. The code for MR hierarchy/doctor governance, sample cost and expiry controls, stock exception reporting, expense reversal, currency-safe sales, CodeQL quarantine hardening, interrupted-request reconciliation, invoice/dispatch reconciliation, QR expiry verification and MR location evidence is present on the canonical branch. Stale duplicate PRs #131–#135 were closed rather than merged from divergent bases.
+- Old branch commits are not to be merged wholesale. The legacy `feat/ui-gaps-qa-colours` branch contains divergent UI snapshots; its remaining differences require selective review/porting against current screens and UI standards before they can be considered included.
+- New work should be developed directly on `project/production-readiness`; do not create additional feature branches or target `main` during the remaining phase work. Promote this single branch to `main` once all code CI and operational acceptance gates are complete.
