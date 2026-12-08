@@ -108,18 +108,21 @@ async function findDuplicateDoctors(snapshot, excludeId = null) {
 }
 
 async function ensureDoctorCustomer(doctor, session) {
-  const existing = await Customer.findOne({ linkedDoctorId: doctor._id }).session(session);
-  if (existing) return existing;
-  const customer = new Customer({
-    name: doctor.name,
-    company: doctor.clinicName || '',
-    phone: doctor.phone || '',
-    customerSegment: 'doctor',
-    partySubType: 'doctor',
-    linkedDoctorId: doctor._id,
-    customerLifecycleStatus: 'active'
-  });
-  await customer.save({ session });
+  let customer = await Customer.findOne({ linkedDoctorId: doctor._id }).session(session);
+  if (!customer) {
+    customer = new Customer({
+      name: doctor.name,
+      company: doctor.clinicName || '',
+      phone: doctor.phone || '',
+      customerSegment: 'doctor',
+      partySubType: 'doctor',
+      linkedDoctorId: doctor._id,
+      customerLifecycleStatus: 'active'
+    });
+    await customer.save({ session });
+  }
+  doctor.linkedCustomerId = customer._id;
+  await doctor.save({ session });
   return customer;
 }
 
