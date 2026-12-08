@@ -1,3 +1,11 @@
+## 2026-12-08 — Finance reconciliation scenario update
+
+Bank reconciliation now has a bounded, suggestion-only review path. It analyses up to 2,000 unmatched/flagged bank lines and 2,000 active ledger payments in deterministic order; a response explicitly reports partial coverage when either side exceeds the cap. Candidate matching is indexed by direction and cents, accepts at most one-cent amount variance, prioritises an exact reference, and otherwise requires the configured date window. Ambiguous candidates are not auto-selected.
+
+A finance reviewer can confirm a proposed match only after the server independently revalidates the statement/payment evidence. The confirmation records reviewer identity, timestamp, match basis and review notes, runs in a transaction, and conditionally updates only an unmatched/flagged statement. A payment already reconciled elsewhere or a concurrent update returns a conflict. The endpoint is not a journal-entry or cash-posting operation; it only links bank evidence to an existing payment.
+
+Automated API coverage now includes bounded/partial scans, successful manual confirmation, evidence mismatch, duplicate payment assignment, missing review notes and conditional-update race handling. Production-like MongoDB transaction/unique-index behaviour, statement import quality, bank-feed completeness and finance-owner UAT remain required before operational acceptance.
+
 # Real-World Scenario Audit
 
 **Working branch:** `project/production-readiness`  
