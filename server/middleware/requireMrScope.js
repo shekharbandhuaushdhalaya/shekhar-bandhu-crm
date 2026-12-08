@@ -7,6 +7,13 @@ function canViewOrganizationMrData(user) {
   return Boolean(user && ORGANIZATION_ROLES.has(String(user.role || '').toLowerCase()));
 }
 
+function requireMrOrganizationScope() {
+  return function mrOrganizationScope(req, res, next) {
+    if (!canViewOrganizationMrData(req.user)) return res.status(403).json({ error: 'Access denied' });
+    return next();
+  };
+}
+
 function requireMrQueryScope(field = 'mrId', { required = true } = {}) {
   return async function mrQueryScope(req, res, next) {
     try {
@@ -19,7 +26,7 @@ function requireMrQueryScope(field = 'mrId', { required = true } = {}) {
       if (typeof value !== 'string' || !OBJECT_ID_PATTERN.test(value)) {
         return res.status(400).json({ error: `Invalid ${field} identifier` });
       }
-      if (!(await verifyMrAccess(req, value, req.MedicalRepresentativeModel || require('../models/MedicalRepresentative')))) {
+      if (!(await verifyMrAccess(req, value, require('../models/MedicalRepresentative')))) {
         return res.status(403).json({ error: 'Access denied' });
       }
       return next();
@@ -71,6 +78,7 @@ function requireMrRecordScope(Model, paramName, label = 'Record', mrIdPath = 'mr
 module.exports = {
   canViewOrganizationMrData,
   requireMrBodyScope,
+  requireMrOrganizationScope,
   requireMrQueryScope,
   requireMrRecordScope
 };
