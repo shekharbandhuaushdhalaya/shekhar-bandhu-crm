@@ -6,6 +6,7 @@ const InventoryEntry = require('../models/InventoryEntry');
 const Warehouse = require('../models/Warehouse');
 const StockLedger = require('../models/StockLedger');
 const Recall = require('../models/Recall');
+const MrSampleReturn = require('../models/MrSampleReturn');
 const { withTransaction } = require('../utils/withTransaction');
 
 function sampleError(code, message) { const e = new Error(message); e.code = code; return e; }
@@ -221,4 +222,60 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
   return { mrId, allocations };
 }
 
-module.exports = { issueSamplesToMr, consumeSamplesFromMr, reserveDoctorMonthlySampleQuota };
+async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, returnNo, session }) {
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+      typeof actorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(actorId) ||
+      typeof actorName !== 'string' || !actorName.trim() ||
+      typeof reason !== 'string' || reason.trim().length < 10 || reason.length > 1000 ||
+      typeof returnNo !== 'string' || !returnNo.trim() ||
+      !Array.isArray(items) || items.length === 0 || !session) {
+    throw sampleError('INVALID_SAMPLE_RETURN', 'MR, actor, substantive reason, return number, transaction and return lines are required');
+  }
+  for (const item of items) {
+    const qty = Number(item?.qty);
+    if (typeof item?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId) ||
+        typeof item.batchNo !== 'string' || !item.batchNo.trim() || item.batchNo.length > 100 ||
+        !Number.isInteger(qty) || qty < 1 ||
+        !['sealed', 'damaged', 'expired', 'recalled', 'other'].includes(item.condition) ||
+        (item.notes !== undefined && (typeof item.notes !== 'string' || item.notes.length > 500))) {
+      throw sampleError('INVALID_SAMPLE_RETURN_LINE', 'Every return line requires a valid product, batch, positive whole-unit quantity and return condition');
+    }
+  }
+
+  for (const item of items) {
+    const updatedBag = await MrSampleBag.findOneAndUpdate(
+      {
+        mrId: { $eq: mrId },
+        productId: { $eq: item.productId },
+        batchNo: { $eq: item.batchNo.trim() },
+        qty: { $gte: Number(item.qty) }
+      },
+      { $inc: { qty: -Number(item.qty) } },
+      { new: true, session, runValidators: true }
+    );
+    if (!updatedBag) {
+      throw sampleError('MR_SAMPLE_RETURN_STOCK_CONFLICT', 'Returned quantity exceeds the available batch-specific MR field-bag balance');
+    }
+  }
+
+  const [record] = await MrSampleReturn.create([{
+    returnNo: returnNo.trim(),
+    mrId,
+    returnedBy: actorId,
+    returnedByName: actorName.trim(),
+    returnedAt: new Date(),
+    reason: reason.trim(),
+    status: 'quarantined',
+    items: items.map(item => ({
+      productId: item.productId,
+      batchNo: item.batchNo.trim(),
+      qty: Number(item.qty),
+      expiryDate: item.expiryDate || null,
+      condition: item.condition,
+      notes: item.notes || ''
+    }))
+  }], { session });
+  return record;
+}
+
+module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota };
