@@ -946,6 +946,128 @@ function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visi
 }
 
 // 4. Stock Ledger (Transaction Log) Modal Component
+
+function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles(createStyles);
+  const [purchaseRate, setPurchaseRate] = useState('');
+  const [basis, setBasis] = useState<'unknown' | 'per_box' | 'per_piece'>('unknown');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (visible && entry) {
+      setPurchaseRate(String(entry.purchaseRate ?? 0));
+      setBasis(entry.purchaseRateBasis || 'unknown');
+      setError('');
+    }
+  }, [visible, entry]);
+
+  if (!entry) return null;
+
+  const handleSave = async () => {
+    const rate = Number(purchaseRate);
+    if (!Number.isFinite(rate) || rate < 0) {
+      setError('Enter a valid non-negative purchase rate.');
+      return;
+    }
+    if (rate > 0 && basis === 'unknown') {
+      setError('Choose whether the purchase rate is per box or per piece before it can be used for sample costing.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await api.updateInventoryEntryMetadata(entry._id, { purchaseRate: rate, purchaseRateBasis: basis });
+      onSaved();
+      onClose();
+    } catch (err: any) {
+      setError(err.message || 'Unable to save inventory purchase cost.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const basisOptions: { value: 'per_box' | 'per_piece' | 'unknown'; label: string }[] = [
+    { value: 'per_box', label: 'Per box' },
+    { value: 'per_piece', label: 'Per piece' },
+    { value: 'unknown', label: 'Unknown' }
+  ];
+
+  return (
+    <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose}>
+      <Pressable style={styles.modalOverlay} onPress={onClose}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.dialogSheet}>
+          <Pressable style={styles.dialogContainer}>
+            <View style={styles.dialogHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.dialogTitle}>Purchase Cost Basis</Text>
+                <Text style={{ ...Typography.caption, color: colors.text.muted }}>
+                  {entry.warehouseName} · {entry.batchNo || 'Batch not recorded'} · Packing {entry.packing || 1} pcs/box
+                </Text>
+              </View>
+              <TouchableOpacity onPress={onClose}>
+                <Ionicons name="close" size={24} color={colors.text.muted} />
+              </TouchableOpacity>
+            </View>
+            <View style={{ marginVertical: Spacing.sm }}>
+              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+              <View style={styles.formGroup}>
+                <Text style={styles.formLabel}>Purchase rate *</Text>
+                <TextInput
+                  style={styles.formInput}
+                  value={purchaseRate}
+                  onChangeText={setPurchaseRate}
+                  keyboardType="decimal-pad"
+                  placeholder="0.00"
+                  placeholderTextColor={colors.text.muted}
+                  accessibilityLabel="Inventory purchase rate"
+                />
+              </View>
+              <View style={styles.formGroup}>
+                <Text style={styles.formLabel}>Rate basis *</Text>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {basisOptions.map(option => (
+                    <TouchableOpacity
+                      key={option.value}
+                      onPress={() => setBasis(option.value)}
+                      style={{
+                        flex: 1,
+                        minHeight: 40,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: Radius.sm,
+                        borderWidth: 1,
+                        borderColor: basis === option.value ? colors.primary : colors.border,
+                        backgroundColor: basis === option.value ? colors.primary + '12' : colors.bg.card
+                      }}
+                    >
+                      <Text style={{ ...Typography.caption, fontWeight: '700', color: basis === option.value ? colors.primary : colors.text.secondary }}>
+                        {option.label}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+              <Text style={{ ...Typography.caption, color: colors.text.muted }}>
+                Per box uses the entered rate directly. Per piece multiplies the rate by packing to calculate cost per box. Unknown rates are never used for sample COGS.
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: Spacing.md }}>
+              <TouchableOpacity style={styles.actionBtnSecondary} onPress={onClose} disabled={saving}>
+                <Text style={styles.actionBtnSecondaryText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.actionBtnPrimary, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
+                <Text style={styles.actionBtnPrimaryText}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
+              </TouchableOpacity>
+            </View>
+          </Pressable>
+        </KeyboardAvoidingView>
+      </Pressable>
+    </Modal>
+  );
+}
+
 function StockLedgerModal({ visible, productInfo, warehouseId, onClose }: { visible: boolean; productInfo: { id: string; name: string; packing?: number; vendorId?: string } | null; warehouseId?: string; onClose: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -1194,11 +1316,13 @@ export default function InventoriesScreen() {
   const [addStockVisible, setAddStockVisible] = useState(false);
   const [addStockInitialProductId, setAddStockInitialProductId] = useState('');
   const [adjustStockVisible, setAdjustStockVisible] = useState(false);
+  const [costBasisVisible, setCostBasisVisible] = useState(false);
   const [ledgerVisible, setLedgerVisible] = useState(false);
   const [editingWarehouse, setEditingWarehouse] = useState<Warehouse | null>(null);
 
   // Selected for modals
   const [selectedEntry, setSelectedEntry] = useState<InventoryEntry | null>(null);
+  const [selectedCostEntry, setSelectedCostEntry] = useState<InventoryEntry | null>(null);
   const [selectedLedgerProduct, setSelectedLedgerProduct] = useState<{ id: string; name: string; packing?: number; vendorId?: string } | null>(null);
 
   // Selector Dropdowns visibility
@@ -1613,6 +1737,8 @@ export default function InventoriesScreen() {
           qtyBoxes: entry.qtyBoxes,
           warehouses: [{ warehouseId: entry.warehouseId, warehouseName: entry.warehouseName, qtyBoxes: entry.qtyBoxes }],
           _id: entry._id,
+          purchaseRate: entry.purchaseRate || 0,
+          purchaseRateBasis: entry.purchaseRateBasis || 'unknown',
           batchNo: entry.batchNo || '',
           mfgDate: entry.mfgDate || '',
           expiryDate: entry.expiryDate || '',
@@ -2347,6 +2473,7 @@ export default function InventoriesScreen() {
                     perm={perm}
                     onAddStock={(id: string) => { setAddStockInitialProductId(id); setAddStockVisible(true); }}
                     onAdjustStock={(vd: any) => { setSelectedEntry(vd); setAdjustStockVisible(true); }}
+                    onEditCost={(vd: any) => { setSelectedCostEntry(vd); setCostBasisVisible(true); }}
                     onShowLedger={(prodInfo: any) => { setSelectedLedgerProduct(prodInfo); setLedgerVisible(true); }}
                     formatVendorDisplay={formatVendorDisplay}
                     getDisplayName={getDisplayName}
@@ -2421,6 +2548,7 @@ export default function InventoriesScreen() {
                       perm={perm}
                       onAddStock={(id: string) => { setAddStockInitialProductId(id); setAddStockVisible(true); }}
                       onAdjustStock={(vd: any) => { setSelectedEntry(vd); setAdjustStockVisible(true); }}
+                      onEditCost={(vd: any) => { setSelectedCostEntry(vd); setCostBasisVisible(true); }}
                       onShowLedger={(prodInfo: any) => { setSelectedLedgerProduct(prodInfo); setLedgerVisible(true); }}
                       formatVendorDisplay={formatVendorDisplay}
                       getDisplayName={getDisplayName}
@@ -2550,6 +2678,13 @@ export default function InventoriesScreen() {
         onClose={() => { setSelectedEntry(null); setAdjustStockVisible(false); }}
         onSaved={loadData}
         products={products}
+      />
+
+      <EditInventoryCostModal
+        visible={costBasisVisible}
+        entry={selectedCostEntry}
+        onClose={() => { setSelectedCostEntry(null); setCostBasisVisible(false); }}
+        onSaved={loadData}
       />
 
       <StockLedgerModal
@@ -2763,7 +2898,7 @@ function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: {
 }
 
 // ── Memoized Inventory Row Component for Performance ──
-const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolidated, products, colors, styles, perm, onAddStock, onAdjustStock, onShowLedger, formatVendorDisplay, getDisplayName, currentWarehouseName }: any) => {
+const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolidated, products, colors, styles, perm, onAddStock, onAdjustStock, onEditCost, onShowLedger, formatVendorDisplay, getDisplayName, currentWarehouseName }: any) => {
   const { width } = useWindowDimensions();
   const uniqueVendors = Array.from(new Set(item.vendorDetails.map((v: any) => v.vendorName))) as string[];
   const prodMatch = products.find((p: any) => p._id === item.productId);
@@ -2830,6 +2965,12 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                     <Ionicons name="create-outline" size={14} color="#fff" />
                     <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700', textAlign: 'center' }}>Adjust</Text>
                   </TouchableOpacity>
+                  {perm.can('inventory:edit') && vd._id && (
+                    <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]} onPress={() => onEditCost(vd)}>
+                      <Ionicons name="calculator-outline" size={14} color={colors.primary} />
+                      <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '700', textAlign: 'center' }}>Cost basis</Text>
+                    </TouchableOpacity>
+                  )}
                   {isConsolidated && perm.can('inventory:edit') && idx === 0 && (
                     <WorkspaceButton label="Restock" icon="add-circle" onPress={() => onAddStock(item.productId)} variant="secondary" style={{ flex: 1 }} />
                   )}
@@ -3023,6 +3164,15 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                         >
                           <Ionicons name="options-outline" size={14} color={colors.primary} />
                           <Text style={styles.actionBtnSecondaryText}>Adjust Stock</Text>
+                        </TouchableOpacity>
+                      )}
+                      {perm.can('inventory:edit') && vd._id && (
+                        <TouchableOpacity
+                          style={styles.actionBtnSecondary}
+                          onPress={() => onEditCost(vd)}
+                        >
+                          <Ionicons name="calculator-outline" size={14} color={colors.primary} />
+                          <Text style={styles.actionBtnSecondaryText}>Cost Basis</Text>
                         </TouchableOpacity>
                       )}
                     </>
