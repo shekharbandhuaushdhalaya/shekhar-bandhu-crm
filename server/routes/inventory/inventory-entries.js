@@ -257,15 +257,21 @@ router.patch('/:id', authorize('inventory:edit'), idempotency, async (req, res) 
   try {
     // Batch number identifies the physical stock slot and is referenced by immutable ledger rows.
     // Do not rewrite it through a metadata PATCH; use controlled inventory correction workflows.
-    const allowed = ['purchaseRate', 'mfgDate', 'expiryDate', 'vendorName', 'hsnCode'];
+    const allowed = ['purchaseRate', 'purchaseRateBasis', 'mfgDate', 'expiryDate', 'vendorName', 'hsnCode'];
     const updates = {};
     for (const field of allowed) {
       if (req.body[field] !== undefined) updates[field] = req.body[field];
     }
+    if (updates.purchaseRate !== undefined && (!Number.isFinite(Number(updates.purchaseRate)) || Number(updates.purchaseRate) < 0)) {
+      return res.status(400).json({ error: 'purchaseRate must be a non-negative finite number' });
+    }
+    if (updates.purchaseRateBasis !== undefined && !['unknown', 'per_box', 'per_piece'].includes(updates.purchaseRateBasis)) {
+      return res.status(400).json({ error: 'purchaseRateBasis must be unknown, per_box or per_piece' });
+    }
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ error: 'No valid fields to update' });
     }
-    const entry = await InventoryEntry.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true });
+    const entry = await InventoryEntry.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true, runValidators: true });
     if (!entry) return res.status(404).json({ error: 'Inventory entry not found' });
     await logAction({ action: 'INVENTORY_METADATA_UPDATED', description: `Updated inventory metadata for ${entry._id}`, details: { id: entry._id, fields: Object.keys(updates) }, req });
     res.json(entry);
