@@ -64,6 +64,7 @@
 ### 5. Finance and operational controls
 - Reconcile invoices, captured payments, receipts, customer credits, refunds, returns, GST documents and outstanding balances.
 - Handle duplicate/out-of-order provider webhooks and ambiguous request outcomes safely.
+- Provide a bounded read-only exception report correlating finalized invoices with dispatch/delivery, posted returns and QC disposition, finalized customer credits and active payment allocations; require operators to investigate and post corrections through controlled workflows.
 - Add controlled operator resolution for transactions marked `needs_review`.
 - Verify roles, maker-checker controls, firm membership, audit history and operational reporting.
 
