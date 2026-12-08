@@ -2063,6 +2063,26 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/doctors?${params}`);
     return res.json();
   }
+  async submitDoctorForApproval(data: Partial<Doctor>): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/doctors`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('mr-doctor-nomination') }, body: JSON.stringify(data) });
+    return res.json();
+  }
+  async getDoctorApprovalInbox(): Promise<any[]> {
+    const res = await this.request(`${API_BASE}/mr-governance/approvals`);
+    return res.json();
+  }
+  async getMyDoctorRequests(): Promise<any[]> {
+    const res = await this.request(`${API_BASE}/mr-governance/my-doctor-requests`);
+    return res.json();
+  }
+  async decideDoctorApproval(requestId: string, decision: 'approve' | 'reject' | 'return', comments = ''): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/decision`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-approval-${requestId}-${decision}`) }, body: JSON.stringify({ decision, comments }) });
+    return res.json();
+  }
+  async reviewDoctorDuplicate(requestId: string, outcome: 'distinct' | 'duplicate', comments: string): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/duplicate-review`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-duplicate-${requestId}`) }, body: JSON.stringify({ outcome, comments }) });
+    return res.json();
+  }
   async getDoctor(id: string): Promise<Doctor> {
     const res = await this.request(`${API_BASE}/doctors/${id}`);
     return res.json();
