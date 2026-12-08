@@ -777,10 +777,10 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
             const totalAvailable = entries.reduce((sum, entry) =>
               sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
             if (totalAvailable + 0.0001 < item.qtyNeeded) {
-              throw new Error('Insufficient available stock for raw material: ' + item.rmName +
+              throw Object.assign(new Error('Insufficient available stock for raw material: ' + item.rmName +
                 '. Needed: ' + item.qtyNeeded.toFixed(2) + ' ' + item.unit +
                 ', Available: ' + totalAvailable.toFixed(2) + ' ' + item.unit +
-                ' (excluding stock reserved for other runs)');
+                ' (excluding stock reserved for other runs)'), { statusCode: 400 });
             }
 
             let needed = item.qtyNeeded;
@@ -801,7 +801,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
               });
               needed = Number((needed - reserve).toFixed(2));
             }
-            if (needed > 0.0001) throw new Error('Unable to reserve the full required quantity for raw material: ' + item.rmName);
+            if (needed > 0.0001) throw Object.assign(new Error('Unable to reserve the full required quantity for raw material: ' + item.rmName), { statusCode: 400 });
           }
         }
       }
@@ -880,7 +880,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
     res.status(201).json(newBatch);
   } catch (err) {
-    const statusCode = err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : (err.code === 'INVALID_FORMULATION_CONVERSION' ? 400 : 500);
+    const statusCode = err.statusCode || (err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : (err.code === 'INVALID_FORMULATION_CONVERSION' ? 400 : 500));
     res.status(statusCode).json({ error: err.message, code: err.code });
   }
 });
