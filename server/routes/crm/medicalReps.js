@@ -129,6 +129,10 @@ router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.parti
     if (!(await verifyMrAccess(req, req.params.id, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied' });
     }
+    const protectedAssignmentFields = ['territory', 'territories', 'reportingTo'];
+    if (protectedAssignmentFields.some(field => Object.prototype.hasOwnProperty.call(req.body || {}, field))) {
+      return res.status(409).json({ error: 'Territory, reporting line and doctor-book changes require the superior transfer workflow', code: 'MR_TRANSFER_WORKFLOW_REQUIRED' });
+    }
     const parsedUpdate = schemas.medicalRepSchema.partial().safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid medical representative update' });
     const mr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(req.params.id));
