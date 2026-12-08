@@ -476,7 +476,12 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
             monthlyQuota,
             session
           });
-          await consumeSamplesFromMr({ mrId: req.params.mrId, sampleDetails: data.sampleDetails, session });
+          const consumed = await consumeSamplesFromMr({ mrId: req.params.mrId, sampleDetails: data.sampleDetails, session });
+          const requestedDetails = data.sampleDetails;
+          data.sampleDetails = consumed.allocations.map(allocation => {
+            const source = requestedDetails.find(item => String(item.productId) === allocation.productId);
+            return { ...allocation, name: source?.name || source?.productName || '' };
+          });
         }
         const [created] = await MrVisit.create([data], { session });
         return created;
@@ -1246,12 +1251,18 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
         monthlyQuota,
         session
       });
-      await consumeSamplesFromMr({ mrId, sampleDetails: [{ productId, qty: qtyVal, batchNo }], session });
+      const consumed = await consumeSamplesFromMr({ mrId, sampleDetails: [{ productId, qty: qtyVal, batchNo }], session });
       const prod = await Product.findOne({ _id: { $eq: productId } }).session(session).lean();
       // A field handover is not a cost source. Do not accept a caller-supplied
       // cost or substitute the product's selling price/MRP for actual sample COGS.
       // Until source-batch cost is carried through the MR bag, keep ROI incomplete.
-      const [created] = await MrSampleIssuance.create([{ mrId, doctorId, productId, qty: qtyVal, unitCost: 0, date: visitDate }], { session });
+      const [created] = await MrSampleIssuance.create([{
+        mrId, doctorId, productId, qty: qtyVal, unitCost: 0, date: visitDate,
+        batchAllocations: consumed.allocations.map(({ batchNo: allocatedBatchNo, qty: allocatedQty }) => ({
+          batchNo: allocatedBatchNo,
+          qty: allocatedQty
+        }))
+      }], { session });
 
       const SampleConversion = require('../../models/SampleConversion');
       const mrObj = req.body.mrName ? null : await MedicalRepresentative.findOne({ _id: { $eq: mrId } }).session(session).lean();
