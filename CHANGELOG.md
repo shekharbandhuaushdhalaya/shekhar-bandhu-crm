@@ -1,3 +1,11 @@
+## 2026-12-08 — Operator reconciliation for uncertain idempotent requests
+
+- Added a firm-scoped administrator/owner queue for requests left in `needs_review` after an interrupted mutation.
+- Added conditional resolution with an explicit committed/not-committed outcome, substantive reason, operator identity and reconciliation reference.
+- Resolved keys remain permanently non-replayable; the middleware returns a conflict rather than automatically repeating an uncertain stock or finance mutation.
+- Added regression coverage for access control, bounded queue output, evidence validation and concurrent resolution.
+- Fresh CI and production-like crash-window verification remain pending.
+
 ## 2026-12-08 — Phase 1 MR controls verified
 
 - Merged RWA-012 witnessed MR sample-return destruction and RWA-013 finance-referenced approved expense claim reversal into `audit/production-readiness`; `main` was not changed.
