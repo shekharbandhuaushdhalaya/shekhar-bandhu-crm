@@ -343,7 +343,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
         request.events.push({ action: 'admin_override', actorId: actorId(req), actorName: actorName(req), roleTitle: 'Administrator', comments: note || 'Final approval override', at });
         const doctor = await Doctor.findById(request.doctorId).session(session);
         if (!doctor) throw new Error('Doctor record not found');
-        doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req);
+        doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req); doctor.monthlySampleQuota = null;
         await doctor.save({ session });
         await ensureDoctorCustomer(doctor, session);
       } else {
@@ -356,7 +356,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
           request.status = 'approved'; request.completedAt = at;
           const doctor = await Doctor.findById(request.doctorId).session(session);
           if (!doctor) throw new Error('Doctor record not found');
-          doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req);
+          doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req); doctor.monthlySampleQuota = null;
           await doctor.save({ session });
           await ensureDoctorCustomer(doctor, session);
         }

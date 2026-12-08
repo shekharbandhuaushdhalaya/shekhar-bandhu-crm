@@ -14,6 +14,15 @@ describe('MR doctor governance data contracts', () => {
     expect(Doctor.schema.path('approvedBy')).toBeDefined();
   });
 
+  test('sample quotas are optional but only non-negative whole units are valid', () => {
+    const quota = Doctor.schema.path('monthlySampleQuota');
+    expect(quota.options.min).toBe(0);
+    expect(quota.options.validate.validator(0)).toBe(true);
+    expect(quota.options.validate.validator(10)).toBe(true);
+    expect(quota.options.validate.validator(1.5)).toBe(false);
+    expect(quota.options.validate.validator(-1)).toBe(false);
+  });
+
   test('approval requests retain ordered, attributable steps and decisions', () => {
     expect(DoctorApprovalRequest.schema.path('status').enumValues).toEqual([
       'pending', 'approved', 'rejected', 'returned_for_correction', 'cancelled'
