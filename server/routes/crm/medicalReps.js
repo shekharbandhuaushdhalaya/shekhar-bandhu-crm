@@ -126,6 +126,28 @@ router.get('/', authorize('mr:view'), async (req, res) => {
 router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), idempotency, async (req, res) => {
   try {
     const data = { ...req.body };
+    const actorRole = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+    const isOrgAdmin = ['admin', 'owner'].includes(actorRole);
+    if (!isOrgAdmin) {
+      const rawActorId = req.user?.id || req.user?._id;
+      if (!rawActorId || !mongoose.Types.ObjectId.isValid(String(rawActorId))) {
+        return res.status(403).json({ error: 'Only an assigned manager can create a subordinate MR' });
+      }
+      const actorNode = await SalesHierarchyNode.findOne({ userId: new mongoose.Types.ObjectId(String(rawActorId)), isActive: true }).select('territories').lean();
+      if (!actorNode || !Array.isArray(actorNode.territories) || !actorNode.territories.length) {
+        return res.status(403).json({ error: 'An administrator must configure your hierarchy seat and territory scope before you can create MRs' });
+      }
+      if (data.reportingTo && String(data.reportingTo) !== String(rawActorId)) {
+        return res.status(403).json({ error: 'A manager may create only an MR who reports directly to them' });
+      }
+      const assignedTerritories = Array.isArray(data.territories) ? data.territories : [];
+      const requestedTerritories = new Set([...assignedTerritories, ...(typeof data.territory === 'string' && data.territory.trim() ? [data.territory.trim()] : [])]);
+      if (!requestedTerritories.size || Array.from(requestedTerritories).some(value => !actorNode.territories.includes(value))) {
+        return res.status(403).json({ error: 'The new MR must be assigned only to territories in your management scope' });
+      }
+      data.reportingTo = rawActorId;
+      data.territories = Array.from(requestedTerritories);
+    }
     if (!data.code || !data.code.trim()) {
       data.code = await generateAtomicDocumentNumber('medicalRepresentativeCode', 'MR-', 4);
     }
