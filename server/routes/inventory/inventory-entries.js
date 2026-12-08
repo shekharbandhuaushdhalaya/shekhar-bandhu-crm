@@ -271,7 +271,7 @@ router.patch('/:id', authorize('inventory:edit'), idempotency, async (req, res) 
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ error: 'No valid fields to update' });
     }
-    const entry = await InventoryEntry.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true });
+    const entry = await InventoryEntry.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true, runValidators: true });
     if (!entry) return res.status(404).json({ error: 'Inventory entry not found' });
     await logAction({ action: 'INVENTORY_METADATA_UPDATED', description: `Updated inventory metadata for ${entry._id}`, details: { id: entry._id, fields: Object.keys(updates) }, req });
     res.json(entry);
