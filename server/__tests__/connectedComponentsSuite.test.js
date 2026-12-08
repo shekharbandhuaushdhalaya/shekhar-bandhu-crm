@@ -9,7 +9,9 @@ jest.mock('../models/Order');
 jest.mock('../models/Product');
 jest.mock('../models/InventoryEntry');
 jest.mock('../models/StockLedger');
-jest.mock('../models/SalesTarget');
+jest.mock('../models/MedicalRepresentative');
+jest.mock('../models/Invoice');
+jest.mock('../models/CreditNote');
 jest.mock('../models/RolePermission');
 jest.mock('../middleware/idempotency', () => (_req, _res, next) => next());
 jest.mock('../middleware/validate', () => ({
@@ -26,7 +28,9 @@ const Order = require('../models/Order');
 const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
 const StockLedger = require('../models/StockLedger');
-const SalesTarget = require('../models/SalesTarget');
+const MedicalRepresentative = require('../models/MedicalRepresentative');
+const Invoice = require('../models/Invoice');
+const CreditNote = require('../models/CreditNote');
 const RolePermission = require('../models/RolePermission');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
@@ -143,28 +147,37 @@ describe('Connected Standalone Components Suite (Options 1 & 3)', () => {
       expect(Order.create).not.toHaveBeenCalled();
     });
 
-    test('GET /api/medical-reps/:mrId/sales-performance returns MR sales ledger & commissions', async () => {
+    test('GET /api/medical-reps/:mrId/sales-performance separates approved orders from invoice-backed sales', async () => {
+      const mrId = '507f1f77bcf86cd799439035';
+      MedicalRepresentative.findById.mockReturnValue({
+        lean: jest.fn().mockResolvedValue({ _id: mrId, name: 'Rajesh Kumar MR', monthlyTarget: 50000 })
+      });
       Order.find.mockReturnValue({
-        sort: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([
-            { _id: 'ord_101', mrId: '507f1f77bcf86cd799439035', totalAmount: 10000, commissionAmount: 200 }
-          ])
-        })
+        sort: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([
+          { _id: 'ord_101', mrId, totalAmount: 10000, approvalRequired: false, approvalStatus: 'none', status: 'pending' }
+        ])
+      });
+      Invoice.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([
+          { _id: '507f1f77bcf86cd799439045', mrId, amount: 10000 }
+        ])
+      });
+      CreditNote.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([])
       });
 
-      SalesTarget.findOne.mockReturnValue({
-        lean: jest.fn().mockResolvedValue({
-          agentId: '507f1f77bcf86cd799439035',
-          targetAmount: 50000,
-          achievedAmount: 10000
-        })
-      });
-
-      const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439035/sales-performance');
+      const res = await request(app).get('/api/medical-reps/' + mrId + '/sales-performance');
       expect(res.status).toBe(200);
-      expect(res.body.mrId).toBe('507f1f77bcf86cd799439035');
+      expect(res.body.mrId).toBe(mrId);
       expect(res.body.totalSalesBooked).toBe(10000);
-      expect(res.body.totalCommissionEarned).toBe(200);
+      expect(res.body.approvedOrderValue).toBe(10000);
+      expect(res.body.totalOrdersBooked).toBe(1);
+      expect(res.body.totalCommissionEarned).toBeNull();
+      expect(res.body.commissionStatus).toBe('policy_not_configured');
       expect(res.body.monthlyTarget.achievementPercentage).toBe(20);
     });
   });
