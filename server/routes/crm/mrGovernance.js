@@ -5,7 +5,6 @@ const { logAction } = require('../../utils/auditLogger');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
 const Doctor = require('../../models/Doctor');
-const User = require('../../models/User');
 const UserFirm = require('../../models/UserFirm');
 const idempotency = require('../../middleware/idempotency');
 const Customer = require('../../models/Customer');
@@ -87,7 +86,7 @@ async function buildApprovalChain(mr) {
 
 function validateDoctor(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const fields = ['name', 'clinicName', 'specialization', 'phone', 'email', 'address', 'city', 'pincode', 'areaName', 'notes'];
+  const fields = ['name', 'clinicName', 'specialization', 'phone', 'email', 'address', 'city', 'pincode', 'areaName', 'notes', 'preferredTime', 'preferredVisitDay'];
   const snapshot = {};
   for (const field of fields) {
     if (body[field] === undefined) continue;
@@ -98,6 +97,17 @@ function validateDoctor(body) {
   if (body.category !== undefined) {
     if (!['A', 'B', 'C', ''].includes(body.category)) return null;
     snapshot.category = body.category;
+  }
+  if (body.preferredVisitDay !== undefined && !['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', ''].includes(body.preferredVisitDay)) return null;
+  if (body.monthlySampleQuota !== undefined) {
+    if (body.monthlySampleQuota !== null && (typeof body.monthlySampleQuota !== 'number' || !Number.isFinite(body.monthlySampleQuota) || body.monthlySampleQuota < 0)) return null;
+    snapshot.monthlySampleQuota = body.monthlySampleQuota;
+  }
+  for (const field of ['birthday', 'anniversary']) {
+    if (body[field] !== undefined) {
+      if (body[field] !== null && (typeof body[field] !== 'string' && !(body[field] instanceof Date) || Number.isNaN(Date.parse(body[field])))) return null;
+      snapshot[field] = body[field] === null ? null : new Date(body[field]);
+    }
   }
   for (const field of ['latitude', 'longitude']) {
     if (body[field] !== undefined) {
