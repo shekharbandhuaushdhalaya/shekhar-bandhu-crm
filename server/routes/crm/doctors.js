@@ -98,7 +98,7 @@ async function canAccessDoctor(req, doctor) {
 // GET /api/doctors/events — Birthday & Anniversary Reminders
 router.get('/events', authorize('mr:view'), async (req, res) => {
   try {
-    const eventFilter = { $or: [{ birthday: { $ne: null } }, { anniversary: { $ne: null } }] };
+    const eventFilter = { approvalStatus: { $nin: ['pending', 'returned_for_correction', 'rejected'] }, isActive: { $ne: false }, $or: [{ birthday: { $ne: null } }, { anniversary: { $ne: null } }] };
     if (!await applyDoctorScope(req, eventFilter)) return res.status(403).json({ error: 'Access denied' });
     const doctors = await Doctor.find(eventFilter).populate('assignedMrId', 'name phone').lean();
 
@@ -138,7 +138,7 @@ router.get('/matrix', authorize('mr:view'), async (req, res) => {
   try {
     const { mrId } = req.query;
     if (mrId !== undefined && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
-    const filter = { category: { $in: ['A', 'B', 'C'] } };
+    const filter = { category: { $in: ['A', 'B', 'C'] }, approvalStatus: { $nin: ['pending', 'returned_for_correction', 'rejected'] }, isActive: { $ne: false } };
     if (mrId) filter.assignedMrId = { $eq: new mongoose.Types.ObjectId(mrId) };
     if (!await applyDoctorScope(req, filter)) return res.status(403).json({ error: 'Access denied' });
 
@@ -150,9 +150,10 @@ router.get('/matrix', authorize('mr:view'), async (req, res) => {
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
-    const visitsThisMonth = await MrVisit.find({
-      date: { $gte: startOfMonth, $lte: endOfMonth }
-    }).lean();
+    const visibleMrIds = await getVisibleMrIds(req);
+    const visitFilter = { date: { $gte: startOfMonth, $lte: endOfMonth } };
+    if (visibleMrIds !== null) visitFilter.mrId = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
+    const visitsThisMonth = await MrVisit.find(visitFilter).lean();
 
     const visitCountsById = {};
     const visitCountsByName = {};
