@@ -36,6 +36,14 @@ test('medical representative data loads are sequenced and invalidated on unmount
   assert.match(source, /requestId === productsRequestRef\.current/);
 });
 
+test('MR removal confirmation accurately describes history-preserving deactivation', () => {
+  const source = read('app/medicalreps.tsx');
+  assert.match(source, /Deactivate Medical Representative/);
+  assert.match(source, /revokes the representative’s access and ends active assignments/);
+  assert.match(source, /MR deactivated; operational history retained/);
+  assert.doesNotMatch(source, /permanently delete this representative/);
+});
+
 test('campaign list and social-account requests are invalidated when their effects clean up', () => {
   const source = read('app/campaigns.tsx');
   assert.match(source, /socialAccountsRequestRef\.current \+= 1/);
