@@ -48,12 +48,13 @@ router.get('/', authorize('customer:view'), async (req, res) => {
     const filter = {};
     const safeSearch = (search || '').trim();
     if (safeSearch) {
-      const pattern = escapeRegex(safeSearch);
+      // Convert only a regex-escaped scalar into RegExp instances; never let request data define query operators.
+      const literalSearch = new RegExp(escapeRegex(safeSearch), 'i');
       filter.$or = [
-        { name: { $regex: pattern, $options: 'i' } },
-        { company: { $regex: pattern, $options: 'i' } },
-        { contactPerson: { $regex: pattern, $options: 'i' } },
-        { gstin: { $regex: pattern, $options: 'i' } },
+        { name: literalSearch },
+        { company: literalSearch },
+        { contactPerson: literalSearch },
+        { gstin: literalSearch },
       ];
     }
     if (segment && segment !== 'all') filter.customerSegment = segment === 'b2b' ? { $in: ['b2b', null] } : segment;
