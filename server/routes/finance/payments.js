@@ -244,7 +244,14 @@ router.post('/', authorize('payment:create'), validate(schemas.paymentSchema), i
     const actorName = req.user?.name || req.user?.email;
     if (!actorId || !actorName) return res.status(403).json({ error: 'Authenticated payment creator identity is required' });
     const { payment } = await createPaymentAndAllocate({
-      paymentData: { ...req.body, createdByUserId: actorId, createdByName: actorName },
+      paymentData: {
+        ...req.body,
+        createdByUserId: actorId,
+        createdByName: actorName,
+        approvedByUserId: actorId,
+        approvedByName: actorName,
+        approvedAt: new Date(),
+      },
       allocations
     });
     if (req.io) {

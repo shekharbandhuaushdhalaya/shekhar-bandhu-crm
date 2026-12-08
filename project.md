@@ -1,3 +1,6 @@
+
+### Payment approving authority
+- Payment entry captures the authenticated signed-in user as the approving authority. The server derives the authority identity and timestamp from the authenticated session; client-supplied names are not trusted. Payment details display the recorded authority and approval time. Legacy records without approval metadata are clearly marked as not recorded.
 ### Bank statement authority verification gate
 - Every imported bank statement line is visible in a bounded review queue with pending, verified-posted, or exception status.
 - Finance authorities with `payment:create` permission must verify a line against an existing active ledger payment before it is marked posted/reconciled; the reviewer, timestamp, match basis, and notes are retained.

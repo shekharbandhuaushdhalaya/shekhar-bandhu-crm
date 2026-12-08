@@ -190,6 +190,11 @@ export type Payment = {
   referenceNo: string;
   notes: string;
   date: string;
+  createdByUserId?: string | null;
+  createdByName?: string;
+  approvedByUserId?: string | null;
+  approvedByName?: string;
+  approvedAt?: string | null;
 };
 
 export type ProductQuery = {

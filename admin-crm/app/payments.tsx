@@ -233,6 +233,15 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
               </View>
             )}
 
+            {/* The authenticated user is recorded server-side as the approving authority. */}
+            <View style={{ marginBottom: Spacing.md }}>
+              <Text style={styles.label}>Approving Authority</Text>
+              <View style={[styles.input, { justifyContent: 'center', backgroundColor: colors.bg.secondary }]}>
+                <Text style={{ ...Typography.body, color: colors.text.primary }}>{user?.name || user?.email || 'Logged-in user'}</Text>
+              </View>
+              <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Automatically recorded from your signed-in account</Text>
+            </View>
+
             {/* Amount */}
             <View style={{ marginBottom: Spacing.md }}>
               <Text style={styles.label}>Amount *</Text>
@@ -396,6 +405,11 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Reference No</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.referenceNo || 'N/A'}</Text>
               </View>
+            </View>
+            <View style={{ marginBottom: 16 }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Approving Authority</Text>
+              <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.approvedByName || payment.createdByName || 'Not recorded (legacy payment)'}</Text>
+              {payment.approvedAt ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Recorded {new Date(payment.approvedAt).toLocaleString('en-IN')}</Text> : null}
             </View>
             <View style={{ marginBottom: 16 }}>
               <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Notes</Text>
