@@ -9,6 +9,7 @@ const doctorAssignmentAuditSchema = new mongoose.Schema({
   toTerritory: { type: String, default: '' },
   fromReportingTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   toReportingTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  territoryUpdatedCount: { type: Number, default: 0, min: 0 },
   doctorChanges: [{
     doctorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', required: true },
     action: { type: String, enum: ['retain', 'assign', 'unassign'], required: true },
