@@ -1,8 +1,20 @@
-# Shekhar Bandhu CRM — Master Three-Phase Delivery Roadmap
+# Shekhar Bandhu CRM — Master Five-Phase Improvement Roadmap
 
-**Working branch:** `audit/production-readiness`  
+**Working branch:** `project/production-readiness`  
 **Status:** Active master delivery plan  
-**Purpose:** Organise the complete project around three end-to-end business outcomes. This roadmap supersedes scattered feature-by-feature prioritisation; it does not erase the historical Phase 1/2/3 production-readiness evidence in `docs/PRODUCTION_READINESS_PHASE_PLAN.md`.
+**Purpose:** Organise all remaining improvements into five sequential delivery phases. Earlier three-domain phase sections below remain a detailed scope inventory; the five-phase plan at the top is the authoritative execution order.
+
+## Approved five-phase execution order
+
+| Phase | Name | Main outcome | Exit condition |
+|---|---|---|---|
+| 1 | Business Process Integrity | Reconcile sales, dispatch, delivery, returns, procurement, inventory, collections and finance; close critical transaction and stock-lineage gaps | Normal, partial, reversal, retry and concurrency scenarios reconcile to authoritative records |
+| 2 | Unified Business Workspaces | Customer 360, MR My Day, approval centre, inventory control centre and transaction timelines | Role-based users can complete common tasks without assembling status across separate modules |
+| 3 | Manufacturing and Quality Excellence | Connected batch cockpit, BMR evidence, QC/QA, release, genealogy and recall | Full batch lifecycle passes automated and controlled staging rehearsal |
+| 4 | Intelligence and Automation | Universal search, reminders, escalation, policy automation and actionable analytics | Automated actions are permission-safe, explainable and auditable |
+| 5 | Enterprise Readiness and Acceptance | Multi-company onboarding, mobile/offline, scale, security, backup/restore, monitoring, deployment and UAT | Named business owners accept the workflows and operational recovery evidence is recorded |
+
+**Execution rule:** Complete Phase 1 before beginning Phase 2, and continue sequentially. Each phase includes backend, frontend, data integrity, tenant/role controls, regression tests and documentation. CI success is necessary but does not substitute for staging, physical or business-owner acceptance.
 
 ## Delivery principles
 

@@ -1,3 +1,10 @@
+## 2026-12-08 — Phase 1: preserve sales-return source-lot lineage
+
+- Snapshot the original inventory-entry reference, production batch, manufacturing unit, manufacture/expiry dates, market-release state and purchase-rate basis on returned lines.
+- Carry source-lot metadata into the QC-hold inventory entry instead of creating an untraceable batch-label-only stock slot.
+- Block saleable QC approval when source lineage is unverified, expiry is missing/invalid/expired, the source lot was not market-released, or the linked production batch no longer satisfies release checks.
+- Add regression coverage for missing lineage and missing expiry; CI verification is pending on the Phase 1 branch.
+
 ## 2026-12-08 — Workspace navigation overflow controls
 
 - Added accessible left/right arrow controls to shared workspace tab strips when the pill list exceeds the viewport.

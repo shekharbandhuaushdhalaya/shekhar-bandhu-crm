@@ -1,8 +1,8 @@
 # Real-World Scenario Audit
 
-**Working branch:** `audit/production-readiness`  
+**Working branch:** `project/production-readiness`  
 **Started:** 2026-12-07  
-**Status (2026-12-08):** Repository hardening continues across the three business phases. MR hierarchy/doctor approvals, currency-safe KPIs, sample expiry/recall gates, operator reconciliation, invoice-to-dispatch/collection exception reporting, raw-material expiry checks and public batch expiry verification are integrated on `audit/production-readiness`. PR #143 passed backend ESLint/Jest, frontend typecheck/tests/web build, CodeQL zero-alert enforcement, dependency audits and Gitleaks. Physical BMR label inspection, legacy expiry reconciliation, staging/field/finance UAT, and external backup/restore/monitoring evidence remain outstanding.  
+**Status (2026-12-08):** Production-readiness consolidation PR #145 is merged to `main`; the canonical working branch has been recreated from that release baseline. The current improvement programme follows the approved five-phase roadmap. Phase 1 source review identified a gap in sales-return lot lineage and market-release eligibility; implementation and regression verification are in progress. Physical BMR label inspection, legacy expiry reconciliation, staging/field/finance UAT, and external backup/restore/monitoring evidence remain outstanding.  
 **Rule:** A feature is not considered production-ready merely because its route or UI exists. Each scenario needs a defined expected outcome, automated regression coverage where practical, and staging evidence for environment-dependent behavior.
 
 ## Objective
@@ -315,3 +315,21 @@ A scenario is complete only when:
 **Outstanding branch review:** `feat/ui-gaps-qa-colours` is divergent and contains older snapshots of screens and UI-conformance files. It is not considered merged as a whole. Its remaining candidate changes must be reviewed and selectively ported against current UI implementations and standards.
 
 **Future workflow:** All remaining Phase 1/2/3 implementation, tests and documentation must be committed directly to `project/production-readiness`. Do not create more feature branches or target `main` until the full release and operational acceptance gates are complete.
+
+
+## Phase 1 — new finding RWA-014: sales-return source-lot lineage and release eligibility
+
+**Severity:** High — stock integrity and batch traceability.
+
+**Observed discrepancy:** The sales-return workflow correctly places returned goods into the `under_test` inventory bucket. However, the SalesReturn line schema did not retain the source InventoryEntry, production batch, manufacturing unit, manufacture/expiry dates, market-release evidence or explicit purchase-rate basis. Posting the return therefore created a new QC-hold entry without enough source metadata to prove that it represented the original lot. The independent QC disposition path also set `marketReleased=true` whenever a reviewer selected `approved`, without rechecking source expiry and original market-release evidence.
+
+**Change in progress on `project/production-readiness`:**
+- Snapshot the exact source InventoryEntry reference and lot metadata onto each return line when the source Challan identifies that entry.
+- Preserve production-batch/manufacturing-unit references, manufacture/expiry dates, source market-release state and purchase-rate basis when creating the QC-hold stock entry.
+- Fail closed on saleable QC approval when source lineage is missing, expiry is missing/invalid/expired, or the original lot was not market-released.
+- For manufactured lots, recheck the current BatchProduction completion, QC approval and independent release evidence before moving returned stock to approved inventory.
+- Preserve rejection/destruction pathways; do not make unknown-lineage stock saleable.
+
+**Migration/legacy handling:** Existing return records without source-lot evidence remain non-releasable through this path. They require a controlled physical/source-document reconciliation; no batch or expiry data may be inferred from a text label.
+
+**Verification required:** Add regression tests for missing lineage, missing/expired expiry, unreleased source, incomplete production release and valid lineage preservation. Run backend lint/Jest, frontend checks, CodeQL and dependency/secret scans on the exact phase commit. Staging UAT must verify original lot and expiry remain visible after return, quarantine, QC disposition and subsequent stock selection.

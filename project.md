@@ -2,7 +2,7 @@
 
 **Working branch:** `project/production-readiness`  
 **Status date:** 2026-12-08  
-**Current milestone (2026-12-08):** PRs #136–#143 are integrated into `audit/production-readiness`. This includes MR hierarchy/doctor approval/customer segmentation, currency-safe sales KPIs, MR sample expiry/recall controls, stock exception reporting, raw-material expiry gates, and public batch verification that fails closed when expiry evidence is missing or invalid. The operator idempotency-reconciliation queue and invoice-to-dispatch/collection exception report are also present in the integration branch. PRs #134/#135 are stale, diverged proposals for code already present here and must not be merged from their old bases. `main` remains untouched. Repository CI is verified for the latest merged QR-expiry change; staging, field, finance, physical-label and production-operations acceptance gates remain open.
+**Current milestone:** Production-readiness consolidation PR #145 has been merged to `main` at `a93cf564adc50487d884540478669467efab321e`. The long-lived `project/production-readiness` branch has been recreated from that merged baseline for the next improvement cycle. Future implementation belongs on this branch; `main` remains the release baseline. The post-merge commit passed Project Quality, CodeQL and Dependency/Secret Security workflows. Staging, field, finance, physical-label and production-operations acceptance gates remain distinct from CI and are not claimed complete.
 
 ## Project objective
 
@@ -10,7 +10,7 @@ Maintain a reliable, accessible CRM and operational workspace for Shekhar Bandhu
 
 ## Master project delivery phases
 
-The complete project is now organised into three business-outcome phases. The authoritative scope, deliverables, exit criteria and execution order are maintained in [`docs/PROJECT_DELIVERY_ROADMAP.md`](docs/PROJECT_DELIVERY_ROADMAP.md).
+The complete remaining improvement programme is now organised into five sequential phases: (1) Business Process Integrity, (2) Unified Business Workspaces, (3) Manufacturing and Quality Excellence, (4) Intelligence and Automation, and (5) Enterprise Readiness and Acceptance. The authoritative scope, deliverables and exit criteria are maintained in [`docs/PROJECT_DELIVERY_ROADMAP.md`](docs/PROJECT_DELIVERY_ROADMAP.md).
 
 | Master phase | Focus | Current status |
 |---|---|---|
@@ -18,7 +18,7 @@ The complete project is now organised into three business-outcome phases. The au
 | 2 — Manufacturing, Quality and Traceability | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Partially implemented** — BMR QR label is generated after independent QC signoff; public verification remains `NOT_RELEASED` until separate market release and now fails closed when expiry is missing; end-to-end lifecycle validation remains |
 | 3 — Intelligence, Automation and Production Readiness | Management analytics, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | **Later phase** — engineering foundations exist; complete operational evidence remains |
 
-The historical engineering milestones (application reliability, security/correctness, and repository operations work) remain recorded in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). They are groundwork and verification history; they do not replace the master business-outcome phases.
+The earlier three-domain roadmap and historical engineering milestones remain useful as domain inventories and verification history; they do not override the new five-phase execution order.
 
 
 ## Real-world operating scenario pass
@@ -27,6 +27,8 @@ A new end-to-end review is underway in [`docs/REAL_WORLD_SCENARIO_AUDIT.md`](doc
 
 
 ## Phase 1 implementation summary
+
+**Current improvement phase:** Phase 1 — Business Process Integrity. Initial source review identified a sales-return stock-lineage gap; the fix is being implemented on `project/production-readiness` and must pass CI before it is considered verified.
 
 The latest MR hardening pass closes additional gaps: direct MR-to-doctor sample issuance reserves the doctor's monthly quota transactionally and does not trust caller-supplied or selling-price-derived sample cost; MR master detail/update/deactivation endpoints enforce self-scope; all sample movement lines and legacy stock balances require valid whole-unit quantities; only released, batch-identified stock can enter MR bags; recalled batches are blocked from doctor handover; visit/issuance records retain the actual batch split; and batch-specific returns are recorded in quarantine without being made saleable. Configured zero quotas are respected. Regression tests cover these controls. Phase 1 is not yet marked complete because batch-aware MR sample return quality disposition (witnessed destruction is now implemented; safe re-entry remains blocked until original stock-lot lineage is retained), source-batch cost propagation, operator resolution of ambiguous idempotent outcomes, broader sales-to-dispatch-to-collection reconciliation and staging/field UAT remain open.
 

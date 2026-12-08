@@ -6,6 +6,7 @@ const Warehouse = require('../models/Warehouse');
 const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
 const StockLedger = require('../models/StockLedger');
+const BatchProduction = require('../models/BatchProduction');
 const CreditNote = require('../models/CreditNote');
 const { generateAtomicDocumentNumber } = require('../utils/documentCounter');
 const { withTransaction } = require('../utils/withTransaction');
@@ -180,6 +181,34 @@ async function createSalesReturn(data, actor = {}) {
 
   const priorReturnedItems = await getPriorReturnedItems(challan._id);
   const items = deriveReturnPricing(challan.items || [], data.items || [], priorReturnedItems);
+  // Preserve the exact source stock-lot evidence. A batch label alone is not
+  // sufficient to reintroduce returned stock into usable inventory.
+  const sourceEntries = new Map();
+  for (const sourceLine of challan.items || []) {
+    const sourceKey = keyFor(sourceLine);
+    if (sourceEntries.has(sourceKey) || !sourceLine.inventoryEntryId) continue;
+    const sourceEntry = await InventoryEntry.findOne({
+      _id: { $eq: sourceLine.inventoryEntryId },
+      productId: { $eq: sourceLine.productId },
+      batchNo: { $eq: sourceLine.batchNo || '' },
+      packing: { $eq: sourceLine.packing || 1 },
+      vendorId: { $eq: sourceLine.vendorId || '' },
+    }).lean();
+    if (sourceEntry) sourceEntries.set(sourceKey, sourceEntry);
+  }
+  for (const item of items) {
+    const source = sourceEntries.get(keyFor(item));
+    item.sourceInventoryEntryId = source?._id || null;
+    item.sourceLotLineageVerified = Boolean(source);
+    item.productionBatchId = source?.productionBatchId || null;
+    item.manufacturingUnitId = source?.manufacturingUnitId || null;
+    item.manufacturingUnitName = source?.manufacturingUnitName || '';
+    item.mfgDate = source?.mfgDate || null;
+    item.expiryDate = source?.expiryDate || null;
+    item.sourceMarketReleased = source?.marketReleased === true;
+    item.purchaseRate = Number(source?.purchaseRate || 0);
+    item.purchaseRateBasis = source?.purchaseRateBasis || 'unknown';
+  }
   await assertCumulativeReturnLimit({ challan, pricedItems: items });
   const totals = totalsFor(items, challan);
   const returnNo = await generateAtomicDocumentNumber('salesReturnNo_SR', 'SR-', 5);
@@ -260,6 +289,15 @@ async function postSalesReturn(returnId, actor = {}) {
           productType: product.productType || '', size: product.size || '', colour: product.colour || '',
           shape: product.shape || '', weight: product.weight || '', hsnCode: product.hsnCode || '',
           vendorName: item.vendorName || '', qtyBoxes: 0,
+          sourceInventoryEntryId: item.sourceInventoryEntryId || null,
+          productionBatchId: item.productionBatchId || null,
+          manufacturingUnitId: item.manufacturingUnitId || null,
+          manufacturingUnitName: item.manufacturingUnitName || '',
+          mfgDate: item.mfgDate || undefined,
+          expiryDate: item.expiryDate || undefined,
+          purchaseRate: Number(item.purchaseRate || 0),
+          purchaseRateBasis: item.purchaseRateBasis || 'unknown',
+          marketReleased: false,
         });
       }
       entry.qtyBoxes = Number(entry.qtyBoxes || 0) + Number(item.qty || 0);
@@ -379,6 +417,24 @@ async function dispositionSalesReturnItem(returnId, itemIndex, { disposition, ac
     const item = ret.items?.[Number(itemIndex)];
     if (!item) throw err('RETURN_ITEM_NOT_FOUND', 'Sales Return item was not found');
     if (item.qcDisposition && item.qcDisposition !== 'pending') throw err('RETURN_QC_ALREADY_DISPOSITIONED', 'Returned item already has a QC disposition');
+    if (disposition === 'approved') {
+      if (item.sourceLotLineageVerified !== true || !item.sourceInventoryEntryId) {
+        throw err('RETURN_SOURCE_LINEAGE_UNVERIFIED', 'Returned stock cannot be released without verified original inventory-lot lineage');
+      }
+      const expiry = item.expiryDate ? new Date(item.expiryDate) : null;
+      if (!expiry || !Number.isFinite(expiry.getTime()) || expiry <= new Date()) {
+        throw err('RETURN_EXPIRY_NOT_ELIGIBLE', 'Returned stock cannot be released with missing, invalid or expired source-lot expiry evidence');
+      }
+      if (item.sourceMarketReleased !== true) {
+        throw err('RETURN_SOURCE_NOT_MARKET_RELEASED', 'Returned stock cannot be released because its original lot was not market-released');
+      }
+      if (item.productionBatchId) {
+        const batch = await BatchProduction.findById(item.productionBatchId).session(session).select('status qcStatus releasedBy releasedAt');
+        if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' || !batch.releasedBy || !batch.releasedAt) {
+          throw err('RETURN_SOURCE_BATCH_NOT_RELEASED', 'Original manufacturing batch is no longer eligible for market release');
+        }
+      }
+    }
     const slot = {
       warehouseId: ret.warehouseId, productId: item.productId, vendorId: item.vendorId || '',
       packing: item.packing || 1, batchNo: item.batchNo || ''
@@ -397,10 +453,10 @@ async function dispositionSalesReturnItem(returnId, itemIndex, { disposition, ac
       delete source._id;
       delete source.createdAt;
       delete source.updatedAt;
-      destination = new InventoryEntry({ ...source, qcStatus: disposition, qtyBoxes: 0, marketReleased: disposition === 'approved' });
+      destination = new InventoryEntry({ ...source, qcStatus: disposition, qtyBoxes: 0, marketReleased: disposition === 'approved' && item.sourceMarketReleased === true });
     }
     destination.qtyBoxes = Number(destination.qtyBoxes || 0) + Number(item.qty || 0);
-    destination.marketReleased = disposition === 'approved';
+    destination.marketReleased = disposition === 'approved' && item.sourceMarketReleased === true;
     await destination.save({ session });
     await StockLedger.create([
       {
