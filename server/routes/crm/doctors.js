@@ -70,7 +70,7 @@ async function getVisibleMrIds(req) {
   }
   const mrIds = new Set();
   if (managerIds.size) {
-    const reports = await MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) }, isActive: true }).select('_id').lean();
+    const reports = await MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) } }).select('_id').lean();
     reports.forEach(mr => mrIds.add(String(mr._id)));
   }
   if (req.user?.mrId && /^[a-fA-F0-9]{24}$/.test(String(req.user.mrId))) mrIds.add(String(req.user.mrId));
