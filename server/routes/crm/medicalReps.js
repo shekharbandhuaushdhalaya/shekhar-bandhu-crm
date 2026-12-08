@@ -16,6 +16,7 @@ const MrSampleReturn = require('../../models/MrSampleReturn');
 const Contact = require('../../models/Contact');
 const Customer = require('../../models/Customer');
 const Doctor = require('../../models/Doctor');
+const DoctorAssignmentAudit = require('../../models/DoctorAssignmentAudit');
 const MrLeave = require('../../models/MrLeave');
 const MrAssignment = require('../../models/MrAssignment');
 const { authorize } = require('../../middleware/authorize');
@@ -2039,30 +2040,59 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
 
 // POST /api/medical-reps/assign-doctors — Bulk assign doctors to MR & area turn schedule
 router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, async (req, res) => {
+  const session = await mongoose.startSession();
   try {
-    const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay } = req.body;
-    if (!mrId) return res.status(400).json({ error: 'mrId is required' });
-
-    const updateObj = {};
-    if (mrId) updateObj.assignedMrId = mrId;
-    if (areaName !== undefined) updateObj.areaName = areaName.trim();
-    if (preferredVisitDay !== undefined) updateObj.preferredVisitDay = preferredVisitDay;
-
-    const combinedIds = [...doctorIds, ...contactIds, ...customerIds];
-
-    let totalAssigned = 0;
-    if (combinedIds.length > 0) {
-      const docRes = await Doctor.updateMany({ _id: { $in: combinedIds } }, { $set: updateObj });
-      totalAssigned += docRes.modifiedCount || 0;
+    const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay, reason } = req.body || {};
+    if (!mrId || !/^[a-fA-F0-9]{24}$/.test(mrId)) return res.status(400).json({ error: 'A valid mrId is required' });
+    if (!Array.isArray(doctorIds) || doctorIds.length > 500 || contactIds.length || customerIds.length) {
+      return res.status(400).json({ error: 'Only Doctor records can be assigned through this workflow; Contact and Customer records are not MR doctor assignments' });
     }
-
-    res.json({
-      message: 'Doctors successfully assigned to MR and area turn schedule',
-      mrId,
-      totalAssigned
+    if (typeof reason !== 'string' || !reason.trim() || reason.length > 1000) return res.status(400).json({ error: 'A reason is required for the assignment audit trail' });
+    if (areaName !== undefined && (typeof areaName !== 'string' || areaName.length > 150)) return res.status(400).json({ error: 'Invalid area name' });
+    if (preferredVisitDay !== undefined && !['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', ''].includes(preferredVisitDay)) return res.status(400).json({ error: 'Invalid preferred visit day' });
+    const mr = await MedicalRepresentative.findById(mrId);
+    if (!mr || !mr.isActive) return res.status(404).json({ error: 'Active medical representative not found' });
+    if (!(await verifyMrAccess(req, mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
+    const actorRole = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+    const isOrgAdmin = ['admin', 'owner'].includes(actorRole);
+    const actorMrId = req.user?.mrId || (req.user?.email ? (await MedicalRepresentative.findOne({ email: String(req.user.email).trim().toLowerCase() }).select('_id').lean())?._id : null);
+    if (!isOrgAdmin && String(actorMrId || '') === String(mr._id)) return res.status(403).json({ error: 'An MR cannot assign doctors to their own portfolio; request the change from a superior' });
+    const ids = [...new Set(doctorIds.map(String))];
+    if (ids.some(id => !/^[a-fA-F0-9]{24}$/.test(id))) return res.status(400).json({ error: 'One or more doctor identifiers are invalid' });
+    const doctors = ids.length ? await Doctor.find({ _id: { $in: ids } }).lean() : [];
+    if (doctors.length !== ids.length) return res.status(404).json({ error: 'One or more doctors were not found' });
+    const invalidDoctor = doctors.find(doctor => doctor.approvalStatus !== 'approved' || doctor.isActive === false);
+    if (invalidDoctor) return res.status(409).json({ error: 'Only active, approved doctors can be assigned to an MR', code: 'DOCTOR_APPROVAL_REQUIRED' });
+    const alreadyAssignedElsewhere = doctors.find(doctor => doctor.assignedMrId && String(doctor.assignedMrId) !== String(mr._id));
+    if (alreadyAssignedElsewhere) return res.status(409).json({ error: 'A doctor already assigned to another MR must be moved using the superior transfer workflow', code: 'DOCTOR_TRANSFER_REQUIRED' });
+    const at = new Date();
+    await session.withTransaction(async () => {
+      for (const doctor of doctors) {
+        doctor.assignmentHistory.push({
+          mrId: mr._id, previousMrId: doctor.assignedMrId || null,
+          territory: areaName !== undefined ? areaName.trim() : (mr.territory || ''),
+          changedBy: req.user?.id || req.user?._id,
+          reason: reason.trim(), effectiveAt: at
+        });
+        doctor.assignedMrId = mr._id;
+        doctor.areaName = areaName !== undefined ? areaName.trim() : (mr.territory || '');
+        if (preferredVisitDay !== undefined) doctor.preferredVisitDay = preferredVisitDay;
+        await doctor.save({ session });
+      }
+      await DoctorAssignmentAudit.create([{
+        mrId: mr._id, changedBy: req.user?.id || req.user?._id,
+        changedByName: req.user?.name || req.user?.email || 'Organisation user',
+        reason: reason.trim(), fromTerritory: mr.territory || '', toTerritory: areaName !== undefined ? areaName.trim() : (mr.territory || ''),
+        fromReportingTo: mr.reportingTo || null, toReportingTo: mr.reportingTo || null,
+        doctorChanges: doctors.map(doctor => ({ doctorId: doctor._id, action: 'assign', targetMrId: mr._id }))
+      }], { session });
     });
+    await logAction({ action: 'MR_DOCTORS_ASSIGNED', description: 'Superior assigned approved doctors to a medical representative', details: { mrId, doctorIds: ids, reason: reason.trim() }, req });
+    res.json({ message: 'Approved doctors assigned with audit history', mrId, totalAssigned: doctors.length });
   } catch (err) {
     sendInternalError(err, req, res);
+  } finally {
+    await session.endSession();
   }
 });
 
