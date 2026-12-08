@@ -23,7 +23,9 @@ async function verifyMrAccess(req, targetMrId, MedicalRepresentative) {
   }
 
   if (!req.user.id && !req.user._id) return false;
-  const targetMr = await MedicalRepresentative.findById(targetId).select('reportingTo').lean();
+  const targetQuery = MedicalRepresentative.findById(targetId);
+  if (!targetQuery || typeof targetQuery.select !== 'function') return false;
+  const targetMr = await targetQuery.select('reportingTo').lean();
   if (!targetMr?.reportingTo) return false;
 
   let cursor = targetMr.reportingTo;
@@ -34,7 +36,9 @@ async function verifyMrAccess(req, targetMrId, MedicalRepresentative) {
     if (seen.has(key)) return false;
     seen.add(key);
     if (key === actorId) return true;
-    const node = await SalesHierarchyNode.findOne({ userId: cursor, isActive: true }).select('parentUserId').lean();
+    const hierarchyQuery = SalesHierarchyNode.findOne({ userId: cursor, isActive: true });
+    if (!hierarchyQuery || typeof hierarchyQuery.select !== 'function') return false;
+    const node = await hierarchyQuery.select('parentUserId').lean();
     cursor = node?.parentUserId || null;
   }
   return false;
