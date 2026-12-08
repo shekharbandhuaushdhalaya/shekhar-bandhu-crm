@@ -54,7 +54,7 @@ export default function DoctorsScreen() {
   const [approvalInbox, setApprovalInbox] = useState<any[]>([]);
   const [myDoctorRequests, setMyDoctorRequests] = useState<any[]>([]);
   const [approvalComments, setApprovalComments] = useState<Record<string, string>>({});
-  const userRole = String(user?.firmRole || user?.role || '').toLowerCase();
+  const userRole = String(user?.role || '').toLowerCase();
   const isOrgAdmin = ['admin', 'owner'].includes(userRole);
   const canNominateDoctor = perm.can('mr:create') && (isOrgAdmin || ['mr', 'agent'].includes(userRole));
 
@@ -753,6 +753,7 @@ export default function DoctorsScreen() {
                   </ScrollView>
                 </View>
               </View>
+              )}
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
