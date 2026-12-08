@@ -15,7 +15,8 @@ describe('customer and vendor list query safeguards', () => {
     expect(handler).toContain("code: 'INVALID_CUSTOMER_MODE'");
     expect(handler).toContain("code: 'INVALID_CUSTOMER_PAGINATION'");
     expect(handler).toContain('limitNum > 100');
-    expect(handler).toContain('escapeRegex(safeSearch)');
+    expect(handler).toContain('mongoose.trusted({ $search: safeSearch })');
+    expect(handler).toContain('mongoose.sanitizeFilter(filter)');
     expect(handler).toContain('Customer.countDocuments(filter)');
   });
 
