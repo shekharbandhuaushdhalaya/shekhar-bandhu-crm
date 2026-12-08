@@ -927,6 +927,14 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/inventory-entries`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('inventory-receipt') }, body: JSON.stringify(data) });
     return res.json();
   }
+  async updateInventoryEntryMetadata(id: string, data: Pick<InventoryEntry, 'purchaseRate' | 'purchaseRateBasis'>): Promise<InventoryEntry> {
+    const res = await this.request(`${API_BASE}/inventory-entries/${id}`, {
+      method: 'PATCH',
+      headers: { 'Idempotency-Key': createMutationKey(`inventory-cost-${id}`) },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  }
   async adjustStock(id: string, data: any, idempotencyKey?: string) {
     const res = await this.request(`${API_BASE}/inventory-entries/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey(`inventory-adjust-${id}`) }, body: JSON.stringify(data) });
     return res.json();
