@@ -62,7 +62,8 @@ function suggestBankStatementMatches({ bankStatements = [], ledgerPayments = [],
       continue;
     }
 
-    const amountCents = Math.round(direction.amount * 100);\n    const possiblePayments = [-1, 0, 1].flatMap(offset =>\n      paymentsByKey.get(direction.type + ':' + (amountCents + offset)) || []\n    );
+    const amountCents = Math.round(direction.amount * 100);
+    const possiblePayments = [-1, 0, 1].flatMap(offset =>\n      paymentsByKey.get(direction.type + ':' + (amountCents + offset)) || []\n    );
     const bankDate = new Date(statement.transactionDate);
     const dateIsValid = Number.isFinite(bankDate.getTime());
     const candidates = possiblePayments.filter(payment => {
