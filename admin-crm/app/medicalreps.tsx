@@ -906,7 +906,7 @@ export default function MedicalRepsScreen() {
           <FormField label="Designation / level title" required>
             <TextInput style={styles.fieldInput} value={hierarchyTitle} onChangeText={setHierarchyTitle} placeholder="e.g. Regional Manager" placeholderTextColor={colors.text.muted} />
           </FormField>
-          <View style={styles.rowForm}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}>
               <FormField label="Level key" required>
                 <TextInput style={styles.fieldInput} value={hierarchyLevelKey} onChangeText={setHierarchyLevelKey} placeholder="e.g. regional" placeholderTextColor={colors.text.muted} autoCapitalize="none" />
@@ -1301,8 +1301,8 @@ export default function MedicalRepsScreen() {
               <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 8 }}>
                 {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
-                  <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.mrChip, transferTargetMrId === item._id && styles.mrChipActive]}>
-                    <Text style={[styles.mrChipText, transferTargetMrId === item._id && styles.mrChipTextActive]}>{item.name}</Text>
+                  <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.chipPill, transferTargetMrId === item._id && styles.chipPillActive]}>
+                    <Text style={[styles.chipPillText, transferTargetMrId === item._id && styles.chipPillTextActive]}>{item.name}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -1316,8 +1316,8 @@ export default function MedicalRepsScreen() {
                       {([
                         ['retain', 'Keep here'], ['assign', 'Move to selected MR'], ['unassign', 'Unassign']
                       ] as const).map(([value, label]) => (
-                        <TouchableOpacity key={value} onPress={() => setTransferAssignments(prev => ({ ...prev, [doctor._id]: value }))} style={[styles.mrChip, action === value && styles.mrChipActive]}>
-                          <Text style={[styles.mrChipText, action === value && styles.mrChipTextActive]}>{label}</Text>
+                        <TouchableOpacity key={value} onPress={() => setTransferAssignments(prev => ({ ...prev, [doctor._id]: value }))} style={[styles.chipPill, action === value && styles.chipPillActive]}>
+                          <Text style={[styles.chipPillText, action === value && styles.chipPillTextActive]}>{label}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
