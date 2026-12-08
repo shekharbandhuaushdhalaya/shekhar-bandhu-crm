@@ -1,8 +1,15 @@
+## 2026-12-08 — Phase 1 integration verification and bank review queue fairness
+
+- Confirmed all required workflows passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`: Project Quality, CodeQL, and Dependency/Secret Security.
+- Backend lint/Jest, frontend typecheck/unit tests/web export, both dependency audits and Gitleaks completed successfully.
+- Bank reconciliation now fetches pending and exception review queues independently with separate bounded limits and explicit partial-result indicators, preventing a large exception backlog from hiding pending statement lines.
+- Phase 1 remains subject to finance-owner policy/settlement decisions, legacy-data reconciliation, field/mobile and staging UAT, physical quality evidence, and recovery/restore drills.
+
 
 ### Phase 1 — explicit quota authority and commission safety
 - Removed category-derived MR doctor sample quotas from both visit and direct handover routes. A configured whole-unit quota is required; only firm administrators/owners can set it. MR nominations and resubmissions cannot set quota policy, and the doctor form hides the setting from field users.
 - Removed the legacy sales-target report's hard-coded 5% commission fallback and caller-supplied rate override. It reports gross finalized invoice activity while clearly marking commission as unavailable until approved policy and payout reconciliation are implemented.
-- Added regression coverage for unconfigured sample quota blocking and the legacy commission report's no-invented-payout contract. Latest full CI verification is pending.
+- Added regression coverage for unconfigured sample quota blocking and the legacy commission report's no-invented-payout contract. Latest full CI verification passed on `60710bc328fb4e4c208dc46037d0132ec89654f0` (Project Quality, CodeQL, Dependency/Secret Security).
 \n### Phase 1 — require an approved MR sample quota\n- Removed category-based sample quota defaults (A/B/C) from both visit-linked and direct doctor handover paths. A doctor must have an explicit whole-unit monthly quota configured before any sample handover can consume stock. Missing policy returns a conflict without consuming field-bag stock or creating an issuance.\n- Only firm administrators/owners can change the quota; assigned MRs cannot self-authorise a higher sample allowance. Negative and fractional quota values are rejected. The doctor form now makes the required explicit limit clear.\n\n### Phase 1 — remove legacy invented commission payout\n- The legacy sales-target commission report no longer defaults to 5% or accepts a caller-supplied rate. It reports finalized invoice activity separately and returns commission as unavailable until an approved effective-dated policy and reconciled payout workflow exist.\n- Invalid/incomplete month-year filters are rejected; the report groups by stable agent identity where available and does not expose raw internal errors.\n
 ### Payment approving authority
 - Payment entry captures the authenticated signed-in user as the approving authority. The server derives the authority identity and timestamp from the authenticated session; client-supplied names are not trusted. Payment details display the recorded authority and approval time. Legacy records without approval metadata are clearly marked as not recorded.
@@ -77,7 +84,7 @@
 - Snapshot the original inventory-entry reference, production batch, manufacturing unit, manufacture/expiry dates, market-release state and purchase-rate basis on returned lines.
 - Carry source-lot metadata into the QC-hold inventory entry instead of creating an untraceable batch-label-only stock slot.
 - Block saleable QC approval when source lineage is unverified, expiry is missing/invalid/expired, the source lot was not market-released, or the linked production batch no longer satisfies release checks.
-- Add regression coverage for missing lineage and missing expiry; CI verification is pending on the Phase 1 branch.
+- Add regression coverage for missing lineage and missing expiry; CI verification passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`; remaining acceptance gates are listed in the Phase 1 audit.
 
 ## 2026-12-08 — Workspace navigation overflow controls
 
