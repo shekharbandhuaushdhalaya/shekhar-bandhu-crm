@@ -298,3 +298,10 @@ All notable changes to this project are documented here. This project uses the K
 - Created `project/production-readiness` from the verified integration tip after PR #144 merged; this is now the single long-lived branch for all future project work.
 - Reviewed older feature branches for content already present and closed stale duplicate PRs #131–#135 instead of merging their divergent historical snapshots.
 - Retained `main` untouched. The older `feat/ui-gaps-qa-colours` branch has divergent UI snapshots; any useful remaining changes must be selectively ported after review, not merged wholesale.
+
+
+### Bounded bank reconciliation suggestions
+- Cap each bank-statement and active-payment scan at 2,000 records, using stable date/ID ordering and a one-record lookahead.
+- Return explicit completeness and truncation metadata; partial suggestions are visibly marked and cannot be mistaken for a complete reconciliation.
+- Keep suggestions read-only: no ledger posting or automatic match confirmation is performed.
+- Add API regression tests for capped and complete scans.

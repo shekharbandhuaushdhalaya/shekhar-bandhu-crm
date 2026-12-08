@@ -391,3 +391,14 @@ A scenario is complete only when:
 **Change implemented:** The existing commission-rule record now supports an immutable approval lifecycle: draft/pending approval, approved, rejected and superseded. New API endpoints let users with explicit commission permissions list, submit, independently approve and reject policies. Proposals are inactive until approval; creator self-approval is blocked; invalid effective periods, invalid percentage/slab definitions and overlapping approved policies for the same scope are rejected. Policy creation records creator/submission evidence; approval/rejection records reviewer identity, timestamp and decision evidence.
 
 **Important financial boundary:** This establishes controlled policy configuration, not an automatic commission payable. Existing reporting continues to show commission as unavailable until the policy calculation, collection-basis source, payroll/finance reconciliation and owner-approved policy values are connected and tested. No rate or target is invented. Finance/business owners must still supply the actual rates, thresholds, scope and effective dates and complete staging signoff.
+
+
+## Phase 1 — RWA-023: bank reconciliation suggestions needed bounded scans
+
+**Severity:** Medium — finance reporting reliability and availability.
+
+**Observed discrepancy:** The bank reconciliation suggestion endpoint loaded every unmatched/flagged bank statement and every active payment into application memory before matching. As the ledger grows, a routine review request could become an unbounded scan and memory workload. If a future cap were added without completeness metadata, a partial result could also be mistaken for a complete reconciliation.
+
+**Change implemented:** Both source queries now use stable date/ID ordering and a 2,001-row lookahead, then analyze no more than 2,000 rows from each source. The API returns source scan counts, hasMoreBankLines, hasMoreLedgerPayments, and an explicit complete flag. If either side exceeds the limit, a warning states that the suggestions are partial. No automatic match confirmation or ledger posting is performed. Regression tests cover both truncated and complete scans.
+
+**Remaining:** Add date-window/pagination controls for operators who need to reconcile more than the bounded page; validate indexes and query plans against production-like tenant volumes; confirm finance users understand that complete=false requires another scoped scan.
