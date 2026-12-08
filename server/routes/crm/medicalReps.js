@@ -592,8 +592,8 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
     try {
       const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
       const visitDate = new Date(data.date || Date.now());
-      const startOfDay = new Date(visitDate); startOfDay.setHours(0,0,0,0);
-      const endOfDay = new Date(visitDate); endOfDay.setHours(23,59,59,999);
+      const startOfDay = new Date(Date.UTC(visitDate.getUTCFullYear(), visitDate.getUTCMonth(), visitDate.getUTCDate()));
+      const endOfDay = new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000 - 1);
 
       const pjp = await PermanentJourneyPlan.findOne({
         mrId: req.params.mrId,
@@ -1941,8 +1941,9 @@ router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idem
     }
 
     const d = new Date(plannedDate);
-    const startOfDay = new Date(d); startOfDay.setHours(0,0,0,0);
-    const endOfDay = new Date(d); endOfDay.setHours(23,59,59,999);
+    if (Number.isNaN(d.getTime())) return res.status(400).json({ error: 'plannedDate must be a valid date' });
+    const startOfDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const endOfDay = new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000 - 1);
 
     let pjp = await PermanentJourneyPlan.findOne({ mrId, plannedDate: { $gte: startOfDay, $lte: endOfDay } });
     if (pjp) {
@@ -1974,8 +1975,9 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (
     const filter = { mrId };
     if (date) {
       const d = new Date(date);
-      const startOfDay = new Date(d); startOfDay.setHours(0,0,0,0);
-      const endOfDay = new Date(d); endOfDay.setHours(23,59,59,999);
+      if (Number.isNaN(d.getTime())) return res.status(400).json({ error: 'date must be a valid date' });
+      const startOfDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+      const endOfDay = new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000 - 1);
       filter.plannedDate = { $gte: startOfDay, $lte: endOfDay };
     }
 
