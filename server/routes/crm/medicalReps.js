@@ -9,6 +9,7 @@ const MrVisit = require('../../models/MrVisit');
 const MrExpense = require('../../models/MrExpense');
 const MrTourPlan = require('../../models/MrTourPlan');
 const MrSampleBag = require('../../models/MrSampleBag');
+const MrSampleReturn = require('../../models/MrSampleReturn');
 const Contact = require('../../models/Contact');
 const Customer = require('../../models/Customer');
 const Doctor = require('../../models/Doctor');
@@ -21,7 +22,7 @@ const { getHaversineDistanceInMeters, getMRInvoicedSalesSummary, compileMRDailyC
 const { safeEscapeRegex, sendWhatsAppNotification } = require('../../utils/whatsappService');
 const config = require('../../src/config');
 const { withTransaction } = require('../../utils/withTransaction');
-const { issueSamplesToMr, consumeSamplesFromMr, reserveDoctorMonthlySampleQuota } = require('../../services/mrSampleInventoryService');
+const { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota } = require('../../services/mrSampleInventoryService');
 const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const idempotency = require('../../middleware/idempotency');
 const MrSampleOtp = require('../../models/MrSampleOtp');
@@ -1188,6 +1189,48 @@ router.get('/:mrId/sample-stock', authorize('mr:view'), requireMrScope, async (r
   } catch (err) { sendInternalError(err, req, res); }
 });
 
+// GET /api/medical-reps/:mrId/sample-stock/returns — immutable quarantine return history
+router.get('/:mrId/sample-stock/returns', authorize('mr:view'), requireMrScope, async (req, res) => {
+  try {
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const filter = { mrId: { $eq: req.params.mrId } };
+    const [items, total] = await Promise.all([
+      MrSampleReturn.find(filter).sort({ returnedAt: -1 }).skip((page - 1) * limit).limit(limit).populate('items.productId', 'name sku').lean(),
+      MrSampleReturn.countDocuments(filter)
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
+// POST /api/medical-reps/:mrId/sample-stock/return — return batch-specific stock to quarantine, never directly to saleable inventory
+router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, requiredIdempotency, async (req, res) => {
+  try {
+    const actorId = req.user?.id || req.user?._id;
+    const actorName = req.user?.name || req.user?.email;
+    if (!mongoose.Types.ObjectId.isValid(actorId) || !actorName) {
+      return res.status(403).json({ error: 'Authenticated return recorder identity is required' });
+    }
+    if (!Array.isArray(req.body?.items) || req.body.items.length === 0) {
+      return res.status(400).json({ error: 'At least one batch-specific sample return line is required' });
+    }
+    const returnNo = await generateAtomicDocumentNumber('mrSampleReturnNo', 'MRR-', 6);
+    const record = await withTransaction(session => returnSamplesFromMr({
+      mrId: req.params.mrId,
+      items: req.body.items,
+      actorId: String(actorId),
+      actorName,
+      reason: req.body.reason,
+      returnNo,
+      session
+    }));
+    if (req.io) req.io.emit('medrep_updated', { type: 'sample_returned', mrId: req.params.mrId, returnId: record._id });
+    res.status(201).json(record);
+  } catch (err) {
+    res.status(400).json({ error: err.message, code: err.code || 'SAMPLE_RETURN_FAILED' });
+  }
+});
+
 // POST /api/medical-reps/:mrId/sample-stock/issue — allocate approved warehouse stock into the canonical MR bag
 router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, requiredIdempotency, async (req, res) => {
   try {
@@ -1196,6 +1239,7 @@ router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, r
     if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ error: 'items array is required' });
     const mr = await MedicalRepresentative.findById(req.params.mrId);
     if (!mr) return res.status(404).json({ error: 'MR not found' });
+    if (mr.isActive === false) return res.status(409).json({ error: 'Inactive medical representatives cannot receive new sample stock', code: 'MR_INACTIVE_SAMPLE_ALLOCATION_BLOCKED' });
     const result = await issueSamplesToMr({
       mrId: req.params.mrId, items, warehouseId: warehouseId || null,
       actorId: mongoose.Types.ObjectId.isValid(req.user?.id) ? req.user.id : null,
