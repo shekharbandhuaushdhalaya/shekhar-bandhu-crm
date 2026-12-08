@@ -214,3 +214,10 @@ All notable changes to this project are documented here. This project uses the K
 - Blocked MR sample allocation from warehouse lots and doctor handover from MR field-bag stock when expiry is missing or unknown.
 - Scoped recall screening by both product and batch identifiers to prevent cross-product batch-label collisions.
 - Added regression coverage for unknown-expiry stock exclusion and exact product-plus-batch recall matching. Full warehouse/MR stock exception reconciliation remains in progress.
+
+
+### Public batch expiry verification — 2026-12-08
+- Public QR verification now fails closed with `EXPIRY_UNKNOWN` when a released batch has missing or invalid expiry evidence; it cannot appear as verified based on QC and market release alone.
+- Added regression coverage and updated the project roadmap and real-world scenario audit.
+- Verified PR #143 on `audit/production-readiness`: backend ESLint/Jest, frontend typecheck/unit tests/web export, CodeQL zero-alert gate, both dependency audits and Gitleaks passed. Physical BMR label inspection, legacy expiry reconciliation and manufacturer/staging UAT remain pending.
+- Confirmed the operator idempotency-reconciliation queue and invoice-to-dispatch/collection exception report are already present on the integration branch; stale PRs #134/#135 are not required to introduce those implementations.
