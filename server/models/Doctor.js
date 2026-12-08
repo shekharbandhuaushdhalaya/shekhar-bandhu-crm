@@ -25,6 +25,20 @@ const doctorSchema = new mongoose.Schema({
   // Atomic monthly sample quota reservations keyed by yYYYYMM; updated in the same transaction as sample consumption and visit creation.
   sampleQuotaUsage: { type: Map, of: Number, default: {} },
   assignedMrId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRepresentative', default: null },
+  approvalStatus: { type: String, enum: ['pending', 'approved', 'returned_for_correction', 'rejected'], default: 'approved', index: true },
+  isActive: { type: Boolean, default: true, index: true },
+  submittedByMrId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRepresentative', default: null },
+  approvedAt: { type: Date, default: null },
+  approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  assignmentEffectiveAt: { type: Date, default: Date.now },
+  assignmentHistory: [{
+    mrId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRepresentative', default: null },
+    territory: { type: String, default: '' },
+    changedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    reason: { type: String, default: '' },
+    effectiveAt: { type: Date, default: Date.now }
+  }],
+
   areaName: { type: String, default: '', trim: true },
   linkedContactId: { type: mongoose.Schema.Types.ObjectId, ref: 'Contact', default: null },
   linkedCustomerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', default: null },
