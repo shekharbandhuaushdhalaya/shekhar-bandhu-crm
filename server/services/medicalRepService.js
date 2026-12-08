@@ -51,7 +51,7 @@ async function getMRInvoicedSalesSummary({ mrIds = [], startDate, endDate } = {}
   }]));
   if (!ids.length) return new Map();
 
-  const objectIds = ids.map(id => new (require('mongoose').Types.ObjectId)(id));
+  const objectIds = ids;
   const attributionFilter = {
     $or: [
       { mrId: { $in: objectIds } },
@@ -380,9 +380,6 @@ async function calculateMRProfitability(mrId, month, year) {
   const endOfMonth = new Date(qYear, parseInt(qMonth, 10), 0, 23, 59, 59, 999);
 
   if (mrId !== undefined && mrId !== null && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) throw new Error('Invalid medical representative identifier');
-  const filter = { date: { $gte: startOfMonth, $lte: endOfMonth } };
-  if (mrId) filter.mrId = { $eq: mrId };
-
   const mrs = mrId
     ? [await MedicalRepresentative.findById(mrId).lean()].filter(Boolean)
     : await MedicalRepresentative.find({ isActive: true }).lean();
