@@ -253,7 +253,9 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
           manufacturingUnitName: entry.manufacturingUnitName || '',
           marketReleased: entry.marketReleased === true,
           purchaseRate: Number(entry.purchaseRate || 0),
-          purchaseRateBasis: entry.purchaseRateBasis || 'unknown'
+          purchaseRateBasis: entry.purchaseRateBasis || 'unknown',
+          unitCostPerBox: getInventoryEntryUnitCostPerBox(entry) || 0,
+          costStatus: getInventoryEntryUnitCostPerBox(entry) ? 'verified' : 'missing'
         });
         bag.sourceAllocations = sourceAllocations;
         const incomingUnitCost = getInventoryEntryUnitCostPerBox(entry);
@@ -267,7 +269,7 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
         bag.unitCostPerBox = mergedCost.unitCostPerBox;
         bag.costStatus = mergedCost.costStatus;
         bag.qty = previousQty + take;
-        bag.expiryDate = entry.expiryDate || bag.expiryDate || null;
+        if (entry.expiryDate && (!bag.expiryDate || new Date(entry.expiryDate) < new Date(bag.expiryDate))) bag.expiryDate = entry.expiryDate;
         bag.allocatedBy = actorId || null;
         bag.allocatedAt = new Date();
         await bag.save({ session });
@@ -363,8 +365,8 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
           warehouseId: source.warehouseId,
           expiryDate: source.expiryDate,
           qty: sourceTake,
-          unitCostPerBox: bag.costStatus === 'verified' ? Number(bag.unitCostPerBox) : 0,
-          costStatus: bag.costStatus === 'verified' ? 'verified' : 'missing'
+          unitCostPerBox: source.costStatus === 'verified' ? Number(source.unitCostPerBox) : 0,
+          costStatus: source.costStatus === 'verified' ? 'verified' : 'missing'
         });
         source.qty = sourceQty - sourceTake;
         sourceRemaining -= sourceTake;
@@ -438,8 +440,8 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
         manufacturingUnitId: source.manufacturingUnitId || null,
         manufacturingUnitName: source.manufacturingUnitName || '',
         marketReleased: source.marketReleased === true,
-        unitCostPerBox: updatedBag.costStatus === 'verified' ? Number(updatedBag.unitCostPerBox || 0) : 0,
-        costStatus: updatedBag.costStatus === 'verified' ? 'verified' : 'missing'
+        unitCostPerBox: source.costStatus === 'verified' ? Number(source.unitCostPerBox || 0) : 0,
+        costStatus: source.costStatus === 'verified' ? 'verified' : 'missing'
       });
       source.qty = sourceQty - sourceTake;
       sourceRemaining -= sourceTake;

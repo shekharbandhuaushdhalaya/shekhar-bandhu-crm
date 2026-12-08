@@ -28,7 +28,9 @@ const mrSampleBagSchema = new mongoose.Schema({
     manufacturingUnitName: { type: String, default: '' },
     marketReleased: { type: Boolean, default: false },
     purchaseRate: { type: Number, default: 0, min: 0 },
-    purchaseRateBasis: { type: String, enum: ['unknown', 'per_box', 'per_piece'], default: 'unknown' }
+    purchaseRateBasis: { type: String, enum: ['unknown', 'per_box', 'per_piece'], default: 'unknown' },
+    unitCostPerBox: { type: Number, default: 0, min: 0 },
+    costStatus: { type: String, enum: ['verified', 'missing'], default: 'missing' }
   }],
   qty: { type: Number, required: true, default: 0, min: 0 },
   unitCostPerBox: { type: Number, default: 0, min: 0 },

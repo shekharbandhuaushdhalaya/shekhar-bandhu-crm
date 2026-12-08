@@ -114,7 +114,7 @@ describe('MR sample stock movement input integrity', () => {
     const bag = {
       batchNo: 'BATCH-2026-001',
       qty: 7,
-      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439021', warehouseId: '507f1f77bcf86cd799439022', batchNo: 'BATCH-2026-001', qty: 7, packing: 10, expiryDate: new Date('2027-12-01T00:00:00Z') }],
+      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439021', warehouseId: '507f1f77bcf86cd799439022', batchNo: 'BATCH-2026-001', qty: 7, packing: 10, expiryDate: new Date('2027-12-01T00:00:00Z'), unitCostPerBox: 0, costStatus: 'missing' }],
       save: jest.fn().mockResolvedValue(undefined)
     };
     MrSampleBag.find.mockReturnValue({
@@ -166,7 +166,7 @@ describe('MR batch-specific sample returns', () => {
     const session = { id: 'transaction-session' };
     const expiryDate = new Date('2027-12-01T00:00:00Z');
     const bag = { expiryDate, qty: 2, unitCostPerBox: 0, costStatus: 'missing',
-      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439021', warehouseId: '507f1f77bcf86cd799439022', batchNo: 'BATCH-2026-001', qty: 2, packing: 10, expiryDate }],
+      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439021', warehouseId: '507f1f77bcf86cd799439022', batchNo: 'BATCH-2026-001', qty: 2, packing: 10, expiryDate, unitCostPerBox: 0, costStatus: 'missing' }],
       save: jest.fn().mockResolvedValue(undefined) };
     MrSampleBag.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(bag) });
     MrSampleReturn.create.mockImplementation(async ([data]) => [{ _id: 'return_1', ...data }]);

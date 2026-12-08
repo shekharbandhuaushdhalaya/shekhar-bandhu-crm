@@ -79,8 +79,8 @@ describe('MR sample cost propagation', () => {
 
   test('records visit-linked issuance groups with weighted cost and exact batch splits', async () => {
     const allocations = [
-      { productId: PRODUCT_A, batchNo: 'BATCH-A', qty: 2, unitCostPerBox: 10, costStatus: 'verified' },
-      { productId: PRODUCT_A, batchNo: 'BATCH-B', qty: 1, unitCostPerBox: 16, costStatus: 'verified' },
+      { productId: PRODUCT_A, batchNo: 'BATCH-A', qty: 2, unitCostPerBox: 10, costStatus: 'verified', sourceInventoryEntryId: '507f1f77bcf86cd799439016', warehouseId: '507f1f77bcf86cd799439017', expiryDate: new Date('2027-06-30T00:00:00.000Z') },
+      { productId: PRODUCT_A, batchNo: 'BATCH-B', qty: 1, unitCostPerBox: 16, costStatus: 'verified', sourceInventoryEntryId: '507f1f77bcf86cd799439018', warehouseId: '507f1f77bcf86cd799439019', expiryDate: new Date('2027-07-30T00:00:00.000Z') },
       { productId: PRODUCT_B, batchNo: 'BATCH-C', qty: 1, unitCostPerBox: 0, costStatus: 'missing' }
     ];
     const records = await recordMrSampleIssuances({
@@ -104,8 +104,8 @@ describe('MR sample cost propagation', () => {
       unitCost: 12,
       costStatus: 'verified',
       batchAllocations: [
-        { batchNo: 'BATCH-A', sourceInventoryEntryId: null, warehouseId: null, expiryDate: null, qty: 2, unitCostPerBox: 10, costStatus: 'verified' },
-        { batchNo: 'BATCH-B', sourceInventoryEntryId: null, warehouseId: null, expiryDate: null, qty: 1, unitCostPerBox: 16, costStatus: 'verified' }
+        { batchNo: 'BATCH-A', sourceInventoryEntryId: '507f1f77bcf86cd799439016', warehouseId: '507f1f77bcf86cd799439017', expiryDate: new Date('2027-06-30T00:00:00.000Z'), qty: 2, unitCostPerBox: 10, costStatus: 'verified' },
+        { batchNo: 'BATCH-B', sourceInventoryEntryId: '507f1f77bcf86cd799439018', warehouseId: '507f1f77bcf86cd799439019', expiryDate: new Date('2027-07-30T00:00:00.000Z'), qty: 1, unitCostPerBox: 16, costStatus: 'verified' }
       ]
     }));
     expect(second).toEqual(expect.objectContaining({
