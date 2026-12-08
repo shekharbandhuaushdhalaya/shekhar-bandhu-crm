@@ -29,7 +29,7 @@ const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Product = require('../models/Product');
 const RolePermission = require('../models/RolePermission');
 const SampleConversion = require('../models/SampleConversion');
-const { consumeSamplesFromMr } = require('../services/mrSampleInventoryService');
+const { consumeSamplesFromMr, reserveDoctorMonthlySampleQuota } = require('../services/mrSampleInventoryService');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
 
@@ -66,6 +66,17 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
     // routes/crm/medicalReps.js.
     test('POST /api/mr-sample-stock/issue-to-doctor decrements stock and creates MrSampleIssuance and SampleConversion records', async () => {
       consumeSamplesFromMr.mockResolvedValue({ mrId: '507f1f77bcf86cd799439033', productId: '507f1f77bcf86cd799439035', qty: 15 });
+      reserveDoctorMonthlySampleQuota.mockResolvedValue({ usedQty: 5, monthlyQuota: 10 });
+      Doctor.findOne.mockReturnValue({
+        session: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue({
+            _id: '507f1f77bcf86cd799439034',
+            name: 'Dr. S. K. Roy',
+            monthlySampleQuota: 10,
+            category: 'A'
+          })
+        })
+      });
       Product.findOne.mockReturnValue({
         session: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue({ price: 150, name: 'Ashwagandha Churna' })
@@ -101,6 +112,11 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
         });
 
       expect(res.status).toBe(201);
+      expect(reserveDoctorMonthlySampleQuota).toHaveBeenCalledWith(expect.objectContaining({
+        doctorId: '507f1f77bcf86cd799439034',
+        requestedQty: 5,
+        monthlyQuota: 10
+      }));
       expect(consumeSamplesFromMr).toHaveBeenCalledWith(expect.objectContaining({
         mrId: '507f1f77bcf86cd799439033',
         sampleDetails: [expect.objectContaining({ productId: '507f1f77bcf86cd799439035', qty: 5 })]
