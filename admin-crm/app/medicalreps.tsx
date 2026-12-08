@@ -626,7 +626,6 @@ export default function MedicalRepsScreen() {
       setTransferModal(false);
       setTransferMr(null);
       await loadMrs();
-      await loadDoctors?.();
     } catch (err: any) {
       showToast(err?.message || 'Unable to transfer territory or doctor assignments.', 'error');
     } finally {
