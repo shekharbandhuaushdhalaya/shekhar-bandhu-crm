@@ -3,6 +3,10 @@
 All notable changes to this project are documented here. This project uses the Keep a Changelog format and Semantic Versioning.
 
 ## [Unreleased]
+### Project roadmap
+- Reorganised the complete project into three business-outcome phases: Business Operations Foundation; Manufacturing, Quality and Traceability; and Intelligence, Automation and Production Readiness.
+- Added `docs/PROJECT_DELIVERY_ROADMAP.md` with detailed workstreams, dependencies, phase exit criteria and execution order; aligned `project.md` to the master roadmap while preserving historical production-readiness verification evidence.
+
 
 ### Real-world scenario hardening
 - Added the real-world MR field-operations scenario track: territory/account assignment, approved tour plans, attendance, doctor visits, follow-ups, batch-tracked sample handover, order capture, expense approval, offline retries and manager oversight.
