@@ -193,11 +193,14 @@ async function compileMRDailyCallReport(mrId, targetDate) {
  */
 async function calculateMRLeaderboard(month, year) {
   const now = new Date();
-  const qMonth = month || (now.getMonth() + 1).toString().padStart(2, '0');
-  const qYear = parseInt(year, 10) || now.getFullYear();
+  const qMonth = String(month || (now.getMonth() + 1).toString().padStart(2, '0')).padStart(2, '0');
+  const qYear = Number.parseInt(year, 10) || now.getFullYear();
+  if (!/^(0[1-9]|1[0-2])$/.test(qMonth) || !Number.isInteger(qYear) || qYear < 2000 || qYear > 2199) {
+    throw new Error('Invalid MR leaderboard month or year');
+  }
 
-  const startOfMonth = new Date(qYear, parseInt(qMonth, 10) - 1, 1);
-  const endOfMonth = new Date(qYear, parseInt(qMonth, 10), 0, 23, 59, 59, 999);
+  const startOfMonth = new Date(qYear, Number.parseInt(qMonth, 10) - 1, 1);
+  const endOfMonth = new Date(qYear, Number.parseInt(qMonth, 10), 0, 23, 59, 59, 999);
 
   const mrs = await MedicalRepresentative.find({ isActive: true }).lean();
   const mrIds = mrs.map(m => m._id);
