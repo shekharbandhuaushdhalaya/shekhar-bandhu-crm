@@ -25,8 +25,6 @@ const batch = {
   qcStatus: 'approved',
   qcApprovedByUser: '65a000000000000000000002',
   qcApprovedAt: new Date('2026-12-01T10:00:00Z'),
-  releasedBy: '65a000000000000000000003',
-  releasedAt: new Date('2026-12-01T11:00:00Z'),
   expiryDate: new Date('2027-12-01T00:00:00Z')
 };
 
@@ -41,7 +39,7 @@ describe('batch verification QR issuance', () => {
     QRCode.toDataURL.mockResolvedValue('data:image/png;base64,QRIMAGE');
   });
 
-  test('persists only the token hash and returns a printable QR label after independent QC and release', async () => {
+  test('persists only the token hash and returns a printable BMR QR label after QC signoff, before market release', async () => {
     const token = deriveBatchVerificationToken({
       firmId: '65a000000000000000000010',
       batchId: batch._id,
@@ -78,8 +76,8 @@ describe('batch verification QR issuance', () => {
     }));
   });
 
-  test('does not issue a QR before independent QA market release', async () => {
-    const result = await createBatchVerificationQr({ ...batch, releasedAt: null });
+  test('does not issue a BMR QR before completed independent QC signoff', async () => {
+    const result = await createBatchVerificationQr({ ...batch, qcApprovedAt: null, qcApprovedByUser: null });
     expect(result).toBeNull();
     expect(BatchProduction.findById).not.toHaveBeenCalled();
     expect(QRCode.toDataURL).not.toHaveBeenCalled();
