@@ -1,6 +1,5 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
@@ -48,14 +47,8 @@ router.get('/', authorize('customer:view'), async (req, res) => {
     const filter = {};
     const safeSearch = (search || '').trim();
     if (safeSearch) {
-      // Convert only a regex-escaped scalar into RegExp instances; never let request data define query operators.
-      const literalSearch = new RegExp(escapeRegex(safeSearch), 'i');
-      filter.$or = [
-        { name: literalSearch },
-        { company: literalSearch },
-        { contactPerson: literalSearch },
-        { gstin: literalSearch },
-      ];
+      // $text receives only a validated scalar; request data never controls MongoDB operators or query structure.
+      filter.$text = { $search: safeSearch };
     }
     if (segment && segment !== 'all') filter.customerSegment = segment === 'b2b' ? { $in: ['b2b', null] } : segment;
     if (mode === 'cash') {
