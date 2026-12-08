@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. This project uses the Keep a Changelog format and Semantic Versioning.
 
 ## [Unreleased]
+
+### MR sample handover and record-scope integrity
+- Closed the monthly quota bypass in direct MR-to-doctor sample issuance by reserving quota atomically in the same transaction as field-bag consumption and issuance/conversion writes.
+- Reject zero, negative, fractional and invalid-date direct sample handovers before stock mutation; respect explicitly configured zero doctor quotas in the visit flow.
+- Removed caller-supplied sample cost and selling-price/MRP fallback from direct handovers; source-batch COGS remains unknown until it can be traced through the field bag.
+- Enforced MR self-scope on ID-addressed MR detail, update and deactivation routes; added regressions for cross-MR denial.
+- Added tests for quota reservation, invalid quantities and incomplete sample-cost evidence. Fresh branch-head CI is required before treating these changes as verified.
 ### MR financial reporting integrity
 - Replaced visit-declared order values in MR DCR, dashboard, leaderboard and incentive reporting with finalized invoice sales net of finalized customer credit notes; enquiry values remain separate.
 - Removed default monthly sales targets and hard-coded commission slabs; incentive payouts remain unavailable until an approved policy is configured.
