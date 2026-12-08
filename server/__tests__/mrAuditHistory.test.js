@@ -1,11 +1,12 @@
 const express = require('express');
 const request = require('supertest');
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
 
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const MrVisit = require('../models/MrVisit');
 const MrExpense = require('../models/MrExpense');
+const PermanentJourneyPlan = require('../models/PermanentJourneyPlan');
 const medicalRepsRouter = require('../routes/crm/medicalReps');
 
 const USER_ID = '507f1f77bcf86cd799439099';
@@ -18,13 +19,13 @@ jest.mock('../middleware/authorize', () => ({
   }
 }));
 
-let mongoServer;
+let mongoReplSet;
 let app;
 
 describe('MR visit and expense audit history', () => {
   beforeAll(async () => {
-    mongoServer = await MongoMemoryServer.create();
-    await mongoose.connect(mongoServer.getUri());
+    mongoReplSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+    await mongoose.connect(mongoReplSet.getUri());
     app = express();
     app.use(express.json());
     app.use('/api/medical-reps', medicalRepsRouter);
@@ -32,13 +33,14 @@ describe('MR visit and expense audit history', () => {
 
   afterAll(async () => {
     await mongoose.disconnect();
-    if (mongoServer) await mongoServer.stop();
+    if (mongoReplSet) await mongoReplSet.stop();
   });
 
   beforeEach(async () => {
     await MedicalRepresentative.deleteMany({});
     await MrVisit.deleteMany({});
     await MrExpense.deleteMany({});
+    await PermanentJourneyPlan.deleteMany({});
   });
 
   async function createMr() {
@@ -52,11 +54,26 @@ describe('MR visit and expense audit history', () => {
 
   test('cancels a visit without sample handovers while retaining its audit record', async () => {
     const mr = await createMr();
+    const doctorId = new mongoose.Types.ObjectId();
+    const visitDate = new Date();
     const visit = await MrVisit.create({
       mrId: mr._id,
-      date: new Date(),
+      doctorId,
+      date: visitDate,
       doctorName: 'Dr. Visit Audit',
       purpose: 'followup'
+    });
+    await PermanentJourneyPlan.create({
+      mrId: mr._id,
+      plannedDate: visitDate,
+      targetDoctors: [{
+        doctorId,
+        doctorName: 'Dr. Visit Audit',
+        visited: true,
+        visitedAt: visitDate
+      }],
+      status: 'completed',
+      adherencePercentage: 100
     });
 
     const response = await request(app)
@@ -70,6 +87,10 @@ describe('MR visit and expense audit history', () => {
     expect(retained.cancelledAt).toBeTruthy();
     expect(String(retained.cancelledBy)).toBe(USER_ID);
     expect(retained.cancellationReason).toBe('Duplicate visit entry recorded by mistake');
+    const pjp = await PermanentJourneyPlan.findOne({ mrId: mr._id }).lean();
+    expect(pjp.targetDoctors[0].visited).toBe(false);
+    expect(pjp.adherencePercentage).toBe(0);
+    expect(pjp.status).toBe('planned');
   });
 
   test('blocks visit cancellation and sample edits until sample handovers are reconciled', async () => {
