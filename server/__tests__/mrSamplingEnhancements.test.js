@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Contact = require('../models/Contact');
+const Doctor = require('../models/Doctor');
 const Product = require('../models/Product');
 const MrSampleBag = require('../models/MrSampleBag');
 const MrVisit = require('../models/MrVisit');
@@ -42,6 +43,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
     await MedicalRepresentative.deleteMany({});
     await User.deleteMany({ email: 'suresh@company.com' });
     await Contact.deleteMany({});
+    await Doctor.deleteMany({});
     await Product.deleteMany({});
     await MrSampleBag.deleteMany({});
     await MrVisit.deleteMany({});
@@ -185,6 +187,46 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
     expect(visit2.body.error).toContain('Sample monthly quota exceeded');
     expect(visit2.body.monthlyQuota).toBe(5);
     expect(visit2.body.alreadyGivenQty).toBe(4);
+  });
+
+  it('serializes concurrent sample visits against one doctor monthly quota', async () => {
+    const mr = await MedicalRepresentative.create({
+      name: 'Concurrent Quota MR',
+      email: 'quota-mr@example.com',
+      phone: '9876543212',
+      code: 'MR-QUOTA-01'
+    });
+    const doctor = await Doctor.create({
+      name: 'Dr. Concurrent Quota',
+      category: 'B',
+      monthlySampleQuota: 5
+    });
+    const product = await Product.create({
+      name: 'Concurrent Sample',
+      sku: 'SKU-QUOTA-CONCURRENT',
+      stockLevel: 20
+    });
+    await MrSampleBag.create({ mrId: mr._id, productId: product._id, qty: 20 });
+
+    const submitVisit = () => request(app)
+      .post(`/api/medical-reps/${mr._id}/visits`)
+      .send({
+        doctorId: doctor._id.toString(),
+        doctorName: doctor.name,
+        purpose: 'sampling',
+        sampleDetails: [{ productId: product._id.toString(), name: product.name, qty: 4 }]
+      });
+
+    const results = await Promise.all([submitVisit(), submitVisit()]);
+    expect(results.map(result => result.status).sort()).toEqual([201, 400]);
+    expect(await MrVisit.countDocuments({ mrId: mr._id })).toBe(1);
+
+    const updatedDoctor = await Doctor.findById(doctor._id).lean();
+    const periodKey = `y${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+    expect(Number(updatedDoctor.sampleQuotaUsage.get(periodKey))).toBe(4);
+
+    const bag = await MrSampleBag.findOne({ mrId: mr._id, productId: product._id }).lean();
+    expect(bag.qty).toBe(16);
   });
 
   it('sends and verifies doctor sample acknowledgment OTP', async () => {
