@@ -114,7 +114,6 @@ async function ensureDoctorCustomer(doctor, session) {
     name: doctor.name,
     company: doctor.clinicName || '',
     phone: doctor.phone || '',
-    ...(doctor.email ? { email: doctor.email } : {}),
     customerSegment: 'doctor',
     partySubType: 'doctor',
     linkedDoctorId: doctor._id,
