@@ -279,4 +279,5 @@ A scenario is complete only when:
 ### RWA-020 — Raw-material expiry eligibility at production reservation
 - Production planning availability and batch reservation exclude raw-material lots with missing or expired expiry dates.
 - Existing plan reservations are revalidated at batch creation; a reservation whose source lot has unknown expiry is rejected before the batch is created.
+- Dispensing submission and independent verification both re-check the source lot expiry, so a lot that expires or loses its expiry evidence after reservation cannot be consumed.
 - Missing-expiry legacy lots require source documentation and controlled master-data correction; they are not silently treated as shelf-stable.
