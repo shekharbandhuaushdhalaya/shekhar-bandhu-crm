@@ -4,6 +4,7 @@ const MrVisit = require('../models/MrVisit');
 const MrExpense = require('../models/MrExpense');
 const Invoice = require('../models/Invoice');
 const CreditNote = require('../models/CreditNote');
+const MrSampleIssuance = require('../models/MrSampleIssuance');
 const MrTourPlan = require('../models/MrTourPlan');
 
 /**
@@ -389,9 +390,13 @@ async function calculateMRProfitability(mrId, month, year) {
     mrId: { $in: mrIds },
     status: { $ne: 'cancelled' }
   };
-  const [visits, expenses, salesByMr] = await Promise.all([
+  const [visits, expenses, sampleIssuances, salesByMr] = await Promise.all([
     MrVisit.find(scopedFilter).lean(),
     MrExpense.find({ ...scopedFilter, status: 'approved' }).lean(),
+    MrSampleIssuance.find({
+      mrId: { $in: mrIds },
+      date: { $gte: startOfMonth, $lte: endOfMonth }
+    }).lean(),
     getMRInvoicedSalesSummary({ mrIds, startDate: startOfMonth, endDate: endOfMonth })
   ]);
 
@@ -402,10 +407,20 @@ async function calculateMRProfitability(mrId, month, year) {
   const hasSampleHandovers = visits.some(visit =>
     (visit.sampleDetails || []).some(sample => Number(sample.qty || 0) > 0)
   );
+  const hasUncostedIssuances = sampleIssuances.some(issuance => !(Number(issuance.unitCost) > 0));
+  const totalSampleCost = hasSampleHandovers || hasUncostedIssuances
+    ? null
+    : Number(sampleIssuances.reduce((sum, issuance) => sum + (Number(issuance.qty || 0) * Number(issuance.unitCost || 0)), 0).toFixed(2));
+  const sampleCostStatus = hasSampleHandovers
+    ? 'visit_handover_cost_not_recorded'
+    : hasUncostedIssuances
+      ? 'sample_issuance_unit_cost_missing'
+      : sampleIssuances.length > 0
+        ? 'recorded_issue_costs'
+        : 'no_sample_issuances';
 
-  // The current visit handover model does not persist a verified cost basis for
-  // every sample, and no effective-dated commission policy is configured on MR.
-  // Return unavailable values instead of inventing a unit cost or commission rate.
+  // No effective-dated commission policy is configured on MR. Return unavailable
+  // profit/ROI values instead of inventing a commission rate or sample unit cost.
   return {
     mrId,
     mrName: mrId ? (mrs[0]?.name || 'Unknown MR') : 'All MRs',
@@ -417,8 +432,8 @@ async function calculateMRProfitability(mrId, month, year) {
     estimatedCommission: null,
     commissionStatus: 'policy_not_configured',
     totalApprovedExpenses,
-    totalSampleCost: hasSampleHandovers ? null : 0,
-    sampleCostStatus: hasSampleHandovers ? 'visit_handover_cost_not_recorded' : 'no_sample_handover_cost',
+    totalSampleCost,
+    sampleCostStatus,
     totalInvestmentCost: null,
     netProfit: null,
     roiPct: null,
