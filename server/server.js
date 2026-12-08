@@ -30,6 +30,7 @@ const contactRoutes = require('./routes/crm/contacts');
 const doctorRoutes = require('./routes/crm/doctors');
 const taskRoutes = require('./routes/crm/tasks');
 const medicalRepRoutes = require('./routes/crm/medicalReps');
+const mrGovernanceRoutes = require('./routes/crm/mrGovernance');
 const mrFieldIntelligenceRoutes = require('./routes/crm/mrFieldIntelligence');
 
 const campaignRoutes = require('./routes/marketing/campaigns');
