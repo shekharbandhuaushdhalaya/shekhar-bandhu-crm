@@ -21,7 +21,7 @@
 
 | Phase | Business outcome | Scope | Current status |
 |---|---|---|---|
-| 1 — Business Operations Foundation | Reliable daily business operations | CRM, MR field operations, sales, procurement, inventory, dispatch, finance, tenancy and operational controls | In progress — existing modules need end-to-end scenario hardening |
+| 1 — Business Operations Foundation | Reliable daily business operations | CRM, MR field operations, sales, procurement, inventory, dispatch, finance, tenancy and operational controls | In progress — core MR access/quota and ledger-reporting safeguards hardened; sample returns, financial reversals, cross-domain scenario verification and staging acceptance remain |
 | 2 — Manufacturing, Quality and Traceability | Controlled, traceable medicine lifecycle | BOM, planning, raw materials, BMR, QC/QA, CAPA, equipment, training, batch QR, release, recall and regulatory records | Partially implemented — QR traceability exists; full lifecycle validation remains |
 | 3 — Intelligence, Automation and Production Readiness | Measurable, supportable and production-ready business platform | Analytics, profitability, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | Later phase — some infrastructure/security foundations already exist |
 
