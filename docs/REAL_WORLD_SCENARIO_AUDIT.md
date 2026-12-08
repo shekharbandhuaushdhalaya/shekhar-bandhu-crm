@@ -156,7 +156,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Direct issuance must reserve quota before consumption, zero/fractional quantities are rejected without quota or stock mutation, and unknown sample cost is persisted rather than fabricated.
 
-**Verification:** The MR self-scope and sample-hand-over follow-up changes are included in the current branch-head CI run; do not treat them as verified until all required workflows pass.
+**Verification:** MR self-scope and sample-hand-over implementation passed all required workflows on `60710bc328fb4e4c208dc46037d0132ec89654f0`; the later consolidated documentation state also passed all required workflows on `566a67423837c158246a3e542eaf722d42d3b88b`.
 
 ### RWA-010 — MR master detail and mutation routes did not apply self-scope
 
@@ -166,7 +166,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** An MR identity attempting another representative's detail, update and deactivation endpoints receives 403, and no target record lookup is performed.
 
-**Verification:** All required CI workflows passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`; latest documentation follow-up is being revalidated.
+**Verification:** All required CI workflows passed on `566a67423837c158246a3e542eaf722d42d3b88b`.
 
 ### RWA-008 — MR sales, target, commission and ROI metrics were not grounded in the commercial ledger
 
@@ -257,7 +257,7 @@ A scenario is complete only when:
 
 **Regression coverage added:** Doctor approval, hierarchy, SLA/delegation, duplicate review and assignment-audit model contracts; multi-level superior access tests; legacy assignment rejection for pending doctors, cross-MR moves and missing reasons; firm-role administrator scope. Existing MR self-scope tests remain in place.
 
-**Remaining / release gate:** Configure real organisation users and reporting seats; validate manager territory scopes and approval policy with the business; test transaction behavior on the production MongoDB replica-set topology; add staging UAT for MR nomination, rejection/return, duplicate resolution, manager transfer and doctor-book handover. CI and deployment evidence for this branch are pending. Historical doctor records default to approved for compatibility and require an administrator-reviewed data migration if the organisation wants to reclassify legacy ownership.
+**Remaining / release gate:** Configure real organisation users and reporting seats; validate manager territory scopes and approval policy with the business; test transaction behavior on the production MongoDB replica-set topology; add staging UAT for MR nomination, rejection/return, duplicate resolution, manager transfer and doctor-book handover. CI passed on `566a67423837c158246a3e542eaf722d42d3b88b`; production deployment and manager/field staging UAT remain pending. Historical doctor records default to approved for compatibility and require an administrator-reviewed data migration if the organisation wants to reclassify legacy ownership.
 
 
 ### RWA-015 — Sales invoices, dispatches, returns and collections needed one reconciliation view
