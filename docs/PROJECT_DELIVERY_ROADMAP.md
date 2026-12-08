@@ -1,0 +1,194 @@
+# Shekhar Bandhu CRM — Master Three-Phase Delivery Roadmap
+
+**Working branch:** `audit/production-readiness`  
+**Status:** Active master delivery plan  
+**Purpose:** Organise the complete project around three end-to-end business outcomes. This roadmap supersedes scattered feature-by-feature prioritisation; it does not erase the historical Phase 1/2/3 production-readiness evidence in `docs/PRODUCTION_READINESS_PHASE_PLAN.md`.
+
+## Delivery principles
+
+1. Deliver one cohesive phase at a time. Do not jump between unrelated workstreams.
+2. Audit existing routes, models, services, screens and tests before changing or duplicating functionality.
+3. Complete backend, frontend, mobile, permissions, tenant isolation, data migration and documentation work required by each scenario.
+4. Treat stock, money, manufacturing, quality approvals and audit history as controlled state transitions—not generic CRUD.
+5. Add negative, tenant-isolation, role, retry, concurrency and regression tests where applicable.
+6. Never weaken tests or CI baselines just to obtain a green result.
+7. Update `project.md`, `CHANGELOG.md`, this roadmap and the real-world scenario audit as work progresses.
+8. A phase is complete only when its exit criteria are met, all required CI workflows pass on the exact phase commit, and environment-dependent acceptance evidence is recorded separately.
+9. Keep `main` untouched unless the user explicitly authorises a merge.
+10. Do not claim AYUSH/GMP/legal compliance from software implementation alone; obtain responsible quality/regulatory review and deployment evidence.
+
+## Master roadmap at a glance
+
+| Phase | Business outcome | Scope | Current status |
+|---|---|---|---|
+| 1 — Business Operations Foundation | Reliable daily business operations | CRM, MR field operations, sales, procurement, inventory, dispatch, finance, tenancy and operational controls | In progress — existing modules need end-to-end scenario hardening |
+| 2 — Manufacturing, Quality and Traceability | Controlled, traceable medicine lifecycle | BOM, planning, raw materials, BMR, QC/QA, CAPA, equipment, training, batch QR, release, recall and regulatory records | Partially implemented — QR traceability exists; full lifecycle validation remains |
+| 3 — Intelligence, Automation and Production Readiness | Measurable, supportable and production-ready business platform | Analytics, profitability, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | Later phase — some infrastructure/security foundations already exist |
+
+---
+
+## Phase 1 — Business Operations Foundation
+
+**Outcome:** Staff can run ordinary day-to-day operations reliably, from customer/account management through field activity, orders, stock movement, dispatch, collections and returns.
+
+### 1. CRM and account lifecycle
+- Review customer, doctor, chemist, stockist, supplier and contact records.
+- Validate firm-scoped ownership, duplicate detection, status changes, contact history and activity timelines.
+- Support follow-up ownership, reminders, escalation and auditable reassignment.
+- Prevent cross-firm references and unauthorised access to another user's or territory's records.
+
+### 2. Medical Representative field operations
+- Complete MR onboarding, activation/deactivation and effective-dated territory/account assignments.
+- Validate manager-approved tour/PJP plans, attendance, visit check-in/out and privacy-aware location evidence.
+- Support doctor/chemist/stockist visit outcomes, approved product detailing, follow-ups and offline retry.
+- Make sample allocation, monthly quota reservation, handover, acknowledgement, return, damage, expiry and recall batch-aware and transaction-safe.
+- Ensure visit edits cannot silently alter sample consumption or erase activity history.
+- Route expenses through policy validation and maker-checker approval, preserving reversal history.
+- Attribute actual sales and commissions only to valid posted commercial records and configured policies—not visit-entered estimates.
+- Review every route addressed by MR, visit, expense, assignment or query IDs for firm, role and self-scope enforcement.
+- Deliver manager views for coverage, overdue follow-ups, samples, expenses and actual order performance.
+
+### 3. Sales, orders and customer fulfilment
+- Review quotations, orders, pricing, discounts, credit limits, approvals and stock availability.
+- Support partial fulfilment, backorders, dispatch retries, cancellations, returns and credit notes.
+- Prevent duplicate orders, dispatches and financial postings under retries or concurrent requests.
+- Preserve order-to-invoice-to-dispatch-to-payment traceability.
+
+### 4. Procurement and inventory
+- Validate purchase requisitions/orders, supplier controls, partial GRNs, excess/damaged/rejected quantities and supplier returns.
+- Reconcile warehouse, finished-goods and raw-material ledgers.
+- Enforce atomic stock reservation/issue/transfer, FEFO, expiry, quarantine and recall blocking.
+- Ensure interruption and retry cannot create duplicate or negative stock.
+- Bound reconciliation workloads and make truncated results explicitly incomplete.
+
+### 5. Finance and operational controls
+- Reconcile invoices, captured payments, receipts, customer credits, refunds, returns, GST documents and outstanding balances.
+- Handle duplicate/out-of-order provider webhooks and ambiguous request outcomes safely.
+- Add controlled operator resolution for transactions marked `needs_review`.
+- Verify roles, maker-checker controls, firm membership, audit history and operational reporting.
+
+### Phase 1 exit criteria
+- The complete CRM-to-order-to-dispatch-to-collection flow works for normal and exception scenarios.
+- MR workflows pass access-scope, quota concurrency, sample lifecycle, expense and offline/retry tests.
+- Procurement and inventory remain consistent under concurrent issue, partial receipt, transfer, return and recall.
+- Sales, collections and returns reconcile to posted records.
+- No known critical cross-firm or privilege-escalation path remains in the reviewed workflows.
+- Backend/frontend/mobile checks and all required CI workflows pass on the phase completion commit.
+- Staging evidence is recorded for integrations and workflows that cannot be validated in CI.
+
+---
+
+## Phase 2 — Manufacturing, Quality and Traceability
+
+**Outcome:** Each medicine batch is controlled from approved formulation and raw-material issue through production, quality approval, market release, dispatch and public verification.
+
+### 1. Product, BOM and production planning
+- Validate product/formula masters, units of measure, approved BOM versions and effective dates.
+- Snapshot the approved BOM at plan/batch creation so later edits cannot rewrite historical production inputs.
+- Validate capacity, material availability, lot eligibility and reservations.
+- Handle shortages, substitutions, rejected/expired raw materials, cancellations and reservation release with audit evidence.
+
+### 2. BMR and shop-floor execution
+- Validate BMR generation, stage sequencing, line clearance, actual quantities, yields, losses and deviations.
+- Record operator identity, qualification/training status, equipment identity and calibration status.
+- Prevent skipped mandatory stages and unauthorised edits after sign-off.
+- Preserve correction and rework history; require deviation/CAPA workflows where configured.
+
+### 3. QC, QA and release
+- Validate sampling plans, specifications, test results, failed tests, invalidations and retests.
+- Keep QC approval distinct from independent QA/market release.
+- Enforce role separation, electronic sign-off evidence and immutable actor/time/reason history.
+- Prevent failed, quarantined or unreleased batches from becoming saleable or dispatchable.
+
+### 4. Batch QR and end-to-end traceability
+- Preserve the existing firm-and-batch-scoped QR implementation and BMR label printing.
+- Verify issuance only after required QC and independent market-release gates.
+- Test printed labels, token/hash handling, consumer-field allowlists and cross-firm isolation.
+- Validate public scans for valid, unknown, expired, recalled, revoked and superseded batches.
+- Link batch genealogy to raw-material lots, production records, finished stock, dispatch and customer destinations.
+- Support recall initiation, affected-stock blocking, customer/dispatch identification and closure evidence.
+
+### 5. Quality systems and compliance records
+- Validate deviations, CAPA, complaints, change control, internal audits, training, equipment maintenance and calibration.
+- Ensure controlled documents have versions, effective dates, review/approval history and obsolete-document controls.
+- Map configurable records and controls to requirements confirmed by the organisation's quality/regulatory personnel.
+
+### Phase 2 exit criteria
+- A representative batch can be followed from approved BOM and raw-material lots through BMR, QC, QA release, finished stock, dispatch and consumer QR verification.
+- Invalid, expired, recalled, quarantined and unreleased materials/batches are blocked at every relevant transition.
+- Every controlled transition has authorised actor, timestamp, reason and immutable/reversal evidence.
+- Batch genealogy and recall simulations reconcile affected stock and destinations.
+- Cross-firm, role-separation, concurrency and failure/retry regression suites pass.
+- Physical BMR/QR label and scan workflows pass staging/manufacturing UAT.
+- Quality/regulatory owners approve applicable procedures and records; software tests alone do not constitute compliance certification.
+
+---
+
+## Phase 3 — Intelligence, Automation and Production Readiness
+
+**Outcome:** Management can make decisions using trustworthy data, and the application can be deployed, monitored, recovered and maintained responsibly.
+
+### 1. Management intelligence
+- Consolidate role-appropriate dashboards for sales, collections, receivables, inventory, manufacturing, quality and field operations.
+- Define metric dictionaries and drilldowns so every KPI has a traceable source and calculation.
+- Separate enquiries, quotations, booked orders, invoiced sales, dispatched sales, collections, returns and credit notes.
+- Calculate gross margin and profitability from approved cost, invoice, return and expense data.
+- Use effective-dated target and commission policies; never treat fallback constants or visit-entered amounts as realised results.
+
+### 2. Forecasting and automation
+- Add demand/replenishment and expiry-risk forecasting with transparent assumptions and human review.
+- Automate reminders for overdue follow-ups, receivables, approvals, expiring stock, calibration and training.
+- Add exception queues for reconciliation differences, ambiguous idempotent outcomes and failed integrations.
+- Keep automated actions idempotent, permission-checked and auditable.
+
+### 3. Performance, accessibility and maintainability
+- Profile critical API, aggregation, dashboard and mobile flows using production-like datasets.
+- Add indexes only with query-plan and write-cost evidence.
+- Review pagination, bounded queries, caching, request cancellation and offline synchronisation.
+- Complete accessibility, responsive layouts, UI consistency and technical-debt follow-ups without weakening conformance checks.
+
+### 4. Security and resilience
+- Maintain authentication, MFA, password recovery, rate limiting, tenant isolation, secure file handling and public data minimisation.
+- Keep CodeQL, dependency audits, secret scanning, lint, type checks and regression suites in required CI.
+- Verify secrets/configuration, health/readiness checks, deployment gates and incident alert routing.
+- Configure encrypted off-site backups, checksum verification, retention and access separation.
+- Perform and document real restore drills; verify recovery objectives with business owners.
+- Test release, rollback, database migration and disaster-recovery procedures.
+
+### 5. Deployment and adoption
+- Complete staging UAT with role-based test scripts and representative operational data.
+- Train administrators, managers, sales/MR teams, warehouse operators, production and quality staff.
+- Publish user guides, support/escalation ownership, release notes and incident procedures.
+- Obtain business, security, operations and quality sign-off before production release.
+
+### Phase 3 exit criteria
+- Management KPIs reconcile to underlying operational and financial records.
+- Forecasts and automated actions disclose assumptions, ownership and audit history.
+- Performance and accessibility targets are measured and accepted.
+- All required CI/security checks pass on the release candidate.
+- Monitoring, alert routing, backup delivery and restore drills are evidenced in the target environment.
+- Staging UAT, training, rollback rehearsal and named operational ownership are complete.
+- Production release is authorised by the organisation's responsible owners.
+
+---
+
+## Existing work and sequencing
+
+- Historical application-reliability Phase 1 and security/correctness Phase 2 evidence remains documented in `docs/PRODUCTION_READINESS_PHASE_PLAN.md`; it is retained as completed engineering groundwork, not confused with the new business-outcome phases.
+- Existing Phase 3 backup, CSP, health-check and rollback repository work is retained and will be validated during Master Phase 3.
+- Batch QR traceability is existing implementation to preserve and validate in Master Phase 2, not a reason to restart the feature.
+- The scenario-by-scenario findings and evidence ledger remain in `docs/REAL_WORLD_SCENARIO_AUDIT.md`.
+- Latest known MR issues and the visit-declared sales/profitability attribution risk are tracked in the scenario audit and must be addressed in Master Phase 1.
+- Do not call a master phase complete based only on prior CI green status; run the complete current phase suite against its final commit.
+
+## Immediate execution order
+
+1. Finish the active Phase 1 real-world operations pass, starting with MR route scope, sample quota/ledger lifecycle, and posted-order sales attribution.
+2. Complete the remaining sales, procurement, inventory, dispatch and finance scenario tests.
+3. Close Phase 1 exit criteria and obtain fresh full CI evidence.
+4. Begin Phase 2 with a full manufacturing/BMR/QC/release/recall lifecycle audit, preserving and testing the existing QR path.
+5. Complete Phase 2 staging manufacturing rehearsal and quality-owner review.
+6. Begin Phase 3 with metric definitions and ledger-backed analytics, then finish automation, performance, recovery and deployment evidence.
+
+**Current master phase:** Phase 1 — Business Operations Foundation.  
+**Current status:** In progress. Existing module availability is not treated as proof of end-to-end completion.
