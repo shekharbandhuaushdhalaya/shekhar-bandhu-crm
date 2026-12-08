@@ -16,6 +16,22 @@ let mongoServer;
 let app;
 let currentUser = { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@company.com' };
 
+async function createTraceableBag({ mrId, product, batchNo, qty, expiryDate }) {
+  const warehouse = await Warehouse.create({ name: `Sample source ${batchNo}`, type: 'main' });
+  const sourceEntry = await InventoryEntry.create({
+    warehouseId: warehouse._id, warehouseName: warehouse.name, productId: product._id,
+    qtyBoxes: 0, packing: 1, batchNo, expiryDate, qcStatus: 'approved', marketReleased: true
+  });
+  return MrSampleBag.create({
+    mrId, productId: product._id, batchNo, qty, expiryDate,
+    sourceAllocations: [{
+      sourceInventoryEntryId: sourceEntry._id, warehouseId: warehouse._id, batchNo,
+      qty, packing: 1, expiryDate, marketReleased: true,
+      purchaseRate: 0, purchaseRateBasis: 'unknown', unitCostPerBox: 0, costStatus: 'missing'
+    }]
+  });
+}
+
 describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signature & OTP)', () => {
   beforeAll(async () => {
     // Inventory allocation and sample handover use MongoDB transactions.
@@ -196,11 +212,8 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
       stockLevel: 100
     });
 
-    await MrSampleBag.create({
-      mrId: mr._id,
-      productId: prod._id,
-      batchNo: 'BATCH-QUOTA-01',
-      qty: 20,
+    await createTraceableBag({
+      mrId: mr._id, product: prod, batchNo: 'BATCH-QUOTA-01', qty: 20,
       expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
     });
 
@@ -249,7 +262,10 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
       sku: 'SKU-QUOTA-CONCURRENT',
       stockLevel: 20
     });
-    await MrSampleBag.create({ mrId: mr._id, productId: product._id, batchNo: 'BATCH-QUOTA-CONCURRENT', qty: 20, expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000) });
+    await createTraceableBag({
+      mrId: mr._id, product, batchNo: 'BATCH-QUOTA-CONCURRENT', qty: 20,
+      expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
+    });
 
     const submitVisit = () => request(app)
       .post(`/api/medical-reps/${mr._id}/visits`)
@@ -318,7 +334,10 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
     });
 
     const prod = await Product.create({ name: 'Churna', sku: 'SKU-SMP-03', stockLevel: 50 });
-    await MrSampleBag.create({ mrId: mr._id, productId: prod._id, batchNo: 'BATCH-SIGNATURE-01', qty: 10, expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000) });
+    await createTraceableBag({
+      mrId: mr._id, product: prod, batchNo: 'BATCH-SIGNATURE-01', qty: 10,
+      expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
+    });
 
     const visitRes = await request(app)
       .post(`/api/medical-reps/${mr._id}/visits`)
