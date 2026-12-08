@@ -89,6 +89,17 @@ describe('sales fulfillment and collection reconciliation report', () => {
     expect(Invoice.find).not.toHaveBeenCalled();
   });
 
+  test('does not compare collection amounts when invoice currency is not confirmed by payment records', async () => {
+    Invoice.find.mockReturnValue(query([{
+      _id: invoiceId, invoiceNo: 'INV-USD-1', currency: 'USD', amount: 100,
+      amountPaid: 40, items: [{ qty: 1 }]
+    }]));
+    const response = await request(app).get('/api/finance/reports/sales-fulfillment-reconciliation');
+    expect(response.status).toBe(200);
+    expect(response.body.data[0].paymentAllocationVariance).toBeNull();
+    expect(response.body.data[0].flags).toContain('payment_currency_not_confirmed');
+  });
+
   test('returns a stable empty result without querying child records', async () => {
     Invoice.find.mockReturnValue(query([]));
     Invoice.countDocuments.mockResolvedValue(0);
