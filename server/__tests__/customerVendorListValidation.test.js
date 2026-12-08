@@ -17,7 +17,7 @@ describe('customer and vendor list query safeguards', () => {
     expect(handler).toContain('limitNum > 100');
     expect(handler).toContain('mongoose.trusted({ $search: safeSearch })');
     expect(handler).toContain('mongoose.sanitizeFilter(filter)');
-    expect(handler).toContain('Customer.countDocuments(filter)');
+    expect(handler).toContain('Customer.countDocuments(safeFilter)');
   });
 
   test('doctor/HCP customer profiles cannot bypass MR onboarding or be edited as financial parties', () => {
