@@ -25,7 +25,11 @@ async function getActorMr(req) {
   const email = clean(req.user?.email).toLowerCase();
   return email ? MedicalRepresentative.findOne({ email }) : null;
 }
-const getHierarchy = userId => SalesHierarchyNode.findOne({ userId, isActive: true }).lean();
+const getHierarchy = userId => {
+  const rawId = String(userId || '');
+  if (!ID.test(rawId)) return null;
+  return SalesHierarchyNode.findOne({ userId: new mongoose.Types.ObjectId(rawId), isActive: true }).lean();
+};
 
 async function canManageMr(req, mr) {
   if (isAdmin(req)) return true;
@@ -187,10 +191,12 @@ router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), idempotency, a
     const { title, levelKey, levelOrder, parentUserId, region, zone, territories } = req.body || {};
     if (!clean(title) || !clean(levelKey) || !Number.isInteger(levelOrder) || levelOrder < 1 || levelOrder > 20) return res.status(400).json({ error: 'Title, level key and level order (1–20) are required' });
     if (parentUserId && (!ID.test(parentUserId) || parentUserId === userId)) return res.status(400).json({ error: 'Invalid reporting superior' });
-    const membership = await UserFirm.findOne({ userId, firmId: req.user.firmId, active: true }).lean();
+    if (!ID.test(String(req.user.firmId || ''))) return res.status(403).json({ error: 'A valid firm context is required' });
+    const firmObjectId = new mongoose.Types.ObjectId(String(req.user.firmId));
+    const membership = await UserFirm.findOne({ userId: new mongoose.Types.ObjectId(userId), firmId: firmObjectId, active: true }).lean();
     if (!membership) return res.status(404).json({ error: 'User does not have active membership in this firm' });
     if (parentUserId) {
-      const parentMembership = await UserFirm.findOne({ userId: parentUserId, firmId: req.user.firmId, active: true }).lean();
+      const parentMembership = await UserFirm.findOne({ userId: new mongoose.Types.ObjectId(parentUserId), firmId: firmObjectId, active: true }).lean();
       if (!parentMembership) return res.status(404).json({ error: 'Reporting superior does not have active membership in this firm' });
     }
     let cursor = parentUserId;
@@ -422,11 +428,11 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotenc
       const changed = [];
       for (const item of doctorAssignments || []) {
         if (!item || !ID.test(item.doctorId || '') || !['retain', 'assign', 'unassign'].includes(item.action)) throw new Error('Invalid doctor assignment operation');
-        const doctor = await Doctor.findById(item.doctorId).session(session);
+        const doctor = await Doctor.findById(new mongoose.Types.ObjectId(item.doctorId)).session(session);
         if (!doctor || String(doctor.assignedMrId || '') !== String(mr._id)) throw new Error('A doctor is not currently assigned to this MR');
         if (item.action === 'assign') {
           if (!ID.test(item.targetMrId || '')) throw new Error('A target MR is required for reassignment');
-          const targetMr = await MedicalRepresentative.findById(item.targetMrId).session(session);
+          const targetMr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(item.targetMrId)).session(session);
           if (!targetMr || !targetMr.isActive) throw new Error('Target MR is not active');
           if (!await canManageMr(req, targetMr)) throw new Error('Target MR is outside your reporting authority');
           if (!isAdmin(req) && actorNode?.territories?.length && !actorNode.territories.includes(targetMr.territory || '')) throw new Error('Target MR is outside your assigned territory scope');
