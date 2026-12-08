@@ -207,7 +207,7 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
       const filter = {
         warehouseId: warehouse._id, productId: product._id, qcStatus: 'approved',
         marketReleased: true, batchNo: { $type: 'string', $ne: '' }, qtyBoxes: { $gt: 0 },
-        $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }],
+        expiryDate: { $gte: now },
       };
       if (requested.batchNo !== undefined && (typeof requested.batchNo !== 'string' || requested.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
       if (requested.batchNo) filter.batchNo = { $eq: requested.batchNo };
