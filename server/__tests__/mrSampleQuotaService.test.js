@@ -5,10 +5,12 @@ jest.mock('../models/Doctor', () => ({
 }));
 jest.mock('../models/MrVisit', () => ({ find: jest.fn() }));
 jest.mock('../models/MrSampleBag', () => ({ find: jest.fn() }));
+jest.mock('../models/Recall', () => ({ find: jest.fn() }));
 
 const Doctor = require('../models/Doctor');
 const MrVisit = require('../models/MrVisit');
 const MrSampleBag = require('../models/MrSampleBag');
+const Recall = require('../models/Recall');
 const { reserveDoctorMonthlySampleQuota, issueSamplesToMr, consumeSamplesFromMr } = require('../services/mrSampleInventoryService');
 
 const DOCTOR_ID = '507f1f77bcf86cd799439011';
@@ -63,6 +65,13 @@ describe('MR sample stock movement input integrity', () => {
     MrSampleBag.find.mockReturnValue({
       session: jest.fn().mockReturnValue({
         sort: jest.fn().mockResolvedValue([bag])
+      })
+    });
+    Recall.find.mockReturnValue({
+      select: jest.fn().mockReturnValue({
+        session: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([])
+        })
       })
     });
     const result = await consumeSamplesFromMr({
