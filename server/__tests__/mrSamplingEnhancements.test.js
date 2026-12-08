@@ -157,7 +157,8 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
       mrId: mr._id,
       productId: prod._id,
       batchNo: 'BATCH-QUOTA-01',
-      qty: 20
+      qty: 20,
+      expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
     });
 
     // Visit 1: Hand over 4 samples (Allowed)
@@ -205,7 +206,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
       sku: 'SKU-QUOTA-CONCURRENT',
       stockLevel: 20
     });
-    await MrSampleBag.create({ mrId: mr._id, productId: product._id, batchNo: 'BATCH-QUOTA-CONCURRENT', qty: 20 });
+    await MrSampleBag.create({ mrId: mr._id, productId: product._id, batchNo: 'BATCH-QUOTA-CONCURRENT', qty: 20, expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000) });
 
     const submitVisit = () => request(app)
       .post(`/api/medical-reps/${mr._id}/visits`)
@@ -274,7 +275,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
     });
 
     const prod = await Product.create({ name: 'Churna', sku: 'SKU-SMP-03', stockLevel: 50 });
-    await MrSampleBag.create({ mrId: mr._id, productId: prod._id, batchNo: 'BATCH-SIGNATURE-01', qty: 10 });
+    await MrSampleBag.create({ mrId: mr._id, productId: prod._id, batchNo: 'BATCH-SIGNATURE-01', qty: 10, expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000) });
 
     const visitRes = await request(app)
       .post(`/api/medical-reps/${mr._id}/visits`)
