@@ -1637,41 +1637,26 @@ router.get('/roi-dashboard', authorize('mr:view'), requireMrQueryScope('mrId', {
 // GET /api/medical-reps/analytics/leaderboard — Rank MRs by total doctor visits, sales volume, and calls
 router.get('/analytics/leaderboard', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
-    const mrs = await MedicalRepresentative.find({ status: 'active' }).lean();
-    const Invoice = require('../../models/Invoice');
-    const MrVisit = require('../../models/MrVisit');
-
-    const leaderboard = [];
-
-    for (const mr of mrs) {
-      const visitsCount = await MrVisit.countDocuments({ mrId: mr._id });
-      const salesInvoices = await Invoice.find({
-        type: 'sale',
-        isFinalized: true,
-        $or: [{ mrId: mr._id }, { assignedMrId: mr._id }]
-      }).select('nettTotal amount').lean();
-
-      const totalSalesVolume = salesInvoices.reduce((sum, inv) => sum + (inv.nettTotal || inv.amount || 0), 0);
-
-      leaderboard.push({
-        mrId: mr._id,
-        name: mr.name,
-        code: mr.code || 'N/A',
-        headquarter: mr.headquarter || '',
-        totalVisits: visitsCount,
-        totalSalesVolume,
-        salesInvoicesCount: salesInvoices.length
-      });
-    }
-
-    leaderboard.sort((a, b) => b.totalSalesVolume - a.totalSalesVolume || b.totalVisits - a.totalVisits);
-
-    const rankedLeaderboard = leaderboard.map((item, index) => ({
+    const result = await calculateMRLeaderboard(req.query.month, req.query.year);
+    const leaderboard = result.leaderboard.map((item, index) => ({
       rank: index + 1,
-      ...item
+      mrId: item.mrId,
+      name: item.name,
+      code: item.code || 'N/A',
+      headquarter: item.territory || '',
+      totalVisits: item.totalVisits,
+      totalSalesVolume: item.totalOrderValue,
+      orderEnquiryValue: item.orderEnquiryValue,
+      creditNoteValue: item.creditNoteValue || 0,
+      salesInvoicesCount: item.invoiceCount || 0,
+      geofenceCompliancePct: item.geofenceCompliancePct,
+      targetAmount: item.monthlyTarget,
+      achievementPercent: item.targetAchievementPct,
+      commissionStatus: 'policy_not_configured',
+      salesMetric: 'net_invoiced_sales',
+      performanceScore: item.performanceScore
     }));
-
-    res.json(rankedLeaderboard);
+    res.json(leaderboard);
   } catch (err) {
     sendInternalError(err, req, res);
   }
