@@ -21,7 +21,7 @@ import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { AppModal } from '../components/AppModal';
 
-type Tab = 'dashboard' | 'mrs' | 'portfolio' | 'attendance' | 'visits' | 'expenses';
+type Tab = 'dashboard' | 'mrs' | 'portfolio' | 'attendance' | 'visits' | 'expenses' | 'hierarchy';
 
 export default function MedicalRepsScreen() {
   const { colors } = useTheme();
@@ -30,6 +30,7 @@ export default function MedicalRepsScreen() {
   const { showToast } = useToast();
   const { confirm } = useConfirm();
   const { user } = useAuth();
+  const isOrgAdmin = ['admin', 'owner'].includes(String(user?.role || '').toLowerCase());
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
@@ -62,6 +63,17 @@ export default function MedicalRepsScreen() {
   const [transferAssignments, setTransferAssignments] = useState<Record<string, 'retain' | 'assign' | 'unassign'>>({});
   const [transferTargetMrId, setTransferTargetMrId] = useState('');
   const [transferLoading, setTransferLoading] = useState(false);
+  const [hierarchyNodes, setHierarchyNodes] = useState<any[]>([]);
+  const [orgUsers, setOrgUsers] = useState<any[]>([]);
+  const [hierarchyUserId, setHierarchyUserId] = useState('');
+  const [hierarchyParentUserId, setHierarchyParentUserId] = useState('');
+  const [hierarchyTitle, setHierarchyTitle] = useState('');
+  const [hierarchyLevelKey, setHierarchyLevelKey] = useState('');
+  const [hierarchyLevelOrder, setHierarchyLevelOrder] = useState('');
+  const [hierarchyRegion, setHierarchyRegion] = useState('');
+  const [hierarchyZone, setHierarchyZone] = useState('');
+  const [hierarchyTerritories, setHierarchyTerritories] = useState('');
+  const [hierarchySaving, setHierarchySaving] = useState(false);
 
   // Flexible MR portfolio assignments
   const [assignments, setAssignments] = useState<MrAssignment[]>([]);
@@ -181,6 +193,55 @@ export default function MedicalRepsScreen() {
       if (mountedRef.current && requestId === productsRequestRef.current) showToast(err?.message || 'Unable to load products', 'error');
     }
   }, [showToast]);
+
+  const loadHierarchy = useCallback(async () => {
+    if (!isOrgAdmin) return;
+    try {
+      const [nodes, users] = await Promise.all([api.getSalesHierarchy(), api.getUsers()]);
+      setHierarchyNodes(Array.isArray(nodes) ? nodes : []);
+      setOrgUsers(Array.isArray(users) ? users.filter((item: any) => item && item._id) : []);
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to load sales reporting hierarchy.', 'error');
+    }
+  }, [isOrgAdmin, showToast]);
+
+  const resetHierarchyForm = () => {
+    setHierarchyUserId(''); setHierarchyParentUserId(''); setHierarchyTitle('');
+    setHierarchyLevelKey(''); setHierarchyLevelOrder(''); setHierarchyRegion('');
+    setHierarchyZone(''); setHierarchyTerritories('');
+  };
+
+  const editHierarchyNode = (node: any) => {
+    setHierarchyUserId(typeof node.userId === 'object' ? node.userId?._id : node.userId || '');
+    setHierarchyParentUserId(typeof node.parentUserId === 'object' ? node.parentUserId?._id : node.parentUserId || '');
+    setHierarchyTitle(node.title || ''); setHierarchyLevelKey(node.levelKey || '');
+    setHierarchyLevelOrder(String(node.levelOrder || '')); setHierarchyRegion(node.region || '');
+    setHierarchyZone(node.zone || ''); setHierarchyTerritories((node.territories || []).join(', '));
+  };
+
+  const handleSaveHierarchy = async () => {
+    const order = Number(hierarchyLevelOrder);
+    if (!hierarchyUserId || !hierarchyTitle.trim() || !hierarchyLevelKey.trim() || !Number.isInteger(order) || order < 1 || order > 20) {
+      showToast('Choose a user and enter a title, level key and valid level order (1–20).', 'info');
+      return;
+    }
+    setHierarchySaving(true);
+    try {
+      await api.updateSalesHierarchy(hierarchyUserId, {
+        title: hierarchyTitle.trim(), levelKey: hierarchyLevelKey.trim().toLowerCase(),
+        levelOrder: order, parentUserId: hierarchyParentUserId || null,
+        region: hierarchyRegion.trim(), zone: hierarchyZone.trim(),
+        territories: hierarchyTerritories.split(',').map(value => value.trim()).filter(Boolean)
+      });
+      showToast('Sales hierarchy seat saved.', 'success');
+      resetHierarchyForm();
+      await loadHierarchy();
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to save hierarchy seat.', 'error');
+    } finally {
+      setHierarchySaving(false);
+    }
+  };
 
   const loadMrs = useCallback(async () => {
     const requestId = ++mrRequestRef.current;
@@ -385,7 +446,8 @@ export default function MedicalRepsScreen() {
     else if (activeTab === 'visits' && selectedMrId) loadVisits(selectedMrId);
     else if (activeTab === 'expenses' && selectedMrId) loadExpenses(selectedMrId);
     else if (activeTab === 'dashboard') loadDashboard();
-  }, [activeTab, selectedMrId, loadMrs, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadDashboard]);
+    else if (activeTab === 'hierarchy') loadHierarchy();
+  }, [activeTab, selectedMrId, loadMrs, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadDashboard, loadHierarchy]);
 
   const onRefresh = useCallback(async () => {
     const refreshId = ++refreshRequestRef.current;
@@ -398,10 +460,11 @@ export default function MedicalRepsScreen() {
       else if (activeTab === 'attendance' && selectedMrId) await loadAttendance(selectedMrId);
       else if (activeTab === 'visits' && selectedMrId) await loadVisits(selectedMrId);
       else if (activeTab === 'expenses' && selectedMrId) await loadExpenses(selectedMrId);
+      else if (activeTab === 'hierarchy') await loadHierarchy();
     } finally {
       if (mountedRef.current && refreshId === refreshRequestRef.current) setRefreshing(false);
     }
-  }, [activeTab, selectedMrId, loadMrs, loadDashboard, loadAssignments, loadAttendance, loadVisits, loadExpenses]);
+  }, [activeTab, selectedMrId, loadMrs, loadDashboard, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadHierarchy]);
 
   const fetchGpsLocation = (): Promise<{ latitude?: number; longitude?: number }> => {
     return new Promise((resolve) => {
@@ -821,7 +884,72 @@ export default function MedicalRepsScreen() {
     { id: 'attendance', label: 'Attendance', icon: 'location', desc: 'Check-ins & Distance' },
     { id: 'visits', label: 'Visits', icon: 'medkit', desc: 'Clinic Calls & Orders' },
     { id: 'expenses', label: 'Expenses', icon: 'wallet', desc: 'T&E & Approvals' },
+    ...(isOrgAdmin ? [{ id: 'hierarchy' as Tab, label: 'Organisation Hierarchy', icon: 'git-network-outline' as keyof typeof Ionicons.glyphMap, desc: 'Reporting levels & territories' }] : []),
   ];
+
+  const renderHierarchy = () => {
+    const userGroups = [{ title: 'Firm users', options: orgUsers.map(item => ({ value: String(item._id), label: `${item.name || item.email} · ${item.role || 'user'}` })) }];
+    const parentGroups = [{ title: 'Reporting superiors', options: [{ value: '', label: 'No parent / top of hierarchy' }, ...orgUsers.filter(item => String(item._id) !== hierarchyUserId).map(item => ({ value: String(item._id), label: `${item.name || item.email} · ${item.role || 'user'}` }))] }];
+    return (
+      <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Configure reporting hierarchy</Text>
+          <Text style={styles.sectionSubtitle}>Create any organisation-specific ladder: Territory / Area Manager → Regional Manager → Zonal Manager → National Manager. Higher levelOrder values must sit above lower values.</Text>
+          <ResponsiveSelect label="User / hierarchy seat" groups={userGroups} value={hierarchyUserId} onChange={setHierarchyUserId} placeholder="Select a firm user..." searchable />
+          <FormField label="Designation / level title" required>
+            <TextInput style={styles.fieldInput} value={hierarchyTitle} onChangeText={setHierarchyTitle} placeholder="e.g. Regional Manager" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <View style={styles.rowForm}>
+            <View style={{ flex: 1 }}>
+              <FormField label="Level key" required>
+                <TextInput style={styles.fieldInput} value={hierarchyLevelKey} onChangeText={setHierarchyLevelKey} placeholder="e.g. regional" placeholderTextColor={colors.text.muted} autoCapitalize="none" />
+              </FormField>
+            </View>
+            <View style={{ flex: 1 }}>
+              <FormField label="Level order (1–20)" required>
+                <TextInput style={styles.fieldInput} value={hierarchyLevelOrder} onChangeText={setHierarchyLevelOrder} keyboardType="number-pad" placeholder="e.g. 3" placeholderTextColor={colors.text.muted} />
+              </FormField>
+            </View>
+          </View>
+          <ResponsiveSelect label="Reports to" groups={parentGroups} value={hierarchyParentUserId} onChange={setHierarchyParentUserId} placeholder="Select immediate superior..." searchable />
+          <View style={styles.rowForm}>
+            <View style={{ flex: 1 }}>
+              <FormField label="Region">
+                <TextInput style={styles.fieldInput} value={hierarchyRegion} onChangeText={setHierarchyRegion} placeholder="Region" placeholderTextColor={colors.text.muted} />
+              </FormField>
+            </View>
+            <View style={{ flex: 1 }}>
+              <FormField label="Zone">
+                <TextInput style={styles.fieldInput} value={hierarchyZone} onChangeText={setHierarchyZone} placeholder="Zone" placeholderTextColor={colors.text.muted} />
+              </FormField>
+            </View>
+          </View>
+          <FormField label="Managed territories (comma separated)">
+            <TextInput style={styles.fieldInput} value={hierarchyTerritories} onChangeText={setHierarchyTerritories} placeholder="Varanasi North, Jaunpur, Ghazipur" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            <WorkspaceButton label="Save hierarchy seat" icon="save-outline" onPress={handleSaveHierarchy} loading={hierarchySaving} />
+            <WorkspaceButton label="Clear form" icon="refresh-outline" variant="secondary" onPress={resetHierarchyForm} />
+          </View>
+        </View>
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Configured reporting seats</Text>
+          {hierarchyNodes.length === 0 ? <EmptyState title="No hierarchy seats configured yet" message="Create the first reporting seat above. MRs cannot submit doctor nominations until an immediate superior is configured." /> : hierarchyNodes.map(node => (
+            <View key={node._id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.mrDirectoryName}>{node.title} · Level {node.levelOrder}</Text>
+                <Text style={styles.sectionSubtitle}>{node.userId?.name || node.userId?.email || 'User'} → {node.parentUserId?.name || 'Top level'} · {node.region || 'No region'} / {node.zone || 'No zone'}</Text>
+                <Text style={styles.sectionSubtitle}>{(node.territories || []).join(', ') || 'No territory scope configured'}</Text>
+              </View>
+              <TouchableOpacity style={styles.circleActionBtn} onPress={() => editHierarchyNode(node)}>
+                <Ionicons name="pencil-outline" size={15} color={colors.primary} />
+              </TouchableOpacity>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    );
+  };
 
   const categoryIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
     travel: 'car-outline',
@@ -2152,6 +2280,7 @@ export default function MedicalRepsScreen() {
         {activeTab === 'attendance' && renderAttendance()}
         {activeTab === 'visits' && renderVisits()}
         {activeTab === 'expenses' && renderExpenses()}
+        {activeTab === 'hierarchy' && isOrgAdmin && renderHierarchy()}
       </WorkspaceTransition>
     </View>
   );
