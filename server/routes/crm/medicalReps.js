@@ -2057,6 +2057,14 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
     const isOrgAdmin = ['admin', 'owner'].includes(actorRole);
     const actorMrId = req.user?.mrId || (req.user?.email ? (await MedicalRepresentative.findOne({ email: String(req.user.email).trim().toLowerCase() }).select('_id').lean())?._id : null);
     if (!isOrgAdmin && String(actorMrId || '') === String(mr._id)) return res.status(403).json({ error: 'An MR cannot assign doctors to their own portfolio; request the change from a superior' });
+    const actorNode = !isOrgAdmin && (req.user?.id || req.user?._id)
+      ? await SalesHierarchyNode.findOne({ userId: req.user.id || req.user._id, isActive: true }).select('territories').lean()
+      : null;
+    const permittedTerritories = Array.isArray(actorNode?.territories) ? actorNode.territories : [];
+    const assignmentTerritory = areaName !== undefined ? areaName.trim() : (mr.territory || '');
+    if (!isOrgAdmin && permittedTerritories.length && (!permittedTerritories.includes(mr.territory || '') || !permittedTerritories.includes(assignmentTerritory))) {
+      return res.status(403).json({ error: 'MR or requested doctor assignment territory is outside your configured management scope' });
+    }
     const ids = [...new Set(doctorIds.map(String))];
     if (ids.some(id => !/^[a-fA-F0-9]{24}$/.test(id))) return res.status(400).json({ error: 'One or more doctor identifiers are invalid' });
     const doctors = ids.length ? await Doctor.find({ _id: { $in: ids } }).lean() : [];
