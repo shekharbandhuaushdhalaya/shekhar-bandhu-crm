@@ -20,7 +20,7 @@ const PERMISSIONS = {
   quality:       ['view', 'create', 'approve'],
   task:          ['view', 'create', 'edit', 'delete'],
   contact:       ['view', 'create', 'edit', 'delete'],
-  mr:            ['view', 'create', 'edit', 'delete', 'attendance', 'visits', 'expenses', 'approveExpenses'],
+  mr:            ['view', 'create', 'edit', 'delete', 'attendance', 'visits', 'expenses', 'approveExpenses', 'approveDoctors', 'manageHierarchy', 'transferTerritory'],
   campaign:      ['view', 'create', 'edit', 'delete', 'publish', 'analytics'],
   rbac:          ['manage'],
   stockmovement: ['view', 'create', 'edit', 'delete'],
@@ -71,7 +71,7 @@ function getDefaultPermissionsForRole(role) {
         'quality:view', 'quality:create', 'quality:approve',
         'task:view', 'task:create', 'task:edit',
         'contact:view', 'contact:create', 'contact:edit',
-        'mr:view', 'mr:create', 'mr:edit', 'mr:attendance', 'mr:visits', 'mr:expenses', 'mr:approveExpenses',
+        'mr:view', 'mr:create', 'mr:edit', 'mr:attendance', 'mr:visits', 'mr:expenses', 'mr:approveExpenses', 'mr:approveDoctors', 'mr:transferTerritory', 'mr:manageHierarchy',
         'cash:access',
         'stockmovement:view', 'stockmovement:create', 'stockmovement:edit',
       ];
@@ -96,7 +96,7 @@ function getDefaultPermissionsForRole(role) {
       ];
     case 'mr':
       return [
-        'mr:view', 'mr:attendance', 'mr:visits', 'mr:expenses',
+        'mr:view', 'mr:create', 'mr:attendance', 'mr:visits', 'mr:expenses',
         'order:view', 'order:create',
         'contact:view', 'customer:view', 'product:view'
       ];

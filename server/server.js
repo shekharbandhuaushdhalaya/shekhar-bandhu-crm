@@ -21,6 +21,7 @@ const UserFirm = require('./models/UserFirm');
 const { router: authRoutes } = require('./routes/auth/auth');
 const mfaRoutes = require('./routes/auth/mfa');
 const systemRoutes = require('./routes/system/system');
+const idempotencyReconciliationRoutes = require('./routes/system/idempotencyReconciliation');
 const rbacRoutes = require('./routes/system/rbac');
 const traceRoutes = require('./routes/system/trace');
 const queryRoutes = require('./routes/system/queries');
@@ -30,6 +31,7 @@ const contactRoutes = require('./routes/crm/contacts');
 const doctorRoutes = require('./routes/crm/doctors');
 const taskRoutes = require('./routes/crm/tasks');
 const medicalRepRoutes = require('./routes/crm/medicalReps');
+const mrGovernanceRoutes = require('./routes/crm/mrGovernance');
 const mrFieldIntelligenceRoutes = require('./routes/crm/mrFieldIntelligence');
 
 const campaignRoutes = require('./routes/marketing/campaigns');
@@ -245,6 +247,7 @@ const authLimiter = rateLimit({
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/auth/mfa', authLimiter, mfaRoutes);
 app.use('/api/system', systemRoutes);
+app.use('/api/system/idempotency-reconciliation', authenticateJWT, idempotencyReconciliationRoutes);
 
 app.use('/api/contacts', authenticateJWT, contactRoutes);
 app.use('/api/doctors', authenticateJWT, doctorRoutes);
@@ -290,6 +293,7 @@ app.use('/api/payments/gateway', (req, res, next) => {
 }, paymentGatewayRoutes);
 app.use('/api/rbac', authenticateJWT, rbacRoutes);
 app.use('/api/medical-reps', authenticateJWT, medicalRepRoutes);
+app.use('/api/mr-governance', authenticateJWT, mrGovernanceRoutes);
 app.use('/api/mr-field', authenticateJWT, mrFieldIntelligenceRoutes);
 app.use('/api/mr-sample-stock', authenticateJWT, medicalRepRoutes);
 app.use('/api/mr-tour-plans', authenticateJWT, medicalRepRoutes);

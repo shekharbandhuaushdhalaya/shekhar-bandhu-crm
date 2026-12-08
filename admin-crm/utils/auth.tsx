@@ -12,6 +12,8 @@ export type UserProfile = {
   mfaEnabled?: boolean;
   mustChangePassword?: boolean;
   firmId?: string;
+  firmRole?: string;
+  mrId?: string;
 };
 
 type AuthContextType = {

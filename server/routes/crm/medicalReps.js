@@ -6,6 +6,7 @@ const { logAction } = require('../../utils/auditLogger');
 const { reverseApprovedMrExpense } = require('../../services/mrExpenseService');
 const crypto = require('crypto');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
+const SalesHierarchyNode = require('../../models/SalesHierarchyNode');
 const MrDailyLog = require('../../models/MrDailyLog');
 const MrVisit = require('../../models/MrVisit');
 const MrExpense = require('../../models/MrExpense');
@@ -88,6 +89,34 @@ router.get('/', authorize('mr:view'), async (req, res) => {
 router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), idempotency, async (req, res) => {
   try {
     const data = { ...req.body };
+    const actorId = String(req.user?._id || req.user?.id || '');
+    const actorRole = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+    if (!['admin', 'owner'].includes(actorRole)) {
+      if (!/^[a-fA-F0-9]{24}$/.test(actorId)) {
+        return res.status(403).json({ error: 'A configured reporting superior is required to create an MR' });
+      }
+      const seat = await SalesHierarchyNode.findOne({ userId: actorId, isActive: true }).lean();
+      if (!seat) return res.status(403).json({ error: 'Only a configured reporting superior can create an MR' });
+      if (data.reportingTo && String(data.reportingTo) !== actorId) {
+        return res.status(403).json({ error: 'A superior cannot forge another reporting line' });
+      }
+      const territory = typeof data.territory === 'string' ? data.territory.trim() : '';
+      const allowedTerritories = Array.isArray(seat.territories) ? seat.territories.map(value => String(value).trim()) : [];
+      if (!territory || !allowedTerritories.includes(territory)) {
+        return res.status(403).json({ error: 'The MR territory is outside your configured management scope' });
+      }
+      data.reportingTo = actorId;
+      data.territory = territory;
+      data.territories = [territory];
+      data.territoryHistory = [{
+        territory,
+        territories: [territory],
+        reportingTo: actorId,
+        changedBy: actorId,
+        reason: 'MR created within the superior assigned territory',
+        effectiveAt: new Date()
+      }];
+    }
     if (!data.code || !data.code.trim()) {
       data.code = await generateAtomicDocumentNumber('medicalRepresentativeCode', 'MR-', 4);
     }
@@ -2010,28 +2039,95 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
 // POST /api/medical-reps/assign-doctors — Bulk assign doctors to MR & area turn schedule
 router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, async (req, res) => {
   try {
-    const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay } = req.body;
-    if (!mrId) return res.status(400).json({ error: 'mrId is required' });
+    const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay, reason } = req.body;
+    if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) return res.status(400).json({ error: 'A valid mrId is required' });
+    if (typeof reason !== 'string' || reason.trim().length < 10 || reason.length > 1000) {
+      return res.status(400).json({ error: 'An auditable assignment reason is required (at least 10 characters)' });
+    }
+    if (!Array.isArray(doctorIds) || !Array.isArray(contactIds) || !Array.isArray(customerIds) ||
+        doctorIds.length > 500 || contactIds.length > 500 || customerIds.length > 500) {
+      return res.status(400).json({ error: 'Assignment identifiers must be bounded arrays' });
+    }
+    const uniqueDoctorIds = [...new Set(doctorIds.map(String))];
+    if (uniqueDoctorIds.some(id => !/^[a-fA-F0-9]{24}$/.test(id))) return res.status(400).json({ error: 'Invalid doctor identifier' });
 
-    const updateObj = {};
-    if (mrId) updateObj.assignedMrId = mrId;
-    if (areaName !== undefined) updateObj.areaName = areaName.trim();
-    if (preferredVisitDay !== undefined) updateObj.preferredVisitDay = preferredVisitDay;
+    const targetMr = await MedicalRepresentative.findById(mrId).select('_id territory').lean();
+    if (!targetMr) return res.status(404).json({ error: 'Medical representative not found' });
 
-    const combinedIds = [...doctorIds, ...contactIds, ...customerIds];
-
-    let totalAssigned = 0;
-    if (combinedIds.length > 0) {
-      const docRes = await Doctor.updateMany({ _id: { $in: combinedIds } }, { $set: updateObj });
-      totalAssigned += docRes.modifiedCount || 0;
+    if (uniqueDoctorIds.length) {
+      const doctors = await Doctor.find({ _id: { $in: uniqueDoctorIds } })
+        .select('_id assignedMrId approvalStatus isActive')
+        .lean();
+      if (doctors.length !== uniqueDoctorIds.length) return res.status(404).json({ error: 'One or more doctors were not found' });
+      if (doctors.some(doctor => doctor.approvalStatus !== 'approved' || doctor.isActive !== true)) {
+        return res.status(409).json({ error: 'Doctor onboarding approval is required before assignment', code: 'DOCTOR_APPROVAL_REQUIRED' });
+      }
+      if (doctors.some(doctor => doctor.assignedMrId && String(doctor.assignedMrId) !== mrId)) {
+        return res.status(409).json({ error: 'A doctor already assigned to another MR must be moved through the explicit transfer workflow', code: 'DOCTOR_TRANSFER_REQUIRED' });
+      }
     }
 
-    res.json({
-      message: 'Doctors successfully assigned to MR and area turn schedule',
-      mrId,
-      totalAssigned
-    });
+    const updateObj = {};
+    if (areaName !== undefined) {
+      if (typeof areaName !== 'string' || areaName.length > 100) return res.status(400).json({ error: 'Invalid area name' });
+      updateObj.areaName = areaName.trim();
+    }
+    if (preferredVisitDay !== undefined) {
+      if (typeof preferredVisitDay !== 'string' || !['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', ''].includes(preferredVisitDay)) {
+        return res.status(400).json({ error: 'Invalid preferred visit day' });
+      }
+      updateObj.preferredVisitDay = preferredVisitDay;
+    }
+
+    let totalAssigned = 0;
+    if (uniqueDoctorIds.length) {
+      totalAssigned = await withTransaction(async session => {
+        const freshDoctors = await Doctor.find({ _id: { $in: uniqueDoctorIds } }).session(session).lean();
+        if (freshDoctors.length !== uniqueDoctorIds.length) {
+          throw Object.assign(new Error('One or more doctors were changed or removed; reload the portfolio'), { status: 409, code: 'DOCTOR_ASSIGNMENT_CONFLICT' });
+        }
+        let updatedCount = 0;
+        const actorId = req.user?._id || req.user?.id;
+        const validActorId = typeof actorId === 'string' && /^[a-fA-F0-9]{24}$/.test(actorId) ? actorId : null;
+        for (const doctor of freshDoctors) {
+          if (doctor.approvalStatus !== 'approved' || doctor.isActive !== true) {
+            throw Object.assign(new Error('Doctor onboarding approval is required before assignment'), { status: 409, code: 'DOCTOR_APPROVAL_REQUIRED' });
+          }
+          if (doctor.assignedMrId && String(doctor.assignedMrId) !== mrId) {
+            throw Object.assign(new Error('A doctor already assigned to another MR must be moved through the explicit transfer workflow'), { status: 409, code: 'DOCTOR_TRANSFER_REQUIRED' });
+          }
+          const alreadyAssigned = String(doctor.assignedMrId || '') === mrId;
+          const setValues = { ...updateObj };
+          if (!alreadyAssigned) setValues.assignedMrId = mrId;
+          const update = { $set: setValues };
+          if (!alreadyAssigned) {
+            update.$push = {
+              assignmentHistory: {
+                mrId,
+                previousMrId: null,
+                territory: targetMr.territory || areaName || '',
+                changedBy: validActorId,
+                reason: reason.trim(),
+                effectiveAt: new Date()
+              }
+            };
+          }
+          const updated = await Doctor.findOneAndUpdate(
+            { _id: doctor._id, approvalStatus: 'approved', isActive: true, assignedMrId: doctor.assignedMrId || null },
+            update,
+            { new: true, session, runValidators: true }
+          );
+          if (!updated) throw Object.assign(new Error('Doctor assignment changed concurrently; no partial assignment was retained'), { status: 409, code: 'DOCTOR_ASSIGNMENT_CONFLICT' });
+          updatedCount += 1;
+        }
+        return updatedCount;
+      });
+    }
+    res.json({ message: 'Approved doctors assigned with reason and audit history', mrId, totalAssigned });
   } catch (err) {
+    if (err?.status === 409 && ['DOCTOR_APPROVAL_REQUIRED', 'DOCTOR_TRANSFER_REQUIRED', 'DOCTOR_ASSIGNMENT_CONFLICT'].includes(err.code)) {
+      return res.status(409).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });

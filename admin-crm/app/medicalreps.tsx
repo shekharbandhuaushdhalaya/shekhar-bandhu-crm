@@ -21,7 +21,7 @@ import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { AppModal } from '../components/AppModal';
 
-type Tab = 'dashboard' | 'mrs' | 'portfolio' | 'attendance' | 'visits' | 'expenses';
+type Tab = 'dashboard' | 'mrs' | 'portfolio' | 'attendance' | 'visits' | 'expenses' | 'hierarchy';
 
 export default function MedicalRepsScreen() {
   const { colors } = useTheme();
@@ -30,6 +30,7 @@ export default function MedicalRepsScreen() {
   const { showToast } = useToast();
   const { confirm } = useConfirm();
   const { user } = useAuth();
+  const isOrgAdmin = ['admin', 'owner'].includes(String(user?.firmRole || user?.role || '').toLowerCase());
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
@@ -54,6 +55,27 @@ export default function MedicalRepsScreen() {
   const [mrSaving, setMrSaving] = useState(false);
   const [editMr, setEditMr] = useState<MedicalRepresentative | null>(null);
   const [mrForm, setMrForm] = useState({ name: '', phone: '', email: '', code: '', territory: '', monthlyTarget: 0, address: '', notes: '' });
+  const [transferModal, setTransferModal] = useState(false);
+  const [transferMr, setTransferMr] = useState<MedicalRepresentative | null>(null);
+  const [transferTerritory, setTransferTerritory] = useState('');
+  const [transferReason, setTransferReason] = useState('');
+  const [transferDoctors, setTransferDoctors] = useState<Doctor[]>([]);
+  const [transferAssignments, setTransferAssignments] = useState<Record<string, 'retain' | 'assign' | 'unassign'>>({});
+  const [transferTargetMrId, setTransferTargetMrId] = useState('');
+  const [transferReportingTo, setTransferReportingTo] = useState('');
+  const [transferOriginalReportingTo, setTransferOriginalReportingTo] = useState('');
+  const [transferLoading, setTransferLoading] = useState(false);
+  const [hierarchyNodes, setHierarchyNodes] = useState<any[]>([]);
+  const [orgUsers, setOrgUsers] = useState<any[]>([]);
+  const [hierarchyUserId, setHierarchyUserId] = useState('');
+  const [hierarchyParentUserId, setHierarchyParentUserId] = useState('');
+  const [hierarchyTitle, setHierarchyTitle] = useState('');
+  const [hierarchyLevelKey, setHierarchyLevelKey] = useState('');
+  const [hierarchyLevelOrder, setHierarchyLevelOrder] = useState('');
+  const [hierarchyRegion, setHierarchyRegion] = useState('');
+  const [hierarchyZone, setHierarchyZone] = useState('');
+  const [hierarchyTerritories, setHierarchyTerritories] = useState('');
+  const [hierarchySaving, setHierarchySaving] = useState(false);
 
   // Flexible MR portfolio assignments
   const [assignments, setAssignments] = useState<MrAssignment[]>([]);
@@ -173,6 +195,55 @@ export default function MedicalRepsScreen() {
       if (mountedRef.current && requestId === productsRequestRef.current) showToast(err?.message || 'Unable to load products', 'error');
     }
   }, [showToast]);
+
+  const loadHierarchy = useCallback(async () => {
+    if (!isOrgAdmin) return;
+    try {
+      const [nodes, users] = await Promise.all([api.getSalesHierarchy(), api.getUsers()]);
+      setHierarchyNodes(Array.isArray(nodes) ? nodes : []);
+      setOrgUsers(Array.isArray(users) ? users.filter((item: any) => item && item._id) : []);
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to load sales reporting hierarchy.', 'error');
+    }
+  }, [isOrgAdmin, showToast]);
+
+  const resetHierarchyForm = () => {
+    setHierarchyUserId(''); setHierarchyParentUserId(''); setHierarchyTitle('');
+    setHierarchyLevelKey(''); setHierarchyLevelOrder(''); setHierarchyRegion('');
+    setHierarchyZone(''); setHierarchyTerritories('');
+  };
+
+  const editHierarchyNode = (node: any) => {
+    setHierarchyUserId(typeof node.userId === 'object' ? node.userId?._id : node.userId || '');
+    setHierarchyParentUserId(typeof node.parentUserId === 'object' ? node.parentUserId?._id : node.parentUserId || '');
+    setHierarchyTitle(node.title || ''); setHierarchyLevelKey(node.levelKey || '');
+    setHierarchyLevelOrder(String(node.levelOrder || '')); setHierarchyRegion(node.region || '');
+    setHierarchyZone(node.zone || ''); setHierarchyTerritories((node.territories || []).join(', '));
+  };
+
+  const handleSaveHierarchy = async () => {
+    const order = Number(hierarchyLevelOrder);
+    if (!hierarchyUserId || !hierarchyTitle.trim() || !hierarchyLevelKey.trim() || !Number.isInteger(order) || order < 1 || order > 20) {
+      showToast('Choose a user and enter a title, level key and valid level order (1–20).', 'info');
+      return;
+    }
+    setHierarchySaving(true);
+    try {
+      await api.updateSalesHierarchy(hierarchyUserId, {
+        title: hierarchyTitle.trim(), levelKey: hierarchyLevelKey.trim().toLowerCase(),
+        levelOrder: order, parentUserId: hierarchyParentUserId || null,
+        region: hierarchyRegion.trim(), zone: hierarchyZone.trim(),
+        territories: hierarchyTerritories.split(',').map(value => value.trim()).filter(Boolean)
+      });
+      showToast('Sales hierarchy seat saved.', 'success');
+      resetHierarchyForm();
+      await loadHierarchy();
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to save hierarchy seat.', 'error');
+    } finally {
+      setHierarchySaving(false);
+    }
+  };
 
   const loadMrs = useCallback(async () => {
     const requestId = ++mrRequestRef.current;
@@ -377,7 +448,8 @@ export default function MedicalRepsScreen() {
     else if (activeTab === 'visits' && selectedMrId) loadVisits(selectedMrId);
     else if (activeTab === 'expenses' && selectedMrId) loadExpenses(selectedMrId);
     else if (activeTab === 'dashboard') loadDashboard();
-  }, [activeTab, selectedMrId, loadMrs, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadDashboard]);
+    else if (activeTab === 'hierarchy') loadHierarchy();
+  }, [activeTab, selectedMrId, loadMrs, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadDashboard, loadHierarchy]);
 
   const onRefresh = useCallback(async () => {
     const refreshId = ++refreshRequestRef.current;
@@ -390,10 +462,11 @@ export default function MedicalRepsScreen() {
       else if (activeTab === 'attendance' && selectedMrId) await loadAttendance(selectedMrId);
       else if (activeTab === 'visits' && selectedMrId) await loadVisits(selectedMrId);
       else if (activeTab === 'expenses' && selectedMrId) await loadExpenses(selectedMrId);
+      else if (activeTab === 'hierarchy') await loadHierarchy();
     } finally {
       if (mountedRef.current && refreshId === refreshRequestRef.current) setRefreshing(false);
     }
-  }, [activeTab, selectedMrId, loadMrs, loadDashboard, loadAssignments, loadAttendance, loadVisits, loadExpenses]);
+  }, [activeTab, selectedMrId, loadMrs, loadDashboard, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadHierarchy]);
 
   const fetchGpsLocation = (): Promise<{ latitude?: number; longitude?: number }> => {
     return new Promise((resolve) => {
@@ -560,7 +633,8 @@ export default function MedicalRepsScreen() {
 
     setMrSaving(true);
     try {
-      const payload = { ...mrForm, name, phone, email, monthlyTarget: Number(mrForm.monthlyTarget) || 0 };
+      const payload: any = { ...mrForm, name, phone, email, monthlyTarget: Number(mrForm.monthlyTarget) || 0 };
+      if (editMr) delete payload.territory;
       const saved = editMr
         ? await api.updateMR(editMr._id, payload)
         : await api.createMR(payload);
@@ -576,6 +650,56 @@ export default function MedicalRepsScreen() {
       showToast(err?.message || 'Unable to save Medical Representative. Please check the highlighted data and try again.', 'error');
     } finally {
       setMrSaving(false);
+    }
+  };
+
+  const openTransferModal = async (mr: MedicalRepresentative) => {
+    setTransferMr(mr);
+    setTransferTerritory(mr.territory || '');
+    setTransferReason('');
+    setTransferAssignments({});
+    const otherActiveMrs = mrs.filter(item => item.isActive && item._id !== mr._id);
+    setTransferTargetMrId(otherActiveMrs[0]?._id || '');
+    const currentReportingTo = typeof mr.reportingTo === 'object' ? mr.reportingTo?._id || '' : mr.reportingTo || '';
+    setTransferReportingTo(currentReportingTo);
+    setTransferOriginalReportingTo(currentReportingTo);
+    setTransferModal(true);
+    try { setHierarchyNodes(await api.getSalesHierarchy()); } catch { /* hierarchy selection remains optional until configured */ }
+    try {
+      const result = await api.getDoctors('', undefined, mr._id, 1, 100);
+      setTransferDoctors(Array.isArray(result) ? result : (result?.data || []));
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to load the MR doctor book.', 'error');
+      setTransferDoctors([]);
+    }
+  };
+
+  const handleSaveTransfer = async () => {
+    if (!transferMr) return;
+    if (!transferReason.trim()) { showToast('A reason is required for an auditable territory or doctor-book transfer.', 'info'); return; }
+    const assignments = Object.entries(transferAssignments)
+      .filter(([, action]) => action !== 'retain')
+      .map(([doctorId, action]) => ({ doctorId, action, ...(action === 'assign' ? { targetMrId: transferTargetMrId } : {}) }));
+    if (assignments.some(item => item.action === 'assign') && !transferTargetMrId) {
+      showToast('Select an active target MR before moving doctors.', 'info');
+      return;
+    }
+    setTransferLoading(true);
+    try {
+      await api.transferMedicalRep(transferMr._id, {
+        territory: transferTerritory.trim(),
+        reason: transferReason.trim(),
+        ...(transferReportingTo !== transferOriginalReportingTo ? { reportingTo: transferReportingTo === '__none__' ? null : transferReportingTo || null } : {}),
+        doctorAssignments: assignments
+      });
+      showToast('MR territory and doctor-book transfer saved with audit history.', 'success');
+      setTransferModal(false);
+      setTransferMr(null);
+      await loadMrs();
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to transfer territory or doctor assignments.', 'error');
+    } finally {
+      setTransferLoading(false);
     }
   };
 
@@ -767,7 +891,72 @@ export default function MedicalRepsScreen() {
     { id: 'attendance', label: 'Attendance', icon: 'location', desc: 'Check-ins & Distance' },
     { id: 'visits', label: 'Visits', icon: 'medkit', desc: 'Clinic Calls & Orders' },
     { id: 'expenses', label: 'Expenses', icon: 'wallet', desc: 'T&E & Approvals' },
+    ...(isOrgAdmin ? [{ id: 'hierarchy' as Tab, label: 'Organisation Hierarchy', icon: 'git-network-outline' as keyof typeof Ionicons.glyphMap, desc: 'Reporting levels & territories' }] : []),
   ];
+
+  const renderHierarchy = () => {
+    const userGroups = [{ title: 'Firm users', options: orgUsers.map(item => ({ value: String(item._id), label: `${item.name || item.email} · ${item.role || 'user'}` })) }];
+    const parentGroups = [{ title: 'Reporting superiors', options: [{ value: '', label: 'No parent / top of hierarchy' }, ...orgUsers.filter(item => String(item._id) !== hierarchyUserId).map(item => ({ value: String(item._id), label: `${item.name || item.email} · ${item.role || 'user'}` }))] }];
+    return (
+      <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Configure reporting hierarchy</Text>
+          <Text style={styles.sectionSubtitle}>Create any organisation-specific ladder: Territory / Area Manager → Regional Manager → Zonal Manager → National Manager. Higher levelOrder values must sit above lower values.</Text>
+          <ResponsiveSelect label="User / hierarchy seat" groups={userGroups} value={hierarchyUserId} onChange={setHierarchyUserId} placeholder="Select a firm user..." searchable />
+          <FormField label="Designation / level title" required>
+            <TextInput style={styles.fieldInput} value={hierarchyTitle} onChangeText={setHierarchyTitle} placeholder="e.g. Regional Manager" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <FormField label="Level key" required>
+                <TextInput style={styles.fieldInput} value={hierarchyLevelKey} onChangeText={setHierarchyLevelKey} placeholder="e.g. regional" placeholderTextColor={colors.text.muted} autoCapitalize="none" />
+              </FormField>
+            </View>
+            <View style={{ flex: 1 }}>
+              <FormField label="Level order (1–20)" required>
+                <TextInput style={styles.fieldInput} value={hierarchyLevelOrder} onChangeText={setHierarchyLevelOrder} keyboardType="number-pad" placeholder="e.g. 3" placeholderTextColor={colors.text.muted} />
+              </FormField>
+            </View>
+          </View>
+          <ResponsiveSelect label="Reports to" groups={parentGroups} value={hierarchyParentUserId} onChange={setHierarchyParentUserId} placeholder="Select immediate superior..." searchable />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <FormField label="Region">
+                <TextInput style={styles.fieldInput} value={hierarchyRegion} onChangeText={setHierarchyRegion} placeholder="Region" placeholderTextColor={colors.text.muted} />
+              </FormField>
+            </View>
+            <View style={{ flex: 1 }}>
+              <FormField label="Zone">
+                <TextInput style={styles.fieldInput} value={hierarchyZone} onChangeText={setHierarchyZone} placeholder="Zone" placeholderTextColor={colors.text.muted} />
+              </FormField>
+            </View>
+          </View>
+          <FormField label="Managed territories (comma separated)">
+            <TextInput style={styles.fieldInput} value={hierarchyTerritories} onChangeText={setHierarchyTerritories} placeholder="Varanasi North, Jaunpur, Ghazipur" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            <WorkspaceButton label="Save hierarchy seat" icon="save-outline" onPress={handleSaveHierarchy} loading={hierarchySaving} />
+            <WorkspaceButton label="Clear form" icon="refresh-outline" variant="secondary" onPress={resetHierarchyForm} />
+          </View>
+        </View>
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Configured reporting seats</Text>
+          {hierarchyNodes.length === 0 ? <EmptyState title="No hierarchy seats configured yet" message="Create the first reporting seat above. MRs cannot submit doctor nominations until an immediate superior is configured." /> : hierarchyNodes.map(node => (
+            <View key={node._id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.mrDirectoryName}>{node.title} · Level {node.levelOrder}</Text>
+                <Text style={styles.sectionSubtitle}>{node.userId?.name || node.userId?.email || 'User'} → {node.parentUserId?.name || 'Top level'} · {node.region || 'No region'} / {node.zone || 'No zone'}</Text>
+                <Text style={styles.sectionSubtitle}>{(node.territories || []).join(', ') || 'No territory scope configured'}</Text>
+              </View>
+              <TouchableOpacity style={styles.circleActionBtn} onPress={() => editHierarchyNode(node)}>
+                <Ionicons name="pencil-outline" size={15} color={colors.primary} />
+              </TouchableOpacity>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    );
+  };
 
   const categoryIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
     travel: 'car-outline',
@@ -1027,6 +1216,11 @@ export default function MedicalRepsScreen() {
                 </View>
 
                 <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {perm.can('mr:transferTerritory') && (
+                    <TouchableOpacity style={styles.circleActionBtn} onPress={() => openTransferModal(m)}>
+                      <Ionicons name="git-branch-outline" size={15} color={colors.warning} />
+                    </TouchableOpacity>
+                  )}
                   {perm.can('mr:edit') && (
                     <TouchableOpacity style={styles.circleActionBtn} onPress={() => { setEditMr(m); setMrForm({ name: m.name, phone: m.phone, email: m.email || '', code: m.code || '', territory: m.territory || '', monthlyTarget: m.monthlyTarget || 0, address: m.address || '', notes: m.notes || '' }); setMrModal(true); }}>
                       <Ionicons name="pencil-outline" size={15} color={colors.primary} />
@@ -1071,6 +1265,70 @@ export default function MedicalRepsScreen() {
         ListEmptyComponent={loading ? <WorkspaceLoading /> : <EmptyState title={<>No Medical Representatives Found</>} message={<>Add your first representative to start tracking visits, targets and field activity.</>} actionLabel="Add Representative" onAction={handleOpenNewMrModal} />}
       />
 
+      <AppModal
+        visible={transferModal}
+        onClose={() => { if (!transferLoading) setTransferModal(false); }}
+        title={transferMr ? `Territory & Doctor Book · ${transferMr.name}` : 'Territory transfer'}
+        size="lg"
+        loading={transferLoading}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setTransferModal(false), disabled: transferLoading },
+          { label: 'Save transfer', variant: 'primary', onPress: handleSaveTransfer, loading: transferLoading },
+        ]}
+      >
+        <ScrollView style={{ padding: Spacing.lg, maxHeight: 620 }}>
+          <FormField label="New territory / area">
+            <TextInput style={styles.fieldInput} value={transferTerritory} onChangeText={setTransferTerritory} placeholder="Territory / area headquarters" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Reason for change" required>
+            <TextInput style={[styles.fieldInput, { minHeight: 72, textAlignVertical: 'top' }]} value={transferReason} onChangeText={setTransferReason} multiline placeholder="Promotion, territory realignment, leave cover, account redistribution..." placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <ResponsiveSelect
+            label="New reporting superior (optional)"
+            groups={[{ title: 'Configured reporting hierarchy', options: [
+              ...(isOrgAdmin ? [{ value: '__none__', label: 'No reporting superior' }] : []),
+              ...hierarchyNodes.map(node => ({ value: String(typeof node.userId === 'object' ? node.userId?._id : node.userId), label: `${node.title} · ${node.userId?.name || node.userId?.email || 'User'}` }))
+            ] }]}
+            value={transferReportingTo}
+            onChange={setTransferReportingTo}
+            placeholder="Keep current reporting line or select a manager..."
+            searchable
+          />
+          <Text style={styles.sectionTitle}>Doctor book assignment</Text>
+          <Text style={styles.sectionSubtitle}>Each doctor remains with this MR unless you explicitly move or unassign them. Historical visits and samples remain attributed to their original MR.</Text>
+          {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
+            <>
+              <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 8 }}>
+                {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
+                  <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.chipPill, transferTargetMrId === item._id && styles.chipPillActive]}>
+                    <Text style={[styles.chipPillText, transferTargetMrId === item._id && styles.chipPillTextActive]}>{item.name}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              {transferDoctors.map(doctor => {
+                const action = transferAssignments[doctor._id] || 'retain';
+                return (
+                  <View key={doctor._id} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 7 }}>
+                    <Text style={styles.mrDirectoryName}>{doctor.name}</Text>
+                    <Text style={styles.sectionSubtitle}>{doctor.clinicName || 'Clinic not recorded'} · {doctor.specialization || 'Specialty not recorded'}</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                      {([
+                        ['retain', 'Keep here'], ['assign', 'Move to selected MR'], ['unassign', 'Unassign']
+                      ] as const).map(([value, label]) => (
+                        <TouchableOpacity key={value} onPress={() => setTransferAssignments(prev => ({ ...prev, [doctor._id]: value }))} style={[styles.chipPill, action === value && styles.chipPillActive]}>
+                          <Text style={[styles.chipPillText, action === value && styles.chipPillTextActive]}>{label}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                );
+              })}
+            </>
+          )}
+        </ScrollView>
+      </AppModal>
+
       {/* Modal: Add/Edit MR */}
       <AppModal
         visible={mrModal}
@@ -1090,7 +1348,7 @@ export default function MedicalRepsScreen() {
             ['email', 'Email Address', 'Enter email...', false],
             ['code', 'MR Code / Badge ID', 'e.g. MR-001', false],
             ['territory', 'Territory / Area Headquarters', 'e.g. Varanasi North', false],
-          ].map(([k, label, ph, required]) => {
+          ].filter(([k]) => !editMr || k !== 'territory').map(([k, label, ph, required]) => {
              let errorMsg;
              if (showErrors && required && !(mrForm as any)[k as string].trim()) errorMsg = `${label} is required`;
              if (showErrors && k === 'email' && (mrForm as any)[k].trim() && !/^\S+@\S+\.\S+$/.test((mrForm as any)[k])) errorMsg = 'Invalid email address';
@@ -2040,6 +2298,7 @@ export default function MedicalRepsScreen() {
         {activeTab === 'attendance' && renderAttendance()}
         {activeTab === 'visits' && renderVisits()}
         {activeTab === 'expenses' && renderExpenses()}
+        {activeTab === 'hierarchy' && isOrgAdmin && renderHierarchy()}
       </WorkspaceTransition>
     </View>
   );

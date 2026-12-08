@@ -1,6 +1,5 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
@@ -15,11 +14,12 @@ const router = express.Router();
 // GET /api/customers — List customers with optional search filter
 router.get('/', authorize('customer:view'), async (req, res) => {
   try {
-    const allowedQueryKeys = new Set(['search', 'page', 'limit', 'mode']);
+    const allowedQueryKeys = new Set(['search', 'page', 'limit', 'mode', 'segment']);
     const unsupportedKey = Object.keys(req.query).find(key => !allowedQueryKeys.has(key));
     if (unsupportedKey) return res.status(400).json({ error: `Unsupported customer filter: ${unsupportedKey}`, code: 'INVALID_CUSTOMER_FILTER' });
 
-    const { search, page, limit, mode } = req.query;
+    const { search, page, limit, mode, segment } = req.query;
+    if (segment !== undefined && (typeof segment !== 'string' || !['all', 'b2c', 'b2b', 'doctor'].includes(segment))) return res.status(400).json({ error: 'Invalid customer segment', code: 'INVALID_CUSTOMER_SEGMENT' });
     if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
       return res.status(400).json({ error: 'Customer search must be text of at most 100 characters', code: 'INVALID_CUSTOMER_SEARCH' });
     }
@@ -47,21 +47,19 @@ router.get('/', authorize('customer:view'), async (req, res) => {
     const filter = {};
     const safeSearch = (search || '').trim();
     if (safeSearch) {
-      const pattern = escapeRegex(safeSearch);
-      filter.$or = [
-        { name: { $regex: pattern, $options: 'i' } },
-        { company: { $regex: pattern, $options: 'i' } },
-        { contactPerson: { $regex: pattern, $options: 'i' } },
-        { gstin: { $regex: pattern, $options: 'i' } },
-      ];
+      // $text receives only a validated scalar; request data never controls MongoDB operators or query structure.
+      filter.$text = mongoose.trusted({ $search: safeSearch });
     }
+    if (segment && segment !== 'all') filter.customerSegment = segment === 'b2b' ? mongoose.trusted({ $in: ['b2b', null] }) : segment;
     if (mode === 'cash') {
-      filter.$or = filter.$or ? [{ $and: [{ $or: filter.$or }, { gstin: { $in: [null, ''] } }] }] : [{ gstin: { $in: [null, ''] } }];
+      filter.gstin = mongoose.trusted({ $in: [null, ''] });
     } else if (mode === 'gst') {
-      filter.gstin = { $nin: [null, ''] };
+      filter.gstin = mongoose.trusted({ $nin: [null, ''] });
     }
 
-    let query = Customer.find(filter).sort({ createdAt: -1 });
+    // Mongoose sanitizes any untrusted nested filter values; only the explicit server-authored operators above are marked trusted.
+    const safeFilter = mongoose.sanitizeFilter(filter);
+    let query = Customer.find(safeFilter).sort({ createdAt: -1 });
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     const customers = await query.lean();
     const sanitized = customers.map(c => {
@@ -69,7 +67,7 @@ router.get('/', authorize('customer:view'), async (req, res) => {
       return c;
     });
     if (hasPagination) {
-      const total = await Customer.countDocuments(filter);
+      const total = await Customer.countDocuments(safeFilter);
       return res.json({ data: sanitized, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
     }
     res.json(sanitized);
@@ -82,6 +80,7 @@ router.get('/', authorize('customer:view'), async (req, res) => {
 router.post('/', authorize('customer:create'), validate(schemas.customerSchema), idempotency, async (req, res) => {
   try {
     const data = { ...req.body };
+    if (data.customerSegment === 'doctor' || data.partySubType === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles are created only through the approved MR onboarding workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
     if (!req.user || !req.user.canAccessCash) {
       delete data.cashBalance;
     }
@@ -117,6 +116,7 @@ router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.p
     const parsedUpdate = schemas.customerSchema.partial().safeParse(data);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid customer update fields' });
     const customer = await Customer.findById(new mongoose.Types.ObjectId(req.params.id));
+    if (data.customerSegment === 'doctor' || data.partySubType === 'doctor' || customer?.customerSegment === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles are read-only here and must be managed through the MR approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
     if (customer) {
       Object.assign(customer, parsedUpdate.data);
       await customer.save();
@@ -147,6 +147,7 @@ router.delete('/:id', authorize('customer:delete'), idempotency, async (req, res
   try {
     const customer = await Customer.findById(req.params.id);
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
+    if (customer.customerSegment === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles cannot be deleted from the financial customer directory', code: 'DOCTOR_PROFILE_READ_ONLY' });
     const referenceCounts = await getCustomerReferenceCounts(customer._id);
     if (hasReferences(referenceCounts)) {
       return res.status(409).json({
@@ -176,11 +177,13 @@ router.delete('/:id', authorize('customer:delete'), idempotency, async (req, res
 router.get('/export-csv', authorize('customer:view'), async (req, res) => {
   try {
     const customers = await Customer.find({}).lean();
-    let csv = 'Name,Company,Email,Phone,GSTIN,State,VolumeTier,CreditLimit,OutstandingBalance\n';
+    let csv = 'Name,Company,CustomerSegment,PartySubType,Email,Phone,GSTIN,State,VolumeTier,CreditLimit,OutstandingBalance\n';
 
     customers.forEach(c => {
       const name = `"${(c.name || '').replace(/"/g, '""')}"`;
       const company = `"${(c.company || '').replace(/"/g, '""')}"`;
+      const segment = c.customerSegment || 'b2b';
+      const subType = c.partySubType || '';
       const email = c.email || '';
       const phone = c.phone || '';
       const gstin = c.gstin || '';
@@ -188,7 +191,7 @@ router.get('/export-csv', authorize('customer:view'), async (req, res) => {
       const tier = c.volumeTier || 'none';
       const limit = c.creditLimit || 0;
       const balance = c.regularBalance || 0;
-      csv += `${name},${company},${email},${phone},${gstin},${state},${tier},${limit},${balance}\n`;
+      csv += `${name},${company},${segment},${subType},${email},${phone},${gstin},${state},${tier},${limit},${balance}\n`;
     });
 
     res.setHeader('Content-Type', 'text/csv');
@@ -237,6 +240,7 @@ router.put('/:id/portal-access', authorize('customer:edit'), async (req, res) =>
     const bcrypt = require('bcryptjs');
     const customer = await Customer.findById(req.params.id);
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
+    if (customer.customerSegment === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles do not use customer portal access', code: 'DOCTOR_PROFILE_READ_ONLY' });
     if (req.body.email !== undefined) customer.email = String(req.body.email || '').trim().toLowerCase();
     if (req.body.enabled !== undefined) customer.portalEnabled = !!req.body.enabled;
     if (req.body.password) {

@@ -1,7 +1,7 @@
 const express = require('express');
 const request = require('supertest');
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Contact = require('../models/Contact');
 const Customer = require('../models/Customer');
@@ -12,11 +12,11 @@ const medicalRepRoutes = require('../routes/crm/medicalReps');
 
 let mongoServer;
 let app;
-let currentUser = { id: 'admin1', role: 'admin', email: 'admin@company.com' };
+let currentUser = { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@company.com' };
 
 describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () => {
   beforeAll(async () => {
-    mongoServer = await MongoMemoryServer.create();
+    mongoServer = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     await mongoose.connect(mongoServer.getUri());
 
     app = express();
@@ -43,7 +43,7 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     await Doctor.deleteMany({});
     await MrDailyLog.deleteMany({});
     await MrVisit.deleteMany({});
-    currentUser = { id: 'admin1', role: 'admin', email: 'admin@company.com' };
+    currentUser = { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@company.com' };
   });
 
   it('assigns doctors to MR with area name & turn day', async () => {
@@ -58,13 +58,17 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     const doc1 = await Doctor.create({
       name: 'Dr. Amit Patel',
       clinicName: 'Patel Clinic',
-      phone: '9876543210'
+      phone: '9876543210',
+      approvalStatus: 'approved',
+      isActive: true
     });
 
     const doc2 = await Doctor.create({
       name: 'Dr. Sunita Rao',
       clinicName: 'Rao Medicos',
-      phone: '9123456789'
+      phone: '9123456789',
+      approvalStatus: 'approved',
+      isActive: true
     });
 
     const assignRes = await request(app)
@@ -73,7 +77,8 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
         mrId: mr._id.toString(),
         doctorIds: [doc1._id.toString(), doc2._id.toString()],
         areaName: 'Lanka Market',
-        preferredVisitDay: 'Monday'
+        preferredVisitDay: 'Monday',
+        reason: 'Initial territory account assignment'
       });
 
     expect(assignRes.status).toBe(200);
@@ -83,6 +88,8 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     expect(updatedDoc1.assignedMrId.toString()).toBe(mr._id.toString());
     expect(updatedDoc1.areaName).toBe('Lanka Market');
     expect(updatedDoc1.preferredVisitDay).toBe('Monday');
+    expect(updatedDoc1.assignmentHistory).toHaveLength(1);
+    expect(updatedDoc1.assignmentHistory[0].reason).toBe('Initial territory account assignment');
 
     const updatedDoc2 = await Doctor.findById(doc2._id);
     expect(updatedDoc2.assignedMrId.toString()).toBe(mr._id.toString());
