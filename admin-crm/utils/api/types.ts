@@ -258,6 +258,8 @@ export type InventoryEntry = {
   updatedAt: string;
   packing: number;
   batchNo?: string;
+  unitCostPerBox?: number;
+  costStatus?: 'verified' | 'missing';
   mfgDate?: string;
   expiryDate?: string;
   manufacturingUnitId?: string;
