@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. This project uses the Keep a Changelog format and Semantic Versioning.
 
 ## [Unreleased]
+### Medical Representative sample quota integrity
+- Replaced read-before-write monthly sample quota checks with an atomic tenant-scoped monthly reservation inside the visit/sample-consumption transaction.
+- Added service and concurrent integration regressions; preserved quota rejection details and rejected a single request above the full monthly allowance.
+- Legacy category fallback quota values remain provisional policy defaults pending owner confirmation.
+
 ### Medical Representative field-operations hardening
 - Added reusable MR record, body-selector and query-selector access guards; applied self-scope to ID-addressed field records and organisation-role checks to cross-MR reporting and approval routes.
 - Added focused regression coverage for own-record access, cross-MR denial, malformed identifiers and manager-only aggregate access.
