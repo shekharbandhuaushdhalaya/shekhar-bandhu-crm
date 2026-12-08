@@ -149,8 +149,8 @@ router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async 
     }
     const pageValue = req.query.page === undefined ? '1' : req.query.page;
     const limitValue = req.query.limit === undefined ? '25' : req.query.limit;
-    if (typeof pageValue !== 'string' || !/^[1-9]\\d*$/.test(pageValue) ||
-        typeof limitValue !== 'string' || !/^[1-9]\\d*$/.test(limitValue)) {
+    if (typeof pageValue !== 'string' || !/^[1-9]\d*$/.test(pageValue) ||
+        typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue)) {
       return res.status(400).json({ error: 'page and limit must be positive integers', code: 'FINANCIAL_REPORT_PAGINATION_INVALID' });
     }
     const page = Number(pageValue);
