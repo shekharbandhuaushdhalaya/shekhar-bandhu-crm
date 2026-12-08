@@ -1,3 +1,11 @@
+## 2026-12-08 — MR sample return quality disposition
+
+- Added a quality-authorised terminal disposition for quarantined MR sample returns.
+- Required a separate approver and a third-party witness who is an active member of the same firm.
+- Recorded destruction method, reason, evidence reference, approver and witness with optimistic concurrency and audit logging.
+- Kept all returned samples outside saleable inventory; warehouse re-entry remains intentionally unsupported pending source-lot lineage and independent reinspection.
+- Added regression coverage for maker-checker, firm membership, evidence validation and duplicate/concurrent disposition attempts.
+
 # Changelog
 
 ### Real-world operations hardening — 2026-12-08
