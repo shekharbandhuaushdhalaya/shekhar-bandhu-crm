@@ -2204,7 +2204,9 @@ router.get('/:mrId/sales-performance', authorize('mr:view'), requireMrScope, asy
     const configuredTarget = Number(mr.targetConfig?.sales || mr.monthlyTarget || 0);
     const targetAmount = configuredTarget > 0 ? configuredTarget : null;
     const approvedOrders = orders.filter(order =>
-      order.approvalStatus === 'approved' && !['cancelled', 'rejected', 'draft'].includes(order.status)
+      !['cancelled', 'draft'].includes(order.status) &&
+      (order.approvalStatus === 'approved' ||
+        (!order.approvalRequired && (!order.approvalStatus || order.approvalStatus === 'none')))
     );
 
     res.json({
