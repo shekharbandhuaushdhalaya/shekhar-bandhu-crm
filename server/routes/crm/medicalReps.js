@@ -1233,7 +1233,7 @@ router.get('/dashboard/summary', authorize('mr:view'), requireMrQueryScope('mrId
 
     const [visits, expenses, attendance] = await Promise.all([
       MrVisit.find({ ...visitFilter, status: { $ne: 'cancelled' } }).lean(),
-      MrExpense.find(expenseFilter).lean(),
+      MrExpense.find({ ...expenseFilter, status: 'approved' }).lean(),
       MrDailyLog.find({ mrId: { $in: mrIds }, ...dateFilter }).lean(),
     ]);
 
@@ -1375,7 +1375,8 @@ router.get('/commission/calculate', authorize('mr:view'), requireMrOrganizationS
         $match: {
           mrId: { $in: mrIds },
           date: { $gte: startDate, $lte: endDate },
-          orderTaken: true
+          orderTaken: true,
+          status: { $ne: 'cancelled' }
         }
       },
       {
