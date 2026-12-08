@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. This project uses the Keep a Changelog format and Semantic Versioning.
 
 ## [Unreleased]
+### MR financial reporting integrity
+- Replaced visit-declared order values in MR DCR, dashboard, leaderboard and incentive reporting with finalized invoice sales net of finalized customer credit notes; enquiry values remain separate.
+- Removed default monthly sales targets and hard-coded commission slabs; incentive payouts remain unavailable until an approved policy is configured.
+- Removed fabricated sample-cost and ROI calculations; profitability is explicitly incomplete until verified sample costs and commission policy are recorded.
+- Updated MR reporting tests and UI labels to distinguish enquiries, invoiced sales and unavailable profitability.
+
 ### Medical Representative audit-preserving lifecycle
 - Replaced destructive visit and pending-expense deletion with reasoned cancellation records; visits with sample handovers cannot be cancelled until sample reconciliation is complete.
 - Made visit sample handovers immutable through ordinary edits and added expense submitter identity, maker-checker approval and optimistic review-state checks.
