@@ -147,6 +147,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
 
       const res = await request(app)
         .post('/api/mr-sample-stock/issue-to-doctor')
+        .set('Idempotency-Key', 'mr-doctor-issuance-0001')
         .send({
           mrId: '507f1f77bcf86cd799439033',
           doctorId: '507f1f77bcf86cd799439034',
