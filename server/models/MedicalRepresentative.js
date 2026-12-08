@@ -25,6 +25,8 @@ const medicalRepresentativeSchema = new mongoose.Schema({
   reportingTo:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   dateOfJoining: { type: Date, default: Date.now },
   isActive:      { type: Boolean, default: true },
+  deactivatedAt: { type: Date, default: null },
+  deactivatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   monthlyTarget: { type: Number, default: 0 }, // sales target in INR
   address:       { type: String, default: '' },
   alternatePhone:{ type: String, default: '' },
