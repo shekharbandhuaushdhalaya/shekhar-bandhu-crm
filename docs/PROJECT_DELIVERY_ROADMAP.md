@@ -183,6 +183,9 @@
 
 ## Immediate execution order
 
+- Provide a bounded read-only invoice-to-dispatch/return/collection exception report and require controlled operator corrections.
+- Resolve interrupted idempotent mutations through the firm-scoped operator queue; never replay uncertain financial or stock mutations.
+
 - Phase 1 MR enterprise lifecycle extension: configurable reporting hierarchy, multi-level doctor onboarding approvals, peer delegation, duplicate review, 48-hour approval SLA, territory/doctor-book transfers with history, and B2C/B2B/HCP customer directory segmentation. Staging must validate actual reporting seats and territory scopes before production use.
 
 
