@@ -2260,6 +2260,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
       creditNoteValue: Number(creditNoteValue.toFixed(2)),
       netInvoicedSales,
       invoiceCount: invoices.length,
+      totalRxRevenue: null,
       roiRatio: null,
       roiStatus: 'sample_attribution_policy_not_configured'
     });
