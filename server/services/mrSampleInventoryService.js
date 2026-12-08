@@ -344,6 +344,11 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
     if (!updatedBag) {
       throw sampleError('MR_SAMPLE_RETURN_STOCK_CONFLICT', 'Returned quantity exceeds the available batch-specific MR field-bag balance');
     }
+    if (Number(updatedBag.qty || 0) <= 0) {
+      updatedBag.unitCostPerBox = 0;
+      updatedBag.costStatus = 'missing';
+      await updatedBag.save({ session });
+    }
     persistedItems.push({
       productId: item.productId,
       batchNo: item.batchNo.trim(),
