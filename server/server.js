@@ -21,6 +21,7 @@ const UserFirm = require('./models/UserFirm');
 const { router: authRoutes } = require('./routes/auth/auth');
 const mfaRoutes = require('./routes/auth/mfa');
 const systemRoutes = require('./routes/system/system');
+const idempotencyReconciliationRoutes = require('./routes/system/idempotencyReconciliation');
 const rbacRoutes = require('./routes/system/rbac');
 const traceRoutes = require('./routes/system/trace');
 const queryRoutes = require('./routes/system/queries');
@@ -244,6 +245,7 @@ const authLimiter = rateLimit({
 // Register all routes synchronously
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/auth/mfa', authLimiter, mfaRoutes);
+app.use('/api/system/idempotency-reconciliation', authenticateJWT, idempotencyReconciliationRoutes);
 app.use('/api/system', systemRoutes);
 
 app.use('/api/contacts', authenticateJWT, contactRoutes);
