@@ -183,6 +183,9 @@
 
 ## Immediate execution order
 
+- Phase 1 MR enterprise lifecycle extension: configurable reporting hierarchy, multi-level doctor onboarding approvals, peer delegation, duplicate review, 48-hour approval SLA, territory/doctor-book transfers with history, and B2C/B2B/HCP customer directory segmentation. Staging must validate actual reporting seats and territory scopes before production use.
+
+
 1. Finish the active Phase 1 real-world operations pass, starting with MR route scope, sample quota/ledger lifecycle, and posted-order sales attribution.
 2. Complete the remaining sales, procurement, inventory, dispatch and finance scenario tests.
 3. Close Phase 1 exit criteria and obtain fresh full CI evidence.
