@@ -46,6 +46,7 @@ async function requireMrScope(req, res, next) {
 }
 
 const { verifyMrAccess } = require('../../utils/medicalRepAccess');
+const { requireMrBodyScope, requireMrOrganizationScope, requireMrQueryScope, requireMrRecordScope } = require('../../middleware/requireMrScope');
 
 // ─── MR Master CRUD ───
 
@@ -222,7 +223,7 @@ router.post('/:mrId/assignments', authorize('mr:edit'), requireMrScope, idempote
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.put('/assignments/:assignmentId', authorize('mr:edit'), idempotency, async (req, res) => {
+router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
   try {
     if (typeof req.params.assignmentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.assignmentId)) return res.status(400).json({ error: 'Invalid assignment identifier' });
     const parsedUpdate = schemas.mrAssignmentUpdateSchema.safeParse(req.body);
@@ -236,7 +237,7 @@ router.put('/assignments/:assignmentId', authorize('mr:edit'), idempotency, asyn
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.delete('/assignments/:assignmentId', authorize('mr:edit'), idempotency, async (req, res) => {
+router.delete('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
   try {
     const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, { isActive: false, endDate: new Date() }, { new: true });
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
@@ -244,7 +245,7 @@ router.delete('/assignments/:assignmentId', authorize('mr:edit'), idempotency, a
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), async (req, res) => {
+router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const data = await MrAssignment.find({ entityType: req.params.entityType, entityId: req.params.entityId, isActive: true }).populate('mrId', 'name code phone').lean();
     res.json(data);
@@ -536,7 +537,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
   }
 });
 
-router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
+router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
   try {
     if (typeof req.params.visitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
     const parsedUpdate = schemas.mrVisitSchema.partial().safeParse(req.body);
@@ -555,7 +556,7 @@ router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitS
   }
 });
 
-router.delete('/visits/:visitId', authorize('mr:delete'), idempotency, async (req, res) => {
+router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
   try {
     const visit = await MrVisit.findByIdAndDelete(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
@@ -609,7 +610,7 @@ router.post('/:mrId/expenses', authorize('mr:expenses'), requireMrScope, validat
   }
 });
 
-router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), idempotency, async (req, res) => {
+router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
   try {
     if (typeof req.params.expenseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.expenseId)) return res.status(400).json({ error: 'Invalid expense identifier' });
     const { status, rejectionReason } = req.body;
@@ -634,7 +635,7 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), idem
   }
 });
 
-router.delete('/expenses/:expenseId', authorize('mr:delete'), idempotency, async (req, res) => {
+router.delete('/expenses/:expenseId', authorize('mr:delete'), requireMrRecordScope(MrExpense, 'expenseId', 'Expense'), idempotency, async (req, res) => {
   try {
     const expense = await MrExpense.findByIdAndDelete(req.params.expenseId);
     if (!expense) return res.status(404).json({ error: 'Expense not found' });
@@ -704,7 +705,7 @@ router.post('/:mrId/tour-plans', authorize('mr:visits'), requireMrScope, validat
   }
 });
 
-router.put('/tour-plans/:id/status', authorize('mr:edit'), idempotency, async (req, res) => {
+router.put('/tour-plans/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid tour plan identifier' });
     const { status, rejectionReason } = req.body;
@@ -745,7 +746,7 @@ router.put('/tour-plans/:id/status', authorize('mr:edit'), idempotency, async (r
 });
 
 // GET /api/medical-reps/tour-plans/compliance — Planned vs Actual Beat Plan Report
-router.get('/tour-plans/compliance', authorize('mr:view'), async (req, res) => {
+router.get('/tour-plans/compliance', authorize('mr:view'), requireMrQueryScope('mrId'), async (req, res) => {
   try {
     const { mrId, month, year } = req.query;
     if (!mrId) return res.status(400).json({ error: 'mrId parameter is required' });
@@ -757,7 +758,7 @@ router.get('/tour-plans/compliance', authorize('mr:view'), async (req, res) => {
 });
 
 // GET /api/medical-reps/tour-plans/suggest — Suggest doctors for beat/tour plan for a given day
-router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), async (req, res) => {
+router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), requireMrQueryScope('mrId'), async (req, res) => {
   try {
 
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
@@ -1066,7 +1067,7 @@ router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, r
 });
 
 // POST /api/medical-reps/sample-stock/issue-to-doctor — backwards-compatible direct issuance using the same MR bag
-router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr:visits'), requiredIdempotency, async (req, res) => {
+router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, async (req, res) => {
   try {
 
     if (typeof req.body?.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.mrId) ||
@@ -1127,7 +1128,7 @@ router.get('/:mrId/dcr', authorize('mr:view'), requireMrScope, async (req, res) 
   }
 });
 
-router.get('/leaderboard', authorize('mr:view'), async (req, res) => {
+router.get('/leaderboard', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const result = await calculateMRLeaderboard(req.query.month, req.query.year);
     res.json(result);
@@ -1138,7 +1139,7 @@ router.get('/leaderboard', authorize('mr:view'), async (req, res) => {
 
 // ─── Dashboard / Reports ───
 
-router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
+router.get('/dashboard/summary', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
 
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
@@ -1222,7 +1223,7 @@ router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/expenses/all', authorize('mr:approveExpenses'), async (req, res) => {
+router.get('/expenses/all', authorize('mr:approveExpenses'), requireMrOrganizationScope(), async (req, res) => {
   try {
 
     if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid expense status' });
@@ -1249,7 +1250,7 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), async (req, res) =>
   }
 });
 
-router.get('/visits/all', authorize('mr:view'), async (req, res) => {
+router.get('/visits/all', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
 
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
@@ -1276,7 +1277,7 @@ router.get('/visits/all', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/samples/distribution', authorize('mr:view'), async (req, res) => {
+router.get('/samples/distribution', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const visits = await MrVisit.find({ 'sampleDetails.0': { $exists: true } })
       .sort({ date: -1 })
@@ -1289,7 +1290,7 @@ router.get('/samples/distribution', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/commission/calculate', authorize('mr:view'), async (req, res) => {
+router.get('/commission/calculate', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const { month, year } = req.query;
     const now = new Date();
@@ -1362,7 +1363,7 @@ router.get('/commission/calculate', authorize('mr:view'), async (req, res) => {
 // ─── MR Leave Management System ───
 
 // POST /api/medical-reps/leaves — Apply for planned/sick/casual leave
-router.post('/leaves', authorize('mr:attendance'), validate(schemas.mrLeaveSchema), idempotency, async (req, res) => {
+router.post('/leaves', authorize('mr:attendance'), requireMrBodyScope('mrId'), validate(schemas.mrLeaveSchema), idempotency, async (req, res) => {
   try {
     const leave = await MrLeave.create(req.body);
     if (req.io) {
@@ -1375,7 +1376,7 @@ router.post('/leaves', authorize('mr:attendance'), validate(schemas.mrLeaveSchem
 });
 
 // GET /api/medical-reps/leaves — List MR leaves
-router.get('/leaves', authorize('mr:view'), async (req, res) => {
+router.get('/leaves', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
 
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
@@ -1393,7 +1394,7 @@ router.get('/leaves', authorize('mr:view'), async (req, res) => {
 });
 
 // PUT /api/medical-reps/leaves/:id/status — Approve or Reject MR Leave Application
-router.put('/leaves/:id/status', authorize('mr:edit'), idempotency, async (req, res) => {
+router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid leave identifier' });
     const { status, rejectionReason } = req.body;
@@ -1407,7 +1408,7 @@ router.put('/leaves/:id/status', authorize('mr:edit'), idempotency, async (req, 
     const leave = await MrLeave.findOneAndUpdate(
       { _id: { $eq: req.params.id } },
       { $set: {
-        status: { $eq: status },
+        status,
         approvedBy: req.user ? req.user.id : null,
         approvedAt: new Date(),
         rejectionReason: rejectionReason || ''
@@ -1441,7 +1442,7 @@ router.put('/leaves/:id/status', authorize('mr:edit'), idempotency, async (req, 
 // (the similarly-named /roi-dashboard below computes a different metric via
 // calculateMRProfitability). Restored as-is; worth confirming with the
 // product owner whether /roi-dashboard was meant to supersede it.
-router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
+router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(MedicalRepresentative, 'id', 'Medical representative', '_id'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
     const MrSampleIssuance = require('../../models/MrSampleIssuance');
@@ -1499,7 +1500,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/roi-dashboard', authorize('mr:view'), async (req, res) => {
+router.get('/roi-dashboard', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
     const { mrId, month, year } = req.query;
     const report = await calculateMRProfitability(mrId, month, year);
@@ -1510,7 +1511,7 @@ router.get('/roi-dashboard', authorize('mr:view'), async (req, res) => {
 });
 
 // GET /api/medical-reps/analytics/leaderboard — Rank MRs by total doctor visits, sales volume, and calls
-router.get('/analytics/leaderboard', authorize('mr:view'), async (req, res) => {
+router.get('/analytics/leaderboard', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const mrs = await MedicalRepresentative.find({ status: 'active' }).lean();
     const Invoice = require('../../models/Invoice');
@@ -1553,7 +1554,7 @@ router.get('/analytics/leaderboard', authorize('mr:view'), async (req, res) => {
 });
 
 // POST /api/medical-reps/visits/check-in — Geo-tagged check-in for MR visit
-router.post('/visits/check-in', authorize('mr:edit'), idempotency, async (req, res) => {
+router.post('/visits/check-in', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, async (req, res) => {
   try {
     const { mrId, doctorName, latitude, longitude, photo } = req.body;
     if (!mrId || !doctorName) return res.status(400).json({ error: 'mrId and doctorName are required' });
@@ -1576,7 +1577,7 @@ router.post('/visits/check-in', authorize('mr:edit'), idempotency, async (req, r
 });
 
 // POST /api/medical-reps/visits/:id/check-out — Geo-tagged check-out for MR visit
-router.post('/visits/:id/check-out', authorize('mr:edit'), idempotency, async (req, res) => {
+router.post('/visits/:id/check-out', authorize('mr:edit'), requireMrRecordScope(MrVisit, 'id', 'Visit'), idempotency, async (req, res) => {
   try {
     const { photo, feedback, orderTaken, orderAmount } = req.body;
     const visit = await MrVisit.findById(req.params.id);
@@ -1597,7 +1598,7 @@ router.post('/visits/:id/check-out', authorize('mr:edit'), idempotency, async (r
 });
 
 // GET /api/medical-reps/analytics/territory-heatmap — Territory coverage density & visit heatmap
-router.get('/analytics/territory-heatmap', authorize('mr:view'), async (req, res) => {
+router.get('/analytics/territory-heatmap', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const visits = await MrVisit.find({ status: { $in: ['checked_in', 'checked_out'] } }).lean();
 
@@ -1775,7 +1776,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
 // ─── Doctor Portfolio Mapping, Area Turns & GPS Footprints ───
 
 // POST /api/medical-reps/assign-doctors — Bulk assign doctors to MR & area turn schedule
-router.post('/assign-doctors', authorize('mr:edit'), idempotency, async (req, res) => {
+router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, async (req, res) => {
   try {
     const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay } = req.body;
     if (!mrId) return res.status(400).json({ error: 'mrId is required' });
@@ -2023,7 +2024,7 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrScope, async
 });
 
 // POST /api/medical-reps/visits/:visitId/send-summary-whatsapp — Automated Post-Visit Engagement & Digital Sample Receipt Dispatch
-router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
@@ -2059,7 +2060,7 @@ router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), id
 });
 
 // POST /api/medical-reps/visits/:visitId/send-sample-ack-whatsapp — Dispatch 1-tap sample acknowledgment link via WhatsApp
-router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
@@ -2090,7 +2091,7 @@ router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'),
 });
 
 // POST /api/medical-reps/visits/:visitId/acknowledge-samples — Digitally confirm doctor sample receipt
-router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
   try {
     const { doctorSignature } = req.body;
     const visit = await MrVisit.findById(req.params.visitId);
