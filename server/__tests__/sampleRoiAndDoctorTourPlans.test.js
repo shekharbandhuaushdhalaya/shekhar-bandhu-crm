@@ -217,6 +217,10 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           { _id: 'inv_1', amount: 5000 }
         ])
       });
+      MrVisit.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([])
+      });
 
       const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439033/sample-roi');
       expect(res.status).toBe(200);
