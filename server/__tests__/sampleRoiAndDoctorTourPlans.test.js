@@ -3,6 +3,7 @@ const request = require('supertest');
 
 jest.mock('../models/Doctor');
 jest.mock('../models/Invoice');
+jest.mock('../models/CreditNote');
 // Field-bag sample stock now lives on the canonical MrSampleBag model, and
 // sample issuance to a doctor runs inside a real Mongoose transaction via
 // mrSampleInventoryService.consumeSamplesFromMr (see routes/crm/medicalReps.js).
@@ -21,6 +22,8 @@ jest.mock('../models/SampleConversion');
 
 const Doctor = require('../models/Doctor');
 const Invoice = require('../models/Invoice');
+const CreditNote = require('../models/CreditNote');
+const MrVisit = require('../models/MrVisit');
 const MrSampleIssuance = require('../models/MrSampleIssuance');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Product = require('../models/Product');
@@ -164,9 +167,18 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
         ])
       });
       Invoice.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
         lean: jest.fn().mockResolvedValue([
-          { _id: 'inv_1', amount: 5000 }
+          { _id: '507f1f77bcf86cd799439051', mrId: '507f1f77bcf86cd799439033', prescribingDoctorId: '507f1f77bcf86cd799439034', amount: 5000 }
         ])
+      });
+      CreditNote.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([])
+      });
+      MrVisit.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([])
       });
       MrSampleIssuance.find.mockReturnValue({
         lean: jest.fn().mockResolvedValue([
@@ -181,7 +193,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       expect(res.body.roiRatio).toBe(25);
     });
 
-    test('GET /api/medical-reps/:id/sample-roi computes MR aggregate ROI across assigned doctors', async () => {
+    test('GET /api/medical-reps/:id/sample-roi reports invoice and cost evidence without inventing ROI', async () => {
       MedicalRepresentative.findById.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439033', name: 'Ramesh' })
       });
@@ -210,8 +222,11 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       expect(res.body.mrId).toBe('507f1f77bcf86cd799439033');
       expect(res.body.doctorCount).toBe(2);
       expect(res.body.totalSampleCost).toBe(1000);
-      expect(res.body.totalRxRevenue).toBe(5000);
-      expect(res.body.roiRatio).toBe(5);
+      expect(res.body.sampleCostComplete).toBe(true);
+      expect(res.body.netInvoicedSales).toBe(5000);
+      expect(res.body.totalRxRevenue).toBeNull();
+      expect(res.body.roiRatio).toBeNull();
+      expect(res.body.roiStatus).toBe('sample_attribution_policy_not_configured');
     });
   });
 
