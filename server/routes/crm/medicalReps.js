@@ -2125,6 +2125,9 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
     }
     res.json({ message: 'Approved doctors assigned with reason and audit history', mrId, totalAssigned });
   } catch (err) {
+    if (err?.status === 409 && ['DOCTOR_APPROVAL_REQUIRED', 'DOCTOR_TRANSFER_REQUIRED', 'DOCTOR_ASSIGNMENT_CONFLICT'].includes(err.code)) {
+      return res.status(409).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
