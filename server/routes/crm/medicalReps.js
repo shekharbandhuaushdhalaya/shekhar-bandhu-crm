@@ -2201,6 +2201,21 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
     const doctors = await Doctor.find({ assignedMrId: { $eq: mrId } }).lean();
     const docIds = doctors.map(doctor => doctor._id);
     const docNames = doctors.map(doctor => String(doctor.name || '').trim()).filter(Boolean);
+    const doctorInvoiceMatch = [
+      ...(docIds.length ? [{ prescribingDoctorId: { $in: docIds } }] : []),
+      ...(docNames.length ? [{ doctorName: { $in: docNames } }] : [])
+    ];
+    const invoiceQuery = doctorInvoiceMatch.length
+      ? Invoice.find({
+          type: 'sale',
+          isFinalized: true,
+          status: { $nin: ['draft', 'cancelled', 'void'] },
+          $and: [
+            { $or: [{ mrId: { $eq: mrId } }, { assignedMrId: { $eq: mrId } }] },
+            { $or: doctorInvoiceMatch }
+          ]
+        }).select('_id amount').lean()
+      : Promise.resolve([]);
     const [issuances, conversions, visitHandovers, invoices] = await Promise.all([
       MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
       SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
@@ -2208,18 +2223,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
         mrId: { $eq: mrId },
         sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }
       }).select('_id').lean(),
-      Invoice.find({
-        type: 'sale',
-        isFinalized: true,
-        status: { $nin: ['draft', 'cancelled', 'void'] },
-        $and: [
-          { $or: [{ mrId: { $eq: mrId } }, { assignedMrId: { $eq: mrId } }] },
-          { $or: [
-            ...(docIds.length ? [{ prescribingDoctorId: { $in: docIds } }] : []),
-            ...(docNames.length ? [{ doctorName: { $in: docNames } }] : [])
-          ] }
-        ]
-      }).select('_id amount').lean()
+      invoiceQuery
     ]);
 
     const invoiceIds = invoices.map(invoice => invoice._id);
@@ -2239,7 +2243,8 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
     const reportedConversionValue = convertedRecords.reduce((sum, conversion) =>
       sum + Number(conversion.prescriptionOrderAmount || 0), 0);
     const hasUncostedIssuances = issuances.some(issuance => !(Number(issuance.unitCost) > 0));
-    const sampleCostComplete = visitHandovers.length === 0 && !hasUncostedIssuances;
+    const hasUncostedConversions = conversions.length > 0 && issuances.length === 0;
+    const sampleCostComplete = visitHandovers.length === 0 && !hasUncostedIssuances && !hasUncostedConversions;
     const totalSampleCost = sampleCostComplete
       ? Number(issuances.reduce((sum, issuance) => sum + (Number(issuance.qty || 0) * Number(issuance.unitCost || 0)), 0).toFixed(2))
       : null;
