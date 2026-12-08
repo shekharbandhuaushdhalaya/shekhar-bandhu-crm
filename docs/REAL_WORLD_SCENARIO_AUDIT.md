@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Started:** 2026-12-07  
-**Status:** Phase 1 code hardening in progress — latest MR fixes committed; final CI and operational acceptance gates outstanding  
+**Status:** Phase 1 code hardening in progress — MR batch-hand-over validation and traceability fixes committed; latest CI and operational acceptance gates outstanding  
 **Rule:** A feature is not considered production-ready merely because its route or UI exists. Each scenario needs a defined expected outcome, automated regression coverage where practical, and staging evidence for environment-dependent behavior.
 
 ## Objective
@@ -132,7 +132,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Direct issuance must reserve quota before consumption, zero/fractional quantities are rejected without quota or stock mutation, and unknown sample cost is persisted rather than fabricated.
 
-**Verification:** Fresh branch-head CI is running; do not treat this finding as CI-verified until all required workflows pass.
+**Verification:** The MR self-scope and sample-hand-over follow-up changes are included in the current branch-head CI run; do not treat them as verified until all required workflows pass.
 
 ### RWA-010 — MR master detail and mutation routes did not apply self-scope
 
@@ -153,6 +153,19 @@ The original checkout verification accepted a valid signature and immediately po
 **Regression coverage added:** Invoice attribution tests cover source-MR precedence, assigned-MR attribution, customer credit-note subtraction and empty scopes. Incentive route tests cover missing target configuration, null commission payout, invoice-backed sales and manager-only leaderboard access. Frontend assertions protect the distinction between order enquiries and invoiced sales and prevent the old arithmetic ROI label from returning.
 
 **Remaining:** Configure an effective-dated and approved commission policy; record verified cost for every sample handover and product COGS; reconcile invoice sales with dispatch, collections, returns and chargebacks; update any remaining legacy analytics consumers; complete business-owner approval and field UAT. Invoiced sales are not the same as cash collected.
+
+
+### RWA-011 — MR sample handovers needed strict batch and recall controls
+
+**Risk:** Field-bag allocation accepted malformed lines by silently skipping them, and did not require an explicitly released, batch-identified finished-goods lot. Doctor handover consumption could silently skip malformed sample details, did not screen already allocated field-bag lots against later recalls, and did not preserve the actual FEFO batch split on the handover record. This could leave physical stock movement and visit/issuance history inconsistent or allow recalled samples to be handed out.
+
+**Change made:** Field-bag allocation now validates every line before opening a transaction, requires a valid product and positive whole-unit quantity, and draws only from QC-approved, market-released, non-expired inventory entries with a non-empty batch number. Doctor/visit consumption now rejects malformed or fractional lines rather than skipping them, screens all candidate field-bag batches against tenant-scoped recall records before decrementing stock, and returns the exact batch/quantity allocation. Visit sample details persist the actual batch split; direct doctor issuance stores the split in `MrSampleIssuance.batchAllocations`.
+
+**Regression coverage added:** Invalid allocation and consumption lines, empty allocations, exact batch-split return, recalled-batch rejection before stock mutation, QR issuance after QC signoff, and public `NOT_RELEASED` status before independent market release.
+
+**Remaining:** Batch-aware returns, damaged/expired stock disposition and reconciliation are still required. Existing legacy MR bag rows with missing batch identifiers are deliberately excluded from doctor handover until they are reconciled. Source-batch cost is not yet carried through the bag and ROI remains unavailable when cost evidence is missing.
+
+**Verification:** Awaiting all required CI workflows on the latest branch commit; staging field-operations UAT remains separate.
 
 ## Review rules
 
