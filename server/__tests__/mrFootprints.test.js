@@ -152,6 +152,42 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     expect(p2.body.gpsDistance).toBeGreaterThan(0);
   });
 
+  it('accepts valid zero-valued coordinates and rejects invalid location pings', async () => {
+    const mr = await MedicalRepresentative.create({ name: 'Equator MR', email: 'equator@company.com', phone: '9876543213', code: 'MR-003' });
+    const valid = await request(app).post('/api/medical-reps/' + mr._id + '/location-ping').send({ latitude: 0, longitude: 0, speed: 0, accuracy: 12 });
+    expect(valid.status).toBe(200);
+    const log = await MrDailyLog.findOne({ mrId: mr._id });
+    expect(log.locationHistory).toHaveLength(1);
+    expect(log.locationHistory[0].latitude).toBe(0);
+    expect(log.locationHistory[0].longitude).toBe(0);
+    expect(log.locationHistory[0].accuracy).toBe(12);
+    const invalid = await request(app).post('/api/medical-reps/' + mr._id + '/location-ping').send({ latitude: 91, longitude: 0 });
+    expect(invalid.status).toBe(400);
+    expect((await MrDailyLog.findOne({ mrId: mr._id })).locationHistory).toHaveLength(1);
+  });
+
+  it('bounds retained GPS history and marks when older points were discarded', async () => {
+    const mr = await MedicalRepresentative.create({ name: 'History MR', email: 'history@company.com', phone: '9876543214', code: 'MR-004' });
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    await MrDailyLog.create({ mrId: mr._id, date: today, status: 'checked_in', locationHistory: Array.from({ length: 500 }, (_, index) => ({ latitude: 25.3 + index / 100000, longitude: 82.9, timestamp: new Date(Date.now() - (500 - index) * 1000), speed: 0, accuracy: 5 })) });
+    const response = await request(app).post('/api/medical-reps/' + mr._id + '/location-ping').send({ latitude: 25.32, longitude: 82.98, accuracy: 5 });
+    expect(response.status).toBe(200);
+    expect(response.body.totalPings).toBe(500);
+    expect(response.body.historyTruncated).toBe(true);
+    const log = await MrDailyLog.findOne({ mrId: mr._id });
+    expect(log.locationHistory).toHaveLength(500);
+    expect(log.locationHistoryTruncated).toBe(true);
+  });
+
+  it('uses server timestamps for check-out rather than accepting client time', async () => {
+    const mr = await MedicalRepresentative.create({ name: 'Timestamp MR', email: 'timestamp@company.com', phone: '9876543215', code: 'MR-005' });
+    const checkin = await request(app).post('/api/medical-reps/' + mr._id + '/checkin').send({ latitude: 25.3, longitude: 82.9, startKmReading: 10 });
+    expect(checkin.status).toBe(201);
+    const checkout = await request(app).post('/api/medical-reps/' + mr._id + '/checkout').send({ latitude: 25.31, longitude: 82.91, endKmReading: 11, time: '2000-01-01T00:00:00.000Z' });
+    expect(checkout.status).toBe(200);
+    expect(new Date(checkout.body.checkOut.time).getFullYear()).toBeGreaterThan(2020);
+  });
+
   it('generates footprint trail report with breadcrumbs, visits and verified clinic status', async () => {
     const mr = await MedicalRepresentative.create({
       name: 'Rohan Sharma',

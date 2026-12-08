@@ -682,11 +682,13 @@ const medicalRepSchema = z.object({
 });
 
 const mrCheckinSchema = z.object({
-  location: z.string().default(''),
-  notes: z.string().default(''),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
-  startKmReading: z.number().optional(),
+  location: z.string().max(300).default(''),
+  notes: z.string().max(1000).default(''),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  startKmReading: z.number().finite().min(0).optional(),
+}).superRefine((value, context) => {
+  if ((value.latitude === undefined) !== (value.longitude === undefined)) context.addIssue({ code: z.ZodIssueCode.custom, path: ['latitude'], message: 'Latitude and longitude must be supplied together' });
 });
 
 const mrAssignmentUpdateSchema = z.object({

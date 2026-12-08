@@ -294,3 +294,14 @@ A scenario is complete only when:
 **Verification:** PR #143 merged to `audit/production-readiness` as `af43892dfe744ab372077c01f2c4ba5e840e824f`. Its exact head passed backend ESLint/Jest, frontend TypeScript/unit tests/web export, CodeQL zero-open-alert enforcement, backend/frontend dependency audits and Gitleaks.
 
 **Remaining:** Reconcile legacy batch expiry against approved source records; inspect physical BMR QR labels and scan behavior in staging; verify manufacturer data and public consumer disclosure with QA/regulatory owners. No production or regulatory acceptance is claimed.
+
+
+### RWA-022 — MR location evidence needed bounded retention and server-owned timestamps
+
+**Risk:** Background location pings accepted zero coordinates as missing, did not validate coordinate/speed/accuracy ranges, and appended breadcrumbs without a retention bound. Check-in/check-out timestamps were assigned before spreading request data, allowing a caller-supplied timestamp to override the server clock. Unbounded location history could grow indefinitely.
+
+**Change made:** Location pings now require finite numeric latitude/longitude within geographic bounds (including valid zero coordinates), constrain speed and reported accuracy, accept pings only during an active check-in, and retain at most the latest 500 points while explicitly marking truncated history. Missing accuracy remains unknown rather than being represented as zero. Check-in timestamps are assigned after validated request fields; check-out persists only an allowlist of evidence fields and always uses server time. Client-reported GPS remains supporting evidence, not proof of physical presence; no anti-spoofing guarantee is claimed.
+
+**Regression coverage added:** Zero-coordinate acceptance, out-of-range rejection without mutation, bounded history/truncation metadata, and server-owned check-out timestamps.
+
+**Remaining:** Add privacy notice/retention policy approval, device-source/accuracy review, tamper-resistance or independent corroboration where operationally justified, exception approval for denied/offline GPS, and mobile field UAT. Geofence distance alone is not proof of a visit.

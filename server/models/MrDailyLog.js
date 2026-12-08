@@ -29,8 +29,9 @@ const mrDailyLogSchema = new mongoose.Schema({
     longitude: { type: Number, required: true },
     timestamp: { type: Date, default: Date.now },
     speed: { type: Number, default: 0 },
-    accuracy: { type: Number, default: 0 }
-  }]
+    accuracy: { type: Number, default: null }
+  }],
+  locationHistoryTruncated: { type: Boolean, default: false }
 }, { timestamps: true });
 
 mrDailyLogSchema.index({ mrId: 1, date: 1 }, { unique: true });

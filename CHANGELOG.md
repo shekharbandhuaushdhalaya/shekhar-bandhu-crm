@@ -221,3 +221,10 @@ All notable changes to this project are documented here. This project uses the K
 - Added regression coverage and updated the project roadmap and real-world scenario audit.
 - Verified PR #143 on `audit/production-readiness`: backend ESLint/Jest, frontend typecheck/unit tests/web export, CodeQL zero-alert gate, both dependency audits and Gitleaks passed. Physical BMR label inspection, legacy expiry reconciliation and manufacturer/staging UAT remain pending.
 - Confirmed the operator idempotency-reconciliation queue and invoice-to-dispatch/collection exception report are already present on the integration branch; stale PRs #134/#135 are not required to introduce those implementations.
+
+
+### MR location evidence hardening
+- Validate GPS ping coordinates, speed and accuracy; correctly accept valid zero coordinates.
+- Bound retained MR location breadcrumbs to 500 points and expose explicit truncation metadata instead of allowing unbounded growth.
+- Preserve unknown accuracy as unknown, accept pings only during active attendance, and ensure check-in/check-out timestamps are server-owned.
+- Add regression coverage for invalid coordinates, bounded retention and client timestamp spoofing. Client-reported GPS is still supporting evidence, not proof of physical presence.
