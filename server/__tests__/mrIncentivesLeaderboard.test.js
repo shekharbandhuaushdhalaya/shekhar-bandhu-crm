@@ -65,7 +65,7 @@ describe('MR invoice-backed achievement and incentive reporting', () => {
     expect(res.status).toBe(200);
     expect(res.body.mrName).toBe('Rohan Sharma');
     expect(res.body.doctorCoveragePercent).toBe(100);
-    expect(res.body.sampleConversionPercent).toBe(50);
+    expect(res.body.sampleVisitRatePercent).toBe(50);
     expect(res.body.actualAchievedSales).toBe(120000);
     expect(res.body.achievementPercent).toBe(120);
     expect(res.body.commissionPercent).toBeNull();
