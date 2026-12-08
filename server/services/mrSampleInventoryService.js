@@ -251,6 +251,8 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
           reference: `MR-SAMPLE:${mrId}`, movementKey: `mr-sample:${mrId}:${product._id}:${entry._id}:${Date.now()}:${idx}`,
           note: `Sample transfer to MR field bag`, createdBy: actorName,
           packing: entry.packing || 1, batchNo: entry.batchNo || '',
+          unitCostPerBox: incomingUnitCost || 0,
+          costStatus: incomingUnitCost ? 'verified' : 'missing'
         }], { session });
         results.push(bag);
         remaining -= take;
