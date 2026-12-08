@@ -9,8 +9,9 @@ jest.mock('../models/CreditNote');
 // mrSampleInventoryService.consumeSamplesFromMr (see routes/crm/medicalReps.js).
 jest.mock('../models/MrSampleBag');
 jest.mock('../services/mrSampleInventoryService');
+jest.mock('../middleware/requiredIdempotency', () => (req, res, next) => next());
 jest.mock('../utils/withTransaction', () => ({
-  withTransaction: jest.fn(work => work(null)),
+  withTransaction: jest.fn(work => work({ id: 'transaction-session' })),
 }));
 jest.mock('../utils/documentCounter', () => ({
   generateAtomicDocumentNumber: jest.fn().mockResolvedValue('MRR-000001')
@@ -32,7 +33,7 @@ const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Product = require('../models/Product');
 const RolePermission = require('../models/RolePermission');
 const SampleConversion = require('../models/SampleConversion');
-const { consumeSamplesFromMr, reserveDoctorMonthlySampleQuota, returnSamplesFromMr } = require('../services/mrSampleInventoryService');
+const { consumeSamplesFromMr, reserveDoctorMonthlySampleQuota, returnSamplesFromMr, recordMrSampleIssuances } = require('../services/mrSampleInventoryService');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
 
@@ -90,7 +91,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       actorName: 'Test Manager',
       reason: 'Territory transfer stock reconciliation',
       returnNo: 'MRR-000001',
-      session: null
+      session: expect.any(Object)
     }));
   });
 
@@ -136,10 +137,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439033', name: 'Ramesh' })
         })
       });
-      MrSampleIssuance.create.mockImplementation(async ([data]) => [{
-        _id: 'issuance_1',
-        ...data
-      }]);
+      recordMrSampleIssuances.mockResolvedValue([{ _id: 'issuance_1', costStatus: 'missing', unitCost: 0 }]);
       SampleConversion.create.mockImplementation(async ([data]) => [{
         _id: 'conversion_1',
         ...data
@@ -147,6 +145,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
 
       const res = await request(app)
         .post('/api/mr-sample-stock/issue-to-doctor')
+        .set('Idempotency-Key', 'mr-doctor-issuance-0001')
         .send({
           mrId: '507f1f77bcf86cd799439033',
           doctorId: '507f1f77bcf86cd799439034',
@@ -154,6 +153,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           qty: 5
         });
 
+      if (res.status !== 201) console.log('DIRECT SAMPLE ISSUE ERROR:', res.body);
       expect(res.status).toBe(201);
       expect(reserveDoctorMonthlySampleQuota).toHaveBeenCalledWith(expect.objectContaining({
         doctorId: '507f1f77bcf86cd799439034',
@@ -164,17 +164,12 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
         mrId: '507f1f77bcf86cd799439033',
         sampleDetails: [expect.objectContaining({ productId: '507f1f77bcf86cd799439035', qty: 5 })]
       }));
-      expect(MrSampleIssuance.create).toHaveBeenCalledWith(
-        [expect.objectContaining({
-          mrId: '507f1f77bcf86cd799439033',
-          doctorId: '507f1f77bcf86cd799439034',
-          productId: '507f1f77bcf86cd799439035',
-          qty: 5,
-          unitCost: 0,
-          batchAllocations: [{ batchNo: 'BATCH-2026-001', qty: 5 }]
-        })],
-        expect.any(Object)
-      );
+      expect(recordMrSampleIssuances).toHaveBeenCalledWith(expect.objectContaining({
+        mrId: '507f1f77bcf86cd799439033',
+        doctorId: '507f1f77bcf86cd799439034',
+        allocations: [{ productId: '507f1f77bcf86cd799439035', batchNo: 'BATCH-2026-001', qty: 5 }],
+        session: expect.any(Object)
+      }));
       expect(SampleConversion.create).toHaveBeenCalledWith(
         [expect.objectContaining({
           mrId: '507f1f77bcf86cd799439033',
