@@ -452,8 +452,8 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
     if (Number(updatedBag.qty || 0) <= 0) {
       updatedBag.unitCostPerBox = 0;
       updatedBag.costStatus = 'missing';
-      await updatedBag.save({ session });
     }
+    await updatedBag.save({ session });
     persistedItems.push({
       productId: item.productId,
       batchNo: item.batchNo.trim(),
