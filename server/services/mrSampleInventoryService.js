@@ -283,19 +283,27 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
   for (const sample of sampleDetails) {
     const qty = Number(sample.qty);
     const now = new Date();
-    const filter = { mrId: { $eq: mrId }, productId: { $eq: sample.productId }, qty: { $gt: 0 }, $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] };
     if (sample.batchNo !== undefined && (typeof sample.batchNo !== 'string' || sample.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
-    if (sample.batchNo) filter.batchNo = { $eq: sample.batchNo };
-    // Batch-less legacy bag rows cannot be safely issued to a doctor: they
-    // cannot be screened against expiry/recall or traced back to warehouse lots.
-    filter.batchNo = sample.batchNo
-      ? { $eq: sample.batchNo }
-      : { $type: 'string', $ne: '' };
+    // Unknown-expiry field stock is not eligible for doctor handover. It must
+    // be reconciled against the source warehouse lot before it can be issued.
+    const filter = {
+      mrId: { $eq: mrId },
+      productId: { $eq: sample.productId },
+      qty: { $gt: 0 },
+      expiryDate: { $gte: now },
+      // Batch-less legacy bag rows cannot be screened against recall records
+      // or traced to their source lot, so they remain blocked.
+      batchNo: sample.batchNo
+        ? { $eq: sample.batchNo }
+        : { $type: 'string', $ne: '' }
+    };
     const bags = await MrSampleBag.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
     const batchNumbers = Array.from(new Set(bags.map(bag => String(bag.batchNo || '')).filter(Boolean)));
     if (batchNumbers.length) {
-      const recalled = await Recall.find({ batchNo: { $in: batchNumbers } })
-        .select('batchNo').session(session).lean();
+      const recalled = await Recall.find({
+        productId: { $eq: sample.productId },
+        batchNo: { $in: batchNumbers }
+      }).select('batchNo productId').session(session).lean();
       if (recalled.length) {
         throw sampleError('RECALLED_SAMPLE_BATCH_BLOCKED', 'Recalled sample batches cannot be handed to doctors');
       }
