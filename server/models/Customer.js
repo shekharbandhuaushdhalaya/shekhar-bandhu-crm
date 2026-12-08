@@ -34,6 +34,12 @@ const customerSchema = new mongoose.Schema({
   customerType: { type: String, enum: ['gst', 'cash'], default: 'gst' },
   recordTracking: { type: String, enum: ['invoice_ledger', 'cash_ledger'], default: 'invoice_ledger' },
   discountPercent: { type: Number, default: 0, min: 0, max: 100 },
+  customerSegment: { type: String, enum: ['b2c', 'b2b', 'doctor'], default: 'b2b', index: true },
+  partySubType: { type: String, enum: ['individual', 'retailer', 'pharmacy', 'distributor', 'stockist', 'hospital', 'clinic', 'institution', 'doctor', 'other'], default: 'distributor' },
+  assignedSalesRepId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  salesTerritory: { type: String, default: '', trim: true },
+  customerLifecycleStatus: { type: String, enum: ['lead', 'prospect', 'active', 'dormant', 'blocked'], default: 'active' },
+  creditRiskStatus: { type: String, enum: ['not_assessed', 'low', 'medium', 'high', 'on_hold'], default: 'not_assessed' },
   tradeCategory: {
     type: String,
     enum: ['super_stockist', 'distributor', 'wholesaler', 'retailer', 'hospital', 'clinic', 'institution', 'pharmacy', 'direct', 'other'],
