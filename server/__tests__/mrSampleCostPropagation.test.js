@@ -1,11 +1,16 @@
 jest.mock('../models/MrSampleIssuance', () => ({ create: jest.fn() }));
+jest.mock('../models/MrSampleBag', () => ({ findOneAndUpdate: jest.fn() }));
+jest.mock('../models/MrSampleReturn', () => ({ create: jest.fn() }));
 
 const MrSampleIssuance = require('../models/MrSampleIssuance');
+const MrSampleBag = require('../models/MrSampleBag');
+const MrSampleReturn = require('../models/MrSampleReturn');
 const {
   getInventoryEntryUnitCostPerBox,
   mergeBagUnitCost,
   calculateWeightedSampleCost,
-  recordMrSampleIssuances
+  recordMrSampleIssuances,
+  returnSamplesFromMr
 } = require('../services/mrSampleInventoryService');
 
 const MR_ID = '507f1f77bcf86cd799439011';
@@ -110,6 +115,38 @@ describe('MR sample cost propagation', () => {
       costStatus: 'missing'
     }));
     expect(MrSampleIssuance.create.mock.calls[0][1]).toEqual({ session });
+  });
+
+  test('preserves verified cost on a quarantined return even when the field bag is emptied', async () => {
+    const updatedBag = {
+      qty: 0,
+      expiryDate: new Date('2027-06-30T00:00:00.000Z'),
+      unitCostPerBox: 12.5,
+      costStatus: 'verified',
+      save: jest.fn().mockResolvedValue(true)
+    };
+    MrSampleBag.findOneAndUpdate.mockResolvedValue(updatedBag);
+    MrSampleReturn.create.mockImplementation(async docs => docs.map(doc => ({ ...doc, _id: 'return-created' })));
+    await returnSamplesFromMr({
+      mrId: MR_ID,
+      actorId: DOCTOR_ID,
+      actorName: 'Field Operator',
+      reason: 'Unused sealed samples returned after territory reassignment.',
+      returnNo: 'MR-RET-2026-0001',
+      items: [{ productId: PRODUCT_A, batchNo: 'BATCH-A', qty: 2, condition: 'sealed' }],
+      session
+    });
+    const persisted = MrSampleReturn.create.mock.calls[0][0][0];
+    expect(persisted.items[0]).toEqual(expect.objectContaining({
+      productId: PRODUCT_A,
+      batchNo: 'BATCH-A',
+      qty: 2,
+      unitCostPerBox: 12.5,
+      costStatus: 'verified'
+    }));
+    expect(updatedBag.unitCostPerBox).toBe(0);
+    expect(updatedBag.costStatus).toBe('missing');
+    expect(updatedBag.save).toHaveBeenCalledWith({ session });
   });
 
   test('rejects malformed or sessionless issuance records', async () => {
