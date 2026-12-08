@@ -7,5 +7,6 @@ const schema = new mongoose.Schema({
 }, { timestamps: true });
 schema.index({ firmId: 1, key: 1, method: 1, path: 1 }, { unique: true, name: 'firmId_1_key_1_method_1_path_1_unique' });
 schema.index({ completedAt: 1 }, { expireAfterSeconds: 86400, name: 'completedAt_1_ttl' });
+schema.index({ firmId: 1, status: 1, needsReviewAt: 1, createdAt: 1 }, { name: 'firmId_1_status_1_needsReviewAt_1_createdAt_1' });
 schema.plugin(tenantPlugin);
 module.exports = mongoose.model('IdempotencyKey', schema);
