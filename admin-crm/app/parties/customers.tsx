@@ -144,7 +144,12 @@ function CustomerDetailModal({
               <Text style={styles.profileCompany}>{`Contact: ${customer.name}`}</Text>
             ) : null}
 
-            {isCash ? (
+            {customer.customerSegment === 'doctor' ? (
+              <View style={[styles.gstinBadge, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '30', borderWidth: 1, marginTop: 8, alignSelf: 'center' }]}>
+                <Ionicons name="medical" size={11} color={colors.primary} />
+                <Text style={[styles.gstinText, { ...Typography.caption, color: colors.primary }]}>Doctor / Healthcare Professional</Text>
+              </View>
+            ) : isCash ? (
               <View style={[styles.gstinBadge, { backgroundColor: colors.warning + '18', borderColor: colors.warning + '30', borderWidth: 1, marginTop: 8, alignSelf: 'center' }]}>
                 <Ionicons name="cash" size={11} color={colors.warning} />
                 <Text style={[styles.gstinText, { ...Typography.caption, color: colors.warning }]}>Cash Customer</Text>
@@ -1619,7 +1624,7 @@ export default function CustomersScreen() {
         const compName = toTitleCase(c.company || c.name) || 'N/A';
         const avatar = getAvatarColor(compName, colors);
         return (
-          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }} onPress={() => { setSelectedCust(c); setLedgerVisible(true); }}>
+          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
               <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
@@ -1756,7 +1761,7 @@ export default function CustomersScreen() {
               icon: 'add',
               onPress: () => { setSelectedCust(null); setIsEditing(false); setAddVisible(true); }
             } : undefined}
-            renderFilters={() => (
+            renderFilters={() => customerSegmentFilter === 'doctor' ? null : (
               <View style={{ position: 'relative', zIndex: 1200 }}>
                 <TouchableOpacity
                   style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 4 }]}
@@ -1817,7 +1822,7 @@ export default function CustomersScreen() {
             } : undefined}
             hasMore={page < totalPages}
             isLoadingMore={loadingMore}
-            onRowPress={(c) => { setSelectedCust(c); setLedgerVisible(true); }}
+            onRowPress={(c) => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}
             ListEmptyComponent={
               <EmptyState title={<>
                 No {customerSegmentFilter === 'b2c' ? 'B2C' : customerSegmentFilter === 'doctor' ? 'Doctor / HCP' : 'B2B'} records registered
