@@ -160,7 +160,8 @@ router.get('/sample-stock-exceptions', authorize('mr:view'), requireMrOrganizati
       recalls: recalls.slice(0, REPORT_LIMIT),
       limit: REPORT_LIMIT
     });
-    res.json({ ...report, truncated, complete: !Object.values(truncated).some(Boolean) });
+    const truncation = { ...truncated, reportRows: report.truncated };
+    res.json({ ...report, truncated: truncation, complete: !Object.values(truncation).some(Boolean) });
   } catch (err) {
     sendInternalError(err, req, res);
   }
