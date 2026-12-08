@@ -4,6 +4,7 @@ const RawMaterialQuarantine = require('../../models/RawMaterialQuarantine');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialQualitySpecification = require('../../models/RawMaterialQualitySpecification');
 const GoodsReceivedNote = require('../../models/GoodsReceivedNote');
+const MrSampleReturn = require('../../models/MrSampleReturn');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
