@@ -2,6 +2,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { logAction } = require('../../utils/auditLogger');
+const { reverseApprovedMrExpense } = require('../../services/mrExpenseService');
 const crypto = require('crypto');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
 const MrDailyLog = require('../../models/MrDailyLog');
@@ -688,7 +690,7 @@ router.get('/:mrId/expenses', authorize('mr:view'), requireMrScope, async (req, 
     const hasPagination = page !== undefined;
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
-    let query = MrExpense.find(filter).sort({ date: -1 }).populate('approvedBy', 'name');
+    let query = MrExpense.find(filter).sort({ date: -1 }).populate('approvedBy', 'name').populate('reversedBy', 'name');
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     else query = query.limit(Number.parseInt(limit, 10) || 100); // legacy un-paginated behaviour
     const items = await query.lean();
@@ -752,6 +754,40 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requ
     res.json(expense);
   } catch (err) {
     sendInternalError(err, req, res);
+  }
+});
+
+
+router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
+  try {
+    const actorId = String(req.user?.id || req.user?._id || '');
+    const { reason, reference } = req.body || {};
+    const expense = await reverseApprovedMrExpense({
+      expenseId: req.params.expenseId,
+      actorId,
+      reason,
+      reference
+    });
+    await logAction({
+      action: 'MR_EXPENSE_REVERSED',
+      description: 'Approved medical representative expense claim reversed after finance adjustment',
+      details: {
+        expenseId: expense._id,
+        mrId: expense.mrId,
+        amount: expense.amount,
+        reversalReference: expense.reversalReference,
+        reversalReason: expense.reversalReason
+      },
+      req
+    });
+    if (req.io) req.io.emit('medrep_updated', { type: 'expense_reversed', expenseId: expense._id });
+    return res.json(expense);
+  } catch (err) {
+    const status = err.code === 'EXPENSE_REVERSAL_NOT_FOUND' ? 404 :
+      err.code === 'EXPENSE_REVERSAL_MAKER_CHECKER_REQUIRED' ? 403 :
+      ['EXPENSE_REVERSAL_STATE_CONFLICT', 'EXPENSE_REVERSAL_CONCURRENT_UPDATE'].includes(err.code) ? 409 :
+      err.code === 'INVALID_EXPENSE_REVERSAL' ? 400 : 500;
+    return res.status(status).json({ error: err.message || 'Unable to reverse expense claim', code: err.code || 'EXPENSE_REVERSAL_FAILED' });
   }
 });
 
@@ -1471,6 +1507,7 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), requireMrOrganizati
       .limit(parseInt(limit))
       .populate('mrId', 'name code phone')
       .populate('approvedBy', 'name')
+      .populate('reversedBy', 'name')
       .lean();
     res.json(expenses);
   } catch (err) {
