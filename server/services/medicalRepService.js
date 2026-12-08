@@ -369,8 +369,8 @@ async function calculateTourPlanCompliance(mrId, month, year) {
 }
 
 /**
- * Calculates MR-wise Profitability & ROI:
- * Sales Generated - (Commission + Approved Expenses + Sample Costs)
+ * Reports MR invoiced sales and cost-basis completeness. Profit and ROI remain
+ * unavailable until commission policy and all sample/COGS inputs are verified.
  */
 async function calculateMRProfitability(mrId, month, year) {
   const now = new Date();
