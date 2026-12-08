@@ -43,5 +43,6 @@ const medicalRepresentativeSchema = new mongoose.Schema({
   notes:         { type: String, default: '' },
 }, { timestamps: true });
 
+medicalRepresentativeSchema.index({ reportingTo: 1, isActive: 1 });
 medicalRepresentativeSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('MedicalRepresentative', medicalRepresentativeSchema);
