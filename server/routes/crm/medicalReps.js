@@ -1048,7 +1048,7 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
     const Product = require('../../models/Product');
     const { mrId, doctorId, productId, qty, unitCost, date, batchNo = '' } = req.body;
     if (!mrId || !doctorId || !productId || !qty) return res.status(400).json({ error: 'mrId, doctorId, productId, and qty are required' });
-    if (!(await verifyMrAccess(req, mrId))) return res.status(403).json({ error: 'Access denied' });
+    if (!(await verifyMrAccess(req, mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const qtyVal = Math.max(1, Number(qty) || 1);
     const issuance = await withTransaction(async session => {
       await consumeSamplesFromMr({ mrId, sampleDetails: [{ productId, qty: qtyVal, batchNo }], session });
@@ -1998,7 +1998,7 @@ router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), id
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
 
-    if (!(await verifyMrAccess(req, visit.mrId))) {
+    if (!(await verifyMrAccess(req, visit.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied' });
     }
 
