@@ -1,99 +1,137 @@
 const express = require('express');
-const SalesTarget = require('../../models/SalesTarget');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
-const Invoice = require('../../models/Invoice');
 const MrVisit = require('../../models/MrVisit');
 const Doctor = require('../../models/Doctor');
 const { authorize } = require('../../middleware/authorize');
-
-const { calculateCommissionSlabPercent, calculateMrIncentive } = require('../../services/mrIncentiveService');
+const {
+  requireMrOrganizationScope,
+  requireMrQueryScope,
+  requireMrRecordScope
+} = require('../../middleware/requireMrScope');
+const {
+  getMRInvoicedSalesSummary,
+  calculateMRLeaderboard
+} = require('../../services/medicalRepService');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
-// GET /api/mr-incentives/calculate — Calculate MR sales target vs actual achievement & incentive payouts
-router.get('/calculate', authorize('mr:view'), async (req, res) => {
+function parseReportPeriod(req, res) {
+  const now = new Date();
+  const month = req.query.month || (now.getMonth() + 1).toString().padStart(2, '0');
+  const year = Number.parseInt(req.query.year, 10) || now.getFullYear();
+  if (typeof month !== 'string' || !/^(0[1-9]|1[0-2])$/.test(month) ||
+      !Number.isInteger(year) || year < 2000 || year > 2199) {
+    res.status(400).json({ error: 'Invalid report month or year' });
+    return null;
+  }
+  return {
+    month,
+    year,
+    startDate: new Date(year, Number.parseInt(month, 10) - 1, 1, 0, 0, 0, 0),
+    endDate: new Date(year, Number.parseInt(month, 10), 0, 23, 59, 59, 999)
+  };
+}
+
+// GET /api/mr-incentives/calculate — invoice-backed achievement; commission remains unavailable until policy approval.
+router.get('/calculate', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
-    const { month, year, mrId } = req.query;
-    const targetMonth = month ? parseInt(month, 10) : new Date().getMonth() + 1;
-    const targetYear = year ? parseInt(year, 10) : new Date().getFullYear();
-
-    const mrFilter = {};
-    if (mrId) mrFilter._id = { $eq: mrId };
-
+    const period = parseReportPeriod(req, res);
+    if (!period) return;
+    const mrFilter = req.query.mrId ? { _id: { $eq: req.query.mrId } } : { isActive: true };
     const mrs = await MedicalRepresentative.find(mrFilter).lean();
-    const results = [];
+    const mrIds = mrs.map(mr => mr._id);
+    const salesByMr = await getMRInvoicedSalesSummary({
+      mrIds,
+      startDate: period.startDate,
+      endDate: period.endDate
+    });
 
-    for (const mr of mrs) {
-      const calc = await calculateMrIncentive(mr._id, targetYear, targetMonth);
-
-      results.push({
+    const results = mrs.map(mr => {
+      const sales = salesByMr.get(String(mr._id)) || {
+        grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0
+      };
+      const configuredTarget = Number(mr.targetConfig?.sales || mr.monthlyTarget || 0);
+      const targetAmount = configuredTarget > 0 ? configuredTarget : null;
+      return {
         mrId: mr._id,
         mrName: mr.name,
         mrCode: mr.code || 'N/A',
-        headquarter: mr.headquarter || '',
-        month: targetMonth,
-        year: targetYear,
-        targetAmount: calc.targetAmount,
-        actualAchievedAmount: calc.actualAchievedAmount,
-        achievementPercent: calc.achievementPercent,
-        slabCommissionPercent: calc.slabCommissionPercent,
-        incentivePayoutAmount: calc.incentivePayoutAmount
-      });
-    }
+        territory: mr.territory || '',
+        month: Number(period.month),
+        year: period.year,
+        targetAmount,
+        actualAchievedAmount: sales.netInvoicedSales,
+        grossInvoicedSales: sales.grossInvoicedSales,
+        creditNoteValue: sales.creditNoteValue,
+        invoiceCount: sales.invoiceCount,
+        creditNoteCount: sales.creditNoteCount,
+        achievementPercent: targetAmount
+          ? Number(((sales.netInvoicedSales / targetAmount) * 100).toFixed(1))
+          : null,
+        slabCommissionPercent: null,
+        incentivePayoutAmount: null,
+        commissionStatus: 'policy_not_configured'
+      };
+    });
 
-    res.json(results);
+    res.json({
+      month: Number(period.month),
+      year: period.year,
+      salesMetric: 'net_invoiced_sales',
+      commissionPolicyConfigured: false,
+      results
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-// GET /api/mr-incentives/:mrId/scorecard — Real-time MR Performance Scorecard & Metrics
-router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
+// GET /api/mr-incentives/:mrId/scorecard — field coverage and invoice-backed achievement.
+router.get('/:mrId/scorecard', authorize('mr:view'), requireMrRecordScope(MedicalRepresentative, 'mrId', 'Medical representative', '_id'), async (req, res) => {
   try {
-    const { month, year } = req.query;
-    const targetMonth = month ? parseInt(month, 10) : new Date().getMonth() + 1;
-    const targetYear = year ? parseInt(year, 10) : new Date().getFullYear();
-
-    const mr = await MedicalRepresentative.findOne({ _id: { $eq: req.params.mrId } }).lean();
+    const period = parseReportPeriod(req, res);
+    if (!period) return;
+    const mr = await MedicalRepresentative.findById(req.params.mrId).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    const startDate = new Date(targetYear, targetMonth - 1, 1);
-    const endDate = new Date(targetYear, targetMonth, 0, 23, 59, 59);
-
-    const [assignedDoctors, visits, salesInvoices] = await Promise.all([
+    const [assignedDoctors, visits, salesByMr] = await Promise.all([
       Doctor.find({ assignedMrId: { $eq: req.params.mrId } }).lean(),
-      MrVisit.find({ mrId: { $eq: req.params.mrId }, date: { $gte: startDate, $lte: endDate } }).lean(),
-      Invoice.find({
-        type: 'sale',
-        isFinalized: true,
-        date: { $gte: startDate, $lte: endDate },
-        $or: [{ mrId: req.params.mrId }, { assignedMrId: req.params.mrId }]
-      }).lean()
+      MrVisit.find({
+        mrId: { $eq: req.params.mrId },
+        date: { $gte: period.startDate, $lte: period.endDate },
+        status: { $ne: 'cancelled' }
+      }).lean(),
+      getMRInvoicedSalesSummary({
+        mrIds: [req.params.mrId],
+        startDate: period.startDate,
+        endDate: period.endDate
+      })
     ]);
 
     const totalAssignedDoctors = assignedDoctors.length;
-    const uniqueVisitedDoctorIds = new Set(visits.map(v => (v.doctorId || '').toString()));
+    const uniqueVisitedDoctorIds = new Set(visits.map(visit => visit.doctorId).filter(Boolean).map(String));
     const doctorCoveragePercent = totalAssignedDoctors > 0
       ? Number(((uniqueVisitedDoctorIds.size / totalAssignedDoctors) * 100).toFixed(1))
-      : 100;
-
-    const sampleVisitsCount = visits.filter(v => (v.samplesGiven || []).length > 0).length;
+      : 0;
+    const sampleVisitsCount = visits.filter(visit =>
+      (visit.sampleDetails || []).some(sample => Number(sample.qty || 0) > 0) ||
+      (visit.samplesGiven || []).length > 0
+    ).length;
     const sampleConversionPercent = visits.length > 0
       ? Number(((sampleVisitsCount / visits.length) * 100).toFixed(1))
       : 0;
-
-    const actualAchievedSales = salesInvoices.reduce((sum, inv) => sum + (inv.nettTotal || inv.amount || 0), 0);
-    const targetDoc = await SalesTarget.findOne({ mrId: req.params.mrId, month: targetMonth, year: targetYear }).lean();
-    const targetAmount = targetDoc ? targetDoc.targetAmount : 100000;
-    const achievementPercent = targetAmount > 0 ? Number(((actualAchievedSales / targetAmount) * 100).toFixed(1)) : 0;
-    const commissionPercent = calculateCommissionSlabPercent(achievementPercent);
-    const estimatedPayout = Number(((actualAchievedSales * commissionPercent) / 100).toFixed(2));
+    const sales = salesByMr.get(String(req.params.mrId)) || {
+      grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0
+    };
+    const configuredTarget = Number(mr.targetConfig?.sales || mr.monthlyTarget || 0);
+    const targetAmount = configuredTarget > 0 ? configuredTarget : null;
 
     res.json({
       mrId: mr._id,
       mrName: mr.name,
-      month: targetMonth,
-      year: targetYear,
+      month: Number(period.month),
+      year: period.year,
       totalAssignedDoctors,
       uniqueVisitedDoctors: uniqueVisitedDoctorIds.size,
       doctorCoveragePercent,
@@ -101,62 +139,49 @@ router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
       sampleVisitsCount,
       sampleConversionPercent,
       targetAmount,
-      actualAchievedSales,
-      achievementPercent,
-      commissionPercent,
-      estimatedPayout
+      actualAchievedSales: sales.netInvoicedSales,
+      grossInvoicedSales: sales.grossInvoicedSales,
+      creditNoteValue: sales.creditNoteValue,
+      invoiceCount: sales.invoiceCount,
+      creditNoteCount: sales.creditNoteCount,
+      achievementPercent: targetAmount
+        ? Number(((sales.netInvoicedSales / targetAmount) * 100).toFixed(1))
+        : null,
+      commissionPercent: null,
+      estimatedPayout: null,
+      commissionStatus: 'policy_not_configured',
+      salesMetric: 'net_invoiced_sales'
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-// GET /api/mr-incentives/leaderboard — MR Performance Leaderboard Ranking
-router.get('/leaderboard', authorize('mr:view'), async (req, res) => {
+// GET /api/mr-incentives/leaderboard — organisation-level view; only authorised managers may request it.
+router.get('/leaderboard', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
-    const { month, year } = req.query;
-    const targetMonth = month ? parseInt(month, 10) : new Date().getMonth() + 1;
-    const targetYear = year ? parseInt(year, 10) : new Date().getFullYear();
-
-    const mrs = await MedicalRepresentative.find({}).lean();
-    const leaderboard = [];
-
-    for (const mr of mrs) {
-      const startDate = new Date(targetYear, targetMonth - 1, 1);
-      const endDate = new Date(targetYear, targetMonth, 0, 23, 59, 59);
-
-      const [assignedDoctors, visits, salesInvoices] = await Promise.all([
-        Doctor.find({ assignedMrId: mr._id }).lean(),
-        MrVisit.find({ mrId: mr._id, date: { $gte: startDate, $lte: endDate } }).lean(),
-        Invoice.find({ type: 'sale', isFinalized: true, date: { $gte: startDate, $lte: endDate }, $or: [{ mrId: mr._id }, { assignedMrId: mr._id }] }).lean()
-      ]);
-
-      const sales = salesInvoices.reduce((sum, inv) => sum + (inv.nettTotal || inv.amount || 0), 0);
-      const totalAssigned = Math.max(1, assignedDoctors.length);
-      const coverage = Math.min(100, Number(((visits.length / totalAssigned) * 100).toFixed(1)));
-      const compositeScore = Number((sales * 0.7 + coverage * 100 + visits.length * 50).toFixed(0));
-
-      leaderboard.push({
-        mrId: mr._id,
-        mrName: mr.name,
-        headquarter: mr.headquarter || 'HO',
-        totalSales: sales,
-        doctorVisitsCount: visits.length,
-        coveragePercent: coverage,
-        compositeScore
-      });
-    }
-
-    leaderboard.sort((a, b) => b.compositeScore - a.compositeScore);
-    const rankedLeaderboard = leaderboard.map((item, idx) => ({
-      rank: idx + 1,
-      badge: idx === 0 ? '🥇 Gold MR' : idx === 1 ? '🥈 Silver MR' : idx === 2 ? '🥉 Bronze MR' : ' Star Achiever',
-      ...item
+    const period = parseReportPeriod(req, res);
+    if (!period) return;
+    const result = await calculateMRLeaderboard(period.month, period.year);
+    const ranked = result.leaderboard.map((item, index) => ({
+      rank: index + 1,
+      badge: index === 0 ? 'Gold MR' : index === 1 ? 'Silver MR' : index === 2 ? 'Bronze MR' : 'Star Achiever',
+      mrId: item.mrId,
+      mrName: item.name,
+      headquarter: item.territory || 'HO',
+      totalSales: item.totalOrderValue,
+      orderEnquiryValue: item.orderEnquiryValue,
+      doctorVisitsCount: item.totalVisits,
+      geofenceCompliancePct: item.geofenceCompliancePct,
+      targetAmount: item.monthlyTarget,
+      achievementPercent: item.targetAchievementPct,
+      performanceScore: item.performanceScore,
+      commissionStatus: 'policy_not_configured',
+      salesMetric: 'net_invoiced_sales'
     }));
-
-    res.json(rankedLeaderboard);
+    res.json(ranked);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
