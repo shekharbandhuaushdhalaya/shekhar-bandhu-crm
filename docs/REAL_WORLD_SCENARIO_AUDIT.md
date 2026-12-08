@@ -1,3 +1,8 @@
+### Bank statement authority verification gate
+- Every imported bank statement line is visible in a bounded review queue with pending, verified-posted, or exception status.
+- Finance authorities with `payment:create` permission must verify a line against an existing active ledger payment before it is marked posted/reconciled; the reviewer, timestamp, match basis, and notes are retained.
+- Lines not found in the ledger can be marked as exceptions with a substantive reason. This does not create a payment or ledger entry; the normal finance posting workflow remains responsible for posting after party/source-document details and approvals exist.
+- Previously matched legacy lines remain visible for explicit verification. Suggestions remain non-posting and never satisfy the verification gate by themselves.
 ## 2026-12-08 — Finance reconciliation scenario update
 
 Bank reconciliation now has a bounded, suggestion-only review path. It analyses up to 2,000 unmatched/flagged bank lines and 2,000 active ledger payments in deterministic order; a response explicitly reports partial coverage when either side exceeds the cap. Candidate matching is indexed by direction and cents, accepts at most one-cent amount variance, prioritises an exact reference, and otherwise requires the configured date window. Ambiguous candidates are not auto-selected.

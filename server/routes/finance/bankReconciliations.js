@@ -13,7 +13,7 @@ const RECONCILIATION_SCAN_LIMIT = 2000;
 router.get('/', authorize('payment:view'), async (req, res) => {
   try {
     const [bankRows, paymentRows] = await Promise.all([
-      BankStatement.find({ status: { $in: ['unmatched', 'flagged'] } })
+      BankStatement.find({})
         .sort({ transactionDate: 1, _id: 1 })
         .limit(RECONCILIATION_SCAN_LIMIT + 1)
         .lean(),
@@ -26,10 +26,33 @@ router.get('/', authorize('payment:view'), async (req, res) => {
     const hasMoreLedgerPayments = paymentRows.length > RECONCILIATION_SCAN_LIMIT;
     const bankStatements = bankRows.slice(0, RECONCILIATION_SCAN_LIMIT);
     const ledgerPayments = paymentRows.slice(0, RECONCILIATION_SCAN_LIMIT);
-    const result = suggestBankStatementMatches({ bankStatements, ledgerPayments });
+    const reviewQueue = bankStatements.filter(row => row.reviewStatus !== 'verified_posted');
+    const result = suggestBankStatementMatches({ bankStatements: reviewQueue.filter(row => ['unmatched', 'flagged'].includes(row.status)), ledgerPayments });
     const complete = !hasMoreBankLines && !hasMoreLedgerPayments;
     res.json({
-      reconciliationMode: 'suggestion_only_no_ledger_posting',
+      reconciliationMode: 'mandatory_authority_review_no_automatic_ledger_posting',
+      reviewRequired: true,
+      totalStatementEntries: bankStatements.length,
+      pendingReviewCount: reviewQueue.filter(row => row.reviewStatus !== 'exception').length,
+      exceptionCount: reviewQueue.filter(row => row.reviewStatus === 'exception').length,
+      verifiedPostedCount: bankStatements.filter(row => row.reviewStatus === 'verified_posted').length,
+      reviewQueue: reviewQueue.map(row => ({
+        bankStatementId: row._id,
+        transactionDate: row.transactionDate,
+        description: row.description || '',
+        reference: row.reference || '',
+        debit: Number(row.debit || 0),
+        credit: Number(row.credit || 0),
+        balance: Number(row.balance || 0),
+        status: row.status,
+        reviewStatus: row.reviewStatus || 'pending',
+        reviewDecision: row.reviewDecision || '',
+        reviewNotes: row.reviewNotes || '',
+        matchedPaymentId: row.matchedPaymentId || null,
+        reviewedAt: row.reviewedAt || null,
+        reviewedByName: row.reviewedByName || ''
+      })),
+      statementEntries: bankStatements,
       complete,
       warning: complete ? null : 'The scan reached its safety limit; results are partial and must not be treated as a complete reconciliation',
       scanLimit: RECONCILIATION_SCAN_LIMIT,
@@ -59,9 +82,11 @@ router.patch('/:id/match', authorize('payment:create'), idempotency, async (req,
 
     const matched = await withTransaction(async session => {
       const statement = await BankStatement.findOne({
-        _id: req.params.id, status: { $in: ['unmatched', 'flagged'] }
+        _id: req.params.id, status: { $in: ['unmatched', 'flagged', 'matched'] }
       }).session(session);
-      if (!statement) throw Object.assign(new Error('Unmatched bank statement line not found'), { statusCode: 404 });
+      if (!statement) throw Object.assign(new Error('Bank statement line not found'), { statusCode: 404 });
+      if (statement.reviewStatus === 'verified_posted') throw Object.assign(new Error('This bank statement line has already been verified as posted'), { statusCode: 409, code: 'BANK_LINE_ALREADY_VERIFIED' });
+      if (statement.matchedPaymentId && String(statement.matchedPaymentId) !== String(paymentId)) throw Object.assign(new Error('This statement line is already linked to a different ledger payment'), { statusCode: 409, code: 'BANK_LINE_PAYMENT_CONFLICT' });
 
       const payment = await Payment.findOne({ _id: paymentId, status: 'active' }).session(session);
       if (!payment) throw Object.assign(new Error('Active ledger payment not found'), { statusCode: 404 });
@@ -73,7 +98,7 @@ router.patch('/:id/match', authorize('payment:create'), idempotency, async (req,
       );
 
       const priorMatch = await BankStatement.findOne({
-        matchedPaymentId: payment._id, status: 'matched'
+        matchedPaymentId: payment._id, status: 'matched', _id: { $ne: statement._id }
       }).session(session).lean();
       if (priorMatch) throw Object.assign(
         new Error('This payment is already reconciled to another bank statement line'),
@@ -81,11 +106,13 @@ router.patch('/:id/match', authorize('payment:create'), idempotency, async (req,
       );
 
       const updated = await BankStatement.findOneAndUpdate(
-        { _id: statement._id, status: { $in: ['unmatched', 'flagged'] }, matchedPaymentId: null },
+        { _id: statement._id, status: { $in: ['unmatched', 'flagged', 'matched'] }, matchedPaymentId: statement.matchedPaymentId || null, reviewStatus: { $ne: 'verified_posted' } },
         { $set: {
           status: 'matched', matchedPaymentId: payment._id,
           matchedByUserId: actorId, matchedByName: actorName,
-          matchedAt: new Date(), matchBasis, matchNotes: reviewNotes
+          matchedAt: new Date(), matchBasis, matchNotes: reviewNotes,
+          reviewStatus: 'verified_posted', reviewDecision: 'posted_in_ledger',
+          reviewNotes, reviewedAt: new Date(), reviewedByUserId: actorId, reviewedByName: actorName
         } },
         { new: true, runValidators: true, session }
       );
@@ -107,6 +134,50 @@ router.patch('/:id/match', authorize('payment:create'), idempotency, async (req,
     }
     const status = err.statusCode || 400;
     return res.status(status).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
+  }
+});
+
+ 
+// Record an authority review for a statement line that is not present in the ledger.
+// This deliberately creates no Payment/LedgerEntry: the normal finance posting workflow
+// must create the underlying accounting record after party and source-document details exist.
+router.patch('/:id/review', authorize('payment:create'), idempotency, async (req, res) => {
+  try {
+    const decision = String(req.body?.decision || '').trim();
+    const reviewNotes = String(req.body?.reviewNotes || '').trim();
+    const actorId = req.user?.id || req.user?._id;
+    const actorName = req.user?.name || req.user?.email;
+    if (decision !== 'not_posted' || reviewNotes.length < 10 || !actorId || !actorName) {
+      return res.status(400).json({
+        error: 'A not_posted decision, at least 10 characters of review notes and authenticated finance authority identity are required',
+        code: 'BANK_STATEMENT_REVIEW_EVIDENCE_REQUIRED'
+      });
+    }
+    const reviewed = await withTransaction(async session => {
+      const statement = await BankStatement.findOne({
+        _id: req.params.id,
+        reviewStatus: { $ne: 'verified_posted' }
+      }).session(session);
+      if (!statement) throw Object.assign(new Error('Unverified bank statement line not found'), { statusCode: 404 });
+      const updated = await BankStatement.findOneAndUpdate(
+        { _id: statement._id, reviewStatus: { $ne: 'verified_posted' } },
+        { $set: {
+          status: 'flagged',
+          reviewStatus: 'exception',
+          reviewDecision: 'not_posted',
+          reviewNotes,
+          reviewedAt: new Date(),
+          reviewedByUserId: actorId,
+          reviewedByName: actorName
+        } },
+        { new: true, runValidators: true, session }
+      );
+      if (!updated) throw Object.assign(new Error('Bank statement line changed during review; reload and retry'), { statusCode: 409, code: 'BANK_STATEMENT_REVIEW_CONFLICT' });
+      return updated;
+    });
+    return res.json(reviewed);
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
   }
 });
 

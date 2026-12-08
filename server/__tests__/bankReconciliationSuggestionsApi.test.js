@@ -83,6 +83,7 @@ describe('Bank reconciliation API', () => {
     expect(bankQuery.limit).toHaveBeenCalledWith(2001);
     expect(paymentQuery.limit).toHaveBeenCalledWith(2001);
     expect(response.body).toMatchObject({
+      reviewRequired: true,
       complete: false,
       scanLimit: 2000,
       totalBankLinesAnalyzed: 2000,
@@ -125,6 +126,11 @@ describe('Bank reconciliation API', () => {
       { $set: expect.objectContaining({
         status: 'matched',
         matchedPaymentId: payment._id,
+        reviewStatus: 'verified_posted',
+        reviewDecision: 'posted_in_ledger',
+        reviewedByUserId: '507f1f77bcf86cd799439099',
+        reviewedByName: 'Finance Reviewer',
+        reviewNotes: 'Verified against bank advice',
         matchedByUserId: '507f1f77bcf86cd799439099',
         matchedByName: 'Finance Reviewer',
         matchBasis: 'reference_amount_direction',
@@ -169,6 +175,47 @@ describe('Bank reconciliation API', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.code).toBe('BANK_MATCH_REVIEW_EVIDENCE_REQUIRED');
+    expect(BankStatement.findOne).not.toHaveBeenCalled();
+  });
+
+
+  test('records an authority-reviewed statement exception without creating a ledger payment', async () => {
+    const statementQuery = sessionQuery(statement);
+    BankStatement.findOne.mockReturnValueOnce(statementQuery);
+    BankStatement.findOneAndUpdate.mockResolvedValue({
+      ...statement,
+      status: 'flagged',
+      reviewStatus: 'exception',
+      reviewDecision: 'not_posted'
+    });
+
+    const response = await request(app)
+      .patch(`/api/bank-reconciliations/${statement._id}/review`)
+      .send({ decision: 'not_posted', reviewNotes: 'Bank charge requires separate finance classification' });
+
+    expect(response.status).toBe(200);
+    expect(BankStatement.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: statement._id, reviewStatus: { $ne: 'verified_posted' } },
+      { $set: expect.objectContaining({
+        status: 'flagged',
+        reviewStatus: 'exception',
+        reviewDecision: 'not_posted',
+        reviewedByUserId: '507f1f77bcf86cd799439099',
+        reviewedByName: 'Finance Reviewer',
+        reviewNotes: 'Bank charge requires separate finance classification'
+      }) },
+      { new: true, runValidators: true, session: { id: 'session-1' } }
+    );
+    expect(Payment.create).not.toHaveBeenCalled();
+  });
+
+  test('requires a substantive review reason for statement exceptions', async () => {
+    const response = await request(app)
+      .patch(`/api/bank-reconciliations/${statement._id}/review`)
+      .send({ decision: 'not_posted', reviewNotes: 'short' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('BANK_STATEMENT_REVIEW_EVIDENCE_REQUIRED');
     expect(BankStatement.findOne).not.toHaveBeenCalled();
   });
 
