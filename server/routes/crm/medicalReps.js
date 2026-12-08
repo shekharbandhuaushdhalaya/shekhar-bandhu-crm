@@ -29,6 +29,22 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
 const router = express.Router();
 
+// Central guard for every route carrying an MR identifier. This closes gaps
+// where an individual attendance/visit/expense handler omitted a local check.
+router.param('mrId', async (req, res, next, mrId) => {
+  try {
+    if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) {
+      return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    }
+    if (!(await verifyMrAccess(req, mrId, MedicalRepresentative))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    return next();
+  } catch (err) {
+    return sendInternalError(err, req, res);
+  }
+});
+
 const { verifyMrAccess } = require('../../utils/medicalRepAccess');
 
 // ─── MR Master CRUD ───
