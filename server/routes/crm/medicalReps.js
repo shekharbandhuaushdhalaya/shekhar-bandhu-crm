@@ -453,20 +453,38 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
     // Visit creation and sample consumption are one transaction. Samples have already
     // left warehouse inventory when they were allocated to the MR field bag; a doctor
     // visit consumes only that field bag and must never touch Product/warehouse stock again.
-    const visit = await withTransaction(async session => {
-      if (requestedQty > 0) {
-        await reserveDoctorMonthlySampleQuota({
-          doctorId: String(doctorObj._id),
-          visitDate,
-          requestedQty,
+    let visit;
+    try {
+      visit = await withTransaction(async session => {
+        if (requestedQty > 0) {
+          await reserveDoctorMonthlySampleQuota({
+            doctorId: String(doctorObj._id),
+            visitDate,
+            requestedQty,
+            monthlyQuota,
+            session
+          });
+          await consumeSamplesFromMr({ mrId: req.params.mrId, sampleDetails: data.sampleDetails, session });
+        }
+        const [created] = await MrVisit.create([data], { session });
+        return created;
+      });
+    } catch (err) {
+      if (err.code === 'SAMPLE_MONTHLY_QUOTA_EXCEEDED' && doctorObj?._id) {
+        const latestDoctor = await Doctor.findById(doctorObj._id).lean();
+        const periodKey = `y${visitDate.getFullYear()}${String(visitDate.getMonth() + 1).padStart(2, '0')}`;
+        const usage = latestDoctor?.sampleQuotaUsage;
+        const alreadyGivenQty = Number(usage?.get?.(periodKey) ?? usage?.[periodKey] ?? 0);
+        return res.status(400).json({
+          error: `Sample monthly quota exceeded for doctor "${data.doctorName}". Monthly limit: ${monthlyQuota} units, Already issued this month: ${alreadyGivenQty} units, Requested: ${requestedQty} units.`,
+          code: err.code,
           monthlyQuota,
-          session
+          alreadyGivenQty,
+          requestedQty
         });
-        await consumeSamplesFromMr({ mrId: req.params.mrId, sampleDetails: data.sampleDetails, session });
       }
-      const [created] = await MrVisit.create([data], { session });
-      return created;
-    });
+      throw err;
+    }
 
     // Check & update Permanent Journey Plan (PJP) adherence if plan exists for MR + date
     try {
