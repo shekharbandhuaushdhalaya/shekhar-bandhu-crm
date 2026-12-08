@@ -2067,7 +2067,8 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
     }
     const ids = [...new Set(doctorIds.map(String))];
     if (ids.some(id => !/^[a-fA-F0-9]{24}$/.test(id))) return res.status(400).json({ error: 'One or more doctor identifiers are invalid' });
-    const doctors = ids.length ? await Doctor.find({ _id: { $in: ids } }).lean() : [];
+    const doctorObjectIds = ids.map(id => new mongoose.Types.ObjectId(id));
+    const doctors = doctorObjectIds.length ? await Doctor.find({ _id: { $in: doctorObjectIds } }).lean() : [];
     if (doctors.length !== ids.length) return res.status(404).json({ error: 'One or more doctors were not found' });
     const invalidDoctor = doctors.find(doctor => doctor.approvalStatus !== 'approved' || doctor.isActive === false);
     if (invalidDoctor) return res.status(409).json({ error: 'Only active, approved doctors can be assigned to an MR', code: 'DOCTOR_APPROVAL_REQUIRED' });
