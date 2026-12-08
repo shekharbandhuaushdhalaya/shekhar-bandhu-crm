@@ -15,8 +15,10 @@ function hashBatchVerificationToken(token) {
 }
 function isBatchEligibleForQr(batch, now) {
   const currentTime = now || new Date();
+  // Generate the BMR label after independent QC signoff. The public verifier
+  // remains NOT_RELEASED until the separate market-release approval is recorded.
   if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' ||
-      !batch.qcApprovedByUser || !batch.qcApprovedAt || !batch.releasedBy || !batch.releasedAt) return false;
+      !batch.qcApprovedByUser || !batch.qcApprovedAt) return false;
   if (batch.batchVerification && batch.batchVerification.revokedAt) return false;
   if (batch.expiryDate && new Date(batch.expiryDate) <= currentTime) return false;
   return true;
