@@ -9,7 +9,7 @@ function readListHandler(file, nextRoute) {
 describe('customer and vendor list query safeguards', () => {
   test('customer search, mode, and pagination are validated and bounded', () => {
     const handler = readListHandler('../routes/sales/customers.js', "// POST /api/customers");
-    expect(handler).toContain("const allowedQueryKeys = new Set(['search', 'page', 'limit', 'mode'])");
+    expect(handler).toContain("const allowedQueryKeys = new Set(['search', 'page', 'limit', 'mode', 'segment'])");
     expect(handler).toContain("code: 'INVALID_CUSTOMER_FILTER'");
     expect(handler).toContain("code: 'INVALID_CUSTOMER_SEARCH'");
     expect(handler).toContain("code: 'INVALID_CUSTOMER_MODE'");
