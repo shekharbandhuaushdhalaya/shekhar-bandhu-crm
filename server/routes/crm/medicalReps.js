@@ -1380,64 +1380,47 @@ router.get('/commission/calculate', authorize('mr:view'), requireMrOrganizationS
     const now = new Date();
     const queryMonth = month || (now.getMonth() + 1).toString().padStart(2, '0');
     const queryYear = parseInt(year, 10) || now.getFullYear();
+    if (!/^(0[1-9]|1[0-2])$/.test(queryMonth) || !Number.isInteger(queryYear) || queryYear < 2000 || queryYear > 2199) {
+      return res.status(400).json({ error: 'Invalid commission report month or year' });
+    }
 
     const startDate = new Date(queryYear, parseInt(queryMonth, 10) - 1, 1);
     const endDate = new Date(queryYear, parseInt(queryMonth, 10), 0, 23, 59, 59, 999);
-
     const mrs = await MedicalRepresentative.find({ isActive: true }).lean();
-    const mrIds = mrs.map(m => m._id);
-
-    const salesData = await MrVisit.aggregate([
-      {
-        $match: {
-          mrId: { $in: mrIds },
-          date: { $gte: startDate, $lte: endDate },
-          orderTaken: true,
-          status: { $ne: 'cancelled' }
-        }
-      },
-      {
-        $group: {
-          _id: '$mrId',
-          totalSales: { $sum: '$orderAmount' }
-        }
-      }
-    ]);
-
-    const salesMap = {};
-    salesData.forEach(item => {
-      if (item._id) {
-        salesMap[item._id.toString()] = item.totalSales;
-      }
-    });
+    const mrIds = mrs.map(mr => mr._id);
+    const salesByMr = await getMRInvoicedSalesSummary({ mrIds, startDate, endDate });
 
     const report = mrs.map(mr => {
-      const sales = salesMap[mr._id] || 0;
-      const target = mr.monthlyTarget || 100000;
-      const achievementPct = target > 0 ? (sales / target) * 100 : 0;
-      
-      let rate = 0.01;
-      if (achievementPct >= 100) rate = 0.05;
-      else if (achievementPct >= 75) rate = 0.025;
-
-      const commission = sales * rate;
-
+      const sales = salesByMr.get(String(mr._id)) || {
+        grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0
+      };
+      const target = Number(mr.targetConfig?.sales || mr.monthlyTarget || 0);
+      const achievementPct = target > 0
+        ? Number(((sales.netInvoicedSales / target) * 100).toFixed(1))
+        : null;
       return {
         mrId: mr._id,
         name: mr.name,
         code: mr.code,
         territory: mr.territory,
-        monthlyTarget: target,
-        actualSales: sales,
-        achievementPct: Number(achievementPct.toFixed(1)),
-        commissionRatePct: rate * 100,
-        calculatedCommission: Number(commission.toFixed(2))
+        monthlyTarget: target > 0 ? target : null,
+        actualSales: sales.netInvoicedSales,
+        grossInvoicedSales: sales.grossInvoicedSales,
+        creditNoteValue: sales.creditNoteValue,
+        invoiceCount: sales.invoiceCount,
+        creditNoteCount: sales.creditNoteCount,
+        achievementPct,
+        commissionRatePct: null,
+        calculatedCommission: null,
+        commissionStatus: 'policy_not_configured'
       };
     });
 
     res.json({
       month: queryMonth,
       year: queryYear,
+      salesMetric: 'net_invoiced_sales',
+      commissionPolicyConfigured: false,
       report
     });
   } catch (err) {
