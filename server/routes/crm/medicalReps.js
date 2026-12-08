@@ -1876,7 +1876,11 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
       sampleToConversionRatio,
       totalSamplesGiven,
       convertedCount,
-      incentivePayout
+      targetAmount: incCalc.targetAmount,
+      actualAchievedAmount: incCalc.actualAchievedAmount,
+      achievementPercent: incCalc.achievementPercent,
+      incentivePayout,
+      commissionStatus: incCalc.commissionStatus || 'policy_not_configured'
     });
   } catch (err) {
     sendInternalError(err, req, res);
