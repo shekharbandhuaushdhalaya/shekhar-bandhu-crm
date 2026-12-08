@@ -2281,8 +2281,13 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}/approve`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-approve-${expenseId}`) }, body: JSON.stringify({ status, rejectionReason }) });
     return res.json();
   }
-  async deleteMrExpense(expenseId: string): Promise<void> {
-    await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-delete-${expenseId}`) } });
+  async deleteMrExpense(expenseId: string, reason: string): Promise<void> {
+    if (reason.trim().length < 10) throw new Error('A cancellation reason of at least 10 characters is required');
+    await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}`, {
+      method: 'DELETE',
+      headers: { 'Idempotency-Key': createMutationKey(`mr-expense-delete-${expenseId}`) },
+      body: JSON.stringify({ reason })
+    });
   }
   async getAllMrExpenses(from?: string, to?: string, status?: string): Promise<MrExpense[]> {
     const params = new URLSearchParams();
