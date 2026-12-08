@@ -118,4 +118,4 @@ MR sample allocation from warehouse lots and subsequent field-bag consumption bo
 
 
 ### Manufacturing raw-material expiry eligibility
-Production availability projections and batch reservations require a known expiry date strictly later than the current time. Plan-reserved lots are revalidated at batch creation; unknown-expiry legacy lots are excluded and require source-document reconciliation before use.
+Production availability projections, plan approval, batch reservations, dispensing and independent dispensing verification require a known expiry date strictly later than the current time. Unknown-expiry legacy lots are excluded and require source-document reconciliation before use.
