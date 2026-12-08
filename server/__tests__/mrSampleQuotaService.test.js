@@ -20,10 +20,10 @@ const DOCTOR_ID = '507f1f77bcf86cd799439011';
 
 describe('MR sample stock movement input integrity', () => {
   test.each([
-    [{ productId: 'not-an-object-id', qty: 1 }],
-    [{ productId: '507f1f77bcf86cd799439011', qty: 0 }],
-    [{ productId: '507f1f77bcf86cd799439011', qty: 1.5 }],
-    [{ productId: '507f1f77bcf86cd799439011', qty: 1, batchNo: 42 }],
+    [[{ productId: 'not-an-object-id', qty: 1 }]],
+    [[{ productId: '507f1f77bcf86cd799439011', qty: 0 }]],
+    [[{ productId: '507f1f77bcf86cd799439011', qty: 1.5 }]],
+    [[{ productId: '507f1f77bcf86cd799439011', qty: 1, batchNo: 42 }]],
   ])('rejects malformed field-bag allocation lines before stock work', async items => {
     await expect(issueSamplesToMr({
       mrId: '507f1f77bcf86cd799439012',
@@ -39,10 +39,10 @@ describe('MR sample stock movement input integrity', () => {
   });
 
   test.each([
-    [{ productId: 'not-an-object-id', qty: 1 }],
-    [{ productId: '507f1f77bcf86cd799439011', qty: 0 }],
-    [{ productId: '507f1f77bcf86cd799439011', qty: 1.25 }],
-    [{ productId: '507f1f77bcf86cd799439011', qty: 1, batchNo: {} }],
+    [[{ productId: 'not-an-object-id', qty: 1 }]],
+    [[{ productId: '507f1f77bcf86cd799439011', qty: 0 }]],
+    [[{ productId: '507f1f77bcf86cd799439011', qty: 1.25 }]],
+    [[{ productId: '507f1f77bcf86cd799439011', qty: 1, batchNo: {} }]],
   ])('rejects malformed visit consumption lines rather than silently skipping them', async sampleDetails => {
     await expect(consumeSamplesFromMr({
       mrId: '507f1f77bcf86cd799439012',

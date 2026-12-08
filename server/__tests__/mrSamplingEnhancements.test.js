@@ -3,7 +3,6 @@ const request = require('supertest');
 const mongoose = require('mongoose');
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
-const Contact = require('../models/Contact');
 const Doctor = require('../models/Doctor');
 const Product = require('../models/Product');
 const MrSampleBag = require('../models/MrSampleBag');
@@ -42,7 +41,6 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
   beforeEach(async () => {
     await MedicalRepresentative.deleteMany({});
     await User.deleteMany({ email: 'suresh@company.com' });
-    await Contact.deleteMany({});
     await Doctor.deleteMany({});
     await Product.deleteMany({});
     await MrSampleBag.deleteMany({});
@@ -142,7 +140,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
     });
 
     // Doctor with category 'B' (Default quota: 5 units/month)
-    const doctor = await Contact.create({
+    const doctor = await Doctor.create({
       name: 'Dr. Category B Doctor',
       category: 'B',
       phone: '9876543211',
@@ -158,6 +156,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
     await MrSampleBag.create({
       mrId: mr._id,
       productId: prod._id,
+      batchNo: 'BATCH-QUOTA-01',
       qty: 20
     });
 
@@ -206,7 +205,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
       sku: 'SKU-QUOTA-CONCURRENT',
       stockLevel: 20
     });
-    await MrSampleBag.create({ mrId: mr._id, productId: product._id, qty: 20 });
+    await MrSampleBag.create({ mrId: mr._id, productId: product._id, batchNo: 'BATCH-QUOTA-CONCURRENT', qty: 20 });
 
     const submitVisit = () => request(app)
       .post(`/api/medical-reps/${mr._id}/visits`)
@@ -230,7 +229,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
   });
 
   it('sends and verifies doctor sample acknowledgment OTP', async () => {
-    const doctor = await Contact.create({
+    const doctor = await Doctor.create({
       name: 'Dr. V. K. Singh',
       phone: '9876500000'
     });
@@ -269,13 +268,13 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
       code: 'MR-201'
     });
 
-    const doc = await Contact.create({
+    const doc = await Doctor.create({
       name: 'Dr. Signature Doctor',
       phone: '9876543222'
     });
 
     const prod = await Product.create({ name: 'Churna', sku: 'SKU-SMP-03', stockLevel: 50 });
-    await MrSampleBag.create({ mrId: mr._id, productId: prod._id, qty: 10 });
+    await MrSampleBag.create({ mrId: mr._id, productId: prod._id, batchNo: 'BATCH-SIGNATURE-01', qty: 10 });
 
     const visitRes = await request(app)
       .post(`/api/medical-reps/${mr._id}/visits`)
