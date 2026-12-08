@@ -721,6 +721,7 @@ export default function DoctorsScreen() {
                 </View>
               </View>
 
+              {isOrgAdmin && (
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <FormField label="City">
