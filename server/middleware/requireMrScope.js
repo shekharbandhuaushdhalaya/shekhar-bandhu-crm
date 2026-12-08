@@ -1,7 +1,7 @@
 const { verifyMrAccess } = require('../utils/medicalRepAccess');
 
 const OBJECT_ID_PATTERN = /^[a-fA-F0-9]{24}$/;
-const ORGANIZATION_ROLES = new Set(['admin', 'manager', 'owner']);
+const ORGANIZATION_ROLES = new Set(['admin', 'owner']);
 
 function canViewOrganizationMrData(user) {
   return Boolean(user && ORGANIZATION_ROLES.has(String(user.role || '').toLowerCase()));
