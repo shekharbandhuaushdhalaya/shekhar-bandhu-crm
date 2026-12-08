@@ -77,24 +77,74 @@ function CustomerDetailModal({
   const canAccessCash = user?.canAccessCash ?? false;
 
   const [customerOrders, setCustomerOrders] = React.useState<any[]>([]);
-  const [loadingOrders, setLoadingOrders] = React.useState(false);
+  const [customerLedger, setCustomerLedger] = React.useState<any>(null);
+  const [customerReturns, setCustomerReturns] = React.useState<any[]>([]);
+  const [loadingCustomer360, setLoadingCustomer360] = React.useState(false);
+  const [customer360Error, setCustomer360Error] = React.useState('');
+  const customer360Request = React.useRef(0);
 
   React.useEffect(() => {
-    if (visible && customer) {
-      const fetchOrders = async () => {
-        setLoadingOrders(true);
-        try {
-          const result = await api.getOrders(1, 100, customer._id);
-          setCustomerOrders(Array.isArray(result) ? result : (result?.data || []));
-        } catch (err) {
-          console.error('Failed to load customer orders:', err);
-        } finally {
-          setLoadingOrders(false);
-        }
-      };
-      fetchOrders();
+    const requestId = ++customer360Request.current;
+    let active = true;
+    if (!visible || !customer) {
+      setCustomerOrders([]);
+      setCustomerLedger(null);
+      setCustomerReturns([]);
+      setCustomer360Error('');
+      setLoadingCustomer360(false);
+      return () => { active = false; };
     }
-  }, [visible, customer]);
+
+    const fetchCustomer360 = async () => {
+      setLoadingCustomer360(true);
+      setCustomer360Error('');
+      const jobs: Promise<any>[] = [
+        api.getOrders(1, 25, customer._id),
+        perm.can('payment:view')
+          ? api.requestJson(`/payments/ledger/Customer/${encodeURIComponent(customer._id)}?page=1&limit=25`)
+          : Promise.resolve(null),
+        perm.can('salesreturn:view')
+          ? api.requestJson(`/sales-returns?customerId=${encodeURIComponent(customer._id)}&page=1&limit=25`)
+          : Promise.resolve(null),
+      ];
+      const results = await Promise.allSettled(jobs);
+      if (!active || requestId !== customer360Request.current) return;
+
+      const failures: string[] = [];
+      if (results[0].status === 'fulfilled') {
+        const result = results[0].value;
+        setCustomerOrders(Array.isArray(result) ? result : (result?.data || []));
+      } else {
+        failures.push('orders');
+      }
+      if (results[1].status === 'fulfilled') {
+        setCustomerLedger(results[1].value);
+      } else {
+        setCustomerLedger(null);
+        failures.push('financial ledger');
+      }
+      if (results[2].status === 'fulfilled') {
+        const result = results[2].value;
+        setCustomerReturns(Array.isArray(result) ? result : (result?.items || []));
+      } else {
+        setCustomerReturns([]);
+        failures.push('sales returns');
+      }
+      setCustomer360Error(failures.length ? `Some customer records could not be loaded: ${failures.join(', ')}. Refresh the customer record and try again.` : '');
+      setLoadingCustomer360(false);
+    };
+
+    void fetchCustomer360().catch(() => {
+      if (active && requestId === customer360Request.current) {
+        setCustomer360Error('Customer activity could not be loaded. Please retry.');
+        setLoadingCustomer360(false);
+      }
+    });
+    return () => {
+      active = false;
+      customer360Request.current += 1;
+    };
+  }, [visible, customer?._id, perm]);
 
   const getOrderStatusColor = (status: string) => {
     switch (status) {
@@ -294,7 +344,7 @@ function CustomerDetailModal({
               <Text style={styles.infoSectionTitle}>Sales Order History</Text>
             </View>
 
-            {loadingOrders ? (
+            {loadingCustomer360 ? (
               <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
             ) : customerOrders.length === 0 ? (
               <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8, fontStyle: 'italic' }}>
@@ -338,6 +388,77 @@ function CustomerDetailModal({
               </View>
             )}
           </View>
+
+          {customer360Error ? (
+            <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, marginTop: 12 }}>{customer360Error}</Text>
+          ) : null}
+
+          {perm.can('payment:view') ? (
+            <View style={{ marginTop: 20 }}>
+              <View style={styles.infoSectionHeader}>
+                <Text style={styles.infoSectionTitle}>Financial Position</Text>
+              </View>
+              {loadingCustomer360 ? (
+                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+              ) : customerLedger ? (
+                <View style={{ backgroundColor: colors.bg.secondary, borderRadius: 10, padding: 14, marginTop: 8, gap: 8 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Opening balance</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>₹{Number(customerLedger.openingBalance || 0).toLocaleString('en-IN')}</Text>
+                  </View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Finalized invoices (debit)</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>₹{Number(customerLedger.periodDebit || 0).toLocaleString('en-IN')}</Text>
+                  </View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Receipts / credits</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '700' }}>₹{Number(customerLedger.periodCredit || 0).toLocaleString('en-IN')}</Text>
+                  </View>
+                  <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' }}>Closing balance</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' }}>₹{Number(customerLedger.closingBalance || 0).toLocaleString('en-IN')}</Text>
+                  </View>
+                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>Read-only posted ledger. Cash entries follow the user's existing cash-access permission.</Text>
+                  {(customerLedger.entries || []).slice(-8).reverse().map((entry: any) => (
+                    <View key={entry.id} style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 7, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{entry.documentType} · {entry.documentNo || '—'}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{entry.date ? new Date(entry.date).toLocaleDateString() : 'Date unavailable'}</Text>
+                      </View>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>₹{Number(entry.debit || entry.credit || 0).toLocaleString('en-IN')}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8 }}>Financial ledger is unavailable or has no posted activity.</Text>
+              )}
+            </View>
+          ) : null}
+
+          {perm.can('salesreturn:view') ? (
+            <View style={{ marginTop: 20 }}>
+              <View style={styles.infoSectionHeader}>
+                <Text style={styles.infoSectionTitle}>Sales Return History</Text>
+              </View>
+              {loadingCustomer360 ? (
+                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+              ) : customerReturns.length === 0 ? (
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8, fontStyle: 'italic' }}>No sales returns found for this customer.</Text>
+              ) : (
+                <View style={{ gap: 8, marginTop: 8 }}>
+                  {customerReturns.map((row: any) => (
+                    <View key={row._id} style={{ backgroundColor: colors.bg.secondary, borderRadius: 8, padding: 12, flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{row.returnNo || `Return ${String(row._id || '').slice(-8).toUpperCase()}`}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{row.createdAt ? new Date(row.createdAt).toLocaleDateString() : 'Date unavailable'}</Text>
+                      </View>
+                      <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '800' }}>{String(row.status || 'unknown').toUpperCase()}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          ) : null}
 
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: 16 }}>
             <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
