@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Status date:** 2026-12-08  
-**Current milestone:** Phase 1 real-world hardening in progress on `audit/production-readiness`; MR quota and record self-scope fixes added; latest CI revalidation pending; operational acceptance gates remain
+**Current milestone:** Phase 1 real-world hardening in progress on `audit/production-readiness`; MR sample movements now enforce released batch/recall controls and preserve handover batch splits; BMR QR is issued after QC signoff while public verification remains gated on market release; latest CI revalidation pending
 
 ## Project objective
 
@@ -15,7 +15,7 @@ The complete project is now organised into three business-outcome phases. The au
 | Master phase | Focus | Current status |
 |---|---|---|
 | 1 — Business Operations Foundation | CRM, MR field operations, sales, procurement, inventory, dispatch, finance and operational controls | **In progress** — MR self-scope and sample quota/cost integrity fixes are committed; sample return/reversal, cross-domain scenario and staging acceptance evidence remain |
-| 2 — Manufacturing, Quality and Traceability | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Partially implemented** — QR traceability exists; end-to-end lifecycle validation remains |
+| 2 — Manufacturing, Quality and Traceability | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Partially implemented** — BMR QR label is generated after independent QC signoff; public verification remains `NOT_RELEASED` until separate market release; end-to-end lifecycle validation remains |
 | 3 — Intelligence, Automation and Production Readiness | Management analytics, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | **Later phase** — engineering foundations exist; complete operational evidence remains |
 
 The historical engineering milestones (application reliability, security/correctness, and repository operations work) remain recorded in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). They are groundwork and verification history; they do not replace the master business-outcome phases.
@@ -28,7 +28,7 @@ A new end-to-end review is underway in [`docs/REAL_WORLD_SCENARIO_AUDIT.md`](doc
 
 ## Phase 1 implementation summary
 
-The latest MR hardening pass closes two additional gaps: direct MR-to-doctor sample issuance now reserves the doctor's monthly quota transactionally and no longer trusts caller-supplied or selling-price-derived sample cost; MR master detail/update/deactivation endpoints now enforce self-scope. Configured zero quotas are respected, and direct sample quantities must be positive whole units. Regression tests cover these controls. Phase 1 is not yet marked complete because batch-aware MR sample returns/recalls, approved-expense reversals, source-batch cost propagation, operator resolution of ambiguous idempotent outcomes, broader sales-to-dispatch-to-collection reconciliation and staging/field UAT remain open.
+The latest MR hardening pass closes additional gaps: direct MR-to-doctor sample issuance reserves the doctor's monthly quota transactionally and does not trust caller-supplied or selling-price-derived sample cost; MR master detail/update/deactivation endpoints enforce self-scope; all sample movement lines require valid positive whole-unit quantities; only released, batch-identified stock can enter MR bags; recalled batches are blocked from doctor handover; and visit/issuance records retain the actual batch split. Configured zero quotas are respected. Regression tests cover these controls. Phase 1 is not yet marked complete because batch-aware MR sample returns/recalls, approved-expense reversals, source-batch cost propagation, operator resolution of ambiguous idempotent outcomes, broader sales-to-dispatch-to-collection reconciliation and staging/field UAT remain open.
 
 
 ### Reliability and request lifecycle
@@ -63,7 +63,7 @@ These remain visible in the audit and are not represented as completed:
 
 ## Manufacturing traceability requirement
 
-**Implemented on this branch; staging acceptance remains pending.** A firm-and-batch-scoped QR is issued after finished-product QC approval and separate independent market release. The QR label is embedded in the BMR print/export. Scanning opens the public verification page with the consumer-approved medicine details, batch number, manufacturing/expiry dates and manufacturer information. Expired, recalled and revoked batches do not show as verified. The raw token is not stored in the database; only its hash is persisted. See [`docs/BATCH_QR_TRACEABILITY.md`](docs/BATCH_QR_TRACEABILITY.md). The independent market-release gate is intentionally stricter than QC signoff alone.
+**Implemented on this branch; staging acceptance remains pending.** After finished-product QC approval, opening or printing the BMR generates a firm-and-batch-scoped QR label. Before separate independent market release, public scans return `NOT_RELEASED`; after release, the same QR verifies the batch. The QR label is embedded in the BMR print/export. Scanning opens the public verification page with the consumer-approved medicine details, batch number, manufacturing/expiry dates and manufacturer information. Expired, recalled and revoked batches do not show as verified. The raw token is not stored in the database; only its hash is persisted. See [`docs/BATCH_QR_TRACEABILITY.md`](docs/BATCH_QR_TRACEABILITY.md). The independent market-release gate is intentionally stricter than QC signoff alone.
 
 ## Phase 2 completion evidence
 
