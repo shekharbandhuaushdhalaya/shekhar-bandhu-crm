@@ -333,3 +333,17 @@ A scenario is complete only when:
 **Migration/legacy handling:** Existing return records without source-lot evidence remain non-releasable through this path. They require a controlled physical/source-document reconciliation; no batch or expiry data may be inferred from a text label.
 
 **Verification required:** Add regression tests for missing lineage, missing/expired expiry, unreleased source, incomplete production release and valid lineage preservation. Run backend lint/Jest, frontend checks, CodeQL and dependency/secret scans on the exact phase commit. Staging UAT must verify original lot and expiry remain visible after return, quarantine, QC disposition and subsequent stock selection.
+
+
+## Phase 1 — new finding RWA-015: unsupported sales-return resolutions
+
+**Severity:** High — customer credit and fulfilment correctness.
+
+**Observed discrepancy:** The SalesReturn model allowed `replacement` and `refund` resolutions, but the posting service only created a credit note for `credit_note`. A `replacement` return could therefore be posted without generating or linking a replacement Sales Order. A cash/bank refund was also intentionally unsupported and must not be confused with reversing an erroneous receipt.
+
+**Change made on `project/production-readiness`:**
+- Reject replacement resolution at draft creation and again at posting, until a separately approved replacement Sales Order and its fulfilment linkage are implemented.
+- Keep refund resolution blocked and explicitly direct it to a dedicated authorised refund-payment workflow.
+- Add regression tests to prevent either unsupported path from being silently recorded as completed.
+
+**Remaining:** Implement replacement-order linkage and authorised refund execution/reconciliation as separate controlled workflows; do not treat this guard as completion of those workflows.

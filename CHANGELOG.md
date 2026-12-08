@@ -1,3 +1,10 @@
+## 2026-12-08 — Phase 1: reject unsupported sales-return resolutions
+
+- Sales returns no longer accept `replacement` as a completed resolution until an explicitly linked and approved replacement Sales Order workflow exists.
+- The same guard is enforced again when posting older or manually-created drafts, preventing silent return posting without the promised replacement fulfilment.
+- Cash/bank refunds remain explicitly separate from payment reversal and require a dedicated authorised refund workflow.
+- Added service-level regression tests for both unsupported resolutions.
+
 ## 2026-12-08 — Phase 1: preserve sales-return source-lot lineage
 
 - Snapshot the original inventory-entry reference, production batch, manufacturing unit, manufacture/expiry dates, market-release state and purchase-rate basis on returned lines.

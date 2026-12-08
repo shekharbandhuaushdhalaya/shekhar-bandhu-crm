@@ -1,4 +1,4 @@
-const { deriveReturnPricing } = require('../services/salesReturnService');
+const { deriveReturnPricing, createSalesReturn } = require('../services/salesReturnService');
 
 describe('Sales Return pricing and quantity safeguards', () => {
   const original = [{
@@ -25,5 +25,24 @@ describe('Sales Return pricing and quantity safeguards', () => {
     expect(() => deriveReturnPricing(original, [{
       productId: 'product-2', batchNo: 'B-OTHER', packing: 1, vendorId: 'vendor-1', qty: 1
     }])).toThrow('was not dispatched on the original Challan');
+  });
+});
+
+
+describe('Sales Return resolution safety', () => {
+  const actor = { id: '507f1f77bcf86cd799439011', name: 'Finance Operator' };
+  const validRequest = {
+    challanId: '507f1f77bcf86cd799439012',
+    items: [{ productId: '507f1f77bcf86cd799439013', qty: 1 }]
+  };
+
+  test('does not silently record replacement without a linked replacement order', async () => {
+    await expect(createSalesReturn({ ...validRequest, resolution: 'replacement' }, actor))
+      .rejects.toMatchObject({ code: 'REPLACEMENT_WORKFLOW_REQUIRED' });
+  });
+
+  test('does not treat payment reversal as a customer cash refund', async () => {
+    await expect(createSalesReturn({ ...validRequest, resolution: 'refund' }, actor))
+      .rejects.toMatchObject({ code: 'REFUND_WORKFLOW_REQUIRED' });
   });
 });

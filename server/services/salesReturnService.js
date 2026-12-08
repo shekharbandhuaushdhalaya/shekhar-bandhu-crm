@@ -159,7 +159,10 @@ async function createSalesReturn(data, actor = {}) {
   if (!data.items?.length) throw err('RETURN_ITEMS_REQUIRED', 'At least one returned line is required');
   if (typeof data.challanId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(data.challanId)) throw err('ORIGINAL_CHALLAN_REQUIRED', 'A valid posted Sale Challan identifier is required');
   if (data.resolution === 'refund') {
-    throw err('REFUND_WORKFLOW_REQUIRED', 'Cash/bank refunds must be handled through a dedicated authorized refund payment workflow; use a credit note or replacement return here');
+    throw err('REFUND_WORKFLOW_REQUIRED', 'Cash/bank refunds must be handled through a dedicated authorized refund payment workflow; use a credit note or no-financial-adjustment return here');
+  }
+  if (data.resolution === 'replacement') {
+    throw err('REPLACEMENT_WORKFLOW_REQUIRED', 'Replacement fulfilment is not implemented in the return lifecycle; create a separately approved replacement Sales Order and link it to the return');
   }
   const challan = await Challan.findOne({ _id: { $eq: data.challanId }, challanType: { $eq: 'sale' }, status: { $eq: 'finalized' }, inventoryPostingStatus: { $eq: 'posted' } }).lean();
   if (!challan) throw err('ORIGINAL_CHALLAN_REQUIRED', 'Original posted Sale Challan not found');
@@ -241,6 +244,7 @@ async function postSalesReturn(returnId, actor = {}) {
       throw err('RETURN_POST_MAKER_CHECKER_REQUIRED', 'The person who created the return draft cannot independently post it');
     }
     if (ret.resolution === 'refund') throw err('REFUND_WORKFLOW_REQUIRED', 'Refund returns require the dedicated refund-payment workflow');
+    if (ret.resolution === 'replacement') throw err('REPLACEMENT_WORKFLOW_REQUIRED', 'Replacement returns require a separately approved replacement Sales Order');
     const [challan, customer, warehouse] = await Promise.all([
       Challan.findOne({ _id: ret.challanId, challanType: 'sale', status: 'finalized', inventoryPostingStatus: 'posted' }).session(session),
       Customer.findById(ret.customerId).session(session),
