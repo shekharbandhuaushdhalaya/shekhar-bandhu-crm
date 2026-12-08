@@ -24,7 +24,7 @@ Queue query parameters:
 - `limit`: positive integer, default 25, maximum 100.
 - `search`: optional bounded search across return number and batch number.
 
-Disposition body for witnessed destruction (for warehouse re-entry use `outcome: returned_to_warehouse` and `method: independent_qc_reinspection`):
+Disposition body for witnessed destruction:
 
 ```json
 {
@@ -43,3 +43,6 @@ Disposition body for witnessed destruction (for warehouse re-entry use `outcome:
 - Legacy field-bag quantities without a complete source-allocation breakdown remain blocked from reusable returns and require controlled physical/source-document reconciliation. The current return workflow still does not reintroduce any returned sample to warehouse stock; independent quality reinspection and a controlled receipt against the original lot are separate acceptance requirements.
 - Expired, recalled or damaged product handling must also follow the organisation's approved quality, recall and waste-disposal procedures. This software workflow is not a compliance certification.
 - Production use requires the organisation's quality owner to approve the destruction SOP and verify evidence retention in staging.
+
+
+For a sealed return that passes independent reinspection, submit `outcome: returned_to_warehouse` and `method: independent_qc_reinspection` with the same witness and evidence fields. The system posts the receipt against the original stock entry and warehouse; it does not create a new batch or infer a missing source lot.

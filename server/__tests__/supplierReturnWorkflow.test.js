@@ -112,7 +112,6 @@ describe('Supplier return lifecycle', () => {
 
     const response = await request(app)
       .post('/api/purchase-orders/grn/grn-accepted-1/supplier-returns')
-      .set('Idempotency-Key', 'supplier-return-accepted-request-1')
       .send({ itemIndex: 0, qty: 2, returnType: 'accepted_stock', resolutionType: 'return_to_supplier',
         reason: 'Defect found after release; supplier agreed to take back.' });
 
@@ -150,7 +149,6 @@ describe('Supplier return lifecycle', () => {
 
     const response = await request(app)
       .patch('/api/purchase-orders/supplier-returns/return-accepted-1/dispatch')
-      .set('Idempotency-Key', 'supplier-return-accepted-dispatch-1')
       .send({ dispatchRef: 'LR-SR-1' });
 
     expect(response.status).toBe(200);
@@ -189,7 +187,6 @@ describe('Supplier return lifecycle', () => {
 
     const response = await request(app)
       .patch('/api/purchase-orders/supplier-returns/return-accepted-raw-1/dispatch')
-      .set('Idempotency-Key', 'supplier-return-accepted-raw-dispatch-1')
       .send({ dispatchRef: 'RAW-LR-1' });
 
     expect(response.status).toBe(200);

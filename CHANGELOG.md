@@ -1,5 +1,13 @@
 ## 2026-12-08 — Phase 1: accepted-stock supplier returns
 
+- GRN items retain the exact inventory-entry or raw-material-entry ID created by the receipt.
+- Supplier returns now distinguish rejected quantities (not inwarded) from accepted stock later returned after QC release.
+- Accepted-stock return requests require a verified GRN, exact source entry, current QC approval, valid expiry and available quantity; finished products also require market release and no recall.
+- Physical dispatch atomically reduces the exact source entry and aggregate product stock where applicable, writes an OUT ledger movement, respects raw-material production reservations, and marks the supplier return dispatched. Dispatch eligibility is rechecked inside the transaction.
+- Regression tests cover accepted-stock request creation and finished/raw-material dispatch; full CI rerun is pending.
+
+## 2026-12-08 — Phase 1: accepted-stock supplier returns
+
 - GRN lines now retain the exact raw-material or finished-product inventory entry created at receipt.
 - Supplier returns distinguish rejected quantities (never inwarded) from accepted stock (already in inventory).
 - Accepted-stock return requests require the original lot to remain QC-approved, unexpired and, for finished products, market-released and not recalled. Raw-material reservations are respected.

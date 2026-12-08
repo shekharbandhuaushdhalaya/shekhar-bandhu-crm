@@ -676,7 +676,7 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempot
     if (!dispatched) return res.status(409).json({ error: 'Supplier return changed before dispatch was recorded', code: 'SUPPLIER_RETURN_DISPATCH_CONFLICT' });
     await logAction({ action: 'SUPPLIER_RETURN_DISPATCHED', description: 'Supplier return ' + dispatched.returnNo + ' dispatched', details: { supplierReturnId: dispatched._id, dispatchRef: ref }, req });
     return res.json(dispatched);
-  } catch (err) { return res.status(400).json({ error: err.message }); }
+  } catch (err) { return res.status(err.statusCode || 400).json({ error: err.message, code: err.code }); }
 });
 router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), idempotency, async (req, res) => {
   try {

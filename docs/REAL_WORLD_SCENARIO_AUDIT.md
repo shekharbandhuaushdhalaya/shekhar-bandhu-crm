@@ -383,4 +383,4 @@ A scenario is complete only when:
 
 **Change made on `project/production-readiness`:** GRN lines now persist the exact source inventory entry. Supplier returns identify whether the quantity is rejected (not inwarded) or accepted stock. Accepted-stock dispatch revalidates source QC, expiry, recall/market-release and available quantity, then atomically decrements the exact source entry and product balance (or raw-material entry), posts the corresponding OUT ledger movement and records dispatch evidence. The rejected-quantity path remains non-stock-moving.
 
-**Verification:** Regression coverage checks accepted finished-goods dispatch and exact stock-ledger movement. Raw-material accepted-stock dispatch and staging supplier-handover rehearsal remain additional acceptance checks.
+**Verification:** Regression coverage checks accepted finished-goods and raw-material dispatch, reservation protection and exact stock-ledger movement. Full CI rerun and staging supplier-handover rehearsal remain acceptance checks.
