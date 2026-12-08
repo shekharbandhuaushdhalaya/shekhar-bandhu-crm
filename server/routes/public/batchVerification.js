@@ -33,7 +33,10 @@ router.get('/:token', async (req, res) => {
     } else if (recall) {
       verificationStatus = 'RECALLED';
       message = 'A recall record exists for this batch. Do not use; contact the manufacturer.';
-    } else if (batch.expiryDate && new Date(batch.expiryDate) <= now) {
+    } else if (!batch.expiryDate || !Number.isFinite(new Date(batch.expiryDate).getTime())) {
+      verificationStatus = 'EXPIRY_UNKNOWN';
+      message = 'The batch has no valid recorded expiry date. Do not use this medicine until the manufacturer confirms its status.';
+    } else if (new Date(batch.expiryDate) <= now) {
       verificationStatus = 'EXPIRED';
       message = 'The recorded expiry date has passed. Do not use this medicine.';
     } else if (batch.status === 'completed' && batch.qcStatus === 'approved' &&
