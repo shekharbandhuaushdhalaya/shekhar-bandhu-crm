@@ -43,7 +43,9 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
     app = express();
     app.use(express.json());
     app.use((req, res, next) => {
-      req.user = { id: '507f1f77bcf86cd799439011', name: 'Test Manager', role: 'admin' };
+      req.user = req.headers['x-test-mr'] === 'true'
+        ? { id: '507f1f77bcf86cd799439012', name: 'Test MR', role: 'medical_rep', mrId: '507f1f77bcf86cd799439013' }
+        : { id: '507f1f77bcf86cd799439011', name: 'Test Manager', role: 'admin' };
       next();
     });
     app.use('/api/doctors', doctorsRouter);
@@ -55,6 +57,18 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
   beforeEach(() => {
     jest.clearAllMocks();
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
+  });
+
+  test('MR master detail, update and deactivation routes deny another representative record', async () => {
+    const targetMrId = '507f1f77bcf86cd799439033';
+    const getRes = await request(app).get(`/api/medical-reps/${targetMrId}`).set('x-test-mr', 'true');
+    const putRes = await request(app).put(`/api/medical-reps/${targetMrId}`).set('x-test-mr', 'true').send({ territory: 'Other territory' });
+    const deleteRes = await request(app).delete(`/api/medical-reps/${targetMrId}`).set('x-test-mr', 'true');
+
+    expect(getRes.status).toBe(403);
+    expect(putRes.status).toBe(403);
+    expect(deleteRes.status).toBe(403);
+    expect(MedicalRepresentative.findById).not.toHaveBeenCalled();
   });
 
   describe('3a. Sample Issuance Log', () => {
