@@ -1,15 +1,176 @@
 const MrSampleBag = require('../models/MrSampleBag');
+const Doctor = require('../models/Doctor');
+const MrVisit = require('../models/MrVisit');
 const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
 const Warehouse = require('../models/Warehouse');
 const StockLedger = require('../models/StockLedger');
+const Recall = require('../models/Recall');
+const MrSampleReturn = require('../models/MrSampleReturn');
+const User = require('../models/User');
+const UserFirm = require('../models/UserFirm');
+const MrSampleIssuance = require('../models/MrSampleIssuance');
 const { withTransaction } = require('../utils/withTransaction');
 
 function sampleError(code, message) { const e = new Error(message); e.code = code; return e; }
 
+function getInventoryEntryUnitCostPerBox(entry) {
+  const rate = Number(entry?.purchaseRate);
+  const packing = Number(entry?.packing);
+  if (!Number.isFinite(rate) || rate <= 0) return null;
+  if (entry.purchaseRateBasis === 'per_box') return rate;
+  if (entry.purchaseRateBasis === 'per_piece' && Number.isFinite(packing) && packing > 0) return rate * packing;
+  return null;
+}
+
+function mergeBagUnitCost({ previousQty, previousUnitCostPerBox, previousCostStatus, incomingQty, incomingUnitCostPerBox }) {
+  const oldQty = Number(previousQty || 0);
+  const addQty = Number(incomingQty || 0);
+  const incomingCost = Number(incomingUnitCostPerBox || 0);
+  if (!Number.isInteger(addQty) || addQty < 1) return { unitCostPerBox: 0, costStatus: 'missing' };
+  if (oldQty <= 0) {
+    return incomingCost > 0
+      ? { unitCostPerBox: incomingCost, costStatus: 'verified' }
+      : { unitCostPerBox: 0, costStatus: 'missing' };
+  }
+  if (previousCostStatus === 'verified' && Number(previousUnitCostPerBox) > 0 && incomingCost > 0) {
+    return {
+      unitCostPerBox: Number(((oldQty * Number(previousUnitCostPerBox) + addQty * incomingCost) / (oldQty + addQty)).toFixed(6)),
+      costStatus: 'verified'
+    };
+  }
+  return { unitCostPerBox: 0, costStatus: 'missing' };
+}
+
+function calculateWeightedSampleCost(allocations) {
+  if (!Array.isArray(allocations) || allocations.length === 0 ||
+      allocations.some(item => item.costStatus !== 'verified' || !Number.isFinite(Number(item.unitCostPerBox)) || Number(item.unitCostPerBox) <= 0 ||
+        !Number.isInteger(Number(item.qty)) || Number(item.qty) < 1)) {
+    return { unitCost: 0, costStatus: 'missing' };
+  }
+  const totalQty = allocations.reduce((sum, item) => sum + Number(item.qty), 0);
+  if (!totalQty) return { unitCost: 0, costStatus: 'missing' };
+  const totalCost = allocations.reduce((sum, item) => sum + (Number(item.qty) * Number(item.unitCostPerBox)), 0);
+  return { unitCost: Number((totalCost / totalQty).toFixed(6)), costStatus: 'verified' };
+}
+
+async function recordMrSampleIssuances({ mrId, doctorId, visitId = null, date = new Date(), allocations, session }) {
+  const isObjectId = value => typeof value === 'string' && /^[a-fA-F0-9]{24}$/.test(value);
+  if (!isObjectId(String(mrId)) || !isObjectId(String(doctorId)) ||
+      (visitId !== null && !isObjectId(String(visitId))) ||
+      !(date instanceof Date) || Number.isNaN(date.getTime()) ||
+      !Array.isArray(allocations) || allocations.length === 0 || !session) {
+    throw sampleError('INVALID_SAMPLE_ISSUANCE_COST_RECORD', 'Valid MR, doctor, optional visit, date, batch allocations and transaction are required');
+  }
+  const groups = new Map();
+  for (const item of allocations) {
+    if (!isObjectId(String(item?.productId)) || typeof item?.batchNo !== 'string' ||
+        !Number.isInteger(Number(item?.qty)) || Number(item.qty) < 1) {
+      throw sampleError('INVALID_SAMPLE_ISSUANCE_COST_LINE', 'Every sample cost allocation requires a valid product, batch and positive whole-unit quantity');
+    }
+    const productId = String(item.productId);
+    if (!groups.has(productId)) groups.set(productId, []);
+    groups.get(productId).push(item);
+  }
+  const records = [];
+  for (const [productId, productAllocations] of groups) {
+    const qty = productAllocations.reduce((sum, item) => sum + Number(item.qty), 0);
+    const cost = calculateWeightedSampleCost(productAllocations);
+    const batchAllocations = productAllocations.map(item => ({
+      batchNo: item.batchNo,
+      qty: Number(item.qty),
+      unitCostPerBox: item.costStatus === 'verified' ? Number(item.unitCostPerBox) : 0,
+      costStatus: item.costStatus === 'verified' ? 'verified' : 'missing'
+    }));
+    const [record] = await MrSampleIssuance.create([{
+      mrId,
+      doctorId,
+      visitId,
+      productId,
+      qty,
+      unitCost: cost.unitCost,
+      costStatus: cost.costStatus,
+      batchAllocations,
+      date
+    }], { session });
+    records.push(record);
+  }
+  return records;
+}
+
+
+async function reserveDoctorMonthlySampleQuota({ doctorId, doctorName = '', visitDate, requestedQty, monthlyQuota, session }) {
+  if (typeof doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(doctorId) ||
+      !(visitDate instanceof Date) || Number.isNaN(visitDate.getTime()) ||
+      !Number.isFinite(requestedQty) || requestedQty <= 0 ||
+      !Number.isFinite(monthlyQuota) || monthlyQuota < 0 || !session) {
+    throw sampleError('INVALID_SAMPLE_QUOTA_RESERVATION', 'Valid doctor, visit date, sample quantity, quota and transaction session are required');
+  }
+
+  if (requestedQty > monthlyQuota) {
+    throw sampleError('SAMPLE_MONTHLY_QUOTA_EXCEEDED', 'The doctor monthly sample quota would be exceeded; no samples were consumed');
+  }
+
+  const periodKey = `y${visitDate.getFullYear()}${String(visitDate.getMonth() + 1).padStart(2, '0')}`;
+  const usagePath = `sampleQuotaUsage.${periodKey}`;
+  const doctorUsage = await Doctor.findById(doctorId).select(usagePath).session(session).lean();
+  if (!doctorUsage) throw sampleError('SAMPLE_DOCTOR_NOT_FOUND', 'Doctor record not found for monthly sample quota reservation');
+
+  const existingUsage = doctorUsage.sampleQuotaUsage?.get?.(periodKey) ?? doctorUsage.sampleQuotaUsage?.[periodKey];
+  if (existingUsage === undefined || existingUsage === null) {
+    const startOfMonth = new Date(visitDate.getFullYear(), visitDate.getMonth(), 1);
+    const startOfNextMonth = new Date(visitDate.getFullYear(), visitDate.getMonth() + 1, 1);
+    const legacyFilter = {
+      date: { $gte: startOfMonth, $lt: startOfNextMonth },
+      $or: [
+        { doctorId: { $eq: doctorId } },
+        ...(typeof doctorName === 'string' && doctorName.trim()
+          ? [{ doctorName: { $eq: doctorName.trim() } }]
+          : [])
+      ]
+    };
+    const legacyVisits = await MrVisit.find(legacyFilter).select('sampleDetails').session(session).lean();
+    const legacyUsedQty = legacyVisits.reduce((total, visit) =>
+      total + (visit.sampleDetails || []).reduce((sum, sample) => sum + (Number(sample.qty) || 0), 0), 0);
+
+    // Seed the usage counter once from historical visits created before this
+    // counter existed. The conditional write makes concurrent first reservations
+    // converge on one baseline; the transaction retries on a competing write.
+    await Doctor.updateOne(
+      { _id: { $eq: doctorId }, [usagePath]: { $exists: false } },
+      { $set: { [usagePath]: legacyUsedQty } },
+      { session, runValidators: true }
+    );
+  }
+
+  const updatedDoctor = await Doctor.findOneAndUpdate(
+    {
+      _id: { $eq: doctorId },
+      $or: [
+        { [usagePath]: { $exists: false } },
+        { [usagePath]: { $lte: monthlyQuota - requestedQty } }
+      ]
+    },
+    { $inc: { [usagePath]: requestedQty } },
+    { new: true, session, runValidators: true }
+  );
+
+  if (!updatedDoctor) {
+    throw sampleError('SAMPLE_MONTHLY_QUOTA_EXCEEDED', 'The doctor monthly sample quota would be exceeded; no samples were consumed');
+  }
+
+  return {
+    doctorId: updatedDoctor._id,
+    month: periodKey,
+    usedQty: Number(updatedDoctor.sampleQuotaUsage?.get?.(periodKey) ?? updatedDoctor.sampleQuotaUsage?.[periodKey] ?? requestedQty),
+    monthlyQuota
+  };
+}
+
 async function resolveSourceWarehouse(warehouseId, session) {
   if (warehouseId) {
-    const w = await Warehouse.findById(warehouseId).session(session);
+    if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) throw sampleError('INVALID_WAREHOUSE_ID', 'A valid sample source warehouse identifier is required');
+    const w = await Warehouse.findOne({ _id: { $eq: warehouseId } }).session(session);
     if (!w) throw sampleError('WAREHOUSE_NOT_FOUND', 'Sample source warehouse not found');
     return w;
   }
@@ -21,21 +182,35 @@ async function resolveSourceWarehouse(warehouseId, session) {
 }
 
 async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = null, actorName = 'System' }) {
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+      !Array.isArray(items) || items.length === 0) {
+    throw sampleError('INVALID_SAMPLE_ALLOCATION', 'A valid MR and at least one sample allocation line are required');
+  }
+  // Validate the complete request before opening a transaction or consuming any stock.
+  for (const item of items) {
+    const qty = Number(item?.qty);
+    if (typeof item?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId) ||
+        !Number.isInteger(qty) || qty < 1 ||
+        (item.batchNo !== undefined && (typeof item.batchNo !== 'string' || item.batchNo.length > 100))) {
+      throw sampleError('INVALID_SAMPLE_ALLOCATION_LINE', 'Every sample allocation requires a valid product, positive whole-unit quantity and valid optional batch number');
+    }
+  }
   return withTransaction(async session => {
     const warehouse = await resolveSourceWarehouse(warehouseId, session);
     const results = [];
-    for (let idx = 0; idx < (items || []).length; idx += 1) {
+    for (let idx = 0; idx < items.length; idx += 1) {
       const requested = items[idx];
-      const qty = Number(requested.qty || 0);
-      if (!requested.productId || !(qty > 0)) continue;
-      const product = await Product.findById(requested.productId).session(session);
+      const qty = Number(requested.qty);
+      const product = await Product.findOne({ _id: { $eq: requested.productId } }).session(session);
       if (!product) throw sampleError('PRODUCT_NOT_FOUND', 'Sample product not found');
       const now = new Date();
       const filter = {
-        warehouseId: warehouse._id, productId: product._id, qcStatus: 'approved', qtyBoxes: { $gt: 0 },
-        $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }],
+        warehouseId: warehouse._id, productId: product._id, qcStatus: 'approved',
+        marketReleased: true, batchNo: { $type: 'string', $ne: '' }, qtyBoxes: { $gt: 0 },
+        expiryDate: { $gte: now },
       };
-      if (requested.batchNo) filter.batchNo = requested.batchNo;
+      if (requested.batchNo !== undefined && (typeof requested.batchNo !== 'string' || requested.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
+      if (requested.batchNo) filter.batchNo = { $eq: requested.batchNo };
       const entries = await InventoryEntry.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
       const available = entries.reduce((sum, e) => sum + Number(e.qtyBoxes || 0), 0);
       if (available + 1e-9 < qty) throw sampleError('INSUFFICIENT_SAMPLE_STOCK', `${product.name}: requested ${qty}, approved stock available ${available}`);
@@ -44,13 +219,28 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
       let remaining = qty;
       for (const entry of entries) {
         if (remaining <= 1e-9) break;
-        const take = Math.min(remaining, Number(entry.qtyBoxes || 0));
+        const entryQty = Number(entry.qtyBoxes || 0);
+        if (!Number.isInteger(entryQty)) {
+          throw sampleError('SAMPLE_STOCK_QUANTITY_INVALID', 'Fractional warehouse sample stock must be reconciled before allocation');
+        }
+        const take = Math.min(remaining, entryQty);
         if (!(take > 0)) continue;
         entry.qtyBoxes = Number(entry.qtyBoxes || 0) - take;
         await entry.save({ session });
         let bag = await MrSampleBag.findOne({ mrId, productId: product._id, batchNo: entry.batchNo || '' }).session(session);
         if (!bag) bag = new MrSampleBag({ mrId, productId: product._id, batchNo: entry.batchNo || '', qty: 0 });
-        bag.qty = Number(bag.qty || 0) + take;
+        const previousQty = Number(bag.qty || 0);
+        const incomingUnitCost = getInventoryEntryUnitCostPerBox(entry);
+        const mergedCost = mergeBagUnitCost({
+          previousQty,
+          previousUnitCostPerBox: bag.unitCostPerBox,
+          previousCostStatus: bag.costStatus,
+          incomingQty: take,
+          incomingUnitCostPerBox: incomingUnitCost
+        });
+        bag.unitCostPerBox = mergedCost.unitCostPerBox;
+        bag.costStatus = mergedCost.costStatus;
+        bag.qty = previousQty + take;
         bag.expiryDate = entry.expiryDate || bag.expiryDate || null;
         bag.allocatedBy = actorId || null;
         bag.allocatedAt = new Date();
@@ -61,6 +251,8 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
           reference: `MR-SAMPLE:${mrId}`, movementKey: `mr-sample:${mrId}:${product._id}:${entry._id}:${Date.now()}:${idx}`,
           note: `Sample transfer to MR field bag`, createdBy: actorName,
           packing: entry.packing || 1, batchNo: entry.batchNo || '',
+          unitCostPerBox: incomingUnitCost || 0,
+          costStatus: incomingUnitCost ? 'verified' : 'missing'
         }], { session });
         results.push(bag);
         remaining -= take;
@@ -73,24 +265,194 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
 }
 
 async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
-  for (const sample of sampleDetails || []) {
-    const qty = Number(sample.qty || 0);
-    if (!sample.productId || !(qty > 0)) continue;
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+      !Array.isArray(sampleDetails) || sampleDetails.length === 0 || !session) {
+    throw sampleError('INVALID_SAMPLE_CONSUMPTION', 'Valid MR, transaction session and at least one sample detail are required');
+  }
+  // Never silently skip a malformed line: the visit/issuance record must match
+  // the physical stock movement exactly.
+  for (const sample of sampleDetails) {
+    const qty = Number(sample?.qty);
+    if (typeof sample?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(sample.productId) ||
+        !Number.isInteger(qty) || qty < 1 ||
+        (sample.batchNo !== undefined && (typeof sample.batchNo !== 'string' || sample.batchNo.length > 100))) {
+      throw sampleError('INVALID_SAMPLE_CONSUMPTION_LINE', 'Every sample detail requires a valid product, positive whole-unit quantity and valid optional batch number');
+    }
+  }
+  const allocations = [];
+  for (const sample of sampleDetails) {
+    const qty = Number(sample.qty);
     const now = new Date();
-    const filter = { mrId, productId: sample.productId, qty: { $gt: 0 }, $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] };
-    if (sample.batchNo) filter.batchNo = sample.batchNo;
+    if (sample.batchNo !== undefined && (typeof sample.batchNo !== 'string' || sample.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
+    // Unknown-expiry field stock is not eligible for doctor handover. It must
+    // be reconciled against the source warehouse lot before it can be issued.
+    const filter = {
+      mrId: { $eq: mrId },
+      productId: { $eq: sample.productId },
+      qty: { $gt: 0 },
+      expiryDate: { $gte: now },
+      // Batch-less legacy bag rows cannot be screened against recall records
+      // or traced to their source lot, so they remain blocked.
+      batchNo: sample.batchNo
+        ? { $eq: sample.batchNo }
+        : { $type: 'string', $ne: '' }
+    };
     const bags = await MrSampleBag.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
+    const batchNumbers = Array.from(new Set(bags.map(bag => String(bag.batchNo || '')).filter(Boolean)));
+    if (batchNumbers.length) {
+      const recalled = await Recall.find({
+        productId: { $eq: sample.productId },
+        batchNo: { $in: batchNumbers }
+      }).select('batchNo productId').session(session).lean();
+      if (recalled.length) {
+        throw sampleError('RECALLED_SAMPLE_BATCH_BLOCKED', 'Recalled sample batches cannot be handed to doctors');
+      }
+    }
     const available = bags.reduce((sum, b) => sum + Number(b.qty || 0), 0);
     if (available + 1e-9 < qty) throw sampleError('INSUFFICIENT_MR_SAMPLE_STOCK', `${sample.name || 'Sample'}: MR bag has ${available}, requested ${qty}`);
     let remaining = qty;
     for (const bag of bags) {
       if (remaining <= 1e-9) break;
-      const take = Math.min(remaining, Number(bag.qty || 0));
-      bag.qty = Number(bag.qty || 0) - take;
+      const bagQty = Number(bag.qty || 0);
+      if (!Number.isInteger(bagQty)) {
+        throw sampleError('MR_SAMPLE_STOCK_QUANTITY_INVALID', 'Fractional MR field-bag stock must be reconciled before doctor handover');
+      }
+      const take = Math.min(remaining, bagQty);
+      const costStatus = bag.costStatus === 'verified' && Number(bag.unitCostPerBox) > 0 ? 'verified' : 'missing';
+      allocations.push({
+        productId: String(sample.productId),
+        batchNo: bag.batchNo || '',
+        qty: take,
+        unitCostPerBox: costStatus === 'verified' ? Number(bag.unitCostPerBox) : 0,
+        costStatus
+      });
+      bag.qty = bagQty - take;
+      if (bag.qty <= 0) {
+        bag.unitCostPerBox = 0;
+        bag.costStatus = 'missing';
+      }
       await bag.save({ session });
       remaining -= take;
     }
   }
+  return { mrId, allocations };
 }
 
-module.exports = { issueSamplesToMr, consumeSamplesFromMr };
+async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, returnNo, session }) {
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+      typeof actorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(actorId) ||
+      typeof actorName !== 'string' || !actorName.trim() ||
+      typeof reason !== 'string' || reason.trim().length < 10 || reason.length > 1000 ||
+      typeof returnNo !== 'string' || !returnNo.trim() ||
+      !Array.isArray(items) || items.length === 0 || !session) {
+    throw sampleError('INVALID_SAMPLE_RETURN', 'MR, actor, substantive reason, return number, transaction and return lines are required');
+  }
+  for (const item of items) {
+    const qty = Number(item?.qty);
+    if (typeof item?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId) ||
+        typeof item.batchNo !== 'string' || !item.batchNo.trim() || item.batchNo.length > 100 ||
+        !Number.isInteger(qty) || qty < 1 ||
+        !['sealed', 'damaged', 'expired', 'recalled', 'other'].includes(item.condition) ||
+        (item.notes !== undefined && (typeof item.notes !== 'string' || item.notes.length > 500))) {
+      throw sampleError('INVALID_SAMPLE_RETURN_LINE', 'Every return line requires a valid product, batch, positive whole-unit quantity and return condition');
+    }
+  }
+
+  const persistedItems = [];
+  for (const item of items) {
+    const updatedBag = await MrSampleBag.findOneAndUpdate(
+      {
+        mrId: { $eq: mrId },
+        productId: { $eq: item.productId },
+        batchNo: { $eq: item.batchNo.trim() },
+        qty: { $gte: Number(item.qty) }
+      },
+      { $inc: { qty: -Number(item.qty) } },
+      { new: true, session, runValidators: true }
+    );
+    if (!updatedBag) {
+      throw sampleError('MR_SAMPLE_RETURN_STOCK_CONFLICT', 'Returned quantity exceeds the available batch-specific MR field-bag balance');
+    }
+    const returnedUnitCostPerBox = updatedBag.costStatus === 'verified' ? Number(updatedBag.unitCostPerBox || 0) : 0;
+    const returnedCostStatus = updatedBag.costStatus === 'verified' && returnedUnitCostPerBox > 0 ? 'verified' : 'missing';
+    if (Number(updatedBag.qty || 0) <= 0) {
+      updatedBag.unitCostPerBox = 0;
+      updatedBag.costStatus = 'missing';
+      await updatedBag.save({ session });
+    }
+    persistedItems.push({
+      productId: item.productId,
+      batchNo: item.batchNo.trim(),
+      qty: Number(item.qty),
+      expiryDate: updatedBag.expiryDate || null,
+      unitCostPerBox: returnedUnitCostPerBox,
+      costStatus: returnedCostStatus,
+      condition: item.condition,
+      notes: item.notes || ''
+    });
+  }
+
+  const [record] = await MrSampleReturn.create([{
+    returnNo: returnNo.trim(),
+    mrId,
+    returnedBy: actorId,
+    returnedByName: actorName.trim(),
+    returnedAt: new Date(),
+    reason: reason.trim(),
+    status: 'quarantined',
+    items: persistedItems
+  }], { session });
+  return record;
+}
+
+
+async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, firmId, method, reason, evidenceRef, session }) {
+  const objectId = value => typeof value === 'string' && /^[a-fA-F0-9]{24}$/.test(value);
+  if (!objectId(returnId) || !objectId(actorId) || !objectId(witnessId) || !objectId(firmId) ||
+      typeof actorName !== 'string' || !actorName.trim() ||
+      !['incineration', 'authorized_waste_contractor', 'other'].includes(method) ||
+      typeof reason !== 'string' || reason.trim().length < 10 || reason.length > 1000 ||
+      typeof evidenceRef !== 'string' || !evidenceRef.trim() || evidenceRef.length > 500 ||
+      !session) {
+    throw sampleError('INVALID_SAMPLE_RETURN_DISPOSITION', 'A valid return, quality approver, independent witness, destruction method, substantive reason, evidence reference and transaction are required');
+  }
+  if (actorId === witnessId) {
+    throw sampleError('SAMPLE_RETURN_DISPOSITION_WITNESS_REQUIRED', 'The quality approver and destruction witness must be different people');
+  }
+  const current = await MrSampleReturn.findById(returnId).session(session);
+  if (!current) throw sampleError('SAMPLE_RETURN_NOT_FOUND', 'MR sample return record not found');
+  if (current.status !== 'quarantined') {
+    throw sampleError('SAMPLE_RETURN_ALREADY_DISPOSED', 'Only quarantined MR sample returns can be disposed');
+  }
+  if (String(current.returnedBy) === actorId || String(current.returnedBy) === witnessId) {
+    throw sampleError('SAMPLE_RETURN_MAKER_CHECKER_REQUIRED', 'The return recorder cannot approve or witness destruction of the same returned stock');
+  }
+  const membership = await UserFirm.findOne({ userId: { $eq: witnessId }, firmId: { $eq: firmId }, active: true }).session(session).lean();
+  if (!membership) throw sampleError('SAMPLE_RETURN_WITNESS_NOT_FOUND', 'The destruction witness must be an active member of this firm');
+  const witness = await User.findById(witnessId).select('name email').session(session).lean();
+  if (!witness) throw sampleError('SAMPLE_RETURN_WITNESS_NOT_FOUND', 'The recorded destruction witness user no longer exists');
+  const filter = { _id: { $eq: returnId }, status: 'quarantined', returnedBy: { $ne: actorId } };
+  if (current.updatedAt) filter.updatedAt = current.updatedAt;
+  const disposed = await MrSampleReturn.findOneAndUpdate(
+    filter,
+    { $set: {
+      status: 'disposed',
+      disposition: {
+        outcome: 'destroyed',
+        method,
+        reason: reason.trim(),
+        evidenceRef: evidenceRef.trim(),
+        disposedAt: new Date(),
+        disposedBy: actorId,
+        disposedByName: actorName.trim(),
+        witnessedBy: witness._id,
+        witnessedByName: String(witness.name || witness.email || '').trim()
+      }
+    } },
+    { new: true, session, runValidators: true }
+  );
+  if (!disposed) throw sampleError('SAMPLE_RETURN_DISPOSITION_CONFLICT', 'The return changed or was disposed by another approver; reload before retrying');
+  return disposed;
+}
+
+module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn, getInventoryEntryUnitCostPerBox, mergeBagUnitCost, calculateWeightedSampleCost, recordMrSampleIssuances };

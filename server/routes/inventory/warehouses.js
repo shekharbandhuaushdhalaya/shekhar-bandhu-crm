@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { authorize } = require('../../middleware/authorize');
 const Warehouse = require('../../models/Warehouse');
 const InventoryEntry = require('../../models/InventoryEntry');
@@ -53,8 +54,13 @@ router.post('/', authorize('inventory:create'), validate(schemas.warehouseSchema
 // PUT /api/warehouses/:id
 router.put('/:id', authorize('inventory:edit'), validate(schemas.warehouseSchema.partial()), idempotency, async (req, res) => {
   try {
-    const warehouse = await Warehouse.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid warehouse identifier' });
+    const parsed = schemas.warehouseSchema.partial().safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid warehouse update fields' });
+    const warehouse = await Warehouse.findOne({ _id: { $eq: new mongoose.Types.ObjectId(req.params.id) } });
     if (!warehouse) return res.status(404).json({ error: 'Warehouse not found' });
+    Object.assign(warehouse, parsed.data);
+    await warehouse.save();
     if (req.io) {
       req.io.emit('warehouse_updated', { type: 'updated', id: warehouse._id });
     }

@@ -1,4 +1,5 @@
 const express=require('express');
+const mongoose=require('mongoose');
 const RawMaterialQualitySpecification=require('../../models/RawMaterialQualitySpecification');
 const RawMaterial=require('../../models/RawMaterial');
 const {authorize}=require('../../middleware/authorize');
@@ -18,7 +19,13 @@ function validateTests(tests){
  return null;
 }
 router.get('/',authorize('quality:view'),async(req,res)=>{
- try{const filter={};if(req.query.rawMaterialId)filter.rawMaterialId=req.query.rawMaterialId;if(req.query.status)filter.status=req.query.status;res.json(await RawMaterialQualitySpecification.find(filter).sort({effectiveDate:-1,createdAt:-1}).lean());}
+ try{
+  const {rawMaterialId,status}=req.query;
+  if(rawMaterialId!==undefined&&(typeof rawMaterialId!=='string'||!/^[a-fA-F0-9]{24}$/.test(rawMaterialId)))return res.status(400).json({error:'Invalid raw material identifier'});
+  if(status!==undefined&&(typeof status!=='string'||!['all','draft','approved','superseded'].includes(status)))return res.status(400).json({error:'Invalid specification status'});
+  const filter={};if(rawMaterialId)filter.rawMaterialId={$eq:new mongoose.Types.ObjectId(rawMaterialId)};if(status&&status!=='all')filter.status={$eq:status};
+  res.json(await RawMaterialQualitySpecification.find(filter).sort({effectiveDate:-1,createdAt:-1}).lean());
+ }
  catch(err){res.status(500).json({error:err.message});}
 });
 router.post('/',authorize('quality:create'),idempotency,async(req,res)=>{
@@ -26,9 +33,9 @@ router.post('/',authorize('quality:create'),idempotency,async(req,res)=>{
   const actorId=req.user?.id||req.user?._id,actorName=req.user?.name||req.user?.email;
   if(!actorId||!actorName)return res.status(401).json({error:'Authenticated specification author identity is required'});
   const {rawMaterialId,pharmacopoeialStandard,monographReference,specificationVersion,effectiveDate,tests,sourceNote}=req.body||{};
-  if(!rawMaterialId||!String(pharmacopoeialStandard||'').trim()||!String(specificationVersion||'').trim())return res.status(400).json({error:'rawMaterialId, pharmacopoeialStandard and specificationVersion are required'});
+  if(typeof rawMaterialId!=='string'||!/^[a-fA-F0-9]{24}$/.test(rawMaterialId)||!String(pharmacopoeialStandard||'').trim()||!String(specificationVersion||'').trim())return res.status(400).json({error:'A valid rawMaterialId, pharmacopoeialStandard and specificationVersion are required'});
   const testError=validateTests(tests);if(testError)return res.status(400).json({error:testError});
-  const material=await RawMaterial.findById(rawMaterialId).lean();if(!material)return res.status(404).json({error:'Raw material not found'});
+  const material=await RawMaterial.findById(new mongoose.Types.ObjectId(rawMaterialId)).lean();if(!material)return res.status(404).json({error:'Raw material not found'});
   const effective=effectiveDate===undefined?new Date():new Date(effectiveDate);if(Number.isNaN(effective.getTime()))return res.status(400).json({error:'effectiveDate must be a valid date'});
   const spec=await RawMaterialQualitySpecification.create({
    rawMaterialId:material._id,materialName:material.name,materialSku:material.sku,materialType:material.materialType||'raw_material',
@@ -45,7 +52,8 @@ router.post('/',authorize('quality:create'),idempotency,async(req,res)=>{
 });
 router.patch('/:id/approve',authorize('quality:approve'),idempotency,async(req,res)=>{
  try{
-  const spec=await RawMaterialQualitySpecification.findById(req.params.id);if(!spec)return res.status(404).json({error:'Incoming QC specification not found'});
+  if(typeof req.params.id!=='string'||!/^[a-fA-F0-9]{24}$/.test(req.params.id))return res.status(400).json({error:'Invalid specification identifier'});
+  const spec=await RawMaterialQualitySpecification.findById(new mongoose.Types.ObjectId(req.params.id));if(!spec)return res.status(404).json({error:'Incoming QC specification not found'});
   const reviewerId=req.user?.id||req.user?._id,reviewerName=req.user?.name||req.user?.email;
   if(!reviewerId||!reviewerName)return res.status(401).json({error:'Authenticated QA approver identity is required'});
   if(spec.status!=='draft')return res.status(409).json({error:'Only draft incoming QC specifications can be approved'});

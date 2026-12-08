@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
 const RawMaterialLedger = require('../../models/RawMaterialLedger');
@@ -58,12 +59,14 @@ async function findRawMaterialReferences(rawMaterialId) {
 
 async function resolveRawMaterialWarehouse({ warehouseId, manufacturingUnitId, session } = {}) {
   if (warehouseId) {
-    const warehouse = await Warehouse.findById(warehouseId).session(session || null);
+    if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) throw Object.assign(new Error('A valid warehouse identifier is required'), { code: 'INVALID_WAREHOUSE_ID' });
+    const warehouse = await Warehouse.findById(new mongoose.Types.ObjectId(warehouseId)).session(session || null);
     if (!warehouse) { const e = new Error('Warehouse not found'); e.code = 'WAREHOUSE_NOT_FOUND'; throw e; }
     return warehouse;
   }
   if (manufacturingUnitId) {
-    const warehouse = await Warehouse.findOne({ manufacturingUnitId, type: 'manufacturing' }).session(session || null);
+    if (typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId)) throw Object.assign(new Error('A valid manufacturing unit identifier is required'), { code: 'INVALID_MANUFACTURING_UNIT_ID' });
+    const warehouse = await Warehouse.findOne({ manufacturingUnitId: { $eq: new mongoose.Types.ObjectId(manufacturingUnitId) }, type: { $eq: 'manufacturing' } }).session(session || null);
     if (!warehouse) { const e = new Error('No manufacturing warehouse is mapped to this manufacturing unit'); e.code = 'MANUFACTURING_WAREHOUSE_NOT_MAPPED'; throw e; }
     return warehouse;
   }
@@ -305,6 +308,8 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.rawMaterial
 // PUT /api/raw-materials/:id — Update raw material definition
 router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterialSchema.partial()), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid raw material identifier' });
+    const rawMaterialId = new mongoose.Types.ObjectId(req.params.id);
     const { name, unit, minReorder, category, materialType } = req.body;
 
     const existingRM = await RawMaterial.findById(req.params.id);
@@ -355,11 +360,11 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterial
       updateFields.name = formattedName;
       const { generateRawMaterialSku } = require('../../utils/skuGenerator');
       let computedSku = generateRawMaterialSku(name);
-      let skuConflict = await RawMaterial.findOne({ sku: computedSku, _id: { $ne: req.params.id } }).lean();
+      let skuConflict = await RawMaterial.findOne({ sku: computedSku, _id: { $ne: rawMaterialId } }).lean();
       let counter = 1;
       while (skuConflict) {
         computedSku = `${generateRawMaterialSku(name)}-${counter}`;
-        skuConflict = await RawMaterial.findOne({ sku: computedSku, _id: { $ne: req.params.id } }).lean();
+        skuConflict = await RawMaterial.findOne({ sku: computedSku, _id: { $ne: rawMaterialId } }).lean();
         counter++;
       }
       updateFields.sku = computedSku;
@@ -370,11 +375,11 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterial
     if (materialType !== undefined) updateFields.materialType = materialType;
     if (updateFields.materialType === 'packaging') updateFields.category = 'Packaging';
 
-    const updated = await RawMaterial.findByIdAndUpdate(
-      req.params.id,
-      updateFields,
-      { new: true, runValidators: true }
-    );
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid raw material identifier' });
+    const updated = await RawMaterial.findById(rawMaterialId);
+    if (!updated) return res.status(404).json({ error: 'Raw material not found' });
+    Object.assign(updated, updateFields);
+    await updated.save();
     res.json(updated);
   } catch (err) {
     if (err.code === 11000) {
@@ -393,7 +398,6 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
     if (!rawMaterial) return res.status(404).json({ error: 'Raw material not found' });
 
     // Aggregate remaining stock quantity across all stock entries for this raw material
-    const mongoose = require('mongoose');
     const stockAgg = await RawMaterialEntry.aggregate([
       { $match: { rawMaterialId: new mongoose.Types.ObjectId(req.params.id) } },
       { $group: { _id: null, totalQty: { $sum: '$qty' } } }
@@ -496,13 +500,21 @@ router.post('/entries', authorize('manufacturing:create'), validate(schemas.rawM
       return res.status(400).json({ error: 'Purchase rate must be a non-negative number' });
     }
 
+    if (typeof rawMaterialId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(rawMaterialId) ||
+        typeof batchNo !== 'string' || batchNo.trim().length === 0 || batchNo.length > 100) {
+      return res.status(400).json({ error: 'Valid raw material and batch identifiers are required' });
+    }
     const entry = await withTransaction(async session => {
-      const rm = await RawMaterial.findById(rawMaterialId).session(session);
+      const rm = await RawMaterial.findById(new mongoose.Types.ObjectId(rawMaterialId)).session(session);
       if (!rm) throw Object.assign(new Error('Raw material definition not found'), { code: 'RAW_MATERIAL_NOT_FOUND' });
       const warehouse = await resolveRawMaterialWarehouse({ warehouseId, manufacturingUnitId, session });
 
       // Batch identity is warehouse-specific. Never merge stock from different physical locations.
-      let current = await RawMaterialEntry.findOne({ rawMaterialId, warehouseId: warehouse._id, batchNo: batchNo.trim().toUpperCase() }).session(session);
+      let current = await RawMaterialEntry.findOne({
+        rawMaterialId: { $eq: rm._id },
+        warehouseId: { $eq: warehouse._id },
+        batchNo: { $eq: batchNo.trim().toUpperCase() }
+      }).session(session);
       if (current) {
         current.initialQty = (current.initialQty || current.qty || 0) + valQty;
         current.qty += valQty;

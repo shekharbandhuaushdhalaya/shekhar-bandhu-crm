@@ -113,11 +113,11 @@ describe('5 CRM Enhancements Integration Suite', () => {
     test('GET /api/medical-reps/:mrId/sample-stock returns MR bag inventory', async () => {
       MrSampleBag.find.mockReturnValue({
         populate: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([{ mrId: 'mr_1', qty: 10 }])
+          lean: jest.fn().mockResolvedValue([{ mrId: '507f1f77bcf86cd799439033', qty: 10 }])
         })
       });
 
-      const res = await request(app).get('/api/medical-reps/mr_1/sample-stock');
+      const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439033/sample-stock');
       expect(res.status).toBe(200);
       expect(res.body).toHaveLength(1);
     });
@@ -128,10 +128,10 @@ describe('5 CRM Enhancements Integration Suite', () => {
     test('POST /api/medical-reps/:mrId/sample-stock/issue updates bag stock', async () => {
       MedicalRepresentative.findById.mockResolvedValue({ name: 'Rajesh' });
       const { issueSamplesToMr } = require('../services/mrSampleInventoryService');
-      issueSamplesToMr.mockResolvedValue({ warehouse: { _id: 'wh_1' }, items: [{ mrId: 'mr_1', qty: 15 }] });
+      issueSamplesToMr.mockResolvedValue({ warehouse: { _id: 'wh_1' }, items: [{ mrId: '507f1f77bcf86cd799439033', qty: 15 }] });
 
       const res = await request(app)
-        .post('/api/medical-reps/mr_1/sample-stock/issue')
+        .post('/api/medical-reps/507f1f77bcf86cd799439033/sample-stock/issue')
         .send({ items: [{ productId: 'prod_1', qty: 5 }] });
 
       expect(res.status).toBe(200);
@@ -229,7 +229,7 @@ describe('5 CRM Enhancements Integration Suite', () => {
       });
 
       const res = await request(app)
-        .post('/api/medical-reps/mr_1/optimize-route')
+        .post('/api/medical-reps/507f1f77bcf86cd799439032/optimize-route')
         .send({ areaName: 'Varanasi' });
 
       expect(res.status).toBe(200);

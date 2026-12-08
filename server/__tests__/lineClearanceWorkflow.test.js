@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const express = require('express');
 const request = require('supertest');
 
@@ -32,7 +33,7 @@ describe('GMP line-clearance maker-checker workflow', () => {
     RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
     BatchProduction.findById.mockReturnValue({ select: jest.fn().mockResolvedValue({ _id: batchId, manufacturingUnitId: '507f1f77bcf86cd799439013' }) });
     LineClearance.findOne.mockResolvedValue(null);
-    LineClearance.findOneAndUpdate.mockImplementation(async (filter, update) => ({ _id: 'clearance-1', batchId, phase: filter.phase, ...update.$set }));
+    LineClearance.findOneAndUpdate.mockImplementation(async (filter, update) => ({ _id: '507f1f77bcf86cd799439024', batchId, phase: filter.phase, ...update.$set }));
   });
 
   test('submits checklist as pending; it does not self-clear the production line', async () => {
@@ -42,21 +43,21 @@ describe('GMP line-clearance maker-checker workflow', () => {
     expect(response.body.submittedBy).toBe(submitterId);
     expect(response.body.verifiedBy).toBeNull();
     expect(LineClearance.findOneAndUpdate).toHaveBeenCalledWith(
-      { batchId, phase: 'manufacturing' },
+      { batchId: { $eq: new mongoose.Types.ObjectId(batchId) }, phase: { $eq: 'manufacturing' } },
       expect.objectContaining({ $set: expect.objectContaining({ submittedBy: submitterId, cleared: false, verifiedAt: null }) }),
       expect.any(Object)
     );
   });
 
   test('requires a different reviewer and complete checklist to verify', async () => {
-    const record = { _id: 'clearance-1', batchId, phase: 'manufacturing', cleared: false, submittedBy: submitterId, checklist, save: jest.fn().mockResolvedValue(true) };
+    const record = { _id: '507f1f77bcf86cd799439024', batchId, phase: 'manufacturing', cleared: false, submittedBy: submitterId, checklist, save: jest.fn().mockResolvedValue(true) };
     LineClearance.findById.mockResolvedValue(record);
-    const self = await request(app).patch('/api/manufacturing/line-clearances/clearance-1/verify').send({});
+    const self = await request(app).patch('/api/manufacturing/line-clearances/507f1f77bcf86cd799439024/verify').send({});
     expect(self.status).toBe(409);
     expect(self.body.error).toMatch(/cannot verify their own/i);
     expect(record.save).not.toHaveBeenCalled();
 
-    const verified = await request(app).patch('/api/manufacturing/line-clearances/clearance-1/verify').set('x-user-id', reviewerId).send({});
+    const verified = await request(app).patch('/api/manufacturing/line-clearances/507f1f77bcf86cd799439024/verify').set('x-user-id', reviewerId).send({});
     expect(verified.status).toBe(200);
     expect(record.cleared).toBe(true);
     expect(record.verifiedBy).toBe(reviewerId);
@@ -65,9 +66,9 @@ describe('GMP line-clearance maker-checker workflow', () => {
   });
 
   test('blocks verification until every checklist item is complete', async () => {
-    const record = { _id: 'clearance-2', cleared: false, submittedBy: submitterId, checklist: { ...checklist, areaVisuallyInspected: false }, save: jest.fn() };
+    const record = { _id: '507f1f77bcf86cd799439025', cleared: false, submittedBy: submitterId, checklist: { ...checklist, areaVisuallyInspected: false }, save: jest.fn() };
     LineClearance.findById.mockResolvedValue(record);
-    const response = await request(app).patch('/api/manufacturing/line-clearances/clearance-2/verify').set('x-user-id', reviewerId).send({});
+    const response = await request(app).patch('/api/manufacturing/line-clearances/507f1f77bcf86cd799439025/verify').set('x-user-id', reviewerId).send({});
     expect(response.status).toBe(409);
     expect(response.body.error).toMatch(/all line-clearance checklist items/i);
     expect(record.save).not.toHaveBeenCalled();

@@ -1,0 +1,53 @@
+# Release and rollback procedure
+
+This procedure applies to the Render API and Vercel admin frontend described by `render.yaml` and `admin-crm/vercel.json`. It is an operator checklist; a completed checklist must be attached to the release record. Repository CI does not prove that a live deployment, backup restore, or user acceptance test has occurred.
+
+## Release prerequisites
+
+1. Select one immutable release commit on the approved release branch. Record its full SHA and confirm the working tree/PR contains only reviewed changes.
+2. Confirm all required checks pass on that exact SHA:
+   - Backend ESLint and Jest
+   - Frontend TypeScript, frontend tests and Expo web export
+   - CodeQL analysis and zero-open-alert gate
+   - Both dependency audits and Gitleaks
+3. Review `CHANGELOG.md`'s `[Unreleased]` section. Move the approved entries into a dated release heading and update both `server/package.json` and `admin-crm/package.json` versions consistently when making a versioned release. Create the annotated Git tag only after approval; never reuse a tag.
+4. Run `npm run preflight:production` and `npm run verify:indexes` from `server/` against the intended deployment configuration. Do not print or attach secret values.
+5. Confirm the most recent database backup and its checksum are available outside the application host and MongoDB failure domain. A local archive or a green backup-script test is not off-site backup evidence.
+6. Confirm the latest restore drill, RPO/RTO, on-call owner, rollback owner and incident channel are recorded.
+7. Review the migration diff and run migrations as a separately approved, backward-compatible release step. Keep `RUN_STARTUP_MIGRATIONS=false`; do not make application startup run production migrations.
+8. Complete the deployed UAT and manufacturing rehearsal in `production-readiness-uat-and-batch-rehearsal.md`, including a QC-approved and independently released test batch, its printed BMR QR label, public scan result, and QR revocation behavior.
+
+## Deployment sequence
+
+1. Confirm Render's production service is configured to deploy the approved `main` SHA only after checks pass (`autoDeployTrigger: checksPass`).
+2. Confirm Vercel's production deployment is restricted to `main` and that its report-only CSP response header is present.
+3. Deploy the API and frontend using the platform's reviewed deployment controls. Do not paste credentials, DSNs or deployment tokens into Git or CI logs.
+4. Wait for Render's `/api/ready` health check. Independently verify:
+   - `GET /api/health` returns liveness status.
+   - `GET /api/ready` returns HTTP 200 and `ready: true`.
+   - Login/MFA, tenant isolation, dashboard, uploads, print/export and Socket.IO work.
+   - Public batch verification returns only the consumer-facing allowlist and reflects expiry, recall and QR revocation.
+5. Inspect browser CSP report-only violations on both hosting targets. Only move to enforced CSP after reviewing real production traffic and validating all required script, style, image, font, API and WebSocket origins.
+6. Confirm the scheduled production-health workflow can open a deduplicated alert for a failed probe and close it after recovery. Verify the on-call account receives repository notifications; configure provider-native paging separately if required.
+7. Record deployment IDs, app version, SHA, migration IDs, health responses, smoke-test evidence and approver.
+
+## Rollback triggers
+
+Initiate rollback for sustained readiness failure, material increase in 5xx/latency, authentication or tenant-isolation regression, incorrect financial posting, QC/release gate bypass, corrupted manufacturing genealogy, or a critical security exposure. The incident owner may choose rollback sooner when customer or product safety is at risk.
+
+## Rollback sequence
+
+1. Declare the incident and stop further releases. Preserve request IDs, timestamps, deployment IDs and sanitized logs.
+2. Roll back the Render API and Vercel frontend to the last known-good deployment using their platform dashboards/CLI and the recorded deployment IDs.
+3. Do not roll back database data or run destructive migrations automatically. Application rollback is safe only when the release followed the backward-compatible migration rule.
+4. If a data restore is required, use the separately approved destructive restore procedure in `OPERATIONS.md`; restore into staging first unless an incident commander authorizes production recovery.
+5. Re-check `/api/health`, `/api/ready`, authentication, tenant isolation, critical finance flows, batch release and public QR verification.
+6. Keep the release blocked until the root cause is fixed, regression tests are added, and the full required CI suite passes on a new SHA.
+
+## Release record
+
+Record: release version/tag, full SHA, PR, CI run URLs, deploy IDs, migration IDs, backup archive/checksum and off-site location, restore-drill date/RPO/RTO, UAT evidence, CSP review, alert test, rollback owner, release approver and timestamps.
+
+## External evidence still required
+
+The repository cannot independently verify provider secrets, active production URLs, Render/Vercel deployment history, live CSP reports, remote monitoring DSN/event delivery, off-site backup storage, or a real restore drill. The release owner must attach those records before declaring the deployment operationally production-ready.

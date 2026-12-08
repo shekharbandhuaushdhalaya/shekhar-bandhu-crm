@@ -1,14 +1,19 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const mongoose = require('mongoose');
+const { logAction } = require('../../utils/auditLogger');
+const { reverseApprovedMrExpense } = require('../../services/mrExpenseService');
 const crypto = require('crypto');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
+const SalesHierarchyNode = require('../../models/SalesHierarchyNode');
 const MrDailyLog = require('../../models/MrDailyLog');
 const MrVisit = require('../../models/MrVisit');
 const MrExpense = require('../../models/MrExpense');
 const MrTourPlan = require('../../models/MrTourPlan');
 const MrSampleBag = require('../../models/MrSampleBag');
+const MrSampleReturn = require('../../models/MrSampleReturn');
+const Recall = require('../../models/Recall');
 const Contact = require('../../models/Contact');
 const Customer = require('../../models/Customer');
 const Doctor = require('../../models/Doctor');
@@ -17,11 +22,11 @@ const MrAssignment = require('../../models/MrAssignment');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
-const { getHaversineDistanceInMeters, compileMRDailyCallReport, calculateMRLeaderboard, calculateTourPlanCompliance, calculateMRProfitability } = require('../../services/medicalRepService');
+const { getHaversineDistanceInMeters, getMRInvoicedSalesSummary, compileMRDailyCallReport, calculateMRLeaderboard, calculateTourPlanCompliance, calculateMRProfitability } = require('../../services/medicalRepService');
 const { safeEscapeRegex, sendWhatsAppNotification } = require('../../utils/whatsappService');
 const config = require('../../src/config');
 const { withTransaction } = require('../../utils/withTransaction');
-const { issueSamplesToMr, consumeSamplesFromMr } = require('../../services/mrSampleInventoryService');
+const { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, recordMrSampleIssuances } = require('../../services/mrSampleInventoryService');
 const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const idempotency = require('../../middleware/idempotency');
 const MrSampleOtp = require('../../models/MrSampleOtp');
@@ -29,29 +34,25 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
 const router = express.Router();
 
-// Helper: Enforces MR Self-Scoping (MR users can only access their own field data)
-async function verifyMrAccess(req, targetMrId) {
-  if (!req.user || !targetMrId) return true;
-  const role = (req.user.role || '').toLowerCase();
-
-  // Admins, managers, and owners have organization-wide access
-  if (role === 'admin' || role === 'manager' || role === 'owner') {
-    return true;
-  }
-
-  // Scoped MR check by mrId
-  if (req.user.mrId && req.user.mrId.toString() !== targetMrId.toString()) {
-    return false;
-  }
-
-  if (req.user.email) {
-    const mr = await MedicalRepresentative.findOne({ email: req.user.email.toLowerCase() }).lean();
-    if (mr && mr._id.toString() !== targetMrId.toString()) {
-      return false;
+// Apply self-scope after route authentication has populated req.user.
+async function requireMrScope(req, res, next) {
+  try {
+    const mrId = req.params.mrId;
+    if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) {
+      return res.status(400).json({ error: 'Invalid medical representative identifier' });
     }
+    if (!(await verifyMrAccess(req, mrId, MedicalRepresentative))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    return next();
+  } catch (err) {
+    return sendInternalError(err, req, res);
   }
-  return true;
 }
+
+const { verifyMrAccess } = require('../../utils/medicalRepAccess');
+const { requireMrBodyScope, requireMrOrganizationScope, requireMrQueryScope, requireMrRecordScope } = require('../../middleware/requireMrScope');
+const { buildMrSampleStockExceptionReport, REPORT_LIMIT } = require('../../services/mrSampleStockExceptions');
 
 // ─── MR Master CRUD ───
 
@@ -90,6 +91,34 @@ router.get('/', authorize('mr:view'), async (req, res) => {
 router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), idempotency, async (req, res) => {
   try {
     const data = { ...req.body };
+    const actorId = String(req.user?._id || req.user?.id || '');
+    const actorRole = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+    if (!['admin', 'owner'].includes(actorRole)) {
+      if (!/^[a-fA-F0-9]{24}$/.test(actorId)) {
+        return res.status(403).json({ error: 'A configured reporting superior is required to create an MR' });
+      }
+      const seat = await SalesHierarchyNode.findOne({ userId: actorId, isActive: true }).lean();
+      if (!seat) return res.status(403).json({ error: 'Only a configured reporting superior can create an MR' });
+      if (data.reportingTo && String(data.reportingTo) !== actorId) {
+        return res.status(403).json({ error: 'A superior cannot forge another reporting line' });
+      }
+      const territory = typeof data.territory === 'string' ? data.territory.trim() : '';
+      const allowedTerritories = Array.isArray(seat.territories) ? seat.territories.map(value => String(value).trim()) : [];
+      if (!territory || !allowedTerritories.includes(territory)) {
+        return res.status(403).json({ error: 'The MR territory is outside your configured management scope' });
+      }
+      data.reportingTo = actorId;
+      data.territory = territory;
+      data.territories = [territory];
+      data.territoryHistory = [{
+        territory,
+        territories: [territory],
+        reportingTo: actorId,
+        changedBy: actorId,
+        reason: 'MR created within the superior assigned territory',
+        effectiveAt: new Date()
+      }];
+    }
     if (!data.code || !data.code.trim()) {
       data.code = await generateAtomicDocumentNumber('medicalRepresentativeCode', 'MR-', 4);
     }
@@ -109,9 +138,41 @@ router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), ide
   }
 });
 
+// Organization-level exception queue for field sample custody. Only firm admins/owners
+// may view cross-MR data; tenant plugins scope every source query to the active firm.
+router.get('/sample-stock-exceptions', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
+  try {
+    const [bags, returns, recalls] = await Promise.all([
+      MrSampleBag.find({ qty: { $gt: 0 } }).sort({ updatedAt: 1, _id: 1 }).limit(REPORT_LIMIT + 1)
+        .populate('mrId', 'name code').populate('productId', 'name sku').lean(),
+      MrSampleReturn.find({ status: 'quarantined' }).sort({ returnedAt: 1, _id: 1 }).limit(REPORT_LIMIT + 1)
+        .populate('mrId', 'name code').populate('items.productId', 'name sku').lean(),
+      Recall.find({ status: { $in: ['initiated', 'in_progress'] } }).select('productId batchNo status').limit(REPORT_LIMIT + 1).lean()
+    ]);
+    const truncated = {
+      fieldBags: bags.length > REPORT_LIMIT,
+      quarantinedReturns: returns.length > REPORT_LIMIT,
+      activeRecalls: recalls.length > REPORT_LIMIT
+    };
+    const report = buildMrSampleStockExceptionReport({
+      bags: bags.slice(0, REPORT_LIMIT),
+      returns: returns.slice(0, REPORT_LIMIT),
+      recalls: recalls.slice(0, REPORT_LIMIT),
+      limit: REPORT_LIMIT
+    });
+    const truncation = { ...truncated, reportRows: report.truncated };
+    res.json({ ...report, truncated: truncation, complete: !Object.values(truncation).some(Boolean) });
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
 router.get('/:id', authorize('mr:view'), async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) return next();
   try {
+    if (!(await verifyMrAccess(req, req.params.id, MedicalRepresentative))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
     const mr = await MedicalRepresentative.findById(req.params.id)
       .populate('reportingTo', 'name email')
       .lean();
@@ -124,13 +185,20 @@ router.get('/:id', authorize('mr:view'), async (req, res, next) => {
 
 router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.partial()), idempotency, async (req, res) => {
   try {
-    const mr = await MedicalRepresentative.findByIdAndUpdate(
-      req.params.id, req.body, { new: true, runValidators: true }
-    );
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (!(await verifyMrAccess(req, req.params.id, MedicalRepresentative))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    const parsedUpdate = schemas.medicalRepSchema.partial().safeParse(req.body);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid medical representative update' });
+    const mr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(req.params.id));
+    if (!mr) return res.status(404).json({ error: 'MR not found' });
+    Object.assign(mr, parsedUpdate.data);
+    await mr.save();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     // Revoke system user access if deactivated
-    if (req.body.isActive === false) {
+    if (parsedUpdate.data.isActive === false) {
       const User = require('../../models/User');
       if (mr.email) {
         await User.updateMany({ email: mr.email.toLowerCase() }, { canAccessCash: false, role: 'disabled' });
@@ -148,25 +216,42 @@ router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.parti
 
 router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
   try {
-    const mr = await MedicalRepresentative.findByIdAndDelete(req.params.id);
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    }
+    if (!(await verifyMrAccess(req, req.params.id, MedicalRepresentative))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    const mr = await MedicalRepresentative.findById(req.params.id);
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    // Revoke system access: Permanently delete associated login credentials
+    // Preserve field, financial and sample evidence. Deactivation revokes access
+    // without destroying the records needed for audit, returns or reconciliation.
+    const deactivatedAt = mr.deactivatedAt || new Date();
+    mr.isActive = false;
+    mr.deactivatedAt = deactivatedAt;
+    const actorId = req.user?._id || req.user?.id;
+    if (!mr.deactivatedBy && typeof actorId === 'string' && /^[a-fA-F0-9]{24}$/.test(actorId)) {
+      mr.deactivatedBy = actorId;
+    }
+    await mr.save();
+
     const User = require('../../models/User');
     if (mr.email) {
-      await User.deleteMany({ email: mr.email.toLowerCase() });
+      await User.updateMany(
+        { email: mr.email.toLowerCase() },
+        { $set: { canAccessCash: false, role: 'disabled', activeSessions: [], passwordChangedAt: deactivatedAt } }
+      );
     }
-
-    await MrDailyLog.deleteMany({ mrId: req.params.id });
-    await MrVisit.deleteMany({ mrId: req.params.id });
-    await MrExpense.deleteMany({ mrId: req.params.id });
-    await MrTourPlan.deleteMany({ mrId: req.params.id });
-    await MrSampleBag.deleteMany({ mrId: req.params.id });
+    await MrAssignment.updateMany(
+      { mrId: mr._id, isActive: true },
+      { $set: { isActive: false, endDate: deactivatedAt } }
+    );
 
     if (req.io) {
-      req.io.emit('medrep_updated', { type: 'deleted', id: req.params.id });
+      req.io.emit('medrep_updated', { type: 'deactivated', id: mr._id });
     }
-    res.json({ message: 'MR deleted and system user access revoked' });
+    res.json({ message: 'MR deactivated; operational history retained', mr });
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -174,14 +259,14 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
 
 // ─── Flexible Portfolio / Assignment Management ───
 
-router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/assignments', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { entityType, active = 'true', area, territory, page } = req.query;
     const hasPagination = page !== undefined;
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
-    const filter = { mrId: req.params.mrId };
+    const filter = { mrId: { $eq: req.params.mrId } };
     if (active !== 'all') filter.isActive = active === 'true';
     if (typeof entityType === 'string' && entityType.length <= 40) filter.entityType = entityType;
     const safeArea = typeof area === 'string' ? area.trim().slice(0, 100) : '';
@@ -198,26 +283,33 @@ router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/:mrId/assignments', authorize('mr:edit'), idempotency, async (req, res) => {
+router.post('/:mrId/assignments', authorize('mr:edit'), requireMrScope, idempotency, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
-    const { entityType, entityId, entityName, entityPhone, territory, area, role, priority, preferredVisitDays, preferredVisitTime, startDate, endDate, notes } = req.body;
-    if (!entityType || !entityName) return res.status(400).json({ error: 'entityType and entityName are required' });
-    const assignment = await MrAssignment.create({ mrId: req.params.mrId, entityType, entityId: entityId || null, entityName, entityPhone, territory, area, role, priority, preferredVisitDays, preferredVisitTime, startDate, endDate, notes });
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
+    const parsedAssignment = schemas.mrAssignmentSchema.safeParse(req.body);
+    if (!parsedAssignment.success) return res.status(400).json({ error: 'Invalid medical representative assignment' });
+    const assignment = await MrAssignment.create({ mrId: req.params.mrId, ...parsedAssignment.data });
     if (req.io) req.io.emit('medrep_updated', { type: 'assignment_created', mrId: req.params.mrId, id: assignment._id });
     res.status(201).json(assignment);
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.put('/assignments/:assignmentId', authorize('mr:edit'), idempotency, async (req, res) => {
+router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
   try {
-    const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, req.body, { new: true, runValidators: true });
+    if (typeof req.params.assignmentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.assignmentId)) return res.status(400).json({ error: 'Invalid assignment identifier' });
+    const parsedUpdate = schemas.mrAssignmentUpdateSchema.safeParse(req.body);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid assignment update' });
+    const assignment = await MrAssignment.findById(new mongoose.Types.ObjectId(req.params.assignmentId));
+    if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
+    Object.assign(assignment, parsedUpdate.data);
+    await assignment.save();
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json(assignment);
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.delete('/assignments/:assignmentId', authorize('mr:edit'), idempotency, async (req, res) => {
+router.delete('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
   try {
     const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, { isActive: false, endDate: new Date() }, { new: true });
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
@@ -225,7 +317,7 @@ router.delete('/assignments/:assignmentId', authorize('mr:edit'), idempotency, a
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), async (req, res) => {
+router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const data = await MrAssignment.find({ entityType: req.params.entityType, entityId: req.params.entityId, isActive: true }).populate('mrId', 'name code phone').lean();
     res.json(data);
@@ -234,7 +326,7 @@ router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), as
 
 // ─── Daily Attendance (Check-in / Check-out) ───
 
-router.get('/:mrId/attendance', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/attendance', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
     const { from, to, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
@@ -259,7 +351,7 @@ router.get('/:mrId/attendance', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.post('/:mrId/checkin', authorize('mr:attendance'), validate(schemas.mrCheckinSchema), idempotency, async (req, res) => {
+router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrScope, validate(schemas.mrCheckinSchema), idempotency, async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -271,7 +363,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), validate(schemas.mrChe
         return res.status(400).json({ error: 'Already checked in today' });
       }
       log.status = 'checked_in';
-      log.checkIn = { time: new Date(), ...req.body };
+      log.checkIn = { ...req.body, time: new Date() };
       if (startKm > 0) log.startKmReading = startKm;
       await log.save();
       return res.json(log);
@@ -279,7 +371,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), validate(schemas.mrChe
     log = await MrDailyLog.create({
       mrId: req.params.mrId,
       date: today,
-      checkIn: { time: new Date(), ...req.body },
+      checkIn: { ...req.body, time: new Date() },
       startKmReading: startKm,
       status: 'checked_in',
     });
@@ -294,7 +386,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), validate(schemas.mrChe
 
 
 
-router.post('/:mrId/checkout', authorize('mr:attendance'), idempotency, async (req, res) => {
+router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idempotency, async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -303,7 +395,19 @@ router.post('/:mrId/checkout', authorize('mr:attendance'), idempotency, async (r
     if (log.status === 'checked_out') return res.status(400).json({ error: 'Already checked out today' });
     
     const endKm = req.body.endKmReading ? Number(req.body.endKmReading) : 0;
-    log.checkOut = { time: new Date(), ...req.body };
+    const hasLatitude = req.body.latitude !== undefined;
+    const hasLongitude = req.body.longitude !== undefined;
+    if (hasLatitude !== hasLongitude) return res.status(400).json({ error: 'Both latitude and longitude are required together' });
+    if (hasLatitude && (typeof req.body.latitude !== 'number' || !Number.isFinite(req.body.latitude) || req.body.latitude < -90 || req.body.latitude > 90 || typeof req.body.longitude !== 'number' || !Number.isFinite(req.body.longitude) || req.body.longitude < -180 || req.body.longitude > 180)) {
+      return res.status(400).json({ error: 'Valid numeric latitude and longitude are required' });
+    }
+    if (req.body.endKmReading !== undefined && (typeof req.body.endKmReading !== 'number' || !Number.isFinite(req.body.endKmReading) || req.body.endKmReading < 0)) return res.status(400).json({ error: 'End kilometre reading must be a non-negative number' });
+    log.checkOut = {
+      ...(hasLatitude ? { latitude: req.body.latitude, longitude: req.body.longitude } : {}),
+      ...(typeof req.body.location === 'string' ? { location: req.body.location.slice(0, 300) } : {}),
+      ...(typeof req.body.photo === 'string' ? { photo: req.body.photo.slice(0, 2048) } : {}),
+      time: new Date()
+    };
     log.endKmReading = endKm;
     log.status = 'checked_out';
 
@@ -313,9 +417,9 @@ router.post('/:mrId/checkout', authorize('mr:attendance'), idempotency, async (r
 
     const ciLat = log.checkIn?.latitude;
     const ciLng = log.checkIn?.longitude;
-    const coLat = req.body.latitude || log.checkOut?.latitude;
-    const coLng = req.body.longitude || log.checkOut?.longitude;
-    if (ciLat && ciLng && coLat && coLng) {
+    const coLat = req.body.latitude ?? log.checkOut?.latitude;
+    const coLng = req.body.longitude ?? log.checkOut?.longitude;
+    if ([ciLat, ciLng, coLat, coLng].every(value => value !== null && value !== undefined && Number.isFinite(Number(value)))) {
       const distMeters = getHaversineDistanceInMeters(ciLat, ciLng, coLat, coLng);
       if (distMeters !== null) {
         log.gpsDistance = Math.round((distMeters / 1000) * 100) / 100;
@@ -338,7 +442,7 @@ router.post('/:mrId/checkout', authorize('mr:attendance'), idempotency, async (r
 
 // ─── Doctor Visits ───
 
-router.get('/:mrId/visits', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/visits', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
     const { from, to, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
@@ -363,15 +467,20 @@ router.get('/:mrId/visits', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSchema), idempotency, async (req, res) => {
+router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(schemas.mrVisitSchema), idempotency, async (req, res) => {
   try {
+
+    if (req.body?.doctorId !== undefined && (typeof req.body.doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.doctorId))) return res.status(400).json({ error: 'Invalid doctor identifier' });
+    if (req.body?.doctorName !== undefined && (typeof req.body.doctorName !== 'string' || req.body.doctorName.length > 120)) return res.status(400).json({ error: 'Invalid doctor name' });
+    if (req.body?.sampleDetails !== undefined && (!Array.isArray(req.body.sampleDetails) || req.body.sampleDetails.some(sample => !sample || typeof sample.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(sample.productId)))) return res.status(400).json({ error: 'Invalid sample product identifiers' });
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const data = { ...req.body, mrId: req.params.mrId };
     if (!data.date) data.date = new Date();
 
     // Auto-find or auto-create Doctor record
     let doctorObj = null;
     if (data.doctorId) {
-      doctorObj = await Doctor.findById(data.doctorId);
+      doctorObj = await Doctor.findOne({ _id: { $eq: data.doctorId } });
     }
     if (!doctorObj && data.doctorName) {
       const escaped = safeEscapeRegex(data.doctorName.trim());
@@ -393,8 +502,8 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
     }
 
     let doctorVerified = false;
-    if (data.latitude && data.longitude && doctorObj) {
-      if (doctorObj.latitude && doctorObj.longitude) {
+    if (Number.isFinite(data.latitude) && Number.isFinite(data.longitude) && doctorObj) {
+      if (Number.isFinite(doctorObj.latitude) && Number.isFinite(doctorObj.longitude)) {
         const dist = getHaversineDistanceInMeters(data.latitude, data.longitude, doctorObj.latitude, doctorObj.longitude);
         if (dist !== null && dist <= 200) {
           doctorVerified = true;
@@ -404,46 +513,25 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
       }
     }
 
-    // Doctor Monthly Sample Quota Validation
+    // Reserve the doctor's monthly allowance atomically in the same transaction
+    // as field-bag consumption and visit creation. A read-then-write visit scan
+    // allowed concurrent requests to exceed the quota.
+    let monthlyQuota = null;
+    let requestedQty = 0;
+    const visitDate = new Date(data.date || Date.now());
     if (data.sampleDetails && data.sampleDetails.length > 0) {
-      const requestedQty = data.sampleDetails.reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
+      requestedQty = data.sampleDetails.reduce((sum, sample) => sum + (Number(sample.qty) || 0), 0);
       if (requestedQty > 0) {
-        let monthlyQuota = doctorObj && doctorObj.monthlySampleQuota ? doctorObj.monthlySampleQuota : null;
-        if (!monthlyQuota) {
-          const category = (doctorObj ? doctorObj.category || '' : '').toUpperCase();
+        if (!doctorObj?._id) return res.status(400).json({ error: 'A valid doctor record is required for sample quota enforcement' });
+        monthlyQuota = doctorObj.monthlySampleQuota;
+        if (monthlyQuota === null || monthlyQuota === undefined || !Number.isFinite(Number(monthlyQuota))) {
+          const category = String(doctorObj.category || '').toUpperCase();
           if (category === 'A') monthlyQuota = 10;
           else if (category === 'B') monthlyQuota = 5;
           else if (category === 'C') monthlyQuota = 2;
           else monthlyQuota = 5;
-        }
-
-        const visitDate = new Date(data.date || Date.now());
-        const startOfMonth = new Date(visitDate.getFullYear(), visitDate.getMonth(), 1);
-        const endOfMonth = new Date(visitDate.getFullYear(), visitDate.getMonth() + 1, 0, 23, 59, 59, 999);
-
-        const filterDoc = {};
-        if (doctorObj) {
-          filterDoc.$or = [{ doctorId: doctorObj._id }, { doctorName: data.doctorName }];
         } else {
-          filterDoc.doctorName = data.doctorName;
-        }
-        filterDoc.date = { $gte: startOfMonth, $lte: endOfMonth };
-
-        const monthVisits = await MrVisit.find(filterDoc).lean();
-        let alreadyGivenQty = 0;
-        for (const mv of monthVisits) {
-          if (mv.sampleDetails && mv.sampleDetails.length > 0) {
-            alreadyGivenQty += mv.sampleDetails.reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
-          }
-        }
-
-        if (alreadyGivenQty + requestedQty > monthlyQuota) {
-          return res.status(400).json({
-            error: `Sample monthly quota exceeded for doctor "${data.doctorName}". Monthly limit: ${monthlyQuota} units, Already issued this month: ${alreadyGivenQty} units, Requested: ${requestedQty} units.`,
-            monthlyQuota,
-            alreadyGivenQty,
-            requestedQty
-          });
+          monthlyQuota = Number(monthlyQuota);
         }
       }
     }
@@ -451,13 +539,56 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
     // Visit creation and sample consumption are one transaction. Samples have already
     // left warehouse inventory when they were allocated to the MR field bag; a doctor
     // visit consumes only that field bag and must never touch Product/warehouse stock again.
-    const visit = await withTransaction(async session => {
-      if (data.sampleDetails && data.sampleDetails.length > 0) {
-        await consumeSamplesFromMr({ mrId: req.params.mrId, sampleDetails: data.sampleDetails, session });
+    let visit;
+    try {
+      visit = await withTransaction(async session => {
+        let consumedAllocations = [];
+        if (requestedQty > 0) {
+          await reserveDoctorMonthlySampleQuota({
+            doctorId: String(doctorObj._id),
+            doctorName: data.doctorName,
+            visitDate,
+            requestedQty,
+            monthlyQuota,
+            session
+          });
+          const consumed = await consumeSamplesFromMr({ mrId: req.params.mrId, sampleDetails: data.sampleDetails, session });
+          consumedAllocations = consumed.allocations;
+          const requestedDetails = data.sampleDetails;
+          data.sampleDetails = consumed.allocations.map(allocation => {
+            const source = requestedDetails.find(item => String(item.productId) === allocation.productId);
+            return { ...allocation, name: source?.name || source?.productName || '' };
+          });
+        }
+        const [created] = await MrVisit.create([data], { session });
+        if (consumedAllocations.length) {
+          await recordMrSampleIssuances({
+            mrId: req.params.mrId,
+            doctorId: String(doctorObj._id),
+            visitId: String(created._id),
+            date: visitDate,
+            allocations: consumedAllocations,
+            session
+          });
+        }
+        return created;
+      });
+    } catch (err) {
+      if (err.code === 'SAMPLE_MONTHLY_QUOTA_EXCEEDED' && doctorObj?._id) {
+        const latestDoctor = await Doctor.findById(doctorObj._id).lean();
+        const periodKey = `y${visitDate.getFullYear()}${String(visitDate.getMonth() + 1).padStart(2, '0')}`;
+        const usage = latestDoctor?.sampleQuotaUsage;
+        const alreadyGivenQty = Number(usage?.get?.(periodKey) ?? usage?.[periodKey] ?? 0);
+        return res.status(400).json({
+          error: `Sample monthly quota exceeded for doctor "${data.doctorName}". Monthly limit: ${monthlyQuota} units, Already issued this month: ${alreadyGivenQty} units, Requested: ${requestedQty} units.`,
+          code: err.code,
+          monthlyQuota,
+          alreadyGivenQty,
+          requestedQty
+        });
       }
-      const [created] = await MrVisit.create([data], { session });
-      return created;
-    });
+      throw err;
+    }
 
     // Check & update Permanent Journey Plan (PJP) adherence if plan exists for MR + date
     try {
@@ -512,11 +643,28 @@ router.post('/:mrId/visits', authorize('mr:visits'), validate(schemas.mrVisitSch
   }
 });
 
-router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
+router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
   try {
-    const visit = await MrVisit.findByIdAndUpdate(
-      req.params.visitId, req.body, { new: true, runValidators: true }
-    );
+    if (typeof req.params.visitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
+    const parsedUpdate = schemas.mrVisitSchema.partial().safeParse(req.body);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid visit update' });
+    const visit = await MrVisit.findById(new mongoose.Types.ObjectId(req.params.visitId));
+    if (!visit) return res.status(404).json({ error: 'Visit not found' });
+    if (Object.prototype.hasOwnProperty.call(parsedUpdate.data, 'sampleDetails')) {
+      const normalizeSamples = rows => (rows || []).map(row => ({
+        productId: String(row.productId || ''),
+        batchNo: String(row.batchNo || ''),
+        qty: Number(row.qty || 0)
+      })).sort((a, b) => a.productId.localeCompare(b.productId) || a.batchNo.localeCompare(b.batchNo));
+      if (JSON.stringify(normalizeSamples(visit.sampleDetails)) !== JSON.stringify(normalizeSamples(parsedUpdate.data.sampleDetails))) {
+        return res.status(409).json({
+          error: 'Sample handovers are immutable after visit posting; record a controlled sample return or adjustment instead.',
+          code: 'SAMPLE_LEDGER_ADJUSTMENT_REQUIRED'
+        });
+      }
+    }
+    Object.assign(visit, parsedUpdate.data);
+    await visit.save();
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
     if (req.io) {
       req.io.emit('medrep_updated', { type: 'visit_updated', visitId: visit._id });
@@ -527,22 +675,93 @@ router.put('/visits/:visitId', authorize('mr:visits'), validate(schemas.mrVisitS
   }
 });
 
-router.delete('/visits/:visitId', authorize('mr:delete'), idempotency, async (req, res) => {
+router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
   try {
-    const visit = await MrVisit.findByIdAndDelete(req.params.visitId);
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+    if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'VISIT_CANCELLATION_REASON_REQUIRED' });
+    const actorId = req.user?.id || req.user?._id;
+    if (!actorId) return res.status(403).json({ error: 'Authenticated cancellation identity is required' });
+    const visit = await withTransaction(async session => {
+      const currentVisit = await MrVisit.findById(req.params.visitId).session(session);
+      if (!currentVisit) return null;
+      if (currentVisit.status === 'cancelled') {
+        const error = new Error('Visit is already cancelled');
+        error.code = 'VISIT_ALREADY_CANCELLED';
+        throw error;
+      }
+      const issuedQty = (currentVisit.sampleDetails || []).reduce((sum, item) => sum + Math.max(0, Number(item.qty || 0)), 0);
+      if (issuedQty > 0) {
+        const error = new Error('This visit has recorded sample handovers. Reconcile or return the samples before cancelling the visit.');
+        error.code = 'SAMPLE_RETURN_REQUIRED';
+        throw error;
+      }
+
+      currentVisit.status = 'cancelled';
+      currentVisit.cancelledAt = new Date();
+      currentVisit.cancelledBy = actorId;
+      currentVisit.cancellationReason = reason;
+      await currentVisit.save({ session });
+
+      // Reverse the PJP check-off only when no other non-cancelled visit on
+      // this MR/day still satisfies the same doctor target.
+      const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
+      const visitDate = new Date(currentVisit.date);
+      const startOfDay = new Date(visitDate); startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(visitDate); endOfDay.setHours(23, 59, 59, 999);
+      const pjp = await PermanentJourneyPlan.findOne({
+        mrId: currentVisit.mrId,
+        plannedDate: { $gte: startOfDay, $lte: endOfDay }
+      }).session(session);
+      if (pjp?.targetDoctors?.length) {
+        const doctorName = String(currentVisit.doctorName || '').trim().toLowerCase();
+        const doctorId = currentVisit.doctorId ? String(currentVisit.doctorId) : null;
+        const otherVisit = await MrVisit.exists({
+          _id: { $ne: currentVisit._id },
+          mrId: currentVisit.mrId,
+          date: { $gte: startOfDay, $lte: endOfDay },
+          status: { $ne: 'cancelled' },
+          $or: [
+            ...(doctorId ? [{ doctorId: { $eq: currentVisit.doctorId } }] : []),
+            ...(doctorName ? [{ doctorName: { $regex: new RegExp('^' + escapeRegex(String(currentVisit.doctorName).trim()) + '$', 'i') } }] : [])
+          ]
+        }).session(session);
+        if (!otherVisit) {
+          pjp.targetDoctors.forEach(target => {
+            const sameId = doctorId && target.doctorId && String(target.doctorId) === doctorId;
+            const sameName = doctorName && String(target.doctorName || '').trim().toLowerCase() === doctorName;
+            if (sameId || sameName) {
+              target.visited = false;
+              target.visitedAt = null;
+            }
+          });
+          const visitedCount = pjp.targetDoctors.filter(target => target.visited).length;
+          pjp.adherencePercentage = Number(((visitedCount / pjp.targetDoctors.length) * 100).toFixed(1));
+          if (pjp.adherencePercentage >= 100) pjp.status = 'completed';
+          else if (pjp.adherencePercentage > 0) pjp.status = 'partially_completed';
+          else {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            pjp.status = startOfDay < today ? 'missed' : 'planned';
+          }
+          await pjp.save({ session });
+        }
+      }
+      return currentVisit;
+    });
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'visit_deleted', visitId: req.params.visitId });
-    }
-    res.json({ message: 'Visit deleted' });
+    if (req.io) req.io.emit('medrep_updated', { type: 'visit_cancelled', visitId: visit._id });
+    res.json({ message: 'Visit cancelled; audit history retained', visit });
   } catch (err) {
+    if (['VISIT_ALREADY_CANCELLED', 'SAMPLE_RETURN_REQUIRED'].includes(err.code)) {
+      return res.status(409).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
 
 // ─── Expense Claims ───
 
-router.get('/:mrId/expenses', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/expenses', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
     const { from, to, status, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
@@ -551,11 +770,11 @@ router.get('/:mrId/expenses', authorize('mr:view'), async (req, res) => {
       if (from) filter.date.$gte = new Date(from);
       if (to) filter.date.$lte = new Date(to);
     }
-    if (typeof status === 'string' && status) filter.status = status; // string only: blocks operator objects
+    if (typeof status === 'string' && status) filter.status = { $eq: status };
     const hasPagination = page !== undefined;
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
-    let query = MrExpense.find(filter).sort({ date: -1 }).populate('approvedBy', 'name');
+    let query = MrExpense.find(filter).sort({ date: -1 }).populate('approvedBy', 'name').populate('reversedBy', 'name');
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     else query = query.limit(Number.parseInt(limit, 10) || 100); // legacy un-paginated behaviour
     const items = await query.lean();
@@ -567,9 +786,16 @@ router.get('/:mrId/expenses', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.post('/:mrId/expenses', authorize('mr:expenses'), validate(schemas.mrExpenseSchema), idempotency, async (req, res) => {
+router.post('/:mrId/expenses', authorize('mr:expenses'), requireMrScope, validate(schemas.mrExpenseSchema), idempotency, async (req, res) => {
   try {
-    const data = { ...req.body, mrId: req.params.mrId };
+    const actorId = req.user?.id || req.user?._id;
+    if (!actorId) return res.status(403).json({ error: 'Authenticated expense submitter identity is required' });
+    const data = {
+      ...req.body,
+      mrId: req.params.mrId,
+      createdBy: actorId,
+      createdByName: req.user?.name || req.user?.email || ''
+    };
     if (!data.date) data.date = new Date();
     const expense = await MrExpense.create(data);
     if (req.io) {
@@ -581,35 +807,102 @@ router.post('/:mrId/expenses', authorize('mr:expenses'), validate(schemas.mrExpe
   }
 });
 
-router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), idempotency, async (req, res) => {
+router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.expenseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.expenseId)) return res.status(400).json({ error: 'Invalid expense identifier' });
+    const approverId = req.user?.id || req.user?._id;
+    if (!approverId) return res.status(403).json({ error: 'Authenticated expense reviewer identity is required' });
     const { status, rejectionReason } = req.body;
-    if (!['approved', 'rejected'].includes(status)) {
-      return res.status(400).json({ error: 'Status must be approved or rejected' });
+    if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Status must be approved or rejected' });
+    if (rejectionReason !== undefined && (typeof rejectionReason !== 'string' || rejectionReason.length > 1000)) {
+      return res.status(400).json({ error: 'Invalid expense rejection reason' });
     }
-    const expense = await MrExpense.findByIdAndUpdate(
-      req.params.expenseId,
-      { status, approvedBy: req.user.id, approvedAt: new Date(), rejectionReason: rejectionReason || '' },
-      { new: true }
+    if (status === 'rejected' && String(rejectionReason || '').trim().length < 10) {
+      return res.status(400).json({ error: 'A substantive rejection reason of at least 10 characters is required', code: 'EXPENSE_REJECTION_REASON_REQUIRED' });
+    }
+    const existing = await MrExpense.findById(req.params.expenseId);
+    if (!existing) return res.status(404).json({ error: 'Expense not found' });
+    if (existing.status !== 'pending') return res.status(409).json({ error: 'Only pending expenses can be reviewed', code: 'EXPENSE_REVIEW_STATE_CONFLICT' });
+    if (existing.createdBy && String(existing.createdBy) === String(approverId)) {
+      return res.status(403).json({ error: 'Expense submitter cannot approve or reject their own claim', code: 'EXPENSE_MAKER_CHECKER_REQUIRED' });
+    }
+    const filter = { _id: existing._id, status: 'pending' };
+    if (existing.updatedAt) filter.updatedAt = existing.updatedAt;
+    const expense = await MrExpense.findOneAndUpdate(
+      filter,
+      { $set: { status, approvedBy: approverId, approvedAt: new Date(), rejectionReason: rejectionReason || '' } },
+      { new: true, runValidators: true }
     ).populate('approvedBy', 'name');
-    if (!expense) return res.status(404).json({ error: 'Expense not found' });
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'expense_approved', expenseId: expense._id });
-    }
+    if (!expense) return res.status(409).json({ error: 'Expense changed during review; reload and review it again', code: 'EXPENSE_REVIEW_CONCURRENT_UPDATE' });
+    if (req.io) req.io.emit('medrep_updated', { type: 'expense_reviewed', expenseId: expense._id });
     res.json(expense);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
-router.delete('/expenses/:expenseId', authorize('mr:delete'), idempotency, async (req, res) => {
+
+router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
   try {
-    const expense = await MrExpense.findByIdAndDelete(req.params.expenseId);
-    if (!expense) return res.status(404).json({ error: 'Expense not found' });
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'expense_deleted', expenseId: req.params.expenseId });
+    const actorId = String(req.user?.id || req.user?._id || '');
+    if (!/^[a-fA-F0-9]{24}$/.test(actorId)) return res.status(403).json({ error: 'Authenticated expense reversal identity is required' });
+    const { reason, reference } = req.body || {};
+    const expense = await reverseApprovedMrExpense({
+      expenseId: req.params.expenseId,
+      actorId,
+      reason,
+      reference
+    });
+    await logAction({
+      action: 'MR_EXPENSE_REVERSED',
+      description: 'Approved medical representative expense claim reversed after finance adjustment',
+      details: {
+        expenseId: expense._id,
+        mrId: expense.mrId,
+        amount: expense.amount,
+        reversalReference: expense.reversalReference,
+        reversalReason: expense.reversalReason
+      },
+      req
+    });
+    if (req.io) req.io.emit('medrep_updated', { type: 'expense_reversed', expenseId: expense._id });
+    return res.json(expense);
+  } catch (err) {
+    const status = err.code === 'EXPENSE_REVERSAL_NOT_FOUND' ? 404 :
+      err.code === 'EXPENSE_REVERSAL_MAKER_CHECKER_REQUIRED' ? 403 :
+      ['EXPENSE_REVERSAL_STATE_CONFLICT', 'EXPENSE_REVERSAL_CONCURRENT_UPDATE', 'EXPENSE_REVERSAL_MAKER_CHECKER_METADATA_REQUIRED'].includes(err.code) ? 409 :
+      err.code === 'INVALID_EXPENSE_REVERSAL' ? 400 : 500;
+    if (status === 500) return sendInternalError(err, req, res);
+    return res.status(status).json({ error: err.message || 'Unable to reverse expense claim', code: err.code || 'EXPENSE_REVERSAL_FAILED' });
+  }
+});
+
+router.delete('/expenses/:expenseId', authorize('mr:delete'), requireMrRecordScope(MrExpense, 'expenseId', 'Expense'), idempotency, async (req, res) => {
+  try {
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+    if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'EXPENSE_CANCELLATION_REASON_REQUIRED' });
+    const actorId = req.user?.id || req.user?._id;
+    if (!actorId) return res.status(403).json({ error: 'Authenticated cancellation identity is required' });
+    const existing = await MrExpense.findById(req.params.expenseId);
+    if (!existing) return res.status(404).json({ error: 'Expense not found' });
+    if (existing.status !== 'pending') {
+      return res.status(409).json({
+        error: existing.status === 'approved'
+          ? 'Approved expenses cannot be deleted; use a controlled financial reversal.'
+          : 'Only pending expenses can be cancelled.',
+        code: existing.status === 'approved' ? 'APPROVED_EXPENSE_REVERSAL_REQUIRED' : 'EXPENSE_CANCELLATION_STATE_CONFLICT'
+      });
     }
-    res.json({ message: 'Expense deleted' });
+    const filter = { _id: existing._id, status: 'pending' };
+    if (existing.updatedAt) filter.updatedAt = existing.updatedAt;
+    const expense = await MrExpense.findOneAndUpdate(
+      filter,
+      { $set: { status: 'cancelled', cancelledAt: new Date(), cancelledBy: actorId, cancellationReason: reason } },
+      { new: true, runValidators: true }
+    );
+    if (!expense) return res.status(409).json({ error: 'Expense changed before cancellation; reload and retry', code: 'EXPENSE_CANCELLATION_CONCURRENT_UPDATE' });
+    if (req.io) req.io.emit('medrep_updated', { type: 'expense_cancelled', expenseId: expense._id });
+    res.json({ message: 'Expense cancelled; audit history retained', expense });
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -617,12 +910,15 @@ router.delete('/expenses/:expenseId', authorize('mr:delete'), idempotency, async
 
 // ─── Beat Plan / Tour Plan ───
 
-router.get('/:mrId/tour-plans', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/tour-plans', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.month !== undefined && (typeof req.query.month !== 'string' || !/^(0[1-9]|1[0-2])$/.test(req.query.month))) return res.status(400).json({ error: 'Invalid tour-plan month' });
+    if (req.query.year !== undefined && (typeof req.query.year !== 'string' || !/^(20\d{2}|21\d{2})$/.test(req.query.year))) return res.status(400).json({ error: 'Invalid tour-plan year' });
     const { month, year } = req.query;
     const filter = { mrId: req.params.mrId };
-    if (month) filter.month = month;
-    if (year) filter.year = Number(year);
+    if (month) filter.month = { $eq: month };
+    if (year) filter.year = { $eq: Number(year) };
 
     const tourPlans = await MrTourPlan.find(filter)
       .populate('approvedBy', 'name email')
@@ -634,12 +930,14 @@ router.get('/:mrId/tour-plans', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.post('/:mrId/tour-plans', authorize('mr:visits'), validate(schemas.mrTourPlanSchema), idempotency, async (req, res) => {
+router.post('/:mrId/tour-plans', authorize('mr:visits'), requireMrScope, validate(schemas.mrTourPlanSchema), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (typeof req.body?.month !== 'string' || !/^(0[1-9]|1[0-2])$/.test(req.body.month) || typeof req.body?.year !== 'number' || !Number.isInteger(req.body.year)) return res.status(400).json({ error: 'Invalid tour-plan month or year' });
     const { month, year, entries, status = 'submitted' } = req.body;
     const mrId = req.params.mrId;
 
-    let tourPlan = await MrTourPlan.findOne({ mrId, month, year: Number(year) });
+    let tourPlan = await MrTourPlan.findOne({ mrId: { $eq: mrId }, month: { $eq: month }, year: { $eq: Number(year) } });
     if (tourPlan) {
       tourPlan.entries = entries || [];
       tourPlan.status = status;
@@ -667,21 +965,25 @@ router.post('/:mrId/tour-plans', authorize('mr:visits'), validate(schemas.mrTour
   }
 });
 
-router.put('/tour-plans/:id/status', authorize('mr:edit'), idempotency, async (req, res) => {
+router.put('/tour-plans/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid tour plan identifier' });
     const { status, rejectionReason } = req.body;
     if (!['approved', 'rejected'].includes(status)) {
       return res.status(400).json({ error: 'Status must be approved or rejected' });
     }
 
-    const tourPlan = await MrTourPlan.findByIdAndUpdate(
-      req.params.id,
-      {
+    if (rejectionReason !== undefined && (typeof rejectionReason !== 'string' || rejectionReason.length > 1000)) {
+      return res.status(400).json({ error: 'Invalid tour-plan rejection reason' });
+    }
+    const tourPlan = await MrTourPlan.findOneAndUpdate(
+      { _id: { $eq: req.params.id } },
+      { $set: {
         status,
         approvedBy: req.user ? req.user.id : null,
         approvedAt: new Date(),
         rejectionReason: rejectionReason || ''
-      },
+      } },
       { new: true }
     ).populate('approvedBy', 'name');
 
@@ -704,7 +1006,7 @@ router.put('/tour-plans/:id/status', authorize('mr:edit'), idempotency, async (r
 });
 
 // GET /api/medical-reps/tour-plans/compliance — Planned vs Actual Beat Plan Report
-router.get('/tour-plans/compliance', authorize('mr:view'), async (req, res) => {
+router.get('/tour-plans/compliance', authorize('mr:view'), requireMrQueryScope('mrId'), async (req, res) => {
   try {
     const { mrId, month, year } = req.query;
     if (!mrId) return res.status(400).json({ error: 'mrId parameter is required' });
@@ -716,8 +1018,13 @@ router.get('/tour-plans/compliance', authorize('mr:view'), async (req, res) => {
 });
 
 // GET /api/medical-reps/tour-plans/suggest — Suggest doctors for beat/tour plan for a given day
-router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), async (req, res) => {
+router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), requireMrQueryScope('mrId'), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.date !== undefined && (typeof req.query.date !== 'string' || Number.isNaN(Date.parse(req.query.date)))) return res.status(400).json({ error: 'Invalid visit date' });
+    if (req.query.lat !== undefined && (typeof req.query.lat !== 'string' || !Number.isFinite(Number(req.query.lat)))) return res.status(400).json({ error: 'Invalid latitude' });
+    if (req.query.lng !== undefined && (typeof req.query.lng !== 'string' || !Number.isFinite(Number(req.query.lng)))) return res.status(400).json({ error: 'Invalid longitude' });
     const { mrId, date, lat, lng } = req.query;
     if (!mrId || !date) {
       return res.status(400).json({ error: 'mrId and date query parameters are required' });
@@ -726,7 +1033,7 @@ router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), async (req
     const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const targetDay = daysOfWeek[new Date(date).getDay()];
 
-    const doctors = await Doctor.find({ assignedMrId: mrId, preferredVisitDay: targetDay }).lean();
+    const doctors = await Doctor.find({ assignedMrId: { $eq: mrId }, preferredVisitDay: { $eq: targetDay } }).lean();
 
     const reqLat = parseFloat(lat);
     const reqLng = parseFloat(lng);
@@ -779,11 +1086,13 @@ router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), async (req
 
 // ─── Doctor Classification & Event Matrix ───
 
-router.get('/doctors/matrix', authorize('mr:view'), async (req, res) => {
+router.get('/doctors/matrix', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const { mrId } = req.query;
     const filter = { category: { $in: ['A', 'B', 'C'] } };
-    if (mrId) filter.assignedMrId = mrId;
+    if (mrId) filter.assignedMrId = { $eq: mrId };
 
     const doctors = await Doctor.find(filter)
       .populate('assignedMrId', 'name code')
@@ -794,7 +1103,7 @@ router.get('/doctors/matrix', authorize('mr:view'), async (req, res) => {
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
     const visitsThisMonth = await MrVisit.find({
-      date: { $gte: startOfMonth, $lte: endOfMonth }
+      date: { $gte: startOfMonth, $lte: endOfMonth }, status: { $ne: 'cancelled' }
     }).lean();
 
     const visitCounts = {};
@@ -837,11 +1146,13 @@ router.get('/doctors/matrix', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/doctors/events', authorize('mr:view'), async (req, res) => {
+router.get('/doctors/events', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
-    const doctors = await Doctor.find({
+    const doctorFilter = {
       $or: [{ birthday: { $ne: null } }, { anniversary: { $ne: null } }]
-    }).populate('assignedMrId', 'name phone').lean();
+    };
+    if (req.query.mrId) doctorFilter.assignedMrId = { $eq: req.query.mrId };
+    const doctors = await Doctor.find(doctorFilter).populate('assignedMrId', 'name phone').lean();
 
     const events = [];
 
@@ -879,9 +1190,9 @@ router.get('/doctors/events', authorize('mr:view'), async (req, res) => {
 
 // ─── MR Sample Bag Inventory ───
 
-router.get('/:mrId/sample-bag', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/sample-bag', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only view your own sample bag.' });
     }
 
@@ -919,9 +1230,9 @@ router.get('/:mrId/sample-bag', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.post('/:mrId/sample-bag/issue', authorize('mr:edit'), validate(schemas.mrSampleIssueSchema), requiredIdempotency, async (req, res) => {
+router.post('/:mrId/sample-bag/issue', authorize('mr:edit'), requireMrScope, validate(schemas.mrSampleIssueSchema), requiredIdempotency, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { productId, batchNo = '', qty, warehouseId } = req.body;
     const result = await issueSamplesToMr({
       mrId: req.params.mrId,
@@ -992,22 +1303,65 @@ router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, async (re
 // ─── MR Field Bag Sample Stock API ───
 
 // GET /api/medical-reps/:mrId/sample-stock — backwards-compatible view of the canonical MR sample bag
-router.get('/:mrId/sample-stock', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/sample-stock', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const stock = await MrSampleBag.find({ mrId: req.params.mrId }).populate('productId', 'name sku productType packing stockLevel').lean();
     res.json(stock);
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-// POST /api/medical-reps/:mrId/sample-stock/issue — allocate approved warehouse stock into the canonical MR bag
-router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requiredIdempotency, async (req, res) => {
+// GET /api/medical-reps/:mrId/sample-stock/returns — immutable quarantine return history
+router.get('/:mrId/sample-stock/returns', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const filter = { mrId: { $eq: req.params.mrId } };
+    const [items, total] = await Promise.all([
+      MrSampleReturn.find(filter).sort({ returnedAt: -1 }).skip((page - 1) * limit).limit(limit).populate('items.productId', 'name sku').lean(),
+      MrSampleReturn.countDocuments(filter)
+    ]);
+    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
+// POST /api/medical-reps/:mrId/sample-stock/return — return batch-specific stock to quarantine, never directly to saleable inventory
+router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, requiredIdempotency, async (req, res) => {
+  try {
+    const actorId = req.user?.id || req.user?._id;
+    const actorName = req.user?.name || req.user?.email;
+    if (!mongoose.Types.ObjectId.isValid(actorId) || !actorName) {
+      return res.status(403).json({ error: 'Authenticated return recorder identity is required' });
+    }
+    if (!Array.isArray(req.body?.items) || req.body.items.length === 0) {
+      return res.status(400).json({ error: 'At least one batch-specific sample return line is required' });
+    }
+    const returnNo = await generateAtomicDocumentNumber('mrSampleReturnNo', 'MRR-', 6);
+    const record = await withTransaction(session => returnSamplesFromMr({
+      mrId: req.params.mrId,
+      items: req.body.items,
+      actorId: String(actorId),
+      actorName,
+      reason: req.body.reason,
+      returnNo,
+      session
+    }));
+    if (req.io) req.io.emit('medrep_updated', { type: 'sample_returned', mrId: req.params.mrId, returnId: record._id });
+    res.status(201).json(record);
+  } catch (err) {
+    res.status(400).json({ error: err.message, code: err.code || 'SAMPLE_RETURN_FAILED' });
+  }
+});
+
+// POST /api/medical-reps/:mrId/sample-stock/issue — allocate approved warehouse stock into the canonical MR bag
+router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, requiredIdempotency, async (req, res) => {
+  try {
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { items, warehouseId } = req.body;
     if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ error: 'items array is required' });
     const mr = await MedicalRepresentative.findById(req.params.mrId);
     if (!mr) return res.status(404).json({ error: 'MR not found' });
+    if (mr.isActive === false) return res.status(409).json({ error: 'Inactive medical representatives cannot receive new sample stock', code: 'MR_INACTIVE_SAMPLE_ALLOCATION_BLOCKED' });
     const result = await issueSamplesToMr({
       mrId: req.params.mrId, items, warehouseId: warehouseId || null,
       actorId: mongoose.Types.ObjectId.isValid(req.user?.id) ? req.user.id : null,
@@ -1018,39 +1372,72 @@ router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requiredIdempoten
 });
 
 // POST /api/medical-reps/sample-stock/issue-to-doctor — backwards-compatible direct issuance using the same MR bag
-router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr:visits'), requiredIdempotency, async (req, res) => {
+router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, async (req, res) => {
   try {
-    const MrSampleIssuance = require('../../models/MrSampleIssuance');
-    const Product = require('../../models/Product');
-    const { mrId, doctorId, productId, qty, unitCost, date, batchNo = '' } = req.body;
-    if (!mrId || !doctorId || !productId || !qty) return res.status(400).json({ error: 'mrId, doctorId, productId, and qty are required' });
-    if (!(await verifyMrAccess(req, mrId))) return res.status(403).json({ error: 'Access denied' });
-    const qtyVal = Math.max(1, Number(qty) || 1);
-    const issuance = await withTransaction(async session => {
-      await consumeSamplesFromMr({ mrId, sampleDetails: [{ productId, qty: qtyVal, batchNo }], session });
-      const prod = await Product.findById(productId).session(session).lean();
-      let effectiveUnitCost = Number(unitCost);
-      if (!(effectiveUnitCost > 0)) {
-        effectiveUnitCost = prod ? (prod.price || prod.mrp || 0) : 0;
-      }
-      const [created] = await MrSampleIssuance.create([{ mrId, doctorId, productId, qty: qtyVal, unitCost: effectiveUnitCost, date: date ? new Date(date) : new Date() }], { session });
 
-      // Also write to SampleConversion log (conversionStatus: 'pending') for unified
-      // tracking, feeding the Doctor/MR Sample ROI reports. This mirrors the
-      // pre-stabilization behavior, which was dropped in the transactional rewrite.
-      const SampleConversion = require('../../models/SampleConversion');
+    if (typeof req.body?.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.mrId) ||
+        typeof req.body?.doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.doctorId) ||
+        typeof req.body?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.productId)) {
+      return res.status(400).json({ error: 'Valid MR, doctor and product identifiers are required' });
+    }
+    const Product = require('../../models/Product');
+    const { mrId, doctorId, productId, qty, date, batchNo = '' } = req.body;
+    if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+        typeof doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(doctorId) ||
+        typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId)) {
+      return res.status(400).json({ error: 'Valid MR, doctor and product identifiers are required' });
+    }
+    const qtyVal = Number(qty);
+    if (!Number.isInteger(qtyVal) || qtyVal < 1) return res.status(400).json({ error: 'Sample quantity must be a positive whole number' });
+    if (typeof batchNo !== 'string' || batchNo.length > 100) return res.status(400).json({ error: 'Invalid sample batch number' });
+    const visitDate = date === undefined ? new Date() : new Date(date);
+    if (Number.isNaN(visitDate.getTime())) return res.status(400).json({ error: 'Invalid sample issuance date' });
+    if (!(await verifyMrAccess(req, mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
+    const issuance = await withTransaction(async session => {
       const Doctor = require('../../models/Doctor');
-      const [mrObj, docObj] = await Promise.all([
-        req.body.mrName ? null : MedicalRepresentative.findById(mrId).session(session).lean(),
-        req.body.doctorName ? null : Doctor.findById(doctorId).session(session).lean(),
-      ]);
+      const doctor = await Doctor.findOne({ _id: { $eq: doctorId } }).session(session).lean();
+      if (!doctor) {
+        const error = new Error('Doctor record not found');
+        error.code = 'SAMPLE_DOCTOR_NOT_FOUND';
+        throw error;
+      }
+      let monthlyQuota = doctor.monthlySampleQuota;
+      if (monthlyQuota === null || monthlyQuota === undefined || !Number.isFinite(Number(monthlyQuota))) {
+        const category = String(doctor.category || '').toUpperCase();
+        monthlyQuota = category === 'A' ? 10 : category === 'B' ? 5 : category === 'C' ? 2 : 5;
+      } else {
+        monthlyQuota = Number(monthlyQuota);
+      }
+      await reserveDoctorMonthlySampleQuota({
+        doctorId,
+        doctorName: doctor.name,
+        visitDate,
+        requestedQty: qtyVal,
+        monthlyQuota,
+        session
+      });
+      const consumed = await consumeSamplesFromMr({ mrId, sampleDetails: [{ productId, qty: qtyVal, batchNo }], session });
+      const prod = await Product.findOne({ _id: { $eq: productId } }).session(session).lean();
+      // COGS is derived only from explicit source InventoryEntry purchase-rate basis
+      // carried through the MR field bag. Unknown legacy source costs remain unavailable;
+      // never substitute the product's selling price or MRP for actual sample COGS.
+      const [created] = await recordMrSampleIssuances({
+        mrId,
+        doctorId,
+        date: visitDate,
+        allocations: consumed.allocations,
+        session
+      });
+
+      const SampleConversion = require('../../models/SampleConversion');
+      const mrObj = req.body.mrName ? null : await MedicalRepresentative.findOne({ _id: { $eq: mrId } }).session(session).lean();
       const mrName = req.body.mrName || (mrObj ? mrObj.name : 'Medical Rep');
-      const doctorName = req.body.doctorName || (docObj ? docObj.name : 'Doctor');
+      const doctorName = req.body.doctorName || doctor.name || 'Doctor';
       const productName = req.body.productName || (prod ? prod.name : 'Sample Product');
       await SampleConversion.create([{
         mrId, mrName, doctorId, doctorName, productId, productName,
         samplesQtyGiven: qtyVal,
-        givenDate: date ? new Date(date) : new Date(),
+        givenDate: visitDate,
         conversionStatus: 'pending'
       }], { session });
 
@@ -1063,7 +1450,7 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
 
 // ─── DCR & Performance Leaderboard ───
 
-router.get('/:mrId/dcr', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/dcr', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
     const dcr = await compileMRDailyCallReport(req.params.mrId, req.query.date);
     if (!dcr) return res.status(404).json({ error: 'MR not found' });
@@ -1073,7 +1460,7 @@ router.get('/:mrId/dcr', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/leaderboard', authorize('mr:view'), async (req, res) => {
+router.get('/leaderboard', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const result = await calculateMRLeaderboard(req.query.month, req.query.year);
     res.json(result);
@@ -1084,8 +1471,10 @@ router.get('/leaderboard', authorize('mr:view'), async (req, res) => {
 
 // ─── Dashboard / Reports ───
 
-router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
+router.get('/dashboard/summary', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const { from, to, mrId } = req.query;
     const dateFilter = {};
     if (from || to) {
@@ -1095,7 +1484,7 @@ router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
     }
 
     const mrFilter = {};
-    if (mrId) mrFilter._id = mrId;
+    if (mrId) mrFilter._id = { $eq: mrId };
 
     const mrs = await MedicalRepresentative.find(mrFilter).lean();
     const mrIds = mrs.map(m => m._id);
@@ -1107,19 +1496,24 @@ router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
     const visitFilter = { mrId: { $in: mrIds }, ...dateFilter };
     const expenseFilter = { mrId: { $in: mrIds }, ...dateFilter };
 
-    const [visits, expenses, attendance] = await Promise.all([
-      MrVisit.find(visitFilter).lean(),
-      MrExpense.find(expenseFilter).lean(),
+    const [visits, expenses, attendance, salesByMr] = await Promise.all([
+      MrVisit.find({ ...visitFilter, status: { $ne: 'cancelled' } }).lean(),
+      MrExpense.find({ ...expenseFilter, status: 'approved' }).lean(),
       MrDailyLog.find({ mrId: { $in: mrIds }, ...dateFilter }).lean(),
+      getMRInvoicedSalesSummary({
+        mrIds,
+        startDate: dateFilter.date?.$gte,
+        endDate: dateFilter.date?.$lte
+      })
     ]);
 
     const visitMap = {};
     visits.forEach(v => {
-      if (!visitMap[v.mrId]) visitMap[v.mrId] = { total: 0, orders: 0, orderValue: 0 };
+      if (!visitMap[v.mrId]) visitMap[v.mrId] = { total: 0, orders: 0, orderEnquiryValue: 0 };
       visitMap[v.mrId].total++;
       if (v.orderTaken) {
         visitMap[v.mrId].orders++;
-        visitMap[v.mrId].orderValue += (v.orderAmount || 0);
+        visitMap[v.mrId].orderEnquiryValue += Number(v.orderAmount || 0);
       }
     });
 
@@ -1136,29 +1530,41 @@ router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
       attendanceMap[a.mrId].totalDistance += (a.totalDistance || 0);
     });
 
-    const summary = mrs.map(m => ({
-      _id: m._id,
-      name: m.name,
-      code: m.code,
-      phone: m.phone,
-      photo: m.photo,
-      territory: m.territory,
-      monthlyTarget: m.monthlyTarget,
-      visits: visitMap[m._id]?.total || 0,
-      orders: visitMap[m._id]?.orders || 0,
-      orderValue: visitMap[m._id]?.orderValue || 0,
-      expenses: expenseMap[m._id] || 0,
-      daysWorked: attendanceMap[m._id]?.days || 0,
-      totalDistance: attendanceMap[m._id]?.totalDistance || 0,
-    }));
+    const summary = mrs.map(m => {
+      const sales = salesByMr.get(String(m._id)) || { grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0 };
+      return {
+        _id: m._id,
+        name: m.name,
+        code: m.code,
+        phone: m.phone,
+        photo: m.photo,
+        territory: m.territory,
+        monthlyTarget: Number(m.targetConfig?.sales || m.monthlyTarget || 0),
+        visits: visitMap[m._id]?.total || 0,
+        orders: visitMap[m._id]?.orders || 0,
+        orderEnquiryValue: visitMap[m._id]?.orderEnquiryValue || 0,
+        orderValue: sales.netInvoicedSales,
+        invoicedSales: sales.netInvoicedSales,
+        grossInvoicedSales: sales.grossInvoicedSales,
+        creditNoteValue: sales.creditNoteValue,
+        invoiceCount: sales.invoiceCount,
+        creditNoteCount: sales.creditNoteCount,
+        expenses: expenseMap[m._id] || 0,
+        daysWorked: attendanceMap[m._id]?.days || 0,
+        totalDistance: attendanceMap[m._id]?.totalDistance || 0,
+      };
+    });
 
     const totals = summary.reduce((acc, m) => ({
       visits: acc.visits + m.visits,
       orders: acc.orders + m.orders,
+      orderEnquiryValue: acc.orderEnquiryValue + m.orderEnquiryValue,
       orderValue: acc.orderValue + m.orderValue,
+      invoicedSales: acc.invoicedSales + m.invoicedSales,
+      creditNoteValue: acc.creditNoteValue + m.creditNoteValue,
       expenses: acc.expenses + m.expenses,
       distance: acc.distance + m.totalDistance,
-    }), { visits: 0, orders: 0, orderValue: 0, expenses: 0, distance: 0 });
+    }), { visits: 0, orders: 0, orderEnquiryValue: 0, orderValue: 0, invoicedSales: 0, creditNoteValue: 0, expenses: 0, distance: 0 });
 
     res.json({ mrs: summary, totals });
   } catch (err) {
@@ -1166,8 +1572,13 @@ router.get('/dashboard/summary', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/expenses/all', authorize('mr:approveExpenses'), async (req, res) => {
+router.get('/expenses/all', authorize('mr:approveExpenses'), requireMrOrganizationScope(), async (req, res) => {
   try {
+
+    if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected', 'cancelled', 'reversed'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid expense status' });
+    if (req.query.from !== undefined && (typeof req.query.from !== 'string' || Number.isNaN(Date.parse(req.query.from)))) return res.status(400).json({ error: 'Invalid expense start date' });
+    if (req.query.to !== undefined && (typeof req.query.to !== 'string' || Number.isNaN(Date.parse(req.query.to)))) return res.status(400).json({ error: 'Invalid expense end date' });
+    if (req.query.limit !== undefined && (typeof req.query.limit !== 'string' || !/^[1-9]\d{0,2}$/.test(req.query.limit) || Number(req.query.limit) > 500)) return res.status(400).json({ error: 'Invalid expense limit' });
     const { from, to, status, limit = 200 } = req.query;
     const filter = {};
     if (from || to) {
@@ -1175,24 +1586,33 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), async (req, res) =>
       if (from) filter.date.$gte = new Date(from);
       if (to) filter.date.$lte = new Date(to);
     }
-    if (status) filter.status = status;
+    if (status) filter.status = { $eq: status };
     const expenses = await MrExpense.find(filter)
       .sort({ date: -1 })
       .limit(parseInt(limit))
       .populate('mrId', 'name code phone')
       .populate('approvedBy', 'name')
+      .populate('reversedBy', 'name')
       .lean();
     res.json(expenses);
   } catch (err) {
+    if (['VISIT_ALREADY_CANCELLED', 'SAMPLE_RETURN_REQUIRED'].includes(err.code)) {
+      return res.status(409).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
 
-router.get('/visits/all', authorize('mr:view'), async (req, res) => {
+router.get('/visits/all', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.from !== undefined && (typeof req.query.from !== 'string' || Number.isNaN(Date.parse(req.query.from)))) return res.status(400).json({ error: 'Invalid visit start date' });
+    if (req.query.to !== undefined && (typeof req.query.to !== 'string' || Number.isNaN(Date.parse(req.query.to)))) return res.status(400).json({ error: 'Invalid visit end date' });
+    if (req.query.limit !== undefined && (typeof req.query.limit !== 'string' || !/^[1-9]\d{0,2}$/.test(req.query.limit) || Number(req.query.limit) > 500)) return res.status(400).json({ error: 'Invalid visit limit' });
     const { from, to, mrId, limit = 200 } = req.query;
     const filter = {};
-    if (mrId) filter.mrId = mrId;
+    if (mrId) filter.mrId = { $eq: mrId };
     if (from || to) {
       filter.date = {};
       if (from) filter.date.$gte = new Date(from);
@@ -1210,7 +1630,7 @@ router.get('/visits/all', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/samples/distribution', authorize('mr:view'), async (req, res) => {
+router.get('/samples/distribution', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const visits = await MrVisit.find({ 'sampleDetails.0': { $exists: true } })
       .sort({ date: -1 })
@@ -1223,69 +1643,53 @@ router.get('/samples/distribution', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/commission/calculate', authorize('mr:view'), async (req, res) => {
+router.get('/commission/calculate', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const { month, year } = req.query;
     const now = new Date();
     const queryMonth = month || (now.getMonth() + 1).toString().padStart(2, '0');
     const queryYear = parseInt(year, 10) || now.getFullYear();
+    if (!/^(0[1-9]|1[0-2])$/.test(queryMonth) || !Number.isInteger(queryYear) || queryYear < 2000 || queryYear > 2199) {
+      return res.status(400).json({ error: 'Invalid commission report month or year' });
+    }
 
     const startDate = new Date(queryYear, parseInt(queryMonth, 10) - 1, 1);
     const endDate = new Date(queryYear, parseInt(queryMonth, 10), 0, 23, 59, 59, 999);
-
     const mrs = await MedicalRepresentative.find({ isActive: true }).lean();
-    const mrIds = mrs.map(m => m._id);
-
-    const salesData = await MrVisit.aggregate([
-      {
-        $match: {
-          mrId: { $in: mrIds },
-          date: { $gte: startDate, $lte: endDate },
-          orderTaken: true
-        }
-      },
-      {
-        $group: {
-          _id: '$mrId',
-          totalSales: { $sum: '$orderAmount' }
-        }
-      }
-    ]);
-
-    const salesMap = {};
-    salesData.forEach(item => {
-      if (item._id) {
-        salesMap[item._id.toString()] = item.totalSales;
-      }
-    });
+    const mrIds = mrs.map(mr => mr._id);
+    const salesByMr = await getMRInvoicedSalesSummary({ mrIds, startDate, endDate });
 
     const report = mrs.map(mr => {
-      const sales = salesMap[mr._id] || 0;
-      const target = mr.monthlyTarget || 100000;
-      const achievementPct = target > 0 ? (sales / target) * 100 : 0;
-      
-      let rate = 0.01;
-      if (achievementPct >= 100) rate = 0.05;
-      else if (achievementPct >= 75) rate = 0.025;
-
-      const commission = sales * rate;
-
+      const sales = salesByMr.get(String(mr._id)) || {
+        grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0
+      };
+      const target = Number(mr.targetConfig?.sales || mr.monthlyTarget || 0);
+      const achievementPct = target > 0
+        ? Number(((sales.netInvoicedSales / target) * 100).toFixed(1))
+        : null;
       return {
         mrId: mr._id,
         name: mr.name,
         code: mr.code,
         territory: mr.territory,
-        monthlyTarget: target,
-        actualSales: sales,
-        achievementPct: Number(achievementPct.toFixed(1)),
-        commissionRatePct: rate * 100,
-        calculatedCommission: Number(commission.toFixed(2))
+        monthlyTarget: target > 0 ? target : null,
+        actualSales: sales.netInvoicedSales,
+        grossInvoicedSales: sales.grossInvoicedSales,
+        creditNoteValue: sales.creditNoteValue,
+        invoiceCount: sales.invoiceCount,
+        creditNoteCount: sales.creditNoteCount,
+        achievementPct,
+        commissionRatePct: null,
+        calculatedCommission: null,
+        commissionStatus: 'policy_not_configured'
       };
     });
 
     res.json({
       month: queryMonth,
       year: queryYear,
+      salesMetric: 'net_invoiced_sales',
+      commissionPolicyConfigured: false,
       report
     });
   } catch (err) {
@@ -1296,7 +1700,7 @@ router.get('/commission/calculate', authorize('mr:view'), async (req, res) => {
 // ─── MR Leave Management System ───
 
 // POST /api/medical-reps/leaves — Apply for planned/sick/casual leave
-router.post('/leaves', authorize('mr:attendance'), validate(schemas.mrLeaveSchema), idempotency, async (req, res) => {
+router.post('/leaves', authorize('mr:attendance'), requireMrBodyScope('mrId'), validate(schemas.mrLeaveSchema), idempotency, async (req, res) => {
   try {
     const leave = await MrLeave.create(req.body);
     if (req.io) {
@@ -1309,12 +1713,15 @@ router.post('/leaves', authorize('mr:attendance'), validate(schemas.mrLeaveSchem
 });
 
 // GET /api/medical-reps/leaves — List MR leaves
-router.get('/leaves', authorize('mr:view'), async (req, res) => {
+router.get('/leaves', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
+
+    if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid leave status' });
     const { mrId, status } = req.query;
     const filter = {};
-    if (mrId) filter.mrId = mrId;
-    if (status && status !== 'all') filter.status = status;
+    if (mrId) filter.mrId = { $eq: mrId };
+    if (status && status !== 'all') filter.status = { $eq: status };
 
     const leaves = await MrLeave.find(filter).populate('mrId', 'name code territory').sort({ startDate: -1 }).lean();
     res.json(leaves);
@@ -1324,21 +1731,25 @@ router.get('/leaves', authorize('mr:view'), async (req, res) => {
 });
 
 // PUT /api/medical-reps/leaves/:id/status — Approve or Reject MR Leave Application
-router.put('/leaves/:id/status', authorize('mr:edit'), idempotency, async (req, res) => {
+router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid leave identifier' });
     const { status, rejectionReason } = req.body;
     if (!['approved', 'rejected'].includes(status)) {
       return res.status(400).json({ error: 'Status must be approved or rejected' });
     }
 
-    const leave = await MrLeave.findByIdAndUpdate(
-      req.params.id,
-      {
+    if (rejectionReason !== undefined && (typeof rejectionReason !== 'string' || rejectionReason.length > 1000)) {
+      return res.status(400).json({ error: 'Invalid leave rejection reason' });
+    }
+    const leave = await MrLeave.findOneAndUpdate(
+      { _id: { $eq: req.params.id } },
+      { $set: {
         status,
         approvedBy: req.user ? req.user.id : null,
         approvedAt: new Date(),
         rejectionReason: rejectionReason || ''
-      },
+      } },
       { new: true }
     ).populate('mrId', 'name phone');
 
@@ -1361,72 +1772,96 @@ router.put('/leaves/:id/status', authorize('mr:edit'), idempotency, async (req, 
 
 // ─── MR P&L / ROI Dashboard ───
 
-// GET /api/medical-reps/roi-dashboard — Compute per-MR / territory profitability
-// GET /api/medical-reps/:id/sample-roi — MR-level aggregate Sample ROI across assigned doctors
-// NOTE: this route existed in the pre-stabilization codebase and was dropped
-// during the medicalReps.js sample-bag consolidation with no replacement
-// (the similarly-named /roi-dashboard below computes a different metric via
-// calculateMRProfitability). Restored as-is; worth confirming with the
-// product owner whether /roi-dashboard was meant to supersede it.
-router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
+// GET /api/medical-reps/roi-dashboard — reports invoice-backed sales and cost-basis completeness.
+// GET /api/medical-reps/:id/sample-roi — reports MR-attributed doctor invoices and recorded sample costs.
+// ROI remains null until sample-to-invoice attribution policy is explicitly approved.
+router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(MedicalRepresentative, 'id', 'Medical representative', '_id'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
+    const CreditNote = require('../../models/CreditNote');
     const MrSampleIssuance = require('../../models/MrSampleIssuance');
     const SampleConversion = require('../../models/SampleConversion');
     const Doctor = require('../../models/Doctor');
-
     const mrId = req.params.id;
     const mr = await MedicalRepresentative.findById(mrId).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    const doctors = await Doctor.find({ assignedMrId: mrId }).lean();
-    const docIds = doctors.map(d => d._id);
-    const docNames = doctors.map(d => d.name.trim());
-
-    const [issuances, conversions, invoices] = await Promise.all([
-      MrSampleIssuance.find({ mrId }).lean(),
-      SampleConversion.find({ mrId }).lean(),
-      Invoice.find({
-        $or: [
-          { prescribingDoctorId: { $in: docIds } },
-          { doctorName: { $in: docNames } }
-        ]
-      }).lean()
+    const doctors = await Doctor.find({ assignedMrId: { $eq: mrId } }).lean();
+    const docIds = doctors.map(doctor => doctor._id);
+    const docNames = doctors.map(doctor => String(doctor.name || '').trim()).filter(Boolean);
+    const doctorInvoiceMatch = [
+      ...(docIds.length ? [{ prescribingDoctorId: { $in: docIds } }] : []),
+      ...(docNames.length ? [{ doctorName: { $in: docNames } }] : [])
+    ];
+    const invoiceQuery = doctorInvoiceMatch.length
+      ? Invoice.find({
+          type: 'sale',
+          isFinalized: true,
+          status: { $nin: ['draft', 'cancelled', 'void'] },
+          $and: [
+            { $or: [{ mrId: { $eq: mrId } }, { assignedMrId: { $eq: mrId } }] },
+            { $or: doctorInvoiceMatch }
+          ]
+        }).select('_id amount').lean()
+      : Promise.resolve([]);
+    const [issuances, conversions, visitHandovers, invoices] = await Promise.all([
+      MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
+      SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
+      MrVisit.find({
+        mrId: { $eq: mrId },
+        sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }
+      }).select('_id').lean(),
+      invoiceQuery
     ]);
 
-    const totalSampleCost = issuances.reduce((sum, iss) => sum + ((iss.qty || 0) * (iss.unitCost || 0)), 0);
-
-    const convertedRecords = conversions.filter(c => c.conversionStatus === 'converted');
-    const pendingRecords = conversions.filter(c => c.conversionStatus === 'pending');
-
-    const convertedRevenue = convertedRecords.reduce((sum, c) => sum + (c.prescriptionOrderAmount || 0), 0);
-    const estimatedInvoiceRevenue = invoices.reduce((sum, inv) => sum + (inv.amount || 0), 0);
-
-    let totalRxRevenue = 0;
-    if (convertedRecords.length > 0) {
-      totalRxRevenue = convertedRevenue + (pendingRecords.length > 0 ? estimatedInvoiceRevenue : 0);
-    } else {
-      totalRxRevenue = estimatedInvoiceRevenue;
-    }
-
-    const roiRatio = totalSampleCost > 0 ? Number((totalRxRevenue / totalSampleCost).toFixed(2)) : 0;
+    const invoiceIds = invoices.map(invoice => invoice._id);
+    const creditNotes = invoiceIds.length
+      ? await CreditNote.find({
+          type: 'credit_note',
+          partyType: 'Customer',
+          status: 'finalized',
+          invoiceId: { $in: invoiceIds }
+        }).select('totalAmount').lean()
+      : [];
+    const grossInvoicedSales = invoices.reduce((sum, invoice) => sum + Number(invoice.amount || 0), 0);
+    const creditNoteValue = creditNotes.reduce((sum, note) => sum + Number(note.totalAmount || 0), 0);
+    const netInvoicedSales = Number((grossInvoicedSales - creditNoteValue).toFixed(2));
+    const convertedRecords = conversions.filter(conversion => conversion.conversionStatus === 'converted');
+    const pendingRecords = conversions.filter(conversion => conversion.conversionStatus === 'pending');
+    const reportedConversionValue = convertedRecords.reduce((sum, conversion) =>
+      sum + Number(conversion.prescriptionOrderAmount || 0), 0);
+    const hasUncostedIssuances = issuances.some(issuance => !(Number(issuance.unitCost) > 0));
+    const hasUncostedConversions = conversions.length > 0 && issuances.length === 0;
+    const sampleCostComplete = visitHandovers.length === 0 && !hasUncostedIssuances && !hasUncostedConversions;
+    const totalSampleCost = sampleCostComplete
+      ? Number(issuances.reduce((sum, issuance) => sum + (Number(issuance.qty || 0) * Number(issuance.unitCost || 0)), 0).toFixed(2))
+      : null;
 
     res.json({
       mrId,
       mrName: mr.name,
       doctorCount: doctors.length,
-      totalSampleCost: Number(totalSampleCost.toFixed(2)),
-      totalRxRevenue: Number(totalRxRevenue.toFixed(2)),
-      roiRatio,
+      totalSampleCost,
+      sampleCostComplete,
+      sampleIssuanceCount: issuances.length,
+      sampleVisitHandoverCount: visitHandovers.length,
+      reportedConversionValue: Number(reportedConversionValue.toFixed(2)),
+      convertedRecordsCount: convertedRecords.length,
+      pendingRecordsCount: pendingRecords.length,
+      grossInvoicedSales: Number(grossInvoicedSales.toFixed(2)),
+      creditNoteValue: Number(creditNoteValue.toFixed(2)),
+      netInvoicedSales,
       invoiceCount: invoices.length,
-      sampleIssuanceCount: issuances.length
+      totalRxRevenue: null,
+      roiRatio: null,
+      roiStatus: 'sample_attribution_policy_not_configured'
     });
   } catch (err) {
     sendInternalError(err, req, res);
   }
 });
 
-router.get('/roi-dashboard', authorize('mr:view'), async (req, res) => {
+router.get('/roi-dashboard', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
     const { mrId, month, year } = req.query;
     const report = await calculateMRProfitability(mrId, month, year);
@@ -1437,94 +1872,32 @@ router.get('/roi-dashboard', authorize('mr:view'), async (req, res) => {
 });
 
 // GET /api/medical-reps/analytics/leaderboard — Rank MRs by total doctor visits, sales volume, and calls
-router.get('/analytics/leaderboard', authorize('mr:view'), async (req, res) => {
+router.get('/analytics/leaderboard', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
-    const mrs = await MedicalRepresentative.find({ status: 'active' }).lean();
-    const Invoice = require('../../models/Invoice');
-    const MrVisit = require('../../models/MrVisit');
-
-    const leaderboard = [];
-
-    for (const mr of mrs) {
-      const visitsCount = await MrVisit.countDocuments({ mrId: mr._id });
-      const salesInvoices = await Invoice.find({
-        type: 'sale',
-        isFinalized: true,
-        $or: [{ mrId: mr._id }, { assignedMrId: mr._id }]
-      }).select('nettTotal amount').lean();
-
-      const totalSalesVolume = salesInvoices.reduce((sum, inv) => sum + (inv.nettTotal || inv.amount || 0), 0);
-
-      leaderboard.push({
-        mrId: mr._id,
-        name: mr.name,
-        code: mr.code || 'N/A',
-        headquarter: mr.headquarter || '',
-        totalVisits: visitsCount,
-        totalSalesVolume,
-        salesInvoicesCount: salesInvoices.length
-      });
-    }
-
-    leaderboard.sort((a, b) => b.totalSalesVolume - a.totalSalesVolume || b.totalVisits - a.totalVisits);
-
-    const rankedLeaderboard = leaderboard.map((item, index) => ({
+    const result = await calculateMRLeaderboard(req.query.month, req.query.year);
+    const leaderboard = result.leaderboard.map((item, index) => ({
       rank: index + 1,
-      ...item
+      mrId: item.mrId,
+      name: item.name,
+      code: item.code || 'N/A',
+      headquarter: item.territory || '',
+      totalVisits: item.totalVisits,
+      totalSalesVolume: item.totalOrderValue,
+      orderEnquiryValue: item.orderEnquiryValue,
+      creditNoteValue: item.creditNoteValue || 0,
+      salesInvoicesCount: item.invoiceCount || 0,
+      geofenceCompliancePct: item.geofenceCompliancePct,
+      targetAmount: item.monthlyTarget,
+      achievementPercent: item.targetAchievementPct,
+      commissionStatus: 'policy_not_configured',
+      salesMetric: 'net_invoiced_sales',
+      performanceScore: item.performanceScore
     }));
-
-    res.json(rankedLeaderboard);
+    res.json(leaderboard);
   } catch (err) {
     sendInternalError(err, req, res);
   }
-});
-
-// POST /api/medical-reps/visits/check-in — Geo-tagged check-in for MR visit
-router.post('/visits/check-in', authorize('mr:edit'), idempotency, async (req, res) => {
-  try {
-    const { mrId, doctorName, latitude, longitude, photo } = req.body;
-    if (!mrId || !doctorName) return res.status(400).json({ error: 'mrId and doctorName are required' });
-
-    const visit = await MrVisit.create({
-      mrId,
-      doctorName,
-      date: new Date(),
-      latitude: latitude ? Number(latitude) : null,
-      longitude: longitude ? Number(longitude) : null,
-      checkIn: { time: new Date(), photo: photo || '' },
-      status: 'checked_in'
-    });
-
-    if (req.io) req.io.emit('medrep_updated', { type: 'check_in', id: visit._id });
-    res.status(201).json(visit);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-// POST /api/medical-reps/visits/:id/check-out — Geo-tagged check-out for MR visit
-router.post('/visits/:id/check-out', authorize('mr:edit'), idempotency, async (req, res) => {
-  try {
-    const { photo, feedback, orderTaken, orderAmount } = req.body;
-    const visit = await MrVisit.findById(req.params.id);
-    if (!visit) return res.status(404).json({ error: 'MR Visit record not found' });
-
-    visit.checkOut = { time: new Date(), photo: photo || '' };
-    visit.status = 'checked_out';
-    if (feedback) visit.feedback = feedback;
-    if (orderTaken !== undefined) visit.orderTaken = Boolean(orderTaken);
-    if (orderAmount !== undefined) visit.orderAmount = Number(orderAmount);
-
-    await visit.save();
-    if (req.io) req.io.emit('medrep_updated', { type: 'check_out', id: visit._id });
-    res.json(visit);
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
-
-// GET /api/medical-reps/analytics/territory-heatmap — Territory coverage density & visit heatmap
-router.get('/analytics/territory-heatmap', authorize('mr:view'), async (req, res) => {
+});router.get('/analytics/territory-heatmap', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const visits = await MrVisit.find({ status: { $in: ['checked_in', 'checked_out'] } }).lean();
 
@@ -1556,7 +1929,7 @@ router.get('/analytics/territory-heatmap', authorize('mr:view'), async (req, res
 // ─── Permanent Journey Plan (PJP) & Performance Scorecard ───
 
 // POST /api/medical-reps/:mrId/journey-plans — Create a PJP for a date
-router.post('/:mrId/journey-plans', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idempotency, async (req, res) => {
   try {
     const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
     const { plannedDate, targetDoctors } = req.body;
@@ -1591,7 +1964,7 @@ router.post('/:mrId/journey-plans', authorize('mr:visits'), idempotency, async (
 });
 
 // GET /api/medical-reps/:mrId/journey-plans?date=YYYY-MM-DD — Fetch PJP for a day
-router.get('/:mrId/journey-plans', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
     const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
     const { date } = req.query;
@@ -1613,16 +1986,21 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), async (req, res) => {
 });
 
 // GET /api/medical-reps/:mrId/scorecard?month=YYYY-MM — MR Performance Scorecard
-router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
+
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
     const SampleConversion = require('../../models/SampleConversion');
 
     const { month } = req.query; // YYYY-MM
     const mrId = req.params.mrId;
+    if (month !== undefined && (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))) {
+      return res.status(400).json({ error: 'month must use YYYY-MM format', code: 'INVALID_SCORECARD_MONTH' });
+    }
 
     let startOfMonth, endOfMonth;
-    if (month && month.includes('-')) {
+    if (month) {
       const [yr, mo] = month.split('-').map(Number);
       startOfMonth = new Date(yr, mo - 1, 1, 0, 0, 0, 0);
       endOfMonth = new Date(yr, mo, 0, 23, 59, 59, 999);
@@ -1650,7 +2028,8 @@ router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
     // 2. Actual Visits Logged
     const actualVisitsCount = await MrVisit.countDocuments({
       mrId,
-      date: { $gte: startOfMonth, $lte: endOfMonth }
+      date: { $gte: startOfMonth, $lte: endOfMonth },
+      status: { $ne: 'cancelled' }
     });
 
     const adherencePercentage = totalPlannedVisits > 0
@@ -1687,7 +2066,11 @@ router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
       sampleToConversionRatio,
       totalSamplesGiven,
       convertedCount,
-      incentivePayout
+      targetAmount: incCalc.targetAmount,
+      actualAchievedAmount: incCalc.actualAchievedAmount,
+      achievementPercent: incCalc.achievementPercent,
+      incentivePayout,
+      commissionStatus: incCalc.commissionStatus || 'policy_not_configured'
     });
   } catch (err) {
     sendInternalError(err, req, res);
@@ -1697,45 +2080,115 @@ router.get('/:mrId/scorecard', authorize('mr:view'), async (req, res) => {
 // ─── Doctor Portfolio Mapping, Area Turns & GPS Footprints ───
 
 // POST /api/medical-reps/assign-doctors — Bulk assign doctors to MR & area turn schedule
-router.post('/assign-doctors', authorize('mr:edit'), idempotency, async (req, res) => {
+router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, async (req, res) => {
   try {
-    const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay } = req.body;
-    if (!mrId) return res.status(400).json({ error: 'mrId is required' });
+    const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay, reason } = req.body;
+    if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) return res.status(400).json({ error: 'A valid mrId is required' });
+    if (typeof reason !== 'string' || reason.trim().length < 10 || reason.length > 1000) {
+      return res.status(400).json({ error: 'An auditable assignment reason is required (at least 10 characters)' });
+    }
+    if (!Array.isArray(doctorIds) || !Array.isArray(contactIds) || !Array.isArray(customerIds) ||
+        doctorIds.length > 500 || contactIds.length > 500 || customerIds.length > 500) {
+      return res.status(400).json({ error: 'Assignment identifiers must be bounded arrays' });
+    }
+    const uniqueDoctorIds = [...new Set(doctorIds.map(String))];
+    if (uniqueDoctorIds.some(id => !/^[a-fA-F0-9]{24}$/.test(id))) return res.status(400).json({ error: 'Invalid doctor identifier' });
 
-    const updateObj = {};
-    if (mrId) updateObj.assignedMrId = mrId;
-    if (areaName !== undefined) updateObj.areaName = areaName.trim();
-    if (preferredVisitDay !== undefined) updateObj.preferredVisitDay = preferredVisitDay;
+    const targetMr = await MedicalRepresentative.findById(mrId).select('_id territory').lean();
+    if (!targetMr) return res.status(404).json({ error: 'Medical representative not found' });
 
-    const combinedIds = [...doctorIds, ...contactIds, ...customerIds];
-
-    let totalAssigned = 0;
-    if (combinedIds.length > 0) {
-      const docRes = await Doctor.updateMany({ _id: { $in: combinedIds } }, { $set: updateObj });
-      totalAssigned += docRes.modifiedCount || 0;
+    if (uniqueDoctorIds.length) {
+      const doctors = await Doctor.find({ _id: { $in: uniqueDoctorIds } })
+        .select('_id assignedMrId approvalStatus isActive')
+        .lean();
+      if (doctors.length !== uniqueDoctorIds.length) return res.status(404).json({ error: 'One or more doctors were not found' });
+      if (doctors.some(doctor => doctor.approvalStatus !== 'approved' || doctor.isActive !== true)) {
+        return res.status(409).json({ error: 'Doctor onboarding approval is required before assignment', code: 'DOCTOR_APPROVAL_REQUIRED' });
+      }
+      if (doctors.some(doctor => doctor.assignedMrId && String(doctor.assignedMrId) !== mrId)) {
+        return res.status(409).json({ error: 'A doctor already assigned to another MR must be moved through the explicit transfer workflow', code: 'DOCTOR_TRANSFER_REQUIRED' });
+      }
     }
 
-    res.json({
-      message: 'Doctors successfully assigned to MR and area turn schedule',
-      mrId,
-      totalAssigned
-    });
+    const updateObj = {};
+    if (areaName !== undefined) {
+      if (typeof areaName !== 'string' || areaName.length > 100) return res.status(400).json({ error: 'Invalid area name' });
+      updateObj.areaName = areaName.trim();
+    }
+    if (preferredVisitDay !== undefined) {
+      if (typeof preferredVisitDay !== 'string' || !['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', ''].includes(preferredVisitDay)) {
+        return res.status(400).json({ error: 'Invalid preferred visit day' });
+      }
+      updateObj.preferredVisitDay = preferredVisitDay;
+    }
+
+    let totalAssigned = 0;
+    if (uniqueDoctorIds.length) {
+      totalAssigned = await withTransaction(async session => {
+        const freshDoctors = await Doctor.find({ _id: { $in: uniqueDoctorIds } }).session(session).lean();
+        if (freshDoctors.length !== uniqueDoctorIds.length) {
+          throw Object.assign(new Error('One or more doctors were changed or removed; reload the portfolio'), { status: 409, code: 'DOCTOR_ASSIGNMENT_CONFLICT' });
+        }
+        let updatedCount = 0;
+        const actorId = req.user?._id || req.user?.id;
+        const validActorId = typeof actorId === 'string' && /^[a-fA-F0-9]{24}$/.test(actorId) ? actorId : null;
+        for (const doctor of freshDoctors) {
+          if (doctor.approvalStatus !== 'approved' || doctor.isActive !== true) {
+            throw Object.assign(new Error('Doctor onboarding approval is required before assignment'), { status: 409, code: 'DOCTOR_APPROVAL_REQUIRED' });
+          }
+          if (doctor.assignedMrId && String(doctor.assignedMrId) !== mrId) {
+            throw Object.assign(new Error('A doctor already assigned to another MR must be moved through the explicit transfer workflow'), { status: 409, code: 'DOCTOR_TRANSFER_REQUIRED' });
+          }
+          const alreadyAssigned = String(doctor.assignedMrId || '') === mrId;
+          const setValues = { ...updateObj };
+          if (!alreadyAssigned) setValues.assignedMrId = mrId;
+          const update = { $set: setValues };
+          if (!alreadyAssigned) {
+            update.$push = {
+              assignmentHistory: {
+                mrId,
+                previousMrId: null,
+                territory: targetMr.territory || areaName || '',
+                changedBy: validActorId,
+                reason: reason.trim(),
+                effectiveAt: new Date()
+              }
+            };
+          }
+          const updated = await Doctor.findOneAndUpdate(
+            { _id: doctor._id, approvalStatus: 'approved', isActive: true, assignedMrId: doctor.assignedMrId || null },
+            update,
+            { new: true, session, runValidators: true }
+          );
+          if (!updated) throw Object.assign(new Error('Doctor assignment changed concurrently; no partial assignment was retained'), { status: 409, code: 'DOCTOR_ASSIGNMENT_CONFLICT' });
+          updatedCount += 1;
+        }
+        return updatedCount;
+      });
+    }
+    res.json({ message: 'Approved doctors assigned with reason and audit history', mrId, totalAssigned });
   } catch (err) {
+    if (err?.status === 409 && ['DOCTOR_APPROVAL_REQUIRED', 'DOCTOR_TRANSFER_REQUIRED', 'DOCTOR_ASSIGNMENT_CONFLICT'].includes(err.code)) {
+      return res.status(409).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
 
 // GET /api/medical-reps/:mrId/assigned-doctors — MR's assigned doctor portfolio & area turn call sheet (MR Scoped)
-router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.query.dayOfWeek !== undefined && (typeof req.query.dayOfWeek !== 'string' || req.query.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
+    if (req.query.areaName !== undefined && (typeof req.query.areaName !== 'string' || req.query.areaName.length > 100)) return res.status(400).json({ error: 'Invalid area name' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only view your own assigned doctors list.' });
     }
 
     const { dayOfWeek, areaName } = req.query;
-    const filter = { assignedMrId: req.params.mrId };
-    if (dayOfWeek) filter.preferredVisitDay = dayOfWeek;
-    if (areaName) filter.areaName = { $regex: escapeRegex(areaName), $options: 'i' };
+    const filter = { assignedMrId: { $eq: req.params.mrId } };
+    if (dayOfWeek) filter.preferredVisitDay = { $eq: dayOfWeek };
+    if (areaName) filter.areaName = { $eq: areaName };
 
     const doctors = await Doctor.find(filter).lean();
 
@@ -1759,16 +2212,18 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => 
 });
 
 // POST /api/medical-reps/:mrId/location-ping — Background GPS location breadcrumbs ping (MR Scoped)
-router.post('/:mrId/location-ping', authorize('mr:attendance'), async (req, res) => {
+router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only record location pings for yourself.' });
     }
 
-    const { latitude, longitude, speed = 0, accuracy = 0 } = req.body;
-    if (!latitude || !longitude) {
-      return res.status(400).json({ error: 'latitude and longitude are required' });
-    }
+    const { latitude, longitude } = req.body;
+    const speed = req.body.speed === undefined ? 0 : req.body.speed;
+    const accuracy = req.body.accuracy === undefined ? null : req.body.accuracy;
+    if (typeof latitude !== 'number' || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 || typeof longitude !== 'number' || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) return res.status(400).json({ error: 'Valid numeric latitude and longitude are required' });
+    if (typeof speed !== 'number' || !Number.isFinite(speed) || speed < 0 || speed > 100) return res.status(400).json({ error: 'Speed must be a finite value between 0 and 100 metres per second' });
+    if (accuracy !== null && (typeof accuracy !== 'number' || !Number.isFinite(accuracy) || accuracy < 0 || accuracy > 10000)) return res.status(400).json({ error: 'Accuracy must be a finite value between 0 and 10000 metres' });
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -1783,7 +2238,12 @@ router.post('/:mrId/location-ping', authorize('mr:attendance'), async (req, res)
       });
     }
 
+    if (log.status !== 'checked_in') return res.status(409).json({ error: 'Location pings are accepted only during an active check-in' });
     log.locationHistory = log.locationHistory || [];
+    if (log.locationHistory.length >= 500) {
+      log.locationHistory.shift();
+      log.locationHistoryTruncated = true;
+    }
     log.locationHistory.push({ latitude, longitude, speed, accuracy, timestamp: new Date() });
 
     if (log.locationHistory.length >= 2) {
@@ -1798,16 +2258,16 @@ router.post('/:mrId/location-ping', authorize('mr:attendance'), async (req, res)
     }
 
     await log.save();
-    res.json({ success: true, totalPings: log.locationHistory.length, gpsDistance: log.gpsDistance });
+    res.json({ success: true, totalPings: log.locationHistory.length, historyTruncated: Boolean(log.locationHistoryTruncated), gpsDistance: log.gpsDistance });
   } catch (err) {
     sendInternalError(err, req, res);
   }
 });
 
 // GET /api/medical-reps/:mrId/footprint-trail — Full GPS route map, check-ins & verified clinic pins (MR Scoped)
-router.get('/:mrId/footprint-trail', authorize('mr:view'), async (req, res) => {
+router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only view your own footprint trail.' });
     }
 
@@ -1820,7 +2280,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), async (req, res) => {
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     const log = await MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
-    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
+    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean();
 
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const dayOfWeekStr = dayNames[targetDate.getDay()];
@@ -1859,16 +2319,19 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), async (req, res) => {
 });
 
 // POST /api/medical-reps/:mrId/optimize-route — AI-powered route & OPD timing visit optimizer (MR Scoped)
-router.post('/:mrId/optimize-route', authorize('mr:view'), async (req, res) => {
+router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    if (req.body?.dayOfWeek !== undefined && (typeof req.body.dayOfWeek !== 'string' || req.body.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
+    if (req.body?.areaName !== undefined && (typeof req.body.areaName !== 'string' || req.body.areaName.length > 100)) return res.status(400).json({ error: 'Invalid area name' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only optimize route for your own schedule.' });
     }
 
     const { dayOfWeek, areaName, currentLat, currentLng } = req.body;
-    const filter = { assignedMrId: req.params.mrId };
-    if (dayOfWeek) filter.preferredVisitDay = dayOfWeek;
-    if (areaName) filter.areaName = { $regex: escapeRegex(areaName), $options: 'i' };
+    const filter = { assignedMrId: { $eq: req.params.mrId } };
+    if (dayOfWeek) filter.preferredVisitDay = { $eq: dayOfWeek };
+    if (areaName) filter.areaName = { $eq: areaName };
 
     const rawDoctors = await Doctor.find(filter).lean();
 
@@ -1939,12 +2402,12 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), async (req, res) => {
 });
 
 // POST /api/medical-reps/visits/:visitId/send-summary-whatsapp — Automated Post-Visit Engagement & Digital Sample Receipt Dispatch
-router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
 
-    if (!(await verifyMrAccess(req, visit.mrId))) {
+    if (!(await verifyMrAccess(req, visit.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied' });
     }
 
@@ -1975,7 +2438,7 @@ router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), id
 });
 
 // POST /api/medical-reps/visits/:visitId/send-sample-ack-whatsapp — Dispatch 1-tap sample acknowledgment link via WhatsApp
-router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
@@ -2006,7 +2469,7 @@ router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'),
 });
 
 // POST /api/medical-reps/visits/:visitId/acknowledge-samples — Digitally confirm doctor sample receipt
-router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
   try {
     const { doctorSignature } = req.body;
     const visit = await MrVisit.findById(req.params.visitId);
@@ -2028,37 +2491,54 @@ router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), idem
   }
 });
 
-// GET /api/medical-reps/:mrId/sales-performance — MR sales order ledger, commissions & target progress
-router.get('/:mrId/sales-performance', authorize('mr:view'), async (req, res) => {
+// GET /api/medical-reps/:mrId/sales-performance — order enquiries, posted invoices and configured target progress
+router.get('/:mrId/sales-performance', authorize('mr:view'), requireMrScope, async (req, res) => {
   try {
     const Order = require('../../models/Order');
-    const SalesTarget = require('../../models/SalesTarget');
     const mrId = req.params.mrId;
-
-    const orders = await Order.find({ mrId }).sort({ createdAt: -1 }).lean();
-    const totalSalesBooked = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
-    const totalCommissionEarned = orders.reduce((sum, o) => sum + (o.commissionAmount || 0), 0);
+    const mr = await MedicalRepresentative.findById(mrId).lean();
+    if (!mr) return res.status(404).json({ error: 'Medical representative not found' });
 
     const now = new Date();
     const month = now.getMonth() + 1;
     const year = now.getFullYear();
-    const targetDoc = await SalesTarget.findOne({ agentId: mrId, month, year }).lean();
-
-    const targetAmount = targetDoc ? targetDoc.targetAmount : 100000;
-    const achievedAmount = targetDoc ? (targetDoc.achievedAmount || totalSalesBooked) : totalSalesBooked;
-    const achievementPercentage = targetAmount > 0 ? Number(((achievedAmount / targetAmount) * 100).toFixed(1)) : 100;
+    const startDate = new Date(year, month - 1, 1, 0, 0, 0, 0);
+    const endDate = new Date(year, month, 0, 23, 59, 59, 999);
+    const [orders, salesByMr] = await Promise.all([
+      Order.find({ mrId: { $eq: mrId } }).sort({ createdAt: -1 }).limit(100).lean(),
+      getMRInvoicedSalesSummary({ mrIds: [mrId], startDate, endDate })
+    ]);
+    const sales = salesByMr.get(String(mrId)) || {
+      grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0
+    };
+    const configuredTarget = Number(mr.targetConfig?.sales || mr.monthlyTarget || 0);
+    const targetAmount = configuredTarget > 0 ? configuredTarget : null;
+    const approvedOrders = orders.filter(order =>
+      !['cancelled', 'draft'].includes(order.status) &&
+      (order.approvalStatus === 'approved' ||
+        (!order.approvalRequired && (!order.approvalStatus || order.approvalStatus === 'none')))
+    );
 
     res.json({
       mrId,
-      totalOrdersBooked: orders.length,
-      totalSalesBooked,
-      totalCommissionEarned,
+      totalOrdersBooked: approvedOrders.length,
+      approvedOrderValue: approvedOrders.reduce((sum, order) => sum + Number(order.totalAmount || 0), 0),
+      totalSalesBooked: sales.netInvoicedSales,
+      grossInvoicedSales: sales.grossInvoicedSales,
+      creditNoteValue: sales.creditNoteValue,
+      invoiceCount: sales.invoiceCount,
+      creditNoteCount: sales.creditNoteCount,
+      totalCommissionEarned: null,
+      commissionStatus: 'policy_not_configured',
+      salesMetric: 'net_invoiced_sales',
       monthlyTarget: {
         month,
         year,
         targetAmount,
-        achievedAmount,
-        achievementPercentage
+        achievedAmount: sales.netInvoicedSales,
+        achievementPercentage: targetAmount
+          ? Number(((sales.netInvoicedSales / targetAmount) * 100).toFixed(1))
+          : null
       },
       orders
     });

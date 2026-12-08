@@ -4,10 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8');
+const pulseMetric = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardPulseMetric.tsx'), 'utf8');
+const overviewWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardOverviewWidgets.tsx'), 'utf8');
+const financialWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardFinancialWidgets.tsx'), 'utf8');
 
 test('dashboard pulse metrics expose accessible drilldowns for permitted destinations', () => {
-  assert.match(source, /function DashboardPulseMetric/);
-  assert.match(source, /accessibilityRole="button"/);
+  assert.match(pulseMetric, /function DashboardPulseMetric/);
+  assert.match(pulseMetric, /accessibilityRole="button"/);
   assert.match(source, /onPress=\{canViewOrders \? \(\) => router\.push\('\/orders'\) : undefined\}/);
   assert.match(source, /onPress=\{canViewContacts \? \(\) => router\.push\('\/salescrm'\) : undefined\}/);
   assert.match(source, /onPress=\{canViewInventory \? \(\) => router\.push\('\/inventories'\) : undefined\}/);
@@ -20,10 +23,10 @@ test('MR analytics date-window controls announce their selected state', () => {
 });
 
 test('monthly sales financial-year selector exposes expanded and selected accessibility state', () => {
-  assert.match(source, /accessibilityLabel=\{\`Financial year: \$\{activeFY\}\`\}/);
-  assert.match(source, /accessibilityState=\{\{ expanded: isDropdownOpen \}\}/);
-  assert.match(source, /accessibilityLabel=\{\`Select \$\{fy\}\`\}/);
-  assert.match(source, /accessibilityState=\{\{ selected: activeFY === fy \}\}/);
+  assert.match(financialWidgets, /accessibilityLabel=\{\`Financial year: \$\{activeFY\}\`\}/);
+  assert.match(financialWidgets, /accessibilityState=\{\{ expanded: isDropdownOpen \}\}/);
+  assert.match(financialWidgets, /accessibilityLabel=\{\`Select \$\{fy\}\`\}/);
+  assert.match(financialWidgets, /accessibilityState=\{\{ selected: activeFY === fy \}\}/);
 });
 
 test('dashboard COGS uses date-effective finalized purchase rates for each sale', () => {
@@ -106,4 +109,24 @@ test('finished-goods expiry alerts support 30, 60 and 90 day windows with access
   assert.match(source, /accessibilityLabel=\{\`Show expiry alerts for the next \$\{days\} days\`\}/);
   assert.match(source, /accessibilityState=\{\{ selected: expiryAlertDays === days \}\}/);
   assert.match(source, /retryDeferredLoad\('expiry'\)/);
+});
+
+
+test('dashboard overview widgets remain isolated from the route module', () => {
+  const widgets = overviewWidgets;
+  for (const component of ['PipelineChart', 'ActivityFeed', 'LowStockAlerts', 'ExpiryAlerts']) {
+    assert.match(widgets, new RegExp('export function ' + component + '\\b'));
+    assert.match(source, new RegExp(component));
+  }
+  assert.doesNotMatch(source, /function (?:PipelineChart|ActivityFeed|LowStockAlerts|ExpiryAlerts)\s*\(/);
+});
+
+
+test('dashboard financial charts are isolated in their own component module', () => {
+  const financialWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardFinancialWidgets.tsx'), 'utf8');
+  for (const component of ['MonthlySalesWidget', 'RadialOverviewChart']) {
+    assert.match(financialWidgets, new RegExp('export function ' + component + '\\b'));
+    assert.match(source, new RegExp(component));
+    assert.doesNotMatch(source, new RegExp('function ' + component + '\\s*\\('));
+  }
 });

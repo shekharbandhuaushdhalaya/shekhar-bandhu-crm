@@ -8,6 +8,12 @@ const mrSampleIssuanceSchema = new mongoose.Schema({
     required: true,
     index: true,
   },
+  visitId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'MrVisit',
+    default: null,
+    index: true
+  },
   doctorId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Doctor',
@@ -27,7 +33,16 @@ const mrSampleIssuanceSchema = new mongoose.Schema({
   unitCost: {
     type: Number,
     default: 0,
+    min: 0
   },
+  costStatus: { type: String, enum: ['verified', 'missing'], default: 'missing' },
+  // Preserve the exact source-batch split when a handover consumes more than one lot.
+  batchAllocations: [{
+    batchNo: { type: String, default: '' },
+    qty: { type: Number, required: true, min: 1 },
+    unitCostPerBox: { type: Number, default: 0, min: 0 },
+    costStatus: { type: String, enum: ['verified', 'missing'], default: 'missing' }
+  }],
   date: {
     type: Date,
     default: Date.now,

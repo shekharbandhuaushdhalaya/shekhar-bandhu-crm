@@ -12,13 +12,13 @@ const CHECKS = ['equipmentCleaned', 'previousMaterialsRemoved', 'previousLabelsD
 router.get('/', authorize('quality:view'), async (req, res) => {
   try {
     const filter = {};
-    if (req.query.batchId) {
-      if (!mongoose.isValidObjectId(req.query.batchId)) return res.status(400).json({ error: 'Invalid batchId' });
-      filter.batchId = req.query.batchId;
+    if (req.query.batchId !== undefined) {
+      if (typeof req.query.batchId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.batchId)) return res.status(400).json({ error: 'Invalid batchId' });
+      filter.batchId = { $eq: new mongoose.Types.ObjectId(req.query.batchId) };
     }
-    if (req.query.phase) {
-      if (!PHASES.includes(req.query.phase)) return res.status(400).json({ error: 'Invalid line-clearance phase' });
-      filter.phase = req.query.phase;
+    if (req.query.phase !== undefined) {
+      if (typeof req.query.phase !== 'string' || !PHASES.includes(req.query.phase)) return res.status(400).json({ error: 'Invalid line-clearance phase' });
+      filter.phase = { $eq: req.query.phase };
     }
     res.json(await LineClearance.find(filter).sort({ clearedAt: -1 }).lean());
   } catch (error) { res.status(500).json({ error: error.message }); }
@@ -27,18 +27,18 @@ router.get('/', authorize('quality:view'), async (req, res) => {
 router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
   try {
     const { batchId, phase, previousBatchNo = '', checklist = {}, notes = '' } = req.body;
-    if (!mongoose.isValidObjectId(batchId)) return res.status(400).json({ error: 'A valid batchId is required' });
-    if (!PHASES.includes(phase)) return res.status(400).json({ error: 'A valid phase (manufacturing, filling, packing) is required' });
+    if (typeof batchId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(batchId)) return res.status(400).json({ error: 'A valid batchId is required' });
+    if (typeof phase !== 'string' || !PHASES.includes(phase)) return res.status(400).json({ error: 'A valid phase (manufacturing, filling, packing) is required' });
     if (typeof notes !== 'string' || notes.length > 2000) return res.status(400).json({ error: 'Notes must be 2,000 characters or fewer' });
     if (typeof previousBatchNo !== 'string' || previousBatchNo.length > 120) return res.status(400).json({ error: 'previousBatchNo must be 120 characters or fewer' });
-    const batch = await BatchProduction.findById(batchId).select('_id manufacturingUnitId');
+    const batch = await BatchProduction.findById(new mongoose.Types.ObjectId(batchId)).select('_id manufacturingUnitId');
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
     if (!req.user?.id) return res.status(403).json({ error: 'Authenticated quality officer identity is required' });
     const normalizedChecklist = Object.fromEntries(CHECKS.map(key => [key, checklist[key] === true]));
-    const existing = await LineClearance.findOne({ batchId, phase });
+    const existing = await LineClearance.findOne({ batchId: { $eq: new mongoose.Types.ObjectId(batchId) }, phase: { $eq: phase } });
     if (existing && existing.cleared === true) return res.status(409).json({ error: 'Verified line-clearance records are immutable; create a controlled correction record instead' });
     const record = await LineClearance.findOneAndUpdate(
-      { batchId, phase },
+      { batchId: { $eq: new mongoose.Types.ObjectId(batchId) }, phase: { $eq: phase } },
       { $set: {
         manufacturingUnitId: batch.manufacturingUnitId,
         previousBatchNo: previousBatchNo.trim(),
@@ -68,7 +68,8 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
 router.patch('/:id/verify', authorize('quality:approve'), idempotency, async (req, res) => {
   try {
     if (!req.user?.id || !(req.user.name || req.user.email)) return res.status(403).json({ error: 'Authenticated independent clearance reviewer identity is required' });
-    const record = await LineClearance.findById(req.params.id);
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid line-clearance identifier' });
+    const record = await LineClearance.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!record) return res.status(404).json({ error: 'Line-clearance record not found' });
     if (record.cleared === true || record.verifiedAt) return res.status(409).json({ error: 'Line-clearance record has already been verified and is immutable' });
     if (!record.submittedBy || String(record.submittedBy) === String(req.user.id)) return res.status(409).json({ error: 'The line-clearance submitter cannot verify their own checklist' });

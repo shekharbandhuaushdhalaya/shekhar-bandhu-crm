@@ -18,7 +18,7 @@ jest.mock('../models/MrSampleBag', () => ({
 
 jest.mock('../middleware/authorize', () => ({
   authorize: () => (req, res, next) => {
-    req.user = { id: 'usr1', _id: 'usr1', role: 'mr', mrId: 'mr101', permissions: ['mr:view', 'mr:visit'] };
+    req.user = { id: 'usr1', _id: 'usr1', role: 'mr', mrId: '507f1f77bcf86cd799439011', permissions: ['mr:view', 'mr:visit'] };
     next();
   },
 }));
@@ -42,7 +42,7 @@ describe('Module 1: AI & Intelligent Field Operations', () => {
       });
 
       const res = await request(app)
-        .post('/api/medical-reps/mr101/optimize-route')
+        .post('/api/medical-reps/507f1f77bcf86cd799439011/optimize-route')
         .send({ dayOfWeek: 'Monday', currentLat: 25.30, currentLng: 82.95 });
 
       expect(res.status).toBe(200);
@@ -54,11 +54,11 @@ describe('Module 1: AI & Intelligent Field Operations', () => {
 
     test('returns 403 when MR tries to optimize route for another MR', async () => {
       MedicalRepresentative.findOne.mockReturnValue({
-        lean: jest.fn().mockResolvedValue({ _id: 'mr101', email: 'mr101@crm.com' })
+        lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439011', email: 'mr101@crm.com' })
       });
 
       const res = await request(app)
-        .post('/api/medical-reps/mr999/optimize-route')
+        .post('/api/medical-reps/507f1f77bcf86cd799439099/optimize-route')
         .send({ dayOfWeek: 'Monday' });
 
       expect(res.status).toBe(403);
@@ -68,16 +68,23 @@ describe('Module 1: AI & Intelligent Field Operations', () => {
 
   describe('POST /api/medical-reps/visits/:visitId/send-summary-whatsapp', () => {
     test('dispatches post-visit e-brochure & sample handover receipt message', async () => {
-      MrVisit.findById.mockResolvedValue({
-        _id: 'v101',
-        mrId: 'mr101',
+      const visitId = '507f1f77bcf86cd799439101';
+      const visit = {
+        _id: visitId,
+        mrId: '507f1f77bcf86cd799439011',
         doctorName: 'Dr. Verma',
         mrName: 'Vikram Singh',
         samplesGiven: [{ productName: 'Abhayarishta', qty: 2 }],
-      });
+      };
+      const visitQuery = {
+        select() { return this; },
+        lean: jest.fn().mockResolvedValue({ mrId: visit.mrId }),
+        then(resolve, reject) { return Promise.resolve(visit).then(resolve, reject); }
+      };
+      MrVisit.findById.mockReturnValue(visitQuery);
 
       const res = await request(app)
-        .post('/api/medical-reps/visits/v101/send-summary-whatsapp')
+        .post('/api/medical-reps/visits/' + visitId + '/send-summary-whatsapp')
         .send({ doctorPhone: '9876543210' });
 
       expect(res.status).toBe(200);

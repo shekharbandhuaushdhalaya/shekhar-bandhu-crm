@@ -18,7 +18,8 @@ async function nextSampleNo() { return generateAtomicDocumentNumber('sampleNo', 
 function fail(code, message) { const e = new Error(message); e.code = code; return e; }
 
 async function consumeWarehouseStock({ warehouse, item, sampleNo, givenTo, actor, session, lineIndex }) {
-  const product = await Product.findById(item.productId).session(session);
+  if (typeof item?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId)) throw fail('INVALID_PRODUCT_ID', 'Every sample line requires a valid product identifier');
+  const product = await Product.findById(new mongoose.Types.ObjectId(item.productId)).session(session);
   if (!product) throw fail('PRODUCT_NOT_FOUND', `Product not found: ${item.productName || item.productId}`);
   const qty = Number(item.qty || 0);
   if (!(qty > 0)) throw fail('INVALID_QUANTITY', `Sample quantity must be positive for ${product.name}`);
@@ -30,7 +31,8 @@ async function consumeWarehouseStock({ warehouse, item, sampleNo, givenTo, actor
     qtyBoxes: { $gt: 0 },
     $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }],
   };
-  if (item.batchNo) filter.batchNo = item.batchNo;
+  if (item.batchNo !== undefined && (typeof item.batchNo !== 'string' || item.batchNo.length > 100)) throw fail('INVALID_BATCH_NO', 'Invalid sample batch number');
+  if (item.batchNo) filter.batchNo = { $eq: item.batchNo };
   const entries = await InventoryEntry.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
   const available = entries.reduce((n, row) => n + Number(row.qtyBoxes || 0), 0);
   if (available + 1e-9 < qty) throw fail('INSUFFICIENT_STOCK', `${product.name}: requested ${qty}, approved non-expired stock available ${available}`);
@@ -96,8 +98,9 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 router.post('/', authorize('inventory:create'), validate(schemas.sampleSchema), idempotency, async (req, res) => {
   try {
     const result = await withTransaction(async session => {
+      if (req.body.warehouseId !== undefined && (typeof req.body.warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.warehouseId))) throw fail('INVALID_WAREHOUSE_ID', 'Invalid sample source warehouse identifier');
       const warehouse = req.body.warehouseId
-        ? await Warehouse.findById(req.body.warehouseId).session(session)
+        ? await Warehouse.findById(new mongoose.Types.ObjectId(req.body.warehouseId)).session(session)
         : await Warehouse.findOne({ isDefault: true }).session(session);
       if (!warehouse) throw fail('WAREHOUSE_REQUIRED', 'Select a warehouse for sample distribution');
       const sampleNo = await nextSampleNo();
@@ -128,10 +131,16 @@ router.post('/', authorize('inventory:create'), validate(schemas.sampleSchema), 
 
 router.patch('/:id', authorize('inventory:edit'), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid sample identifier' });
+    if (req.body.status !== undefined && (typeof req.body.status !== 'string' || req.body.status.length > 40)) return res.status(400).json({ error: 'Invalid sample status' });
+    if (req.body.followUpDate !== undefined && (typeof req.body.followUpDate !== 'string' || Number.isNaN(Date.parse(req.body.followUpDate)))) return res.status(400).json({ error: 'Invalid follow-up date' });
+    if (req.body.notes !== undefined && (typeof req.body.notes !== 'string' || req.body.notes.length > 2000)) return res.status(400).json({ error: 'Invalid sample notes' });
     const allowed = {};
     for (const key of ['status', 'followUpDate', 'notes']) if (Object.prototype.hasOwnProperty.call(req.body, key)) allowed[key] = req.body[key];
-    const sample = await Sample.findByIdAndUpdate(req.params.id, allowed, { new: true, runValidators: true });
+    const sample = await Sample.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!sample) return res.status(404).json({ error: 'Sample not found' });
+    Object.assign(sample, allowed);
+    await sample.save();
     if (req.io) req.io.emit('sample_updated', { type: 'updated', id: sample._id });
     res.json(sample);
   } catch (e) { res.status(400).json({ error: e.message }); }

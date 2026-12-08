@@ -89,7 +89,7 @@ router.get('/orders', async (req, res) => {
 
 router.get('/orders/:id/track', async (req, res) => {
   try {
-    const order = await Order.findOne({ _id: req.params.id, customerId: req.customer._id }).lean();
+    const order = await Order.findOne({ _id: { $eq: req.params.id }, customerId: { $eq: req.customer._id } }).lean();
     if (!order) return res.status(404).json({ error: 'Order not found' });
     const challans = await Challan.find({ salesOrderId: order._id, status: 'finalized', inventoryPostingStatus: 'posted' }).select('_id challanNo').lean();
     const dispatches = challans.length ? await Dispatch.find({ challanId: { $in: challans.map(c => c._id) } }).sort({ dispatchDate: 1, createdAt: 1 }).lean() : [];
@@ -146,7 +146,7 @@ router.post('/orders', idempotency, async (req, res) => {
     res.status(result.idempotent ? 200 : 201).json({ ...result, message: result.approvalRequired ? 'Order received and awaiting approval.' : 'Order received. Goods move only after a Sale Challan is finalized.' });
   } catch (error) {
     if (error.code === 11000 && req.body.clientOrderRef) {
-      const existing = await Order.findOne({ clientOrderRef: req.body.clientOrderRef, customerId: req.customer._id }).lean();
+      const existing = await Order.findOne({ clientOrderRef: { $eq: req.body.clientOrderRef }, customerId: { $eq: req.customer._id } }).lean();
       if (existing) return res.json({ order: existing, idempotent: true });
     }
     res.status(error.code === 'PRODUCT_NOT_FOUND' ? 404 : 400).json({ error: error.message, code: error.code || 'PORTAL_ORDER_FAILED' });
@@ -155,7 +155,7 @@ router.post('/orders', idempotency, async (req, res) => {
 
 router.post('/orders/:id/repeat', idempotency, async (req, res) => {
   try {
-    const prior = await Order.findOne({ _id: req.params.id, customerId: req.customer._id }).lean();
+    const prior = await Order.findOne({ _id: { $eq: req.params.id }, customerId: { $eq: req.customer._id } }).lean();
     if (!prior) return res.status(404).json({ error: 'Order not found' });
     const body = {
       ...req.body,

@@ -74,7 +74,7 @@ describe('Module 2: Ayurvedic Manufacturing & AYUSH / GMP Compliance', () => {
     test('logs raw herb lot into quarantine with under_testing status', async () => {
       const RawMaterialEntry = require('../models/RawMaterialEntry');
       const linkedEntry = { _id: 'entry-q101', rawMaterialId: 'rm-q101', batchNo: 'HERB-881', vendorName: 'Herbal Supplier', expiryDate: new Date('2027-06-30'), qty: 50, reservedQty: 0, qcStatus: 'under_test' };
-      RawMaterialEntry.findById.mockResolvedValue(linkedEntry);
+      RawMaterialEntry.findOne.mockResolvedValue(linkedEntry);
       RawMaterial.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue({
         _id: 'rm-q101', name: 'Ashwagandha Root (Withania somnifera)', botanicalName: 'Withania somnifera', unit: 'kg'
       }) });

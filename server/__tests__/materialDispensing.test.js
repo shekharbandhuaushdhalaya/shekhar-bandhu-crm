@@ -49,6 +49,7 @@ describe('Production material dispensing', () => {
     entry = {
       _id: entryId, rawMaterialId: materialId, batchNo: 'LOT-001', qcStatus: 'approved',
       qty: 100, reservedQty: 10, issuedQty: 0, purchaseRate: 2,
+      expiryDate: new Date('2027-12-31T00:00:00.000Z'),
       warehouseId: '507f1f77bcf86cd799439066', warehouseName: 'Mfg Store', save: jest.fn().mockResolvedValue(true)
     };
     record = {
@@ -72,6 +73,15 @@ describe('Production material dispensing', () => {
     expect(record.status).toBe('pending_verification');
     expect(entry.qty).toBe(100);
     expect(entry.reservedQty).toBe(10);
+  });
+
+  test('rejects dispensing from a reserved lot with unknown expiry', async () => {
+    entry.expiryDate = null;
+    const res = await request(app).post('/api/batch-productions/' + batchId + '/dispensings')
+      .send({ stageIndex: 0, items: [{ rawMaterialId: materialId, rawMaterialEntryId: entryId, qtyDispensed: 4 }] });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/missing, expired, not QC-approved/);
+    expect(MaterialDispensing.create).not.toHaveBeenCalled();
   });
 
   test('requires a reason when dispensing includes process wastage', async () => {
@@ -144,6 +154,19 @@ describe('Production material dispensing', () => {
     expect(batch.ingredientsConsumed.map(item => item.dispensingNo)).toEqual(['DSP-000001', 'DSP-000002']);
     expect(batch.ingredientsConsumed.map(item => item.qtyConsumed)).toEqual([4, 2]);
     expect(batch.ingredientsConsumed.map(item => item.qtyWasted)).toEqual([1, 0]);
+  });
+
+  test('refuses independent verification if the reserved lot has unknown expiry', async () => {
+    entry.expiryDate = null;
+    MaterialDispensing.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(record) });
+    const res = await request(app)
+      .patch('/api/batch-productions/' + batchId + '/dispensings/' + record._id + '/verify')
+      .set('x-user-id', reviewerId).set('x-user-name', 'QA Verifier').send({});
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/eligibility, warehouse assignment or reserved balance changed/);
+    expect(RawMaterialLedger.create).not.toHaveBeenCalled();
+    expect(entry.qty).toBe(100);
+    expect(entry.reservedQty).toBe(10);
   });
 
   test('requires independent verification and consumes reserved stock atomically', async () => {

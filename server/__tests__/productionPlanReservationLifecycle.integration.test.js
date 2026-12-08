@@ -77,6 +77,52 @@ describe('Production plan reservation lifecycle transaction integration', () => 
     expect(response.body.error).toMatch(/cannot include plannedYields/);
   });
 
+  it('does not approve a production plan using raw-material stock with unknown expiry', async () => {
+    const firm = await Firm.create({ name: 'Unknown Expiry Plan Firm', active: true });
+    const makerId = new mongoose.Types.ObjectId();
+    const approverId = new mongoose.Types.ObjectId();
+    const seeded = await runWithTenant({ firmId: firm._id }, async () => {
+      const unit = await ManufacturingUnit.create({ name: 'Unknown Expiry Unit', code: 'MFG-UNKNOWN-EXPIRY' });
+      const warehouse = await Warehouse.create({ name: 'Unknown Expiry Store', type: 'manufacturing', manufacturingUnitId: unit._id });
+      const product = await Product.create({ name: 'Unknown Expiry Product', sku: 'PROD-UNKNOWN-EXPIRY', size: '1 kg' });
+      const material = await RawMaterial.create({ name: 'Unknown Expiry Herb', sku: 'RM-UNKNOWN-EXPIRY', unit: 'kg', category: 'Herb', materialType: 'raw_material' });
+      const entry = await RawMaterialEntry.create({
+        rawMaterialId: material._id, batchNo: 'UNKNOWN-EXPIRY-LOT', qty: 100, reservedQty: 0,
+        issuedQty: 0, warehouseId: warehouse._id, warehouseName: warehouse.name, qcStatus: 'approved'
+      });
+      await BillOfMaterials.create({
+        productId: product._id, recipeName: 'Unknown expiry formula', isDefault: true,
+        formulationBasis: 100, formulationBasisUnit: 'kg',
+        ingredients: [{ rawMaterialId: material._id, qtyRequired: 10, itemType: 'formulation', stageName: 'Mixing' }],
+        stages: [{ name: 'Mixing', targetDurationHours: 2 }]
+      });
+      const planResponse = await request(app).post('/api/production-plans')
+        .set('x-user-id', makerId.toString()).set('x-user-name', 'Plan Maker')
+        .send({
+          title: 'Unknown expiry plan', manufacturingUnitId: unit._id.toString(),
+          manufacturingUnitName: unit.name, startDate: '2026-12-01T00:00:00.000Z',
+          endDate: '2026-12-15T00:00:00.000Z',
+          plannedBatches: [{ productId: product._id.toString(), productName: product.name, plannedQty: 100 }]
+        });
+      expect(planResponse.status).toBe(201);
+      expect(planResponse.body.rawMaterialSufficiencyStatus).toBe('shortage_detected');
+      return { plan: planResponse.body, entry };
+    });
+    const approval = await runWithTenant({ firmId: firm._id }, () => request(app)
+      .patch('/api/production-plans/' + seeded.plan._id + '/status')
+      .set('x-user-id', approverId.toString()).set('x-user-name', 'Independent Approver')
+      .send({ status: 'approved' }));
+    expect(approval.status).toBe(409);
+    expect(approval.body.code).toBe('PLAN_MATERIALS_NOT_SUFFICIENT');
+    const state = await runWithTenant({ firmId: firm._id }, async () => ({
+      entry: await RawMaterialEntry.findById(seeded.entry._id).lean(),
+      plan: await ProductionPlan.findById(seeded.plan._id).lean()
+    }));
+    expect(state.entry.reservedQty).toBe(0);
+    expect(state.plan.status).toBe('draft');
+    expect(state.plan.materialReservations).toHaveLength(0);
+  });
+
   it('approves, transfers, dispenses and cancels a planned batch without double reservation or leaked stock', async () => {
     const firm = await Firm.create({ name: 'Production Plan Lifecycle Integration Firm', active: true });
     const makerId = new mongoose.Types.ObjectId();

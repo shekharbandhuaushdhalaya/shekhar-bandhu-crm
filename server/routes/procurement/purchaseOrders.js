@@ -1,4 +1,6 @@
 const express = require('express');
+const mongoose = require('mongoose');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const PurchaseOrder = require('../../models/PurchaseOrder');
 const PurchaseRequisition = require('../../models/PurchaseRequisition');
 const SupplierQuotation = require('../../models/SupplierQuotation');
@@ -32,10 +34,22 @@ const router = express.Router();
 router.get('/', authorize('vendor:view'), async (req, res) => {
   try {
     const { search, status, vendorId } = req.query;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
+      return res.status(400).json({ error: 'Search must be plain text of at most 100 characters' });
+    }
+    if (status !== undefined && (typeof status !== 'string' || !['all', 'draft', 'approved', 'partially_received', 'completed', 'cancelled'].includes(status))) {
+      return res.status(400).json({ error: 'Invalid purchase order status filter' });
+    }
+    if (vendorId !== undefined && (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId))) {
+      return res.status(400).json({ error: 'Invalid vendor identifier' });
+    }
     const filter = {};
-    if (search) filter.$or = [{ poNo: { $regex: search, $options: 'i' } }, { vendorName: { $regex: search, $options: 'i' } }];
-    if (status && status !== 'all') filter.status = status;
-    if (vendorId) filter.vendorId = vendorId;
+    if (search) {
+      const pattern = escapeRegex(search);
+      filter.$or = [{ poNo: { $regex: pattern, $options: 'i' } }, { vendorName: { $regex: pattern, $options: 'i' } }];
+    }
+    if (status && status !== 'all') filter.status = { $eq: status };
+    if (vendorId) filter.vendorId = { $eq: vendorId };
     res.json(await PurchaseOrder.find(filter).sort({ orderDate: -1, createdAt: -1 }).lean());
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -43,9 +57,16 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
 router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchema), idempotency, async (req, res) => {
   try {
     const { vendorId, vendorName, items, notes, requisitionId } = req.body;
+    if (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId) ||
+        (requisitionId !== undefined && (typeof requisitionId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(requisitionId))) ||
+        !Array.isArray(items) || items.some(item => !item || typeof item !== 'object' ||
+          (item.rawMaterialId !== undefined && (typeof item.rawMaterialId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.rawMaterialId))) ||
+          (item.productId !== undefined && (typeof item.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId))))) {
+      return res.status(400).json({ error: 'Purchase order contains invalid vendor, requisition or item identifiers' });
+    }
     if (requisitionId) {
       const po = await withTransaction(async session => {
-        const requisition = await PurchaseRequisition.findById(requisitionId).session(session);
+        const requisition = await PurchaseRequisition.findById(new mongoose.Types.ObjectId(requisitionId)).session(session);
         if (!requisition) throw Object.assign(new Error('Purchase requisition not found'), { statusCode: 404 });
         if (requisition.status !== 'approved' || requisition.purchaseOrderId) {
           throw Object.assign(new Error('Only an approved, unconverted requisition can be converted to a purchase order'), { statusCode: 409, code: 'REQUISITION_NOT_CONVERTIBLE' });
@@ -227,6 +248,14 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
     if (!(req.user?.id || req.user?._id) || !(req.user?.name || req.user?.email)) {
       return res.status(403).json({ error: 'Authenticated goods-receiver identity is required to record a GRN' });
     }
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id) ||
+        typeof req.body?.warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.warehouseId) ||
+        !Array.isArray(req.body?.items) || req.body.items.some(item => !item || typeof item !== 'object' ||
+          (item.rawMaterialId !== undefined && (typeof item.rawMaterialId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.rawMaterialId))) ||
+          (item.productId !== undefined && (typeof item.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId))) ||
+          typeof item.batchNo !== 'string' || item.batchNo.length > 100)) {
+      return res.status(400).json({ error: 'GRN contains invalid purchase order, warehouse, material or product identifiers' });
+    }
     const result = await withTransaction(async session => {
       const po = await PurchaseOrder.findById(req.params.id).session(session);
       if (!po) throw Object.assign(new Error('Purchase Order not found'), { statusCode: 404 });
@@ -234,7 +263,7 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
         throw Object.assign(new Error('Goods can only be received against an approved purchase order'), { statusCode: 409 });
       }
 
-      const wh = await Warehouse.findById(req.body.warehouseId).session(session);
+      const wh = await Warehouse.findById(new mongoose.Types.ObjectId(req.body.warehouseId)).session(session);
       if (!wh) throw Object.assign(new Error('Warehouse not found'), { statusCode: 404 });
       const grnNo = await generateAtomicDocumentNumber('goodsReceivedNoteNo', 'GRN', 5, session);
       const grnItems = [];
@@ -270,12 +299,12 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
 
         if (accepted <= 0) continue;
         if (item.rawMaterialId) {
-          const material = await RawMaterial.findById(item.rawMaterialId).session(session);
+          const material = await RawMaterial.findById(new mongoose.Types.ObjectId(item.rawMaterialId)).session(session);
           if (!material) throw Object.assign(new Error(`${item.name}: raw material not found`), { statusCode: 404 });
           const existing = await RawMaterialEntry.findOne({
-            rawMaterialId: item.rawMaterialId,
-            warehouseId: wh._id,
-            batchNo: item.batchNo
+            rawMaterialId: { $eq: new mongoose.Types.ObjectId(item.rawMaterialId) },
+            warehouseId: { $eq: wh._id },
+            batchNo: { $eq: item.batchNo }
           }).session(session);
           if (existing && existing.qcStatus !== 'under_test') {
             throw Object.assign(new Error(`${item.name}: batch ${item.batchNo} already has QC status ${existing.qcStatus}; receive it under a distinct batch/lot before new QC`), { statusCode: 409 });
@@ -312,12 +341,12 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
             }], { session });
           }
         } else {
-          const product = await Product.findById(item.productId).session(session);
+          const product = await Product.findById(new mongoose.Types.ObjectId(item.productId)).session(session);
           if (!product) throw Object.assign(new Error(`${item.name}: product not found`), { statusCode: 404 });
           const vendorId = String(po.vendorId || '');
           const filter = {
-            warehouseId: wh._id, productId: product._id, vendorId,
-            packing: 0, batchNo: item.batchNo, qcStatus: 'under_test'
+            warehouseId: { $eq: wh._id }, productId: { $eq: product._id }, vendorId: { $eq: vendorId },
+            packing: { $eq: 0 }, batchNo: { $eq: item.batchNo }, qcStatus: { $eq: 'under_test' }
           };
           const entry = await InventoryEntry.findOneAndUpdate(filter, {
             $inc: { qtyBoxes: accepted },
@@ -373,13 +402,25 @@ router.get('/grn', authorize('vendor:view'), async (req, res) => {
   try {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const { status, poId, vendorId, search } = req.query;
+    if (status !== undefined && (typeof status !== 'string' || !['all', 'draft', 'pending_verification', 'verified', 'rejected'].includes(status))) {
+      return res.status(400).json({ error: 'Invalid GRN status filter' });
+    }
+    if (poId !== undefined && (typeof poId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(poId))) {
+      return res.status(400).json({ error: 'Invalid purchase order identifier' });
+    }
+    if (vendorId !== undefined && (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId))) {
+      return res.status(400).json({ error: 'Invalid vendor identifier' });
+    }
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
+      return res.status(400).json({ error: 'Search must be plain text of at most 100 characters' });
+    }
     const filter = {};
-    if (req.query.status && req.query.status !== 'all') filter.status = req.query.status;
-    if (req.query.poId) filter.poId = req.query.poId;
-    if (req.query.vendorId) filter.vendorId = req.query.vendorId;
-    if (req.query.search) {
-      const search = String(req.query.search).trim().slice(0, 100);
-      const escapedSearch = Array.from(search).map(char => '.*+?^$()|[]{}\\'.includes(char) ? '\\' + char : char).join('');
+    if (status && status !== 'all') filter.status = { $eq: status };
+    if (poId) filter.poId = { $eq: poId };
+    if (vendorId) filter.vendorId = { $eq: vendorId };
+    if (search) {
+      const escapedSearch = escapeRegex(search);
       if (escapedSearch) filter.$or = [
         { grnNo: { $regex: escapedSearch, $options: 'i' } },
         { poNo: { $regex: escapedSearch, $options: 'i' } },
@@ -634,11 +675,14 @@ router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), idempote
 router.post('/3-way-match', authorize('vendor:view'), async (req, res) => {
   try {
     const { poId, purchaseInvoiceId } = req.body;
-    if (!poId || !purchaseInvoiceId) return res.status(400).json({ error: 'poId and purchaseInvoiceId are required' });
+    if (typeof poId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(poId) ||
+        typeof purchaseInvoiceId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(purchaseInvoiceId)) {
+      return res.status(400).json({ error: 'Valid poId and purchaseInvoiceId are required' });
+    }
     const [po, grns, invoice] = await Promise.all([
       PurchaseOrder.findById(poId).lean(),
-      GoodsReceivedNote.find({ poId, status: 'verified' }).lean(),
-      Invoice.findOne({ _id: purchaseInvoiceId, type: 'purchase' }).lean()
+      GoodsReceivedNote.find({ poId: { $eq: poId }, status: { $eq: 'verified' } }).lean(),
+      Invoice.findOne({ _id: { $eq: purchaseInvoiceId }, type: { $eq: 'purchase' } }).lean()
     ]);
     if (!po) return res.status(404).json({ error: 'Purchase Order not found' });
     if (!invoice) return res.status(404).json({ error: 'Purchase Invoice not found' });

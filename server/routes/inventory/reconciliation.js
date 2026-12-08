@@ -23,7 +23,9 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     const report = await reconcileInventory({ warehouseId, productId, limit: Number(limitValue) });
     res.json(report);
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message, code: 'INVENTORY_RECONCILIATION_FAILED' });
+    const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+    const error = status === 500 ? 'Inventory reconciliation is temporarily unavailable' : err.message;
+    res.status(status).json({ success: false, error, code: 'INVENTORY_RECONCILIATION_FAILED' });
   }
 });
 

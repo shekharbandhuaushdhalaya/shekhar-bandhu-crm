@@ -11,10 +11,19 @@ const mrExpenseSchema = new mongoose.Schema({
   latitude:      { type: Number },
   longitude:     { type: Number },
   location:      { type: String, default: '' },
-  status:        { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+  status:        { type: String, enum: ['pending', 'approved', 'rejected', 'cancelled', 'reversed'], default: 'pending' },
+  createdBy:     { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  createdByName: { type: String, default: '' },
+  cancelledBy:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  cancelledAt:   { type: Date, default: null },
+  cancellationReason: { type: String, default: '' },
   approvedBy:    { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   approvedAt:    { type: Date },
   rejectionReason:{ type: String, default: '' },
+  reversedBy:    { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  reversedAt:    { type: Date, default: null },
+  reversalReason: { type: String, default: '', trim: true, maxlength: 1000 },
+  reversalReference: { type: String, default: '', trim: true, maxlength: 120 },
 }, { timestamps: true });
 
 mrExpenseSchema.index({ mrId: 1, date: -1 });

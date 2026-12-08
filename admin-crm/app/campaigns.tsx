@@ -16,15 +16,6 @@ import { ListToolbar } from '../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { FormField } from '../components/FormField';
 
-const STATUS_COLORS: Record<string, string> = {
-  draft: '#6b7280',
-  scheduled: '#3b82f6',
-  running: '#10b981',
-  paused: '#f59e0b',
-  completed: '#6366f1',
-  cancelled: '#ef4444',
-};
-
 const toSocialPosts = (items: Campaign[]) => items
   .filter((campaign: any) => campaign.platform === 'social_media' || campaign.content)
   .map((campaign: any) => ({
@@ -60,6 +51,7 @@ export default function CampaignsScreen() {
   const [totalCampaigns, setTotalCampaigns] = useState(0);
   const [loadError, setLoadError] = useState('');
   const requestSequence = useRef(0);
+  const socialAccountsRequestRef = useRef(0);
   const [search, setSearch] = useListState('campSearch', '');
   const [statusFilter, setStatusFilter] = useState('');
   const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
@@ -94,7 +86,15 @@ export default function CampaignsScreen() {
 
   // Fetch social accounts connected status
   useEffect(() => {
-    api.getSocialAccounts().then(setSocialAccounts).catch(err => console.error('Failed to load accounts:', err));
+    const requestId = ++socialAccountsRequestRef.current;
+    api.getSocialAccounts()
+      .then(accounts => {
+        if (requestId === socialAccountsRequestRef.current) setSocialAccounts(accounts);
+      })
+      .catch(err => {
+        if (requestId === socialAccountsRequestRef.current) console.error('Failed to load accounts:', err);
+      });
+    return () => { socialAccountsRequestRef.current += 1; };
   }, []);
 
   const fetchCampaigns = useCallback(async () => {
@@ -121,6 +121,7 @@ export default function CampaignsScreen() {
 
   useEffect(() => {
     fetchCampaigns();
+    return () => { requestSequence.current += 1; };
   }, [fetchCampaigns]);
   const loadMoreCampaigns = useCallback(async () => {
     if (!hasMore || loadingMore || loading) return;
@@ -327,9 +328,9 @@ export default function CampaignsScreen() {
       <View style={styles.statsRow}>
         {[
           { label: 'Total', value: stats.total, color: colors.text.primary },
-          { label: 'Running', value: stats.running, color: '#10b981' },
-          { label: 'Draft', value: stats.draft, color: '#6b7280' },
-          { label: 'Completed', value: stats.completed, color: '#6366f1' },
+          { label: 'Running', value: stats.running, color: colors.success },
+          { label: 'Draft', value: stats.draft, color: colors.text.muted },
+          { label: 'Completed', value: stats.completed, color: colors.purple },
         ].map(s => (
           <View key={s.label} style={styles.statBox}>
             <Text style={[styles.statValue, { color: s.color }]}>{s.value}</Text>

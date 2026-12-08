@@ -365,6 +365,14 @@ class ApiClient {
   }
 
   // --- Auth ---
+  async requestPasswordReset(email: string): Promise<{ message: string }> {
+    return this.requestJson('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
+  }
+
+  async resetPassword(email: string, code: string, newPassword: string): Promise<{ message: string }> {
+    return this.requestJson('/auth/reset-password', { method: 'POST', body: JSON.stringify({ email, code, newPassword }) });
+  }
+
   async login(email: string, password: string): Promise<{ token?: string; refreshToken?: string; user?: any; mfaRequired?: boolean; mfaToken?: string }> {
     const res = await this.request(`${API_BASE}/auth/login`, {
       method: 'POST',
@@ -573,10 +581,11 @@ class ApiClient {
 
 
   // --- Customers ---
-  async getCustomers(search = '', mode = 'all', page?: number, limit?: number): Promise<any> {
+  async getCustomers(search = '', mode = 'all', page?: number, limit?: number, segment: 'all' | 'b2c' | 'b2b' | 'doctor' = 'all'): Promise<any> {
     const params = new URLSearchParams();
     if (search) params.append('search', search);
     if (mode && mode !== 'all') params.append('mode', mode);
+    if (segment) params.append('segment', segment);
     if (page !== undefined) params.append('page', page.toString());
     if (limit !== undefined) params.append('limit', limit.toString());
     const query = params.toString() ? `?${params.toString()}` : '';
@@ -916,6 +925,14 @@ class ApiClient {
   }
   async addStock(data: any, idempotencyKey?: string) {
     const res = await this.request(`${API_BASE}/inventory-entries`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('inventory-receipt') }, body: JSON.stringify(data) });
+    return res.json();
+  }
+  async updateInventoryEntryMetadata(id: string, data: Pick<InventoryEntry, 'purchaseRate' | 'purchaseRateBasis'>): Promise<InventoryEntry> {
+    const res = await this.request(`${API_BASE}/inventory-entries/${id}`, {
+      method: 'PATCH',
+      headers: { 'Idempotency-Key': createMutationKey(`inventory-cost-${id}`) },
+      body: JSON.stringify(data)
+    });
     return res.json();
   }
   async adjustStock(id: string, data: any, idempotencyKey?: string) {
@@ -2054,6 +2071,30 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/doctors?${params}`);
     return res.json();
   }
+  async submitDoctorForApproval(data: Partial<Doctor>): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/doctors`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('mr-doctor-nomination') }, body: JSON.stringify(data) });
+    return res.json();
+  }
+  async getDoctorApprovalInbox(): Promise<any[]> {
+    const res = await this.request(`${API_BASE}/mr-governance/approvals`);
+    return res.json();
+  }
+  async getMyDoctorRequests(): Promise<any[]> {
+    const res = await this.request(`${API_BASE}/mr-governance/my-doctor-requests`);
+    return res.json();
+  }
+  async resubmitDoctorApproval(requestId: string, data: Partial<Doctor>): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/resubmit`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-resubmit-${requestId}`) }, body: JSON.stringify(data) });
+    return res.json();
+  }
+  async decideDoctorApproval(requestId: string, decision: 'approve' | 'reject' | 'return', comments = ''): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/decision`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-approval-${requestId}-${decision}`) }, body: JSON.stringify({ decision, comments }) });
+    return res.json();
+  }
+  async reviewDoctorDuplicate(requestId: string, outcome: 'distinct' | 'duplicate', comments: string): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/duplicate-review`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-duplicate-${requestId}`) }, body: JSON.stringify({ outcome, comments }) });
+    return res.json();
+  }
   async getDoctor(id: string): Promise<Doctor> {
     const res = await this.request(`${API_BASE}/doctors/${id}`);
     return res.json();
@@ -2160,6 +2201,18 @@ class ApiClient {
   }
 
   // ─── MR API Methods ───
+  async getSalesHierarchy(): Promise<any[]> {
+    const res = await this.request(`${API_BASE}/mr-governance/hierarchy`);
+    return res.json();
+  }
+  async updateSalesHierarchy(userId: string, data: { title: string; levelKey: string; levelOrder: number; parentUserId?: string | null; region?: string; zone?: string; territories?: string[] }): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/hierarchy/${userId}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`sales-hierarchy-${userId}`) }, body: JSON.stringify(data) });
+    return res.json();
+  }
+  async transferMedicalRep(mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/mrs/${mrId}/transfer`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-transfer-${mrId}`) }, body: JSON.stringify(data) });
+    return res.json();
+  }
   async getMRs(search?: string, active?: string, page?: number, limit?: number): Promise<MedicalRepresentative[] | { items: MedicalRepresentative[]; total: number; page: number; limit: number; totalPages: number }> {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
@@ -2273,8 +2326,23 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}/approve`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-approve-${expenseId}`) }, body: JSON.stringify({ status, rejectionReason }) });
     return res.json();
   }
-  async deleteMrExpense(expenseId: string): Promise<void> {
-    await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-delete-${expenseId}`) } });
+  async reverseMrExpense(expenseId: string, reason: string, reference: string): Promise<MrExpense> {
+    if (reason.trim().length < 10) throw new Error('A reversal reason of at least 10 characters is required');
+    if (reference.trim().length < 4) throw new Error('A finance journal or settlement reference is required');
+    const res = await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}/reverse`, {
+      method: 'PUT',
+      headers: { 'Idempotency-Key': createMutationKey(`mr-expense-reverse-${expenseId}`) },
+      body: JSON.stringify({ reason, reference })
+    });
+    return res.json();
+  }
+  async deleteMrExpense(expenseId: string, reason: string): Promise<void> {
+    if (reason.trim().length < 10) throw new Error('A cancellation reason of at least 10 characters is required');
+    await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}`, {
+      method: 'DELETE',
+      headers: { 'Idempotency-Key': createMutationKey(`mr-expense-delete-${expenseId}`) },
+      body: JSON.stringify({ reason })
+    });
   }
   async getAllMrExpenses(from?: string, to?: string, status?: string): Promise<MrExpense[]> {
     const params = new URLSearchParams();

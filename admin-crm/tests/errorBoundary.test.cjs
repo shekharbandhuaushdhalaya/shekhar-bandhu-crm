@@ -86,3 +86,24 @@ test('forwards caught errors to the optional error callback', () => {
   boundary.componentDidCatch(error, info);
   assert.deepEqual(captured, { error, info });
 });
+
+
+test('logs sanitized diagnostics when an error is caught', () => {
+  const originalError = console.error;
+  let logged;
+  console.error = (...args) => { logged = args; };
+  try {
+    const boundary = new ErrorBoundary({ children: null });
+    boundary.componentDidCatch(new Error('sensitive request detail'), {
+      componentStack: '\n    in InvoiceScreen'
+    });
+    assert.equal(logged[0], '[ErrorBoundary] Unhandled render error');
+    assert.deepEqual(logged[1], {
+      name: 'Error',
+      componentStack: '\n    in InvoiceScreen'
+    });
+    assert.equal(JSON.stringify(logged).includes('sensitive request detail'), false);
+  } finally {
+    console.error = originalError;
+  }
+});

@@ -1,4 +1,5 @@
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { WorkspaceButton } from './../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -17,6 +18,7 @@ import { usePermission } from '../utils/permissions';
 import { AppModal } from '../components/AppModal';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { FormField } from '../components/FormField';
+import { escapePrintHtml, getSafePrintImageUrl } from '../utils/printHtmlSecurity';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote) => {
@@ -35,28 +37,44 @@ const printCreditNote = (note: CreditNote) => {
   const totalTax = cgst + sgst + igst;
   const grandTotal = note.totalAmount || (baseAmt + totalTax);
 
-  const signatureBlock = (FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl) ? `
-    <img src="${FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" />
+  // All record- and firm-supplied text is escaped before it enters this HTML document.
+  const firmName = escapePrintHtml(FIRM_DETAILS.name);
+  const firmAddress = escapePrintHtml(FIRM_DETAILS.address);
+  const firmGstin = escapePrintHtml(FIRM_DETAILS.gstin);
+  const firmPhone = escapePrintHtml(FIRM_DETAILS.phone);
+  const noteNo = escapePrintHtml(note.noteNo);
+  const invoiceNo = escapePrintHtml(note.invoiceNo || 'N/A');
+  const reason = escapePrintHtml(note.reason || '');
+  const reasonForIssue = escapePrintHtml(note.reason || 'Sales Adjustment');
+  const partyName = escapePrintHtml(note.partyName);
+  const partyType = escapePrintHtml(note.partyType);
+  const status = escapePrintHtml(note.status.toUpperCase());
+  const signatureUrl = getSafePrintImageUrl(FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl);
+  const qrPayload = encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ₹${grandTotal.toFixed(2)} | CGST Rule 53 Compliant`);
+  const qrImageUrl = escapePrintHtml(`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrPayload}`);
+
+  const signatureBlock = signatureUrl ? `
+    <img src="${escapePrintHtml(signatureUrl)}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" />
     <div style="font-weight:bold; font-size: 10px; color: #15803d; margin-bottom: 2px;">
        DIGITALLY SIGNED ${docTitle}
     </div>
     <div style="border: 1px dashed #16a34a; background-color: #f0fdf4; border-radius: 4px; padding: 5px; font-size: 8px; text-align: left; line-height: 1.3; display: flex; align-items: center; gap: 8px;">
-      <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ₹${grandTotal.toFixed(2)} | CGST Rule 53 Compliant`)}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
+      <img src="${qrImageUrl}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
       <div style="flex: 1;">
-        <strong>Signed By:</strong> ${FIRM_DETAILS.name}<br/>
-        <strong>GSTIN:</strong> ${FIRM_DETAILS.gstin || ''}<br/>
+        <strong>Signed By:</strong> ${firmName}<br/>
+        <strong>GSTIN:</strong> ${firmGstin}<br/>
         <span style="color: #15803d; font-weight: bold;"> Certified under CGST Rule 53 &amp; Sec 5 IT Act.</span>
       </div>
     </div>
   ` : `
-    For ${FIRM_DETAILS.name}<br/><br/>Authorised Signatory
+    For ${firmName}<br/><br/>Authorised Signatory
   `;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <title>${docTitle} ${note.noteNo}</title>
+  <title>${docTitle} ${noteNo}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Arial, sans-serif; color: #000; background: #fff; }
@@ -68,9 +86,9 @@ const printCreditNote = (note: CreditNote) => {
 <body>
   <div class="page">
     <div style="text-align:center; border:2px solid #000; padding:8px; margin-bottom:10px;">
-      <div style="font-weight:bold; font-size:18px;">${FIRM_DETAILS.name}</div>
-      <div style="font-size:10px;">${FIRM_DETAILS.address}</div>
-      <div style="font-size:10px;">GSTIN: ${FIRM_DETAILS.gstin} | Phone: ${FIRM_DETAILS.phone}</div>
+      <div style="font-weight:bold; font-size:18px;">${firmName}</div>
+      <div style="font-size:10px;">${firmAddress}</div>
+      <div style="font-size:10px;">GSTIN: ${firmGstin} | Phone: ${firmPhone}</div>
       <div style="font-size:14px; font-weight:bold; margin-top:6px; letter-spacing:1px; color: ${isCredit ? '#15803d' : '#b91c1c'};">
         ${docTitle} — GST RULE 53 COMPLIANT
       </div>
@@ -80,15 +98,15 @@ const printCreditNote = (note: CreditNote) => {
     <table style="margin-bottom:10px; font-size:11px; border:1px solid #000;">
       <tr>
         <td style="width:50%; padding:6px; border-right:1px solid #000; vertical-align:top;">
-          <strong>Note Number:</strong> ${note.noteNo}<br/>
+          <strong>Note Number:</strong> ${noteNo}<br/>
           <strong>Date of Issue:</strong> ${dateStr}<br/>
-          <strong>Linked Original Invoice:</strong> ${note.invoiceNo || 'N/A'}<br/>
-          <strong>Reason for Issue:</strong> ${note.reason || 'Sales Adjustment'}
+          <strong>Linked Original Invoice:</strong> ${invoiceNo}<br/>
+          <strong>Reason for Issue:</strong> ${reasonForIssue}
         </td>
         <td style="width:50%; padding:6px; vertical-align:top;">
-          <strong>Billed To Party:</strong> ${note.partyName}<br/>
-          <strong>Party Type:</strong> ${note.partyType}<br/>
-          <strong>Status:</strong> ${note.status.toUpperCase()}
+          <strong>Billed To Party:</strong> ${partyName}<br/>
+          <strong>Party Type:</strong> ${partyType}<br/>
+          <strong>Status:</strong> ${status}
         </td>
       </tr>
     </table>
@@ -105,11 +123,11 @@ const printCreditNote = (note: CreditNote) => {
       <tbody>
         <tr style="border-bottom:1px solid #000;">
           <td style="padding:8px; border-right:1px solid #000;">
-            Adjustment towards ${isCredit ? 'Credit (Discount / Return)' : 'Debit (Price Increase)'} for Invoice ${note.invoiceNo || 'Ref'}<br/>
-            <span style="font-size:9px; color:#666;">${note.reason || ''}</span>
+            Adjustment towards ${isCredit ? 'Credit (Discount / Return)' : 'Debit (Price Increase)'} for Invoice ${escapePrintHtml(note.invoiceNo || 'Ref')}<br/>
+            <span style="font-size:9px; color:#666;">${reason}</span>
           </td>
           <td style="padding:8px; border-right:1px solid #000; text-align:right;">${baseAmt.toFixed(2)}</td>
-          <td style="padding:8px; border-right:1px solid #000; text-align:right;">${note.gstRate || 0}%</td>
+          <td style="padding:8px; border-right:1px solid #000; text-align:right;">${Number(note.gstRate || 0)}%</td>
           <td style="padding:8px; text-align:right; font-weight:bold;">${grandTotal.toFixed(2)}</td>
         </tr>
       </tbody>
@@ -127,7 +145,7 @@ const printCreditNote = (note: CreditNote) => {
     <div style="margin-top:30px; display:flex; justify-content:space-between; align-items:center; font-size:10px;">
       <div style="width:50%;">
         <strong>Declaration:</strong><br/>
-        This document is issued under Section 34 of the CGST Act, 2017 & CGST Rule 53.
+        This document is issued under Section 34 of the CGST Act, 2017 &amp; CGST Rule 53.
       </div>
       <div style="text-align:right;">
         ${signatureBlock}
@@ -347,9 +365,12 @@ export default function CreditNotesPage() {
         />
 
         {/* Pinned FAB */}
-        <TouchableOpacity style={styles.fab} onPress={() => setShowModal(true)}>
-          <Ionicons name="add" size={26} color="#fff" />
-        </TouchableOpacity>
+        <WorkspaceButton
+          label="Add credit or debit note"
+          icon="add"
+          onPress={() => setShowModal(true)}
+          style={[styles.fab, { width: 'auto', height: 48, borderRadius: Radius.md, paddingHorizontal: Spacing.md }]}
+        />
       </View>
 
       <CreateCreditNoteModal visible={showModal} onClose={() => { setShowModal(false); fetchNotes(); }} />

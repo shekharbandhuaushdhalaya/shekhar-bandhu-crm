@@ -1,0 +1,42 @@
+# MR Sample Return — Quality Disposition
+
+## Workflow
+
+1. The MR or authorised warehouse operator records a batch-specific return. The transaction decrements only the MR field-bag balance and creates a return record with status `quarantined`.
+2. The return remains outside saleable warehouse inventory. It is visible in the quality queue:
+   `GET /api/manufacturing/quarantine/mr-sample-returns`
+3. A user with `quality:approve` may record a terminal destruction disposition:
+   `PATCH /api/manufacturing/quarantine/mr-sample-returns/:id/disposition`
+4. The disposition requires:
+   - a different approver from the original return recorder;
+   - a third person who is an active member of the same firm as the request;
+   - an approved method (`incineration`, `authorized_waste_contractor`, or `other`);
+   - a substantive reason and an evidence reference.
+5. The transition is transactional and optimistic-concurrency guarded. The record stores the approver, witness, names, timestamp, method, reason and evidence reference, and an audit event is written.
+
+## API contract
+
+Queue query parameters:
+- `status`: `quarantined` (default), `disposed`, or `all`.
+- `page`: positive integer, default 1.
+- `limit`: positive integer, default 25, maximum 100.
+- `search`: optional bounded search across return number and batch number.
+
+Disposition body:
+
+```json
+{
+  "witnessId": "24-character-user-object-id",
+  "method": "authorized_waste_contractor",
+  "reason": "Returned promotional stock is not eligible for reuse.",
+  "evidenceRef": "WASTE-MANIFEST-2026-0042"
+}
+```
+
+## Safety boundaries
+
+- No returned unit is reintroduced into saleable inventory by this workflow.
+- The only terminal outcome currently supported is witnessed destruction.
+- Warehouse re-entry/reissue is intentionally blocked until the original inventory-entry lineage, packing and cost metadata, independent reinspection and a controlled stock-ledger receipt are implemented.
+- Expired, recalled or damaged product handling must also follow the organisation's approved quality, recall and waste-disposal procedures. This software workflow is not a compliance certification.
+- Production use requires the organisation's quality owner to approve the destruction SOP and verify evidence retention in staging.

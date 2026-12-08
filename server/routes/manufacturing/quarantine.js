@@ -4,11 +4,14 @@ const RawMaterialQuarantine = require('../../models/RawMaterialQuarantine');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialQualitySpecification = require('../../models/RawMaterialQualitySpecification');
 const GoodsReceivedNote = require('../../models/GoodsReceivedNote');
+const MrSampleReturn = require('../../models/MrSampleReturn');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { logAction } = require('../../utils/auditLogger');
 const { escapeRegex } = require('../../utils/escapeRegex');
+const { disposeMrSampleReturn } = require('../../services/mrSampleInventoryService');
+const { withTransaction } = require('../../utils/withTransaction');
 
 // GET /api/manufacturing/quarantine — List raw material quarantine lots
 router.get('/', authorize('inventory:view'), async (req, res) => {
@@ -84,7 +87,7 @@ router.post('/', authorize('inventory:create'), idempotency, async (req, res) =>
     }
 
     // Never associate a quarantine record with a guessed batch or a different material.
-    const entry = await RawMaterialEntry.findById(rawMaterialEntryId);
+    const entry = await RawMaterialEntry.findOne({ _id: { $eq: rawMaterialEntryId } });
     if (!entry) return res.status(404).json({ error: 'Linked raw-material stock entry not found' });
     const material = await RawMaterial.findById(entry.rawMaterialId).lean();
     if (!material) return res.status(404).json({ error: 'Linked raw-material definition not found' });
@@ -340,6 +343,89 @@ router.patch('/:id/release', authorize('quality:approve'), idempotency, async (r
       ['QUARANTINE_STOCK_LINK_REQUIRED','QUARANTINE_STOCK_LINK_INVALID'].includes(err.code) ? 422 :
       ['QUARANTINE_GRN_VERIFICATION_REQUIRED','QUARANTINE_INSPECTION_INCOMPLETE','QUARANTINE_INSPECTION_MAKER_CHECKER_REQUIRED','QUARANTINE_SPECIFICATION_REQUIRED','QUARANTINE_SPECIFICATION_TESTS_INCOMPLETE'].includes(err.code) ? 409 : 500;
     res.status(status).json({ error: err.message });
+  }
+});
+
+
+ 
+
+ 
+// GET /api/manufacturing/quarantine/mr-sample-returns — quality team's firm-scoped quarantine queue.
+router.get('/mr-sample-returns', authorize('quality:approve'), async (req, res) => {
+  try {
+    const pageRaw = req.query.page;
+    const limitRaw = req.query.limit;
+    if ((pageRaw !== undefined && (typeof pageRaw !== 'string' || !/^[1-9]\d*$/.test(pageRaw))) ||
+        (limitRaw !== undefined && (typeof limitRaw !== 'string' || !/^[1-9]\d*$/.test(limitRaw)))) {
+      return res.status(400).json({ error: 'page and limit must be positive whole numbers' });
+    }
+    const page = pageRaw === undefined ? 1 : Number(pageRaw);
+    const limit = limitRaw === undefined ? 25 : Number(limitRaw);
+    if (limit > 100) return res.status(400).json({ error: 'limit cannot exceed 100' });
+    const status = req.query.status === undefined ? 'quarantined' : req.query.status;
+    if (!['quarantined', 'disposed', 'all'].includes(status)) {
+      return res.status(400).json({ error: 'status must be quarantined, disposed or all' });
+    }
+    // Map request values to fixed query fragments. Never pass a request-derived
+    // object or operator into a Mongo query; search is a literal escaped RegExp.
+    const statusFilter = status === 'all'
+      ? {}
+      : { status: status === 'quarantined' ? 'quarantined' : 'disposed' };
+    const search = typeof req.query.search === 'string'
+      ? req.query.search.trim().slice(0, 100)
+      : '';
+    const searchPattern = search ? new RegExp(escapeRegex(search), 'i') : null;
+    const queryFilter = searchPattern
+      ? {
+          ...statusFilter,
+          $or: [
+            { returnNo: searchPattern },
+            { 'items.batchNo': searchPattern }
+          ]
+        }
+      : statusFilter;
+    const [items, total] = await Promise.all([
+      MrSampleReturn.find(queryFilter).sort({ returnedAt: -1 }).skip((page - 1) * limit).limit(limit)
+        .populate('mrId', 'name code').populate('items.productId', 'name sku').lean(),
+      MrSampleReturn.countDocuments(queryFilter)
+    ]);
+    return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+  } catch (err) {
+    return res.status(500).json({ error: 'Unable to load MR sample return quarantine queue' });
+  }
+});
+
+// PATCH /api/manufacturing/quarantine/mr-sample-returns/:id/disposition
+// Returned promotional medicines remain quarantined until independently witnessed destruction.
+router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'), idempotency, async (req, res) => {
+  try {
+    const actorId = String(req.user?.id || req.user?._id || '');
+    const actorName = req.user?.name || req.user?.email || '';
+    const { witnessId, method, reason, evidenceRef } = req.body || {};
+    const record = await withTransaction(session => disposeMrSampleReturn({
+      returnId: req.params.id,
+      actorId,
+      actorName,
+      witnessId,
+      firmId: String(req.user?.firmId || ''),
+      method,
+      reason,
+      evidenceRef,
+      session
+    }));
+    await logAction({
+      action: 'MR_SAMPLE_RETURN_DESTROYED',
+      description: 'Quality-approved destruction of quarantined MR sample return ' + record.returnNo,
+      details: { returnId: record._id, returnNo: record.returnNo, method, evidenceRef: String(evidenceRef).trim() },
+      req
+    });
+    res.json(record);
+  } catch (err) {
+    const status = err.code === 'SAMPLE_RETURN_NOT_FOUND' ? 404 :
+      ['SAMPLE_RETURN_ALREADY_DISPOSED', 'SAMPLE_RETURN_DISPOSITION_CONFLICT'].includes(err.code) ? 409 :
+      ['SAMPLE_RETURN_MAKER_CHECKER_REQUIRED', 'SAMPLE_RETURN_WITNESS_REQUIRED', 'SAMPLE_RETURN_WITNESS_NOT_FOUND'].includes(err.code) ? 403 :
+      err.code === 'INVALID_SAMPLE_RETURN_DISPOSITION' ? 400 : 500;
+    res.status(status).json({ error: err.message, code: err.code || 'SAMPLE_RETURN_DISPOSITION_FAILED' });
   }
 });
 

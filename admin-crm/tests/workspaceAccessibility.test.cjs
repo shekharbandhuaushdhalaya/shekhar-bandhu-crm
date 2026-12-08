@@ -119,14 +119,22 @@ test('dispatch date controls expose selected state and minimum touch targets', (
 });
 
 test('dashboard expiry navigation and retry controls expose names and 44-point targets', () => {
-  const dashboard = fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8');
-  assert.match(dashboard, /accessibilityRole="button" accessibilityLabel="Open finished goods inventory for expiry alerts"/);
-  assert.match(dashboard, /accessibilityLabel="Retry loading finished goods expiry alerts"/);
-  assert.match(dashboard, /minHeight: 44, justifyContent: 'center'/);
+  const expiryWidget = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardOverviewWidgets.tsx'), 'utf8');
+  assert.match(expiryWidget, /accessibilityRole="button" accessibilityLabel="Open finished goods inventory for expiry alerts"/);
+  assert.match(expiryWidget, /accessibilityLabel="Retry loading finished goods expiry alerts"/);
+  assert.match(expiryWidget, /minHeight: 44, justifyContent: 'center'/);
 });
 
 test('global header search and profile controls meet minimum touch target dimensions', () => {
   const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
   assert.match(header, /headerBtn: \{\s*width: 44,\s*height: 44,\s*minWidth: 44,\s*minHeight: 44/);
   assert.match(header, /headerUser: \{\s*minHeight: 44,\s*minWidth: 44/);
+});
+
+
+test('workspace tab overflow exposes accessible previous and next controls', () => {
+  assert.match(source, /accessibilityLabel="Scroll navigation tabs left"/);
+  assert.match(source, /accessibilityLabel="Scroll navigation tabs right"/);
+  assert.match(source, /onContentSizeChange=\{\(width\) => setContentWidth\(width\)\}/);
+  assert.match(source, /scrollRef\.current\?\.scrollTo\(\{ x: nextOffset, animated: true \}\)/);
 });

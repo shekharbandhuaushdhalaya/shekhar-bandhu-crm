@@ -1,21 +1,15 @@
 {
   "raw-modal": {
     "app/_layout.tsx": 2,
-    "app/campaigns.tsx": 1,
     "app/compliance.tsx": 4,
     "app/contacts.tsx": 1,
-    "app/grn.tsx": 4,
-    "app/incoming-qc.tsx": 3,
     "app/inventories.tsx": 4,
-    "app/invoices/purchase.tsx": 2,
     "app/invoices/sale.tsx": 3,
     "app/manufacturing/modals/BMRReportModal.tsx": 1,
     "app/manufacturing/modals/BOMModal.tsx": 1,
     "app/manufacturing/modals/CoAModal.tsx": 1,
-    "app/manufacturing/modals/FinishedProductQcModal.tsx": 1,
     "app/manufacturing/modals/LaunchBatchModal.tsx": 1,
     "app/manufacturing/modals/PharmacopoeiaModal.tsx": 1,
-    "app/manufacturing/modals/QCSignoffModal.tsx": 1,
     "app/manufacturing/modals/RawMaterialModal.tsx": 1,
     "app/manufacturing/modals/StockTraceModal.tsx": 1,
     "app/manufacturing.tsx": 1,
@@ -28,42 +22,27 @@
     "app/profile.tsx": 3,
     "app/purchase-requisitions.tsx": 4,
     "app/queries.tsx": 1,
-    "app/quotations.tsx": 2
+    "app/quotations.tsx": 2,
+    "app/grn.tsx": 4,
+    "app/incoming-qc.tsx": 3,
+    "app/manufacturing/modals/QCSignoffModal.tsx": 1,
+    "app/manufacturing/modals/FinishedProductQcModal.tsx": 1,
+    "app/invoices/purchase.tsx": 2,
+    "app/campaigns.tsx": 1
   },
-  "raw-textinput": {
-    "app/grn.tsx": 8,
-    "app/incoming-qc.tsx": 14,
-    "app/manufacturing/components/RawMaterialsTab.tsx": 1,
-    "app/manufacturing/modals/FinishedProductQcModal.tsx": 3
-  },
-  "hand-label": {
-    "app/grn.tsx": 6,
-    "app/incoming-qc.tsx": 5,
-    "app/manufacturing/modals/QCSignoffModal.tsx": 7
-  },
-  "alert-alert": {
-    "app/gst-returns.tsx": 3,
-    "app/invoices/purchase.tsx": 1,
-    "app/manufacturing/components/BatchProductionsTab.tsx": 1
-  },
+  "raw-textinput": {},
+  "hand-label": {},
+  "alert-alert": {},
   "hand-tabs": {},
   "own-status-badge": {},
   "hand-built-add-button": {
-    "app/contacts.tsx": 1,
-    "app/credit-notes.tsx": 1,
-    "app/manufacturing/modals/QCSignoffModal.tsx": 1,
-    "app/medicalreps.tsx": 1,
-    "app/payments.tsx": 1
+    "app/manufacturing/modals/QCSignoffModal.tsx": 1
   },
   "hard-coded-colour": {
-    "app/campaigns.tsx": 74,
-    "app/compliance.tsx": 2,
-    "app/index.tsx": 18,
+    "app/index.tsx": 10,
     "app/inventories.tsx": 3,
     "app/inventorydispatch.tsx": 1,
-    "app/invoices/purchase.tsx": 2,
     "app/invoices/sale.tsx": 1,
-    "app/login.tsx": 3,
     "app/manufacturing/components/MRPPlanTab.tsx": 1,
     "app/manufacturing/modals/BMRReportModal.tsx": 4,
     "app/manufacturing/modals/CoAModal.tsx": 3,
@@ -73,6 +52,7 @@
     "app/profile.tsx": 7,
     "app/quotations.tsx": 1,
     "app/rbac.tsx": 2,
-    "app/reports.tsx": 4
+    "app/reports.tsx": 4,
+    "app/campaigns.tsx": 65
   }
 }

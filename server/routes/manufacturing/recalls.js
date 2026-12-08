@@ -19,8 +19,14 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
     const { batchNo, status } = req.query;
     const filter = {};
-    if (batchNo) filter.batchNo = batchNo;
-    if (status) filter.status = status;
+    if (batchNo !== undefined) {
+      if (typeof batchNo !== 'string' || !batchNo.trim() || batchNo.trim().length > 100) return res.status(400).json({ error: 'Invalid batch number filter' });
+      filter.batchNo = { $eq: batchNo.trim() };
+    }
+    if (status !== undefined) {
+      if (typeof status !== 'string' || status.length > 30) return res.status(400).json({ error: 'Invalid recall status filter' });
+      filter.status = { $eq: status };
+    }
     const recalls = await Recall.find(filter).sort({ createdAt: -1 }).lean();
     res.json(recalls);
   } catch (err) {
@@ -40,7 +46,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
     }
 
     const normalizedBatchNo = String(batchNo).trim();
-    const productionBatch = await BatchProduction.findOne({ batchNo: normalizedBatchNo }).lean();
+    const productionBatch = await BatchProduction.findOne({ batchNo: { $eq: normalizedBatchNo } }).lean();
     if (!productionBatch) {
       return res.status(404).json({ error: 'Production batch not found; recall cannot be initiated without a traceable batch record', code: 'RECALL_BATCH_NOT_FOUND' });
     }
@@ -171,7 +177,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
       const relatedComplaints = await Complaint.find({ batchNo: normalizedBatchNo })
         .select('_id capaId').session(session).lean();
       if (relatedComplaints.length) {
-        await Complaint.updateMany({ batchNo: normalizedBatchNo }, {
+        await Complaint.updateMany({ batchNo: { $eq: normalizedBatchNo } }, {
           $set: { recallId: createdRecall._id }
         }).session(session);
         const complaintIds = relatedComplaints.map(row => row._id);

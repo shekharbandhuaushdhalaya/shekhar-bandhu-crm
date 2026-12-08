@@ -1,17 +1,14 @@
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
-import React, { useState, useEffect } from 'react';
+import { FormField } from './../components/FormField';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
+import { api } from '../utils/api';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
-
-// Premium Ayurvedic Color Theme constants
-const BRAND_GREEN = '#1A3F24'; // Deep forest herbal green
-const BRAND_GOLD = '#C29F68';  // Warm golden highlight
-const CREAM_BG = '#FAF8F5';    // Herbal cream soft background
 
 // Ayurvedic Heritage Themes for the Left Pane
 interface HeritageTheme {
@@ -58,6 +55,7 @@ export default function LoginScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { width } = useWindowDimensions();
+  const passwordRef = useRef<React.ElementRef<typeof TextInput>>(null);
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -66,6 +64,10 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [greeting, setGreeting] = useState('Welcome Back');
   const [theme, setTheme] = useState<HeritageTheme>(HERITAGE_THEMES[0]);
+  const [recoveryStep, setRecoveryStep] = useState<'login' | 'request' | 'reset'>('login');
+  const [resetCode, setResetCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [recoveryNotice, setRecoveryNotice] = useState<string | null>(null);
 
   // MFA state
   const [mfaStep, setMfaStep] = useState(false);
@@ -125,6 +127,31 @@ export default function LoginScreen() {
     }
   };
 
+  const handleRequestPasswordReset = async () => {
+    if (!email.trim()) { setError('Enter your email address first.'); return; }
+    setError(null); setRecoveryNotice(null); setLoading(true);
+    try {
+      const result = await api.requestPasswordReset(email.trim());
+      setRecoveryNotice(result.message || 'If that email address is registered, a reset code has been issued.');
+      setRecoveryStep('reset');
+    } catch (err: any) {
+      setError(err.message || 'Unable to request a password reset. Please try again.');
+    } finally { setLoading(false); }
+  };
+
+  const handleResetPassword = async () => {
+    if (resetCode.length !== 6) { setError('Enter the 6-digit code sent to your email.'); return; }
+    if (newPassword.length < 12) { setError('Your new password must be at least 12 characters.'); return; }
+    setError(null); setLoading(true);
+    try {
+      const result = await api.resetPassword(email.trim(), resetCode, newPassword);
+      setRecoveryNotice(result.message || 'Password reset successfully. You may now sign in.');
+      setRecoveryStep('login'); setResetCode(''); setNewPassword(''); setPassword('');
+    } catch (err: any) {
+      setError(err.message || 'Unable to reset password. Request a new code and try again.');
+    } finally { setLoading(false); }
+  };
+
   const isDesktop = width >= 768;
 
   return (
@@ -170,12 +197,12 @@ export default function LoginScreen() {
                   />
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                  <Ionicons name={theme.icon as any} size={24} color={BRAND_GOLD} />
+                  <Ionicons name={theme.icon as any} size={24} color={colors.warning} />
                   <Text style={styles.artTitle}>{theme.title}</Text>
                 </View>
                 <Text style={styles.artSubtitle}>{theme.subtitle}</Text>
                 <View style={styles.artDivider} />
-                <Text style={{ ...Typography.h3, fontWeight: '700', color: BRAND_GOLD, fontStyle: 'italic', marginBottom: 12 }}>
+                <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.warning, fontStyle: 'italic', marginBottom: 12 }}>
                   {theme.quote}
                 </Text>
                 <Text style={styles.artDescription}>
@@ -214,17 +241,19 @@ export default function LoginScreen() {
                   <Text style={styles.errorText}>{error}</Text>
                 </View>
               )}
+              {recoveryNotice && recoveryStep === 'login' ? (
+                <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: 12, textAlign: 'center' }}>{recoveryNotice}</Text>
+              ) : null}
 
-              {!mfaStep ? (
+              {!mfaStep && recoveryStep === 'login' ? (
                 <>
                   {/* Email Field */}
-                  <View style={styles.formGroup}>
-                    <Text style={styles.label}>Email Address</Text>
+                  <FormField label="Email Address" style={styles.formGroup}>
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="mail-outline" size={18} color={colors.primary} style={styles.inputIcon} />
-                      <TextInput
+                      <TextInput accessibilityLabel="Email Address"
                         style={styles.input}
-                        placeholder="name@shekharbandhu.com"
+                        placeholder="Enter your email address"
                         placeholderTextColor={colors.text.muted}
                         value={email}
                         onChangeText={setEmail}
@@ -232,17 +261,17 @@ export default function LoginScreen() {
                         autoCapitalize="none"
                         autoCorrect={false}
                         returnKeyType="next"
-                        onSubmitEditing={() => handleLogin()}
+                        onSubmitEditing={() => passwordRef.current?.focus()}
                       />
                     </View>
-                  </View>
+                  </FormField>
 
                   {/* Password Field */}
-                  <View style={styles.formGroup}>
-                    <Text style={styles.label}>Password</Text>
+                  <FormField label="Password" style={styles.formGroup}>
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="lock-closed-outline" size={18} color={colors.primary} style={styles.inputIcon} />
-                      <TextInput
+                      <TextInput accessibilityLabel="Password"
+                        ref={passwordRef}
                         style={styles.input}
                         placeholder="••••••••"
                         placeholderTextColor={colors.text.muted}
@@ -258,7 +287,7 @@ export default function LoginScreen() {
                         <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={18} color={colors.text.muted} />
                       </TouchableOpacity>
                     </View>
-                  </View>
+                  </FormField>
 
                   {/* Submit Action */}
                   <TouchableOpacity style={styles.loginBtn} onPress={() => handleLogin()} disabled={loading} activeOpacity={0.9}>
@@ -271,8 +300,11 @@ export default function LoginScreen() {
                       </>
                     )}
                   </TouchableOpacity>
+                  <TouchableOpacity onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} style={{ marginTop: 14, alignItems: 'center' }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Forgot password?</Text>
+                  </TouchableOpacity>
                 </>
-              ) : (
+              ) : mfaStep ? (
                 <>
                   {/* MFA Step 2 — TOTP entry */}
                   <View style={{ alignItems: 'center', marginBottom: 20 }}>
@@ -285,11 +317,10 @@ export default function LoginScreen() {
                     </Text>
                   </View>
 
-                  <View style={styles.formGroup}>
-                    <Text style={styles.label}>Authenticator Code</Text>
+                  <FormField label="Authenticator Code" style={styles.formGroup}>
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="keypad-outline" size={18} color={colors.primary} style={styles.inputIcon} />
-                      <TextInput
+                      <TextInput accessibilityLabel="Authenticator Code"
                         style={[styles.input, { ...Typography.h2, fontWeight: '700' }]}
                         placeholder="000000"
                         placeholderTextColor={colors.text.muted}
@@ -304,7 +335,7 @@ export default function LoginScreen() {
                         autoFocus
                       />
                     </View>
-                  </View>
+                  </FormField>
 
                   <TouchableOpacity style={styles.loginBtn} onPress={handleMfaVerify} disabled={loading || totpCode.length !== 6} activeOpacity={0.9}>
                     {loading ? (
@@ -321,6 +352,35 @@ export default function LoginScreen() {
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' }}>← Back to Login</Text>
                   </TouchableOpacity>
                 </>
+              ) : (
+                <View>
+                  <Text style={styles.greetingText}>{recoveryStep === 'request' ? 'Reset your password' : 'Enter reset code'}</Text>
+                  <Text style={styles.welcomeSub}>{recoveryStep === 'request' ? 'We will email a one-time code if this account exists.' : 'Enter the 6-digit code sent to your email and choose a new password.'}</Text>
+                  <FormField label="Email Address" style={styles.formGroup}>
+                    <TextInput accessibilityLabel="Email Address" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="Enter your email address" />
+                  </FormField>
+                  {recoveryNotice ? <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: 12, textAlign: 'center' }}>{recoveryNotice}</Text> : null}
+                  {recoveryStep === 'request' ? (
+                    <TouchableOpacity style={styles.loginBtn} onPress={handleRequestPasswordReset} disabled={loading}>
+                      {loading ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.loginBtnText}>Send reset code</Text>}
+                    </TouchableOpacity>
+                  ) : (
+                    <>
+                      <FormField label="6-digit reset code" style={styles.formGroup}>
+                        <TextInput accessibilityLabel="6-digit reset code" style={styles.input} value={resetCode} onChangeText={v => setResetCode(v.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="000000" />
+                      </FormField>
+                      <FormField label="New password" style={styles.formGroup}>
+                        <TextInput accessibilityLabel="New password" style={styles.input} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="At least 12 characters" />
+                      </FormField>
+                      <TouchableOpacity style={styles.loginBtn} onPress={handleResetPassword} disabled={loading || resetCode.length !== 6 || newPassword.length < 12}>
+                        {loading ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.loginBtnText}>Reset password</Text>}
+                      </TouchableOpacity>
+                    </>
+                  )}
+                  <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={{ marginTop: 16, alignItems: 'center' }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' }}>← Back to Login</Text>
+                  </TouchableOpacity>
+                </View>
               )}
 
               {!mfaStep ? (
@@ -330,9 +390,6 @@ export default function LoginScreen() {
               ) : null}
             </View>
 
-            <Text style={styles.footerText}>
-               Secure SSL Encrypted Gateway
-            </Text>
           </ScrollView>
         </View>
 

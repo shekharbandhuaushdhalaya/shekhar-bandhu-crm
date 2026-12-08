@@ -183,7 +183,7 @@ describe('GRN independent receipt and supplier-document verification', () => {
     expect(response.body.items).toEqual(rows);
     expect(response.body.total).toBe(1);
     expect(GoodsReceivedNote.find).toHaveBeenCalledWith(expect.objectContaining({
-      status: 'pending_verification',
+      status: { $eq: 'pending_verification' },
       $or: expect.arrayContaining([expect.objectContaining({ grnNo: expect.any(Object) })])
     }));
   });

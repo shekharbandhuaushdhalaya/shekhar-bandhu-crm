@@ -60,6 +60,15 @@ RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissio
 
 // Routers
 const mrRouter = require('../routes/crm/medicalReps');
+
+function makeVisitQuery(visit) {
+  return {
+    select() { return this; },
+    lean: jest.fn().mockResolvedValue({ mrId: visit.mrId }),
+    then(resolve, reject) { return Promise.resolve(visit).then(resolve, reject); }
+  };
+}
+
 const portalRouter = require('../routes/portal/portal');
 const retentionRouter = require('../routes/manufacturing/retentionSamples');
 const recallRouter = require('../routes/manufacturing/recalls');
@@ -103,35 +112,37 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
   // Feature 3 Tests
   describe('Feature 3: Digital Sample Handover E-Sign & WhatsApp Acknowledgment', () => {
     test('POST /api/medical-reps/visits/:visitId/send-sample-ack-whatsapp dispatches 1-tap link', async () => {
-      MrVisit.findById.mockResolvedValue({
-        _id: 'visit_123',
+      MrVisit.findById.mockReturnValue(makeVisitQuery({
+        _id: '507f1f77bcf86cd799439123',
+        mrId: '507f1f77bcf86cd799439011',
         doctorName: 'R. K. Pandey',
         phone: '9876543210',
         sampleDetails: [{ name: 'Chyawanprash Special', qty: 2 }]
-      });
+      }));
 
       const res = await request(app)
-        .post('/api/medical-reps/visits/visit_123/send-sample-ack-whatsapp')
+        .post('/api/medical-reps/visits/507f1f77bcf86cd799439123/send-sample-ack-whatsapp')
         .send({ doctorPhone: '9876543210' });
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.status).toBe('dispatched');
-      expect(res.body.ackUrl).toContain('visitId=visit_123');
+      expect(res.body.ackUrl).toContain('visitId=507f1f77bcf86cd799439123');
     });
 
     test('POST /api/medical-reps/visits/:visitId/acknowledge-samples updates digital sample confirmation', async () => {
       const mockSave = jest.fn().mockResolvedValue(true);
       const mockVisit = {
-        _id: 'visit_123',
+        _id: '507f1f77bcf86cd799439123',
+        mrId: '507f1f77bcf86cd799439011',
         doctorName: 'R. K. Pandey',
         sampleAcknowledged: false,
         save: mockSave
       };
-      MrVisit.findById.mockResolvedValue(mockVisit);
+      MrVisit.findById.mockReturnValue(makeVisitQuery(mockVisit));
 
       const res = await request(app)
-        .post('/api/medical-reps/visits/visit_123/acknowledge-samples')
+        .post('/api/medical-reps/visits/507f1f77bcf86cd799439123/acknowledge-samples')
         .send({ doctorSignature: 'data:image/png;base64,sampleSig' });
 
       expect(res.status).toBe(200);
@@ -334,7 +345,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         batchNo: 'BATCH-R1', productName: 'Test Product', reason: 'Quality investigation identified a batch concern', severity: 'class_II'
       });
       expect(response.status).toBe(201);
-      expect(BatchProduction.findOne).toHaveBeenCalledWith({ batchNo: 'BATCH-R1' });
+      expect(BatchProduction.findOne).toHaveBeenCalledWith({ batchNo: { $eq: 'BATCH-R1' } });
       expect(InventoryEntry.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({ productId: { $in: ['product-r1'] } }),
         { $set: { marketReleased: false, marketReleasedAt: null, marketReleasedBy: null } }
@@ -495,7 +506,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
 
       expect(response.status).toBe(201);
       expect(Complaint.updateMany).toHaveBeenCalledWith(
-        { batchNo: 'BATCH-R3' }, { $set: { recallId: 'recall-linked' } }
+        { batchNo: { $eq: 'BATCH-R3' } }, { $set: { recallId: 'recall-linked' } }
       );
       expect(DeviationCapa.updateMany).toHaveBeenCalledWith(
         { _id: { $in: ['capa-1'] } },

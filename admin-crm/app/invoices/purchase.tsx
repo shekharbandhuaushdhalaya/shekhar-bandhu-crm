@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from './../../components/Pressab
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, Alert, DeviceEventEmitter } from 'react-native';
+import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, Linking, DeviceEventEmitter, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Spacing, Radius, LightColors, Typography , Shadows} from '../../constants/theme';
@@ -69,6 +69,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
   const { user } = useAuth();
   const perm = usePermission();
   const { confirm } = useConfirm();
+  const { showToast } = useToast();
 
   if (!invoice) return null;
 
@@ -412,7 +413,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
               <View style={{ gap: 6, marginTop: 4 }}>
                 {invoice.supportingDocuments.map((doc: any, docIdx: number) => (
                   <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 6, borderWidth: 1, borderColor: colors.border }}>
-                    <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Alert.alert('View Document', doc.url)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: 8 }}>
+                    <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: 8 }}>
                       <Ionicons name="document-attach" size={15} color={colors.primary} />
                       <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
                     </TouchableOpacity>
@@ -1515,7 +1516,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
           </View>
 
           {/* Freight & Logistics Details */}
-          <View style={{ backgroundColor: '#fdfdfd', padding: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginTop: 10, marginBottom: 10 }}>
+          <View style={{ backgroundColor: colors.bg.secondary, padding: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginTop: 10, marginBottom: 10 }}>
             <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: 12 }}>
               Freight & Logistics Notes
             </Text>
@@ -2083,6 +2084,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailTableHeaderCell: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
   detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '50', paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' },
   detailTableCell: { ...Typography.bodySm, color: colors.text.primary },
-  printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#2563eb', borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: 8 },
+  printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: 8 },
   printBtnText: { ...Typography.body, color: '#fff', fontWeight: '700' }
 });

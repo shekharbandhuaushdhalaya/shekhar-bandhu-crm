@@ -4,18 +4,25 @@ const { authorize } = require('../../middleware/authorize');
 
 const router = express.Router();
 
+function escapeRegex(value) {
+  return String(value).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+
+
 // Historical read-only endpoint. New credit/debit adjustments use /api/credit-notes,
 // whose unified model is the source used by GST returns and customer/vendor balances.
 router.get('/', authorize('invoice:view'), async (req, res) => {
   try {
     const { partyId, status, search } = req.query;
     const filter = {};
-    if (partyId) filter.partyId = partyId;
-    if (status) filter.status = status;
+    if (partyId) filter.partyId = { $eq: partyId };
+    if (status) filter.status = { $eq: status };
+    if (search && String(search).length > 100) return res.status(400).json({ error: 'Search text must be at most 100 characters' });
     if (search) filter.$or = [
-      { debitNoteNo: { $regex: search, $options: 'i' } },
-      { partyName: { $regex: search, $options: 'i' } },
-      { invoiceNo: { $regex: search, $options: 'i' } },
+      { debitNoteNo: { $regex: escapeRegex(search), $options: 'i' } },
+      { partyName: { $regex: escapeRegex(search), $options: 'i' } },
+      { invoiceNo: { $regex: escapeRegex(search), $options: 'i' } },
     ];
     res.json(await DebitNote.find(filter).sort({ date: -1 }).lean());
   } catch (err) { res.status(500).json({ error: err.message }); }

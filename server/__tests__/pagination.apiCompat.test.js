@@ -84,15 +84,15 @@ describe('GET /api/medical-reps/:mrId/expenses keeps its filter, approver names 
   test('applies a string status filter and populates the approver', async () => {
     const q = chain([{ _id: 'e1' }]);
     MrExpense.find.mockReturnValue(q);
-    const res = await request(app).get('/api/medical-reps/mr101/expenses?status=pending');
+    const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439034/expenses?status=pending');
     expect(res.status).toBe(200);
-    expect(MrExpense.find).toHaveBeenCalledWith(expect.objectContaining({ mrId: 'mr101', status: 'pending' }));
+    expect(MrExpense.find).toHaveBeenCalledWith(expect.objectContaining({ mrId: '507f1f77bcf86cd799439034', status: { $eq: 'pending' } }));
     expect(q.populate).toHaveBeenCalledWith('approvedBy', 'name');
   });
 
   test('ignores an operator-object status so it cannot inject a query', async () => {
     MrExpense.find.mockReturnValue(chain([]));
-    await request(app).get('/api/medical-reps/mr101/expenses?status[$ne]=x');
+    await request(app).get('/api/medical-reps/507f1f77bcf86cd799439034/expenses?status[$ne]=x');
     const filter = MrExpense.find.mock.calls[0][0];
     expect(filter.status).toBeUndefined();
   });
@@ -100,7 +100,7 @@ describe('GET /api/medical-reps/:mrId/expenses keeps its filter, approver names 
   test('un-paginated calls keep the old 100-row default and return an array', async () => {
     const q = chain([{ _id: 'e1' }]);
     MrExpense.find.mockReturnValue(q);
-    const res = await request(app).get('/api/medical-reps/mr101/expenses');
+    const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439034/expenses');
     expect(Array.isArray(res.body)).toBe(true);
     expect(q.limit).toHaveBeenCalledWith(100);
   });
@@ -109,7 +109,7 @@ describe('GET /api/medical-reps/:mrId/expenses keeps its filter, approver names 
     const q = chain([{ _id: 'e1' }]);
     MrExpense.find.mockReturnValue(q);
     MrExpense.countDocuments.mockResolvedValue(45);
-    const res = await request(app).get('/api/medical-reps/mr101/expenses?page=2&limit=20');
+    const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439034/expenses?page=2&limit=20');
     expect(res.body).toMatchObject({ total: 45, page: 2, limit: 20, totalPages: 3 });
     expect(q.skip).toHaveBeenCalledWith(20);
     expect(q.limit).toHaveBeenCalledWith(20);
@@ -122,7 +122,7 @@ describe('GET /api/medical-reps/:mrId/attendance and /visits keep legacy limits'
   test('un-paginated attendance keeps its 50-row default', async () => {
     const q = chain([{ _id: 'a1' }]);
     MrDailyLog.find.mockReturnValue(q);
-    const res = await request(app).get('/api/medical-reps/mr101/attendance');
+    const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439034/attendance');
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
     expect(q.limit).toHaveBeenCalledWith(50);
@@ -131,7 +131,7 @@ describe('GET /api/medical-reps/:mrId/attendance and /visits keep legacy limits'
   test('un-paginated visits keep their 100-row default', async () => {
     const q = chain([{ _id: 'v1' }]);
     MrVisit.find.mockReturnValue(q);
-    const res = await request(app).get('/api/medical-reps/mr101/visits');
+    const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439034/visits');
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
     expect(q.limit).toHaveBeenCalledWith(100);
@@ -146,7 +146,7 @@ describe('GET /api/quotations applies the mode filter used by the admin screen',
     Quotation.countDocuments.mockResolvedValue(1);
     const res = await request(app).get('/api/quotations?filter=pakka&page=1&limit=20');
     expect(res.status).toBe(200);
-    expect(Quotation.find).toHaveBeenCalledWith({ mode: 'pakka' });
+    expect(Quotation.find).toHaveBeenCalledWith({ mode: { $eq: 'pakka' } });
     expect(res.body).toMatchObject({ items: [{ _id: 'q1', mode: 'pakka' }], total: 1, page: 1, limit: 20 });
   });
 

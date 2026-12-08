@@ -21,7 +21,20 @@ const router = express.Router();
 // GET /api/challans — List challans with search and mode filters
 router.get('/', authorize('challan:view'), async (req, res) => {
   try {
-    const { search, customerId, mode, challanType, status, inventoryPostingStatus, page = 1, limit = 50 } = req.query;
+    const { search, customerId, mode, challanType, status, inventoryPostingStatus, page = '1', limit = '50' } = req.query;
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
+      return res.status(400).json({ error: 'Search must be plain text of at most 100 characters', code: 'INVALID_CHALLAN_SEARCH' });
+    }
+    if (customerId !== undefined && (typeof customerId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(customerId))) {
+      return res.status(400).json({ error: 'Invalid customerId', code: 'INVALID_CUSTOMER_ID' });
+    }
+    if (mode !== undefined && typeof mode !== 'string') return res.status(400).json({ error: 'Invalid Challan mode', code: 'INVALID_CHALLAN_MODE' });
+    if (challanType !== undefined && typeof challanType !== 'string') return res.status(400).json({ error: 'Invalid Challan type', code: 'INVALID_CHALLAN_TYPE' });
+    if (status !== undefined && typeof status !== 'string') return res.status(400).json({ error: 'Invalid Challan status', code: 'INVALID_CHALLAN_STATUS' });
+    if (inventoryPostingStatus !== undefined && typeof inventoryPostingStatus !== 'string') return res.status(400).json({ error: 'Invalid inventory posting status', code: 'INVALID_INVENTORY_POSTING_STATUS' });
+    if (typeof page !== 'string' || !/^[1-9]\d*$/.test(page) || typeof limit !== 'string' || !/^[1-9]\d*$/.test(limit)) {
+      return res.status(400).json({ error: 'page and limit must be positive integers', code: 'INVALID_CHALLAN_PAGINATION' });
+    }
     const filter = {};
 
     if (search) {
@@ -32,17 +45,12 @@ router.get('/', authorize('challan:view'), async (req, res) => {
       ];
     }
 
-    if (customerId) {
-      if (!mongoose.Types.ObjectId.isValid(customerId)) {
-        return res.status(400).json({ error: 'Invalid customerId', code: 'INVALID_CUSTOMER_ID' });
-      }
-      filter.customerId = customerId;
-    }
+    if (customerId) filter.customerId = { $eq: customerId };
     if (mode && mode !== 'all') {
       if (!['regular', 'pakka', 'cash'].includes(mode)) {
         return res.status(400).json({ error: 'Invalid Challan mode', code: 'INVALID_CHALLAN_MODE' });
       }
-      filter.mode = mode;
+      filter.mode = { $eq: mode };
     }
 
     if (!filter.mode) filter.mode = { $in: ['regular', 'pakka', 'cash'] };
@@ -50,22 +58,25 @@ router.get('/', authorize('challan:view'), async (req, res) => {
       if (!['sale', 'transfer', 'production_transfer'].includes(challanType)) {
         return res.status(400).json({ error: 'Invalid Challan type', code: 'INVALID_CHALLAN_TYPE' });
       }
-      filter.challanType = challanType;
+      filter.challanType = { $eq: challanType };
     }
     if (status) {
       if (typeof status !== 'string' || status.length > 40) {
         return res.status(400).json({ error: 'Invalid Challan status', code: 'INVALID_CHALLAN_STATUS' });
       }
-      filter.status = status;
+      filter.status = { $eq: status };
     }
     if (inventoryPostingStatus) {
       if (!['not_posted', 'posting', 'posted', 'reversed'].includes(inventoryPostingStatus)) {
         return res.status(400).json({ error: 'Invalid inventory posting status', code: 'INVALID_INVENTORY_POSTING_STATUS' });
       }
-      filter.inventoryPostingStatus = inventoryPostingStatus;
+      filter.inventoryPostingStatus = { $eq: inventoryPostingStatus };
     }
-    const pageNum = Math.max(1, Number(page) || 1);
-    const limitNum = Math.min(200, Math.max(1, Number(limit) || 50));
+    const pageNum = Number(page);
+    const limitNum = Number(limit);
+    if (!Number.isSafeInteger(pageNum) || !Number.isSafeInteger(limitNum) || limitNum > 200) {
+      return res.status(400).json({ error: 'Invalid Challan pagination', code: 'INVALID_CHALLAN_PAGINATION' });
+    }
     const [challans, total] = await Promise.all([
       Challan.find(filter).sort({ date: -1, challanNo: -1 }).skip((pageNum - 1) * limitNum).limit(limitNum).lean(),
       Challan.countDocuments(filter)
@@ -80,11 +91,14 @@ router.get('/', authorize('challan:view'), async (req, res) => {
 router.post('/', authorize('challan:create'), validate(schemas.challanSchema), idempotency, async (req, res) => {
   try {
     let challanNo = req.body.challanNo;
+    if (challanNo !== undefined && (typeof challanNo !== 'string' || challanNo.length > 40)) {
+      return res.status(400).json({ error: 'Invalid challan number' });
+    }
     if (!challanNo) {
       const settings = await SystemSettings.findOne({ key: 'company_config' }) || {};
       const pfx = settings.challanPrefix || 'CH';
       challanNo = await generateAtomicDocumentNumber(`challanNo_${pfx}`, `${pfx}-`, 5);
-    } else if (await Challan.exists({ challanNo })) {
+    } else if (await Challan.exists({ challanNo: { $eq: challanNo } })) {
       return res.status(409).json({ error: `Challan number ${challanNo} already exists`, code: 'DUPLICATE_CHALLAN_NO' });
     }
 
@@ -103,7 +117,7 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
     }
 
     if (data.challanType === 'sale') {
-      if (!data.salesOrderId) {
+      if (typeof data.salesOrderId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(data.salesOrderId)) {
         return res.status(400).json({
           error: 'A linked Sales Order is required for every Sale Challan',
           code: 'SALES_ORDER_REQUIRED',
@@ -119,15 +133,20 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
       if (!data.customerId) {
         return res.status(409).json({ error: 'The linked Sales Order has no customer', code: 'ORDER_CUSTOMER_REQUIRED' });
       }
-      const customer = await Customer.findById(data.customerId);
+      const customerId = data.customerId ? String(data.customerId) : '';
+      if (!/^[a-fA-F0-9]{24}$/.test(customerId)) return res.status(400).json({ error: 'A valid customer identifier is required', code: 'INVALID_CUSTOMER_ID' });
+      const customer = await Customer.findById(new mongoose.Types.ObjectId(customerId));
       if (!customer) return res.status(404).json({ error: 'Selected customer not found', code: 'CUSTOMER_NOT_FOUND' });
       data.partyName = customer.company || customer.name || data.partyName;
       data.gstin = data.gstin || customer.gstin || '';
       data.stateOfSupply = data.stateOfSupply || customer.state || '';
     }
 
-    if (!data.warehouseId) {
-      return res.status(400).json({ error: 'Source warehouse is required' });
+    if (typeof data.warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(data.warehouseId)) {
+      return res.status(400).json({ error: 'A valid source warehouse is required' });
+    }
+    if (data.challanType !== 'sale' && (typeof data.destinationWarehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(data.destinationWarehouseId))) {
+      return res.status(400).json({ error: 'A valid destination warehouse is required for transfer Challans' });
     }
 
     const warehouse = await Warehouse.findById(data.warehouseId);
@@ -137,7 +156,7 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
     data.warehouseName = warehouse.name;
 
     if (data.challanType !== 'sale') {
-      const destination = await Warehouse.findById(data.destinationWarehouseId);
+      const destination = await Warehouse.findById(new mongoose.Types.ObjectId(data.destinationWarehouseId));
       if (!destination) return res.status(404).json({ error: 'Destination warehouse not found', code: 'DESTINATION_WAREHOUSE_NOT_FOUND' });
       data.destinationWarehouseName = destination.name;
     }
@@ -166,6 +185,9 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
 // PUT /api/challans/:id — Update an existing draft challan
 router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.partial()), idempotency, async (req, res) => {
   try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid Challan identifier', code: 'INVALID_CHALLAN_ID' });
+    }
     const challan = await Challan.findById(req.params.id);
     if (!challan) return res.status(404).json({ error: 'Challan not found' });
     if (challan.status !== 'draft' || challan.inventoryPostingStatus !== 'not_posted') {
@@ -174,14 +196,14 @@ router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.par
 
     const update = { ...req.body, status: 'draft' };
     const nextType = update.challanType || challan.challanType;
-    const nextOrderId = update.salesOrderId === undefined ? challan.salesOrderId : update.salesOrderId;
-    const nextWarehouseId = update.warehouseId || challan.warehouseId;
+    const nextOrderId = update.salesOrderId === undefined ? (challan.salesOrderId ? String(challan.salesOrderId) : null) : update.salesOrderId;
+    const nextWarehouseId = update.warehouseId === undefined ? String(challan.warehouseId || '') : update.warehouseId;
     const nextDestinationId = update.destinationWarehouseId === undefined
-      ? challan.destinationWarehouseId
+      ? (challan.destinationWarehouseId ? String(challan.destinationWarehouseId) : null)
       : update.destinationWarehouseId;
 
     if (nextType === 'sale') {
-      if (!nextOrderId) {
+      if (typeof nextOrderId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(nextOrderId)) {
         return res.status(400).json({ error: 'A linked Sales Order is required for every Sale Challan', code: 'SALES_ORDER_REQUIRED' });
       }
       const order = await Order.findById(nextOrderId);
@@ -205,14 +227,15 @@ router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.par
       }
     }
 
-    if (!nextWarehouseId) return res.status(400).json({ error: 'Source warehouse is required', code: 'SOURCE_WAREHOUSE_REQUIRED' });
+    if (typeof nextWarehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(nextWarehouseId)) return res.status(400).json({ error: 'A valid source warehouse is required', code: 'SOURCE_WAREHOUSE_REQUIRED' });
+    if (nextType !== 'sale' && (typeof nextDestinationId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(nextDestinationId))) return res.status(400).json({ error: 'A valid destination warehouse is required', code: 'DESTINATION_WAREHOUSE_REQUIRED' });
     const warehouse = await Warehouse.findById(nextWarehouseId);
     if (!warehouse) return res.status(404).json({ error: 'Selected warehouse not found', code: 'SOURCE_WAREHOUSE_NOT_FOUND' });
     update.warehouseId = warehouse._id;
     update.warehouseName = warehouse.name;
 
     if (nextType !== 'sale') {
-      const destination = await Warehouse.findById(nextDestinationId);
+      const destination = await Warehouse.findById(new mongoose.Types.ObjectId(nextDestinationId));
       if (!destination) return res.status(404).json({ error: 'Destination warehouse not found', code: 'DESTINATION_WAREHOUSE_NOT_FOUND' });
       update.destinationWarehouseId = destination._id;
       update.destinationWarehouseName = destination.name;

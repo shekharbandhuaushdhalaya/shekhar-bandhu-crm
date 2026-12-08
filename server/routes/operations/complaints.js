@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { authorize } = require('../../middleware/authorize');
 const router = express.Router();
 const Complaint = require('../../models/Complaint');
@@ -147,10 +148,15 @@ router.post('/', authorize('quality:create'), validate(schemas.complaintSchema),
 // PATCH update status / resolve
 router.patch('/:id', authorize('quality:approve'), validate(schemas.complaintSchema.partial()), idempotency, async (req, res) => {
   try {
-    const data = { ...req.body };
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid complaint identifier' });
+    const parsed = schemas.complaintSchema.partial().safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid complaint update fields' });
+    const data = { ...parsed.data };
     if (data.status === 'resolved' && !data.resolvedAt) data.resolvedAt = new Date();
-    const complaint = await Complaint.findByIdAndUpdate(req.params.id, data, { new: true });
+    const complaint = await Complaint.findOne({ _id: { $eq: new mongoose.Types.ObjectId(req.params.id) } });
     if (!complaint) return res.status(404).json({ error: 'Complaint not found' });
+    Object.assign(complaint, data);
+    await complaint.save();
     if (req.io) {
       req.io.emit('complaint_updated', { type: 'updated', id: complaint._id });
     }
@@ -163,7 +169,7 @@ router.patch('/:id', authorize('quality:approve'), validate(schemas.complaintSch
 // DELETE
 router.delete('/:id', authorize('quality:approve'), idempotency, async (req, res) => {
   try {
-    await Complaint.findByIdAndDelete(req.params.id);
+    await Complaint.findOneAndDelete({ _id: { $eq: req.params.id } });
     res.json({ success: true });
   } catch (e) {
     res.status(500).json({ error: e.message });

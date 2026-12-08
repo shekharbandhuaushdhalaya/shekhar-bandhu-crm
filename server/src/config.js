@@ -1,5 +1,22 @@
 const isProduction = process.env.NODE_ENV === 'production';
 
+function matchesWildcardOrigin(origin, wildcard) {
+  const domain = wildcard.slice(2).toLowerCase();
+  if (!/^[a-z0-9.-]+$/.test(domain) || domain.startsWith('.') || domain.endsWith('.') || domain.includes('..')) {
+    return false;
+  }
+  try {
+    const parsed = new URL(origin);
+    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.origin.toLowerCase() !== origin.toLowerCase()) {
+      return false;
+    }
+    const hostname = parsed.hostname.toLowerCase();
+    return hostname === domain || hostname.endsWith('.' + domain);
+  } catch (_) {
+    return false;
+  }
+}
+
 function required(name) {
   const value = process.env[name];
   if (isProduction && !value) throw new Error(`${name} is required in production`);
@@ -76,9 +93,7 @@ module.exports = {
     if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
     for (const item of allowedOrigins) {
       if (typeof item === 'string' && item.startsWith('*.')) {
-        const domain = item.slice(2).replace(/\./g, '\\.');
-        const regex = new RegExp(`^https?:\\/\\/([^.]+\\.)*${domain}$`, 'i');
-        if (regex.test(origin)) return true;
+        if (matchesWildcardOrigin(origin, item)) return true;
       }
     }
     return false;

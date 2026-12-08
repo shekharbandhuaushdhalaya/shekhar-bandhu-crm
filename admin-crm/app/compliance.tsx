@@ -3,7 +3,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { Typography, Spacing, Shadows, Radius, LightColors } from './../constants/theme';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ScrollView, View, StyleSheet, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
@@ -30,6 +30,9 @@ export default function ComplianceScreen() {
   });
   const [data, setData] = useState<any>({ eq: [], dev: [], st: [], rec: [], vq: [], spec: [] });
   const [warehouses, setWarehouses] = useState<any[]>([]);
+  const mountedRef = useRef(true);
+  const loadRequestRef = useRef(0);
+  const warehouseRequestRef = useRef(0);
 
   // Selected Category Detail Modal
   const [activeCategory, setActiveCategory] = useState<ModuleKey | null>(null);
@@ -56,35 +59,49 @@ export default function ComplianceScreen() {
   });
 
   const loadWarehouses = useCallback(async () => {
+    const requestId = ++warehouseRequestRef.current;
     try {
       const list = await api.getWarehouses();
+      if (!mountedRef.current || requestId !== warehouseRequestRef.current) return;
       setWarehouses(list || []);
       if (list && list.length > 0) {
         setEqForm(prev => ({ ...prev, manufacturingUnitId: prev.manufacturingUnitId || list[0]._id }));
       }
     } catch (err: any) {
-      showToast(err.message || 'Failed to load manufacturing units', 'error');
+      if (mountedRef.current && requestId === warehouseRequestRef.current) {
+        showToast(err.message || 'Failed to load manufacturing units', 'error');
+      }
     }
   }, [showToast]);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setLoadError('');
+    const requestId = ++loadRequestRef.current;
+    if (mountedRef.current) {
+      setLoading(true);
+      setLoadError('');
+    }
     const requests = [api.getManufacturingEquipment(), api.getManufacturingDeviations(), api.getStabilityStudies(), api.getRecalls(), api.getVendorQualifications(), api.getQualitySpecifications()];
     const results = await Promise.allSettled(requests);
+    if (!mountedRef.current || requestId !== loadRequestRef.current) return;
     const keys = ['eq', 'dev', 'st', 'rec', 'vq', 'spec'];
     const nextData: Record<string, any[]> = {};
     results.forEach((result, index) => {
       nextData[keys[index]] = result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : [];
     });
     setData(nextData);
-    if (results.some(result => result.status === 'rejected')) setLoadError('Some compliance records could not be loaded. Retry to fetch the missing categories.');
+    if (results.some(result => result.status === 'rejected')) setLoadError('Some compliance records could not be loaded. Select Retry to fetch the missing categories.');
     setLoading(false);
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     load();
     loadWarehouses();
+    return () => {
+      mountedRef.current = false;
+      loadRequestRef.current += 1;
+      warehouseRequestRef.current += 1;
+    };
   }, [load, loadWarehouses]);
 
   const handleCreateEquipment = async () => {
@@ -382,7 +399,12 @@ export default function ComplianceScreen() {
         </View>
       </View>
 
-      {loadError ? <Text accessibilityRole="alert" style={{ color: colors.danger, marginBottom: Spacing.sm }}>{loadError}</Text> : null}
+      {loadError ? (
+        <View style={{ gap: Spacing.sm, marginBottom: Spacing.md }}>
+          <Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text>
+          <WorkspaceButton label="Retry compliance records" icon="refresh" variant="secondary" onPress={load} style={{ alignSelf: 'flex-start' }} />
+        </View>
+      ) : null}
       {loading ? (
         <View style={styles.loadingBox}>
           <WorkspaceLoading />
@@ -672,12 +694,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 },
   miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   smallAddBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  closeBtn: { padding: 14, backgroundColor: '#333', borderRadius: 10, alignItems: 'center', marginTop: 10 },
+  closeBtn: { padding: 14, backgroundColor: colors.bg.secondary, borderRadius: 10, alignItems: 'center', marginTop: 10 },
   field: { marginBottom: 12 },
   fieldLabel: { ...Typography.bodySm, fontWeight: '700', marginBottom: 4 },
   input: { ...Typography.body, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.06)' },
-  chipText: { ...Typography.caption, fontWeight: '700', color: '#555' },
+  chipText: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
   modalFooterRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.06)' },
   modalCancelBtn: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8 },
   modalSubmitBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8 },

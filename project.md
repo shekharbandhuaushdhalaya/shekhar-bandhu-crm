@@ -1,0 +1,137 @@
+# Shekhar Bandhu CRM — Project Status
+
+**Working branch:** `project/production-readiness`  
+**Status date:** 2026-12-08  
+**Current milestone (2026-12-08):** PRs #136–#143 are integrated into `audit/production-readiness`. This includes MR hierarchy/doctor approval/customer segmentation, currency-safe sales KPIs, MR sample expiry/recall controls, stock exception reporting, raw-material expiry gates, and public batch verification that fails closed when expiry evidence is missing or invalid. The operator idempotency-reconciliation queue and invoice-to-dispatch/collection exception report are also present in the integration branch. PRs #134/#135 are stale, diverged proposals for code already present here and must not be merged from their old bases. `main` remains untouched. Repository CI is verified for the latest merged QR-expiry change; staging, field, finance, physical-label and production-operations acceptance gates remain open.
+
+## Project objective
+
+Maintain a reliable, accessible CRM and operational workspace for Shekhar Bandhu Aushadhalaya, including sales, customer/vendor management, inventory, manufacturing, quality/compliance, medical-representative workflows, finance and public batch verification.
+
+## Master project delivery phases
+
+The complete project is now organised into three business-outcome phases. The authoritative scope, deliverables, exit criteria and execution order are maintained in [`docs/PROJECT_DELIVERY_ROADMAP.md`](docs/PROJECT_DELIVERY_ROADMAP.md).
+
+| Master phase | Focus | Current status |
+|---|---|---|
+| 1 — Business Operations Foundation | CRM, MR field operations, sales, procurement, inventory, dispatch, finance and operational controls | **Code hardening integrated; operational acceptance remains** — MR hierarchy/doctor approvals, sample COGS, sample return controls, operator idempotency recovery, sales-fulfillment exception reporting and currency-safe KPIs are integrated; staging, finance, quality and field acceptance gates remain |
+| 2 — Manufacturing, Quality and Traceability | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Partially implemented** — BMR QR label is generated after independent QC signoff; public verification remains `NOT_RELEASED` until separate market release and now fails closed when expiry is missing; end-to-end lifecycle validation remains |
+| 3 — Intelligence, Automation and Production Readiness | Management analytics, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | **Later phase** — engineering foundations exist; complete operational evidence remains |
+
+The historical engineering milestones (application reliability, security/correctness, and repository operations work) remain recorded in [`docs/PRODUCTION_READINESS_PHASE_PLAN.md`](docs/PRODUCTION_READINESS_PHASE_PLAN.md). They are groundwork and verification history; they do not replace the master business-outcome phases.
+
+
+## Real-world operating scenario pass
+
+A new end-to-end review is underway in [`docs/REAL_WORLD_SCENARIO_AUDIT.md`](docs/REAL_WORLD_SCENARIO_AUDIT.md). It covers tenant membership, roles and separation of duties, procurement/GRN, concurrent inventory, manufacturing exceptions, QC and release, batch/pack traceability, sales/dispatch/returns, finance, offline retries and disaster recovery. The first pass added firm-membership checks for quality-audit assignments and training-record operators, and tenant-scoped validation of audit locations. Inventory reconciliation now uses bounded database-side comparison and marks capped reports incomplete. Idempotent requests abandoned for more than 15 minutes move to an explicit `needs_review` state instead of being replayed automatically. Razorpay checkout verification now confirms provider-side capture and exact amount; webhook processing supports stale-claim recovery, and overpayments remain unallocated customer credit. Focused tests cover these paths. The three required workflows passed on `8013164`; later MR hardening is being revalidated on the current branch head. The controlled operator workflow for resolving uncertain idempotency outcomes and the read-only invoice-to-dispatch/collection reconciliation report are implemented on this branch. Production-like query-plan verification, live payment sandbox/webhook delivery, settlement/refund/chargeback handling and finance UAT remain open.
+
+
+## Phase 1 implementation summary
+
+The latest MR hardening pass closes additional gaps: direct MR-to-doctor sample issuance reserves the doctor's monthly quota transactionally and does not trust caller-supplied or selling-price-derived sample cost; MR master detail/update/deactivation endpoints enforce self-scope; all sample movement lines and legacy stock balances require valid whole-unit quantities; only released, batch-identified stock can enter MR bags; recalled batches are blocked from doctor handover; visit/issuance records retain the actual batch split; and batch-specific returns are recorded in quarantine without being made saleable. Configured zero quotas are respected. Regression tests cover these controls. Phase 1 is not yet marked complete because batch-aware MR sample return quality disposition (witnessed destruction is now implemented; safe re-entry remains blocked until original stock-lot lineage is retained), source-batch cost propagation, operator resolution of ambiguous idempotent outcomes, broader sales-to-dispatch-to-collection reconciliation and staging/field UAT remain open.
+
+
+### Reliability and request lifecycle
+- Added stale-response and unmount protection across dashboard analytics, Sales Intelligence, Receivables Ageing, AI Analytics, Purchase Requisitions, warehouse management, GRN, incoming QC, Compliance, Medical Representatives, Campaigns and Medical Representative My Day.
+- Added single-flight dashboard refresh, visible refresh failures, and an actionable retry for partial Compliance data-load failures.
+- Preserved existing lazy loading for secondary dashboard analytics and request sequencing for date-sensitive analytics.
+
+### Dashboard maintainability
+- Reduced `admin-crm/app/index.tsx` from approximately 1,750 to 1,240 lines.
+- Extracted reusable pulse metrics, pipeline/activity/stock/expiry cards, and monthly-sales/ledger charts into `admin-crm/components/dashboard/`.
+- Added regression tests to preserve the component boundary and existing accessible drilldowns.
+
+### Navigation and accessibility
+- Added expandable, permission-filtered workspace groups and accessible child-route controls to the shared Sidebar used by desktop navigation and the mobile More drawer.
+- Standardized login field labels and selected page-level actions with shared form/button primitives.
+- Added accessible labels and hints to the Medical Representative sample-quantity increment control.
+- Reduced the dashboard UI-conformance colour baseline only after measuring the current count; no baseline expansion was used to suppress findings.
+
+### Reliability and operational hardening already in the branch
+- Shared DataTable loading skeleton and sticky-header behavior.
+- Accessible offline-state feedback, stable socket listener cleanup and coalesced cache invalidation.
+- Password recovery and MFA hardening, per-firm request throttling, safer print HTML, health/readiness checks and development-only database index verification.
+- Database backup/verification/restore runbook and CSP report-only configuration.
+
+### Workspace navigation overflow
+- Shared workspace tab strips now expose accessible left/right arrow controls when their pills exceed the visible width; arrows page through the hidden tabs and disappear at the corresponding scroll boundary.
+- Added source-level regression coverage for both controls and scroll behavior.
+
+## Accepted Phase 1 follow-ups
+
+These remain visible in the audit and are not represented as completed:
+- Incremental migration of remaining ordinary legacy modals to AppModal after reviewing keyboard, backdrop, Android-back and submit behavior. Native image previews, global loading overlay, navigation drawer and selected full-screen manufacturing/BMR forms may remain native modals.
+- Screen-by-screen loading-state inventory for custom lists that do not use DataTable/TableSkeleton.
+- Review remaining intentional brand colours and theme-token drift.
+- Further extraction of large manufacturing and marketing dashboard tab bodies.
+
+## Manufacturing traceability requirement
+
+**Implemented on this branch; staging acceptance remains pending.** After finished-product QC approval, opening or printing the BMR generates a firm-and-batch-scoped QR label. Before separate independent market release, public scans return `NOT_RELEASED`; after release, the same QR verifies the batch. The QR label is embedded in the BMR print/export. Scanning opens the public verification page with the consumer-approved medicine details, batch number, manufacturing/expiry dates and manufacturer information. Expired, recalled and revoked batches do not show as verified. The raw token is not stored in the database; only its hash is persisted. See [`docs/BATCH_QR_TRACEABILITY.md`](docs/BATCH_QR_TRACEABILITY.md). The independent market-release gate is intentionally stricter than QC signoff alone.
+
+## Phase 2 completion evidence
+
+Phase 2 is complete on `10b3fb6c68473a22e0e17714016a9402e0ad3575`. GitHub Actions runs `47857014638` (project quality), `47857014940` (CodeQL), and `47857014561` (dependency and secret security) all passed on the same commit. Backend ESLint/Jest passed (204 suites, 1,059 tests); frontend TypeScript, unit tests and web export passed; CodeQL zero-open-alert enforcement, both npm audits and Gitleaks passed. Focused tests cover MFA TOTP timing-safe comparison, print HTML escaping/signature URL validation, and password-reset expiry, failed-attempt increments, maximum attempts, successful completion, session revocation and replay rejection.
+
+## Phase 3 repository delivery and remaining external gates
+
+Implemented on `audit/production-readiness`:
+- Daily encrypted off-site MongoDB backup workflow using a dedicated self-hosted Linux runner and an rclone `crypt` remote; checksum verification, 30 verified local restore points, 45-day remote age retention and deduplicated GitHub issue alerts.
+- Safe local backup pruning command with checksum verification and explicit production confirmation.
+- Regression tests protecting Vercel/Nginx report-only CSP headers.
+- Existing liveness/readiness endpoints and production health/deployment-gate alert workflow retained and documented.
+- Formal release and rollback procedure in `docs/RELEASE_AND_ROLLBACK.md`.
+- BMR print HTML now escapes all dynamic record fields, validates the QR image source, and remains available if QR rendering must be retried.
+
+External gates still need real environment access: configure the runner and repository secrets/variable, verify encrypted off-site backup delivery, select/configure remote error monitoring and alert routing, inspect deployed CSP reports before enforcement, test production health alerts with the named on-call owner, and complete a real staging restore drill plus UAT/manufacturing rehearsal. See `docs/PRODUCTION_READINESS_PHASE_PLAN.md` and `docs/OPERATIONS.md`.
+
+Phase 3 repository implementation passed all three workflows on `0fbdb015cf23402038b1d589d1ea71d7390ccce4`: project quality `47863683713`, CodeQL `47863683606`, and dependency/secret security `47863683497`. Backend ESLint/Jest passed (206 suites, 1,067 tests); frontend TypeScript, 131 tests and web export passed; CodeQL zero-alert enforcement, both dependency audits and Gitleaks passed.
+
+Phase 3 is therefore repository-implemented and CI-verified but not fully production-verified. No provider configuration, backup upload, restore drill or live deployment validation is claimed without evidence.
+
+## Medical Representative real-world scenario track
+
+The MR module already provides MR records, territory/account assignments, attendance/GPS, doctor visits, tour/PJP plans, sample bags and acknowledgements, expenses, and performance reporting. This audit now treats those capabilities as one controlled field-sales workflow: territory assignment → approved tour plan → attendance → account visit/product detailing → follow-up → permitted batch-tracked sample handover → quote/order capture → expense submission and approval → manager review. It also covers offline retries, concurrent sample quotas, reassignment, leave, MR deactivation and historical retention.
+
+The MR code pass corrected tour-plan status persistence and GPS edge cases (zero-valued coordinates and invalid coordinate ranges). MR self-scope now fails closed for unmapped or conflicting identities, with authenticated scope middleware applied to all 24 routes carrying an MR identifier. A reusable record/body/query scope middleware now protects ID-addressed visit, expense, assignment, tour-plan and leave operations, as well as selector-based and organisation-wide reporting routes, including doctor matrix and event views; focused middleware regression tests have been added. The MR directory now describes deactivation accurately and explains that operational history is retained. Doctor monthly sample quota reservation is now an atomic conditional update inside the same transaction as sample consumption and visit creation; first-use counters are seeded from legacy visits so pre-deployment handovers count toward the current month. Concurrent-request and legacy-seeding regressions are included. Category-based fallback limits remain provisional pending business/quality owner confirmation. Visit sample handovers are now immutable through ordinary edits; visits with sample issues cannot be cancelled until stock is reconciled, while visits without samples use reasoned soft cancellation. Pending expense claims can be cancelled with audit metadata, approved claims are protected from deletion, and new expense approvals enforce maker-checker separation. RWA-012/013 PR quality and security checks passed (217 backend suites, 1,144 tests, frontend build/tests, CodeQL and dependency/secret scans). Safe batch-aware sample return/reissue with original lot lineage, damage/expiry/recall reconciliation, owner-approved commission/quota policy and mobile/offline field UAT remain open. Returned samples now appear in a firm-scoped, paginated quality queue and support independent same-firm quality approval, a separate active-firm witness, documented destruction method/reason/evidence reference, optimistic concurrency and immutable disposal audit fields; no returned stock is reintroduced into saleable inventory. Approved MR expense claims now support a finance-referenced, maker-checker reversal with immutable actor/reason/reference metadata; the workflow records the claim correction but does not move money or post a ledger entry automatically. MR sample COGS now flows from explicit per-box/per-piece inventory cost basis through weighted field-bag costs, visit-linked batch allocations and quarantined returns; unknown legacy rates remain uncosted rather than being inferred. Visit cancellation now reverses PJP adherence atomically when no other active same-doctor visit satisfies the target. Other open risks include client-supplied geofence evidence and privacy, safe batch-aware sample return/reissue and damage/expiry/recall reconciliation, approved commission-policy configuration, legacy inventory cost-basis migration and valuation reconciliation and complete invoice-to-dispatch/collection/return reconciliation. Legacy approved expenses without submitter/approver identity remain blocked until a controlled migration policy is approved. MR DCR, dashboard, leaderboard, sales-performance and incentive metrics now distinguish visit/order values from net invoiced sales (finalized invoices less customer credit notes), use only configured targets and no longer invent commission or ROI values. Profitability uses verified sample-issuance costs where complete and remains explicitly unavailable when visit handover costs or commission policy are missing. See [RWA-005 in the real-world scenario audit](docs/REAL_WORLD_SCENARIO_AUDIT.md). CI verification for the latest code changes is pending; the MR track is not yet production-ready.
+
+## Change and release discipline
+
+- Keep work on `audit/production-readiness`; do not merge to `main` without explicit instruction.
+- Update the audit, phase plan, this file and `CHANGELOG.md` alongside cohesive changes.
+- CI, deployment, monitoring, backup automation and restore readiness are only complete when supported by current workflow or environment evidence.
+
+
+## MR enterprise hierarchy, doctor onboarding and customer segmentation
+
+The MR lifecycle now includes a tenant-scoped configurable reporting tree (for example Territory/Area Manager → Regional Manager → Zonal Manager → National Manager), with administrator-managed titles, level order, parent links, region/zone and territory scope. Hierarchy reads are restricted to the requesting superior's subtree; only firm admins/owners retain organisation-wide visibility. Manager roles no longer receive global MR access merely from the generic `manager` role. An MR doctor nomination creates an inactive pending doctor; the reporting chain approves sequentially. The workflow records approvers, decisions, comments, timestamps, 48-hour step SLA, peer delegation, duplicate screening/review, return-for-correction/resubmission and rejection. MRs can now reopen returned nominations, correct the doctor profile and resubmit through the approval chain without creating a duplicate request. A non-admin requester cannot approve their own nomination; potential duplicates block approval until reviewed.
+
+An assigned superior or administrator can transfer an MR's territory, reporting manager and selected doctor book. Territory changes propagate to assigned doctors; explicit reassignment/unassignment records prior/new MR, territory, actor, reason and effective time. Transfers and assignment history are auditable and transaction-scoped. The legacy bulk assignment route now requires superior scope and a reason, accepts only active approved Doctor records, rejects cross-MR ownership changes and writes assignment audit history; cross-MR moves use the explicit transfer route. Field users' doctor lists, profiles, matrix and event queries are scoped to their assigned doctor book; configured managers can access their reporting descendants, including inactive-MR portfolios for controlled handover. Generic customer create/update/delete and portal routes cannot create or mutate Doctor/HCP profiles; only the MR approval workflow can create them. Approved HCP directory profiles are not configured with trade-credit defaults.
+
+The customer directory uses three distinct segments: **B2C** individual consumer/patient accounts, **B2B** commercial entities (distributors, super stockists, wholesalers, retailers, pharmacies, hospitals, clinics and institutions), and **Doctor / HCP** professional engagement profiles. HCP profiles are linked to approved Doctor records and do not become financial debtors by default. A clinic or doctor that also purchases stock should have a separate B2B billing account linked to the HCP, keeping prescriptions, samples and visits separate from GST, credit, invoices and receivables.
+
+**Operational configuration and staging UAT remain required:** admins must configure real hierarchy seats and territory scope, and business owners must validate approval policy, duplicate resolution, transfer authority, manager delegation and MongoDB transaction support. See [MR Enterprise Operating Model](docs/MR_ENTERPRISE_OPERATING_MODEL.md) for the proposed MNC operating cadence, governance controls and KPI framework. Current CI must pass on the exact feature branch head before it is treated as release-ready.
+
+
+### Currency-safe MR invoiced sales
+MR sales KPIs now retain the legacy numeric totals as **INR-only** and expose a per-currency breakdown for foreign-currency invoices and their linked finalized credit notes. A foreign-currency invoice is never added directly to INR totals; its credit note is attributed using the linked invoice currency. No exchange-rate conversion is inferred. Finance must approve any future base-currency conversion policy before converted amounts are used for targets or incentives.
+
+
+### MR field-stock expiry and recall eligibility
+MR sample allocation from warehouse lots and subsequent field-bag consumption both require an explicit, unexpired expiry date; missing/unknown-expiry quantities cannot be moved into the field bag or handed to doctors and require source-lot reconciliation. Recall screening is scoped by both product ID and batch number, preventing a same-label batch belonging to another product from blocking or being confused with the requested product. Regression coverage verifies unknown-expiry exclusion and product-plus-batch recall matching. This does not yet constitute a complete warehouse/MR stock exception dashboard; damage, expiry, recall and quarantined-return reconciliation across all locations remains open pending the next audit slice and CI.
+
+
+### Manufacturing raw-material expiry eligibility
+Production availability projections, plan approval, batch reservations, dispensing and independent dispensing verification require a known expiry date strictly later than the current time. Unknown-expiry legacy lots are excluded and require source-document reconciliation before use.
+
+
+### MR location evidence safeguard
+Background MR GPS collection now validates coordinate/speed/accuracy inputs, accepts legitimate zero-valued coordinates, is limited to an active check-in and retains at most 500 breadcrumbs with a visible truncation flag. Missing accuracy is not represented as zero, and attendance timestamps are server-owned. Client-reported GPS remains supporting evidence only; privacy/retention approval, anti-spoofing policy and field UAT remain outstanding.
+
+## Canonical working branch policy (2026-12-08)
+
+- The consolidated long-lived working branch is `project/production-readiness`. All future implementation, fixes, tests and project documentation for this roadmap must be committed to this branch.
+- This branch was created from the verified `audit/production-readiness` integration tip after PR #144 merged. The audit branch is retained as its integration history/reference; `main` remains untouched.
+- The earlier feature branches and PRs were reviewed for unique content. The code for MR hierarchy/doctor governance, sample cost and expiry controls, stock exception reporting, expense reversal, currency-safe sales, CodeQL quarantine hardening, interrupted-request reconciliation, invoice/dispatch reconciliation, QR expiry verification and MR location evidence is present on the canonical branch. Stale duplicate PRs #131–#135 were closed rather than merged from divergent bases.
+- Old branch commits are not to be merged wholesale. The legacy `feat/ui-gaps-qa-colours` branch contains divergent UI snapshots; its remaining differences require selective review/porting against current screens and UI standards before they can be considered included.
+- New work should be developed directly on `project/production-readiness`; do not create additional feature branches or target `main` during the remaining phase work. Promote this single branch to `main` once all code CI and operational acceptance gates are complete.

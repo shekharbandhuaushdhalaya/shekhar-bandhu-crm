@@ -21,6 +21,7 @@ const UserFirm = require('./models/UserFirm');
 const { router: authRoutes } = require('./routes/auth/auth');
 const mfaRoutes = require('./routes/auth/mfa');
 const systemRoutes = require('./routes/system/system');
+const idempotencyReconciliationRoutes = require('./routes/system/idempotencyReconciliation');
 const rbacRoutes = require('./routes/system/rbac');
 const traceRoutes = require('./routes/system/trace');
 const queryRoutes = require('./routes/system/queries');
@@ -30,6 +31,7 @@ const contactRoutes = require('./routes/crm/contacts');
 const doctorRoutes = require('./routes/crm/doctors');
 const taskRoutes = require('./routes/crm/tasks');
 const medicalRepRoutes = require('./routes/crm/medicalReps');
+const mrGovernanceRoutes = require('./routes/crm/mrGovernance');
 const mrFieldIntelligenceRoutes = require('./routes/crm/mrFieldIntelligence');
 
 const campaignRoutes = require('./routes/marketing/campaigns');
@@ -84,6 +86,7 @@ const publicBatchVerificationRoutes = require('./routes/public/batchVerification
 const publicPackVerificationRoutes = require('./routes/public/packVerification');
 
 const http = require('http');
+const { execFile } = require('child_process');
 const { Server } = require('socket.io');
 
 const app = express();
@@ -156,8 +159,10 @@ app.use((req, res, next) => {
 
 io.on('connection', (socket) => {
   socket.join(`firm:${socket.firmId}`);
-  console.log('⚡ Authenticated client connected via WebSocket:', socket.id, `(Firm: ${socket.firmId})`);
-  socket.on('disconnect', () => console.log('🔌 Client disconnected:', socket.id));
+  if (config.isDevelopment) {
+    console.log('⚡ Authenticated client connected via WebSocket:', socket.id, `(Firm: ${socket.firmId})`);
+    socket.on('disconnect', () => console.log('🔌 Client disconnected:', socket.id));
+  }
 });
 
 // Middleware
@@ -165,20 +170,47 @@ app.use(requestId);
 app.use(compression());
 app.use(cors(corsOptions));
 app.options('/{*splat}', cors(corsOptions));
+// Security headers
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: {
+    reportOnly: true,
+    directives: {
+      defaultSrc: ["'self'"],
+      baseUri: ["'self'"],
+      objectSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+      formAction: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      fontSrc: ["'self'", 'data:'],
+      connectSrc: ["'self'", 'https:', 'wss:'],
+    },
+  },
+}));
+
+// Apply the edge limiter before body parsing and route work. CORS preflight
+// requests are handled above and do not consume the API request budget.
+app.use(rateLimit({
+  windowMs: 60 * 1000,
+  limit: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' },
+}));
 app.use(express.json({
   limit: '2mb',
   verify: (req, res, buf) => {
     req.rawBody = buf;
   }
 }));
-// Security headers
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' },
-  contentSecurityPolicy: false,
-}));
 
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads'), {
-  maxAge: config.isProduction ? '1d' : 0,
+  // Upload filenames are not content-addressed, so require revalidation to avoid stale replacements.
+  maxAge: 0,
+  etag: true,
+  lastModified: true,
   dotfiles: 'deny',
 }));
 const { formatRequestLog, registerRequestLogTokens } = require('./utils/requestLogger');
@@ -189,14 +221,6 @@ app.use(morgan((tokens, req, res) => formatRequestLog(tokens, req, res), {
   stream: { write: message => process.stdout.write(message) }
 }));
 
-// Rate limit: 100 req/min per IP
-app.use(rateLimit({
-  windowMs: 60 * 1000,
-  max: 100,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Too many requests, please try again later.' },
-}));
 
 const { healthHandler, readinessHandler } = createHealthHandlers(mongoose);
 app.get('/api/health', healthHandler);
@@ -223,6 +247,7 @@ const authLimiter = rateLimit({
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/auth/mfa', authLimiter, mfaRoutes);
 app.use('/api/system', systemRoutes);
+app.use('/api/system/idempotency-reconciliation', authenticateJWT, idempotencyReconciliationRoutes);
 
 app.use('/api/contacts', authenticateJWT, contactRoutes);
 app.use('/api/doctors', authenticateJWT, doctorRoutes);
@@ -268,6 +293,7 @@ app.use('/api/payments/gateway', (req, res, next) => {
 }, paymentGatewayRoutes);
 app.use('/api/rbac', authenticateJWT, rbacRoutes);
 app.use('/api/medical-reps', authenticateJWT, medicalRepRoutes);
+app.use('/api/mr-governance', authenticateJWT, mrGovernanceRoutes);
 app.use('/api/mr-field', authenticateJWT, mrFieldIntelligenceRoutes);
 app.use('/api/mr-sample-stock', authenticateJWT, medicalRepRoutes);
 app.use('/api/mr-tour-plans', authenticateJWT, medicalRepRoutes);
@@ -392,6 +418,18 @@ function startApplication() {
   serverStarted = true;
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Shekhar Bandhu CRM Server running on port ${PORT} with WebSockets enabled`);
+    if (config.isDevelopment) {
+      execFile(process.execPath, [path.join(__dirname, 'scripts/verify-indexes.js')], {
+        timeout: 30000,
+        maxBuffer: 1024 * 1024,
+      }, (error, stdout, stderr) => {
+        if (error) {
+          console.warn('⚠️ Development index verification reported missing or mismatched indexes:', (stdout || stderr || error.message).trim());
+          return;
+        }
+        console.info('ℹ️ Development index verification:', stdout.trim() || 'completed');
+      });
+    }
     const { startOverdueTaskChecker } = require('./utils/taskOverdueChecker');
     startOverdueTaskChecker(io);
     startWorker();

@@ -85,7 +85,7 @@ router.put('/:id', authorize('campaign:edit'), validate(schemas.campaignSchema.p
       if (req.body[key] !== undefined) updates[key] = req.body[key];
     }
     if (updates.name !== undefined) updates.name = updates.name.trim();
-    const campaign = await Campaign.findByIdAndUpdate(req.params.id, updates, { new: true })
+    const campaign = await Campaign.findOneAndUpdate({ _id: { $eq: req.params.id } }, { $set: updates }, { new: true, runValidators: true })
       .populate('createdBy', 'name email')
       .lean();
     if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
@@ -98,8 +98,8 @@ router.put('/:id', authorize('campaign:edit'), validate(schemas.campaignSchema.p
 // POST /api/campaigns/:id/launch — Launch/publish a campaign
 router.post('/:id/launch', authorize('campaign:publish'), idempotency, async (req, res) => {
   try {
-    const campaign = await Campaign.findByIdAndUpdate(
-      req.params.id,
+    const campaign = await Campaign.findOneAndUpdate(
+      { _id: { $eq: req.params.id } }, 
       { status: 'running', launchedAt: new Date() },
       { new: true }
     ).populate('createdBy', 'name email').lean();
@@ -113,8 +113,8 @@ router.post('/:id/launch', authorize('campaign:publish'), idempotency, async (re
 // POST /api/campaigns/:id/pause — Pause a running campaign
 router.post('/:id/pause', authorize('campaign:publish'), idempotency, async (req, res) => {
   try {
-    const campaign = await Campaign.findByIdAndUpdate(
-      req.params.id,
+    const campaign = await Campaign.findOneAndUpdate(
+      { _id: { $eq: req.params.id } }, 
       { status: 'paused' },
       { new: true }
     ).populate('createdBy', 'name email').lean();
@@ -128,8 +128,8 @@ router.post('/:id/pause', authorize('campaign:publish'), idempotency, async (req
 // POST /api/campaigns/:id/complete — Mark campaign as completed
 router.post('/:id/complete', authorize('campaign:publish'), idempotency, async (req, res) => {
   try {
-    const campaign = await Campaign.findByIdAndUpdate(
-      req.params.id,
+    const campaign = await Campaign.findOneAndUpdate(
+      { _id: { $eq: req.params.id } }, 
       { status: 'completed', completedAt: new Date() },
       { new: true }
     ).populate('createdBy', 'name email').lean();
@@ -143,7 +143,7 @@ router.post('/:id/complete', authorize('campaign:publish'), idempotency, async (
 // DELETE /api/campaigns/:id — Delete campaign
 router.delete('/:id', authorize('campaign:delete'), idempotency, async (req, res) => {
   try {
-    const campaign = await Campaign.findByIdAndDelete(req.params.id);
+    const campaign = await Campaign.findOneAndDelete({ _id: { $eq: req.params.id } });
     if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
     if (req.io) {
       req.io.emit('campaign_updated', { type: 'deleted', id: req.params.id });

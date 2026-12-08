@@ -6,10 +6,10 @@ describe('batch verification QR issuance rules', () => {
     qcApprovedAt: new Date('2026-12-01T10:00:00Z'), releasedBy: '65a000000000000000000003',
     releasedAt: new Date('2026-12-01T11:00:00Z'), expiryDate: new Date('2027-12-01T00:00:00Z')
   };
-  test('requires QC approval and separate market release evidence', () => {
+  test('requires completed independent QC signoff but not market release to print the BMR label', () => {
     expect(isBatchEligibleForQr(batch, new Date('2026-12-05'))).toBe(true);
     expect(isBatchEligibleForQr({ ...batch, qcStatus: 'pending' }, new Date('2026-12-05'))).toBe(false);
-    expect(isBatchEligibleForQr({ ...batch, releasedAt: null }, new Date('2026-12-05'))).toBe(false);
+    expect(isBatchEligibleForQr({ ...batch, releasedAt: null, releasedBy: null }, new Date('2026-12-05'))).toBe(true);
     expect(isBatchEligibleForQr({ ...batch, qcApprovedByUser: null }, new Date('2026-12-05'))).toBe(false);
     expect(isBatchEligibleForQr({ ...batch, expiryDate: new Date('2026-12-04') }, new Date('2026-12-05'))).toBe(false);
     expect(isBatchEligibleForQr({ ...batch, batchVerification: { revokedAt: new Date() } }, new Date('2026-12-05'))).toBe(false);

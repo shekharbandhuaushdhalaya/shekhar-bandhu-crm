@@ -206,16 +206,17 @@ router.get('/duplicates/scan', authorize('contact:view'), async (req, res) => {
 router.post('/merge', authorize('contact:edit'), idempotency, async (req, res) => {
   try {
     const { masterId, duplicateId } = req.body;
-    if (!masterId || !duplicateId) {
-      return res.status(400).json({ error: 'masterId and duplicateId are required' });
+    if (typeof masterId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(masterId) ||
+        typeof duplicateId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(duplicateId)) {
+      return res.status(400).json({ error: 'Valid masterId and duplicateId are required' });
     }
 
     if (masterId === duplicateId) {
       return res.status(400).json({ error: 'Cannot merge a contact into itself' });
     }
 
-    const master = await Contact.findById(masterId);
-    const duplicate = await Contact.findById(duplicateId);
+    const master = await Contact.findById(new mongoose.Types.ObjectId(masterId));
+    const duplicate = await Contact.findById(new mongoose.Types.ObjectId(duplicateId));
 
     if (!master || !duplicate) {
       return res.status(404).json({ error: 'Master or duplicate contact not found' });

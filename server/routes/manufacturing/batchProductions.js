@@ -1,5 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const BatchProduction = require('../../models/BatchProduction');
 const ProductionPlan = require('../../models/ProductionPlan');
 const { transferPlanReservations } = require('../../services/productionPlanReservationService');
@@ -388,8 +389,12 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     const limit = Math.min(parseInt(req.query.limit) || 0, 500);
     const skip = parseInt(req.query.skip) || 0;
-    const statusFilter = req.query.status || '';
-    const filter = statusFilter ? { status: statusFilter } : {};
+    const statusFilter = req.query.status;
+    if (statusFilter !== undefined && (typeof statusFilter !== 'string' ||
+        !['draft', 'in_progress', 'qc_hold', 'completed', 'cancelled', 'rejected'].includes(statusFilter))) {
+      return res.status(400).json({ error: 'Invalid production batch status filter' });
+    }
+    const filter = statusFilter ? { status: { $eq: statusFilter } } : {};
     let query = BatchProduction.find(filter)
       .select('-bomSnapshot.stages')
       .populate('productId', 'name sku size packing')
@@ -413,8 +418,11 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
   try {
     const { productId, plannedQty, bomId, manufacturingUnitId } = req.query;
-    if (!productId || !plannedQty) {
-      return res.status(400).json({ error: 'productId and plannedQty are required' });
+    if (typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId) ||
+        (bomId !== undefined && (typeof bomId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(bomId))) ||
+        typeof plannedQty !== 'string' || !/^[0-9]+(?:\.[0-9]+)?$/.test(plannedQty) || !Number.isFinite(Number(plannedQty)) || Number(plannedQty) <= 0 ||
+        (manufacturingUnitId !== undefined && (typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId)))) {
+      return res.status(400).json({ error: 'Valid productId, optional bomId and manufacturing unit, and positive plannedQty are required' });
     }
 
     const prod = await Product.findById(productId);
@@ -422,7 +430,7 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
 
     let bom;
     if (bomId) {
-      bom = await BillOfMaterials.findById(bomId);
+      bom = await BillOfMaterials.findById(new mongoose.Types.ObjectId(bomId));
     } else {
       bom = await BillOfMaterials.findOne({ productId, isDefault: true }) || await BillOfMaterials.findOne({ productId });
     }
@@ -468,10 +476,10 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
 
       if (manufacturingUnitId) {
         const manufacturingWarehouse = await resolveManufacturingWarehouse(manufacturingUnitId);
-        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, warehouseId: manufacturingWarehouse._id, qcStatus: 'approved', $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }] });
+        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, warehouseId: manufacturingWarehouse._id, qcStatus: 'approved', expiryDate: { $gt: new Date() } });
         totalAvailable = entries.reduce((s, e) => s + Math.max(0, Number(e.qty || 0) - Number(e.reservedQty || 0)), 0);
       } else {
-        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, qcStatus: 'approved', $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }] });
+        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, qcStatus: 'approved', expiryDate: { $gt: new Date() } });
         totalAvailable = entries.reduce((sum, entry) => sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
       }
 
@@ -534,8 +542,13 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       }));
     }
 
-    if (!productId || !effectivePlannedQty || !batchNo || !manufacturingUnitId) {
-      return res.status(400).json({ error: 'Product ID, planned quantity, batch number, and manufacturing unit ID are required' });
+    if (typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId) ||
+        typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId) ||
+        (productionPlanId !== undefined && (typeof productionPlanId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productionPlanId))) ||
+        (req.body.bomId !== undefined && (typeof req.body.bomId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.bomId))) ||
+        typeof batchNo !== 'string' || batchNo.trim().length === 0 || batchNo.length > 100 ||
+        (plannedYields !== undefined && (!Array.isArray(plannedYields) || plannedYields.some(y => !y || typeof y.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(y.productId))))) {
+      return res.status(400).json({ error: 'Product, manufacturing unit, optional plan/recipe, batch number or yield identifiers are invalid' });
     }
 
     const valPlanned = Number(effectivePlannedQty);
@@ -566,7 +579,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       let linkedPlannedBatch = null;
       if (productionPlanId && jobWorkMode === 'direct_purchase') throw new Error('A reserved production-plan batch cannot use direct-purchase job-work mode');
       if (productionPlanId) {
-        linkedPlan = await ProductionPlan.findById(productionPlanId).session(session);
+        linkedPlan = await ProductionPlan.findById(new mongoose.Types.ObjectId(productionPlanId)).session(session);
         if (!linkedPlan) throw new Error('Production plan not found');
         if (!['approved', 'in_production'].includes(linkedPlan.status)) throw new Error('Only an approved production plan can create its planned batches');
         linkedPlannedBatch = (linkedPlan.plannedBatches || [])[plannedBatchIndex];
@@ -576,7 +589,10 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
           throw new Error('Batch product, quantity or manufacturing unit does not match the approved production plan');
         }
         if (linkedPlan.batchIds?.length >= linkedPlan.plannedBatches.length) throw new Error('All planned batches have already been created');
-        const existingPlannedBatch = await BatchProduction.findOne({ productionPlanId: linkedPlan._id, plannedBatchIndex }).session(session);
+        if (!Number.isInteger(Number(plannedBatchIndex)) || Number(plannedBatchIndex) < 0 || Number(plannedBatchIndex) > 1000) throw new Error('Invalid planned batch index');
+        const existingPlannedBatch = await BatchProduction.findOne({
+          productionPlanId: { $eq: linkedPlan._id }, plannedBatchIndex: { $eq: Number(plannedBatchIndex) }
+        }).session(session);
         if (existingPlannedBatch) throw new Error('This planned batch has already been created');
       }
 
@@ -615,7 +631,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         };
       } else {
         if (req.body.bomId) {
-          bom = await BillOfMaterials.findById(req.body.bomId).session(session);
+          bom = await BillOfMaterials.findById(new mongoose.Types.ObjectId(req.body.bomId)).session(session);
           if (!bom) throw new Error('Selected recipe formulation was not found');
         } else {
           bom = await BillOfMaterials.findOne({ productId, isDefault: true }).session(session);
@@ -742,7 +758,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
               String(entry.warehouseId) !== String(manufacturingWarehouse._id) ||
               entry.qcStatus !== 'approved' || Number(entry.qty || 0) < reservation.qtyReserved ||
               Number(entry.reservedQty || 0) < reservation.qtyReserved ||
-              (entry.expiryDate && new Date(entry.expiryDate) <= new Date())) {
+              (!entry.expiryDate || new Date(entry.expiryDate) <= new Date())) {
               throw new Error('A plan-reserved stock lot is no longer eligible or has an inconsistent reserved balance; no batch was created');
             }
             ingredientsReserved.push(reservation);
@@ -753,23 +769,18 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
               rawMaterialId: item.rawMaterialId,
               warehouseId: manufacturingWarehouse._id,
               qcStatus: 'approved',
-              $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }]
+              expiryDate: { $gt: new Date() }
             }).session(session);
 
-            entries.sort((a, b) => {
-              if (a.expiryDate && b.expiryDate) return new Date(a.expiryDate) - new Date(b.expiryDate);
-              if (a.expiryDate && !b.expiryDate) return -1;
-              if (!a.expiryDate && b.expiryDate) return 1;
-              return new Date(a.createdAt) - new Date(b.createdAt);
-            });
+            entries.sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
 
             const totalAvailable = entries.reduce((sum, entry) =>
               sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
             if (totalAvailable + 0.0001 < item.qtyNeeded) {
-              throw new Error('Insufficient available stock for raw material: ' + item.rmName +
+              throw Object.assign(new Error('Insufficient available stock for raw material: ' + item.rmName +
                 '. Needed: ' + item.qtyNeeded.toFixed(2) + ' ' + item.unit +
                 ', Available: ' + totalAvailable.toFixed(2) + ' ' + item.unit +
-                ' (excluding stock reserved for other runs)');
+                ' (excluding stock reserved for other runs)'), { statusCode: 400 });
             }
 
             let needed = item.qtyNeeded;
@@ -790,7 +801,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
               });
               needed = Number((needed - reserve).toFixed(2));
             }
-            if (needed > 0.0001) throw new Error('Unable to reserve the full required quantity for raw material: ' + item.rmName);
+            if (needed > 0.0001) throw Object.assign(new Error('Unable to reserve the full required quantity for raw material: ' + item.rmName), { statusCode: 400 });
           }
         }
       }
@@ -869,7 +880,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
     res.status(201).json(newBatch);
   } catch (err) {
-    const statusCode = err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : (err.code === 'INVALID_FORMULATION_CONVERSION' ? 400 : 500);
+    const statusCode = err.statusCode || (err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : (err.code === 'INVALID_FORMULATION_CONVERSION' ? 400 : 500));
     res.status(statusCode).json({ error: err.message, code: err.code });
   }
 });
@@ -894,7 +905,10 @@ router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency,
       return res.status(400).json({ error: 'All 4 line-clearance checklist items must be verified true before submission' });
     }
     const LineClearance = require('../../models/LineClearance');
-    const existing = await LineClearance.findOne({ batchId: batch._id, phase });
+    if (typeof phase !== 'string' || !['manufacturing', 'filling', 'packing'].includes(phase)) {
+      return res.status(400).json({ error: 'Invalid line-clearance phase' });
+    }
+    const existing = await LineClearance.findOne({ batchId: batch._id, phase: { $eq: phase } });
     if (existing) {
       return res.status(409).json({ error: 'A line-clearance record already exists for this batch phase; do not overwrite the submitted or verified record' });
     }
@@ -1148,7 +1162,9 @@ router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate
       currentStage.operatorTrainingTopic = training.topic;
       if (currentStage.equipmentId) {
         const Equipment = require('../../models/Equipment');
-        const equipment = await Equipment.findById(currentStage.equipmentId).lean();
+        const equipmentId = currentStage?.equipmentId ? String(currentStage.equipmentId) : '';
+        if (!/^[a-fA-F0-9]{24}$/.test(equipmentId)) return res.status(400).json({ error: 'A valid stage equipment identifier is required' });
+        const equipment = await Equipment.findById(new mongoose.Types.ObjectId(equipmentId)).lean();
         if (!equipment || equipment.status !== 'active') return res.status(400).json({ error: 'Selected equipment is unavailable or not active' });
         const latestCalibration = (equipment.calibrationLogs || []).slice().sort((x, y) => new Date(y.calibratedOn || 0) - new Date(x.calibratedOn || 0))[0];
         if (!latestCalibration || latestCalibration.status !== 'verified' || !latestCalibration.verifiedBy ||
@@ -1536,6 +1552,9 @@ router.patch('/:id/complete', authorize('manufacturing:complete'), validate(sche
       });
     }
 
+    if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) {
+      return res.status(400).json({ error: 'A valid finished-goods warehouse is required' });
+    }
     const warehouse = await Warehouse.findById(warehouseId);
     if (!warehouse) {
       return res.status(404).json({ error: 'Finished-goods storage warehouse was not found.' });
@@ -1737,8 +1756,8 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
     }
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
     const DeviationCapa = require('../../models/DeviationCapa');
-    const specificationId = batch.qcSpecificationId || req.body.qcSpecificationId;
-    if (!specificationId) {
+    const specificationId = batch.qcSpecificationId ? String(batch.qcSpecificationId) : req.body.qcSpecificationId;
+    if (typeof specificationId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(specificationId)) {
       return res.status(409).json({ error: 'Select an approved product-specific quality specification before recording QC tests' });
     }
     const spec = await ProductQualitySpecification.findById(specificationId).lean();
@@ -2333,11 +2352,10 @@ router.patch('/:id/cancel', authorize('manufacturing:edit'), validate(schemas.ba
 // GET /api/batch-productions/genealogy/search — Search genealogy by Finished Goods Batch No or Raw Material Batch No
 router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const q = (req.query.q || '').trim();
-    if (!q) return res.status(400).json({ error: 'Search query is required' });
-
-    // 1. Check if it matches a Finished Goods Batch No
-    const fb = await BatchProduction.findOne({ batchNo: { $regex: new RegExp('^' + q + '$', 'i') } })
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    if (!q) return res.status(400).json({ error: 'A valid search query is required' });
+    const batchNoPattern = new RegExp('^' + escapeRegex(q) + '$', 'i');
+    const fb = await BatchProduction.findOne({ batchNo: { $regex: batchNoPattern } })
       .populate('productId', 'name sku')
       .populate('ingredientsConsumed.rawMaterialId', 'name sku unit')
       .lean();
@@ -2382,7 +2400,7 @@ router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res
 
     // 2. Otherwise, check if it matches a Consumed Raw Material Batch No
     const matchingBatches = await BatchProduction.find({
-      'ingredientsConsumed.batchNo': { $regex: new RegExp('^' + q + '$', 'i') }
+      'ingredientsConsumed.batchNo': { $regex: batchNoPattern }
     })
       .populate('productId', 'name sku')
       .populate('ingredientsConsumed.rawMaterialId', 'name sku unit')
@@ -2480,7 +2498,13 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       .populate('ingredientsConsumed.rawMaterialId')
       .lean();
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
-    const batchVerificationQr = await createBatchVerificationQr(batch);
+    let batchVerificationQr = null;
+    try {
+      batchVerificationQr = await createBatchVerificationQr(batch);
+    } catch (qrError) {
+      // QR rendering is a retryable label concern; it must never make the signed BMR unavailable.
+      console.error('Batch QR issuance deferred until the next BMR retrieval:', qrError.code || qrError.name || 'QR_ISSUANCE_FAILED');
+    }
 
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const SystemSettings = require('../../models/SystemSettings');

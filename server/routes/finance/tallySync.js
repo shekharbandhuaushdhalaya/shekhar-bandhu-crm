@@ -4,6 +4,7 @@ const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { extractXmlTagValues } = require('../../utils/xmlTagParser');
 
 const router = express.Router();
 
@@ -19,12 +20,12 @@ router.post('/import-xml', authorize('invoice:create'), idempotency, async (req,
     const { xmlPayload } = req.body;
     if (!xmlPayload || typeof xmlPayload !== 'string') return res.status(400).json({ error: 'xmlPayload string is required' });
 
-    const voucherNoMatch = xmlPayload.match(/<VOUCHERNUMBER>(.*?)<\/VOUCHERNUMBER>/is);
-    const partyNameMatch = xmlPayload.match(/<PARTYLEDGERNAME>(.*?)<\/PARTYLEDGERNAME>/is);
-    const amountMatches = [...xmlPayload.matchAll(/<AMOUNT>(.*?)<\/AMOUNT>/gis)];
-    const externalVoucherNo = cleanXmlText(voucherNoMatch?.[1]);
-    const partyName = cleanXmlText(partyNameMatch?.[1]);
-    const parsedAmounts = amountMatches.map(m => Math.abs(Number.parseFloat(cleanXmlText(m[1])) || 0)).filter(n => n > 0);
+    if (xmlPayload.length > 1000000) return res.status(413).json({ error: 'Tally XML payload exceeds the 1 MB limit', code: 'TALLY_XML_TOO_LARGE' });
+
+    const externalVoucherNo = cleanXmlText(extractXmlTagValues(xmlPayload, 'VOUCHERNUMBER', 256, 1)[0] || '');
+    const partyName = cleanXmlText(extractXmlTagValues(xmlPayload, 'PARTYLEDGERNAME', 256, 1)[0] || '');
+    const amountValues = extractXmlTagValues(xmlPayload, 'AMOUNT', 64, 1000);
+    const parsedAmounts = amountValues.map(value => Math.abs(Number.parseFloat(cleanXmlText(value)) || 0)).filter(n => Number.isFinite(n) && n > 0);
     const amount = parsedAmounts.length ? Math.max(...parsedAmounts) : 0;
 
     if (!externalVoucherNo || !partyName || !(amount > 0)) {

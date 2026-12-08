@@ -89,6 +89,11 @@ const customerSchema = z.object({
   shippingAddress: addressObj.default({}),
   shippingSameAsBilling: z.boolean().default(false),
   customerType: z.enum(['gst', 'cash']).default('gst'),
+  customerSegment: z.enum(['b2c', 'b2b', 'doctor']).default('b2b'),
+  linkedDoctorId: objectId.optional(),
+  partySubType: z.enum(['individual', 'retailer', 'pharmacy', 'distributor', 'super_stockist', 'wholesaler', 'stockist', 'hospital', 'clinic', 'institution', 'doctor', 'other']).default('distributor'),
+  salesTerritory: z.string().default(''),
+
   recordTracking: z.enum(['invoice_ledger', 'cash_ledger']).default('invoice_ledger'),
   discountPercent: z.number().min(0).max(100).default(0),
   drugLicenseNo: z.string().optional().default(''),
@@ -677,11 +682,35 @@ const medicalRepSchema = z.object({
 });
 
 const mrCheckinSchema = z.object({
-  location: z.string().default(''),
-  notes: z.string().default(''),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
-  startKmReading: z.number().optional(),
+  location: z.string().max(300).default(''),
+  notes: z.string().max(1000).default(''),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  startKmReading: z.number().finite().min(0).optional(),
+}).superRefine((value, context) => {
+  if ((value.latitude === undefined) !== (value.longitude === undefined)) context.addIssue({ code: z.ZodIssueCode.custom, path: ['latitude'], message: 'Latitude and longitude must be supplied together' });
+});
+
+const mrAssignmentUpdateSchema = z.object({
+  entityType: z.enum(['doctor', 'chemist', 'stockist', 'institution', 'distributor', 'other']).optional(),
+  entityId: objectId.optional().nullable(),
+  entityName: z.string().trim().min(1).optional(),
+  entityPhone: z.string().trim().max(30).optional(),
+  territory: z.string().trim().max(120).optional(),
+  area: z.string().trim().max(120).optional(),
+  role: z.enum(['primary', 'secondary', 'temporary']).optional(),
+  priority: z.enum(['A', 'B', 'C', 'normal']).optional(),
+  preferredVisitDays: z.array(z.string().max(20)).optional(),
+  preferredVisitTime: z.string().max(40).optional(),
+  startDate: z.string().or(z.date()).optional(),
+  endDate: z.string().or(z.date()).nullable().optional(),
+  notes: z.string().max(2000).optional(),
+  isActive: z.boolean().optional(),
+});
+
+const mrAssignmentSchema = mrAssignmentUpdateSchema.extend({
+  entityType: z.enum(['doctor', 'chemist', 'stockist', 'institution', 'distributor', 'other']),
+  entityName: z.string().trim().min(1),
 });
 
 const mrVisitSchema = z.object({
@@ -1174,6 +1203,8 @@ module.exports = {
   medicalRepSchema,
   mrCheckinSchema,
   mrVisitSchema,
+  mrAssignmentUpdateSchema,
+  mrAssignmentSchema,
   mrExpenseSchema,
   mrTourPlanSchema,
   mrSampleIssueSchema,

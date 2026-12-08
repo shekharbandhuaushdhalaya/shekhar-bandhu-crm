@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
 const StockLedger = require('../../models/StockLedger');
@@ -112,8 +113,9 @@ router.post('/', authorize('product:create'), validate(schemas.productSchema), i
       return res.status(400).json({ error: 'A product with this combination of Type, Size, Colour, Shape, and Weight already exists.' });
     }
 
+    if (req.body.parentId !== undefined && (typeof req.body.parentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.parentId))) return res.status(400).json({ error: 'Invalid parent product identifier' });
     if (req.body.parentId) {
-      const parent = await Product.findById(req.body.parentId).lean();
+      const parent = await Product.findById(new mongoose.Types.ObjectId(req.body.parentId)).lean();
       if (parent) {
         req.body.name = parent.name;
         req.body.category = parent.category;
@@ -170,55 +172,68 @@ router.post('/', authorize('product:create'), validate(schemas.productSchema), i
 // PUT /api/products/:id — Update product specifications
 router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.partial()), idempotency, async (req, res) => {
   try {
-    const oldProduct = await Product.findById(req.params.id);
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid product identifier' });
+    const parsedUpdate = schemas.productSchema.partial().safeParse(req.body);
+    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid product update fields' });
+    // Zod defaults on optional fields may still be materialized by partial schemas.
+    // A PUT must only apply keys the caller actually supplied, or unrelated fields
+    // (including name components) can be reset during a partial edit.
+    const suppliedUpdateKeys = new Set(Object.keys(req.body || {}));
+    const updateData = Object.fromEntries(
+      Object.entries(parsedUpdate.data).filter(([key]) => suppliedUpdateKeys.has(key))
+    );
+    const oldProduct = await Product.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!oldProduct) return res.status(404).json({ error: 'Product not found' });
 
     // Partial edits must not replace an existing product name with "Unnamed Product".
     // When a size/shape/colour edit intentionally relies on an auto-generated name,
     // build it from the complete effective specification, not only the submitted fields.
     const hasNameComponentChange = ['size', 'shape', 'colour']
-      .some(field => req.body[field] !== undefined);
-    if (req.body.name === undefined && hasNameComponentChange) {
-      const effectiveSpecs = { ...oldProduct.toObject(), ...req.body };
+      .some(field => updateData[field] !== undefined);
+    if (updateData.name === undefined && hasNameComponentChange) {
+      const effectiveSpecs = { ...oldProduct.toObject(), ...updateData };
       const nameParts = [];
       if (effectiveSpecs.size) nameParts.push(effectiveSpecs.size);
       if (effectiveSpecs.shape) nameParts.push(effectiveSpecs.shape);
       if (effectiveSpecs.colour) nameParts.push(effectiveSpecs.colour);
-      req.body.name = nameParts.length > 0 ? nameParts.join(' ') : 'Unnamed Product';
+      updateData.name = nameParts.length > 0 ? nameParts.join(' ') : 'Unnamed Product';
     }
 
-    const hasSpecChange = ['name', 'productType', 'size', 'shape'].some(k => req.body[k] !== undefined);
+    const hasSpecChange = ['name', 'productType', 'size', 'shape'].some(k => updateData[k] !== undefined);
     if (hasSpecChange) {
-      const mergedObj = Object.assign({}, oldProduct.toObject(), req.body);
+      const mergedObj = Object.assign({}, oldProduct.toObject(), updateData);
       let computedSku = generateSku(mergedObj);
-      let skuConflict = await Product.findOne({ sku: computedSku, _id: { $ne: req.params.id } }).lean();
+      let skuConflict = await Product.findOne({ sku: computedSku, _id: { $ne: oldProduct._id } }).lean();
       let counter = 1;
       while (skuConflict) {
         computedSku = `${generateSku(mergedObj)}-${counter}`;
-        skuConflict = await Product.findOne({ sku: computedSku, _id: { $ne: req.params.id } }).lean();
+        skuConflict = await Product.findOne({ sku: computedSku, _id: { $ne: oldProduct._id } }).lean();
         counter++;
       }
-      req.body.sku = computedSku;
+      updateData.sku = computedSku;
     }
 
-    const updatedProduct = await Product.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
+    Object.assign(oldProduct, updateData);
+    await oldProduct.save();
+    const updatedProduct = oldProduct;
 
     if (updatedProduct && !updatedProduct.parentId) {
       const sharedFields = ['name', 'category', 'description', 'disease', 'ingredients', 'image', 'productType', 'colour', 'shape', 'weight', 'hsnCode', 'gstRate', 'suggestedDosage', 'benefits'];
       const syncUpdate = {};
       let hasSharedUpdate = false;
       for (const field of sharedFields) {
-        if (req.body[field] !== undefined) {
-          syncUpdate[field] = req.body[field];
+        if (updateData[field] !== undefined) {
+          syncUpdate[field] = updateData[field];
           hasSharedUpdate = true;
         }
       }
       if (hasSharedUpdate) {
-        await Product.updateMany({ parentId: updatedProduct._id }, { $set: syncUpdate });
+        const parentProductId = new mongoose.Types.ObjectId(String(updatedProduct._id));
+        const childProducts = await Product.find().where('parentId').equals(parentProductId);
+        for (const childProduct of childProducts) {
+          Object.assign(childProduct, syncUpdate);
+          await childProduct.save();
+        }
       }
     }
 
@@ -227,7 +242,7 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
     await logAction({
       action: 'UPDATE_PRODUCT',
       description: `Updated product: ${updatedProduct.name} (SKU: ${updatedProduct.sku})`,
-      details: { productId: updatedProduct._id, name: updatedProduct.name, sku: updatedProduct.sku, changes: Object.keys(req.body) },
+      details: { productId: updatedProduct._id, name: updatedProduct.name, sku: updatedProduct.sku, changes: Object.keys(updateData) },
       req
     });
   } catch (err) {
@@ -239,24 +254,25 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
 router.delete('/:id', authorize('product:delete'), idempotency, async (req, res) => {
   try {
     const productId = req.params.id;
-    
-    const product = await Product.findById(productId);
+    if (!mongoose.isValidObjectId(productId)) return res.status(400).json({ error: 'Invalid product identifier' });
+    const safeProductId = new mongoose.Types.ObjectId(productId);
+    const product = await Product.findOne({ _id: { $eq: safeProductId } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     const productReferenceChecks = [
-      { label: 'inventory entries', model: InventoryEntry, filter: { productId } },
-      { label: 'stock ledger entries', model: StockLedger, filter: { productId } },
-      { label: 'bills of materials', model: BillOfMaterials, filter: { productId } },
-      { label: 'production batches', model: BatchProduction, filter: { $or: [{ productId }, { 'plannedYields.productId': productId }, { 'yields.productId': productId }] } },
-      { label: 'production plans', model: ProductionPlan, filter: { 'plannedBatches.productId': productId } },
-      { label: 'invoices', model: Invoice, filter: { 'items.productId': productId } },
-      { label: 'sales orders', model: Order, filter: { 'items.productId': productId } },
-      { label: 'quotations', model: Quotation, filter: { 'items.productId': productId } },
-      { label: 'sales returns', model: SalesReturn, filter: { 'items.productId': productId } },
-      { label: 'challans', model: Challan, filter: { 'items.productId': productId } },
-      { label: 'product ratings', model: ProductRating, filter: { productId } },
-      { label: 'product enquiries', model: ProductQuery, filter: { productId } },
-      { label: 'quality specifications', model: ProductQualitySpecification, filter: { productId } },
+      { label: 'inventory entries', model: InventoryEntry, filter: { productId: { $eq: safeProductId } } },
+      { label: 'stock ledger entries', model: StockLedger, filter: { productId: { $eq: safeProductId } } },
+      { label: 'bills of materials', model: BillOfMaterials, filter: { productId: { $eq: safeProductId } } },
+      { label: 'production batches', model: BatchProduction, filter: { $or: [{ productId: { $eq: safeProductId } }, { 'plannedYields.productId': { $eq: safeProductId } }, { 'yields.productId': { $eq: safeProductId } }] } },
+      { label: 'production plans', model: ProductionPlan, filter: { 'plannedBatches.productId': { $eq: safeProductId } } },
+      { label: 'invoices', model: Invoice, filter: { 'items.productId': { $eq: safeProductId } } },
+      { label: 'sales orders', model: Order, filter: { 'items.productId': { $eq: safeProductId } } },
+      { label: 'quotations', model: Quotation, filter: { 'items.productId': { $eq: safeProductId } } },
+      { label: 'sales returns', model: SalesReturn, filter: { 'items.productId': { $eq: safeProductId } } },
+      { label: 'challans', model: Challan, filter: { 'items.productId': { $eq: safeProductId } } },
+      { label: 'product ratings', model: ProductRating, filter: { productId: { $eq: safeProductId } } },
+      { label: 'product enquiries', model: ProductQuery, filter: { productId: { $eq: safeProductId } } },
+      { label: 'quality specifications', model: ProductQualitySpecification, filter: { productId: { $eq: safeProductId } } },
       { label: 'child products', model: Product, filter: { parentId: product._id } },
     ];
 
@@ -315,7 +331,7 @@ router.post('/:id/image/append', authorize('product:edit'), upload.single('image
     }
     if (!isValidImageBuffer(req.file.buffer, req.file.mimetype)) return res.status(400).json({ error: 'Invalid image content. Upload a valid JPEG, PNG or WebP image.' });
     const imageUrl = await uploadImageBuffer(req.file.buffer, 'shekhar-bandhu/products');
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({ _id: { $eq: req.params.id } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     let images = product.image ? product.image.split(',').map(s => s.trim()).filter(Boolean) : [];
@@ -338,7 +354,7 @@ router.post('/:id/image/delete', authorize('product:edit'), idempotency, async (
     const { imageUrl } = req.body;
     if (!imageUrl) return res.status(400).json({ error: 'imageUrl is required' });
 
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({ _id: { $eq: req.params.id } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     let images = product.image ? product.image.split(',').map(s => s.trim()).filter(Boolean) : [];
@@ -388,7 +404,7 @@ router.post('/:id/generate-spc', authorize('product:edit'), idempotency, async (
   try {
     const { stateCode, licenceType, licenceSerial, systemOfMedicine, productSerial, approvalYear } = req.body;
 
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({ _id: { $eq: req.params.id } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     const SystemSettings = require('../../models/SystemSettings');

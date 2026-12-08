@@ -1,7 +1,7 @@
 const express = require('express');
 const request = require('supertest');
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Contact = require('../models/Contact');
 const Customer = require('../models/Customer');
@@ -12,11 +12,11 @@ const medicalRepRoutes = require('../routes/crm/medicalReps');
 
 let mongoServer;
 let app;
-let currentUser = { id: 'admin1', role: 'admin', email: 'admin@company.com' };
+let currentUser = { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@company.com' };
 
 describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () => {
   beforeAll(async () => {
-    mongoServer = await MongoMemoryServer.create();
+    mongoServer = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     await mongoose.connect(mongoServer.getUri());
 
     app = express();
@@ -43,7 +43,7 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     await Doctor.deleteMany({});
     await MrDailyLog.deleteMany({});
     await MrVisit.deleteMany({});
-    currentUser = { id: 'admin1', role: 'admin', email: 'admin@company.com' };
+    currentUser = { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@company.com' };
   });
 
   it('assigns doctors to MR with area name & turn day', async () => {
@@ -58,13 +58,17 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     const doc1 = await Doctor.create({
       name: 'Dr. Amit Patel',
       clinicName: 'Patel Clinic',
-      phone: '9876543210'
+      phone: '9876543210',
+      approvalStatus: 'approved',
+      isActive: true
     });
 
     const doc2 = await Doctor.create({
       name: 'Dr. Sunita Rao',
       clinicName: 'Rao Medicos',
-      phone: '9123456789'
+      phone: '9123456789',
+      approvalStatus: 'approved',
+      isActive: true
     });
 
     const assignRes = await request(app)
@@ -73,7 +77,8 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
         mrId: mr._id.toString(),
         doctorIds: [doc1._id.toString(), doc2._id.toString()],
         areaName: 'Lanka Market',
-        preferredVisitDay: 'Monday'
+        preferredVisitDay: 'Monday',
+        reason: 'Initial territory account assignment'
       });
 
     expect(assignRes.status).toBe(200);
@@ -83,6 +88,8 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     expect(updatedDoc1.assignedMrId.toString()).toBe(mr._id.toString());
     expect(updatedDoc1.areaName).toBe('Lanka Market');
     expect(updatedDoc1.preferredVisitDay).toBe('Monday');
+    expect(updatedDoc1.assignmentHistory).toHaveLength(1);
+    expect(updatedDoc1.assignmentHistory[0].reason).toBe('Initial territory account assignment');
 
     const updatedDoc2 = await Doctor.findById(doc2._id);
     expect(updatedDoc2.assignedMrId.toString()).toBe(mr._id.toString());
@@ -143,6 +150,42 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     expect(p2.status).toBe(200);
     expect(p2.body.totalPings).toBe(2);
     expect(p2.body.gpsDistance).toBeGreaterThan(0);
+  });
+
+  it('accepts valid zero-valued coordinates and rejects invalid location pings', async () => {
+    const mr = await MedicalRepresentative.create({ name: 'Equator MR', email: 'equator@company.com', phone: '9876543213', code: 'MR-003' });
+    const valid = await request(app).post('/api/medical-reps/' + mr._id + '/location-ping').send({ latitude: 0, longitude: 0, speed: 0, accuracy: 12 });
+    expect(valid.status).toBe(200);
+    const log = await MrDailyLog.findOne({ mrId: mr._id });
+    expect(log.locationHistory).toHaveLength(1);
+    expect(log.locationHistory[0].latitude).toBe(0);
+    expect(log.locationHistory[0].longitude).toBe(0);
+    expect(log.locationHistory[0].accuracy).toBe(12);
+    const invalid = await request(app).post('/api/medical-reps/' + mr._id + '/location-ping').send({ latitude: 91, longitude: 0 });
+    expect(invalid.status).toBe(400);
+    expect((await MrDailyLog.findOne({ mrId: mr._id })).locationHistory).toHaveLength(1);
+  });
+
+  it('bounds retained GPS history and marks when older points were discarded', async () => {
+    const mr = await MedicalRepresentative.create({ name: 'History MR', email: 'history@company.com', phone: '9876543214', code: 'MR-004' });
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    await MrDailyLog.create({ mrId: mr._id, date: today, status: 'checked_in', locationHistory: Array.from({ length: 500 }, (_, index) => ({ latitude: 25.3 + index / 100000, longitude: 82.9, timestamp: new Date(Date.now() - (500 - index) * 1000), speed: 0, accuracy: 5 })) });
+    const response = await request(app).post('/api/medical-reps/' + mr._id + '/location-ping').send({ latitude: 25.32, longitude: 82.98, accuracy: 5 });
+    expect(response.status).toBe(200);
+    expect(response.body.totalPings).toBe(500);
+    expect(response.body.historyTruncated).toBe(true);
+    const log = await MrDailyLog.findOne({ mrId: mr._id });
+    expect(log.locationHistory).toHaveLength(500);
+    expect(log.locationHistoryTruncated).toBe(true);
+  });
+
+  it('uses server timestamps for check-out rather than accepting client time', async () => {
+    const mr = await MedicalRepresentative.create({ name: 'Timestamp MR', email: 'timestamp@company.com', phone: '9876543215', code: 'MR-005' });
+    const checkin = await request(app).post('/api/medical-reps/' + mr._id + '/checkin').send({ latitude: 25.3, longitude: 82.9, startKmReading: 10 });
+    expect(checkin.status).toBe(201);
+    const checkout = await request(app).post('/api/medical-reps/' + mr._id + '/checkout').send({ latitude: 25.31, longitude: 82.91, endKmReading: 11, time: '2000-01-01T00:00:00.000Z' });
+    expect(checkout.status).toBe(200);
+    expect(new Date(checkout.body.checkOut.time).getFullYear()).toBeGreaterThan(2020);
   });
 
   it('generates footprint trail report with breadcrumbs, visits and verified clinic status', async () => {

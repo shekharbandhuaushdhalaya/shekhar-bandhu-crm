@@ -73,6 +73,10 @@ export type Customer = {
   };
   shippingSameAsBilling?: boolean;
   customerType?: 'gst' | 'cash';
+  customerSegment?: 'b2c' | 'b2b' | 'doctor';
+  partySubType?: 'individual' | 'retailer' | 'pharmacy' | 'distributor' | 'super_stockist' | 'wholesaler' | 'stockist' | 'hospital' | 'clinic' | 'institution' | 'doctor' | 'other';
+  salesTerritory?: string;
+  linkedDoctorId?: string;
   recordTracking?: 'invoice_ledger' | 'cash_ledger';
   discountPercent?: number;
 };
@@ -254,9 +258,12 @@ export type InventoryEntry = {
   vendorName: string;
   qtyBoxes: number;
   purchaseRate?: number;
+  purchaseRateBasis?: 'unknown' | 'per_box' | 'per_piece';
   updatedAt: string;
   packing: number;
   batchNo?: string;
+  unitCostPerBox?: number;
+  costStatus?: 'verified' | 'missing';
   mfgDate?: string;
   expiryDate?: string;
   manufacturingUnitId?: string;
@@ -1121,10 +1128,19 @@ export type MrExpense = {
   latitude?: number;
   longitude?: number;
   location?: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'reversed';
+  createdBy?: string | null;
+  createdByName?: string;
+  cancelledBy?: string | null;
+  cancelledAt?: string | null;
+  cancellationReason?: string;
   approvedBy?: { _id: string; name?: string } | null;
   approvedAt?: string;
   rejectionReason?: string;
+  reversedBy?: string | { _id: string; name?: string } | null;
+  reversedAt?: string | null;
+  reversalReason?: string;
+  reversalReference?: string;
 };
 
 export type MrDashboardSummary = {

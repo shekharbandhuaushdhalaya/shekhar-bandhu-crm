@@ -1,5 +1,7 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const RecurringInvoice = require('../../models/RecurringInvoice');
+const { escapeRegex } = require('../../utils/escapeRegex');
 const { createSalesOrder } = require('../../services/salesOrderService');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
@@ -10,12 +12,15 @@ const router = express.Router();
 router.get('/', authorize('invoice:view'), async (req, res) => {
   try {
     const { status, search } = req.query;
+    if (status !== undefined && (typeof status !== 'string' || !['active', 'paused', 'cancelled'].includes(status))) return res.status(400).json({ error: 'Invalid recurring invoice status filter' });
+    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) return res.status(400).json({ error: 'Invalid recurring invoice search term' });
     const filter = {};
-    if (status) filter.status = status;
+    if (status) filter.status = { $eq: status };
     if (search) {
+      const pattern = escapeRegex(search);
       filter.$or = [
-        { templateName: { $regex: search, $options: 'i' } },
-        { customerName: { $regex: search, $options: 'i' } }
+        { templateName: { $regex: pattern, $options: 'i' } },
+        { customerName: { $regex: pattern, $options: 'i' } }
       ];
     }
     const templates = await RecurringInvoice.find(filter).sort({ nextRunDate: 1 }).lean();
@@ -78,7 +83,7 @@ router.post('/', authorize('invoice:create'), idempotency, async (req, res) => {
 // POST /api/recurring-invoices/:id/generate-now — Generate a Sales Order, never a physical-goods invoice directly.
 router.post('/:id/generate-now', authorize('order:create'), idempotency, async (req, res) => {
   try {
-    const template = await RecurringInvoice.findById(req.params.id);
+    const template = await RecurringInvoice.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!template) return res.status(404).json({ error: 'Recurring order template not found' });
     if (template.status !== 'active') return res.status(409).json({ error: `Template is ${template.status}`, code: 'RECURRING_TEMPLATE_INACTIVE' });
     if (!template.customerId) return res.status(409).json({ error: 'Template is not linked to a CRM customer', code: 'CUSTOMER_LINK_REQUIRED' });
@@ -123,8 +128,11 @@ router.patch('/:id/status', authorize('invoice:edit'), idempotency, async (req, 
     if (!['active', 'paused', 'cancelled'].includes(status)) {
       return res.status(400).json({ error: 'Invalid status' });
     }
-    const template = await RecurringInvoice.findByIdAndUpdate(req.params.id, { status }, { new: true });
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid recurring template identifier' });
+    const template = await RecurringInvoice.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!template) return res.status(404).json({ error: 'Template not found' });
+    template.status = status;
+    await template.save();
     res.json(template);
   } catch (err) {
     res.status(500).json({ error: err.message });

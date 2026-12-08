@@ -4,99 +4,262 @@ const StockLedger = require('../models/StockLedger');
 const Challan = require('../models/Challan');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
 const RawMaterialLedger = require('../models/RawMaterialLedger');
+const { getFirmId } = require('./tenantContext');
 
-/**
- * Compares stored warehouse stock with the append-only stock ledger.
- * This is intentionally read-only: reconciliation never mutates production data.
- */
 function toOptionalObjectId(value, fieldName) {
   if (value === undefined || value === null || value === '') return null;
-  // Accept only a plain 24-character hexadecimal identifier. Do not accept
-  // arbitrary objects, numbers, or MongoDB query-operator-shaped input.
   if (typeof value !== 'string' || !/^[a-fA-F0-9]{24}$/.test(value)) {
     const error = new TypeError(`Invalid ${fieldName}`);
     error.status = 400;
     throw error;
   }
-  // Parse the validated scalar into a BSON ObjectId before it can enter a
-  // MongoDB filter or aggregation pipeline.
   return mongoose.Types.ObjectId.createFromHexString(value);
 }
 
-async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) {
-  const safeWarehouseId = toOptionalObjectId(warehouseId, 'warehouseId');
-  const safeProductId = toOptionalObjectId(productId, 'productId');
-  const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 5000) : 500;
-  const entryFilter = {};
-  const ledgerFilter = {};
-  if (safeWarehouseId) { entryFilter.warehouseId = safeWarehouseId; ledgerFilter.warehouseId = safeWarehouseId; }
-  if (safeProductId) { entryFilter.productId = safeProductId; ledgerFilter.productId = safeProductId; }
-
-  const entries = await InventoryEntry.find(entryFilter).lean();
-  const ledgerSlotTotals = await StockLedger.aggregate([
-    { $match: ledgerFilter },
-    { $group: { _id: { warehouseId: '$warehouseId', productId: '$productId', vendorId: { $ifNull: ['$vendorId', ''] }, packing: { $ifNull: ['$packing', 1] }, batchNo: { $ifNull: ['$batchNo', ''] } }, qty: { $sum: '$qtyBoxes' } } }
-  ]);
-  const checkedLedgerRows = await StockLedger.countDocuments(ledgerFilter);
-  const bySlot = new Map();
-  for (const e of entries) {
-    const key = [e.warehouseId, e.productId, e.vendorId || '', e.packing || 1, e.batchNo || ''].join('|');
-    bySlot.set(key, Number(e.qtyBoxes || 0));
-  }
-  const calculated = new Map();
-  for (const l of ledgerSlotTotals) {
-    const key = [l._id.warehouseId, l._id.productId, l._id.vendorId || '', l._id.packing || 1, l._id.batchNo || ''].join('|');
-    calculated.set(key, Number(l.qty || 0));
-  }
-
-  const discrepancies = [];
-  const keys = new Set([...bySlot.keys(), ...calculated.keys()]);
-  for (const key of keys) {
-    const stored = Number(bySlot.get(key) || 0);
-    const ledger = Number(calculated.get(key) || 0);
-    if (Math.abs(stored - ledger) > 0.0001) {
-      const [w, p, vendorId, packing, batchNo] = key.split('|');
-      discrepancies.push({ warehouseId: w, productId: p, vendorId, packing: Number(packing), batchNo, storedQty: stored, ledgerQty: ledger, difference: Number((stored - ledger).toFixed(4)) });
-      if (discrepancies.length >= safeLimit) break;
-    }
-  }
-
-  const finalized = await Challan.find({ status: 'finalized', ...(safeWarehouseId ? { warehouseId: safeWarehouseId } : {}) }).select('challanNo inventoryPostedAt').limit(Math.min(safeLimit, 1000)).lean();
-  const refs = new Set((await StockLedger.find({ ...ledgerFilter, reference: { $in: finalized.map(c => c.challanNo) } }).select('reference').lean()).map(x => x.reference));
-  const orphanPostedChallans = finalized.filter(c => !refs.has(c.challanNo));
-
-  const rawEntryFilter = {};
-  const rawLedgerFilter = {};
-  if (safeWarehouseId) { rawEntryFilter.warehouseId = safeWarehouseId; rawLedgerFilter.warehouseId = safeWarehouseId; }
-  const rawEntries = await RawMaterialEntry.find(rawEntryFilter).select('rawMaterialId warehouseId batchNo qty').lean();
-  const rawLedgerTotals = await RawMaterialLedger.aggregate([
-    { $match: rawLedgerFilter },
-    { $group: { _id: { rawMaterialId: '$rawMaterialId', warehouseId: '$warehouseId', batchNo: { $ifNull: ['$batchNo', ''] } }, qty: { $sum: '$qty' } } }
-  ]);
-  const rawStored = new Map(rawEntries.map(e => [[e.rawMaterialId, e.warehouseId, e.batchNo || ''].join('|'), Number(e.qty || 0)]));
-  const rawCalculated = new Map(rawLedgerTotals.map(row => {
-    const key = [row._id.rawMaterialId, row._id.warehouseId, row._id.batchNo || ''].join('|');
-    return [key, Number(row.qty || 0)];
-  }));
-  const rawDiscrepancies = [];
-  // Compare the union of stored lots and ledger lots. Iterating only ledger rows
-  // misses stock lots that have no ledger history at all.
-  const rawKeys = new Set([...rawStored.keys(), ...rawCalculated.keys()]);
-  for (const key of rawKeys) {
-    const stored = Number(rawStored.get(key) || 0);
-    const ledger = Number(rawCalculated.get(key) || 0);
-    if (Math.abs(stored - ledger) > 0.0001) {
-      const [rawMaterialId, rawWarehouseId, batchNo] = key.split('|');
-      rawDiscrepancies.push({
-        rawMaterialId, warehouseId: rawWarehouseId, batchNo,
-        storedQty: stored, ledgerQty: ledger,
-        difference: Number((stored - ledger).toFixed(4))
-      });
-      if (rawDiscrepancies.length >= safeLimit) break;
-    }
-  }
-
-  return { ok: discrepancies.length === 0 && orphanPostedChallans.length === 0 && rawDiscrepancies.length === 0, discrepancies, rawMaterialDiscrepancies: rawDiscrepancies, orphanPostedChallans, checkedInventorySlots: keys.size, checkedLedgerRows, checkedRawMaterialLedgerRows: rawLedgerTotals.length, checkedRawMaterialLots: rawKeys.size };
+function slotExpression() {
+  return {
+    warehouseId: '$warehouseId',
+    productId: '$productId',
+    vendorId: { $ifNull: ['$vendorId', ''] },
+    // Preserve the legacy stock-slot normalization: zero/unknown packing is 1.
+    packing: { $cond: [{ $gt: [{ $ifNull: ['$packing', 0] }, 0] }, '$packing', 1] },
+    batchNo: { $ifNull: ['$batchNo', ''] }
+  };
 }
 
-module.exports = { reconcileInventory };
+function rawSlotExpression() {
+  return {
+    rawMaterialId: '$rawMaterialId',
+    warehouseId: '$warehouseId',
+    batchNo: { $ifNull: ['$batchNo', ''] }
+  };
+}
+
+function discrepancyFacet(limit) {
+  const isDiscrepant = {
+    $gt: [{ $abs: { $subtract: ['$storedQty', '$ledgerQty'] } }, 0.0001]
+  };
+  return {
+    $facet: {
+      discrepancies: [
+        { $match: { $expr: isDiscrepant } },
+        { $sort: { _id: 1 } },
+        { $limit: limit + 1 },
+        {
+          $project: {
+            _id: 0,
+            warehouseId: '$_id.warehouseId',
+            productId: '$_id.productId',
+            vendorId: '$_id.vendorId',
+            packing: '$_id.packing',
+            batchNo: '$_id.batchNo',
+            storedQty: 1,
+            ledgerQty: 1,
+            difference: { $round: [{ $subtract: ['$storedQty', '$ledgerQty'] }, 4] }
+          }
+        }
+      ],
+      discrepancyCount: [
+        { $match: { $expr: isDiscrepant } },
+        { $count: 'count' }
+      ],
+      slotCount: [{ $count: 'count' }]
+    }
+  };
+}
+
+function rawDiscrepancyFacet(limit) {
+  const isDiscrepant = {
+    $gt: [{ $abs: { $subtract: ['$storedQty', '$ledgerQty'] } }, 0.0001]
+  };
+  return {
+    $facet: {
+      discrepancies: [
+        { $match: { $expr: isDiscrepant } },
+        { $sort: { _id: 1 } },
+        { $limit: limit + 1 },
+        {
+          $project: {
+            _id: 0,
+            rawMaterialId: '$_id.rawMaterialId',
+            warehouseId: '$_id.warehouseId',
+            batchNo: '$_id.batchNo',
+            storedQty: 1,
+            ledgerQty: 1,
+            difference: { $round: [{ $subtract: ['$storedQty', '$ledgerQty'] }, 4] }
+          }
+        }
+      ],
+      discrepancyCount: [
+        { $match: { $expr: isDiscrepant } },
+        { $count: 'count' }
+      ],
+      slotCount: [{ $count: 'count' }]
+    }
+  };
+}
+
+function finishedGoodsPipeline({ firmId, warehouseId, productId, limit }) {
+  const entryFilter = {};
+  const ledgerFilter = { firmId };
+  if (warehouseId) {
+    entryFilter.warehouseId = warehouseId;
+    ledgerFilter.warehouseId = warehouseId;
+  }
+  if (productId) {
+    entryFilter.productId = productId;
+    ledgerFilter.productId = productId;
+  }
+
+  return [
+    { $match: entryFilter },
+    { $project: { slot: slotExpression(), storedQty: { $ifNull: ['$qtyBoxes', 0] }, ledgerQty: { $literal: 0 } } },
+    {
+      $unionWith: {
+        coll: StockLedger.collection.name,
+        pipeline: [
+          { $match: ledgerFilter },
+          { $group: { _id: slotExpression(), qty: { $sum: { $ifNull: ['$qtyBoxes', 0] } } } },
+          { $project: { slot: '$_id', storedQty: { $literal: 0 }, ledgerQty: '$qty' } }
+        ]
+      }
+    },
+    { $group: { _id: '$slot', storedQty: { $sum: '$storedQty' }, ledgerQty: { $sum: '$ledgerQty' } } },
+    discrepancyFacet(limit)
+  ];
+}
+
+function rawMaterialPipeline({ firmId, warehouseId, limit }) {
+  const entryFilter = {};
+  const ledgerFilter = { firmId };
+  if (warehouseId) {
+    entryFilter.warehouseId = warehouseId;
+    ledgerFilter.warehouseId = warehouseId;
+  }
+
+  return [
+    { $match: entryFilter },
+    { $project: { slot: rawSlotExpression(), storedQty: { $ifNull: ['$qty', 0] }, ledgerQty: { $literal: 0 } } },
+    {
+      $unionWith: {
+        coll: RawMaterialLedger.collection.name,
+        pipeline: [
+          { $match: ledgerFilter },
+          { $group: { _id: rawSlotExpression(), qty: { $sum: { $ifNull: ['$qty', 0] } } } },
+          { $project: { slot: '$_id', storedQty: { $literal: 0 }, ledgerQty: '$qty' } }
+        ]
+      }
+    },
+    { $group: { _id: '$slot', storedQty: { $sum: '$storedQty' }, ledgerQty: { $sum: '$ledgerQty' } } },
+    rawDiscrepancyFacet(limit)
+  ];
+}
+
+function facetSummary(result, limit) {
+  const facet = result?.[0] || {};
+  const count = facet.discrepancyCount?.[0]?.count || 0;
+  const slots = facet.slotCount?.[0]?.count || 0;
+  const rows = facet.discrepancies || [];
+  return {
+    discrepancies: rows.slice(0, limit),
+    discrepancyCount: count,
+    slotCount: slots,
+    truncated: count > limit
+  };
+}
+
+/**
+ * Compares stored balances with append-only ledgers without materializing every
+ * stock slot in Node.js memory. Both sides of the union are explicitly tenant
+ * scoped. The database performs grouping and returns only the requested number
+ * of discrepancy details plus complete counts.
+ */
+async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) {
+  // Validate caller-controlled filters before checking tenant context so malformed
+  // input is consistently rejected without any database access.
+  const safeWarehouseId = toOptionalObjectId(warehouseId, 'warehouseId');
+  const safeProductId = toOptionalObjectId(productId, 'productId');
+  const firmId = getFirmId();
+  if (!firmId) {
+    const error = new Error('An active firm context is required for inventory reconciliation');
+    error.status = 403;
+    throw error;
+  }
+
+  const tenantId = firmId instanceof mongoose.Types.ObjectId
+    ? firmId
+    : new mongoose.Types.ObjectId(String(firmId));
+  const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 5000) : 500;
+
+  const [inventoryResult, rawResult, checkedLedgerRows, checkedRawMaterialLedgerRows] = await Promise.all([
+    InventoryEntry.aggregate(finishedGoodsPipeline({
+      firmId: tenantId, warehouseId: safeWarehouseId, productId: safeProductId, limit: safeLimit
+    })).option({ allowDiskUse: true }).exec(),
+    RawMaterialEntry.aggregate(rawMaterialPipeline({
+      firmId: tenantId, warehouseId: safeWarehouseId, limit: safeLimit
+    })).option({ allowDiskUse: true }).exec(),
+    StockLedger.countDocuments({
+      ...(safeWarehouseId ? { warehouseId: safeWarehouseId } : {}),
+      ...(safeProductId ? { productId: safeProductId } : {})
+    }),
+    RawMaterialLedger.countDocuments(safeWarehouseId ? { warehouseId: safeWarehouseId } : {})
+  ]);
+
+  const finished = facetSummary(inventoryResult, safeLimit);
+  const raw = facetSummary(rawResult, safeLimit);
+
+  const challanFilter = {
+    status: 'finalized',
+    ...(safeWarehouseId ? { warehouseId: safeWarehouseId } : {})
+  };
+  const checkedFinalizedChallans = await Challan.countDocuments(challanFilter);
+  const finalized = await Challan.find(challanFilter)
+    .select('challanNo inventoryPostedAt')
+    .sort({ _id: 1 })
+    .limit(safeLimit + 1)
+    .lean();
+  const references = finalized.length
+    ? await StockLedger.distinct('reference', {
+      ...(safeWarehouseId ? { warehouseId: safeWarehouseId } : {}),
+      ...(safeProductId ? { productId: safeProductId } : {}),
+      reference: { $in: finalized.map((challan) => challan.challanNo) }
+    })
+    : [];
+  const referenceSet = new Set(references);
+  const orphanPostedChallans = finalized
+    .filter((challan) => !referenceSet.has(challan.challanNo))
+    .slice(0, safeLimit);
+
+  const challansTruncated = checkedFinalizedChallans > safeLimit;
+  const truncated = finished.truncated || raw.truncated || challansTruncated;
+  const complete = !truncated;
+  const hasDiscrepancies = finished.discrepancyCount > 0 ||
+    raw.discrepancyCount > 0 || orphanPostedChallans.length > 0;
+
+  return {
+    ok: complete && !hasDiscrepancies,
+    complete,
+    truncated,
+    discrepancies: finished.discrepancies,
+    rawMaterialDiscrepancies: raw.discrepancies,
+    orphanPostedChallans,
+    checkedInventorySlots: finished.slotCount,
+    checkedLedgerRows,
+    checkedRawMaterialLedgerRows,
+    checkedRawMaterialLots: raw.slotCount,
+    checkedFinalizedChallans,
+    discrepancyCounts: {
+      inventory: finished.discrepancyCount,
+      rawMaterials: raw.discrepancyCount,
+      orphanPostedChallans: challansTruncated ? null : orphanPostedChallans.length
+    }
+  };
+}
+
+module.exports = {
+  reconcileInventory,
+  finishedGoodsPipeline,
+  rawMaterialPipeline,
+  facetSummary,
+  toOptionalObjectId
+};

@@ -208,7 +208,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
         warehouseId: manufacturingWarehouse._id,
         rawMaterialId: rmId,
         qcStatus: 'approved',
-        $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }]
+        expiryDate: { $gt: new Date() }
       }).lean();
 
       const availableQty = entries.reduce((acc, e) => acc + Math.max(0, Number(e.qty || 0) - Number(e.reservedQty || 0)), 0);
@@ -312,9 +312,9 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
           let remaining = requiredQty;
           const entries = await RawMaterialEntry.find({
             warehouseId: warehouse._id, rawMaterialId, qcStatus: 'approved',
-            $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }]
+            expiryDate: { $gt: new Date() }
           }).session(session).lean();
-          // FEFO: expiring lots are selected before non-expiring stock.
+          // FEFO: only known, unexpired lots are eligible; select the earliest expiry first.
           entries.splice(0, entries.length, ...sortStockLotsFEFO(entries));
           for (const entry of entries) {
             if (remaining <= 1e-9) break;
@@ -323,7 +323,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
             if (take <= 1e-9) continue;
             const result = await RawMaterialEntry.updateOne({
               _id: entry._id, qcStatus: 'approved', warehouseId: warehouse._id,
-              $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }],
+              expiryDate: { $gt: new Date() },
               $expr: { $gte: [{ $subtract: ['$qty', { $ifNull: ['$reservedQty', 0] }] }, take] }
             }, { $inc: { reservedQty: take } }, { session });
             if (result.modifiedCount !== 1) continue;

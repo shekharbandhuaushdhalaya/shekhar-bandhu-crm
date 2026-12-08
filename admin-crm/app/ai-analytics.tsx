@@ -1,8 +1,8 @@
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
-import React, { useState, useEffect } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, Platform } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api } from '../utils/api';
@@ -20,6 +20,8 @@ export default function AiAnalyticsPage() {
   
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
+  const mountedRef = useRef(false);
+  const requestIdRef = useRef(0);
   const [messages, setMessages] = useState<Array<{ sender: 'user' | 'ai'; text: string; data?: any }>>([
     {
       sender: 'ai',
@@ -28,35 +30,45 @@ export default function AiAnalyticsPage() {
   ]);
 
   useEffect(() => {
-    loadSettings();
-  }, []);
-
-  const loadSettings = async () => {
-    try {
-      const config = await api.getSystemSettings();
-      if (config && config.geminiApiKey) {
-        setApiKey(config.geminiApiKey);
+    mountedRef.current = true;
+    let active = true;
+    const loadSettings = async () => {
+      try {
+        const config = await api.getSystemSettings();
+        if (active && config?.geminiApiKey) setApiKey(config.geminiApiKey);
+      } catch (err: any) {
+        if (active) {
+          console.error('Failed to load system settings:', err);
+          showToast(`AI settings unavailable: ${err?.message || 'Could not load the saved AI configuration. Please retry.'}`, 'error');
+        }
       }
-    } catch (err: any) {
-      console.error('Failed to load system settings:', err);
-      showToast(`AI settings unavailable: ${err?.message || 'Could not load the saved AI configuration. Please retry.'}`, 'error');
-    }
-  };
+    };
+    loadSettings();
+    return () => {
+      active = false;
+      mountedRef.current = false;
+      requestIdRef.current += 1;
+    };
+  }, [showToast]);
 
   const handleSaveKey = async () => {
+    if (savingKey) return;
     try {
       setSavingKey(true);
       await api.updateSystemSettings({ geminiApiKey: apiKey.trim() });
+      if (!mountedRef.current) return;
       setShowKeyInput(false);
-      showToast(`AI Settings Saved: Gemini API Key saved successfully!`, 'success');
+      showToast('AI settings saved successfully.', 'success');
     } catch (err: any) {
-      showToast(`Error: ${err.message || 'Failed to save API key.'}`, 'error');
+      if (mountedRef.current) showToast(err?.message || 'Unable to save the AI API key. Please retry.', 'error');
     } finally {
-      setSavingKey(false);
+      if (mountedRef.current) setSavingKey(false);
     }
   };
 
   const handleAsk = async (customText?: string) => {
+    if (loading) return;
+    const requestId = ++requestIdRef.current;
     const textToAsk = customText || prompt;
     if (!textToAsk.trim()) return;
 
@@ -67,7 +79,7 @@ export default function AiAnalyticsPage() {
     try {
       setLoading(true);
       const res = await api.askAiAnalytics(userMsg);
-      setMessages(prev => [
+      if (mountedRef.current && requestId === requestIdRef.current) setMessages(prev => [
         ...prev,
         {
           sender: 'ai',
@@ -76,15 +88,15 @@ export default function AiAnalyticsPage() {
         }
       ]);
     } catch (err: any) {
-      setMessages(prev => [
+      if (mountedRef.current && requestId === requestIdRef.current) setMessages(prev => [
         ...prev,
         {
           sender: 'ai',
-          text: ` Error querying AI Analytics: ${err.message || 'Unable to connect.'}`
+          text: `Unable to query AI Analytics: ${err?.message || 'Check your connection and retry.'}`
         }
       ]);
     } finally {
-      setLoading(false);
+      if (mountedRef.current && requestId === requestIdRef.current) setLoading(false);
     }
   };
 
@@ -102,7 +114,7 @@ export default function AiAnalyticsPage() {
       <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, marginBottom: Spacing.xs }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8 }}>
           {SUGGESTED_PROMPTS.map((sp, idx) => (
-            <TouchableOpacity key={idx} style={styles.promptChip} onPress={() => handleAsk(sp)}>
+            <TouchableOpacity key={idx} style={styles.promptChip} onPress={() => handleAsk(sp)} disabled={loading}>
               <Text style={styles.promptChipText}>{sp}</Text>
             </TouchableOpacity>
           ))}
@@ -165,6 +177,7 @@ export default function AiAnalyticsPage() {
           placeholderTextColor={colors.text.muted}
           value={prompt}
           onChangeText={setPrompt}
+          editable={!loading}
           onSubmitEditing={() => handleAsk()}
         />
         <TouchableOpacity

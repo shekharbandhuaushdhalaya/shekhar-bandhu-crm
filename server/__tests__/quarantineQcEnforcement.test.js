@@ -166,7 +166,7 @@ describe('Task 2: Quarantine / QC Enforcement for Production & MRP', () => {
       RawMaterial.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue({
         _id: 'rm_101', name: 'Ashwagandha', botanicalName: 'Withania somnifera', unit: 'kg'
       }) });
-      RawMaterialEntry.findById.mockResolvedValue({
+      RawMaterialEntry.findOne.mockResolvedValue({
         _id: 'entry_101',
         rawMaterialId: 'rm_101',
         batchNo: 'BATCH-2026-001',
@@ -209,7 +209,7 @@ describe('Task 2: Quarantine / QC Enforcement for Production & MRP', () => {
       RawMaterial.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue({
         _id: 'rm_duplicate', name: 'Ashwagandha', botanicalName: 'Withania somnifera', unit: 'kg'
       }) });
-      RawMaterialEntry.findById.mockResolvedValue({
+      RawMaterialEntry.findOne.mockResolvedValue({
         _id: 'entry_duplicate', rawMaterialId: 'rm_duplicate', batchNo: 'BATCH-DUP',
         vendorName: 'Herbal Supplier', expiryDate: new Date('2027-12-31'),
         qty: 12, reservedQty: 0, qcStatus: 'under_test'

@@ -8,13 +8,13 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight } from '../constants/theme';
 import { View, StyleSheet, ActivityIndicator, useWindowDimensions, Modal, Pressable, ScrollView, Image, DeviceEventEmitter, Platform } from 'react-native';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import { api, API_BASE } from '../utils/api';
 import { AuthProvider, useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { ThemeProvider, useTheme, useStyles } from '../utils/themeContext';
-import { ToastProvider } from '../utils/ToastContext';
+import { ToastProvider, useToast } from '../utils/ToastContext';
 import { ConfirmProvider } from '../utils/ConfirmContext';
 import LoginScreen from './login';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +31,7 @@ import PublicPackVerificationScreen from '../components/PublicPackVerificationSc
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
-function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnline: boolean; logout: () => void; toggleSidebar?: () => void }) {
+const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnline: boolean; logout: () => void; toggleSidebar?: () => void }) {
   const { themeMode, toggleTheme, colors } = useTheme();
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
@@ -120,14 +120,14 @@ function TopHeader({ user, isOnline, logout, toggleSidebar }: { user: any; isOnl
               <Text style={styles.headerUserName} numberOfLines={1}>{user.name}</Text>
               <StatusPill  label={<>
                   {user.role.toUpperCase()}
-                </>} textStyle={[styles.roleText, { color: roleColors[user.role] || colors.text.muted }]} />
+                </>} textStyle={[styles.roleText, { color: roleColors[user.role] || colors.text.muted }]} accessibilityLabel={`Role: ${user.role}`} />
             </View>
           )}
         </TouchableOpacity>
       </View>
     </View>
   );
-}
+});
 
 // Sidebar extracted to components/Sidebar.tsx
 
@@ -187,9 +187,12 @@ function MobileTabBar({ state, navigation, onMore, permissions }: any) {
 
 function MainLayout() {
   const { user, loading, logout } = useAuth();
+  const { showToast } = useToast();
   const pathname = usePathname();
   const router = useRouter();
   const [isOnline, setIsOnline] = useState(false);
+  const [hasNetworkStatus, setHasNetworkStatus] = useState(false);
+  const [isOfflineBannerDismissed, setIsOfflineBannerDismissed] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDrawerMounted, setIsDrawerMounted] = useState(false);
   const drawerCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -205,7 +208,11 @@ function MainLayout() {
 
   useEffect(() => {
     const unsubscribeNetInfo = NetInfo.addEventListener(state => {
-      setIsOnline(!!state.isConnected);
+      const online = state.isInternetReachable ?? state.isConnected;
+      if (online === null) return;
+      setIsOnline(online);
+      setHasNetworkStatus(true);
+      if (online) setIsOfflineBannerDismissed(false);
     });
 
     const sub = DeviceEventEmitter.addListener('global_loader', (data) => {
@@ -217,7 +224,7 @@ function MainLayout() {
     });
 
     const forbiddenSub = DeviceEventEmitter.addListener('auth_forbidden', () => {
-      alert('You do not have permission to perform this action.');
+      showToast('You do not have permission to perform this action.', 'error');
     });
 
     const searchSub = DeviceEventEmitter.addListener('open_global_search', () => {
@@ -301,12 +308,21 @@ function MainLayout() {
       query_updated: 'queries',
     };
 
+    const socketHandlers: Record<string, (data: unknown) => void> = {};
+    const cacheInvalidationTimers: Record<string, ReturnType<typeof setTimeout>> = {};
     socketEvents.forEach(eventName => {
-      socket.on(eventName, (data) => {
+      const handler = (data: unknown) => {
         const pattern = socketEventCachePatterns[eventName];
-        api.clearCache(pattern);
+        const cacheKey = pattern || '__all__';
+        if (cacheInvalidationTimers[cacheKey]) clearTimeout(cacheInvalidationTimers[cacheKey]);
+        cacheInvalidationTimers[cacheKey] = setTimeout(() => {
+          api.clearCache(pattern);
+          delete cacheInvalidationTimers[cacheKey];
+        }, 500);
         DeviceEventEmitter.emit(`${eventName}_event`, data);
-      });
+      };
+      socketHandlers[eventName] = handler;
+      socket.on(eventName, handler);
     });
 
     return () => {
@@ -319,23 +335,24 @@ function MainLayout() {
         window.removeEventListener('keydown', handleGlobalKeyDown);
       }
       if (drawerCloseTimer.current) clearTimeout(drawerCloseTimer.current);
+      Object.values(cacheInvalidationTimers).forEach(timer => clearTimeout(timer));
       socketEvents.forEach(eventName => {
-        socket.off(eventName);
+        socket.off(eventName, socketHandlers[eventName]);
       });
     };
   }, []);
 
-  const openSidebar = () => {
+  const openSidebar = useCallback(() => {
     if (drawerCloseTimer.current) clearTimeout(drawerCloseTimer.current);
     setIsDrawerMounted(true);
     setIsSidebarOpen(true);
-  };
+  }, []);
 
-  const closeSidebar = () => {
+  const closeSidebar = useCallback(() => {
     setIsSidebarOpen(false);
     if (drawerCloseTimer.current) clearTimeout(drawerCloseTimer.current);
     drawerCloseTimer.current = setTimeout(() => setIsDrawerMounted(false), 220);
-  };
+  }, []);
 
   const drawerProgress = useSharedValue(0);
   useEffect(() => {
@@ -374,6 +391,22 @@ function MainLayout() {
   return (
     <View style={[styles.wrapper, isDesktop && styles.wrapperDesktop]}>
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+
+      {hasNetworkStatus && !isOnline && !isOfflineBannerDismissed && (
+        <View style={styles.offlineBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          <Ionicons name="cloud-offline-outline" size={18} color={colors.warning} />
+          <Text style={styles.offlineBannerText}>You're offline — changes may not save.</Text>
+          <TouchableOpacity
+            onPress={() => setIsOfflineBannerDismissed(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss offline notification"
+            hitSlop={8}
+            style={styles.offlineBannerDismiss}
+          >
+            <Ionicons name="close" size={18} color={colors.text.secondary} />
+          </TouchableOpacity>
+        </View>
+      )}
       
       {globalLoading && (
         <Modal transparent visible={globalLoading} animationType="none" onRequestClose={() => undefined}>
@@ -562,6 +595,26 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   wrapper: {
     flex: 1,
     backgroundColor: colors.bg.primary,
+  },
+  offlineBanner: {
+    minHeight: 44,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    backgroundColor: colors.warningLight,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.warning,
+  },
+  offlineBannerText: {
+    ...Typography.bodySm,
+    color: colors.text.primary,
+    fontWeight: '600',
+    flex: 1,
+  },
+  offlineBannerDismiss: {
+    padding: 4,
   },
   mainContainer: {
     flex: 1,

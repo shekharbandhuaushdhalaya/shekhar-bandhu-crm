@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { authorize } = require('../../middleware/authorize');
 const router = express.Router();
 const SalesTarget = require('../../models/SalesTarget');
@@ -64,11 +65,31 @@ router.get('/commission', authorize('report:view'), async (req, res) => {
 router.post('/', authorize('settings:edit'), validate(schemas.salesTargetSchema), idempotency, async (req, res) => {
   try {
     const { agentId, agentName, month, year, targetAmount, notes } = req.body;
-    const target = await SalesTarget.findOneAndUpdate(
-      { agentId, month, year },
-      { agentId, agentName, month, year, targetAmount, notes },
-      { upsert: true, new: true }
-    );
+    if (typeof agentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(agentId) ||
+        typeof agentName !== 'string' || agentName.length > 120 ||
+        !Number.isInteger(month) || month < 1 || month > 12 ||
+        !Number.isInteger(year) || year < 2000 || year > 2199 ||
+        typeof targetAmount !== 'number' || !Number.isFinite(targetAmount) || targetAmount < 0 ||
+        (notes !== undefined && (typeof notes !== 'string' || notes.length > 2000))) {
+      return res.status(400).json({ error: 'Invalid sales target values' });
+    }
+    const targetFilter = {
+      agentId: { $eq: new mongoose.Types.ObjectId(agentId) },
+      month: { $eq: month },
+      year: { $eq: year }
+    };
+    let target = await SalesTarget.findOne(targetFilter);
+    if (target) {
+      target.agentId = new mongoose.Types.ObjectId(agentId);
+      target.agentName = agentName;
+      target.month = month;
+      target.year = year;
+      target.targetAmount = targetAmount;
+      target.notes = notes || '';
+      await target.save();
+    } else {
+      target = await SalesTarget.create({ agentId: new mongoose.Types.ObjectId(agentId), agentName, month, year, targetAmount, notes: notes || '' });
+    }
     if (req.io) {
       req.io.emit('sales_target_updated', { type: 'created', id: target._id });
     }

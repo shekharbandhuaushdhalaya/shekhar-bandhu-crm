@@ -2,7 +2,8 @@ import { PressableOpacity as TouchableOpacity } from './../../../components/Pres
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, Platform, TextInput } from 'react-native';
+import { View, Platform } from 'react-native';
+import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';

@@ -15,8 +15,10 @@ function hashBatchVerificationToken(token) {
 }
 function isBatchEligibleForQr(batch, now) {
   const currentTime = now || new Date();
+  // Generate the BMR label after independent QC signoff. The public verifier
+  // remains NOT_RELEASED until the separate market-release approval is recorded.
   if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' ||
-      !batch.qcApprovedByUser || !batch.qcApprovedAt || !batch.releasedBy || !batch.releasedAt) return false;
+      !batch.qcApprovedByUser || !batch.qcApprovedAt) return false;
   if (batch.batchVerification && batch.batchVerification.revokedAt) return false;
   if (batch.expiryDate && new Date(batch.expiryDate) <= currentTime) return false;
   return true;
@@ -44,7 +46,8 @@ async function createBatchVerificationQr(batch) {
   if (!persisted || !persisted.batchVerification || persisted.batchVerification.tokenHash !== tokenHash || persisted.batchVerification.revokedAt) return null;
   const verifyUrl = new URL('/verify/batch/' + token, config.publicAppUrl).toString();
   const qrImageDataUrl = await QRCode.toDataURL(verifyUrl, { errorCorrectionLevel: 'M', margin: 2, width: 320 });
-  return { status: 'ACTIVE', batchNo: batch.batchNo, verifyUrl, qrImageDataUrl, issuedAt: persisted.batchVerification.issuedAt || new Date(),
+  const marketReleased = Boolean(batch.releasedBy && batch.releasedAt);
+  return { status: marketReleased ? 'ACTIVE' : 'PENDING_RELEASE', batchNo: batch.batchNo, verifyUrl, qrImageDataUrl, issuedAt: persisted.batchVerification.issuedAt || new Date(),
     scanCount: Number(persisted.batchVerification.scanCount || 0),
     lastScannedAt: persisted.batchVerification.lastScannedAt || null };
 }

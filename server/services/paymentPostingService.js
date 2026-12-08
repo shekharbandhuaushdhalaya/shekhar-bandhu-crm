@@ -240,35 +240,73 @@ async function createSplitPayments({ invoiceId, tenders = [], actorName = 'Syste
   });
 }
 
-async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrderId, gatewayData, createdByUserId = null, createdByName = '' }) {
+async function findExistingGatewayPayment({ invoice, transactionId, gatewayOrderId, payAmount }) {
+  if (!transactionId) return null;
+  const existing = await Payment.findOne({ gatewayTransactionId: transactionId }).lean();
+  if (!existing) return null;
+
+  const matches = existing.status !== 'reversed' &&
+    existing.type === 'receive' &&
+    existing.partyType === 'Customer' &&
+    String(existing.partyId) === String(invoice.customerId) &&
+    String(existing.gatewayOrderId || '') === String(gatewayOrderId || '') &&
+    money(existing.amount) === payAmount;
+  if (!matches) {
+    throw paymentError('GATEWAY_TRANSACTION_CONFLICT', 'Gateway transaction ID is already associated with a different or reversed payment');
+  }
+
+  const currentInvoice = await Invoice.findById(invoice._id).lean();
+  return { invoice: currentInvoice || invoice, payment: existing, duplicate: true };
+}
+
+async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrderId, gatewayMethod = '', gatewayData, createdByUserId = null, createdByName = '' }) {
   if (!invoice || invoice.type !== 'sale' || !invoice.isFinalized || !invoice.customerId) {
     throw paymentError('INVALID_GATEWAY_INVOICE', 'Gateway payments require a finalized customer-linked sale invoice');
   }
-  const outstanding = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
-  const payAmount = money(amount == null ? outstanding : amount);
-  if (!(outstanding > 0)) throw paymentError('INVOICE_ALREADY_PAID', 'Invoice is already paid');
-  if (payAmount > outstanding + 0.01) throw paymentError('PAYMENT_EXCEEDS_BALANCE', 'Gateway payment exceeds invoice balance');
-  return withTransaction(async session => {
-    const fresh = await Invoice.findById(invoice._id).session(session);
-    if (!fresh || !fresh.isFinalized || fresh.type !== 'sale' || !fresh.customerId) throw paymentError('INVALID_GATEWAY_INVOICE', 'Invoice is not eligible for gateway payment');
-    const result = await createPaymentInSession({
-      paymentData: {
-        type: 'receive', partyType: 'Customer', partyId: fresh.customerId,
-        partyName: fresh.customerName, amount: payAmount, mode: 'regular', paymentMethod: 'UPI',
-        referenceNo: transactionId || '', notes: `Gateway payment for ${fresh.invoiceNo}`,
-        gatewayTransactionId: transactionId || '', gatewayOrderId: gatewayOrderId || '',
-        createdByUserId: createdByUserId || null,
-        createdByName: createdByName || 'Razorpay webhook',
-      },
-      allocations: [{ invoiceId: fresh._id, amountAllocated: payAmount }],
-      session,
+  const defaultAmount = money(Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0)));
+  const payAmount = money(amount == null ? defaultAmount : amount);
+  if (!(payAmount > 0)) throw paymentError('INVALID_GATEWAY_PAYMENT_AMOUNT', 'Gateway payment amount must be greater than zero');
+
+  const existingPayment = await findExistingGatewayPayment({ invoice, transactionId, gatewayOrderId, payAmount });
+  if (existingPayment) return existingPayment;
+
+  try {
+    return await withTransaction(async session => {
+      const fresh = await Invoice.findById(invoice._id).session(session);
+      if (!fresh || !fresh.isFinalized || fresh.type !== 'sale' || !fresh.customerId) throw paymentError('INVALID_GATEWAY_INVOICE', 'Invoice is not eligible for gateway payment');
+      const freshOutstanding = money(Math.max(0, Number(fresh.amount || 0) - Number(fresh.amountPaid || 0)));
+      // Record the full captured amount. Any amount above the remaining invoice
+      // balance stays unallocated as customer credit instead of being discarded.
+      const allocationAmount = money(Math.min(freshOutstanding, payAmount));
+      const result = await createPaymentInSession({
+        paymentData: {
+          type: 'receive', partyType: 'Customer', partyId: fresh.customerId,
+          partyName: fresh.customerName, amount: payAmount, mode: 'regular', paymentMethod: 'UPI',
+          referenceNo: transactionId || '', notes: `Gateway payment for ${fresh.invoiceNo}`,
+          gatewayTransactionId: transactionId || '', gatewayOrderId: gatewayOrderId || '',
+          gatewayMethod: String(gatewayMethod || '').slice(0, 40),
+          createdByUserId: createdByUserId || null,
+          createdByName: createdByName || 'Razorpay webhook',
+        },
+        allocations: allocationAmount > 0 ? [{ invoiceId: fresh._id, amountAllocated: allocationAmount }] : [],
+        session,
+      });
+      fresh.paymentTransactionId = transactionId || fresh.paymentTransactionId;
+      fresh.gatewayOrderId = gatewayOrderId || fresh.gatewayOrderId;
+      fresh.paymentGatewayData = gatewayData || fresh.paymentGatewayData;
+      await fresh.save({ session });
+      return { invoice: fresh, payment: result.payment, duplicate: false };
     });
-    fresh.paymentTransactionId = transactionId || fresh.paymentTransactionId;
-    fresh.gatewayOrderId = gatewayOrderId || fresh.gatewayOrderId;
-    fresh.paymentGatewayData = gatewayData || fresh.paymentGatewayData;
-    await fresh.save({ session });
-    return { invoice: fresh, payment: result.payment };
-  });
+  } catch (error) {
+    // Concurrent webhook/checkout verification can race on the unique provider
+    // transaction index. Resolve that race to the already-posted payment only
+    // after validating the same customer, order, amount and active status.
+    if (error?.code === 11000 && transactionId) {
+      const duplicate = await findExistingGatewayPayment({ invoice, transactionId, gatewayOrderId, payAmount });
+      if (duplicate) return duplicate;
+    }
+    throw error;
+  }
 }
 
 module.exports = {

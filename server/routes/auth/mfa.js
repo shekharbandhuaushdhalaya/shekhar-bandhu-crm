@@ -9,6 +9,7 @@
  */
 
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
 const bcrypt = require('bcryptjs');
@@ -25,6 +26,39 @@ const router = express.Router();
 const JWT_SECRET = config.jwtSecret;
 
 const authenticateToken = hardenedAuthenticateToken;
+
+// TOTP has only one million possible six-digit values. Limit verification
+// attempts at the edge so an exposed MFA challenge cannot be brute-forced.
+const mfaAttemptLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many MFA attempts. Please wait before trying again.' },
+});
+
+// Compare every permitted TOTP time-step with a fixed-length, timing-safe
+// comparison rather than relying on a variable-time string comparison.
+function verifyTotpTimingSafe(secret, suppliedToken, window = 1) {
+  const normalized = String(suppliedToken ?? '').trim();
+  const validFormat = /^\d{6}$/.test(normalized);
+  const candidate = Buffer.from(validFormat ? normalized : '000000', 'utf8');
+  const now = Math.floor(Date.now() / 1000);
+  let matched = false;
+
+  for (let offset = -window; offset <= window; offset += 1) {
+    const expected = speakeasy.totp({
+      secret,
+      encoding: 'base32',
+      time: now + (offset * 30),
+      digits: 6,
+    });
+    const equal = crypto.timingSafeEqual(Buffer.from(expected, 'utf8'), candidate);
+    matched = equal || matched;
+  }
+
+  return validFormat && matched;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // POST /api/auth/mfa/setup
@@ -71,7 +105,7 @@ router.post('/setup', authenticateToken, async (req, res) => {
 // Activates MFA on success.
 // Body: { token: "123456" }
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/verify-setup', authenticateToken, async (req, res) => {
+router.post('/verify-setup', mfaAttemptLimiter, authenticateToken, async (req, res) => {
   try {
     const { token } = req.body;
     if (!token) return res.status(400).json({ error: 'TOTP code is required' });
@@ -81,12 +115,7 @@ router.post('/verify-setup', authenticateToken, async (req, res) => {
     if (!user.mfaSecret) return res.status(400).json({ error: 'No MFA setup in progress. Run /setup first.' });
     if (user.mfaEnabled) return res.status(400).json({ error: 'MFA is already active' });
 
-    const verified = speakeasy.totp.verify({
-      secret: user.mfaSecret,
-      encoding: 'base32',
-      token: token.toString().trim(),
-      window: 1, // allow 30s clock drift
-    });
+    const verified = verifyTotpTimingSafe(user.mfaSecret, token, 1);
 
     if (!verified) {
       return res.status(400).json({ error: 'Invalid code. Please try again.' });
@@ -113,7 +142,7 @@ router.post('/verify-setup', authenticateToken, async (req, res) => {
 // Body: { mfaToken: "<short-lived JWT>", totpCode: "123456" }
 // Returns: full session JWT on success.
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/verify', async (req, res) => {
+router.post('/verify', mfaAttemptLimiter, async (req, res) => {
   try {
     const { mfaToken, totpCode } = req.body;
     if (!mfaToken || !totpCode) {
@@ -137,12 +166,7 @@ router.post('/verify', async (req, res) => {
       return res.status(400).json({ error: 'MFA is not configured for this account.' });
     }
 
-    const verified = speakeasy.totp.verify({
-      secret: user.mfaSecret,
-      encoding: 'base32',
-      token: totpCode.toString().trim(),
-      window: 1,
-    });
+    const verified = verifyTotpTimingSafe(user.mfaSecret, totpCode, 1);
 
     if (!verified) {
       await logAction({
@@ -192,7 +216,7 @@ router.post('/verify', async (req, res) => {
 // User disables their own MFA. Requires password + current TOTP code.
 // Body: { password: "...", totpCode: "123456" }
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/disable', authenticateToken, async (req, res) => {
+router.post('/disable', mfaAttemptLimiter, authenticateToken, async (req, res) => {
   try {
     const { password, totpCode } = req.body;
     if (!password || !totpCode) {
@@ -208,12 +232,7 @@ router.post('/disable', authenticateToken, async (req, res) => {
     if (!passwordMatch) return res.status(400).json({ error: 'Invalid password.' });
 
     // Verify TOTP
-    const totpValid = speakeasy.totp.verify({
-      secret: user.mfaSecret,
-      encoding: 'base32',
-      token: totpCode.toString().trim(),
-      window: 1,
-    });
+    const totpValid = verifyTotpTimingSafe(user.mfaSecret, totpCode, 1);
 
     if (!totpValid) return res.status(400).json({ error: 'Invalid authentication code.' });
 
