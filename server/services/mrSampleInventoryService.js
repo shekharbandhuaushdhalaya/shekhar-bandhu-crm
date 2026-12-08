@@ -1,4 +1,5 @@
 const MrSampleBag = require('../models/MrSampleBag');
+const Doctor = require('../models/Doctor');
 const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
 const Warehouse = require('../models/Warehouse');
@@ -6,6 +7,40 @@ const StockLedger = require('../models/StockLedger');
 const { withTransaction } = require('../utils/withTransaction');
 
 function sampleError(code, message) { const e = new Error(message); e.code = code; return e; }
+
+async function reserveDoctorMonthlySampleQuota({ doctorId, visitDate, requestedQty, monthlyQuota, session }) {
+  if (typeof doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(doctorId) ||
+      !(visitDate instanceof Date) || Number.isNaN(visitDate.getTime()) ||
+      !Number.isFinite(requestedQty) || requestedQty <= 0 ||
+      !Number.isFinite(monthlyQuota) || monthlyQuota < 0 || !session) {
+    throw sampleError('INVALID_SAMPLE_QUOTA_RESERVATION', 'Valid doctor, visit date, sample quantity, quota and transaction session are required');
+  }
+
+  const periodKey = `y${visitDate.getFullYear()}${String(visitDate.getMonth() + 1).padStart(2, '0')}`;
+  const usagePath = `sampleQuotaUsage.${periodKey}`;
+  const updatedDoctor = await Doctor.findOneAndUpdate(
+    {
+      _id: { $eq: doctorId },
+      $or: [
+        { [usagePath]: { $exists: false } },
+        { [usagePath]: { $lte: monthlyQuota - requestedQty } }
+      ]
+    },
+    { $inc: { [usagePath]: requestedQty } },
+    { new: true, session, runValidators: true }
+  );
+
+  if (!updatedDoctor) {
+    throw sampleError('SAMPLE_MONTHLY_QUOTA_EXCEEDED', 'The doctor monthly sample quota would be exceeded; no samples were consumed');
+  }
+
+  return {
+    doctorId: updatedDoctor._id,
+    month: periodKey,
+    usedQty: Number(updatedDoctor.sampleQuotaUsage?.get?.(periodKey) ?? updatedDoctor.sampleQuotaUsage?.[periodKey] ?? requestedQty),
+    monthlyQuota
+  };
+}
 
 async function resolveSourceWarehouse(warehouseId, session) {
   if (warehouseId) {
@@ -100,4 +135,4 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
   }
 }
 
-module.exports = { issueSamplesToMr, consumeSamplesFromMr };
+module.exports = { issueSamplesToMr, consumeSamplesFromMr, reserveDoctorMonthlySampleQuota };
