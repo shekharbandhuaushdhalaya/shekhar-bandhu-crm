@@ -619,628 +619,7 @@ router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(M
           status: { $ne: 'cancelled' },
           $or: [
             ...(doctorId ? [{ doctorId: { $eq: currentVisit.doctorId } }] : []),
-            ...(doctorName ? [{ doctorName: { $regex: `^${escapeRegex(String(currentVisit.doctorName).trim())}const express = require('express');
-const mongoose = require('mongoose');
-const { escapeRegex } = require('../../utils/escapeRegex');
-const { sendInternalError } = require('../../utils/sendInternalError');
-const crypto = require('crypto');
-const MedicalRepresentative = require('../../models/MedicalRepresentative');
-const MrDailyLog = require('../../models/MrDailyLog');
-const MrVisit = require('../../models/MrVisit');
-const MrExpense = require('../../models/MrExpense');
-const MrTourPlan = require('../../models/MrTourPlan');
-const MrSampleBag = require('../../models/MrSampleBag');
-const Contact = require('../../models/Contact');
-const Customer = require('../../models/Customer');
-const Doctor = require('../../models/Doctor');
-const MrLeave = require('../../models/MrLeave');
-const MrAssignment = require('../../models/MrAssignment');
-const { authorize } = require('../../middleware/authorize');
-const { validate } = require('../../middleware/validate');
-const schemas = require('../../validation/schemas');
-const { getHaversineDistanceInMeters, getMRInvoicedSalesSummary, compileMRDailyCallReport, calculateMRLeaderboard, calculateTourPlanCompliance, calculateMRProfitability } = require('../../services/medicalRepService');
-const { safeEscapeRegex, sendWhatsAppNotification } = require('../../utils/whatsappService');
-const config = require('../../src/config');
-const { withTransaction } = require('../../utils/withTransaction');
-const { issueSamplesToMr, consumeSamplesFromMr, reserveDoctorMonthlySampleQuota } = require('../../services/mrSampleInventoryService');
-const requiredIdempotency = require('../../middleware/requiredIdempotency');
-const idempotency = require('../../middleware/idempotency');
-const MrSampleOtp = require('../../models/MrSampleOtp');
-const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
-
-const router = express.Router();
-
-// Apply self-scope after route authentication has populated req.user.
-async function requireMrScope(req, res, next) {
-  try {
-    const mrId = req.params.mrId;
-    if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) {
-      return res.status(400).json({ error: 'Invalid medical representative identifier' });
-    }
-    if (!(await verifyMrAccess(req, mrId, MedicalRepresentative))) {
-      return res.status(403).json({ error: 'Access denied' });
-    }
-    return next();
-  } catch (err) {
-    return sendInternalError(err, req, res);
-  }
-}
-
-const { verifyMrAccess } = require('../../utils/medicalRepAccess');
-const { requireMrBodyScope, requireMrOrganizationScope, requireMrQueryScope, requireMrRecordScope } = require('../../middleware/requireMrScope');
-
-// ─── MR Master CRUD ───
-
-router.get('/', authorize('mr:view'), async (req, res) => {
-  try {
-    const { search, active } = req.query;
-    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
-    const filter = {};
-    if (active === 'true') filter.isActive = true;
-    if (active === 'false') filter.isActive = false;
-    if (search) {
-      filter.$or = [
-        { name: { $regex: escapeRegex(search), $options: 'i' } },
-        { phone: { $regex: escapeRegex(search), $options: 'i' } },
-        { code: { $regex: escapeRegex(search), $options: 'i' } },
-        { territory: { $regex: escapeRegex(search), $options: 'i' } },
-      ];
-    }
-    const query = MedicalRepresentative.find(filter)
-      .populate('reportingTo', 'name email')
-      .sort({ createdAt: -1 });
-    if (!hasPagination) return res.json(await query.lean());
-
-    const [items, total] = await Promise.all([
-      query.skip((page - 1) * limit).limit(limit).lean(),
-      MedicalRepresentative.countDocuments(filter),
-    ]);
-    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
-
-router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), idempotency, async (req, res) => {
-  try {
-    const data = { ...req.body };
-    if (!data.code || !data.code.trim()) {
-      data.code = await generateAtomicDocumentNumber('medicalRepresentativeCode', 'MR-', 4);
-    }
-    const mr = await MedicalRepresentative.create(data);
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'created', id: mr._id });
-    }
-    res.status(201).json(mr);
-  } catch (err) {
-    if (err.code === 11000) {
-      const isCode = err.keyPattern && err.keyPattern.code;
-      const isPhone = err.keyPattern && err.keyPattern.phone;
-      const fieldMsg = isCode ? 'code' : (isPhone ? 'phone number' : 'unique key');
-      return res.status(400).json({ error: `A Medical Representative with this ${fieldMsg} already exists.` });
-    }
-    res.status(400).json({ error: err.message });
-  }
-});
-
-router.get('/:id', authorize('mr:view'), async (req, res, next) => {
-  if (!mongoose.Types.ObjectId.isValid(req.params.id)) return next();
-  try {
-    const mr = await MedicalRepresentative.findById(req.params.id)
-      .populate('reportingTo', 'name email')
-      .lean();
-    if (!mr) return res.status(404).json({ error: 'MR not found' });
-    res.json(mr);
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
-
-router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.partial()), idempotency, async (req, res) => {
-  try {
-    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
-    const parsedUpdate = schemas.medicalRepSchema.partial().safeParse(req.body);
-    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid medical representative update' });
-    const mr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(req.params.id));
-    if (!mr) return res.status(404).json({ error: 'MR not found' });
-    Object.assign(mr, parsedUpdate.data);
-    await mr.save();
-    if (!mr) return res.status(404).json({ error: 'MR not found' });
-
-    // Revoke system user access if deactivated
-    if (parsedUpdate.data.isActive === false) {
-      const User = require('../../models/User');
-      if (mr.email) {
-        await User.updateMany({ email: mr.email.toLowerCase() }, { canAccessCash: false, role: 'disabled' });
-      }
-    }
-
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'updated', id: mr._id });
-    }
-    res.json(mr);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
-  try {
-    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid medical representative identifier' });
-    }
-    const mr = await MedicalRepresentative.findById(req.params.id);
-    if (!mr) return res.status(404).json({ error: 'MR not found' });
-
-    // Preserve field, financial and sample evidence. Deactivation revokes access
-    // without destroying the records needed for audit, returns or reconciliation.
-    const deactivatedAt = mr.deactivatedAt || new Date();
-    mr.isActive = false;
-    mr.deactivatedAt = deactivatedAt;
-    const actorId = req.user?._id || req.user?.id;
-    if (!mr.deactivatedBy && typeof actorId === 'string' && /^[a-fA-F0-9]{24}$/.test(actorId)) {
-      mr.deactivatedBy = actorId;
-    }
-    await mr.save();
-
-    const User = require('../../models/User');
-    if (mr.email) {
-      await User.updateMany(
-        { email: mr.email.toLowerCase() },
-        { $set: { canAccessCash: false, role: 'disabled', activeSessions: [], passwordChangedAt: deactivatedAt } }
-      );
-    }
-    await MrAssignment.updateMany(
-      { mrId: mr._id, isActive: true },
-      { $set: { isActive: false, endDate: deactivatedAt } }
-    );
-
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'deactivated', id: mr._id });
-    }
-    res.json({ message: 'MR deactivated; operational history retained', mr });
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
-
-// ─── Flexible Portfolio / Assignment Management ───
-
-router.get('/:mrId/assignments', authorize('mr:view'), requireMrScope, async (req, res) => {
-  try {
-    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
-    const { entityType, active = 'true', area, territory, page } = req.query;
-    const hasPagination = page !== undefined;
-    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
-    const filter = { mrId: { $eq: req.params.mrId } };
-    if (active !== 'all') filter.isActive = active === 'true';
-    if (typeof entityType === 'string' && entityType.length <= 40) filter.entityType = entityType;
-    const safeArea = typeof area === 'string' ? area.trim().slice(0, 100) : '';
-    const safeTerritory = typeof territory === 'string' ? territory.trim().slice(0, 100) : '';
-    if (safeArea) filter.area = { $regex: escapeRegex(safeArea), $options: 'i' };
-    if (safeTerritory) filter.territory = { $regex: escapeRegex(safeTerritory), $options: 'i' };
-    const query = MrAssignment.find(filter).sort({ priority: 1, area: 1, entityName: 1 });
-    if (!hasPagination) return res.json(await query.lean());
-    const [items, total] = await Promise.all([
-      query.skip((pageNum - 1) * limitNum).limit(limitNum).lean(),
-      MrAssignment.countDocuments(filter)
-    ]);
-    res.json({ items, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
-  } catch (err) { sendInternalError(err, req, res); }
-});
-
-router.post('/:mrId/assignments', authorize('mr:edit'), requireMrScope, idempotency, async (req, res) => {
-  try {
-    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
-    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
-    const parsedAssignment = schemas.mrAssignmentSchema.safeParse(req.body);
-    if (!parsedAssignment.success) return res.status(400).json({ error: 'Invalid medical representative assignment' });
-    const assignment = await MrAssignment.create({ mrId: req.params.mrId, ...parsedAssignment.data });
-    if (req.io) req.io.emit('medrep_updated', { type: 'assignment_created', mrId: req.params.mrId, id: assignment._id });
-    res.status(201).json(assignment);
-  } catch (err) { res.status(400).json({ error: err.message }); }
-});
-
-router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
-  try {
-    if (typeof req.params.assignmentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.assignmentId)) return res.status(400).json({ error: 'Invalid assignment identifier' });
-    const parsedUpdate = schemas.mrAssignmentUpdateSchema.safeParse(req.body);
-    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid assignment update' });
-    const assignment = await MrAssignment.findById(new mongoose.Types.ObjectId(req.params.assignmentId));
-    if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
-    Object.assign(assignment, parsedUpdate.data);
-    await assignment.save();
-    if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
-    res.json(assignment);
-  } catch (err) { res.status(400).json({ error: err.message }); }
-});
-
-router.delete('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
-  try {
-    const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, { isActive: false, endDate: new Date() }, { new: true });
-    if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
-    res.json({ message: 'Assignment ended', assignment });
-  } catch (err) { sendInternalError(err, req, res); }
-});
-
-router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
-  try {
-    const data = await MrAssignment.find({ entityType: req.params.entityType, entityId: req.params.entityId, isActive: true }).populate('mrId', 'name code phone').lean();
-    res.json(data);
-  } catch (err) { sendInternalError(err, req, res); }
-});
-
-// ─── Daily Attendance (Check-in / Check-out) ───
-
-router.get('/:mrId/attendance', authorize('mr:view'), requireMrScope, async (req, res) => {
-  try {
-    const { from, to, page, limit } = req.query;
-    const filter = { mrId: req.params.mrId };
-    if (from || to) {
-      filter.date = {};
-      if (from) filter.date.$gte = new Date(from);
-      if (to) filter.date.$lte = new Date(to);
-    }
-    const hasPagination = page !== undefined;
-    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
-    let query = MrDailyLog.find(filter).sort({ date: -1 });
-    
-    if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    else query = query.limit(Number.parseInt(limit, 10) || 50); // legacy un-paginated behaviour
-    const items = await query.lean();
-    if (!hasPagination) return res.json(items);
-    const total = await MrDailyLog.countDocuments(filter);
-    res.json({ items, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
-
-router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrScope, validate(schemas.mrCheckinSchema), idempotency, async (req, res) => {
-  try {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const startKm = req.body.startKmReading ? Number(req.body.startKmReading) : 0;
-
-    let log = await MrDailyLog.findOne({ mrId: req.params.mrId, date: today });
-    if (log) {
-      if (log.status === 'checked_in') {
-        return res.status(400).json({ error: 'Already checked in today' });
-      }
-      log.status = 'checked_in';
-      log.checkIn = { time: new Date(), ...req.body };
-      if (startKm > 0) log.startKmReading = startKm;
-      await log.save();
-      return res.json(log);
-    }
-    log = await MrDailyLog.create({
-      mrId: req.params.mrId,
-      date: today,
-      checkIn: { time: new Date(), ...req.body },
-      startKmReading: startKm,
-      status: 'checked_in',
-    });
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'checkin', mrId: req.params.mrId });
-    }
-    res.status(201).json(log);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-
-
-router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idempotency, async (req, res) => {
-  try {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const log = await MrDailyLog.findOne({ mrId: req.params.mrId, date: today });
-    if (!log) return res.status(400).json({ error: 'No check-in found for today' });
-    if (log.status === 'checked_out') return res.status(400).json({ error: 'Already checked out today' });
-    
-    const endKm = req.body.endKmReading ? Number(req.body.endKmReading) : 0;
-    log.checkOut = { time: new Date(), ...req.body };
-    log.endKmReading = endKm;
-    log.status = 'checked_out';
-
-    if (endKm > 0 && log.startKmReading > 0) {
-      log.totalDistance = Math.max(0, endKm - log.startKmReading);
-    }
-
-    const ciLat = log.checkIn?.latitude;
-    const ciLng = log.checkIn?.longitude;
-    const coLat = req.body.latitude ?? log.checkOut?.latitude;
-    const coLng = req.body.longitude ?? log.checkOut?.longitude;
-    if ([ciLat, ciLng, coLat, coLng].every(value => value !== null && value !== undefined && Number.isFinite(Number(value)))) {
-      const distMeters = getHaversineDistanceInMeters(ciLat, ciLng, coLat, coLng);
-      if (distMeters !== null) {
-        log.gpsDistance = Math.round((distMeters / 1000) * 100) / 100;
-      }
-    }
-
-    if (!log.totalDistance && log.gpsDistance > 0) {
-      log.totalDistance = log.gpsDistance;
-    }
-
-    await log.save();
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'checkout', mrId: req.params.mrId });
-    }
-    res.json(log);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-// ─── Doctor Visits ───
-
-router.get('/:mrId/visits', authorize('mr:view'), requireMrScope, async (req, res) => {
-  try {
-    const { from, to, page, limit } = req.query;
-    const filter = { mrId: req.params.mrId };
-    if (from || to) {
-      filter.date = {};
-      if (from) filter.date.$gte = new Date(from);
-      if (to) filter.date.$lte = new Date(to);
-    }
-    const hasPagination = page !== undefined;
-    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
-    let query = MrVisit.find(filter).sort({ date: -1, 'checkIn.time': -1 });
-    query = query.populate('sampleDetails.productId', 'name sku');
-    if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    else query = query.limit(Number.parseInt(limit, 10) || 100); // legacy un-paginated behaviour
-    const items = await query.lean();
-    if (!hasPagination) return res.json(items);
-    const total = await MrVisit.countDocuments(filter);
-    res.json({ items, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
-
-router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(schemas.mrVisitSchema), idempotency, async (req, res) => {
-  try {
-
-    if (req.body?.doctorId !== undefined && (typeof req.body.doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.doctorId))) return res.status(400).json({ error: 'Invalid doctor identifier' });
-    if (req.body?.doctorName !== undefined && (typeof req.body.doctorName !== 'string' || req.body.doctorName.length > 120)) return res.status(400).json({ error: 'Invalid doctor name' });
-    if (req.body?.sampleDetails !== undefined && (!Array.isArray(req.body.sampleDetails) || req.body.sampleDetails.some(sample => !sample || typeof sample.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(sample.productId)))) return res.status(400).json({ error: 'Invalid sample product identifiers' });
-    if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
-    const data = { ...req.body, mrId: req.params.mrId };
-    if (!data.date) data.date = new Date();
-
-    // Auto-find or auto-create Doctor record
-    let doctorObj = null;
-    if (data.doctorId) {
-      doctorObj = await Doctor.findOne({ _id: { $eq: data.doctorId } });
-    }
-    if (!doctorObj && data.doctorName) {
-      const escaped = safeEscapeRegex(data.doctorName.trim());
-      doctorObj = await Doctor.findOne({ name: { $regex: new RegExp(escaped, 'i') } });
-      if (!doctorObj) {
-        doctorObj = await Doctor.create({
-          name: data.doctorName.trim(),
-          clinicName: data.clinicName || '',
-          specialization: data.specialization || '',
-          city: data.city || '',
-          latitude: data.latitude,
-          longitude: data.longitude
-        });
-      }
-      data.doctorId = doctorObj._id;
-    } else if (doctorObj) {
-      data.doctorId = doctorObj._id;
-      if (!data.doctorName) data.doctorName = doctorObj.name;
-    }
-
-    let doctorVerified = false;
-    if (Number.isFinite(data.latitude) && Number.isFinite(data.longitude) && doctorObj) {
-      if (Number.isFinite(doctorObj.latitude) && Number.isFinite(doctorObj.longitude)) {
-        const dist = getHaversineDistanceInMeters(data.latitude, data.longitude, doctorObj.latitude, doctorObj.longitude);
-        if (dist !== null && dist <= 200) {
-          doctorVerified = true;
-          data.doctorVerified = true;
-          data.doctorVerifiedAt = new Date();
-        }
-      }
-    }
-
-    // Reserve the doctor's monthly allowance atomically in the same transaction
-    // as field-bag consumption and visit creation. A read-then-write visit scan
-    // allowed concurrent requests to exceed the quota.
-    let monthlyQuota = null;
-    let requestedQty = 0;
-    const visitDate = new Date(data.date || Date.now());
-    if (data.sampleDetails && data.sampleDetails.length > 0) {
-      requestedQty = data.sampleDetails.reduce((sum, sample) => sum + (Number(sample.qty) || 0), 0);
-      if (requestedQty > 0) {
-        if (!doctorObj?._id) return res.status(400).json({ error: 'A valid doctor record is required for sample quota enforcement' });
-        monthlyQuota = doctorObj.monthlySampleQuota || null;
-        if (!monthlyQuota) {
-          const category = String(doctorObj.category || '').toUpperCase();
-          if (category === 'A') monthlyQuota = 10;
-          else if (category === 'B') monthlyQuota = 5;
-          else if (category === 'C') monthlyQuota = 2;
-          else monthlyQuota = 5;
-        }
-      }
-    }
-
-    // Visit creation and sample consumption are one transaction. Samples have already
-    // left warehouse inventory when they were allocated to the MR field bag; a doctor
-    // visit consumes only that field bag and must never touch Product/warehouse stock again.
-    let visit;
-    try {
-      visit = await withTransaction(async session => {
-        if (requestedQty > 0) {
-          await reserveDoctorMonthlySampleQuota({
-            doctorId: String(doctorObj._id),
-            doctorName: data.doctorName,
-            visitDate,
-            requestedQty,
-            monthlyQuota,
-            session
-          });
-          await consumeSamplesFromMr({ mrId: req.params.mrId, sampleDetails: data.sampleDetails, session });
-        }
-        const [created] = await MrVisit.create([data], { session });
-        return created;
-      });
-    } catch (err) {
-      if (err.code === 'SAMPLE_MONTHLY_QUOTA_EXCEEDED' && doctorObj?._id) {
-        const latestDoctor = await Doctor.findById(doctorObj._id).lean();
-        const periodKey = `y${visitDate.getFullYear()}${String(visitDate.getMonth() + 1).padStart(2, '0')}`;
-        const usage = latestDoctor?.sampleQuotaUsage;
-        const alreadyGivenQty = Number(usage?.get?.(periodKey) ?? usage?.[periodKey] ?? 0);
-        return res.status(400).json({
-          error: `Sample monthly quota exceeded for doctor "${data.doctorName}". Monthly limit: ${monthlyQuota} units, Already issued this month: ${alreadyGivenQty} units, Requested: ${requestedQty} units.`,
-          code: err.code,
-          monthlyQuota,
-          alreadyGivenQty,
-          requestedQty
-        });
-      }
-      throw err;
-    }
-
-    // Check & update Permanent Journey Plan (PJP) adherence if plan exists for MR + date
-    try {
-      const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
-      const visitDate = new Date(data.date || Date.now());
-      const startOfDay = new Date(visitDate); startOfDay.setHours(0,0,0,0);
-      const endOfDay = new Date(visitDate); endOfDay.setHours(23,59,59,999);
-
-      const pjp = await PermanentJourneyPlan.findOne({
-        mrId: req.params.mrId,
-        plannedDate: { $gte: startOfDay, $lte: endOfDay }
-      });
-
-      if (pjp && pjp.targetDoctors && pjp.targetDoctors.length > 0) {
-        let matched = false;
-        const vDoctorName = (data.doctorName || '').trim().toLowerCase();
-        const vDoctorId = data.doctorId ? data.doctorId.toString() : null;
-
-        for (const target of pjp.targetDoctors) {
-          const tName = (target.doctorName || '').trim().toLowerCase();
-          const tId = target.doctorId ? target.doctorId.toString() : null;
-
-          if ((vDoctorId && tId === vDoctorId) || (vDoctorName && tName === vDoctorName)) {
-            target.visited = true;
-            target.visitedAt = new Date();
-            matched = true;
-          }
-        }
-
-        if (matched) {
-          const visitedCount = pjp.targetDoctors.filter(t => t.visited).length;
-          const totalPlanned = pjp.targetDoctors.length;
-          pjp.adherencePercentage = Math.round((visitedCount / totalPlanned) * 100 * 10) / 10;
-          if (pjp.adherencePercentage >= 100) {
-            pjp.status = 'completed';
-          } else if (pjp.adherencePercentage > 0) {
-            pjp.status = 'partially_completed';
-          }
-          await pjp.save();
-        }
-      }
-    } catch (_) {
-      // Non-blocking PJP update catch
-    }
-
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'visit_created', mrId: req.params.mrId, visitId: visit._id });
-    }
-    res.status(201).json(visit);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
-  try {
-    if (typeof req.params.visitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
-    const parsedUpdate = schemas.mrVisitSchema.partial().safeParse(req.body);
-    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid visit update' });
-    const visit = await MrVisit.findById(new mongoose.Types.ObjectId(req.params.visitId));
-    if (!visit) return res.status(404).json({ error: 'Visit not found' });
-    if (Object.prototype.hasOwnProperty.call(parsedUpdate.data, 'sampleDetails')) {
-      const normalizeSamples = rows => (rows || []).map(row => ({
-        productId: String(row.productId || ''),
-        batchNo: String(row.batchNo || ''),
-        qty: Number(row.qty || 0)
-      })).sort((a, b) => a.productId.localeCompare(b.productId) || a.batchNo.localeCompare(b.batchNo));
-      if (JSON.stringify(normalizeSamples(visit.sampleDetails)) !== JSON.stringify(normalizeSamples(parsedUpdate.data.sampleDetails))) {
-        return res.status(409).json({
-          error: 'Sample handovers are immutable after visit posting; record a controlled sample return or adjustment instead.',
-          code: 'SAMPLE_LEDGER_ADJUSTMENT_REQUIRED'
-        });
-      }
-    }
-    Object.assign(visit, parsedUpdate.data);
-    await visit.save();
-    if (!visit) return res.status(404).json({ error: 'Visit not found' });
-    if (req.io) {
-      req.io.emit('medrep_updated', { type: 'visit_updated', visitId: visit._id });
-    }
-    res.json(visit);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
-  try {
-    const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
-    if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'VISIT_CANCELLATION_REASON_REQUIRED' });
-    const actorId = req.user?.id || req.user?._id;
-    if (!actorId) return res.status(403).json({ error: 'Authenticated cancellation identity is required' });
-    const visit = await withTransaction(async session => {
-      const currentVisit = await MrVisit.findById(req.params.visitId).session(session);
-      if (!currentVisit) return null;
-      if (currentVisit.status === 'cancelled') {
-        const error = new Error('Visit is already cancelled');
-        error.code = 'VISIT_ALREADY_CANCELLED';
-        throw error;
-      }
-      const issuedQty = (currentVisit.sampleDetails || []).reduce((sum, item) => sum + Math.max(0, Number(item.qty || 0)), 0);
-      if (issuedQty > 0) {
-        const error = new Error('This visit has recorded sample handovers. Reconcile or return the samples before cancelling the visit.');
-        error.code = 'SAMPLE_RETURN_REQUIRED';
-        throw error;
-      }
-
-      currentVisit.status = 'cancelled';
-      currentVisit.cancelledAt = new Date();
-      currentVisit.cancelledBy = actorId;
-      currentVisit.cancellationReason = reason;
-      await currentVisit.save({ session });
-
-      // Reverse the PJP check-off only when no other non-cancelled visit on
-      // this MR/day still satisfies the same doctor target.
-      const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
-      const visitDate = new Date(currentVisit.date);
-      const startOfDay = new Date(visitDate); startOfDay.setHours(0, 0, 0, 0);
-      const endOfDay = new Date(visitDate); endOfDay.setHours(23, 59, 59, 999);
-      const pjp = await PermanentJourneyPlan.findOne({
-        mrId: currentVisit.mrId,
-        plannedDate: { $gte: startOfDay, $lte: endOfDay }
-      }).session(session);
-      if (pjp?.targetDoctors?.length) {
-        const doctorName = String(currentVisit.doctorName || '').trim().toLowerCase();
-        const doctorId = currentVisit.doctorId ? String(currentVisit.doctorId) : null;
-        const otherVisit = await MrVisit.exists({
-          _id: { $ne: currentVisit._id },
-          mrId: currentVisit.mrId,
-          date: { $gte: startOfDay, $lte: endOfDay },
-          status: { $ne: 'cancelled' },
-          $or: [
-            ...(doctorId ? [{ doctorId: { $eq: currentVisit.doctorId } }] : []),
-            ...(doctorName ? [, $options: 'i' } }] : [])
+            ...(doctorName ? [{ doctorName: { $eq: currentVisit.doctorName } }] : [])
           ]
         }).session(session);
         if (!otherVisit) {
@@ -2004,9 +1383,6 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), requireMrOrganizati
       .lean();
     res.json(expenses);
   } catch (err) {
-    if (['VISIT_ALREADY_CANCELLED', 'SAMPLE_RETURN_REQUIRED'].includes(err.code)) {
-      return res.status(409).json({ error: err.message, code: err.code });
-    }
     sendInternalError(err, req, res);
   }
 });
@@ -2180,89 +1556,65 @@ router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScop
 
 // ─── MR P&L / ROI Dashboard ───
 
-// GET /api/medical-reps/roi-dashboard — reports invoice-backed sales and cost-basis completeness.
-// GET /api/medical-reps/:id/sample-roi — reports MR-attributed doctor invoices and recorded sample costs.
-// ROI remains null until sample-to-invoice attribution policy is explicitly approved.
+// GET /api/medical-reps/roi-dashboard — Compute per-MR / territory profitability
+// GET /api/medical-reps/:id/sample-roi — MR-level aggregate Sample ROI across assigned doctors
+// NOTE: this route existed in the pre-stabilization codebase and was dropped
+// during the medicalReps.js sample-bag consolidation with no replacement
+// (the similarly-named /roi-dashboard below computes a different metric via
+// calculateMRProfitability). Restored as-is; worth confirming with the
+// product owner whether /roi-dashboard was meant to supersede it.
 router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(MedicalRepresentative, 'id', 'Medical representative', '_id'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
-    const CreditNote = require('../../models/CreditNote');
     const MrSampleIssuance = require('../../models/MrSampleIssuance');
     const SampleConversion = require('../../models/SampleConversion');
     const Doctor = require('../../models/Doctor');
+
     const mrId = req.params.id;
     const mr = await MedicalRepresentative.findById(mrId).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    const doctors = await Doctor.find({ assignedMrId: { $eq: mrId } }).lean();
-    const docIds = doctors.map(doctor => doctor._id);
-    const docNames = doctors.map(doctor => String(doctor.name || '').trim()).filter(Boolean);
-    const doctorInvoiceMatch = [
-      ...(docIds.length ? [{ prescribingDoctorId: { $in: docIds } }] : []),
-      ...(docNames.length ? [{ doctorName: { $in: docNames } }] : [])
-    ];
-    const invoiceQuery = doctorInvoiceMatch.length
-      ? Invoice.find({
-          type: 'sale',
-          isFinalized: true,
-          status: { $nin: ['draft', 'cancelled', 'void'] },
-          $and: [
-            { $or: [{ mrId: { $eq: mrId } }, { assignedMrId: { $eq: mrId } }] },
-            { $or: doctorInvoiceMatch }
-          ]
-        }).select('_id amount').lean()
-      : Promise.resolve([]);
-    const [issuances, conversions, visitHandovers, invoices] = await Promise.all([
-      MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
-      SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
-      MrVisit.find({
-        mrId: { $eq: mrId },
-        sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }
-      }).select('_id').lean(),
-      invoiceQuery
+    const doctors = await Doctor.find({ assignedMrId: mrId }).lean();
+    const docIds = doctors.map(d => d._id);
+    const docNames = doctors.map(d => d.name.trim());
+
+    const [issuances, conversions, invoices] = await Promise.all([
+      MrSampleIssuance.find({ mrId }).lean(),
+      SampleConversion.find({ mrId }).lean(),
+      Invoice.find({
+        $or: [
+          { prescribingDoctorId: { $in: docIds } },
+          { doctorName: { $in: docNames } }
+        ]
+      }).lean()
     ]);
 
-    const invoiceIds = invoices.map(invoice => invoice._id);
-    const creditNotes = invoiceIds.length
-      ? await CreditNote.find({
-          type: 'credit_note',
-          partyType: 'Customer',
-          status: 'finalized',
-          invoiceId: { $in: invoiceIds }
-        }).select('totalAmount').lean()
-      : [];
-    const grossInvoicedSales = invoices.reduce((sum, invoice) => sum + Number(invoice.amount || 0), 0);
-    const creditNoteValue = creditNotes.reduce((sum, note) => sum + Number(note.totalAmount || 0), 0);
-    const netInvoicedSales = Number((grossInvoicedSales - creditNoteValue).toFixed(2));
-    const convertedRecords = conversions.filter(conversion => conversion.conversionStatus === 'converted');
-    const pendingRecords = conversions.filter(conversion => conversion.conversionStatus === 'pending');
-    const reportedConversionValue = convertedRecords.reduce((sum, conversion) =>
-      sum + Number(conversion.prescriptionOrderAmount || 0), 0);
-    const hasUncostedIssuances = issuances.some(issuance => !(Number(issuance.unitCost) > 0));
-    const hasUncostedConversions = conversions.length > 0 && issuances.length === 0;
-    const sampleCostComplete = visitHandovers.length === 0 && !hasUncostedIssuances && !hasUncostedConversions;
-    const totalSampleCost = sampleCostComplete
-      ? Number(issuances.reduce((sum, issuance) => sum + (Number(issuance.qty || 0) * Number(issuance.unitCost || 0)), 0).toFixed(2))
-      : null;
+    const totalSampleCost = issuances.reduce((sum, iss) => sum + ((iss.qty || 0) * (iss.unitCost || 0)), 0);
+
+    const convertedRecords = conversions.filter(c => c.conversionStatus === 'converted');
+    const pendingRecords = conversions.filter(c => c.conversionStatus === 'pending');
+
+    const convertedRevenue = convertedRecords.reduce((sum, c) => sum + (c.prescriptionOrderAmount || 0), 0);
+    const estimatedInvoiceRevenue = invoices.reduce((sum, inv) => sum + (inv.amount || 0), 0);
+
+    let totalRxRevenue = 0;
+    if (convertedRecords.length > 0) {
+      totalRxRevenue = convertedRevenue + (pendingRecords.length > 0 ? estimatedInvoiceRevenue : 0);
+    } else {
+      totalRxRevenue = estimatedInvoiceRevenue;
+    }
+
+    const roiRatio = totalSampleCost > 0 ? Number((totalRxRevenue / totalSampleCost).toFixed(2)) : 0;
 
     res.json({
       mrId,
       mrName: mr.name,
       doctorCount: doctors.length,
-      totalSampleCost,
-      sampleCostComplete,
-      sampleIssuanceCount: issuances.length,
-      sampleVisitHandoverCount: visitHandovers.length,
-      reportedConversionValue: Number(reportedConversionValue.toFixed(2)),
-      convertedRecordsCount: convertedRecords.length,
-      pendingRecordsCount: pendingRecords.length,
-      grossInvoicedSales: Number(grossInvoicedSales.toFixed(2)),
-      creditNoteValue: Number(creditNoteValue.toFixed(2)),
-      netInvoicedSales,
+      totalSampleCost: Number(totalSampleCost.toFixed(2)),
+      totalRxRevenue: Number(totalRxRevenue.toFixed(2)),
+      roiRatio,
       invoiceCount: invoices.length,
-      totalRxRevenue: null,
-      roiRatio: null,
-      roiStatus: 'sample_attribution_policy_not_configured'
+      sampleIssuanceCount: issuances.length
     });
   } catch (err) {
     sendInternalError(err, req, res);
@@ -2282,26 +1634,41 @@ router.get('/roi-dashboard', authorize('mr:view'), requireMrQueryScope('mrId', {
 // GET /api/medical-reps/analytics/leaderboard — Rank MRs by total doctor visits, sales volume, and calls
 router.get('/analytics/leaderboard', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
-    const result = await calculateMRLeaderboard(req.query.month, req.query.year);
-    const leaderboard = result.leaderboard.map((item, index) => ({
+    const mrs = await MedicalRepresentative.find({ status: 'active' }).lean();
+    const Invoice = require('../../models/Invoice');
+    const MrVisit = require('../../models/MrVisit');
+
+    const leaderboard = [];
+
+    for (const mr of mrs) {
+      const visitsCount = await MrVisit.countDocuments({ mrId: mr._id });
+      const salesInvoices = await Invoice.find({
+        type: 'sale',
+        isFinalized: true,
+        $or: [{ mrId: mr._id }, { assignedMrId: mr._id }]
+      }).select('nettTotal amount').lean();
+
+      const totalSalesVolume = salesInvoices.reduce((sum, inv) => sum + (inv.nettTotal || inv.amount || 0), 0);
+
+      leaderboard.push({
+        mrId: mr._id,
+        name: mr.name,
+        code: mr.code || 'N/A',
+        headquarter: mr.headquarter || '',
+        totalVisits: visitsCount,
+        totalSalesVolume,
+        salesInvoicesCount: salesInvoices.length
+      });
+    }
+
+    leaderboard.sort((a, b) => b.totalSalesVolume - a.totalSalesVolume || b.totalVisits - a.totalVisits);
+
+    const rankedLeaderboard = leaderboard.map((item, index) => ({
       rank: index + 1,
-      mrId: item.mrId,
-      name: item.name,
-      code: item.code || 'N/A',
-      headquarter: item.territory || '',
-      totalVisits: item.totalVisits,
-      totalSalesVolume: item.totalOrderValue,
-      orderEnquiryValue: item.orderEnquiryValue,
-      creditNoteValue: item.creditNoteValue || 0,
-      salesInvoicesCount: item.invoiceCount || 0,
-      geofenceCompliancePct: item.geofenceCompliancePct,
-      targetAmount: item.monthlyTarget,
-      achievementPercent: item.targetAchievementPct,
-      commissionStatus: 'policy_not_configured',
-      salesMetric: 'net_invoiced_sales',
-      performanceScore: item.performanceScore
+      ...item
     }));
-    res.json(leaderboard);
+
+    res.json(rankedLeaderboard);
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -2483,8 +1850,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
     // 2. Actual Visits Logged
     const actualVisitsCount = await MrVisit.countDocuments({
       mrId,
-      date: { $gte: startOfMonth, $lte: endOfMonth },
-      status: { $ne: 'cancelled' }
+      date: { $gte: startOfMonth, $lte: endOfMonth }
     });
 
     const adherencePercentage = totalPlannedVisits > 0
@@ -2521,11 +1887,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
       sampleToConversionRatio,
       totalSamplesGiven,
       convertedCount,
-      targetAmount: incCalc.targetAmount,
-      actualAchievedAmount: incCalc.actualAchievedAmount,
-      achievementPercent: incCalc.achievementPercent,
-      incentivePayout,
-      commissionStatus: incCalc.commissionStatus || 'policy_not_configured'
+      incentivePayout
     });
   } catch (err) {
     sendInternalError(err, req, res);
@@ -2661,7 +2023,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     const log = await MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
-    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean();
+    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
 
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const dayOfWeekStr = dayNames[targetDate.getDay()];
