@@ -22,7 +22,7 @@
 | Phase | Business outcome | Scope | Current status |
 |---|---|---|---|
 | 1 — Business Operations Foundation | Reliable daily business operations | CRM, MR field operations, sales, procurement, inventory, dispatch, finance, tenancy and operational controls | In progress — core MR access/quota and ledger-reporting safeguards hardened; sample returns, financial reversals, cross-domain scenario verification and staging acceptance remain |
-| 2 — Manufacturing, Quality and Traceability | Controlled, traceable medicine lifecycle | BOM, planning, raw materials, BMR, QC/QA, CAPA, equipment, training, batch QR, release, recall and regulatory records | Partially implemented — QR traceability exists; full lifecycle validation remains |
+| 2 — Manufacturing, Quality and Traceability | Controlled, traceable medicine lifecycle | BOM, planning, raw materials, BMR, QC/QA, CAPA, equipment, training, batch QR, release, recall and regulatory records | Partially implemented — BMR QR label now issues after independent QC signoff while public verification remains blocked until separate market release; full lifecycle validation remains |
 | 3 — Intelligence, Automation and Production Readiness | Measurable, supportable and production-ready business platform | Analytics, profitability, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | Later phase — some infrastructure/security foundations already exist |
 
 ---
@@ -101,9 +101,9 @@
 - Prevent failed, quarantined or unreleased batches from becoming saleable or dispatchable.
 
 ### 4. Batch QR and end-to-end traceability
-- Preserve the existing firm-and-batch-scoped QR implementation and BMR label printing.
-- Verify issuance only after required QC and independent market-release gates.
-- Test printed labels, token/hash handling, consumer-field allowlists and cross-firm isolation.
+- Generate the firm-and-batch-scoped QR label in the BMR after independent QC signoff; retry deterministic issuance when the BMR is reopened or reprinted.
+- Keep public verification separate: a QC-approved but unreleased batch scans as `NOT_RELEASED`; only independent market release changes the scan to `VERIFIED`.
+- Test printed labels, token/hash handling, consumer-field allowlists, recalled/expired/revoked outcomes and cross-firm isolation.
 - Validate public scans for valid, unknown, expired, recalled, revoked and superseded batches.
 - Link batch genealogy to raw-material lots, production records, finished stock, dispatch and customer destinations.
 - Support recall initiation, affected-stock blocking, customer/dispatch identification and closure evidence.
