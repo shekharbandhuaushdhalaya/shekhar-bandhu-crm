@@ -9,9 +9,95 @@ const Recall = require('../models/Recall');
 const MrSampleReturn = require('../models/MrSampleReturn');
 const User = require('../models/User');
 const UserFirm = require('../models/UserFirm');
+const MrSampleIssuance = require('../models/MrSampleIssuance');
 const { withTransaction } = require('../utils/withTransaction');
 
 function sampleError(code, message) { const e = new Error(message); e.code = code; return e; }
+
+function getInventoryEntryUnitCostPerBox(entry) {
+  const rate = Number(entry?.purchaseRate);
+  const packing = Number(entry?.packing);
+  if (!Number.isFinite(rate) || rate <= 0) return null;
+  if (entry.purchaseRateBasis === 'per_box') return rate;
+  if (entry.purchaseRateBasis === 'per_piece' && Number.isFinite(packing) && packing > 0) return rate * packing;
+  return null;
+}
+
+function mergeBagUnitCost({ previousQty, previousUnitCostPerBox, previousCostStatus, incomingQty, incomingUnitCostPerBox }) {
+  const oldQty = Number(previousQty || 0);
+  const addQty = Number(incomingQty || 0);
+  const incomingCost = Number(incomingUnitCostPerBox || 0);
+  if (!Number.isInteger(addQty) || addQty < 1) return { unitCostPerBox: 0, costStatus: 'missing' };
+  if (oldQty <= 0) {
+    return incomingCost > 0
+      ? { unitCostPerBox: incomingCost, costStatus: 'verified' }
+      : { unitCostPerBox: 0, costStatus: 'missing' };
+  }
+  if (previousCostStatus === 'verified' && Number(previousUnitCostPerBox) > 0 && incomingCost > 0) {
+    return {
+      unitCostPerBox: Number(((oldQty * Number(previousUnitCostPerBox) + addQty * incomingCost) / (oldQty + addQty)).toFixed(6)),
+      costStatus: 'verified'
+    };
+  }
+  return { unitCostPerBox: 0, costStatus: 'missing' };
+}
+
+function calculateWeightedSampleCost(allocations) {
+  if (!Array.isArray(allocations) || allocations.length === 0 ||
+      allocations.some(item => item.costStatus !== 'verified' || !Number.isFinite(Number(item.unitCostPerBox)) || Number(item.unitCostPerBox) <= 0 ||
+        !Number.isInteger(Number(item.qty)) || Number(item.qty) < 1)) {
+    return { unitCost: 0, costStatus: 'missing' };
+  }
+  const totalQty = allocations.reduce((sum, item) => sum + Number(item.qty), 0);
+  if (!totalQty) return { unitCost: 0, costStatus: 'missing' };
+  const totalCost = allocations.reduce((sum, item) => sum + (Number(item.qty) * Number(item.unitCostPerBox)), 0);
+  return { unitCost: Number((totalCost / totalQty).toFixed(6)), costStatus: 'verified' };
+}
+
+async function recordMrSampleIssuances({ mrId, doctorId, visitId = null, date = new Date(), allocations, session }) {
+  const isObjectId = value => typeof value === 'string' && /^[a-fA-F0-9]{24}$/.test(value);
+  if (!isObjectId(String(mrId)) || !isObjectId(String(doctorId)) ||
+      (visitId !== null && !isObjectId(String(visitId))) ||
+      !(date instanceof Date) || Number.isNaN(date.getTime()) ||
+      !Array.isArray(allocations) || allocations.length === 0 || !session) {
+    throw sampleError('INVALID_SAMPLE_ISSUANCE_COST_RECORD', 'Valid MR, doctor, optional visit, date, batch allocations and transaction are required');
+  }
+  const groups = new Map();
+  for (const item of allocations) {
+    if (!isObjectId(String(item?.productId)) || typeof item?.batchNo !== 'string' ||
+        !Number.isInteger(Number(item?.qty)) || Number(item.qty) < 1) {
+      throw sampleError('INVALID_SAMPLE_ISSUANCE_COST_LINE', 'Every sample cost allocation requires a valid product, batch and positive whole-unit quantity');
+    }
+    const productId = String(item.productId);
+    if (!groups.has(productId)) groups.set(productId, []);
+    groups.get(productId).push(item);
+  }
+  const records = [];
+  for (const [productId, productAllocations] of groups) {
+    const qty = productAllocations.reduce((sum, item) => sum + Number(item.qty), 0);
+    const cost = calculateWeightedSampleCost(productAllocations);
+    const batchAllocations = productAllocations.map(item => ({
+      batchNo: item.batchNo,
+      qty: Number(item.qty),
+      unitCostPerBox: item.costStatus === 'verified' ? Number(item.unitCostPerBox) : 0,
+      costStatus: item.costStatus === 'verified' ? 'verified' : 'missing'
+    }));
+    const [record] = await MrSampleIssuance.create([{
+      mrId,
+      doctorId,
+      visitId,
+      productId,
+      qty,
+      unitCost: cost.unitCost,
+      costStatus: cost.costStatus,
+      batchAllocations,
+      date
+    }], { session });
+    records.push(record);
+  }
+  return records;
+}
+
 
 async function reserveDoctorMonthlySampleQuota({ doctorId, doctorName = '', visitDate, requestedQty, monthlyQuota, session }) {
   if (typeof doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(doctorId) ||
@@ -143,7 +229,18 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
         await entry.save({ session });
         let bag = await MrSampleBag.findOne({ mrId, productId: product._id, batchNo: entry.batchNo || '' }).session(session);
         if (!bag) bag = new MrSampleBag({ mrId, productId: product._id, batchNo: entry.batchNo || '', qty: 0 });
-        bag.qty = Number(bag.qty || 0) + take;
+        const previousQty = Number(bag.qty || 0);
+        const incomingUnitCost = getInventoryEntryUnitCostPerBox(entry);
+        const mergedCost = mergeBagUnitCost({
+          previousQty,
+          previousUnitCostPerBox: bag.unitCostPerBox,
+          previousCostStatus: bag.costStatus,
+          incomingQty: take,
+          incomingUnitCostPerBox: incomingUnitCost
+        });
+        bag.unitCostPerBox = mergedCost.unitCostPerBox;
+        bag.costStatus = mergedCost.costStatus;
+        bag.qty = previousQty + take;
         bag.expiryDate = entry.expiryDate || bag.expiryDate || null;
         bag.allocatedBy = actorId || null;
         bag.allocatedAt = new Date();
@@ -154,6 +251,8 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
           reference: `MR-SAMPLE:${mrId}`, movementKey: `mr-sample:${mrId}:${product._id}:${entry._id}:${Date.now()}:${idx}`,
           note: `Sample transfer to MR field bag`, createdBy: actorName,
           packing: entry.packing || 1, batchNo: entry.batchNo || '',
+          unitCostPerBox: incomingUnitCost || 0,
+          costStatus: incomingUnitCost ? 'verified' : 'missing'
         }], { session });
         results.push(bag);
         remaining -= take;
@@ -211,13 +310,20 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
         throw sampleError('MR_SAMPLE_STOCK_QUANTITY_INVALID', 'Fractional MR field-bag stock must be reconciled before doctor handover');
       }
       const take = Math.min(remaining, bagQty);
-      bag.qty = bagQty - take;
-      await bag.save({ session });
+      const costStatus = bag.costStatus === 'verified' && Number(bag.unitCostPerBox) > 0 ? 'verified' : 'missing';
       allocations.push({
         productId: String(sample.productId),
         batchNo: bag.batchNo || '',
-        qty: take
+        qty: take,
+        unitCostPerBox: costStatus === 'verified' ? Number(bag.unitCostPerBox) : 0,
+        costStatus
       });
+      bag.qty = bagQty - take;
+      if (bag.qty <= 0) {
+        bag.unitCostPerBox = 0;
+        bag.costStatus = 'missing';
+      }
+      await bag.save({ session });
       remaining -= take;
     }
   }
@@ -259,11 +365,20 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
     if (!updatedBag) {
       throw sampleError('MR_SAMPLE_RETURN_STOCK_CONFLICT', 'Returned quantity exceeds the available batch-specific MR field-bag balance');
     }
+    const returnedUnitCostPerBox = updatedBag.costStatus === 'verified' ? Number(updatedBag.unitCostPerBox || 0) : 0;
+    const returnedCostStatus = updatedBag.costStatus === 'verified' && returnedUnitCostPerBox > 0 ? 'verified' : 'missing';
+    if (Number(updatedBag.qty || 0) <= 0) {
+      updatedBag.unitCostPerBox = 0;
+      updatedBag.costStatus = 'missing';
+      await updatedBag.save({ session });
+    }
     persistedItems.push({
       productId: item.productId,
       batchNo: item.batchNo.trim(),
       qty: Number(item.qty),
       expiryDate: updatedBag.expiryDate || null,
+      unitCostPerBox: returnedUnitCostPerBox,
+      costStatus: returnedCostStatus,
       condition: item.condition,
       notes: item.notes || ''
     });
@@ -332,4 +447,4 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
   return disposed;
 }
 
-module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn };
+module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn, getInventoryEntryUnitCostPerBox, mergeBagUnitCost, calculateWeightedSampleCost, recordMrSampleIssuances };
