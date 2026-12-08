@@ -217,5 +217,5 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 5. Complete Phase 2 staging manufacturing rehearsal and quality-owner review.
 6. Begin Phase 3 with metric definitions and ledger-backed analytics, then finish automation, performance, recovery and deployment evidence.
 
-**Current master phase:** Phase 1 — Business Process Integrity. Source-lot traceability safeguards are being implemented; CI and remaining exit criteria are still pending.  
-**Current status:** In progress. Existing module availability is not treated as proof of end-to-end completion.
+**Current master phase:** Phase 1 — Business Process Integrity. Engineering CI is green on `60710bc328fb4e4c208dc46037d0132ec89654f0` (backend lint/Jest, frontend typecheck/unit tests/web export, CodeQL, dependency audits and Gitleaks).  
+**Current status:** Engineering implementation is substantially complete; Phase 1 is not operationally signed off until the remaining finance-owner decisions, legacy-data reconciliation, field/mobile and staging rehearsals, integration settlement tests, and recovery/restore evidence are recorded. Existing module availability or green CI alone is not treated as proof of end-to-end completion.
