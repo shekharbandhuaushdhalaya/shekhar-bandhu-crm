@@ -9,6 +9,7 @@ jest.mock('../models/CreditNote');
 // mrSampleInventoryService.consumeSamplesFromMr (see routes/crm/medicalReps.js).
 jest.mock('../models/MrSampleBag');
 jest.mock('../services/mrSampleInventoryService');
+jest.mock('../middleware/requiredIdempotency', () => (req, res, next) => next());
 jest.mock('../utils/withTransaction', () => ({
   withTransaction: jest.fn(work => work({ id: 'transaction-session' })),
 }));
