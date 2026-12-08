@@ -10,7 +10,18 @@ const mrSampleReturnSchema = new mongoose.Schema({
   reason: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
   // Every returned unit is held outside saleable warehouse stock until an
   // authorised quality disposition workflow accepts or rejects it.
-  status: { type: String, enum: ['quarantined'], default: 'quarantined' },
+  status: { type: String, enum: ['quarantined', 'disposed'], default: 'quarantined' },
+  disposition: {
+    outcome: { type: String, enum: ['destroyed'] },
+    method: { type: String, enum: ['incineration', 'authorized_waste_contractor', 'other'] },
+    reason: { type: String, trim: true, minlength: 10, maxlength: 1000 },
+    evidenceRef: { type: String, trim: true, maxlength: 500 },
+    disposedAt: { type: Date },
+    disposedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    disposedByName: { type: String, trim: true, maxlength: 150 },
+    witnessedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    witnessedByName: { type: String, trim: true, maxlength: 150 }
+  },
   items: [{
     productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
     batchNo: { type: String, required: true, trim: true },
