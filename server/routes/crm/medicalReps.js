@@ -459,6 +459,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
         if (requestedQty > 0) {
           await reserveDoctorMonthlySampleQuota({
             doctorId: String(doctorObj._id),
+            doctorName: data.doctorName,
             visitDate,
             requestedQty,
             monthlyQuota,
