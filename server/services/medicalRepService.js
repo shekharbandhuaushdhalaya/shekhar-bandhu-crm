@@ -377,11 +377,14 @@ async function calculateTourPlanCompliance(mrId, month, year) {
  */
 async function calculateMRProfitability(mrId, month, year) {
   const now = new Date();
-  const qMonth = month || (now.getMonth() + 1).toString().padStart(2, '0');
-  const qYear = parseInt(year, 10) || now.getFullYear();
+  const qMonth = String(month || (now.getMonth() + 1).toString().padStart(2, '0')).padStart(2, '0');
+  const qYear = Number.parseInt(year, 10) || now.getFullYear();
 
-  const startOfMonth = new Date(qYear, parseInt(qMonth, 10) - 1, 1);
-  const endOfMonth = new Date(qYear, parseInt(qMonth, 10), 0, 23, 59, 59, 999);
+  if (!/^(0[1-9]|1[0-2])$/.test(qMonth) || !Number.isInteger(qYear) || qYear < 2000 || qYear > 2199) {
+    throw new Error('Invalid MR profitability month or year');
+  }
+  const startOfMonth = new Date(qYear, Number.parseInt(qMonth, 10) - 1, 1);
+  const endOfMonth = new Date(qYear, Number.parseInt(qMonth, 10), 0, 23, 59, 59, 999);
 
   if (mrId !== undefined && mrId !== null && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) throw new Error('Invalid medical representative identifier');
   const mrs = mrId
