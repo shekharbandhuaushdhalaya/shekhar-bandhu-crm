@@ -15,11 +15,12 @@ const router = express.Router();
 // GET /api/customers — List customers with optional search filter
 router.get('/', authorize('customer:view'), async (req, res) => {
   try {
-    const allowedQueryKeys = new Set(['search', 'page', 'limit', 'mode']);
+    const allowedQueryKeys = new Set(['search', 'page', 'limit', 'mode', 'segment']);
     const unsupportedKey = Object.keys(req.query).find(key => !allowedQueryKeys.has(key));
     if (unsupportedKey) return res.status(400).json({ error: `Unsupported customer filter: ${unsupportedKey}`, code: 'INVALID_CUSTOMER_FILTER' });
 
-    const { search, page, limit, mode } = req.query;
+    const { search, page, limit, mode, segment } = req.query;
+    if (segment !== undefined && (typeof segment !== 'string' || !['b2c', 'b2b', 'doctor'].includes(segment))) return res.status(400).json({ error: 'Invalid customer segment', code: 'INVALID_CUSTOMER_SEGMENT' });
     if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
       return res.status(400).json({ error: 'Customer search must be text of at most 100 characters', code: 'INVALID_CUSTOMER_SEARCH' });
     }
@@ -55,6 +56,7 @@ router.get('/', authorize('customer:view'), async (req, res) => {
         { gstin: { $regex: pattern, $options: 'i' } },
       ];
     }
+    if (segment) filter.customerSegment = segment === 'b2b' ? { $in: ['b2b', null] } : segment;
     if (mode === 'cash') {
       filter.$or = filter.$or ? [{ $and: [{ $or: filter.$or }, { gstin: { $in: [null, ''] } }] }] : [{ gstin: { $in: [null, ''] } }];
     } else if (mode === 'gst') {
