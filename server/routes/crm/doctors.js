@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const Doctor = require('../../models/Doctor');
 const MrVisit = require('../../models/MrVisit');
+const MedicalRepresentative = require('../../models/MedicalRepresentative');
+const SalesHierarchyNode = require('../../models/SalesHierarchyNode');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 
@@ -45,12 +47,60 @@ function parseDoctorUpdate(body) {
 
 const router = express.Router();
 
+async function getVisibleMrIds(req) {
+  const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+  if (['admin', 'manager', 'owner'].includes(role)) return null;
+  const userId = req.user?.id || req.user?._id;
+  const managerIds = new Set();
+  if (userId) {
+    const nodes = await SalesHierarchyNode.find({ isActive: true }).select('userId parentUserId').lean();
+    const children = new Map();
+    for (const node of nodes) {
+      const parent = node.parentUserId ? String(node.parentUserId) : '';
+      if (!children.has(parent)) children.set(parent, []);
+      children.get(parent).push(String(node.userId));
+    }
+    const queue = [String(userId)];
+    while (queue.length) {
+      const current = queue.shift();
+      if (managerIds.has(current)) continue;
+      managerIds.add(current);
+      for (const child of children.get(current) || []) queue.push(child);
+    }
+  }
+  const mrIds = new Set();
+  if (managerIds.size) {
+    const reports = await MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) }, isActive: true }).select('_id').lean();
+    reports.forEach(mr => mrIds.add(String(mr._id)));
+  }
+  if (req.user?.mrId && /^[a-fA-F0-9]{24}$/.test(String(req.user.mrId))) mrIds.add(String(req.user.mrId));
+  else if (req.user?.email) {
+    const ownMr = await MedicalRepresentative.findOne({ email: String(req.user.email).trim().toLowerCase(), isActive: true }).select('_id').lean();
+    if (ownMr) mrIds.add(String(ownMr._id));
+  }
+  return Array.from(mrIds);
+}
+
+async function applyDoctorScope(req, filter) {
+  const visibleMrIds = await getVisibleMrIds(req);
+  if (visibleMrIds === null) return true;
+  if (filter.assignedMrId && filter.assignedMrId.$eq && !visibleMrIds.includes(String(filter.assignedMrId.$eq))) return false;
+  filter.assignedMrId = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
+  return true;
+}
+
+async function canAccessDoctor(req, doctor) {
+  if (!doctor) return false;
+  const visibleMrIds = await getVisibleMrIds(req);
+  return visibleMrIds === null || (doctor.assignedMrId && visibleMrIds.includes(String(doctor.assignedMrId)));
+}
+
 // GET /api/doctors/events — Birthday & Anniversary Reminders
 router.get('/events', authorize('mr:view'), async (req, res) => {
   try {
-    const doctors = await Doctor.find({
-      $or: [{ birthday: { $ne: null } }, { anniversary: { $ne: null } }]
-    }).populate('assignedMrId', 'name phone').lean();
+    const eventFilter = { $or: [{ birthday: { $ne: null } }, { anniversary: { $ne: null } }] };
+    if (!await applyDoctorScope(req, eventFilter)) return res.status(403).json({ error: 'Access denied' });
+    const doctors = await Doctor.find(eventFilter).populate('assignedMrId', 'name phone').lean();
 
     const events = [];
     doctors.forEach(doc => {
@@ -90,6 +140,7 @@ router.get('/matrix', authorize('mr:view'), async (req, res) => {
     if (mrId !== undefined && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const filter = { category: { $in: ['A', 'B', 'C'] } };
     if (mrId) filter.assignedMrId = { $eq: new mongoose.Types.ObjectId(mrId) };
+    if (!await applyDoctorScope(req, filter)) return res.status(403).json({ error: 'Access denied' });
 
     const doctors = await Doctor.find(filter)
       .populate('assignedMrId', 'name code')
@@ -170,6 +221,8 @@ router.get('/', authorize('mr:view'), async (req, res) => {
       ];
     }
 
+    if (!await applyDoctorScope(req, filter)) return res.status(403).json({ error: 'Access denied' });
+
     const pageNum = parseInt(page, 10);
     const limitNum = parseInt(limit, 10) || 50;
     const isPaginated = !isNaN(pageNum) && pageNum > 0;
@@ -213,6 +266,7 @@ router.get('/:id', authorize('mr:view'), async (req, res) => {
     if (!doctor) {
       return res.status(404).json({ error: 'Doctor not found' });
     }
+    if (!await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
 
     res.json(doctor);
   } catch (err) {
@@ -228,6 +282,7 @@ router.get('/:id/rx-analytics', authorize('mr:view'), async (req, res) => {
     if (!doctor) {
       return res.status(404).json({ error: 'Doctor not found' });
     }
+    if (!await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
 
     const invoices = await Invoice.find({
       $or: [
@@ -269,6 +324,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
     if (!doctor) {
       return res.status(404).json({ error: 'Doctor not found' });
     }
+    if (!await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
 
     const [invoices, issuances, conversions] = await Promise.all([
       Invoice.find({
@@ -336,6 +392,7 @@ router.put('/:id', authorize('mr:edit'), idempotency, async (req, res) => {
     const updates = parseDoctorUpdate(req.body);
     if (!updates || Object.keys(updates).length === 0) return res.status(400).json({ error: 'Invalid doctor update fields' });
     const doctor = await Doctor.findById(new mongoose.Types.ObjectId(req.params.id));
+    if (doctor && !await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
     if (doctor) {
       Object.assign(doctor, updates);
       await doctor.save();
@@ -352,6 +409,8 @@ router.put('/:id', authorize('mr:edit'), idempotency, async (req, res) => {
 // DELETE /api/doctors/:id — Delete doctor
 router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
   try {
+    const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+    if (!['admin', 'owner'].includes(role)) return res.status(403).json({ error: 'Only an administrator can delete a doctor record; use reassignment for field-book changes' });
     const doctor = await Doctor.findByIdAndDelete(req.params.id);
     if (!doctor) {
       return res.status(404).json({ error: 'Doctor not found' });
