@@ -1,3 +1,12 @@
+## 2026-12-08 — Enterprise MR hierarchy and customer lifecycle
+
+- Added tenant-scoped configurable sales hierarchy seats for area/territory, regional, zonal, national and custom reporting levels.
+- Added sequential superior approval for MR doctor nominations, duplicate review, 48-hour SLA, delegation, return-for-correction/resubmission and auditable decisions.
+- Added superior-controlled territory, reporting-line and doctor-book transfers with effective-dated assignment history and transaction-backed audit.
+- Restricted hierarchy and doctor-book access to the caller's reporting subtree; only firm admins/owners retain organisation-wide scope.
+- Added distinct B2C, B2B and Doctor/HCP directory segmentation, with HCP profiles kept separate from debtor ledgers by default.
+- Added MNC operating-model guidance, KPIs and staging UAT gates. CI must pass on the integrated branch before merge.
+
 ## 2026-12-08 — Source-batch MR sample COGS traceability
 
 - Added explicit per-box/per-piece purchase-rate basis to inventory entries; legacy/unknown basis is never inferred.
