@@ -20,6 +20,8 @@ const inventoryEntrySchema = new mongoose.Schema({
   mfgDate:       { type: Date },
   expiryDate:    { type: Date },
   purchaseRate:  { type: Number, default: 0 },
+  // Purchase rate is not used for sample COGS until its explicit unit basis is recorded.
+  purchaseRateBasis: { type: String, enum: ['unknown', 'per_box', 'per_piece'], default: 'unknown' },
   manufacturingUnitId:   { type: mongoose.Schema.Types.ObjectId, ref: 'ManufacturingUnit' },
   manufacturingUnitName: { type: String, default: '', trim: true },
   productionBatchId: { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', default: null },
