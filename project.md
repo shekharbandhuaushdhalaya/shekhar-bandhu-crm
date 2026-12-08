@@ -28,7 +28,7 @@ A new end-to-end review is underway in [`docs/REAL_WORLD_SCENARIO_AUDIT.md`](doc
 
 ## Phase 1 implementation summary
 
-**Current improvement phase:** Phase 1 — Business Process Integrity. Initial source review identified a sales-return stock-lineage gap; the fix is being implemented on `project/production-readiness` and must pass CI before it is considered verified.
+**Current improvement phase:** Phase 1 — Business Process Integrity. Initial source review identified a sales-return stock-lineage gap. The code, schema and regression-test change is committed as `d6561917011abb6ef52ebe3caceaf2c6106ef43e`; all three required CI workflows are running, so verification is pending.
 
 The latest MR hardening pass closes additional gaps: direct MR-to-doctor sample issuance reserves the doctor's monthly quota transactionally and does not trust caller-supplied or selling-price-derived sample cost; MR master detail/update/deactivation endpoints enforce self-scope; all sample movement lines and legacy stock balances require valid whole-unit quantities; only released, batch-identified stock can enter MR bags; recalled batches are blocked from doctor handover; visit/issuance records retain the actual batch split; and batch-specific returns are recorded in quarantine without being made saleable. Configured zero quotas are respected. Regression tests cover these controls. Phase 1 is not yet marked complete because batch-aware MR sample return quality disposition (witnessed destruction is now implemented; safe re-entry remains blocked until original stock-lot lineage is retained), source-batch cost propagation, operator resolution of ambiguous idempotent outcomes, broader sales-to-dispatch-to-collection reconciliation and staging/field UAT remain open.
 
@@ -77,7 +77,7 @@ Phase 2 is complete on `10b3fb6c68473a22e0e17714016a9402e0ad3575`. GitHub Action
 
 ## Phase 3 repository delivery and remaining external gates
 
-Implemented on `audit/production-readiness`:
+Originally implemented on `audit/production-readiness` and promoted to `main` through PR #145; these capabilities are now part of the current release baseline:
 - Daily encrypted off-site MongoDB backup workflow using a dedicated self-hosted Linux runner and an rclone `crypt` remote; checksum verification, 30 verified local restore points, 45-day remote age retention and deduplicated GitHub issue alerts.
 - Safe local backup pruning command with checksum verification and explicit production confirmation.
 - Regression tests protecting Vercel/Nginx report-only CSP headers.
@@ -99,7 +99,7 @@ The MR code pass corrected tour-plan status persistence and GPS edge cases (zero
 
 ## Change and release discipline
 
-- Keep work on `audit/production-readiness`; do not merge to `main` without explicit instruction.
+- Keep new work on `project/production-readiness`; do not merge to `main` without explicit instruction.
 - Update the audit, phase plan, this file and `CHANGELOG.md` alongside cohesive changes.
 - CI, deployment, monitoring, backup automation and restore readiness are only complete when supported by current workflow or environment evidence.
 
@@ -133,7 +133,7 @@ Background MR GPS collection now validates coordinate/speed/accuracy inputs, acc
 ## Canonical working branch policy (2026-12-08)
 
 - The consolidated long-lived working branch is `project/production-readiness`. All future implementation, fixes, tests and project documentation for this roadmap must be committed to this branch.
-- This branch was created from the verified `audit/production-readiness` integration tip after PR #144 merged. The audit branch is retained as its integration history/reference; `main` remains untouched.
+- This branch was recreated directly from merged `main` commit `a93cf564adc50487d884540478669467efab321e` after PR #145 promoted the consolidated release. `main` is now the release baseline, not an untouched integration target.
 - The earlier feature branches and PRs were reviewed for unique content. The code for MR hierarchy/doctor governance, sample cost and expiry controls, stock exception reporting, expense reversal, currency-safe sales, CodeQL quarantine hardening, interrupted-request reconciliation, invoice/dispatch reconciliation, QR expiry verification and MR location evidence is present on the canonical branch. Stale duplicate PRs #131–#135 were closed rather than merged from divergent bases.
 - Old branch commits are not to be merged wholesale. The legacy `feat/ui-gaps-qa-colours` branch contains divergent UI snapshots; its remaining differences require selective review/porting against current screens and UI standards before they can be considered included.
 - New work should be developed directly on `project/production-readiness`; do not create additional feature branches or target `main` during the remaining phase work. Promote this single branch to `main` once all code CI and operational acceptance gates are complete.

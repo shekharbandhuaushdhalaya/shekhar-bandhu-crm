@@ -308,7 +308,7 @@ A scenario is complete only when:
 
 ### Repository consolidation and branch governance — 2026-12-08
 
-**Canonical working branch:** `project/production-readiness`, created from `audit/production-readiness` after PR #144 merged successfully.
+**Historical canonical branch note:** `project/production-readiness` was originally created from `audit/production-readiness`; PR #145 later promoted the consolidated state to `main`. The current working branch is recreated from that merged `main` baseline.
 
 **Consolidation review:** The canonical branch contains the current implementations for MR hierarchy/doctor governance, sample COGS/expiry/recall controls, sample stock exception reporting, expense claim reversal, currency-safe MR sales, CodeQL quarantine hardening, interrupted idempotency reconciliation, invoice-to-dispatch/collection reconciliation, raw-material expiry reservations, public QR expiry verification and MR location evidence safeguards. Stale duplicate PRs #131–#135 were closed; their old branch snapshots were not merged over newer code.
 
