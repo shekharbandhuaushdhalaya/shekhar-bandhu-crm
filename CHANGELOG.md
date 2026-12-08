@@ -1,3 +1,11 @@
+## 2026-12-08 — Sales fulfillment and collection reconciliation view
+
+- Added a bounded read-only finance report correlating finalized sales invoices with direct- and challan-linked dispatch/delivery records, posted returns and QC disposition, finalized customer credit notes, and active payment allocations.
+- Added discrepancy flags for partial dispatch/delivery, returns awaiting/failing QC, missing dispatch batch references, credit-note overages and payment-allocation mismatches.
+- Avoided foreign-currency payment comparisons where payment records do not establish a comparable currency.
+- Added regression tests for challan-linked dispatch/returns, partial delivery, QC disposition, credits, payment allocations, currency safety, bounded pagination and empty results.
+- The report is advisory only; refunds/chargebacks, controlled posting corrections and staging/field UAT remain separate acceptance gates.
+
 ## 2026-12-08 — Source-batch MR sample COGS traceability
 
 - Added explicit per-box/per-piece purchase-rate basis to inventory entries; legacy/unknown basis is never inferred.
