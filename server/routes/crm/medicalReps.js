@@ -2190,55 +2190,77 @@ router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScop
 router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(MedicalRepresentative, 'id', 'Medical representative', '_id'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
+    const CreditNote = require('../../models/CreditNote');
     const MrSampleIssuance = require('../../models/MrSampleIssuance');
     const SampleConversion = require('../../models/SampleConversion');
     const Doctor = require('../../models/Doctor');
-
     const mrId = req.params.id;
     const mr = await MedicalRepresentative.findById(mrId).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    const doctors = await Doctor.find({ assignedMrId: mrId }).lean();
-    const docIds = doctors.map(d => d._id);
-    const docNames = doctors.map(d => d.name.trim());
-
-    const [issuances, conversions, invoices] = await Promise.all([
-      MrSampleIssuance.find({ mrId }).lean(),
-      SampleConversion.find({ mrId }).lean(),
+    const doctors = await Doctor.find({ assignedMrId: { $eq: mrId } }).lean();
+    const docIds = doctors.map(doctor => doctor._id);
+    const docNames = doctors.map(doctor => String(doctor.name || '').trim()).filter(Boolean);
+    const [issuances, conversions, visitHandovers, invoices] = await Promise.all([
+      MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
+      SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
+      MrVisit.find({
+        mrId: { $eq: mrId },
+        sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }
+      }).select('_id').lean(),
       Invoice.find({
-        $or: [
-          { prescribingDoctorId: { $in: docIds } },
-          { doctorName: { $in: docNames } }
+        type: 'sale',
+        isFinalized: true,
+        status: { $nin: ['draft', 'cancelled', 'void'] },
+        $and: [
+          { $or: [{ mrId: { $eq: mrId } }, { assignedMrId: { $eq: mrId } }] },
+          { $or: [
+            ...(docIds.length ? [{ prescribingDoctorId: { $in: docIds } }] : []),
+            ...(docNames.length ? [{ doctorName: { $in: docNames } }] : [])
+          ] }
         ]
-      }).lean()
+      }).select('_id amount').lean()
     ]);
 
-    const totalSampleCost = issuances.reduce((sum, iss) => sum + ((iss.qty || 0) * (iss.unitCost || 0)), 0);
-
-    const convertedRecords = conversions.filter(c => c.conversionStatus === 'converted');
-    const pendingRecords = conversions.filter(c => c.conversionStatus === 'pending');
-
-    const convertedRevenue = convertedRecords.reduce((sum, c) => sum + (c.prescriptionOrderAmount || 0), 0);
-    const estimatedInvoiceRevenue = invoices.reduce((sum, inv) => sum + (inv.amount || 0), 0);
-
-    let totalRxRevenue = 0;
-    if (convertedRecords.length > 0) {
-      totalRxRevenue = convertedRevenue + (pendingRecords.length > 0 ? estimatedInvoiceRevenue : 0);
-    } else {
-      totalRxRevenue = estimatedInvoiceRevenue;
-    }
-
-    const roiRatio = totalSampleCost > 0 ? Number((totalRxRevenue / totalSampleCost).toFixed(2)) : 0;
+    const invoiceIds = invoices.map(invoice => invoice._id);
+    const creditNotes = invoiceIds.length
+      ? await CreditNote.find({
+          type: 'credit_note',
+          partyType: 'Customer',
+          status: 'finalized',
+          invoiceId: { $in: invoiceIds }
+        }).select('totalAmount').lean()
+      : [];
+    const grossInvoicedSales = invoices.reduce((sum, invoice) => sum + Number(invoice.amount || 0), 0);
+    const creditNoteValue = creditNotes.reduce((sum, note) => sum + Number(note.totalAmount || 0), 0);
+    const netInvoicedSales = Number((grossInvoicedSales - creditNoteValue).toFixed(2));
+    const convertedRecords = conversions.filter(conversion => conversion.conversionStatus === 'converted');
+    const pendingRecords = conversions.filter(conversion => conversion.conversionStatus === 'pending');
+    const reportedConversionValue = convertedRecords.reduce((sum, conversion) =>
+      sum + Number(conversion.prescriptionOrderAmount || 0), 0);
+    const hasUncostedIssuances = issuances.some(issuance => !(Number(issuance.unitCost) > 0));
+    const sampleCostComplete = visitHandovers.length === 0 && !hasUncostedIssuances;
+    const totalSampleCost = sampleCostComplete
+      ? Number(issuances.reduce((sum, issuance) => sum + (Number(issuance.qty || 0) * Number(issuance.unitCost || 0)), 0).toFixed(2))
+      : null;
 
     res.json({
       mrId,
       mrName: mr.name,
       doctorCount: doctors.length,
-      totalSampleCost: Number(totalSampleCost.toFixed(2)),
-      totalRxRevenue: Number(totalRxRevenue.toFixed(2)),
-      roiRatio,
+      totalSampleCost,
+      sampleCostComplete,
+      sampleIssuanceCount: issuances.length,
+      sampleVisitHandoverCount: visitHandovers.length,
+      reportedConversionValue: Number(reportedConversionValue.toFixed(2)),
+      convertedRecordsCount: convertedRecords.length,
+      pendingRecordsCount: pendingRecords.length,
+      grossInvoicedSales: Number(grossInvoicedSales.toFixed(2)),
+      creditNoteValue: Number(creditNoteValue.toFixed(2)),
+      netInvoicedSales,
       invoiceCount: invoices.length,
-      sampleIssuanceCount: issuances.length
+      roiRatio: null,
+      roiStatus: 'sample_attribution_policy_not_configured'
     });
   } catch (err) {
     sendInternalError(err, req, res);
