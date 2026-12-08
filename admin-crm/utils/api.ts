@@ -2281,6 +2281,16 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}/approve`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`mr-expense-approve-${expenseId}`) }, body: JSON.stringify({ status, rejectionReason }) });
     return res.json();
   }
+  async reverseMrExpense(expenseId: string, reason: string, reference: string): Promise<MrExpense> {
+    if (reason.trim().length < 10) throw new Error('A reversal reason of at least 10 characters is required');
+    if (reference.trim().length < 4) throw new Error('A finance journal or settlement reference is required');
+    const res = await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}/reverse`, {
+      method: 'PUT',
+      headers: { 'Idempotency-Key': createMutationKey(`mr-expense-reverse-${expenseId}`) },
+      body: JSON.stringify({ reason, reference })
+    });
+    return res.json();
+  }
   async deleteMrExpense(expenseId: string, reason: string): Promise<void> {
     if (reason.trim().length < 10) throw new Error('A cancellation reason of at least 10 characters is required');
     await this.request(`${API_BASE}/medical-reps/expenses/${expenseId}`, {
