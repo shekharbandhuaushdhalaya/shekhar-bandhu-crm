@@ -1,3 +1,11 @@
+## 2026-12-08 — Phase 2 Unified Business Workspaces
+
+- Expanded customer details into a permission-aware 360 view with orders, the existing posted party ledger, customer-filtered sales returns and a recent activity timeline. Ledger access remains read-only and honours server-side cash visibility.
+- Added a permission-filtered Approval Centre that routes users to existing doctor, MR, procurement, GRN/QC, manufacturing, sales-return, bank-verification and compliance review modules. Source modules retain all decision authority and audit controls; live aggregate queue counts are not yet implemented.
+- Replaced the web-only MR My Day selector with the shared responsive selector so manager users can select representatives on mobile as well as web.
+- Kept the existing inventory control workspace and reconciliation view; no duplicate stock-control screen was introduced.
+- Phase 2 remains in progress pending a tenant/permission-scoped approval aggregation API, broader transaction event coverage and role-specific mobile/web acceptance.
+
 ## Phase 1 verification update — 2026-12-08
 
 Engineering CI passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`: Project Quality, CodeQL, and Dependency/Secret Security all completed successfully. The bank review queue now independently fetches pending and exception entries so a large exception backlog cannot starve pending reviews; both queues remain bounded and partial results are explicit. Bank verification confirms an existing ledger payment only and never creates a payment. Sealed MR sample re-entry is implemented against the exact source lot with independent QC and a separate witness. These engineering results do not close staging, finance-owner, quality-SOP, legacy-data, field/mobile or settlement acceptance gates.
@@ -7,7 +15,15 @@ Engineering CI passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`: Project Qua
 - Removed category-derived MR doctor sample quotas from both visit and direct handover routes. A configured whole-unit quota is required; only firm administrators/owners can set it. MR nominations and resubmissions cannot set quota policy, and the doctor form hides the setting from field users.
 - Removed the legacy sales-target report's hard-coded 5% commission fallback and caller-supplied rate override. It reports gross finalized invoice activity while clearly marking commission as unavailable until approved policy and payout reconciliation are implemented.
 - Added regression coverage for unconfigured sample quota blocking and the legacy commission report's no-invented-payout contract. The implementation commit `60710bc328fb4e4c208dc46037d0132ec89654f0` passed all required CI workflows; the latest documentation-only commit is undergoing fresh validation.
-\n### Phase 1 — require an approved MR sample quota\n- Removed category-based sample quota defaults (A/B/C) from both visit-linked and direct doctor handover paths. A doctor must have an explicit whole-unit monthly quota configured before any sample handover can consume stock. Missing policy returns a conflict without consuming field-bag stock or creating an issuance.\n- Only firm administrators/owners can change the quota; assigned MRs cannot self-authorise a higher sample allowance. Negative and fractional quota values are rejected. The doctor form now makes the required explicit limit clear.\n\n### Phase 1 — remove legacy invented commission payout\n- The legacy sales-target commission report no longer defaults to 5% or accepts a caller-supplied rate. It reports finalized invoice activity separately and returns commission as unavailable until an approved effective-dated policy and reconciled payout workflow exist.\n- Invalid/incomplete month-year filters are rejected; the report groups by stable agent identity where available and does not expose raw internal errors.\n### Bank statement authority verification gate
+
+### Phase 1 — require an approved MR sample quota
+- Removed category-based sample quota defaults (A/B/C) from both visit-linked and direct doctor handover paths. A doctor must have an explicit whole-unit monthly quota configured before any sample handover can consume stock. Missing policy returns a conflict without consuming field-bag stock or creating an issuance.
+- Only firm administrators/owners can change the quota; assigned MRs cannot self-authorise a higher sample allowance. Negative and fractional quota values are rejected. The doctor form now makes the required explicit limit clear.
+
+### Phase 1 — remove legacy invented commission payout
+- The legacy sales-target commission report no longer defaults to 5% or accepts a caller-supplied rate. It reports finalized invoice activity separately and returns commission as unavailable until an approved effective-dated policy and reconciled payout workflow exist.
+- Invalid/incomplete month-year filters are rejected; the report groups by stable agent identity where available and does not expose raw internal errors.
+### Bank statement authority verification gate
 - Every imported bank statement line is visible in a bounded review queue with pending, verified-posted, or exception status.
 - Finance authorities with `payment:create` permission must verify a line against an existing active ledger payment before it is marked posted/reconciled; the reviewer, timestamp, match basis, and notes are retained.
 - Lines not found in the ledger can be marked as exceptions with a substantive reason. This does not create a payment or ledger entry; the normal finance posting workflow remains responsible for posting after party/source-document details and approvals exist.
