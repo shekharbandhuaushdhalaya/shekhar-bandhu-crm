@@ -2,6 +2,7 @@ const MedicalRepresentative = require('../models/MedicalRepresentative');
 const MrDailyLog = require('../models/MrDailyLog');
 const MrVisit = require('../models/MrVisit');
 const MrExpense = require('../models/MrExpense');
+const MrSampleBag = require('../models/MrSampleBag');
 const Invoice = require('../models/Invoice');
 const CreditNote = require('../models/CreditNote');
 const MrSampleIssuance = require('../models/MrSampleIssuance');
