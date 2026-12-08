@@ -1,4 +1,4 @@
-
+\n### Phase 1 — remove legacy invented commission payout\n- The legacy sales-target commission report no longer defaults to 5% or accepts a caller-supplied rate. It reports finalized invoice activity separately and returns commission as unavailable until an approved effective-dated policy and reconciled payout workflow exist.\n- Invalid/incomplete month-year filters are rejected; the report groups by stable agent identity where available and does not expose raw internal errors.\n
 ### Payment approving authority
 - Payment entry captures the authenticated signed-in user as the approving authority. The server derives the authority identity and timestamp from the authenticated session; client-supplied names are not trusted. Payment details display the recorded authority and approval time. Legacy records without approval metadata are clearly marked as not recorded.
 ### Bank statement authority verification gate
