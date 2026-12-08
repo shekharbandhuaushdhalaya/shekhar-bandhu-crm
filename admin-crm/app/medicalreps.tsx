@@ -815,7 +815,7 @@ export default function MedicalRepsScreen() {
               <Ionicons name="cart" size={20} color={colors.success} />
             </View>
             <View>
-              <Text style={styles.kpiLabel}>Booked orders</Text>
+              <Text style={styles.kpiLabel}>Order enquiries</Text>
               <Text style={[styles.kpiValue, { color: colors.success }]}>{totals.orders}</Text>
             </View>
           </View>
@@ -825,7 +825,7 @@ export default function MedicalRepsScreen() {
               <Ionicons name="cash" size={20} color={colors.warning} />
             </View>
             <View>
-              <Text style={styles.kpiLabel}>Total order value</Text>
+              <Text style={styles.kpiLabel}>Net invoiced sales</Text>
               <Text style={[styles.kpiValue, { color: colors.warning }]}>₹{(totals.orderValue || 0).toLocaleString('en-IN')}</Text>
             </View>
           </View>
@@ -835,7 +835,7 @@ export default function MedicalRepsScreen() {
               <Ionicons name="wallet-outline" size={20} color={colors.danger} />
             </View>
             <View>
-              <Text style={styles.kpiLabel}>Expenses submitted</Text>
+              <Text style={styles.kpiLabel}>Approved expenses</Text>
               <Text style={[styles.kpiValue, { color: colors.danger }]}>₹{(totals.expenses || 0).toLocaleString('en-IN')}</Text>
             </View>
           </View>
@@ -857,13 +857,12 @@ export default function MedicalRepsScreen() {
         ) : (
           <View style={{ marginTop: Spacing.md }}>
             <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Field performance & ROI</Text>
+              <Text style={styles.sectionTitle}>Field performance</Text>
               <Text style={styles.sectionSubtitle}>{mrData.length} Representatives Active</Text>
             </View>
 
             {mrData.map(m => {
-              const roi = m.expenses > 0 ? (((m.orderValue - m.expenses) / m.expenses) * 100).toFixed(0) : '100+';
-              const targetAchievement = m.monthlyTarget > 0 ? Math.min(100, Math.round((m.orderValue / m.monthlyTarget) * 100)) : 0;
+              const targetAchievement = m.monthlyTarget > 0 ? Math.min(100, Math.round((m.orderValue / m.monthlyTarget) * 100)) : null;
               return (
                 <View key={m._id} style={styles.performanceCard}>
                   <View style={styles.performanceCardHeader}>
@@ -874,12 +873,10 @@ export default function MedicalRepsScreen() {
                     <View style={{ flex: 1 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                         <Text style={styles.mrNameText}>{m.name}</Text>
-                        <StatusPill  label={<>
-                            ROI: {roi}%
-                          </>} textStyle={[styles.roiBadgeText, { color: Number(roi) > 0 ? colors.success : colors.warning }]} />
+                        <StatusPill label="ROI unavailable — cost policy incomplete" textStyle={[styles.roiBadgeText, { color: colors.warning }]} />
                       </View>
                       <Text style={styles.mrSubText}>
-                        {m.territory || 'Headquarters'}  •  Target: <Text style={{ fontWeight: '700', color: colors.text.primary }}>₹{(m.monthlyTarget || 0).toLocaleString('en-IN')}</Text>
+                        {m.territory || 'Headquarters'}  •  Target: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{m.monthlyTarget > 0 ? `₹${m.monthlyTarget.toLocaleString('en-IN')}` : 'Not configured'}</Text>
                       </Text>
                     </View>
                   </View>
@@ -888,10 +885,10 @@ export default function MedicalRepsScreen() {
                   <View style={{ marginTop: 12, marginBottom: 12 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
                       <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.muted }}>Monthly target progress</Text>
-                      <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>{targetAchievement}% Achieved</Text>
+                      <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>{targetAchievement === null ? 'Not configured' : `${targetAchievement}% Achieved`}</Text>
                     </View>
                     <View style={styles.progressBarTrack}>
-                      <View style={[styles.progressBarFill, { width: `${targetAchievement}%`, backgroundColor: targetAchievement >= 100 ? colors.success : colors.primary }]} />
+                      <View style={[styles.progressBarFill, { width: `${targetAchievement ?? 0}%`, backgroundColor: targetAchievement !== null && targetAchievement >= 100 ? colors.success : colors.primary }]} />
                     </View>
                   </View>
 
@@ -907,7 +904,7 @@ export default function MedicalRepsScreen() {
                     </View>
                     <View style={styles.statGridCell}>
                       <Text style={[styles.statGridValue, { color: colors.success }]}>₹{(m.orderValue || 0).toLocaleString('en-IN')}</Text>
-                      <Text style={styles.statGridLabel}>Sales Value</Text>
+                      <Text style={styles.statGridLabel}>Net invoiced sales</Text>
                     </View>
                     <View style={styles.statGridCell}>
                       <Text style={[styles.statGridValue, { color: colors.danger }]}>₹{(m.expenses || 0).toLocaleString('en-IN')}</Text>
