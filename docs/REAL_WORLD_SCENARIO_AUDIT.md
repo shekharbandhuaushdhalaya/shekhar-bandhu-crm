@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Started:** 2026-12-07  
-**Status:** Phase 1 code hardening in progress — MR batch-hand-over validation and traceability fixes committed; latest CI and operational acceptance gates outstanding  
+**Status:** Phase 1 code hardening in progress — MR batch-hand-over validation, witnessed sample-return destruction and finance-referenced expense claim reversal committed; RWA-012/013 PR checks passed (217 backend suites, 1,144 tests, frontend build/tests, CodeQL, dependency audits and Gitleaks); operational acceptance gates remain outstanding  
 **Rule:** A feature is not considered production-ready merely because its route or UI exists. Each scenario needs a defined expected outcome, automated regression coverage where practical, and staging evidence for environment-dependent behavior.
 
 ## Objective
@@ -25,7 +25,7 @@ This review does not claim AYUSH/GMP/legal compliance. Product configuration, st
 | QC and market release | A test fails, a retest is entered, QC approves but QA/market release is incomplete | Failed/invalid tests cannot be bypassed; retests retain history; QC approval and independent market release remain distinct | QR path and release gate present; role-separation and staging rehearsal pending |
 | Batch and pack traceability | Customer scans a QR for a valid, expired, recalled, revoked, wrong-firm or unknown batch | Only the intended consumer allowlist is disclosed; status is accurate and no private supplier/manufacturing data leaks | Public batch QR path and regression tests present; full cross-firm and physical-label UAT pending |
 | Sales, dispatch and returns | Order is partially fulfilled, dispatch is retried, goods are returned or a complaint triggers a recall | Reserved, dispatched, returned and saleable quantities reconcile; affected batches can be located and blocked | Workflow-by-workflow code review and scenario tests pending |
-| Finance and GST | Payment webhook is duplicated or delayed; gateway is unavailable; credit note is reversed | Settlement is idempotent; ledger postings balance; provider errors do not leak secrets; reconciliation is auditable | Gateway error handling and tests present; full duplicate/out-of-order settlement and accounting tests pending |
+| Finance and GST | Payment webhook is duplicated or delayed; gateway is unavailable; credit note is reversed | Settlement is idempotent; ledger postings balance; provider errors do not leak secrets; reconciliation is auditable | Gateway error handling and tests present; approved MR expense claim reversal is now maker-checker controlled with an external adjustment reference; full duplicate/out-of-order settlement, paid reimbursement/ledger integration and accounting UAT remain pending |
 | Reliability and recovery | Browser loses network during save; API times out after database commit; process restarts mid-request | User sees an actionable state; retries do not duplicate business actions; stale processing locks recover safely | Existing idempotency/offline mechanisms identified; crash-window and replay tests pending |
 | Operations and security | Database becomes unavailable; backup is corrupt; deployment has bad configuration; credentials are exposed | Readiness fails closed; backups are independently verified and restorable; secrets are not logged; rollback is documented | Repository runbooks and CI gates present; live restore, monitoring and deployment drills pending |
 
