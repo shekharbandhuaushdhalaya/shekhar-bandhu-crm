@@ -694,7 +694,7 @@ export default function DoctorsScreen() {
                       onChangeText={v => setDoctorForm({ ...doctorForm, specialization: v })}
                     />
                   </FormField>
-                </View>}
+                </View>
               </View>
 
               <View style={styles.rowForm}>
@@ -726,7 +726,7 @@ export default function DoctorsScreen() {
                       onChangeText={v => setDoctorForm({ ...doctorForm, monthlySampleQuota: v })}
                     />
                   </FormField>
-                </View>
+                </View>}
               </View>
 
               <View style={styles.rowForm}>
