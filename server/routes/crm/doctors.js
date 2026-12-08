@@ -29,6 +29,7 @@ function parseDoctorUpdate(body) {
   for (const field of ['latitude', 'longitude', 'monthlySampleQuota']) {
     if (body[field] === undefined) continue;
     if (body[field] !== null && (typeof body[field] !== 'number' || !Number.isFinite(body[field]))) return null;
+    if (field === 'monthlySampleQuota' && body[field] !== null && (!Number.isInteger(body[field]) || body[field] < 0)) return null;
     updates[field] = body[field];
   }
   for (const field of ['birthday', 'anniversary']) {
@@ -392,6 +393,10 @@ router.put('/:id', authorize('mr:edit'), idempotency, async (req, res) => {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid doctor identifier' });
     const updates = parseDoctorUpdate(req.body);
     if (!updates || Object.keys(updates).length === 0) return res.status(400).json({ error: 'Invalid doctor update fields' });
+    const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(updates, 'monthlySampleQuota') && !['admin', 'owner'].includes(role)) {
+      return res.status(403).json({ error: 'Only an administrator or owner may set a doctor monthly sample quota', code: 'SAMPLE_QUOTA_POLICY_AUTHORITY_REQUIRED' });
+    }
     const doctor = await Doctor.findById(new mongoose.Types.ObjectId(req.params.id));
     if (doctor && !await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
     if (doctor) {

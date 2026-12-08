@@ -115,6 +115,35 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
     // a direct MrSampleStock.findOneAndUpdate, and MrSampleIssuance/
     // SampleConversion are both created with the transaction session. See
     // routes/crm/medicalReps.js.
+    test('POST /api/mr-sample-stock/issue-to-doctor blocks handover when no approved doctor quota is configured', async () => {
+      Doctor.findOne.mockReturnValue({
+        session: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue({
+            _id: '507f1f77bcf86cd799439034',
+            name: 'Dr. S. K. Roy',
+            monthlySampleQuota: null,
+            category: 'A'
+          })
+        })
+      });
+
+      const res = await request(app)
+        .post('/api/mr-sample-stock/issue-to-doctor')
+        .set('Idempotency-Key', 'mr-doctor-issuance-no-policy')
+        .send({
+          mrId: '507f1f77bcf86cd799439033',
+          doctorId: '507f1f77bcf86cd799439034',
+          productId: '507f1f77bcf86cd799439035',
+          qty: 1
+        });
+
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe('SAMPLE_QUOTA_POLICY_REQUIRED');
+      expect(reserveDoctorMonthlySampleQuota).not.toHaveBeenCalled();
+      expect(consumeSamplesFromMr).not.toHaveBeenCalled();
+      expect(recordMrSampleIssuances).not.toHaveBeenCalled();
+    });
+
     test('POST /api/mr-sample-stock/issue-to-doctor decrements stock and creates MrSampleIssuance and SampleConversion records', async () => {
       consumeSamplesFromMr.mockResolvedValue({ mrId: '507f1f77bcf86cd799439033', allocations: [{ productId: '507f1f77bcf86cd799439035', batchNo: 'BATCH-2026-001', qty: 5 }] });
       reserveDoctorMonthlySampleQuota.mockResolvedValue({ usedQty: 5, monthlyQuota: 10 });

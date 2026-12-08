@@ -714,7 +714,7 @@ export default function DoctorsScreen() {
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <FormField label="Monthly Sample Quota (Units)">
                     <TextInput
-                      placeholder="e.g. 10 (Defaults by Tier)"
+                      placeholder="Enter approved monthly limit"
                       placeholderTextColor={colors.text.muted}
                       keyboardType="numeric"
                       value={doctorForm.monthlySampleQuota}
