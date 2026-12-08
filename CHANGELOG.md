@@ -205,6 +205,6 @@ All notable changes to this project are documented here. This project uses the K
 
 
 ### MR field-stock safety
-- Blocked MR sample handover from field-bag stock with unknown/missing expiry dates.
+- Blocked MR sample allocation from warehouse lots and doctor handover from MR field-bag stock when expiry is missing or unknown.
 - Scoped recall screening by both product and batch identifiers to prevent cross-product batch-label collisions.
 - Added regression coverage for unknown-expiry stock exclusion and exact product-plus-batch recall matching. Full warehouse/MR stock exception reconciliation remains in progress.
