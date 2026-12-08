@@ -49,7 +49,7 @@ const router = express.Router();
 
 async function getVisibleMrIds(req) {
   const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
-  if (['admin', 'manager', 'owner'].includes(role)) return null;
+  if (['admin', 'owner'].includes(role)) return null;
   const userId = req.user?.id || req.user?._id;
   const managerIds = new Set();
   if (userId) {
