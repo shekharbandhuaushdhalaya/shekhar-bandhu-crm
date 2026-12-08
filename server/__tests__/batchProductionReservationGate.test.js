@@ -96,9 +96,12 @@ describe('Batch production material reservation gate', () => {
         save: jest.fn().mockResolvedValue(true)
       }
     };
-    RawMaterialEntry.find.mockImplementation(filter => ({
-      session: jest.fn().mockResolvedValue([entries[String(filter.rawMaterialId)]])
-    }));
+    RawMaterialEntry.find.mockImplementation(filter => {
+      const entry = entries[String(filter.rawMaterialId)];
+      const expiryCutoff = filter.expiryDate?.$gt;
+      const eligible = entry && entry.expiryDate && (!expiryCutoff || new Date(entry.expiryDate) > new Date(expiryCutoff));
+      return { session: jest.fn().mockResolvedValue(eligible ? [entry] : []) };
+    });
     BatchProduction.create.mockImplementation(async docs => docs);
     app.entries = entries;
   });
@@ -180,6 +183,17 @@ describe('Batch production material reservation gate', () => {
     expect(app.entries[packagingMaterialId].qty).toBe(500);
     expect(app.entries[packagingMaterialId].reservedQty).toBe(100);
     expect(app.entries[packagingMaterialId].issuedQty).toBe(0);
+  });
+
+  test('rejects production reservation from raw-material lots with unknown expiry', async () => {
+    app.entries[formulaMaterialId].expiryDate = null;
+    const res = await request(app).post('/api/batch-productions').send({
+      batchNo: 'BATCH-UNKNOWN-RAW-EXPIRY', productId, bomId, plannedQty: 100, manufacturingUnitId: unitId
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/Insufficient available stock for raw material: Herbal Base/);
+    expect(BatchProduction.create).not.toHaveBeenCalled();
+    expect(app.entries[formulaMaterialId].reservedQty).toBe(0);
   });
 
   test('rejects batch start when product size is incompatible with the BOM formulation unit', async () => {
