@@ -291,6 +291,7 @@ app.use('/api/payments/gateway', (req, res, next) => {
 }, paymentGatewayRoutes);
 app.use('/api/rbac', authenticateJWT, rbacRoutes);
 app.use('/api/medical-reps', authenticateJWT, medicalRepRoutes);
+app.use('/api/mr-governance', authenticateJWT, mrGovernanceRoutes);
 app.use('/api/mr-field', authenticateJWT, mrFieldIntelligenceRoutes);
 app.use('/api/mr-sample-stock', authenticateJWT, medicalRepRoutes);
 app.use('/api/mr-tour-plans', authenticateJWT, medicalRepRoutes);
