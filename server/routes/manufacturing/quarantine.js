@@ -366,20 +366,28 @@ router.get('/mr-sample-returns', authorize('quality:approve'), async (req, res) 
     if (!['quarantined', 'disposed', 'all'].includes(status)) {
       return res.status(400).json({ error: 'status must be quarantined, disposed or all' });
     }
-    const filter = {};
-    if (status !== 'all') filter.status = status;
-    const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
-    if (search) {
-      const pattern = escapeRegex(search);
-      filter.$or = [
-        { returnNo: { $regex: pattern, $options: 'i' } },
-        { 'items.batchNo': { $regex: pattern, $options: 'i' } }
-      ];
-    }
+    // Map request values to fixed query fragments. Never pass a request-derived
+    // object or operator into a Mongo query; search is a literal escaped RegExp.
+    const statusFilter = status === 'all'
+      ? {}
+      : { status: status === 'quarantined' ? 'quarantined' : 'disposed' };
+    const search = typeof req.query.search === 'string'
+      ? req.query.search.trim().slice(0, 100)
+      : '';
+    const searchPattern = search ? new RegExp(escapeRegex(search), 'i') : null;
+    const queryFilter = searchPattern
+      ? {
+          ...statusFilter,
+          $or: [
+            { returnNo: searchPattern },
+            { 'items.batchNo': searchPattern }
+          ]
+        }
+      : statusFilter;
     const [items, total] = await Promise.all([
-      MrSampleReturn.find(filter).sort({ returnedAt: -1 }).skip((page - 1) * limit).limit(limit)
+      MrSampleReturn.find(queryFilter).sort({ returnedAt: -1 }).skip((page - 1) * limit).limit(limit)
         .populate('mrId', 'name code').populate('items.productId', 'name sku').lean(),
-      MrSampleReturn.countDocuments(filter)
+      MrSampleReturn.countDocuments(queryFilter)
     ]);
     return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
