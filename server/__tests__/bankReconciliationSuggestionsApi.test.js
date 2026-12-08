@@ -89,7 +89,7 @@ describe('Bank reconciliation API', () => {
       reviewRequired: true,
       complete: false,
       scanLimit: 2000,
-      totalBankLinesAnalyzed: 2000,
+      totalBankLinesAnalyzed: 1000,
       ledgerPaymentsAnalyzed: 2000,
       hasMoreBankLines: true,
       hasMorePendingReview: true,
@@ -158,7 +158,7 @@ describe('Bank reconciliation API', () => {
 
     expect(response.status).toBe(200);
     expect(BankStatement.findOneAndUpdate).toHaveBeenCalledWith(
-      { _id: statement._id, status: { $in: ['unmatched', 'flagged'] }, matchedPaymentId: null },
+      { _id: statement._id, status: { $in: ['unmatched', 'flagged', 'matched'] }, matchedPaymentId: null, reviewStatus: { $ne: 'verified_posted' } },
       { $set: expect.objectContaining({
         status: 'matched',
         matchedPaymentId: payment._id,
