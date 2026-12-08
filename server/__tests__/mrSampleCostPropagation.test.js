@@ -120,7 +120,7 @@ describe('MR sample cost propagation', () => {
   test('preserves verified cost on a quarantined return even when the field bag is emptied', async () => {
     const updatedBag = {
       qty: 2,
-      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439016', warehouseId: '507f1f77bcf86cd799439017', batchNo: 'BATCH-A', qty: 2, packing: 10, expiryDate: new Date('2027-06-30T00:00:00.000Z'), marketReleased: true }],
+      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439016', warehouseId: '507f1f77bcf86cd799439017', batchNo: 'BATCH-A', qty: 2, packing: 10, expiryDate: new Date('2027-06-30T00:00:00.000Z'), marketReleased: true, unitCostPerBox: 12.5, costStatus: 'verified' }],
       expiryDate: new Date('2027-06-30T00:00:00.000Z'),
       unitCostPerBox: 12.5,
       costStatus: 'verified',
@@ -153,6 +153,32 @@ describe('MR sample cost propagation', () => {
     expect(updatedBag.unitCostPerBox).toBe(0);
     expect(updatedBag.costStatus).toBe('missing');
     expect(updatedBag.save).toHaveBeenCalledWith({ session });
+  });
+
+  test('persists a partial return and reduces only the matching source allocation', async () => {
+    const expiryDate = new Date('2027-06-30T00:00:00.000Z');
+    const bag = {
+      qty: 2, expiryDate, unitCostPerBox: 12.5, costStatus: 'verified',
+      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439016', warehouseId: '507f1f77bcf86cd799439017',
+        batchNo: 'BATCH-A', qty: 2, packing: 10, expiryDate, unitCostPerBox: 12.5, costStatus: 'verified' }],
+      save: jest.fn().mockResolvedValue(true)
+    };
+    MrSampleBag.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(bag) });
+    MrSampleReturn.create.mockImplementation(async docs => docs.map(doc => ({ ...doc, _id: 'partial-return' })));
+    await returnSamplesFromMr({
+      mrId: MR_ID, actorId: DOCTOR_ID, actorName: 'Field Operator',
+      reason: 'One sealed sample box returned after the planned doctor visit.',
+      returnNo: 'MR-RET-PARTIAL', items: [{ productId: PRODUCT_A, batchNo: 'BATCH-A', qty: 1, condition: 'sealed' }], session
+    });
+    expect(bag.qty).toBe(1);
+    expect(bag.sourceAllocations).toHaveLength(1);
+    expect(bag.sourceAllocations[0].qty).toBe(1);
+    expect(bag.unitCostPerBox).toBe(12.5);
+    expect(bag.save).toHaveBeenCalledWith({ session });
+    const line = MrSampleReturn.create.mock.calls[0][0][0].items[0];
+    expect(line.sourceAllocations[0]).toEqual(expect.objectContaining({
+      sourceInventoryEntryId: '507f1f77bcf86cd799439016', qty: 1, unitCostPerBox: 12.5, costStatus: 'verified'
+    }));
   });
 
   test('rejects malformed or sessionless issuance records', async () => {

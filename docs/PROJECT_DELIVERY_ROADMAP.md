@@ -53,7 +53,7 @@
 - Complete MR onboarding, activation/deactivation and effective-dated territory/account assignments.
 - Validate manager-approved tour/PJP plans, attendance, visit check-in/out and privacy-aware location evidence.
 - Support doctor/chemist/stockist visit outcomes, approved product detailing, follow-ups and offline retry.
-- Make sample allocation, monthly quota reservation, handover, acknowledgement and return batch-aware and transaction-safe; verified per-box/per-piece source cost now flows into visit-linked sample issuance and return quarantine records; returns enter quarantine and require an independent quality disposition before warehouse re-entry.
+- Make sample allocation, monthly quota reservation, handover, acknowledgement and return batch-aware and transaction-safe; exact source inventory-entry/warehouse/expiry/manufacturing/cost allocations now flow through field bags, doctor handovers and quarantined returns. Legacy bags without lineage fail closed. Returned stock remains quarantined until an approved independent reinspection and controlled warehouse receipt workflow is completed.
 - Ensure visit edits cannot silently alter sample consumption or erase activity history.
 - Route expenses through policy validation and maker-checker approval, preserving reversal history.
 - Attribute actual sales and commissions only to valid posted commercial records and configured policies—not visit-entered estimates.
@@ -208,5 +208,5 @@
 5. Complete Phase 2 staging manufacturing rehearsal and quality-owner review.
 6. Begin Phase 3 with metric definitions and ledger-backed analytics, then finish automation, performance, recovery and deployment evidence.
 
-**Current master phase:** Phase 1 — Business Operations Foundation.  
+**Current master phase:** Phase 1 — Business Process Integrity. Source-lot traceability safeguards are being implemented; CI and remaining exit criteria are still pending.  
 **Current status:** In progress. Existing module availability is not treated as proof of end-to-end completion.

@@ -2,7 +2,7 @@
 
 **Working branch:** `project/production-readiness`  
 **Started:** 2026-12-07  
-**Status (2026-12-08):** Production-readiness consolidation PR #145 is merged to `main`; the canonical working branch has been recreated from that release baseline. The current improvement programme follows the approved five-phase roadmap. Phase 1 source review identified a gap in sales-return lot lineage and market-release eligibility; implementation and regression verification are in progress. Physical BMR label inspection, legacy expiry reconciliation, staging/field/finance UAT, and external backup/restore/monitoring evidence remain outstanding.  
+**Status (2026-12-08):** Production-readiness consolidation PR #145 is merged to `main`; the canonical working branch has been recreated from that release baseline. The current improvement programme follows the approved five-phase roadmap. Phase 1 implementation now preserves sales-return source-lot lineage and blocks unsupported return resolutions. MR sample source inventory allocations and cost evidence are also retained through field-bag handover and quarantine return; CI and controlled re-entry acceptance remain pending. Physical BMR label inspection, legacy expiry reconciliation, staging/field/finance UAT, and external backup/restore/monitoring evidence remain outstanding.  
 **Rule:** A feature is not considered production-ready merely because its route or UI exists. Each scenario needs a defined expected outcome, automated regression coverage where practical, and staging evidence for environment-dependent behavior.
 
 ## Objective
@@ -357,7 +357,8 @@ A scenario is complete only when:
 **Observed discrepancy:** MR field bags were aggregated by product and batch label. When the same batch label had stock from multiple warehouse entries, the bag did not retain which source inventory entry contributed each unit. Doctor handovers and returns therefore preserved batch text but not a provable source-lot split.
 
 **Change made on `project/production-readiness`:**
-- Field-bag records now store source inventory entry, warehouse, batch, packing, expiry, manufacturing batch/unit, release and purchase-rate-basis allocations.
+- Field-bag records now store source inventory entry, warehouse, batch, packing, expiry, manufacturing batch/unit, release and purchase-rate-basis allocations, together with source-specific unit cost and cost status.
+- Weighted field-bag cost is recomputed from the remaining source allocations after issue/return so a partial movement does not leave a stale weighted average.
 - New warehouse allocations append quantities to the exact source-entry allocation. Legacy field-bag balances with missing/incomplete lineage fail closed rather than being silently merged.
 - Doctor handovers consume the source allocations FIFO and carry source-entry, warehouse and expiry references into issuance batch allocations.
 - MR returns consume the same source-allocation split and persist it on quarantined return lines; legacy bags without complete source lineage cannot be returned as reusable stock.

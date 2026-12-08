@@ -1,3 +1,11 @@
+## 2026-12-08 — Phase 1: preserve MR sample source allocations
+
+- Retain exact source inventory-entry and warehouse allocation, expiry, manufacturing, release and purchase-cost evidence in MR field bags.
+- Consume source allocations by lot during doctor handovers and preserve the exact split in visit-linked issuance records.
+- Return stock by exact source allocation into quarantine records; reject reusable returns and doctor handovers for legacy field-bag quantities whose source lineage cannot be proven.
+- Recalculate field-bag and returned quantities' weighted cost from the remaining/returned source lots, rather than carrying a stale average after partial consumption or return.
+- Added regression coverage for source references, partial return persistence and legacy-lineage fail-closed behaviour.
+
 ## 2026-12-08 — Phase 1: persist exact inventory lot on posted Challans
 
 - Challan inventory posting now snapshots the exact InventoryEntry selected for the transactional stock deduction.

@@ -149,6 +149,18 @@ describe('MR sample stock movement input integrity', () => {
 });
 
 describe('MR batch-specific sample returns', () => {
+  test('blocks doctor handover from legacy field-bag quantities without source-lot lineage', async () => {
+    const bag = { batchNo: 'BATCH-LEGACY', qty: 2, sourceAllocations: [], save: jest.fn() };
+    MrSampleBag.find.mockReturnValue({ session: jest.fn().mockReturnValue({ sort: jest.fn().mockResolvedValue([bag]) }) });
+    Recall.find.mockReturnValue({ select: jest.fn().mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }) });
+    await expect(consumeSamplesFromMr({
+      mrId: '507f1f77bcf86cd799439012',
+      sampleDetails: [{ productId: '507f1f77bcf86cd799439011', qty: 1 }],
+      session: { id: 'transaction-session' }
+    })).rejects.toMatchObject({ code: 'MR_SAMPLE_LEGACY_LINEAGE_REQUIRED' });
+    expect(bag.save).not.toHaveBeenCalled();
+  });
+
   test('rejects malformed return lines before any field-bag update', async () => {
     await expect(returnSamplesFromMr({
       mrId: '507f1f77bcf86cd799439012',
