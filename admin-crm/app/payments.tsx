@@ -233,15 +233,6 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
               </View>
             )}
 
-            {/* The authenticated user is recorded server-side as the approving authority. */}
-            <View style={{ marginBottom: Spacing.md }}>
-              <Text style={styles.label}>Approving Authority</Text>
-              <View style={[styles.input, { justifyContent: 'center', backgroundColor: colors.bg.secondary }]}>
-                <Text style={{ ...Typography.body, color: colors.text.primary }}>{user?.name || user?.email || 'Logged-in user'}</Text>
-              </View>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Automatically recorded from your signed-in account</Text>
-            </View>
-
             {/* Amount */}
             <View style={{ marginBottom: Spacing.md }}>
               <Text style={styles.label}>Amount *</Text>
