@@ -1,3 +1,9 @@
+## 2026-12-08 — Phase 1: persist exact inventory lot on posted Challans
+
+- Challan inventory posting now snapshots the exact InventoryEntry selected for the transactional stock deduction.
+- Preserve production batch, manufacturing unit, manufacture/expiry dates, market-release state and explicit purchase-rate basis on each posted Challan line.
+- Add concurrency-workflow regression assertions proving the source inventory entry and lot dates survive posting.
+
 ## 2026-12-08 — Phase 1: reject unsupported sales-return resolutions
 
 - Sales returns no longer accept `replacement` as a completed resolution until an explicitly linked and approved replacement Sales Order workflow exists.

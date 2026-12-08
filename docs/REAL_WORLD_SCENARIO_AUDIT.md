@@ -321,9 +321,10 @@ A scenario is complete only when:
 
 **Severity:** High — stock integrity and batch traceability.
 
-**Observed discrepancy:** The sales-return workflow correctly places returned goods into the `under_test` inventory bucket. However, the SalesReturn line schema did not retain the source InventoryEntry, production batch, manufacturing unit, manufacture/expiry dates, market-release evidence or explicit purchase-rate basis. Posting the return therefore created a new QC-hold entry without enough source metadata to prove that it represented the original lot. The independent QC disposition path also set `marketReleased=true` whenever a reviewer selected `approved`, without rechecking source expiry and original market-release evidence.
+**Observed discrepancy:** The sales-return workflow correctly places returned goods into the `under_test` inventory bucket. However, posted sale Challans did not consistently snapshot the exact InventoryEntry actually deducted, and the SalesReturn line schema did not retain source lot, production batch, manufacture/expiry dates, market-release evidence or explicit purchase-rate basis. Posting the return therefore created a new QC-hold entry without enough source metadata to prove that it represented the original lot. The independent QC disposition path also set `marketReleased=true` whenever a reviewer selected `approved`, without rechecking source expiry and original market-release evidence.
 
 **Change in progress on `project/production-readiness`:**
+- Persist the exact InventoryEntry selected by the stock deduction on each posted Challan line, with production batch, manufacturing unit, manufacture/expiry dates, market-release state and purchase-rate basis.
 - Snapshot the exact source InventoryEntry reference and lot metadata onto each return line when the source Challan identifies that entry.
 - Preserve production-batch/manufacturing-unit references, manufacture/expiry dates, source market-release state and purchase-rate basis when creating the QC-hold stock entry.
 - Fail closed on saleable QC approval when source lineage is missing, expiry is missing/invalid/expired, or the original lot was not market-released.

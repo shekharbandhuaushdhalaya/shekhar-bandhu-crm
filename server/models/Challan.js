@@ -14,6 +14,14 @@ const challanItemSchema = new mongoose.Schema({
   vendorId: { type: String, default: '', trim: true },
   vendorName: { type: String, default: '', trim: true },
   inventoryEntryId: { type: mongoose.Schema.Types.ObjectId, ref: 'InventoryEntry', default: null },
+  productionBatchId: { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', default: null },
+  manufacturingUnitId: { type: mongoose.Schema.Types.ObjectId, ref: 'ManufacturingUnit', default: null },
+  manufacturingUnitName: { type: String, default: '' },
+  mfgDate: { type: Date, default: null },
+  expiryDate: { type: Date, default: null },
+  marketReleased: { type: Boolean, default: false },
+  purchaseRate: { type: Number, default: 0, min: 0 },
+  purchaseRateBasis: { type: String, enum: ['unknown', 'per_box', 'per_piece'], default: 'unknown' },
   batchNo: { type: String, default: '', trim: true },
   qcStatus: { type: String, enum: ['under_test', 'approved', 'rejected'], default: 'approved' }
 }, { _id: false });
