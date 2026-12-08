@@ -88,12 +88,13 @@ describe('MR Advanced Suite Models & Performance Summary API', () => {
     expect(repeated.status).toBe(400);
   });
 
-  it('calculates non-zero incentivePayout in performance scorecard endpoint when MR has sales', async () => {
+  it('reports invoice-backed achievement without inventing a commission payout', async () => {
     const mr = await MedicalRepresentative.create({
       name: 'Rakesh Verma',
       code: 'MR-101',
       email: 'rakesh@example.com',
-      phone: '9876543210'
+      phone: '9876543210',
+      monthlyTarget: 100000
     });
 
     const now = new Date();
@@ -124,7 +125,10 @@ describe('MR Advanced Suite Models & Performance Summary API', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.mrId.toString()).toBe(mr._id.toString());
-    expect(res.body.incentivePayout).toBeGreaterThan(0);
-    expect(res.body.incentivePayout).toBe(7500); // 150000 * 5% slab commission
+    expect(res.body.targetAmount).toBe(100000);
+    expect(res.body.actualAchievedAmount).toBe(150000);
+    expect(res.body.achievementPercent).toBe(150);
+    expect(res.body.incentivePayout).toBeNull();
+    expect(res.body.commissionStatus).toBe('policy_not_configured');
   });
 });
