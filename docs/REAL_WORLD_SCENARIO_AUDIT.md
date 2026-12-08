@@ -373,3 +373,14 @@ A scenario is complete only when:
 **Change made:** Extended the existing independent quality disposition to support `returned_to_warehouse` in addition to witnessed destruction. Re-entry requires sealed condition, complete source allocation quantities, exact source inventory-entry/warehouse/batch/packing/expiry evidence, original market release, current manufacturing batch release (where applicable), no matching recall, independent quality approver, a third-party same-firm witness and an evidence reference. The transaction increments the original InventoryEntry and Product stock balances and writes a deterministic IN StockLedger movement against that exact source lot. Legacy or incomplete lineage fails closed. Regression coverage verifies that missing lineage cannot trigger any inventory or ledger mutation.
 
 **Operational acceptance:** The quality owner must approve the physical seal/reinspection SOP, test source-lot re-entry in staging and confirm the warehouse's FEFO selection and ledger balance after the receipt. The feature is not a substitute for physical inspection or owner signoff.
+
+
+## Phase 1 — RWA-018: accepted-stock supplier return did not adjust inventory
+
+**Severity:** High — procurement and stock ledger integrity.
+
+**Observed discrepancy:** The existing supplier-return workflow correctly limited rejected-quantity returns to goods that were never inwarded. It had no separate path for accepted stock later found defective after QC release, so such a return could not decrement the original warehouse lot or product stock balance.
+
+**Change made on `project/production-readiness`:** GRN lines now persist the exact source inventory entry. Supplier returns identify whether the quantity is rejected (not inwarded) or accepted stock. Accepted-stock dispatch revalidates source QC, expiry, recall/market-release and available quantity, then atomically decrements the exact source entry and product balance (or raw-material entry), posts the corresponding OUT ledger movement and records dispatch evidence. The rejected-quantity path remains non-stock-moving.
+
+**Verification:** Regression coverage checks accepted finished-goods dispatch and exact stock-ledger movement. Raw-material accepted-stock dispatch and staging supplier-handover rehearsal remain additional acceptance checks.

@@ -53,7 +53,7 @@
 - Complete MR onboarding, activation/deactivation and effective-dated territory/account assignments.
 - Validate manager-approved tour/PJP plans, attendance, visit check-in/out and privacy-aware location evidence.
 - Support doctor/chemist/stockist visit outcomes, approved product detailing, follow-ups and offline retry.
-- Make sample allocation, monthly quota reservation, handover, acknowledgement and return batch-aware and transaction-safe; exact source inventory-entry/warehouse/expiry/manufacturing/cost allocations now flow through field bags, doctor handovers and quarantined returns. Legacy bags without lineage fail closed. Returned stock remains quarantined until an approved independent reinspection and controlled warehouse receipt workflow is completed.
+- Make sample allocation, monthly quota reservation, handover, acknowledgement and return batch-aware and transaction-safe; exact source inventory-entry/warehouse/expiry/manufacturing/cost allocations now flow through field bags, doctor handovers and quarantined returns. Legacy bags without lineage fail closed. Sealed returns can re-enter only the exact original released lot after independent QC and a witnessed stock-ledger receipt.
 - Ensure visit edits cannot silently alter sample consumption or erase activity history.
 - Route expenses through policy validation and maker-checker approval, preserving reversal history.
 - Attribute actual sales and commissions only to valid posted commercial records and configured policies—not visit-entered estimates.

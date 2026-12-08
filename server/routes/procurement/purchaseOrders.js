@@ -11,6 +11,7 @@ const VendorQualification = require('../../models/VendorQualification');
 const Warehouse = require('../../models/Warehouse');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
+const RawMaterialLedger = require('../../models/RawMaterialLedger');
 const assertSupplierBatchCompatibility = require('../../utils/assertSupplierBatchCompatibility');
 const resolvePurchaseOrderItem = require('../../utils/resolvePurchaseOrderItem');
 const { hasBalancedGrnQuantities } = require('../../utils/grnQuantityBalance');
@@ -20,6 +21,7 @@ const hasMatchingPurchaseInvoiceQuantity = require('../../utils/hasMatchingPurch
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
 const StockLedger = require('../../models/StockLedger');
+const Recall = require('../../models/Recall');
 const Invoice = require('../../models/Invoice');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
@@ -329,8 +331,9 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
             if (mfgDate) existing.mfgDate = mfgDate;
             if (expiryDate) existing.expiryDate = expiryDate;
             await existing.save({ session });
+            grnItems[idx].rawMaterialEntryId = existing._id;
           } else {
-            await RawMaterialEntry.create([{
+            const [createdEntry] = await RawMaterialEntry.create([{
               rawMaterialId: item.rawMaterialId, batchNo: item.batchNo,
               initialQty: accepted, qty: accepted, purchaseRate: Number(poItem.unitPrice || 0),
               vendorId: po.vendorId, vendorName: po.vendorName, purchaseRef: grnNo,
@@ -339,6 +342,7 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
               warehouseId: wh._id, warehouseName: wh.name, mfgDate, expiryDate,
               receivedDate: new Date(), qcStatus: 'under_test'
             }], { session });
+            grnItems[idx].rawMaterialEntryId = createdEntry._id;
           }
         } else {
           const product = await Product.findById(new mongoose.Types.ObjectId(item.productId)).session(session);
@@ -358,6 +362,7 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
             },
             $setOnInsert: { packing: 0, batchNo: item.batchNo, qcStatus: 'under_test' }
           }, { new: true, upsert: true, session, setDefaultsOnInsert: true });
+          grnItems[idx].inventoryEntryId = entry._id;
           await Product.updateOne({ _id: product._id }, { $inc: { stockLevel: accepted } }, { session });
           await StockLedger.create([{
             productId: product._id, warehouseId: wh._id, warehouseName: wh.name,
@@ -502,14 +507,47 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
     const b = req.body || {};
     if (!Number.isInteger(b.itemIndex) || !Number.isFinite(Number(b.qty)) || Number(b.qty) <= 0 || !String(b.reason || '').trim()) return res.status(400).json({ error: 'A valid item index, positive quantity and reason are required' });
     if (!['return_to_supplier','replacement_requested','debit_note_requested'].includes(b.resolutionType)) return res.status(400).json({ error: 'Invalid supplier return resolution type' });
+    const returnType = b.returnType === undefined ? 'rejected_quantity' : b.returnType;
+    if (!['rejected_quantity', 'accepted_stock'].includes(returnType)) return res.status(400).json({ error: 'Invalid supplier return quantity source' });
+    if (returnType === 'accepted_stock' && b.resolutionType === 'debit_note_requested') return res.status(400).json({ error: 'Accepted stock must be physically returned or replaced; debit-note-only requests apply only to rejected quantities' });
     const record = await withTransaction(async session => {
       const grn = await GoodsReceivedNote.findById(req.params.id).session(session);
       if (!grn) throw Object.assign(new Error('Goods Received Note not found'), { statusCode: 404 });
       if (grn.status !== 'verified') throw Object.assign(new Error('Supplier returns require an independently verified GRN'), { statusCode: 409 });
       const item = (grn.items || [])[b.itemIndex]; if (!item) throw Object.assign(new Error('GRN item not found'), { statusCode: 404 });
-      const prior = await SupplierReturn.find({ grnId: grn._id, itemIndex: b.itemIndex }).session(session);
+      const prior = await SupplierReturn.find({ grnId: grn._id, itemIndex: b.itemIndex, returnType }).session(session);
       const outstanding = prior.filter(x => !['rejected','cancelled'].includes(x.status)).reduce((sum,x) => sum + Number(x.qty || 0), 0);
-      if (outstanding + Number(b.qty) > Number(item.qtyRejected || 0)) throw Object.assign(new Error('Return quantity exceeds remaining rejected quantity'), { statusCode: 409, code: 'SUPPLIER_RETURN_QTY_EXCEEDED' });
+      const quantityLimit = returnType === 'accepted_stock' ? Number(item.qtyAccepted || 0) : Number(item.qtyRejected || 0);
+      if (outstanding + Number(b.qty) > quantityLimit) throw Object.assign(new Error('Return quantity exceeds remaining GRN quantity for the selected source'), { statusCode: 409, code: 'SUPPLIER_RETURN_QTY_EXCEEDED' });
+      let sourceInventoryEntryId = null;
+      let sourceRawMaterialEntryId = null;
+      if (returnType === 'accepted_stock') {
+        const expiry = item.expiryDate ? new Date(item.expiryDate) : null;
+        if (!expiry || !Number.isFinite(expiry.getTime()) || expiry <= new Date()) {
+          throw Object.assign(new Error('Accepted stock cannot be returned without valid future expiry evidence'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_EXPIRY_INVALID' });
+        }
+        if (item.rawMaterialId) {
+          sourceRawMaterialEntryId = item.rawMaterialEntryId;
+          if (!sourceRawMaterialEntryId) throw Object.assign(new Error('GRN does not retain the accepted raw-material stock entry; reconcile the source record before return'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_ENTRY_MISSING' });
+          const source = await RawMaterialEntry.findById(sourceRawMaterialEntryId).session(session);
+          if (!source || String(source.rawMaterialId) !== String(item.rawMaterialId) || String(source.warehouseId) !== String(grn.warehouseId) ||
+              String(source.batchNo || '') !== String(item.batchNo || '') || source.qcStatus !== 'approved' ||
+              !source.expiryDate || new Date(source.expiryDate) <= new Date() ||
+              Number(source.qty || 0) - Number(source.reservedQty || 0) < Number(b.qty)) {
+            throw Object.assign(new Error('Accepted raw-material stock is not QC-approved, unexpired or available after reservations'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_STOCK_INELIGIBLE' });
+          }
+        } else {
+          sourceInventoryEntryId = item.inventoryEntryId;
+          if (!sourceInventoryEntryId) throw Object.assign(new Error('GRN does not retain the accepted product inventory entry; reconcile the source record before return'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_ENTRY_MISSING' });
+          const source = await InventoryEntry.findById(sourceInventoryEntryId).session(session);
+          const recall = await Recall.findOne({ productId: { $eq: item.productId }, batchNo: { $eq: item.batchNo } }).session(session).lean();
+          if (!source || String(source.productId) !== String(item.productId) || String(source.warehouseId) !== String(grn.warehouseId) ||
+              String(source.batchNo || '') !== String(item.batchNo || '') || source.qcStatus !== 'approved' || source.marketReleased !== true ||
+              !source.expiryDate || new Date(source.expiryDate) <= new Date() || Number(source.qtyBoxes || 0) < Number(b.qty) || recall) {
+            throw Object.assign(new Error('Accepted product stock is not QC-approved, market-released, unexpired or available, or is recalled'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_STOCK_INELIGIBLE' });
+          }
+        }
+      }
       // Force all return reservations for this GRN to write the same document in the
       // transaction. Concurrent requests conflict/retry and re-read committed returns.
       const reservation = await GoodsReceivedNote.findOneAndUpdate(
@@ -519,7 +557,7 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
       );
       if (!reservation) throw Object.assign(new Error('Verified GRN changed while reserving rejected quantity; reload and retry'), { statusCode: 409, code: 'SUPPLIER_RETURN_RESERVATION_CONFLICT' });
       const returnNo = await generateAtomicDocumentNumber('supplierReturnNo', 'SR', 6, session);
-      const docs = await SupplierReturn.create([{ returnNo, grnId: grn._id, grnNo: grn.grnNo, poId: grn.poId, poNo: grn.poNo, vendorId: grn.vendorId, vendorName: grn.vendorName, itemIndex: b.itemIndex, rawMaterialId: item.rawMaterialId || null, productId: item.productId || null, itemName: item.name, batchNo: item.batchNo, qty: Number(b.qty), unit: item.unit || '', reason: String(b.reason).trim(), resolutionType: b.resolutionType, status: 'pending_approval', requestedByUserId: makerId, requestedByName: makerName }], { session });
+      const docs = await SupplierReturn.create([{ returnNo, grnId: grn._id, grnNo: grn.grnNo, poId: grn.poId, poNo: grn.poNo, vendorId: grn.vendorId, vendorName: grn.vendorName, itemIndex: b.itemIndex, returnType, sourceInventoryEntryId, sourceRawMaterialEntryId, rawMaterialId: item.rawMaterialId || null, productId: item.productId || null, itemName: item.name, batchNo: item.batchNo, qty: Number(b.qty), unit: item.unit || '', reason: String(b.reason).trim(), resolutionType: b.resolutionType, status: 'pending_approval', requestedByUserId: makerId, requestedByName: makerName }], { session });
       return docs[0];
     });
     await logAction({ action: 'SUPPLIER_RETURN_REQUESTED', description: 'Supplier return ' + record.returnNo + ' requested', details: { supplierReturnId: record._id, returnNo: record.returnNo, grnId: record.grnId, qty: record.qty, resolutionType: record.resolutionType }, req });
@@ -566,13 +604,72 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempot
     if (record.resolutionType === 'debit_note_requested') return res.status(409).json({ error: 'Debit-note-only requests do not require physical dispatch', code: 'SUPPLIER_DEBIT_NOTE_DISPATCH_NOT_REQUIRED' });
     const ref = String(req.body?.dispatchRef || '').trim();
     if (!ref) return res.status(400).json({ error: 'Dispatch/handover reference is required' });
-    const filter = { _id: record._id, status: 'approved' };
-    if (record.updatedAt) filter.updatedAt = record.updatedAt;
-    const dispatched = await SupplierReturn.findOneAndUpdate(
-      filter,
-      { $set: { status: 'dispatched', dispatchRef: ref, dispatchedByUserId: actorId, dispatchedByName: actorName, dispatchedAt: new Date() } },
-      { new: true, runValidators: true }
-    );
+    let dispatched;
+    if (record.returnType === 'accepted_stock') {
+      dispatched = await withTransaction(async session => {
+        const current = await SupplierReturn.findById(record._id).session(session);
+        if (!current || current.status !== 'approved') throw Object.assign(new Error('Supplier return is no longer approved for dispatch'), { statusCode: 409, code: 'SUPPLIER_RETURN_DISPATCH_CONFLICT' });
+        const qty = Number(current.qty);
+        if (current.sourceRawMaterialEntryId) {
+          const source = await RawMaterialEntry.findById(current.sourceRawMaterialEntryId).session(session);
+          const expiry = source?.expiryDate ? new Date(source.expiryDate) : null;
+          if (!source || String(source.rawMaterialId) !== String(current.rawMaterialId) || String(source.batchNo || '') !== String(current.batchNo || '') ||
+              source.qcStatus !== 'approved' || !expiry || !Number.isFinite(expiry.getTime()) || expiry <= new Date() ||
+              Number(source.qty || 0) - Number(source.reservedQty || 0) < qty) {
+            throw Object.assign(new Error('Accepted raw-material source stock is no longer eligible or available for supplier dispatch'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_STOCK_INELIGIBLE' });
+          }
+          source.qty = Number((Number(source.qty || 0) - qty).toFixed(3));
+          source.returnedQty = Number((Number(source.returnedQty || 0) + qty).toFixed(3));
+          await source.save({ session });
+          await RawMaterialLedger.create([{
+            rawMaterialId: source.rawMaterialId, warehouseId: source.warehouseId, warehouseName: source.warehouseName,
+            type: 'OUT', qty: -qty, balance: source.qty, reference: current.returnNo,
+            note: 'Accepted raw material returned to supplier: ' + current.reason,
+            batchNo: source.batchNo, movementKey: `supplier-return:${current._id}`, createdBy: actorName
+          }], { session });
+        } else if (current.sourceInventoryEntryId) {
+          const source = await InventoryEntry.findById(current.sourceInventoryEntryId).session(session);
+          const product = await Product.findById(current.productId).session(session);
+          const expiry = source?.expiryDate ? new Date(source.expiryDate) : null;
+          const recall = await Recall.findOne({ productId: { $eq: current.productId }, batchNo: { $eq: current.batchNo } }).session(session).lean();
+          if (!source || !product || String(source.productId) !== String(current.productId) ||
+              String(source.batchNo || '') !== String(current.batchNo || '') || source.qcStatus !== 'approved' ||
+              source.marketReleased !== true || !expiry || !Number.isFinite(expiry.getTime()) || expiry <= new Date() ||
+              Number(source.qtyBoxes || 0) < qty || Number(product.stockLevel || 0) < qty || recall) {
+            throw Object.assign(new Error('Accepted product source stock is no longer eligible or available for supplier dispatch, or is recalled'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_STOCK_INELIGIBLE' });
+          }
+          source.qtyBoxes = Number((Number(source.qtyBoxes || 0) - qty).toFixed(4));
+          product.stockLevel = Number((Number(product.stockLevel || 0) - qty).toFixed(4));
+          await source.save({ session });
+          await product.save({ session });
+          await StockLedger.create([{
+            productId: product._id, warehouseId: source.warehouseId, warehouseName: source.warehouseName,
+            type: 'OUT', qtyBoxes: -qty, balanceBoxes: source.qtyBoxes, reference: current.returnNo,
+            note: 'Accepted product stock returned to supplier: ' + current.reason,
+            createdBy: actorName, packing: source.packing, vendorId: source.vendorId, vendorName: source.vendorName,
+            batchNo: source.batchNo || '', mfgDate: source.mfgDate, expiryDate: source.expiryDate,
+            movementKey: `supplier-return:${current._id}`
+          }], { session });
+        } else {
+          throw Object.assign(new Error('Accepted supplier return has no original inventory entry'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_ENTRY_MISSING' });
+        }
+        const updated = await SupplierReturn.findOneAndUpdate(
+          { _id: current._id, status: 'approved' },
+          { $set: { status: 'dispatched', dispatchRef: ref, dispatchedByUserId: actorId, dispatchedByName: actorName, dispatchedAt: new Date() } },
+          { new: true, runValidators: true, session }
+        );
+        if (!updated) throw Object.assign(new Error('Supplier return changed before stock dispatch was posted'), { statusCode: 409, code: 'SUPPLIER_RETURN_DISPATCH_CONFLICT' });
+        return updated;
+      });
+    } else {
+      const filter = { _id: record._id, status: 'approved' };
+      if (record.updatedAt) filter.updatedAt = record.updatedAt;
+      dispatched = await SupplierReturn.findOneAndUpdate(
+        filter,
+        { $set: { status: 'dispatched', dispatchRef: ref, dispatchedByUserId: actorId, dispatchedByName: actorName, dispatchedAt: new Date() } },
+        { new: true, runValidators: true }
+      );
+    }
     if (!dispatched) return res.status(409).json({ error: 'Supplier return changed before dispatch was recorded', code: 'SUPPLIER_RETURN_DISPATCH_CONFLICT' });
     await logAction({ action: 'SUPPLIER_RETURN_DISPATCHED', description: 'Supplier return ' + dispatched.returnNo + ' dispatched', details: { supplierReturnId: dispatched._id, dispatchRef: ref }, req });
     return res.json(dispatched);

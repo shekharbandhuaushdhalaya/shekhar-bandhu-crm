@@ -14,6 +14,8 @@ jest.mock('../models/RawMaterialEntry');
 jest.mock('../models/Product');
 jest.mock('../models/InventoryEntry');
 jest.mock('../models/StockLedger');
+jest.mock('../models/RawMaterialLedger');
+jest.mock('../models/Recall');
 jest.mock('../models/Invoice');
 jest.mock('../models/RolePermission');
 jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn().mockResolvedValue(true) }));
@@ -23,6 +25,10 @@ jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(async wo
 const SupplierReturn = require('../models/SupplierReturn');
 const GoodsReceivedNote = require('../models/GoodsReceivedNote');
 const RolePermission = require('../models/RolePermission');
+const InventoryEntry = require('../models/InventoryEntry');
+const Product = require('../models/Product');
+const StockLedger = require('../models/StockLedger');
+const Recall = require('../models/Recall');
 const router = require('../routes/procurement/purchaseOrders');
 
 describe('Supplier return lifecycle', () => {
@@ -79,6 +85,48 @@ describe('Supplier return lifecycle', () => {
     const response = await request(app).patch('/api/purchase-orders/supplier-returns/return-3/dispatch').send({ dispatchRef: 'LR-123' });
     expect(response.status).toBe(409);
     expect(record.save).not.toHaveBeenCalled();
+  });
+
+  test('dispatches accepted finished goods back to the supplier with atomic stock and ledger updates', async () => {
+    const expiryDate = new Date('2027-12-31T00:00:00.000Z');
+    const record = {
+      _id: 'return-accepted-1', returnNo: 'SR-ACCEPTED-1', status: 'approved',
+      returnType: 'accepted_stock', resolutionType: 'return_to_supplier', qty: 2,
+      sourceInventoryEntryId: 'entry-accepted-1', productId: 'product-accepted-1', batchNo: 'BATCH-ACCEPTED-1',
+      reason: 'Supplier quality issue discovered after QC release'
+    };
+    const source = {
+      productId: record.productId, warehouseId: 'warehouse-1', warehouseName: 'Main Warehouse',
+      batchNo: record.batchNo, qcStatus: 'approved', marketReleased: true, expiryDate,
+      qtyBoxes: 8, packing: 0, vendorId: 'vendor-1', vendorName: 'Supplier',
+      save: jest.fn().mockResolvedValue(true)
+    };
+    const product = { _id: record.productId, stockLevel: 8, save: jest.fn().mockResolvedValue(true) };
+    SupplierReturn.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(record) });
+    InventoryEntry.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(source) });
+    Product.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(product) });
+    Recall.findOne.mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    SupplierReturn.findOneAndUpdate.mockResolvedValue({ ...record, status: 'dispatched', dispatchRef: 'LR-SR-1' });
+
+    const response = await request(app)
+      .patch('/api/purchase-orders/supplier-returns/return-accepted-1/dispatch')
+      .set('Idempotency-Key', 'supplier-return-accepted-dispatch-1')
+      .send({ dispatchRef: 'LR-SR-1' });
+
+    expect(response.status).toBe(200);
+    expect(source.qtyBoxes).toBe(6);
+    expect(source.save).toHaveBeenCalledWith({ session: {} });
+    expect(product.stockLevel).toBe(6);
+    expect(product.save).toHaveBeenCalledWith({ session: {} });
+    expect(StockLedger.create).toHaveBeenCalledWith([expect.objectContaining({
+      type: 'OUT', qtyBoxes: -2, balanceBoxes: 6, reference: 'SR-ACCEPTED-1',
+      batchNo: 'BATCH-ACCEPTED-1', movementKey: 'supplier-return:return-accepted-1'
+    })], { session: {} });
+    expect(SupplierReturn.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: 'return-accepted-1', status: 'approved' },
+      { $set: expect.objectContaining({ status: 'dispatched', dispatchRef: 'LR-SR-1' }) },
+      { new: true, runValidators: true, session: {} }
+    );
   });
 
   test('closes a debit-note-only request with supplier evidence without inventing a physical dispatch', async () => {
