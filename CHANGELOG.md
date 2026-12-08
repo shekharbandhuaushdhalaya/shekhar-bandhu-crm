@@ -1,3 +1,20 @@
+## 2026-12-08 — Enterprise MR hierarchy and customer lifecycle
+
+- Added tenant-scoped configurable sales hierarchy seats for area/territory, regional, zonal, national and custom reporting levels.
+- Added sequential superior approval for MR doctor nominations, duplicate review, 48-hour SLA, delegation, return-for-correction/resubmission and auditable decisions.
+- Added superior-controlled territory, reporting-line and doctor-book transfers with effective-dated assignment history and transaction-backed audit.
+- Restricted hierarchy and doctor-book access to the caller's reporting subtree; only firm admins/owners retain organisation-wide scope.
+- Added distinct B2C, B2B and Doctor/HCP directory segmentation, with HCP profiles kept separate from debtor ledgers by default.
+- Added MNC operating-model guidance, KPIs and staging UAT gates. CI must pass on the integrated branch before merge.
+
+## 2026-12-08 — Source-batch MR sample COGS traceability
+
+- Added explicit per-box/per-piece purchase-rate basis to inventory entries; legacy/unknown basis is never inferred.
+- Added an inventory UI editor for purchase rate and basis.
+- Propagated verified weighted-average per-box cost through MR field bags, visit-linked and direct sample issuance, exact batch allocations and quarantined returns.
+- Updated MR profitability to report sample COGS only when every visit handover and source allocation is traceable and verified; unknown legacy rates remain unavailable.
+- Added regression coverage for rate conversion, weighted averaging, missing-cost handling, visit-linked issuance grouping and return cost retention.
+
 ## 2026-12-08 — Phase 1 MR controls verified
 
 - Merged RWA-012 witnessed MR sample-return destruction and RWA-013 finance-referenced approved expense claim reversal into `audit/production-readiness`; `main` was not changed.
@@ -164,21 +181,3 @@ All notable changes to this project are documented here. This project uses the K
 - Added regression tests for MFA TOTP timing-safe comparison (including all three permitted time steps), print HTML escaping and signature image URL allowlisting, and password-reset expiry, failed-attempt increments, maximum-attempt handling, successful completion, session revocation and replay rejection.
 - Extracted the credit/debit-note print HTML escaping and signature image allowlist into a focused utility with direct tests.
 - Completed Phase 2 on `10b3fb6c68473a22e0e17714016a9402e0ad3575`. GitHub Actions runs `47857014638` (project quality), `47857014940` (CodeQL), and `47857014561` (dependency and secret security) all passed: backend ESLint/Jest (204 suites, 1,059 tests), frontend TypeScript/tests/web export, CodeQL zero-open-alert enforcement, both npm audits and Gitleaks.
-
-## 2026-12-08 — Enterprise MR hierarchy and customer lifecycle
-
-- Closed the legacy bulk doctor-assignment bypass: only an assigned superior or administrator can assign active, approved Doctor records; a reason and audit record are mandatory, and cross-MR moves must use the explicit transfer workflow.
-- Restricted hierarchy-directory reads to the caller's reporting subtree and made organisation-wide scope consistently depend on the firm admin/owner claim; generic manager roles no longer imply global access.
-- Added route regressions for pending-doctor assignment, cross-MR assignment attempts, missing transfer reasons and firm-role organisation scope.
-- Added an MR correction-and-resubmission screen for returned doctor nominations, preserving the original request and routing the corrected profile through the approval chain again.
-- Added `docs/MR_ENTERPRISE_OPERATING_MODEL.md` with the configurable MNC hierarchy, HCP onboarding SOP, B2C/B2B/HCP account boundaries, manager cadence, recommended KPIs and staging rollout controls.
-- Added configurable, tenant-scoped sales hierarchy seats for multi-level reporting (area/territory, regional, zonal, national or custom titles), including parent links, level order, region/zone and managed territories.
-- Added sequential doctor onboarding approvals: MR-submitted doctors remain inactive until the configured superior chain approves; captures immutable decision events, comments, approvers, 48-hour SLA, peer delegation, duplicate review, return-for-correction/resubmission and rejection.
-- Prevented ordinary field users from bypassing doctor approval through the legacy doctor-create endpoint; protected doctor-book assignment from generic doctor edits.
-- Added superior-controlled MR territory/reporting/doctor-book transfers with territory propagation, explicit retain/reassign/unassign operations, effective-dated assignment history and transactional audit records.
-- Extended MR data access to configured reporting superiors and scoped doctor list, detail, matrix and event endpoints to the user's assigned doctor book.
-- Added unified B2C, B2B and Doctor/HCP customer segments, B2B account subtypes, linked HCP directory profiles and distinct UI filters. HCP profiles use non-credit cash tracking defaults and remain separate from trade-credit debtor workflows.
-- Blocked generic customer create/update/delete and portal-access routes from bypassing or mutating the Doctor/HCP approval lifecycle.
-- Preserved superior access to inactive-MR portfolios for doctor-book and sample handover; tightened territory changes so managers cannot operate outside explicitly assigned territory scope.
-- Corrected transactional doctor assignment to retain Mongoose documents through the audit-backed save operation.
-- Added regression tests for governance model contracts and multi-level superior access. Current CI and staging UAT are pending; no claim of production readiness is made.
