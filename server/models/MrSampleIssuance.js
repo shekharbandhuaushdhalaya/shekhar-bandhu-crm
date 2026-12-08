@@ -28,6 +28,11 @@ const mrSampleIssuanceSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  // Preserve the exact source-batch split when a handover consumes more than one lot.
+  batchAllocations: [{
+    batchNo: { type: String, default: '' },
+    qty: { type: Number, required: true, min: 1 }
+  }],
   date: {
     type: Date,
     default: Date.now,
