@@ -20,7 +20,7 @@ const PERMISSIONS = {
   quality:       ['view', 'create', 'approve'],
   task:          ['view', 'create', 'edit', 'delete'],
   contact:       ['view', 'create', 'edit', 'delete'],
-  mr:            ['view', 'create', 'edit', 'delete', 'attendance', 'visits', 'expenses', 'approveExpenses'],
+  mr:            ['view', 'create', 'edit', 'delete', 'attendance', 'visits', 'expenses', 'approveExpenses', 'approveDoctors', 'manageHierarchy', 'transferTerritory'],
   campaign:      ['view', 'create', 'edit', 'delete', 'publish', 'analytics'],
   rbac:          ['manage'],
   stockmovement: ['view', 'create', 'edit', 'delete'],
