@@ -2212,7 +2212,7 @@ router.get('/:mrId/sales-performance', authorize('mr:view'), requireMrScope, asy
     res.json({
       mrId,
       totalOrdersBooked: approvedOrders.length,
-      orderEnquiryValue: approvedOrders.reduce((sum, order) => sum + Number(order.totalAmount || 0), 0),
+      approvedOrderValue: approvedOrders.reduce((sum, order) => sum + Number(order.totalAmount || 0), 0),
       totalSalesBooked: sales.netInvoicedSales,
       grossInvoicedSales: sales.grossInvoicedSales,
       creditNoteValue: sales.creditNoteValue,
