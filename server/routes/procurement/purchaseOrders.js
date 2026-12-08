@@ -515,7 +515,10 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
       if (!grn) throw Object.assign(new Error('Goods Received Note not found'), { statusCode: 404 });
       if (grn.status !== 'verified') throw Object.assign(new Error('Supplier returns require an independently verified GRN'), { statusCode: 409 });
       const item = (grn.items || [])[b.itemIndex]; if (!item) throw Object.assign(new Error('GRN item not found'), { statusCode: 404 });
-      const prior = await SupplierReturn.find({ grnId: grn._id, itemIndex: b.itemIndex, returnType }).session(session);
+      const returnTypeFilter = returnType === 'rejected_quantity'
+        ? { $or: [{ returnType: 'rejected_quantity' }, { returnType: { $exists: false } }] }
+        : { returnType };
+      const prior = await SupplierReturn.find({ grnId: grn._id, itemIndex: b.itemIndex, ...returnTypeFilter }).session(session);
       const outstanding = prior.filter(x => !['rejected','cancelled'].includes(x.status)).reduce((sum,x) => sum + Number(x.qty || 0), 0);
       const quantityLimit = returnType === 'accepted_stock' ? Number(item.qtyAccepted || 0) : Number(item.qtyRejected || 0);
       if (outstanding + Number(b.qty) > quantityLimit) throw Object.assign(new Error('Return quantity exceeds remaining GRN quantity for the selected source'), { statusCode: 409, code: 'SUPPLIER_RETURN_QTY_EXCEEDED' });
@@ -557,7 +560,7 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
       );
       if (!reservation) throw Object.assign(new Error('Verified GRN changed while reserving rejected quantity; reload and retry'), { statusCode: 409, code: 'SUPPLIER_RETURN_RESERVATION_CONFLICT' });
       const returnNo = await generateAtomicDocumentNumber('supplierReturnNo', 'SR', 6, session);
-      const docs = await SupplierReturn.create([{ returnNo, grnId: grn._id, grnNo: grn.grnNo, poId: grn.poId, poNo: grn.poNo, vendorId: grn.vendorId, vendorName: grn.vendorName, itemIndex: b.itemIndex, returnType, sourceInventoryEntryId, sourceRawMaterialEntryId, rawMaterialId: item.rawMaterialId || null, productId: item.productId || null, itemName: item.name, batchNo: item.batchNo, qty: Number(b.qty), unit: item.unit || '', reason: String(b.reason).trim(), resolutionType: b.resolutionType, status: 'pending_approval', requestedByUserId: makerId, requestedByName: makerName }], { session });
+      const docs = await SupplierReturn.create([{ returnNo, grnId: grn._id, grnNo: grn.grnNo, poId: grn.poId, poNo: grn.poNo, vendorId: grn.vendorId, vendorName: grn.vendorName, itemIndex: b.itemIndex, returnType, sourceInventoryEntryId, sourceRawMaterialEntryId, sourceWarehouseId: grn.warehouseId, rawMaterialId: item.rawMaterialId || null, productId: item.productId || null, itemName: item.name, batchNo: item.batchNo, qty: Number(b.qty), unit: item.unit || '', reason: String(b.reason).trim(), resolutionType: b.resolutionType, status: 'pending_approval', requestedByUserId: makerId, requestedByName: makerName }], { session });
       return docs[0];
     });
     await logAction({ action: 'SUPPLIER_RETURN_REQUESTED', description: 'Supplier return ' + record.returnNo + ' requested', details: { supplierReturnId: record._id, returnNo: record.returnNo, grnId: record.grnId, qty: record.qty, resolutionType: record.resolutionType }, req });
@@ -613,7 +616,7 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempot
         if (current.sourceRawMaterialEntryId) {
           const source = await RawMaterialEntry.findById(current.sourceRawMaterialEntryId).session(session);
           const expiry = source?.expiryDate ? new Date(source.expiryDate) : null;
-          if (!source || String(source.rawMaterialId) !== String(current.rawMaterialId) || String(source.batchNo || '') !== String(current.batchNo || '') ||
+          if (!source || String(source.rawMaterialId) !== String(current.rawMaterialId) || String(source.warehouseId) !== String(current.sourceWarehouseId) || String(source.vendorId || '') !== String(current.vendorId || '') || String(source.batchNo || '') !== String(current.batchNo || '') ||
               source.qcStatus !== 'approved' || !expiry || !Number.isFinite(expiry.getTime()) || expiry <= new Date() ||
               Number(source.qty || 0) - Number(source.reservedQty || 0) < qty) {
             throw Object.assign(new Error('Accepted raw-material source stock is no longer eligible or available for supplier dispatch'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_STOCK_INELIGIBLE' });
@@ -633,7 +636,7 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempot
           const expiry = source?.expiryDate ? new Date(source.expiryDate) : null;
           const recall = await Recall.findOne({ productId: { $eq: current.productId }, batchNo: { $eq: current.batchNo } }).session(session).lean();
           if (!source || !product || String(source.productId) !== String(current.productId) ||
-              String(source.batchNo || '') !== String(current.batchNo || '') || source.qcStatus !== 'approved' ||
+              String(source.warehouseId) !== String(current.sourceWarehouseId) || String(source.vendorId || '') !== String(current.vendorId || '') || String(source.batchNo || '') !== String(current.batchNo || '') || source.qcStatus !== 'approved' ||
               source.marketReleased !== true || !expiry || !Number.isFinite(expiry.getTime()) || expiry <= new Date() ||
               Number(source.qtyBoxes || 0) < qty || Number(product.stockLevel || 0) < qty || recall) {
             throw Object.assign(new Error('Accepted product source stock is no longer eligible or available for supplier dispatch, or is recalled'), { statusCode: 409, code: 'SUPPLIER_RETURN_SOURCE_STOCK_INELIGIBLE' });
