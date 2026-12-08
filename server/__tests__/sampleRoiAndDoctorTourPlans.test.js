@@ -195,6 +195,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
 
     test('GET /api/medical-reps/:id/sample-roi reports invoice and cost evidence without inventing ROI', async () => {
       MedicalRepresentative.findById.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
         lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439033', name: 'Ramesh' })
       });
       Doctor.find.mockReturnValue({
