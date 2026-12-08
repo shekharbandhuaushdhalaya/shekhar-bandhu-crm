@@ -2189,6 +2189,14 @@ class ApiClient {
   }
 
   // ─── MR API Methods ───
+  async getSalesHierarchy(): Promise<any[]> {
+    const res = await this.request(`${API_BASE}/mr-governance/hierarchy`);
+    return res.json();
+  }
+  async updateSalesHierarchy(userId: string, data: { title: string; levelKey: string; levelOrder: number; parentUserId?: string | null; region?: string; zone?: string; territories?: string[] }): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/hierarchy/${userId}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`sales-hierarchy-${userId}`) }, body: JSON.stringify(data) });
+    return res.json();
+  }
   async transferMedicalRep(mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<any> {
     const res = await this.request(`${API_BASE}/mr-governance/mrs/${mrId}/transfer`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-transfer-${mrId}`) }, body: JSON.stringify(data) });
     return res.json();
