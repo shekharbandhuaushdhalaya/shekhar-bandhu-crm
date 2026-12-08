@@ -363,7 +363,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrScope, valida
         return res.status(400).json({ error: 'Already checked in today' });
       }
       log.status = 'checked_in';
-      log.checkIn = { time: new Date(), ...req.body };
+      log.checkIn = { ...req.body, time: new Date() };
       if (startKm > 0) log.startKmReading = startKm;
       await log.save();
       return res.json(log);
@@ -371,7 +371,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrScope, valida
     log = await MrDailyLog.create({
       mrId: req.params.mrId,
       date: today,
-      checkIn: { time: new Date(), ...req.body },
+      checkIn: { ...req.body, time: new Date() },
       startKmReading: startKm,
       status: 'checked_in',
     });
@@ -395,7 +395,19 @@ router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idemp
     if (log.status === 'checked_out') return res.status(400).json({ error: 'Already checked out today' });
     
     const endKm = req.body.endKmReading ? Number(req.body.endKmReading) : 0;
-    log.checkOut = { time: new Date(), ...req.body };
+    const hasLatitude = req.body.latitude !== undefined;
+    const hasLongitude = req.body.longitude !== undefined;
+    if (hasLatitude !== hasLongitude) return res.status(400).json({ error: 'Both latitude and longitude are required together' });
+    if (hasLatitude && (typeof req.body.latitude !== 'number' || !Number.isFinite(req.body.latitude) || req.body.latitude < -90 || req.body.latitude > 90 || typeof req.body.longitude !== 'number' || !Number.isFinite(req.body.longitude) || req.body.longitude < -180 || req.body.longitude > 180)) {
+      return res.status(400).json({ error: 'Valid numeric latitude and longitude are required' });
+    }
+    if (req.body.endKmReading !== undefined && (typeof req.body.endKmReading !== 'number' || !Number.isFinite(req.body.endKmReading) || req.body.endKmReading < 0)) return res.status(400).json({ error: 'End kilometre reading must be a non-negative number' });
+    log.checkOut = {
+      ...(hasLatitude ? { latitude: req.body.latitude, longitude: req.body.longitude } : {}),
+      ...(typeof req.body.location === 'string' ? { location: req.body.location.slice(0, 300) } : {}),
+      ...(typeof req.body.photo === 'string' ? { photo: req.body.photo.slice(0, 2048) } : {}),
+      time: new Date()
+    };
     log.endKmReading = endKm;
     log.status = 'checked_out';
 
@@ -2206,10 +2218,12 @@ router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, 
       return res.status(403).json({ error: 'Access denied: You can only record location pings for yourself.' });
     }
 
-    const { latitude, longitude, speed = 0, accuracy = 0 } = req.body;
-    if (!latitude || !longitude) {
-      return res.status(400).json({ error: 'latitude and longitude are required' });
-    }
+    const { latitude, longitude } = req.body;
+    const speed = req.body.speed === undefined ? 0 : req.body.speed;
+    const accuracy = req.body.accuracy === undefined ? null : req.body.accuracy;
+    if (typeof latitude !== 'number' || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 || typeof longitude !== 'number' || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) return res.status(400).json({ error: 'Valid numeric latitude and longitude are required' });
+    if (typeof speed !== 'number' || !Number.isFinite(speed) || speed < 0 || speed > 100) return res.status(400).json({ error: 'Speed must be a finite value between 0 and 100 metres per second' });
+    if (accuracy !== null && (typeof accuracy !== 'number' || !Number.isFinite(accuracy) || accuracy < 0 || accuracy > 10000)) return res.status(400).json({ error: 'Accuracy must be a finite value between 0 and 10000 metres' });
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -2224,7 +2238,12 @@ router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, 
       });
     }
 
+    if (log.status !== 'checked_in') return res.status(409).json({ error: 'Location pings are accepted only during an active check-in' });
     log.locationHistory = log.locationHistory || [];
+    if (log.locationHistory.length >= 500) {
+      log.locationHistory.shift();
+      log.locationHistoryTruncated = true;
+    }
     log.locationHistory.push({ latitude, longitude, speed, accuracy, timestamp: new Date() });
 
     if (log.locationHistory.length >= 2) {
@@ -2239,7 +2258,7 @@ router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, 
     }
 
     await log.save();
-    res.json({ success: true, totalPings: log.locationHistory.length, gpsDistance: log.gpsDistance });
+    res.json({ success: true, totalPings: log.locationHistory.length, historyTruncated: Boolean(log.locationHistoryTruncated), gpsDistance: log.gpsDistance });
   } catch (err) {
     sendInternalError(err, req, res);
   }
