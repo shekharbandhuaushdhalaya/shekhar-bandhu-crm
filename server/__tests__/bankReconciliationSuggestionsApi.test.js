@@ -21,10 +21,13 @@ function query(rows) {
 }
 
 function sessionQuery(value) {
-  return {
+  // Mongoose queries are thenable and also support .lean() after .session().
+  const query = {
     session: jest.fn().mockReturnThis(),
-    lean: jest.fn().mockResolvedValue(value)
+    lean: jest.fn().mockResolvedValue(value),
+    then: (resolve, reject) => Promise.resolve(value).then(resolve, reject)
   };
+  return query;
 }
 
 describe('Bank reconciliation API', () => {
