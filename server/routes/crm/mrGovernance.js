@@ -164,7 +164,7 @@ router.post('/approvals/:requestId/resubmit', authorize('mr:create'), async (req
     const duplicateQuery = [];
     if (snapshot.phone) duplicateQuery.push({ phone: snapshot.phone, _id: { $ne: request.doctorId } });
     if (snapshot.email) duplicateQuery.push({ email: snapshot.email.toLowerCase(), _id: { $ne: request.doctorId } });
-    if (snapshot.name) duplicateQuery.push({ name: { $regex: '^' + escapeRegex(snapshot.name) + '
+    if (snapshot.name) duplicateQuery.push({ name: { $regex: '^' + escapeRegex(snapshot.name) + '$', $options: 'i' } });
 
 router.post('/doctors', authorize('mr:create'), async (req, res) => {
   try {
@@ -176,7 +176,7 @@ router.post('/doctors', authorize('mr:create'), async (req, res) => {
     const duplicateQuery = [];
     if (snapshot.phone) duplicateQuery.push({ phone: snapshot.phone });
     if (snapshot.email) duplicateQuery.push({ email: snapshot.email.toLowerCase() });
-    if (snapshot.name) duplicateQuery.push({ name: { $regex: '^' + snapshot.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', $options: 'i' } });
+    if (snapshot.name) duplicateQuery.push({ name: { $regex: '^' + escapeRegex(snapshot.name) + '$', $options: 'i' } });
     const duplicates = duplicateQuery.length ? await Doctor.find({ $or: duplicateQuery }).select('_id name clinicName phone city').limit(10).lean() : [];
     const doctor = await Doctor.create({
       ...snapshot,
@@ -351,7 +351,7 @@ router.post('/doctors', authorize('mr:create'), async (req, res) => {
     const duplicateQuery = [];
     if (snapshot.phone) duplicateQuery.push({ phone: snapshot.phone });
     if (snapshot.email) duplicateQuery.push({ email: snapshot.email.toLowerCase() });
-    if (snapshot.name) duplicateQuery.push({ name: { $regex: '^' + snapshot.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', $options: 'i' } });
+    if (snapshot.name) duplicateQuery.push({ name: { $regex: '^' + escapeRegex(snapshot.name) + '$', $options: 'i' } });
     const duplicates = duplicateQuery.length ? await Doctor.find({ $or: duplicateQuery }).select('_id name clinicName phone city').limit(10).lean() : [];
     const doctor = await Doctor.create({
       ...snapshot,
