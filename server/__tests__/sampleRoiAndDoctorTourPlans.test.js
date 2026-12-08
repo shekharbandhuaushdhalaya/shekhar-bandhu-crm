@@ -79,7 +79,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
     // SampleConversion are both created with the transaction session. See
     // routes/crm/medicalReps.js.
     test('POST /api/mr-sample-stock/issue-to-doctor decrements stock and creates MrSampleIssuance and SampleConversion records', async () => {
-      consumeSamplesFromMr.mockResolvedValue({ mrId: '507f1f77bcf86cd799439033', productId: '507f1f77bcf86cd799439035', qty: 15 });
+      consumeSamplesFromMr.mockResolvedValue({ mrId: '507f1f77bcf86cd799439033', allocations: [{ productId: '507f1f77bcf86cd799439035', batchNo: 'BATCH-2026-001', qty: 5 }] });
       reserveDoctorMonthlySampleQuota.mockResolvedValue({ usedQty: 5, monthlyQuota: 10 });
       Doctor.findOne.mockReturnValue({
         session: jest.fn().mockReturnValue({
@@ -135,7 +135,8 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           doctorId: '507f1f77bcf86cd799439034',
           productId: '507f1f77bcf86cd799439035',
           qty: 5,
-          unitCost: 0
+          unitCost: 0,
+          batchAllocations: [{ batchNo: 'BATCH-2026-001', qty: 5 }]
         })],
         expect.any(Object)
       );
