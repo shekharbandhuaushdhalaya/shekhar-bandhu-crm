@@ -114,6 +114,16 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Remaining:** Review ID-based mutations for immutable history/reversal semantics, verify all query/body selector routes in the full route matrix, and run mobile/offline field UAT. The new middleware enforces MR ownership; it does not replace tenant-plugin firm isolation or route-specific permission checks.
 
+### RWA-007 — MR visit and expense history must be corrected, not deleted
+
+**Risk:** Visit deletion physically removed records even when sample handovers and quota reservations were attached. Visit edits could replace sample quantities without a matching field-bag/quota ledger adjustment. Expense deletion physically removed claims, and approval did not enforce maker-checker separation or a pending-only state transition.
+
+**Change made:** Visit edits now reject changed sample details with `SAMPLE_LEDGER_ADJUSTMENT_REQUIRED`. A visit with positive sample handovers cannot be cancelled until a sample return/reconciliation workflow exists. A visit without sample handovers can be cancelled only with a substantive reason; actor, time and reason are retained on the visit record. Pending expenses can be cancelled with a reason while preserving the record; approved/rejected expenses cannot be deleted, and approved expense correction requires a controlled financial reversal. New expense claims record their submitter. Review actions require a pending claim, prevent the submitter from reviewing their own claim, use an optimistic concurrency check, and require a substantive rejection reason. Cancelled visits are excluded from the MR dashboard, doctor visit-frequency matrix and legacy visit-based commission aggregation; dashboard expense totals include approved claims only.
+
+**Regression coverage added:** Integration tests verify visit cancellation history, sample-handover cancellation/edit blocks, pending-expense cancellation, approved-expense reversal protection and expense maker-checker enforcement.
+
+**Remaining:** Implement batch-aware MR sample return/recall and approved-expense reversal workflows; reverse PJP adherence when an eligible visit is cancelled; complete cancellation-aware DCR/leaderboard/profitability metrics and mobile/offline UAT. Existing legacy expenses without submitter metadata need a controlled transition policy.
+
 ## Review rules
 
 1. Preserve tenant isolation at both the parent record and every referenced record boundary.
