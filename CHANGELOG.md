@@ -192,7 +192,7 @@ All notable changes to this project are documented here. This project uses the K
 ### Medical Representative sample quota integrity
 - Replaced read-before-write monthly sample quota checks with an atomic tenant-scoped monthly reservation inside the visit/sample-consumption transaction.
 - Added service and concurrent integration regressions; preserved quota rejection details and rejected a single request above the full monthly allowance.
-- Legacy category fallback quota values remain provisional policy defaults pending owner confirmation.
+- Historical category fallback quota values were removed; sample handover now requires an explicit whole-unit quota configured by an authorised administrator/owner.
 - First-use monthly counters are seeded conditionally from historical visit sample details so legacy handovers remain part of the quota calculation.
 
 ### Medical Representative field-operations hardening
