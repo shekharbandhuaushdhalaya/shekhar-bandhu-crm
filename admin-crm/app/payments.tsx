@@ -658,7 +658,7 @@ export default function PaymentsScreen() {
       confirm({
         title: 'Verify statement entry',
         description: 'Confirm that this bank statement entry is already represented by the selected ledger payment. This action does not create a new payment.',
-        iconName: 'shield-check',
+        iconName: 'shield-checkmark',
         onConfirm: async () => {
           try {
             await api.verifyBankStatementLine(
