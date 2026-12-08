@@ -9,6 +9,7 @@ const MrSampleBag = require('../models/MrSampleBag');
 const MrVisit = require('../models/MrVisit');
 const Warehouse = require('../models/Warehouse');
 const InventoryEntry = require('../models/InventoryEntry');
+const User = require('../models/User');
 const medicalRepRoutes = require('../routes/crm/medicalReps');
 
 let mongoServer;
@@ -39,6 +40,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
 
   beforeEach(async () => {
     await MedicalRepresentative.deleteMany({});
+    await User.deleteMany({ email: 'suresh@company.com' });
     await Contact.deleteMany({});
     await Product.deleteMany({});
     await MrSampleBag.deleteMany({});
@@ -46,6 +48,44 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
     await InventoryEntry.deleteMany({});
     await Warehouse.deleteMany({});
     currentUser = { id: '507f1f77bcf86cd799439011', role: 'admin', email: 'admin@company.com' };
+  });
+
+  it('deactivates an MR without deleting sample or account audit history', async () => {
+    const mr = await MedicalRepresentative.create({
+      name: 'Suresh Kumar',
+      email: 'suresh@company.com',
+      phone: '9876543210',
+      code: 'MR-201'
+    });
+    const product = await Product.create({ name: 'Sample Churna', sku: 'SKU-DEACT-01', stockLevel: 10 });
+    const bag = await MrSampleBag.create({ mrId: mr._id, productId: product._id, batchNo: 'BATCH-RET-01', qty: 3 });
+    await User.create({
+      name: 'Suresh Kumar',
+      email: 'suresh@company.com',
+      password: 'test-password-hash',
+      role: 'agent',
+      activeSessions: [{ sessionId: 'session-1' }]
+    });
+
+    const response = await request(app)
+      .delete(`/api/medical-reps/${mr._id}`)
+      .set('Idempotency-Key', 'mr-deactivate-1');
+
+    expect(response.status).toBe(200);
+    expect(response.body.message).toContain('history retained');
+
+    const retainedMr = await MedicalRepresentative.findById(mr._id).lean();
+    expect(retainedMr.isActive).toBe(false);
+    expect(retainedMr.deactivatedAt).toBeTruthy();
+
+    const retainedBag = await MrSampleBag.findById(bag._id).lean();
+    expect(retainedBag).toBeTruthy();
+    expect(retainedBag.qty).toBe(3);
+
+    const disabledUser = await User.findOne({ email: 'suresh@company.com' }).lean();
+    expect(disabledUser).toBeTruthy();
+    expect(disabledUser.role).toBe('disabled');
+    expect(disabledUser.activeSessions).toHaveLength(0);
   });
 
   it('issues sample bag stock with expiry date & calculates near-expiry flags', async () => {
