@@ -82,6 +82,32 @@ describe('MR sample stock movement input integrity', () => {
     expect(bag.save).not.toHaveBeenCalled();
   });
 
+  test('blocks fractional legacy field-bag balances before stock mutation', async () => {
+    const bag = {
+      batchNo: 'BATCH-FRACTIONAL',
+      qty: 1.5,
+      save: jest.fn().mockResolvedValue(undefined)
+    };
+    MrSampleBag.find.mockReturnValue({
+      session: jest.fn().mockReturnValue({
+        sort: jest.fn().mockResolvedValue([bag])
+      })
+    });
+    Recall.find.mockReturnValue({
+      select: jest.fn().mockReturnValue({
+        session: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([])
+        })
+      })
+    });
+    await expect(consumeSamplesFromMr({
+      mrId: '507f1f77bcf86cd799439012',
+      sampleDetails: [{ productId: '507f1f77bcf86cd799439011', qty: 1 }],
+      session: { id: 'transaction-session' }
+    })).rejects.toMatchObject({ code: 'MR_SAMPLE_STOCK_QUANTITY_INVALID' });
+    expect(bag.save).not.toHaveBeenCalled();
+  });
+
   test('returns the exact batch split consumed from the field bag', async () => {
     const bag = {
       batchNo: 'BATCH-2026-001',
