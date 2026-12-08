@@ -74,7 +74,7 @@ export type Customer = {
   shippingSameAsBilling?: boolean;
   customerType?: 'gst' | 'cash';
   customerSegment?: 'b2c' | 'b2b' | 'doctor';
-  partySubType?: 'individual' | 'retailer' | 'pharmacy' | 'distributor' | 'stockist' | 'hospital' | 'clinic' | 'institution' | 'doctor' | 'other';
+  partySubType?: 'individual' | 'retailer' | 'pharmacy' | 'distributor' | 'super_stockist' | 'wholesaler' | 'stockist' | 'hospital' | 'clinic' | 'institution' | 'doctor' | 'other';
   salesTerritory?: string;
   linkedDoctorId?: string;
   recordTracking?: 'invoice_ledger' | 'cash_ledger';
