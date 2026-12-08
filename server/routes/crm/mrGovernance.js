@@ -407,8 +407,19 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotenc
     const old = { territory: mr.territory, territories: mr.territories, reportingTo: mr.reportingTo };
     const actorNode = await getHierarchy(actorId(req));
     const proposedTerritories = territories !== undefined ? territories : (territory !== undefined ? [territory] : mr.territories);
-    if (!isAdmin(req) && actorNode?.territories?.length && proposedTerritories.some(value => !actorNode.territories.includes(value))) {
-      return res.status(403).json({ error: 'Transfer includes a territory outside your assigned management scope' });
+    const changesTerritory = territory !== undefined || territories !== undefined;
+    if (!isAdmin(req) && changesTerritory) {
+      if (actorNode?.territories?.length) {
+        if (proposedTerritories.some(value => !actorNode.territories.includes(value))) {
+          return res.status(403).json({ error: 'Transfer includes a territory outside your assigned management scope' });
+        }
+      } else {
+        const requestedTerritories = territories !== undefined ? territories.map(value => value.trim()).filter(Boolean) : [territory.trim()];
+        const currentTerritories = Array.isArray(mr.territories) && mr.territories.length ? mr.territories : [mr.territory || ''];
+        if (requestedTerritories.length !== currentTerritories.length || requestedTerritories.some(value => !currentTerritories.includes(value))) {
+          return res.status(403).json({ error: 'An administrator must assign territory scope before you can change this MR territory' });
+        }
+      }
     }
     await session.withTransaction(async () => {
       if (territory !== undefined) mr.territory = territory.trim();
@@ -435,7 +446,10 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotenc
           const targetMr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(item.targetMrId)).session(session);
           if (!targetMr || !targetMr.isActive) throw new Error('Target MR is not active');
           if (!await canManageMr(req, targetMr)) throw new Error('Target MR is outside your reporting authority');
-          if (!isAdmin(req) && actorNode?.territories?.length && !actorNode.territories.includes(targetMr.territory || '')) throw new Error('Target MR is outside your assigned territory scope');
+          if (!isAdmin(req)) {
+            if (actorNode?.territories?.length && !actorNode.territories.includes(targetMr.territory || '')) throw new Error('Target MR is outside your assigned territory scope');
+            if (!actorNode?.territories?.length && (targetMr.territory || '') !== (mr.territory || '')) throw new Error('An administrator must assign territory scope before moving doctors across territories');
+          }
           doctor.assignmentHistory.push({ mrId: targetMr._id, previousMrId: mr._id, territory: targetMr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
           doctor.assignedMrId = targetMr._id;
           doctor.areaName = targetMr.territory || '';
