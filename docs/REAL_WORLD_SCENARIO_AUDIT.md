@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Started:** 2026-12-07  
-**Status:** Phase 1 code hardening in progress — MR batch-hand-over validation, witnessed sample-return destruction and finance-referenced expense claim reversal committed; RWA-012/013 PR checks passed (217 backend suites, 1,144 tests, frontend build/tests, CodeQL, dependency audits and Gitleaks); operational acceptance gates remain outstanding  
+**Status (2026-12-08):** Repository hardening continues across the three business phases. MR hierarchy/doctor approvals, currency-safe KPIs, sample expiry/recall gates, operator reconciliation, invoice-to-dispatch/collection exception reporting, raw-material expiry checks and public batch expiry verification are integrated on `audit/production-readiness`. PR #143 passed backend ESLint/Jest, frontend typecheck/tests/web build, CodeQL zero-alert enforcement, dependency audits and Gitleaks. Physical BMR label inspection, legacy expiry reconciliation, staging/field/finance UAT, and external backup/restore/monitoring evidence remain outstanding.  
 **Rule:** A feature is not considered production-ready merely because its route or UI exists. Each scenario needs a defined expected outcome, automated regression coverage where practical, and staging evidence for environment-dependent behavior.
 
 ## Objective
@@ -281,3 +281,16 @@ A scenario is complete only when:
 - Existing plan reservations are revalidated at batch creation; a reservation whose source lot has unknown expiry is rejected before the batch is created.
 - Dispensing submission and independent verification both re-check the source lot expiry, so a lot that expires or loses its expiry evidence after reservation cannot be consumed.
 - Missing-expiry legacy lots require source documentation and controlled master-data correction; they are not silently treated as shelf-stable.
+
+
+### RWA-021 — Public batch verification must fail closed without expiry evidence
+
+**Risk:** A QR scan could otherwise present a released batch as verified even when its expiry date was missing or invalid. Consumers must not be asked to infer shelf-life status from an incomplete batch record.
+
+**Change made:** Public batch verification now returns `EXPIRY_UNKNOWN` and `verified: false` when the batch has no valid expiry date, even if QC approval and market release are recorded. The consumer-facing message directs the user not to use the product until the manufacturer confirms its status. Existing expired, recalled, revoked and not-released states remain distinct, and the consumer-field allowlist is preserved.
+
+**Regression coverage added:** A released batch with a missing/invalid expiry date returns HTTP 200 with `EXPIRY_UNKNOWN`, `verified: false` and no fabricated expiry value.
+
+**Verification:** PR #143 merged to `audit/production-readiness` as `af43892dfe744ab372077c01f2c4ba5e840e824f`. Its exact head passed backend ESLint/Jest, frontend TypeScript/unit tests/web export, CodeQL zero-open-alert enforcement, backend/frontend dependency audits and Gitleaks.
+
+**Remaining:** Reconcile legacy batch expiry against approved source records; inspect physical BMR QR labels and scan behavior in staging; verify manufacturer data and public consumer disclosure with QA/regulatory owners. No production or regulatory acceptance is claimed.
