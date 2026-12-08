@@ -347,6 +347,45 @@ router.patch('/:id/release', authorize('quality:approve'), idempotency, async (r
 
 
  
+
+ 
+// GET /api/manufacturing/quarantine/mr-sample-returns — quality team's firm-scoped quarantine queue.
+router.get('/mr-sample-returns', authorize('quality:approve'), async (req, res) => {
+  try {
+    const pageRaw = req.query.page;
+    const limitRaw = req.query.limit;
+    if ((pageRaw !== undefined && (typeof pageRaw !== 'string' || !/^[1-9]\\d*$/.test(pageRaw))) ||
+        (limitRaw !== undefined && (typeof limitRaw !== 'string' || !/^[1-9]\\d*$/.test(limitRaw)))) {
+      return res.status(400).json({ error: 'page and limit must be positive whole numbers' });
+    }
+    const page = pageRaw === undefined ? 1 : Number(pageRaw);
+    const limit = limitRaw === undefined ? 25 : Number(limitRaw);
+    if (limit > 100) return res.status(400).json({ error: 'limit cannot exceed 100' });
+    const status = req.query.status === undefined ? 'quarantined' : req.query.status;
+    if (!['quarantined', 'disposed', 'all'].includes(status)) {
+      return res.status(400).json({ error: 'status must be quarantined, disposed or all' });
+    }
+    const filter = {};
+    if (status !== 'all') filter.status = status;
+    const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
+    if (search) {
+      const pattern = escapeRegex(search);
+      filter.$or = [
+        { returnNo: { $regex: pattern, $options: 'i' } },
+        { 'items.batchNo': { $regex: pattern, $options: 'i' } }
+      ];
+    }
+    const [items, total] = await Promise.all([
+      MrSampleReturn.find(filter).sort({ returnedAt: -1 }).skip((page - 1) * limit).limit(limit)
+        .populate('mrId', 'name code').populate('items.productId', 'name sku').lean(),
+      MrSampleReturn.countDocuments(filter)
+    ]);
+    return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+  } catch (err) {
+    return res.status(500).json({ error: 'Unable to load MR sample return quarantine queue' });
+  }
+});
+
 // PATCH /api/manufacturing/quarantine/mr-sample-returns/:id/disposition
 // Returned promotional medicines remain quarantined until independently witnessed destruction.
 router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'), idempotency, async (req, res) => {
