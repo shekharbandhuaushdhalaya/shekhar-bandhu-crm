@@ -1,3 +1,5 @@
+jest.mock('../models/SalesHierarchyNode', () => ({ findOne: jest.fn() }));
+const SalesHierarchyNode = require('../models/SalesHierarchyNode');
 const { verifyMrAccess } = require('../utils/medicalRepAccess');
 
 describe('medical representative self-scope', () => {
@@ -7,8 +9,10 @@ describe('medical representative self-scope', () => {
 
   beforeEach(() => {
     MedicalRepresentative = {
-      findOne: jest.fn(() => ({ lean: jest.fn().mockResolvedValue(null) }))
+      findOne: jest.fn(() => ({ lean: jest.fn().mockResolvedValue(null) })),
+      findById: jest.fn(() => ({ select: jest.fn(() => ({ lean: jest.fn().mockResolvedValue(null) })) }))
     };
+    SalesHierarchyNode.findOne.mockReset();
   });
 
   test('fails closed for missing users and unmapped users', async () => {
@@ -52,4 +56,31 @@ describe('medical representative self-scope', () => {
       user: { mrId: targetMrId, email: 'field.user@example.com' }
     }, targetMrId, MedicalRepresentative)).toBe(false);
   });
+  test('allows a configured zonal or regional superior to access a subordinate MR', async () => {
+    const managerId = '507f1f77bcf86cd799439033';
+    MedicalRepresentative.findById.mockReturnValue({
+      select: jest.fn(() => ({ lean: jest.fn().mockResolvedValue({ reportingTo: managerId }) }))
+    });
+    expect(await verifyMrAccess({
+      user: { id: managerId, role: 'zonal_manager' }
+    }, targetMrId, MedicalRepresentative)).toBe(true);
+  });
+
+  test('resolves a multi-level superior chain and rejects users outside that chain', async () => {
+    const areaManagerId = '507f1f77bcf86cd799439044';
+    const zonalManagerId = '507f1f77bcf86cd799439055';
+    MedicalRepresentative.findById.mockReturnValue({
+      select: jest.fn(() => ({ lean: jest.fn().mockResolvedValue({ reportingTo: areaManagerId }) }))
+    });
+    SalesHierarchyNode.findOne.mockReturnValue({
+      select: jest.fn(() => ({ lean: jest.fn().mockResolvedValue({ parentUserId: zonalManagerId }) }))
+    });
+    expect(await verifyMrAccess({
+      user: { id: zonalManagerId, role: 'regional_manager' }
+    }, targetMrId, MedicalRepresentative)).toBe(true);
+    expect(await verifyMrAccess({
+      user: { id: '507f1f77bcf86cd799439066', role: 'regional_manager' }
+    }, targetMrId, MedicalRepresentative)).toBe(false);
+  });
+
 });
