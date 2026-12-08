@@ -16,6 +16,8 @@ const stockLedgerSchema = new mongoose.Schema({
   vendorId:      { type: String, default: '', trim: true },
   vendorName:    { type: String, default: '', trim: true },
   batchNo:       { type: String, default: '', trim: true },
+  unitCostPerBox: { type: Number, default: 0, min: 0 },
+  costStatus:     { type: String, enum: ['verified', 'missing'], default: 'missing' },
   mfgDate:       { type: Date },
   expiryDate:    { type: Date },
   manufacturingUnitId:   { type: mongoose.Schema.Types.ObjectId, ref: 'ManufacturingUnit' },
