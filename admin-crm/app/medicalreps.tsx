@@ -126,6 +126,8 @@ export default function MedicalRepsScreen() {
   const [expenseFilter, setExpenseFilter] = useState('all');
   const [expenseModal, setExpenseModal] = useState(false);
   const [expenseForm, setExpenseForm] = useState({ category: 'travel', amount: 0, description: '' });
+  const [expenseRejectionId, setExpenseRejectionId] = useState<string | null>(null);
+  const [expenseRejectionReason, setExpenseRejectionReason] = useState('');
 
   // Dashboard
   const [dashboard, setDashboard] = useState<MrDashboardSummary | null>(null);
@@ -682,12 +684,35 @@ export default function MedicalRepsScreen() {
   };
 
   const handleApproveExpense = async (id: string, status: 'approved' | 'rejected') => {
+    if (status === 'rejected') {
+      setExpenseRejectionId(id);
+      setExpenseRejectionReason('');
+      return;
+    }
     try {
       await api.approveMrExpense(id, status);
       showToast(`Expense ${status}`, 'success');
       loadExpenses(selectedMrId);
     } catch (err: any) {
       showToast(err.message, 'error');
+    }
+  };
+
+  const handleConfirmExpenseRejection = async () => {
+    const reason = expenseRejectionReason.trim();
+    if (reason.length < 10) {
+      showToast('Enter a rejection reason of at least 10 characters', 'info');
+      return;
+    }
+    if (!expenseRejectionId) return;
+    try {
+      await api.approveMrExpense(expenseRejectionId, 'rejected', reason);
+      showToast('Expense rejected with reason recorded', 'success');
+      setExpenseRejectionId(null);
+      setExpenseRejectionReason('');
+      if (selectedMrId) loadExpenses(selectedMrId);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to reject expense', 'error');
     }
   };
 
@@ -1769,7 +1794,7 @@ export default function MedicalRepsScreen() {
 
           {/* Status Filters */}
           <View style={styles.filterChipRow}>
-            {['all', 'pending', 'approved', 'rejected'].map(s => {
+            {['all', 'pending', 'approved', 'rejected', 'cancelled'].map(s => {
               const isActive = expenseFilter === s;
               const count = expenses.filter(e => s === 'all' || e.status === s).length;
               return (
@@ -1785,7 +1810,7 @@ export default function MedicalRepsScreen() {
           <View style={{ gap: 10 }}>
             {expenses.filter(e => expenseFilter === 'all' || e.status === expenseFilter).map(e => {
               const iconName = categoryIcons[e.category] || 'cash-outline';
-              const statusFg = e.status === 'approved' ? colors.success : e.status === 'rejected' ? colors.danger : colors.warning;
+              const statusFg = e.status === 'approved' ? colors.success : e.status === 'rejected' ? colors.danger : e.status === 'cancelled' ? colors.text.muted : colors.warning;
 
               // Resolve MR name for display
               const mrName = typeof e.mrId === 'object' && e.mrId?.name
@@ -1877,6 +1902,32 @@ export default function MedicalRepsScreen() {
             <Text style={styles.fieldLabelText}>Description / Purpose</Text>
             <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]} value={expenseForm.description} onChangeText={v => setExpenseForm({ ...expenseForm, description: v })} placeholder="Details of expense..." placeholderTextColor={colors.text.muted} multiline />
           </View>
+        </View>
+      </AppModal>
+
+      <AppModal
+        visible={!!expenseRejectionId}
+        onClose={() => { setExpenseRejectionId(null); setExpenseRejectionReason(''); }}
+        title="Reject Expense Claim"
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => { setExpenseRejectionId(null); setExpenseRejectionReason(''); } },
+          { label: 'Reject Claim', variant: 'danger', onPress: handleConfirmExpenseRejection },
+        ]}
+      >
+        <View style={{ padding: Spacing.lg }}>
+          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.sm }}>
+            Record a clear reason. The claim and its review history will be retained.
+          </Text>
+          <TextInput
+            style={[styles.fieldInput, { minHeight: 96, textAlignVertical: 'top', paddingTop: 8 }]}
+            value={expenseRejectionReason}
+            onChangeText={setExpenseRejectionReason}
+            placeholder="Explain why this claim is rejected (at least 10 characters)…"
+            placeholderTextColor={colors.text.muted}
+            multiline
+            accessibilityLabel="Expense rejection reason"
+          />
         </View>
       </AppModal>
     </View>
