@@ -56,7 +56,9 @@ The internal-audit creation route accepted auditor IDs without checking active m
 
 The Razorpay webhook inbox now records a processing timestamp and unique attempt token. Failed/received events and processing events older than 15 minutes can be claimed atomically. The token prevents an older worker from overwriting the status of a newer attempt. Payment posting is protected by the tenant-scoped unique gateway transaction ID, so a retried captured payment cannot create a second receipt.
 
-**Verification:** The idempotency and webhook changes passed the required checks on `8013164`; the current branch head is being revalidated. A controlled operator workflow for inspecting and resolving `needs_review` records is still required; do not delete or reset these records without reconciling the corresponding business transaction.
+**Change made:** Added a firm-scoped administrator/owner-only reconciliation API at `/api/system/idempotency-reconciliation`. Operators can inspect a bounded queue and resolve a `needs_review` record only after recording whether the original mutation committed, a substantive reason and a reconciliation reference. The update is conditional on the record still being `needs_review`, so competing operators cannot resolve it twice. The original key moves to a permanent `resolved_committed` or `resolved_not_committed` state and is never replayed; callers must use the recorded business reference or create a new idempotency key only after confirming no effect. Fingerprints and stored response payloads are not exposed by the queue. A compound firm/status/review-time index supports the queue.
+
+**Verification:** PR #132 passed backend ESLint/Jest, frontend typecheck/unit tests/web export, CodeQL, dependency audits and Gitleaks. Production-like crash-window testing and operator UAT remain required.
 
 ### RWA-004 — Gateway verification needed provider-side capture and exact amount evidence
 
@@ -234,3 +236,14 @@ A scenario is complete only when:
 **Regression coverage added:** Doctor approval, hierarchy, SLA/delegation, duplicate review and assignment-audit model contracts; multi-level superior access tests; legacy assignment rejection for pending doctors, cross-MR moves and missing reasons; firm-role administrator scope. Existing MR self-scope tests remain in place.
 
 **Remaining / release gate:** Configure real organisation users and reporting seats; validate manager territory scopes and approval policy with the business; test transaction behavior on the production MongoDB replica-set topology; add staging UAT for MR nomination, rejection/return, duplicate resolution, manager transfer and doctor-book handover. CI and deployment evidence for this branch are pending. Historical doctor records default to approved for compatibility and require an administrator-reviewed data migration if the organisation wants to reclassify legacy ownership.
+
+
+### RWA-015 — Sales invoices, dispatches, returns and collections needed one reconciliation view
+
+**Risk:** Invoice finalisation, dispatch progression, customer returns/quality disposition, credit notes and payment allocations are recorded in separate workflows. Without a bounded cross-document view, operators can miss undelivered quantities, dispatch lines without batch references, returns awaiting QC, credit-note overages or differences between invoice payment totals and active payment allocations.
+
+**Change made:** Added the read-only endpoint `GET /api/finance/reports/sales-fulfillment-reconciliation`. It pages through finalized sale invoices and correlates dispatch quantities/status, posted sales-return quantities and QC disposition, finalized customer credit notes, invoice-recorded payments and active payment allocations. It reports explicit discrepancy flags and keeps foreign-currency payment comparisons unavailable where the payment record does not establish a comparable currency. Date filters and pagination are strictly validated and bounded. The report never posts stock, payment, refund, credit-note or ledger adjustments.
+
+**Regression coverage added:** Tests cover partial dispatch, partial delivery, approved versus pending/damaged returns, credit notes, payment-allocation variance, missing dispatch batch references, invalid date/pagination, empty results and unconfirmed foreign-currency comparison.
+
+**Limitations:** The report is an exception-finding aid, not an accounting subledger or an automatic reconciliation engine. Unit/box conversions must be confirmed where source documents differ, and finance/warehouse operators must investigate and post any correction through the existing controlled workflows. Staging data reconciliation and owner UAT remain required.
