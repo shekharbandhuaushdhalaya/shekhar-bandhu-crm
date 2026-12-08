@@ -62,6 +62,7 @@ export default function MedicalRepsScreen() {
   const [transferDoctors, setTransferDoctors] = useState<Doctor[]>([]);
   const [transferAssignments, setTransferAssignments] = useState<Record<string, 'retain' | 'assign' | 'unassign'>>({});
   const [transferTargetMrId, setTransferTargetMrId] = useState('');
+  const [transferReportingTo, setTransferReportingTo] = useState('');
   const [transferLoading, setTransferLoading] = useState(false);
   const [hierarchyNodes, setHierarchyNodes] = useState<any[]>([]);
   const [orgUsers, setOrgUsers] = useState<any[]>([]);
@@ -658,7 +659,9 @@ export default function MedicalRepsScreen() {
     setTransferAssignments({});
     const otherActiveMrs = mrs.filter(item => item.isActive && item._id !== mr._id);
     setTransferTargetMrId(otherActiveMrs[0]?._id || '');
+    setTransferReportingTo(typeof mr.reportingTo === 'object' ? mr.reportingTo?._id || '' : mr.reportingTo || '');
     setTransferModal(true);
+    try { setHierarchyNodes(await api.getSalesHierarchy()); } catch { /* hierarchy selection remains optional until configured */ }
     try {
       const result = await api.getDoctors('', undefined, mr._id, 1, 100);
       setTransferDoctors(Array.isArray(result) ? result : (result?.data || []));
@@ -683,6 +686,7 @@ export default function MedicalRepsScreen() {
       await api.transferMedicalRep(transferMr._id, {
         territory: transferTerritory.trim(),
         reason: transferReason.trim(),
+        ...(transferReportingTo === '__none__' ? { reportingTo: null } : transferReportingTo ? { reportingTo: transferReportingTo } : {}),
         doctorAssignments: assignments
       });
       showToast('MR territory and doctor-book transfer saved with audit history.', 'success');
@@ -1276,6 +1280,17 @@ export default function MedicalRepsScreen() {
           <FormField label="Reason for change" required>
             <TextInput style={[styles.fieldInput, { minHeight: 72, textAlignVertical: 'top' }]} value={transferReason} onChangeText={setTransferReason} multiline placeholder="Promotion, territory realignment, leave cover, account redistribution..." placeholderTextColor={colors.text.muted} />
           </FormField>
+          <ResponsiveSelect
+            label="New reporting superior (optional)"
+            groups={[{ title: 'Configured reporting hierarchy', options: [
+              ...(isOrgAdmin ? [{ value: '__none__', label: 'No reporting superior' }] : []),
+              ...hierarchyNodes.map(node => ({ value: String(typeof node.userId === 'object' ? node.userId?._id : node.userId), label: `${node.title} · ${node.userId?.name || node.userId?.email || 'User'}` }))
+            ] }]}
+            value={transferReportingTo}
+            onChange={setTransferReportingTo}
+            placeholder="Keep current reporting line or select a manager..."
+            searchable
+          />
           <Text style={styles.sectionTitle}>Doctor book assignment</Text>
           <Text style={styles.sectionSubtitle}>Each doctor remains with this MR unless you explicitly move or unassign them. Historical visits and samples remain attributed to their original MR.</Text>
           {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
