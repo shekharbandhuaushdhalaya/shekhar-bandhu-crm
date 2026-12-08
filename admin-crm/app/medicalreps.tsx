@@ -1880,7 +1880,7 @@ export default function MedicalRepsScreen() {
                           setExpenseReversalReference('');
                         }}
                       >
-                        <Ionicons name="undo" size={14} color="#fff" />
+                        <Ionicons name="repeat" size={14} color="#fff" />
                         <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '700' }}>Reverse</Text>
                       </TouchableOpacity>
                     )}
