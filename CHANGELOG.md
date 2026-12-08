@@ -1,3 +1,9 @@
+## 2026-12-08 — Phase 1 MR controls verified
+
+- Merged RWA-012 witnessed MR sample-return destruction and RWA-013 finance-referenced approved expense claim reversal into `audit/production-readiness`; `main` was not changed.
+- CI for the feature PRs passed: 217 backend Jest suites, 1,144 backend tests, backend ESLint, frontend TypeScript/unit tests/web export, CodeQL, backend/frontend dependency audits and Gitleaks.
+- Remaining Phase 1 gaps include source-batch cost propagation, safe return-to-warehouse/reissue, damage/expiry/recall reconciliation, owner-approved commission/quota policy, offline/geofence evidence and full invoice-to-dispatch/collection/returns reconciliation. Staging/field UAT remains required.
+
 ## 2026-12-08 — Controlled MR expense claim reversal
 
 - Added a terminal reversed state for approved MR expense claims, with a finance journal/settlement reference, substantive reason, reversing actor and timestamp.
