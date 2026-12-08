@@ -88,8 +88,9 @@ describe('inventory reconciliation raw-material coverage', () => {
       storedQty: 12, ledgerQty: 0, difference: 12
     }]);
     const pipeline = RawMaterialEntry.aggregate.mock.calls[0][0];
-    expect(pipeline[1].$unionWith.coll).toBe('rawmaterialledgers');
-    expect(pipeline[1].$unionWith.pipeline[0].$match.firmId.toString()).toBe(FIRM_ID);
+    // The source-side projection precedes the union; the union is stage 2.
+    expect(pipeline[2].$unionWith.coll).toBe('rawmaterialledgers');
+    expect(pipeline[2].$unionWith.pipeline[0].$match.firmId.toString()).toBe(FIRM_ID);
   });
 
   test('flags ledger-only raw-material lots and preserves matched lots', async () => {
