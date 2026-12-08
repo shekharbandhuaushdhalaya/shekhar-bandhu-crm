@@ -9,7 +9,6 @@ const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { logAction } = require('../../utils/auditLogger');
 const { escapeRegex } = require('../../utils/escapeRegex');
-const MrSampleReturn = require('../../models/MrSampleReturn');
 const { disposeMrSampleReturn } = require('../../services/mrSampleInventoryService');
 const { withTransaction } = require('../../utils/withTransaction');
 
@@ -360,6 +359,7 @@ router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'),
       actorId,
       actorName,
       witnessId,
+      firmId: String(req.user?.firmId || ''),
       method,
       reason,
       evidenceRef,
