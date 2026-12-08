@@ -43,7 +43,7 @@ describe('Sales Return posting serialization', () => {
 
   test('bumps the source Challan revision inside the posting transaction before cumulative checks', async () => {
     const ret = {
-      _id: 'return-1', status: 'draft', resolution: 'replacement',
+      _id: 'return-1', status: 'draft', resolution: 'none',
       challanId: 'challan-1', customerId: 'customer-1', warehouseId: 'warehouse-1',
       items: [], save: jest.fn().mockResolvedValue(true)
     };
@@ -79,7 +79,7 @@ describe('Sales Return posting serialization', () => {
 
   test('stops posting if the source Challan cannot be conditionally locked', async () => {
     const ret = {
-      _id: 'return-1', status: 'draft', resolution: 'replacement',
+      _id: 'return-1', status: 'draft', resolution: 'none',
       challanId: 'challan-1', customerId: 'customer-1', warehouseId: 'warehouse-1',
       items: [], save: jest.fn()
     };
