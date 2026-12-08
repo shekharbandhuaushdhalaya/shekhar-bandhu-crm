@@ -330,7 +330,9 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
 
     const doc = await Doctor.create({
       name: 'Dr. Signature Doctor',
-      phone: '9876543222'
+      phone: '9876543222',
+      // Explicit authority-configured quota; category defaults are intentionally disabled.
+      monthlySampleQuota: 10
     });
 
     const prod = await Product.create({ name: 'Churna', sku: 'SKU-SMP-03', stockLevel: 50 });
