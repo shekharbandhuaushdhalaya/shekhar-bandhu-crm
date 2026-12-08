@@ -576,14 +576,14 @@ export default function MedicalRepsScreen() {
 
   const handleDeleteMr = (id: string) => {
     confirm({
-      title: 'Delete Medical Representative?',
-      description: 'This will permanently delete this representative and their associated assignments. This action cannot be undone.',
+      title: 'Deactivate Medical Representative?',
+      description: 'This revokes the representative’s access and ends active assignments while retaining visit, attendance, expense, tour-plan and sample history for audit and reconciliation.',
       destructive: true,
-      confirmLabel: 'Delete Representative',
+      confirmLabel: 'Deactivate Representative',
       iconName: 'trash-outline',
       onConfirm: () => {
         api.deleteMR(id).then(() => {
-          showToast('MR deleted successfully', 'success');
+          showToast('MR deactivated; operational history retained', 'success');
           loadMrs();
         }).catch(err => showToast(err.message, 'error'));
       }
