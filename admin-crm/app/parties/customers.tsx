@@ -367,6 +367,7 @@ function AddEditCustomerModal({
 
   const [customerType, setCustomerType] = useState<'gst' | 'cash'>('gst');
   const [customerSegment, setCustomerSegment] = useState<'b2c' | 'b2b' | 'doctor'>('b2b');
+  const [partySubType, setPartySubType] = useState<'individual' | 'retailer' | 'pharmacy' | 'distributor' | 'super_stockist' | 'wholesaler' | 'stockist' | 'hospital' | 'clinic' | 'institution' | 'doctor' | 'other'>('distributor');
   const [recordTracking, setRecordTracking] = useState<'invoice_ledger' | 'cash_ledger'>('invoice_ledger');
   const [company, setCompany] = useState('');
   const [contactPerson, setContactPerson] = useState('');
@@ -422,6 +423,7 @@ function AddEditCustomerModal({
     if (customer) {
       setCustomerType(customer.customerType || 'gst');
       setCustomerSegment(customer.customerSegment || 'b2b');
+      setPartySubType(customer.partySubType || (customer.customerSegment === 'b2c' ? 'individual' : 'distributor'));
       setCompany(customer.company || '');
       setContactPerson(customer.contactPerson || customer.name || '');
       setPhone(customer.phone || '');
@@ -460,6 +462,7 @@ function AddEditCustomerModal({
     } else {
       setCustomerType('gst');
       setCustomerSegment('b2b');
+      setPartySubType('distributor');
       setRecordTracking('invoice_ledger');
       setCompany('');
       setContactPerson('');
@@ -691,6 +694,22 @@ function AddEditCustomerModal({
                 </TouchableOpacity>
               ))}
             </View>
+          )}
+
+          {customerSegment === 'b2b' && (
+            <FormField label="Business account subtype">
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {([
+                  ['distributor', 'Distributor'], ['super_stockist', 'Super stockist'], ['wholesaler', 'Wholesaler'],
+                  ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
+                  ['clinic', 'Clinic'], ['institution', 'Institution'], ['other', 'Other']
+                ] as const).map(([value, label]) => (
+                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? colors.primary + '14' : colors.bg.card }}>
+                    <Text style={{ ...Typography.caption, fontWeight: '600', color: partySubType === value ? colors.primary : colors.text.secondary }}>{label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </FormField>
           )}
 
           {customerSegment === 'b2b' && canAccessCash && (
