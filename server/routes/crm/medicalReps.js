@@ -147,6 +147,7 @@ router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), ide
       }
       data.reportingTo = rawActorId;
       data.territories = Array.from(requestedTerritories);
+      data.territory = typeof data.territory === 'string' && data.territory.trim() ? data.territory.trim() : data.territories[0];
     }
     if (!data.code || !data.code.trim()) {
       data.code = await generateAtomicDocumentNumber('medicalRepresentativeCode', 'MR-', 4);
