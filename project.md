@@ -1,6 +1,6 @@
 # Shekhar Bandhu CRM — Project Status
 
-**Working branch:** `audit/production-readiness`  
+**Working branch:** `project/production-readiness`  
 **Status date:** 2026-12-08  
 **Current milestone (2026-12-08):** PRs #136–#143 are integrated into `audit/production-readiness`. This includes MR hierarchy/doctor approval/customer segmentation, currency-safe sales KPIs, MR sample expiry/recall controls, stock exception reporting, raw-material expiry gates, and public batch verification that fails closed when expiry evidence is missing or invalid. The operator idempotency-reconciliation queue and invoice-to-dispatch/collection exception report are also present in the integration branch. PRs #134/#135 are stale, diverged proposals for code already present here and must not be merged from their old bases. `main` remains untouched. Repository CI is verified for the latest merged QR-expiry change; staging, field, finance, physical-label and production-operations acceptance gates remain open.
 
@@ -52,6 +52,10 @@ The latest MR hardening pass closes additional gaps: direct MR-to-doctor sample 
 - Accessible offline-state feedback, stable socket listener cleanup and coalesced cache invalidation.
 - Password recovery and MFA hardening, per-firm request throttling, safer print HTML, health/readiness checks and development-only database index verification.
 - Database backup/verification/restore runbook and CSP report-only configuration.
+
+### Workspace navigation overflow
+- Shared workspace tab strips now expose accessible left/right arrow controls when their pills exceed the visible width; arrows page through the hidden tabs and disappear at the corresponding scroll boundary.
+- Added source-level regression coverage for both controls and scroll behavior.
 
 ## Accepted Phase 1 follow-ups
 
