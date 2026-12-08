@@ -3,6 +3,9 @@ const Invoice = require('../../models/Invoice');
 const CreditNote = require('../../models/CreditNote');
 const GeneralExpense = require('../../models/GeneralExpense');
 const MrExpense = require('../../models/MrExpense');
+const Dispatch = require('../../models/Dispatch');
+const Payment = require('../../models/Payment');
+const SalesReturn = require('../../models/SalesReturn');
 const { authorize } = require('../../middleware/authorize');
 
 const router = express.Router();
@@ -129,3 +132,145 @@ router.get('/pnl', authorize('report:view'), async (req, res) => {
 });
 
 module.exports = router;
+
+
+// GET /api/finance/reports/sales-fulfillment-reconciliation
+// Read-only operational reconciliation; it deliberately does not post stock,
+// payment, credit-note or accounting adjustments.
+router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async (req, res) => {
+  try {
+    const dateFilter = buildDateFilter(req.query.startDate, req.query.endDate);
+    if (dateFilter === null) {
+      return res.status(400).json({
+        error: 'startDate and endDate must be valid YYYY-MM-DD dates and startDate cannot follow endDate',
+        code: 'FINANCIAL_REPORT_DATE_RANGE_INVALID'
+      });
+    }
+    const pageValue = req.query.page === undefined ? '1' : req.query.page;
+    const limitValue = req.query.limit === undefined ? '25' : req.query.limit;
+    if (typeof pageValue !== 'string' || !/^[1-9]\\d*$/.test(pageValue) ||
+        typeof limitValue !== 'string' || !/^[1-9]\\d*$/.test(limitValue)) {
+      return res.status(400).json({ error: 'page and limit must be positive integers', code: 'FINANCIAL_REPORT_PAGINATION_INVALID' });
+    }
+    const page = Number(pageValue);
+    const limit = Number(limitValue);
+    if (!Number.isSafeInteger(page) || !Number.isSafeInteger(limit) || limit > 100) {
+      return res.status(400).json({ error: 'limit cannot exceed 100 and page must be safe', code: 'FINANCIAL_REPORT_PAGINATION_INVALID' });
+    }
+
+    const invoiceFilter = { type: 'sale', isFinalized: true };
+    if (Object.keys(dateFilter).length) invoiceFilter.date = dateFilter;
+    const [invoices, total] = await Promise.all([
+      Invoice.find(invoiceFilter).sort({ date: -1, createdAt: -1 })
+        .skip((page - 1) * limit).limit(limit).lean(),
+      Invoice.countDocuments(invoiceFilter)
+    ]);
+    const invoiceIds = invoices.map(invoice => invoice._id);
+    if (!invoiceIds.length) {
+      return res.json({
+        reportBasis: 'read_only_invoice_dispatch_collection_return_reconciliation',
+        data: [], total, page, limit, totalPages: Math.ceil(total / limit)
+      });
+    }
+
+    const [dispatches, payments, returns, creditNotes] = await Promise.all([
+      Dispatch.find({ invoiceId: { $in: invoiceIds } }).lean(),
+      Payment.find({ type: 'receive', status: 'active', 'allocations.invoiceId': { $in: invoiceIds } }).lean(),
+      SalesReturn.find({ invoiceId: { $in: invoiceIds }, status: 'posted' }).lean(),
+      CreditNote.find({
+        invoiceId: { $in: invoiceIds }, partyType: 'Customer',
+        type: 'credit_note', status: 'finalized'
+      }).lean()
+    ]);
+
+    const groupByInvoice = records => records.reduce((map, record) => {
+      const id = String(record.invoiceId || '');
+      if (!map.has(id)) map.set(id, []);
+      map.get(id).push(record);
+      return map;
+    }, new Map());
+    const dispatchByInvoice = groupByInvoice(dispatches);
+    const returnsByInvoice = groupByInvoice(returns);
+    const creditsByInvoice = groupByInvoice(creditNotes);
+    const paymentsByInvoice = new Map();
+    for (const payment of payments) {
+      for (const allocation of payment.allocations || []) {
+        const invoiceId = String(allocation.invoiceId || '');
+        if (!invoiceIds.some(id => String(id) === invoiceId)) continue;
+        const amount = Number(allocation.amountAllocated ?? allocation.amountApplied ?? 0);
+        if (!Number.isFinite(amount) || amount < 0) continue;
+        paymentsByInvoice.set(invoiceId, (paymentsByInvoice.get(invoiceId) || 0) + amount);
+      }
+    }
+
+    const data = invoices.map(invoice => {
+      const id = String(invoice._id);
+      const invoiceDispatches = dispatchByInvoice.get(id) || [];
+      const invoiceReturns = returnsByInvoice.get(id) || [];
+      const invoiceCredits = creditsByInvoice.get(id) || [];
+      const invoiceQuantity = (invoice.items || []).reduce((sum, item) => sum + Math.max(0, Number(item.qty || 0)) + Math.max(0, Number(item.freeQty || 0)), 0);
+      const dispatchedQuantity = invoiceDispatches.reduce((sum, dispatch) =>
+        sum + (dispatch.items || []).reduce((itemSum, item) => itemSum + Math.max(0, Number(item.qty || 0)), 0), 0);
+      const deliveredQuantity = invoiceDispatches.filter(dispatch => dispatch.status === 'delivered').reduce((sum, dispatch) =>
+        sum + (dispatch.items || []).reduce((itemSum, item) => itemSum + Math.max(0, Number(item.qty || 0)), 0), 0);
+      const returnedQuantity = invoiceReturns.reduce((sum, saleReturn) =>
+        sum + (saleReturn.items || []).reduce((itemSum, item) => itemSum + Math.max(0, Number(item.qty || 0)), 0), 0);
+      const saleableReturnedQuantity = invoiceReturns.reduce((sum, saleReturn) =>
+        sum + (saleReturn.items || []).filter(item => item.condition === 'saleable' && item.qcDisposition === 'approved')
+          .reduce((itemSum, item) => itemSum + Math.max(0, Number(item.qty || 0)), 0), 0);
+      const unapprovedReturnQuantity = Math.max(0, returnedQuantity - saleableReturnedQuantity);
+      const creditAmount = invoiceCredits.reduce((sum, note) => sum + Math.max(0, Number(note.totalAmount || 0)), 0);
+      const amount = Math.max(0, Number(invoice.amount || 0));
+      const recordedPaid = Math.max(0, Number(invoice.amountPaid || 0));
+      const allocatedPaid = Number((paymentsByInvoice.get(id) || 0).toFixed(2));
+      const collectionVariance = Number((recordedPaid - allocatedPaid).toFixed(2));
+      const flags = [];
+      if (Math.abs(collectionVariance) > 0.01) flags.push('payment_allocation_mismatch');
+      if (dispatchedQuantity + 1e-9 < invoiceQuantity) flags.push('invoice_quantity_not_fully_dispatched');
+      if (deliveredQuantity + 1e-9 < dispatchedQuantity) flags.push('dispatch_not_fully_delivered');
+      if (unapprovedReturnQuantity > 0) flags.push('returned_quantity_not_quality_approved');
+      if (creditAmount > amount + 0.01) flags.push('credit_notes_exceed_invoice_amount');
+      const missingBatchLines = invoiceDispatches.reduce((sum, dispatch) =>
+        sum + (dispatch.items || []).filter(item => !String(item.batchNo || '').trim()).length, 0);
+      if (missingBatchLines > 0) flags.push('dispatch_batch_reference_missing');
+
+      return {
+        invoiceId: id,
+        invoiceNo: invoice.invoiceNo,
+        customerId: invoice.customerId || null,
+        customerName: invoice.customerName || '',
+        invoiceDate: invoice.date,
+        currency: invoice.currency || 'INR',
+        invoiceAmount: Number(amount.toFixed(2)),
+        invoiceQuantity: Number(invoiceQuantity.toFixed(4)),
+        dispatchCount: invoiceDispatches.length,
+        dispatchedQuantity: Number(dispatchedQuantity.toFixed(4)),
+        deliveredQuantity: Number(deliveredQuantity.toFixed(4)),
+        returnedQuantity: Number(returnedQuantity.toFixed(4)),
+        qualityApprovedSaleableReturnQuantity: Number(saleableReturnedQuantity.toFixed(4)),
+        returnAwaitingOrFailingQualityQuantity: Number(unapprovedReturnQuantity.toFixed(4)),
+        finalizedCreditNoteAmount: Number(creditAmount.toFixed(2)),
+        invoiceRecordedPaid: Number(recordedPaid.toFixed(2)),
+        activePaymentAllocations: allocatedPaid,
+        paymentAllocationVariance: collectionVariance,
+        balanceAfterCreditsAndRecordedPayments: Number((amount - creditAmount - recordedPaid).toFixed(2)),
+        missingDispatchBatchLineCount: missingBatchLines,
+        flags
+      };
+    });
+
+    res.json({
+      reportBasis: 'read_only_invoice_dispatch_collection_return_reconciliation',
+      period: { startDate: req.query.startDate || null, endDate: req.query.endDate || null },
+      data, total, page, limit, totalPages: Math.ceil(total / limit),
+      limitations: [
+        'This report highlights differences; it does not post inventory, payment, refund, credit-note or general-ledger adjustments.',
+        'Invoice quantities and dispatch quantities are compared using their recorded item quantities; pack/unit conversions must be verified where the source documents use different units.',
+        'Payment allocation variance compares invoice.amountPaid with active payment allocations and must be reconciled before any accounting correction.',
+        'A return is treated as saleable only when its condition is saleable and its QC disposition is approved.'
+      ]
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Unable to build sales fulfillment reconciliation' });
+  }
+});
