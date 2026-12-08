@@ -2075,6 +2075,10 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/mr-governance/my-doctor-requests`);
     return res.json();
   }
+  async resubmitDoctorApproval(requestId: string, data: Partial<Doctor>): Promise<any> {
+    const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/resubmit`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-resubmit-${requestId}`) }, body: JSON.stringify(data) });
+    return res.json();
+  }
   async decideDoctorApproval(requestId: string, decision: 'approve' | 'reject' | 'return', comments = ''): Promise<any> {
     const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/decision`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-approval-${requestId}-${decision}`) }, body: JSON.stringify({ decision, comments }) });
     return res.json();
