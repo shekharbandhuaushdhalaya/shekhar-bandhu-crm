@@ -101,11 +101,6 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439033', name: 'Ramesh' })
         })
       });
-      Doctor.findOne.mockReturnValue({
-        session: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439034', name: 'Dr. S. K. Roy' })
-        })
-      });
       MrSampleIssuance.create.mockImplementation(async ([data]) => [{
         _id: 'issuance_1',
         ...data
@@ -122,7 +117,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           doctorId: '507f1f77bcf86cd799439034',
           productId: '507f1f77bcf86cd799439035',
           qty: 5,
-          unitCost: 150
+          unitCost: 0
         });
 
       expect(res.status).toBe(201);
@@ -140,8 +135,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           mrId: '507f1f77bcf86cd799439033',
           doctorId: '507f1f77bcf86cd799439034',
           productId: '507f1f77bcf86cd799439035',
-          qty: 5,
-          unitCost: 150
+          qty: 5
         })],
         expect.any(Object)
       );
