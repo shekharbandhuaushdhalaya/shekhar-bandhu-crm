@@ -1012,20 +1012,17 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
             </View>
             <View style={{ marginVertical: Spacing.sm }}>
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Purchase rate *</Text>
-                <TextInput
+              <FormField label="Purchase rate" required>
+                <AppTextInput
                   style={styles.formInput}
                   value={purchaseRate}
                   onChangeText={setPurchaseRate}
                   keyboardType="decimal-pad"
                   placeholder="0.00"
-                  placeholderTextColor={colors.text.muted}
                   accessibilityLabel="Inventory purchase rate"
                 />
-              </View>
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Rate basis *</Text>
+              </FormField>
+              <FormField label="Rate basis" required>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {basisOptions.map(option => (
                     <TouchableOpacity
@@ -1048,7 +1045,7 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
                     </TouchableOpacity>
                   ))}
                 </View>
-              </View>
+              </FormField>
               <Text style={{ ...Typography.caption, color: colors.text.muted }}>
                 Per box uses the entered rate directly. Per piece multiplies the rate by packing to calculate cost per box. Unknown rates are never used for sample COGS.
               </Text>
