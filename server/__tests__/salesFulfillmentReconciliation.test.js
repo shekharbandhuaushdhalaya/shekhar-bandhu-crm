@@ -6,6 +6,7 @@ jest.mock('../models/CreditNote', () => ({ find: jest.fn() }));
 jest.mock('../models/GeneralExpense', () => ({}));
 jest.mock('../models/MrExpense', () => ({}));
 jest.mock('../models/Dispatch', () => ({ find: jest.fn() }));
+jest.mock('../models/Challan', () => ({ find: jest.fn() }));
 jest.mock('../models/Payment', () => ({ find: jest.fn() }));
 jest.mock('../models/SalesReturn', () => ({ find: jest.fn() }));
 jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next() }));
@@ -13,6 +14,7 @@ jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) 
 const Invoice = require('../models/Invoice');
 const CreditNote = require('../models/CreditNote');
 const Dispatch = require('../models/Dispatch');
+const Challan = require('../models/Challan');
 const Payment = require('../models/Payment');
 const SalesReturn = require('../models/SalesReturn');
 const router = require('../routes/finance/financialReports');
@@ -20,6 +22,7 @@ const router = require('../routes/finance/financialReports');
 function query(value) {
   return {
     sort: jest.fn().mockReturnThis(),
+    select: jest.fn().mockReturnThis(),
     skip: jest.fn().mockReturnThis(),
     limit: jest.fn().mockReturnThis(),
     lean: jest.fn().mockResolvedValue(value)
@@ -41,9 +44,11 @@ describe('sales fulfillment and collection reconciliation report', () => {
       amountPaid: 400, items: [{ qty: 10, freeQty: 1 }]
     }]));
     Invoice.countDocuments.mockResolvedValue(1);
+    Challan.find.mockReturnValue(query([{ _id: 'challan_1', invoiceId }]));
     Dispatch.find.mockReturnValue(query([
       { invoiceId, status: 'delivered', items: [{ qty: 6, batchNo: 'B-100' }] },
-      { invoiceId, status: 'in_transit', items: [{ qty: 3, batchNo: '' }] }
+      { invoiceId, status: 'in_transit', items: [{ qty: 3, batchNo: '' }] },
+      { challanId: 'challan_1', status: 'delivered', items: [{ qty: 1, batchNo: 'B-101' }] }
     ]));
     Payment.find.mockReturnValue(query([{
       type: 'receive', status: 'active',
@@ -66,10 +71,10 @@ describe('sales fulfillment and collection reconciliation report', () => {
     expect(response.status).toBe(200);
     const row = response.body.data[0];
     expect(row.invoiceQuantity).toBe(11);
-    expect(row.dispatchedQuantity).toBe(9);
-    expect(row.deliveredQuantity).toBe(6);
-    expect(row.returnedQuantity).toBe(2);
-    expect(row.qualityApprovedSaleableReturnQuantity).toBe(1);
+    expect(row.dispatchedQuantity).toBe(10);
+    expect(row.deliveredQuantity).toBe(7);
+    expect(row.returnedQuantity).toBe(3);
+    expect(row.qualityApprovedSaleableReturnQuantity).toBe(2);
     expect(row.returnAwaitingOrFailingQualityQuantity).toBe(1);
     expect(row.finalizedCreditNoteAmount).toBe(100);
     expect(row.activePaymentAllocations).toBe(400);
@@ -107,6 +112,7 @@ describe('sales fulfillment and collection reconciliation report', () => {
     expect(response.status).toBe(200);
     expect(response.body.data).toEqual([]);
     expect(Dispatch.find).not.toHaveBeenCalled();
+    expect(Challan.find).not.toHaveBeenCalled();
     expect(Payment.find).not.toHaveBeenCalled();
     expect(SalesReturn.find).not.toHaveBeenCalled();
     expect(CreditNote.find).not.toHaveBeenCalled();
