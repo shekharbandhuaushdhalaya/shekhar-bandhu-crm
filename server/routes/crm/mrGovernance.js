@@ -413,14 +413,20 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotenc
     const proposedTerritories = territories !== undefined ? territories : (territory !== undefined ? [territory] : mr.territories);
     const changesTerritory = territory !== undefined || territories !== undefined;
     if (!isAdmin(req) && changesTerritory) {
+      const requested = new Set([
+        ...(proposedTerritories || []).map(value => value.trim()).filter(Boolean),
+        ...(territory !== undefined && territory.trim() ? [territory.trim()] : [])
+      ]);
       if (actorNode?.territories?.length) {
-        if (proposedTerritories.some(value => !actorNode.territories.includes(value))) {
+        if (!requested.size || Array.from(requested).some(value => !actorNode.territories.includes(value))) {
           return res.status(403).json({ error: 'Transfer includes a territory outside your assigned management scope' });
         }
       } else {
-        const requestedTerritories = territories !== undefined ? territories.map(value => value.trim()).filter(Boolean) : [territory.trim()];
-        const currentTerritories = Array.isArray(mr.territories) && mr.territories.length ? mr.territories : [mr.territory || ''];
-        if (requestedTerritories.length !== currentTerritories.length || requestedTerritories.some(value => !currentTerritories.includes(value))) {
+        const currentTerritories = new Set([
+          ...(Array.isArray(mr.territories) ? mr.territories : []),
+          ...(mr.territory ? [mr.territory] : [])
+        ].filter(Boolean));
+        if (requested.size !== currentTerritories.size || Array.from(requested).some(value => !currentTerritories.has(value))) {
           return res.status(403).json({ error: 'An administrator must assign territory scope before you can change this MR territory' });
         }
       }
