@@ -1838,7 +1838,8 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
     // 2. Actual Visits Logged
     const actualVisitsCount = await MrVisit.countDocuments({
       mrId,
-      date: { $gte: startOfMonth, $lte: endOfMonth }
+      date: { $gte: startOfMonth, $lte: endOfMonth },
+      status: { $ne: 'cancelled' }
     });
 
     const adherencePercentage = totalPlannedVisits > 0
@@ -2011,7 +2012,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     const log = await MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
-    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
+    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean();
 
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const dayOfWeekStr = dayNames[targetDate.getDay()];
