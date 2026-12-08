@@ -259,14 +259,12 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
         });
         bag.sourceAllocations = sourceAllocations;
         const incomingUnitCost = getInventoryEntryUnitCostPerBox(entry);
-        const mergedCost = mergeBagUnitCost({
-          previousQty,
-          previousUnitCostPerBox: bag.unitCostPerBox,
-          previousCostStatus: bag.costStatus,
-          incomingQty: take,
-          incomingUnitCostPerBox: incomingUnitCost
-        });
-        bag.unitCostPerBox = mergedCost.unitCostPerBox;
+        const mergedCost = calculateWeightedSampleCost(sourceAllocations.map(allocation => ({
+          qty: Number(allocation.qty),
+          unitCostPerBox: Number(allocation.unitCostPerBox || 0),
+          costStatus: allocation.costStatus === 'verified' ? 'verified' : 'missing'
+        })));
+        bag.unitCostPerBox = mergedCost.unitCost;
         bag.costStatus = mergedCost.costStatus;
         bag.qty = previousQty + take;
         if (entry.expiryDate && (!bag.expiryDate || new Date(entry.expiryDate) < new Date(bag.expiryDate))) bag.expiryDate = entry.expiryDate;
@@ -374,10 +372,12 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
       bag.sourceAllocations = sourceAllocations.filter(source => Number(source.qty || 0) > 0);
       allocations.push(...consumedSources);
       bag.qty = bagQty - take;
-      if (bag.qty <= 0) {
-        bag.unitCostPerBox = 0;
-        bag.costStatus = 'missing';
-      }
+      const remainingCost = calculateWeightedSampleCost(bag.sourceAllocations.map(source => ({
+        qty: Number(source.qty), unitCostPerBox: Number(source.unitCostPerBox || 0),
+        costStatus: source.costStatus === 'verified' ? 'verified' : 'missing'
+      })));
+      bag.unitCostPerBox = remainingCost.unitCost;
+      bag.costStatus = remainingCost.costStatus;
       await bag.save({ session });
       remaining -= take;
     }
@@ -449,12 +449,18 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
     if (sourceRemaining > 0) throw sampleError('MR_SAMPLE_SOURCE_ALLOCATION_MISMATCH', 'Source-lot allocations do not cover the requested return quantity');
     updatedBag.sourceAllocations = sourceAllocations.filter(source => Number(source.qty || 0) > 0);
     updatedBag.qty = Number(updatedBag.qty || 0) - Number(item.qty);
-    const returnedUnitCostPerBox = updatedBag.costStatus === 'verified' ? Number(updatedBag.unitCostPerBox || 0) : 0;
-    const returnedCostStatus = updatedBag.costStatus === 'verified' && returnedUnitCostPerBox > 0 ? 'verified' : 'missing';
-    if (Number(updatedBag.qty || 0) <= 0) {
-      updatedBag.unitCostPerBox = 0;
-      updatedBag.costStatus = 'missing';
-    }
+    const returnedCost = calculateWeightedSampleCost(returnedSources.map(source => ({
+      qty: Number(source.qty), unitCostPerBox: Number(source.unitCostPerBox || 0),
+      costStatus: source.costStatus === 'verified' ? 'verified' : 'missing'
+    })));
+    const returnedUnitCostPerBox = returnedCost.unitCost;
+    const returnedCostStatus = returnedCost.costStatus;
+    const remainingCost = calculateWeightedSampleCost(updatedBag.sourceAllocations.map(source => ({
+      qty: Number(source.qty), unitCostPerBox: Number(source.unitCostPerBox || 0),
+      costStatus: source.costStatus === 'verified' ? 'verified' : 'missing'
+    })));
+    updatedBag.unitCostPerBox = remainingCost.unitCost;
+    updatedBag.costStatus = remainingCost.costStatus;
     await updatedBag.save({ session });
     persistedItems.push({
       productId: item.productId,
