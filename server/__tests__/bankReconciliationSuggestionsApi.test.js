@@ -4,6 +4,7 @@ const request = require('supertest');
 jest.mock('../models/BankStatement');
 jest.mock('../models/Payment');
 jest.mock('../models/RolePermission');
+jest.mock('../middleware/idempotency', () => (_req, _res, next) => next());
 jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(work => work({ id: 'session-1' })) }));
 
 const BankStatement = require('../models/BankStatement');
@@ -19,16 +20,42 @@ function query(rows) {
   };
 }
 
-describe('Bank reconciliation suggestion API bounds', () => {
+function sessionQuery(value) {
+  return {
+    session: jest.fn().mockReturnThis(),
+    lean: jest.fn().mockResolvedValue(value)
+  };
+}
+
+describe('Bank reconciliation API', () => {
   let app;
+  const statement = {
+    _id: '507f1f77bcf86cd799439001',
+    transactionDate: new Date('2026-11-20'),
+    debit: 0,
+    credit: 1250,
+    reference: 'UTR-123',
+    status: 'unmatched'
+  };
+  const payment = {
+    _id: '507f1f77bcf86cd799439002',
+    status: 'active',
+    type: 'receive',
+    amount: 1250,
+    referenceNo: 'UTR-123',
+    date: new Date('2026-11-20')
+  };
+
   beforeAll(() => {
     app = express();
+    app.use(express.json());
     app.use((req, _res, next) => {
       req.user = { id: '507f1f77bcf86cd799439099', name: 'Finance Reviewer', role: 'admin' };
       next();
     });
     app.use('/api/bank-reconciliations', router);
   });
+
   beforeEach(() => {
     jest.clearAllMocks();
     RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
@@ -75,5 +102,85 @@ describe('Bank reconciliation suggestion API bounds', () => {
     expect(response.body.warning).toBeNull();
     expect(response.body.hasMoreBankLines).toBe(false);
     expect(response.body.hasMoreLedgerPayments).toBe(false);
+  });
+
+  test('confirms an evidence-backed match with reviewer identity and notes', async () => {
+    const updated = { ...statement, status: 'matched', matchedPaymentId: payment._id };
+    BankStatement.findOne
+      .mockReturnValueOnce(sessionQuery(statement))
+      .mockReturnValueOnce(sessionQuery(null));
+    Payment.findOne.mockReturnValueOnce(sessionQuery(payment));
+    BankStatement.findOneAndUpdate.mockResolvedValue(updated);
+
+    const response = await request(app)
+      .patch(`/api/bank-reconciliations/${statement._id}/match`)
+      .send({ paymentId: payment._id, reviewNotes: 'Verified against bank advice' });
+
+    expect(response.status).toBe(200);
+    expect(BankStatement.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: statement._id, status: { $in: ['unmatched', 'flagged'] }, matchedPaymentId: null },
+      { $set: expect.objectContaining({
+        status: 'matched',
+        matchedPaymentId: payment._id,
+        matchedByUserId: '507f1f77bcf86cd799439099',
+        matchedByName: 'Finance Reviewer',
+        matchBasis: 'reference_amount_direction',
+        matchNotes: 'Verified against bank advice'
+      }) },
+      { new: true, runValidators: true, session: { id: 'session-1' } }
+    );
+  });
+
+  test('rejects a bank line and payment with different amounts or direction', async () => {
+    BankStatement.findOne.mockReturnValueOnce(sessionQuery(statement));
+    Payment.findOne.mockReturnValueOnce(sessionQuery({ ...payment, amount: 999 }));
+
+    const response = await request(app)
+      .patch(`/api/bank-reconciliations/${statement._id}/match`)
+      .send({ paymentId: payment._id, reviewNotes: 'Checked but amount differs' });
+
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('BANK_MATCH_EVIDENCE_MISMATCH');
+    expect(BankStatement.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  test('prevents assigning a payment already matched to another bank line', async () => {
+    BankStatement.findOne
+      .mockReturnValueOnce(sessionQuery(statement))
+      .mockReturnValueOnce(sessionQuery({ _id: 'another-line' }));
+    Payment.findOne.mockReturnValueOnce(sessionQuery(payment));
+
+    const response = await request(app)
+      .patch(`/api/bank-reconciliations/${statement._id}/match`)
+      .send({ paymentId: payment._id, reviewNotes: 'Checked prior reconciliation' });
+
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('PAYMENT_ALREADY_RECONCILED');
+    expect(BankStatement.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  test('rejects missing reviewer evidence before starting a transaction', async () => {
+    const response = await request(app)
+      .patch(`/api/bank-reconciliations/${statement._id}/match`)
+      .send({ paymentId: payment._id, reviewNotes: 'short' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('BANK_MATCH_REVIEW_EVIDENCE_REQUIRED');
+    expect(BankStatement.findOne).not.toHaveBeenCalled();
+  });
+
+  test('returns a conflict when the conditional statement update loses a race', async () => {
+    BankStatement.findOne
+      .mockReturnValueOnce(sessionQuery(statement))
+      .mockReturnValueOnce(sessionQuery(null));
+    Payment.findOne.mockReturnValueOnce(sessionQuery(payment));
+    BankStatement.findOneAndUpdate.mockResolvedValue(null);
+
+    const response = await request(app)
+      .patch(`/api/bank-reconciliations/${statement._id}/match`)
+      .send({ paymentId: payment._id, reviewNotes: 'Verified but row changed' });
+
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe('BANK_MATCH_CONCURRENT_UPDATE');
   });
 });
