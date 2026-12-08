@@ -169,6 +169,8 @@ describe('MR visit and expense audit history', () => {
       .send({ status: 'approved' });
     expect(approval.status).toBe(200);
     expect(approval.body.status).toBe('approved');
-    expect(String(approval.body.approvedBy._id || approval.body.approvedBy)).toBe(USER_ID);
+    const persistedApproval = await MrExpense.findById(other._id).lean();
+    expect(String(persistedApproval.approvedBy)).toBe(USER_ID);
+    expect(persistedApproval.approvedAt).toBeTruthy();
   });
 });
