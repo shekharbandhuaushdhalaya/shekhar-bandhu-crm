@@ -10,7 +10,7 @@ jest.mock('../models/CreditNote');
 jest.mock('../models/MrSampleBag');
 jest.mock('../services/mrSampleInventoryService');
 jest.mock('../utils/withTransaction', () => ({
-  withTransaction: jest.fn(work => work(null)),
+  withTransaction: jest.fn(work => work({ id: 'transaction-session' })),
 }));
 jest.mock('../utils/documentCounter', () => ({
   generateAtomicDocumentNumber: jest.fn().mockResolvedValue('MRR-000001')
@@ -90,7 +90,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       actorName: 'Test Manager',
       reason: 'Territory transfer stock reconciliation',
       returnNo: 'MRR-000001',
-      session: null
+      session: expect.any(Object)
     }));
   });
 
