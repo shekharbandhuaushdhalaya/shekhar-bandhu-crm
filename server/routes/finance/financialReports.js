@@ -183,6 +183,7 @@ router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async 
       }).lean()
     ]);
 
+    const quantityValue = value => { const number = Number(value); return Number.isFinite(number) && number > 0 ? number : 0; };
     const groupByInvoice = records => records.reduce((map, record) => {
       const id = String(record.invoiceId || '');
       if (!map.has(id)) map.set(id, []);
@@ -208,9 +209,9 @@ router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async 
       const invoiceDispatches = dispatchByInvoice.get(id) || [];
       const invoiceReturns = returnsByInvoice.get(id) || [];
       const invoiceCredits = creditsByInvoice.get(id) || [];
-      const invoiceQuantity = (invoice.items || []).reduce((sum, item) => sum + Math.max(0, Number(item.qty || 0)) + Math.max(0, Number(item.freeQty || 0)), 0);
+      const invoiceQuantity = (invoice.items || []).reduce((sum, item) => sum + quantityValue(item.qty) + quantityValue(item.freeQty), 0);
       const dispatchedQuantity = invoiceDispatches.reduce((sum, dispatch) =>
-        sum + (dispatch.items || []).reduce((itemSum, item) => itemSum + Math.max(0, Number(item.qty || 0)), 0), 0);
+        sum + (dispatch.items || []).reduce((itemSum, item) => itemSum + quantityValue(item.qty), 0), 0);
       const deliveredQuantity = invoiceDispatches.filter(dispatch => dispatch.status === 'delivered').reduce((sum, dispatch) =>
         sum + (dispatch.items || []).reduce((itemSum, item) => itemSum + Math.max(0, Number(item.qty || 0)), 0), 0);
       const returnedQuantity = invoiceReturns.reduce((sum, saleReturn) =>
@@ -219,13 +220,15 @@ router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async 
         sum + (saleReturn.items || []).filter(item => item.condition === 'saleable' && item.qcDisposition === 'approved')
           .reduce((itemSum, item) => itemSum + Math.max(0, Number(item.qty || 0)), 0), 0);
       const unapprovedReturnQuantity = Math.max(0, returnedQuantity - saleableReturnedQuantity);
-      const creditAmount = invoiceCredits.reduce((sum, note) => sum + Math.max(0, Number(note.totalAmount || 0)), 0);
+      const creditAmount = invoiceCredits.reduce((sum, note) => sum + quantityValue(note.totalAmount), 0);
       const amount = Math.max(0, Number(invoice.amount || 0));
       const recordedPaid = Math.max(0, Number(invoice.amountPaid || 0));
       const allocatedPaid = Number((paymentsByInvoice.get(id) || 0).toFixed(2));
-      const collectionVariance = Number((recordedPaid - allocatedPaid).toFixed(2));
+      const collectionComparable = (invoice.currency || 'INR') === 'INR';
+      const collectionVariance = collectionComparable ? Number((recordedPaid - allocatedPaid).toFixed(2)) : null;
       const flags = [];
-      if (Math.abs(collectionVariance) > 0.01) flags.push('payment_allocation_mismatch');
+      if (!collectionComparable) flags.push('payment_currency_not_confirmed');
+      else if (Math.abs(collectionVariance) > 0.01) flags.push('payment_allocation_mismatch');
       if (dispatchedQuantity + 1e-9 < invoiceQuantity) flags.push('invoice_quantity_not_fully_dispatched');
       if (deliveredQuantity + 1e-9 < dispatchedQuantity) flags.push('dispatch_not_fully_delivered');
       if (unapprovedReturnQuantity > 0) flags.push('returned_quantity_not_quality_approved');
