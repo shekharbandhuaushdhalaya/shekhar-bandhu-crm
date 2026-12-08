@@ -33,6 +33,7 @@ const doctorSchema = new mongoose.Schema({
   assignmentEffectiveAt: { type: Date, default: Date.now },
   assignmentHistory: [{
     mrId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRepresentative', default: null },
+    previousMrId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRepresentative', default: null },
     territory: { type: String, default: '' },
     changedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     reason: { type: String, default: '' },
