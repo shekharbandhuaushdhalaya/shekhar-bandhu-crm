@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const MrDailyLog = require('../models/MrDailyLog');
 const MrVisit = require('../models/MrVisit');
@@ -389,7 +390,7 @@ async function calculateMRProfitability(mrId, month, year) {
 
   if (mrId !== undefined && mrId !== null && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) throw new Error('Invalid medical representative identifier');
   const mrs = mrId
-    ? [await MedicalRepresentative.findById(mrId).lean()].filter(Boolean)
+    ? [await MedicalRepresentative.findById(new mongoose.Types.ObjectId(mrId)).lean()].filter(Boolean)
     : await MedicalRepresentative.find({ isActive: true }).lean();
   const mrIds = mrs.map(mr => mr._id);
   const scopedFilter = {
