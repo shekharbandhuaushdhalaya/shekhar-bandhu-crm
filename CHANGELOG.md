@@ -3,6 +3,7 @@
 - Added a terminal reversed state for approved MR expense claims, with a finance journal/settlement reference, substantive reason, reversing actor and timestamp.
 - Enforced separation from both the original submitter and original approver and guarded the transition with optimistic concurrency.
 - Added audit logging, reversed status filtering, an API client method and an admin UI reversal flow.
+- Blocked legacy approved claims without both submitter and approver identities pending a controlled finance migration policy.
 - Clarified that the feature records a claim correction only; it does not move money or post a ledger journal automatically.
 - Added regression tests for validation, state conflicts, maker-checker and concurrent reversal.
 
