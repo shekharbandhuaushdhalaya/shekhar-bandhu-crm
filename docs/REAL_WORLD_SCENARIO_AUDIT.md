@@ -2,7 +2,7 @@
 
 **Working branch:** `project/production-readiness`  
 **Started:** 2026-12-07  
-**Status (2026-12-08):** Production-readiness consolidation PR #145 is merged to `main`; the canonical working branch has been recreated from that release baseline. The current improvement programme follows the approved five-phase roadmap. Phase 1 implementation now preserves sales-return source-lot lineage and blocks unsupported return resolutions. MR sample source inventory allocations and cost evidence are also retained through field-bag handover and quarantine return; CI and controlled re-entry acceptance remain pending. Physical BMR label inspection, legacy expiry and field-bag lineage reconciliation, staging/field/finance UAT, quality-owner re-entry SOP approval, and external backup/restore/monitoring evidence remain outstanding.  
+**Status (2026-12-08):** Production-readiness consolidation PR #145 is merged to `main`; the canonical working branch has been recreated from that release baseline. The current improvement programme follows the approved five-phase roadmap. Phase 1 implementation now preserves sales-return source-lot lineage, blocks unsupported return resolutions, preserves MR sample source allocations/costs, supports controlled sealed-sample re-entry and accepted-stock supplier returns. Full CI passed on `a01855983ddb81e2038b2041e927a1566220cb60`; staging, physical quality, finance and field acceptance remain pending. Physical BMR label inspection, legacy expiry and field-bag lineage reconciliation, staging/field/finance UAT, quality-owner re-entry SOP approval, and external backup/restore/monitoring evidence remain outstanding.  
 **Rule:** A feature is not considered production-ready merely because its route or UI exists. Each scenario needs a defined expected outcome, automated regression coverage where practical, and staging evidence for environment-dependent behavior.
 
 ## Objective
@@ -383,4 +383,4 @@ A scenario is complete only when:
 
 **Change made on `project/production-readiness`:** GRN lines now persist the exact source inventory entry. Supplier returns identify whether the quantity is rejected (not inwarded) or accepted stock. Accepted-stock dispatch revalidates source QC, expiry, recall/market-release and available quantity, then atomically decrements the exact source entry and product balance (or raw-material entry), posts the corresponding OUT ledger movement and records dispatch evidence. The rejected-quantity path remains non-stock-moving.
 
-**Verification:** Regression coverage checks accepted finished-goods and raw-material dispatch, reservation protection and exact stock-ledger movement. Full CI rerun and staging supplier-handover rehearsal remain acceptance checks.
+**Verification:** Regression coverage checks accepted finished-goods and raw-material dispatch, reservation protection and exact stock-ledger movement. Full CI passed; staging supplier-handover rehearsal remains an acceptance check.

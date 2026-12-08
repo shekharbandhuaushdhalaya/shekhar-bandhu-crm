@@ -4,7 +4,7 @@
 - Supplier returns now distinguish rejected quantities (not inwarded) from accepted stock later returned after QC release.
 - Accepted-stock return requests require a verified GRN, exact source entry, current QC approval, valid expiry and available quantity; finished products also require market release and no recall.
 - Physical dispatch atomically reduces the exact source entry and aggregate product stock where applicable, writes an OUT ledger movement, respects raw-material production reservations, and marks the supplier return dispatched. Dispatch eligibility is rechecked inside the transaction.
-- Regression tests cover accepted-stock request creation and finished/raw-material dispatch; full CI rerun is pending.
+- Regression tests cover accepted-stock request creation and finished/raw-material dispatch; backend lint/Jest, frontend checks/build, CodeQL, dependency audits and Gitleaks all passed on commit `a01855983ddb81e2038b2041e927a1566220cb60`.
 
 ## 2026-12-08 — Phase 1: accepted-stock supplier returns
 
