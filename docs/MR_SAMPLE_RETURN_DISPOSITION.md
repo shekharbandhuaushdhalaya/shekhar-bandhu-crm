@@ -2,7 +2,7 @@
 
 ## Workflow
 
-1. The MR or authorised warehouse operator records a batch-specific return. The transaction decrements only the MR field-bag balance and creates a return record with status `quarantined`.
+1. The MR or authorised warehouse operator records a batch-specific return. The transaction decrements only the MR field-bag balance and creates a return record with status `quarantined`. New field-bag allocations retain the exact source inventory-entry and warehouse references, source batch, packing, expiry, manufacturing and cost evidence. Doctor handovers consume and preserve the same source-allocation split.
 2. The return remains outside saleable warehouse inventory. It is visible in the quality queue:
    `GET /api/manufacturing/quarantine/mr-sample-returns`
 3. A user with `quality:approve` may record a terminal destruction disposition:
@@ -37,6 +37,6 @@ Disposition body:
 
 - No returned unit is reintroduced into saleable inventory by this workflow.
 - The only terminal outcome currently supported is witnessed destruction.
-- Warehouse re-entry/reissue is intentionally blocked until the original inventory-entry lineage, packing and cost metadata, independent reinspection and a controlled stock-ledger receipt are implemented.
+- Legacy field-bag quantities without a complete source-allocation breakdown remain blocked from reusable returns and require controlled physical/source-document reconciliation. The current return workflow still does not reintroduce any returned sample to warehouse stock; independent quality reinspection and a controlled receipt against the original lot are separate acceptance requirements.
 - Expired, recalled or damaged product handling must also follow the organisation's approved quality, recall and waste-disposal procedures. This software workflow is not a compliance certification.
 - Production use requires the organisation's quality owner to approve the destruction SOP and verify evidence retention in staging.

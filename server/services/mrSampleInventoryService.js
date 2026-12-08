@@ -78,6 +78,9 @@ async function recordMrSampleIssuances({ mrId, doctorId, visitId = null, date = 
     const cost = calculateWeightedSampleCost(productAllocations);
     const batchAllocations = productAllocations.map(item => ({
       batchNo: item.batchNo,
+      sourceInventoryEntryId: item.sourceInventoryEntryId || null,
+      warehouseId: item.warehouseId || null,
+      expiryDate: item.expiryDate || null,
       qty: Number(item.qty),
       unitCostPerBox: item.costStatus === 'verified' ? Number(item.unitCostPerBox) : 0,
       costStatus: item.costStatus === 'verified' ? 'verified' : 'missing'
@@ -228,8 +231,31 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
         entry.qtyBoxes = Number(entry.qtyBoxes || 0) - take;
         await entry.save({ session });
         let bag = await MrSampleBag.findOne({ mrId, productId: product._id, batchNo: entry.batchNo || '' }).session(session);
-        if (!bag) bag = new MrSampleBag({ mrId, productId: product._id, batchNo: entry.batchNo || '', qty: 0 });
+        if (!bag) bag = new MrSampleBag({ mrId, productId: product._id, batchNo: entry.batchNo || '', qty: 0, sourceAllocations: [] });
         const previousQty = Number(bag.qty || 0);
+        const sourceAllocations = Array.isArray(bag.sourceAllocations) ? bag.sourceAllocations : [];
+        const lineageQty = sourceAllocations.reduce((sum, allocation) => sum + Number(allocation.qty || 0), 0);
+        if (previousQty > 0 && Math.abs(lineageQty - previousQty) > 0.0001) {
+          throw sampleError('MR_SAMPLE_LEGACY_LINEAGE_REQUIRED', 'Existing field-bag stock has no complete source-lot allocation; reconcile it before adding or returning more stock');
+        }
+        const existingSource = sourceAllocations.find(allocation => String(allocation.sourceInventoryEntryId) === String(entry._id));
+        if (existingSource) existingSource.qty = Number(existingSource.qty || 0) + take;
+        else sourceAllocations.push({
+          sourceInventoryEntryId: entry._id,
+          warehouseId: entry.warehouseId,
+          batchNo: entry.batchNo || '',
+          qty: take,
+          packing: Number(entry.packing || 1),
+          expiryDate: entry.expiryDate,
+          mfgDate: entry.mfgDate || null,
+          productionBatchId: entry.productionBatchId || null,
+          manufacturingUnitId: entry.manufacturingUnitId || null,
+          manufacturingUnitName: entry.manufacturingUnitName || '',
+          marketReleased: entry.marketReleased === true,
+          purchaseRate: Number(entry.purchaseRate || 0),
+          purchaseRateBasis: entry.purchaseRateBasis || 'unknown'
+        });
+        bag.sourceAllocations = sourceAllocations;
         const incomingUnitCost = getInventoryEntryUnitCostPerBox(entry);
         const mergedCost = mergeBagUnitCost({
           previousQty,
@@ -318,14 +344,33 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
         throw sampleError('MR_SAMPLE_STOCK_QUANTITY_INVALID', 'Fractional MR field-bag stock must be reconciled before doctor handover');
       }
       const take = Math.min(remaining, bagQty);
-      const costStatus = bag.costStatus === 'verified' && Number(bag.unitCostPerBox) > 0 ? 'verified' : 'missing';
-      allocations.push({
-        productId: String(sample.productId),
-        batchNo: bag.batchNo || '',
-        qty: take,
-        unitCostPerBox: costStatus === 'verified' ? Number(bag.unitCostPerBox) : 0,
-        costStatus
-      });
+      const sourceAllocations = Array.isArray(bag.sourceAllocations) ? bag.sourceAllocations : [];
+      const lineageQty = sourceAllocations.reduce((sum, allocation) => sum + Number(allocation.qty || 0), 0);
+      if (Math.abs(lineageQty - bagQty) > 0.0001) {
+        throw sampleError('MR_SAMPLE_LEGACY_LINEAGE_REQUIRED', 'Field-bag stock has incomplete source-lot allocation; reconcile it before doctor handover');
+      }
+      let sourceRemaining = take;
+      const consumedSources = [];
+      for (const source of sourceAllocations) {
+        if (sourceRemaining <= 0) break;
+        const sourceQty = Number(source.qty || 0);
+        const sourceTake = Math.min(sourceQty, sourceRemaining);
+        if (sourceTake <= 0) continue;
+        consumedSources.push({
+          productId: String(sample.productId),
+          batchNo: source.batchNo || bag.batchNo || '',
+          sourceInventoryEntryId: source.sourceInventoryEntryId,
+          warehouseId: source.warehouseId,
+          expiryDate: source.expiryDate,
+          qty: sourceTake,
+          unitCostPerBox: bag.costStatus === 'verified' ? Number(bag.unitCostPerBox) : 0,
+          costStatus: bag.costStatus === 'verified' ? 'verified' : 'missing'
+        });
+        source.qty = sourceQty - sourceTake;
+        sourceRemaining -= sourceTake;
+      }
+      bag.sourceAllocations = sourceAllocations.filter(source => Number(source.qty || 0) > 0);
+      allocations.push(...consumedSources);
       bag.qty = bagQty - take;
       if (bag.qty <= 0) {
         bag.unitCostPerBox = 0;
@@ -360,19 +405,48 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
 
   const persistedItems = [];
   for (const item of items) {
-    const updatedBag = await MrSampleBag.findOneAndUpdate(
-      {
-        mrId: { $eq: mrId },
-        productId: { $eq: item.productId },
-        batchNo: { $eq: item.batchNo.trim() },
-        qty: { $gte: Number(item.qty) }
-      },
-      { $inc: { qty: -Number(item.qty) } },
-      { new: true, session, runValidators: true }
-    );
+    const updatedBag = await MrSampleBag.findOne({
+      mrId: { $eq: mrId },
+      productId: { $eq: item.productId },
+      batchNo: { $eq: item.batchNo.trim() },
+      qty: { $gte: Number(item.qty) }
+    }).session(session);
     if (!updatedBag) {
       throw sampleError('MR_SAMPLE_RETURN_STOCK_CONFLICT', 'Returned quantity exceeds the available batch-specific MR field-bag balance');
     }
+    const sourceAllocations = Array.isArray(updatedBag.sourceAllocations) ? updatedBag.sourceAllocations : [];
+    const lineageQty = sourceAllocations.reduce((sum, allocation) => sum + Number(allocation.qty || 0), 0);
+    if (Math.abs(lineageQty - Number(updatedBag.qty || 0)) > 0.0001) {
+      throw sampleError('MR_SAMPLE_LEGACY_LINEAGE_REQUIRED', 'This field-bag balance has no complete source-lot lineage and cannot be returned as reusable stock');
+    }
+    let sourceRemaining = Number(item.qty);
+    const returnedSources = [];
+    for (const source of sourceAllocations) {
+      if (sourceRemaining <= 0) break;
+      const sourceQty = Number(source.qty || 0);
+      const sourceTake = Math.min(sourceQty, sourceRemaining);
+      if (sourceTake <= 0) continue;
+      returnedSources.push({
+        sourceInventoryEntryId: source.sourceInventoryEntryId,
+        warehouseId: source.warehouseId,
+        batchNo: source.batchNo,
+        qty: sourceTake,
+        packing: source.packing,
+        expiryDate: source.expiryDate,
+        mfgDate: source.mfgDate || null,
+        productionBatchId: source.productionBatchId || null,
+        manufacturingUnitId: source.manufacturingUnitId || null,
+        manufacturingUnitName: source.manufacturingUnitName || '',
+        marketReleased: source.marketReleased === true,
+        unitCostPerBox: updatedBag.costStatus === 'verified' ? Number(updatedBag.unitCostPerBox || 0) : 0,
+        costStatus: updatedBag.costStatus === 'verified' ? 'verified' : 'missing'
+      });
+      source.qty = sourceQty - sourceTake;
+      sourceRemaining -= sourceTake;
+    }
+    if (sourceRemaining > 0) throw sampleError('MR_SAMPLE_SOURCE_ALLOCATION_MISMATCH', 'Source-lot allocations do not cover the requested return quantity');
+    updatedBag.sourceAllocations = sourceAllocations.filter(source => Number(source.qty || 0) > 0);
+    updatedBag.qty = Number(updatedBag.qty || 0) - Number(item.qty);
     const returnedUnitCostPerBox = updatedBag.costStatus === 'verified' ? Number(updatedBag.unitCostPerBox || 0) : 0;
     const returnedCostStatus = updatedBag.costStatus === 'verified' && returnedUnitCostPerBox > 0 ? 'verified' : 'missing';
     if (Number(updatedBag.qty || 0) <= 0) {
@@ -385,6 +459,7 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
       batchNo: item.batchNo.trim(),
       qty: Number(item.qty),
       expiryDate: updatedBag.expiryDate || null,
+      sourceAllocations: returnedSources,
       unitCostPerBox: returnedUnitCostPerBox,
       costStatus: returnedCostStatus,
       condition: item.condition,

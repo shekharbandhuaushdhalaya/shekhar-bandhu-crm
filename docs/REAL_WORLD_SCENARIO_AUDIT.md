@@ -348,3 +348,20 @@ A scenario is complete only when:
 - Add regression tests to prevent either unsupported path from being silently recorded as completed.
 
 **Remaining:** Implement replacement-order linkage and authorised refund execution/reconciliation as separate controlled workflows; do not treat this guard as completion of those workflows.
+
+
+## Phase 1 — RWA-016: preserve source-lot allocations through MR field-bag movements
+
+**Severity:** High — field sample genealogy and stock valuation.
+
+**Observed discrepancy:** MR field bags were aggregated by product and batch label. When the same batch label had stock from multiple warehouse entries, the bag did not retain which source inventory entry contributed each unit. Doctor handovers and returns therefore preserved batch text but not a provable source-lot split.
+
+**Change made on `project/production-readiness`:**
+- Field-bag records now store source inventory entry, warehouse, batch, packing, expiry, manufacturing batch/unit, release and purchase-rate-basis allocations.
+- New warehouse allocations append quantities to the exact source-entry allocation. Legacy field-bag balances with missing/incomplete lineage fail closed rather than being silently merged.
+- Doctor handovers consume the source allocations FIFO and carry source-entry, warehouse and expiry references into issuance batch allocations.
+- MR returns consume the same source-allocation split and persist it on quarantined return lines; legacy bags without complete source lineage cannot be returned as reusable stock.
+
+**Safety boundary:** Returned samples remain quarantined and are not automatically made saleable. A future quality-controlled re-entry workflow must revalidate source lot status, expiry, recall status, physical seal/condition and independent QC before posting a receipt to the original warehouse lot.
+
+**Verification:** Focused cost/lineage regression and full CI are pending on the resulting commit. Existing field-bag records require source-document reconciliation; this change does not fabricate lineage for historical stock.

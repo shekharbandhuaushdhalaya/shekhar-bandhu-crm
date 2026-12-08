@@ -1,5 +1,5 @@
 jest.mock('../models/MrSampleIssuance', () => ({ create: jest.fn() }));
-jest.mock('../models/MrSampleBag', () => ({ findOneAndUpdate: jest.fn() }));
+jest.mock('../models/MrSampleBag', () => ({ findOneAndUpdate: jest.fn(), findOne: jest.fn() }));
 jest.mock('../models/MrSampleReturn', () => ({ create: jest.fn() }));
 
 const MrSampleIssuance = require('../models/MrSampleIssuance');
@@ -119,13 +119,14 @@ describe('MR sample cost propagation', () => {
 
   test('preserves verified cost on a quarantined return even when the field bag is emptied', async () => {
     const updatedBag = {
-      qty: 0,
+      qty: 2,
+      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439016', warehouseId: '507f1f77bcf86cd799439017', batchNo: 'BATCH-A', qty: 2, packing: 10, expiryDate: new Date('2027-06-30T00:00:00.000Z'), marketReleased: true }],
       expiryDate: new Date('2027-06-30T00:00:00.000Z'),
       unitCostPerBox: 12.5,
       costStatus: 'verified',
       save: jest.fn().mockResolvedValue(true)
     };
-    MrSampleBag.findOneAndUpdate.mockResolvedValue(updatedBag);
+    MrSampleBag.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(updatedBag) });
     MrSampleReturn.create.mockImplementation(async docs => docs.map(doc => ({ ...doc, _id: 'return-created' })));
     await returnSamplesFromMr({
       mrId: MR_ID,
@@ -137,6 +138,9 @@ describe('MR sample cost propagation', () => {
       session
     });
     const persisted = MrSampleReturn.create.mock.calls[0][0][0];
+    expect(persisted.items[0].sourceAllocations).toEqual([expect.objectContaining({
+      sourceInventoryEntryId: '507f1f77bcf86cd799439016', warehouseId: '507f1f77bcf86cd799439017', qty: 2, batchNo: 'BATCH-A'
+    })]);
     expect(persisted.items[0]).toEqual(expect.objectContaining({
       productId: PRODUCT_A,
       batchNo: 'BATCH-A',
@@ -144,6 +148,8 @@ describe('MR sample cost propagation', () => {
       unitCostPerBox: 12.5,
       costStatus: 'verified'
     }));
+    expect(updatedBag.qty).toBe(0);
+    expect(updatedBag.sourceAllocations).toHaveLength(0);
     expect(updatedBag.unitCostPerBox).toBe(0);
     expect(updatedBag.costStatus).toBe('missing');
     expect(updatedBag.save).toHaveBeenCalledWith({ session });
