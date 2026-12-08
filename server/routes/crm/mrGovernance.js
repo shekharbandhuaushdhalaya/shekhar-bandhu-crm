@@ -369,6 +369,15 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), async (req
       if (reportingTo !== undefined) mr.reportingTo = reportingTo || null;
       mr.territoryHistory.push({ territory: mr.territory, territories: mr.territories, reportingTo: mr.reportingTo, changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
       await mr.save({ session });
+      let territoryUpdatedCount = 0;
+      if (territory !== undefined || territories !== undefined) {
+        const territoryUpdate = await Doctor.updateMany(
+          { assignedMrId: mr._id },
+          { $set: { areaName: mr.territory || '' }, $push: { assignmentHistory: { mrId: mr._id, previousMrId: mr._id, territory: mr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() } } },
+          { session }
+        );
+        territoryUpdatedCount = territoryUpdate.modifiedCount || territoryUpdate.nModified || 0;
+      }
       const changed = [];
       for (const item of doctorAssignments || []) {
         if (!item || !ID.test(item.doctorId || '') || !['retain', 'assign', 'unassign'].includes(item.action)) throw new Error('Invalid doctor assignment operation');
@@ -379,10 +388,10 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), async (req
           const targetMr = await MedicalRepresentative.findById(item.targetMrId).session(session);
           if (!targetMr || !targetMr.isActive) throw new Error('Target MR is not active');
           if (!await canManageMr(req, targetMr)) throw new Error('Target MR is outside your reporting authority');
-          doctor.assignmentHistory.push({ mrId: targetMr._id, territory: targetMr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
+          doctor.assignmentHistory.push({ mrId: targetMr._id, previousMrId: mr._id, territory: targetMr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
           doctor.assignedMrId = targetMr._id;
         } else if (item.action === 'unassign') {
-          doctor.assignmentHistory.push({ mrId: null, territory: mr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
+          doctor.assignmentHistory.push({ mrId: null, previousMrId: mr._id, territory: mr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
           doctor.assignedMrId = null;
         }
         await doctor.save({ session });
@@ -391,7 +400,7 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), async (req
       await DoctorAssignmentAudit.create([{
         mrId: mr._id, changedBy: actorId(req), changedByName: actorName(req), reason: clean(reason),
         fromTerritory: old.territory, toTerritory: mr.territory, fromReportingTo: old.reportingTo, toReportingTo: mr.reportingTo,
-        doctorChanges: changed
+        territoryUpdatedCount, doctorChanges: changed
       }], { session });
     });
     res.json({ mr, previous: old, reason: clean(reason) });
