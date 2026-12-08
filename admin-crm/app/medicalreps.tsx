@@ -63,6 +63,7 @@ export default function MedicalRepsScreen() {
   const [transferAssignments, setTransferAssignments] = useState<Record<string, 'retain' | 'assign' | 'unassign'>>({});
   const [transferTargetMrId, setTransferTargetMrId] = useState('');
   const [transferReportingTo, setTransferReportingTo] = useState('');
+  const [transferOriginalReportingTo, setTransferOriginalReportingTo] = useState('');
   const [transferLoading, setTransferLoading] = useState(false);
   const [hierarchyNodes, setHierarchyNodes] = useState<any[]>([]);
   const [orgUsers, setOrgUsers] = useState<any[]>([]);
@@ -659,7 +660,9 @@ export default function MedicalRepsScreen() {
     setTransferAssignments({});
     const otherActiveMrs = mrs.filter(item => item.isActive && item._id !== mr._id);
     setTransferTargetMrId(otherActiveMrs[0]?._id || '');
-    setTransferReportingTo(typeof mr.reportingTo === 'object' ? mr.reportingTo?._id || '' : mr.reportingTo || '');
+    const currentReportingTo = typeof mr.reportingTo === 'object' ? mr.reportingTo?._id || '' : mr.reportingTo || '';
+    setTransferReportingTo(currentReportingTo);
+    setTransferOriginalReportingTo(currentReportingTo);
     setTransferModal(true);
     try { setHierarchyNodes(await api.getSalesHierarchy()); } catch { /* hierarchy selection remains optional until configured */ }
     try {
@@ -686,7 +689,7 @@ export default function MedicalRepsScreen() {
       await api.transferMedicalRep(transferMr._id, {
         territory: transferTerritory.trim(),
         reason: transferReason.trim(),
-        ...(transferReportingTo === '__none__' ? { reportingTo: null } : transferReportingTo ? { reportingTo: transferReportingTo } : {}),
+        ...(transferReportingTo !== transferOriginalReportingTo ? { reportingTo: transferReportingTo === '__none__' ? null : transferReportingTo || null } : {}),
         doctorAssignments: assignments
       });
       showToast('MR territory and doctor-book transfer saved with audit history.', 'success');
