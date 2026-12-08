@@ -116,8 +116,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           mrId: '507f1f77bcf86cd799439033',
           doctorId: '507f1f77bcf86cd799439034',
           productId: '507f1f77bcf86cd799439035',
-          qty: 5,
-          unitCost: 0
+          qty: 5
         });
 
       expect(res.status).toBe(201);
@@ -135,7 +134,8 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           mrId: '507f1f77bcf86cd799439033',
           doctorId: '507f1f77bcf86cd799439034',
           productId: '507f1f77bcf86cd799439035',
-          qty: 5
+          qty: 5,
+          unitCost: 0
         })],
         expect.any(Object)
       );
@@ -164,6 +164,15 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
         });
       expect(res.status).toBe(400);
       expect(res.body.error).toMatch(/positive whole number/i);
+      const fractionalRes = await request(app)
+        .post('/api/mr-sample-stock/issue-to-doctor')
+        .send({
+          mrId: '507f1f77bcf86cd799439033',
+          doctorId: '507f1f77bcf86cd799439034',
+          productId: '507f1f77bcf86cd799439035',
+          qty: 1.5
+        });
+      expect(fractionalRes.status).toBe(400);
       expect(reserveDoctorMonthlySampleQuota).not.toHaveBeenCalled();
       expect(consumeSamplesFromMr).not.toHaveBeenCalled();
     });
