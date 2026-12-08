@@ -44,16 +44,23 @@ async function canManageMr(req, mr) {
 
 async function canManageUser(req, targetUserId) {
   if (isAdmin(req)) return true;
-  if (String(targetUserId) === String(actorId(req))) return true;
-  let cursor = targetUserId;
+  if (!actorId(req) || !targetUserId) return false;
+  const actorAncestors = new Set([String(actorId(req))]);
+  let actorCursor = actorId(req);
+  for (let depth = 0; actorCursor && depth < 20; depth += 1) {
+    const node = await getHierarchy(actorCursor);
+    actorCursor = node?.parentUserId || null;
+    if (actorCursor) actorAncestors.add(String(actorCursor));
+  }
+  let targetCursor = targetUserId;
   const seen = new Set();
-  for (let depth = 0; cursor && depth < 20; depth += 1) {
-    const key = String(cursor);
+  for (let depth = 0; targetCursor && depth < 20; depth += 1) {
+    const key = String(targetCursor);
     if (seen.has(key)) return false;
     seen.add(key);
-    const node = await getHierarchy(cursor);
-    cursor = node?.parentUserId || null;
-    if (cursor && String(cursor) === String(actorId(req))) return true;
+    if (actorAncestors.has(key)) return true;
+    const node = await getHierarchy(targetCursor);
+    targetCursor = node?.parentUserId || null;
   }
   return false;
 }
@@ -344,6 +351,7 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), async (req
     if (territory !== undefined && (typeof territory !== 'string' || territory.length > 150)) return res.status(400).json({ error: 'Invalid territory' });
     if (territories !== undefined && (!Array.isArray(territories) || territories.length > 100 || territories.some(v => typeof v !== 'string' || v.length > 150))) return res.status(400).json({ error: 'Invalid territory list' });
     if (reportingTo !== undefined && reportingTo !== null && !ID.test(reportingTo)) return res.status(400).json({ error: 'Invalid reporting manager' });
+    if (reportingTo === null && !isAdmin(req)) return res.status(403).json({ error: 'Only an administrator can remove an MR from the reporting hierarchy' });
     if (doctorAssignments !== undefined && (!Array.isArray(doctorAssignments) || doctorAssignments.length > 500)) return res.status(400).json({ error: 'Doctor assignment changes must be an array of at most 500 entries' });
     if (reportingTo) {
       if (!await getHierarchy(reportingTo)) return res.status(400).json({ error: 'New reporting manager must have an active hierarchy seat' });
