@@ -124,6 +124,16 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Remaining:** Implement batch-aware MR sample return/recall and approved-expense reversal workflows; reverse PJP adherence when an eligible visit is cancelled; complete cancellation-aware DCR/leaderboard/profitability metrics and mobile/offline UAT. Existing legacy expenses without submitter metadata need a controlled transition policy.
 
+### RWA-008 — MR sales, target, commission and ROI metrics were not grounded in the commercial ledger
+
+**Risk:** DCRs, leaderboards and profitability reports treated visit-entered `orderAmount` as realised sales, used a default monthly target of ₹100,000, and calculated commission using hard-coded rates. Profitability also used product selling price or a fallback ₹50 as sample cost and presented an ROI despite missing commission and sample-cost policy evidence. These figures could materially misstate actual performance and payable incentives.
+
+**Change made:** MR invoiced-sales attribution now uses finalized sale invoices linked by source MR or assigned MR and subtracts finalized customer credit notes in the reporting period. Visit-entered values remain separately exposed as order-enquiry values. DCR, monthly leaderboard, dashboard summary and incentive reports use net invoiced sales; cancelled visits are excluded from the updated operational metrics. Targets are used only when explicitly configured on the MR record. The legacy commission calculation and incentive routes no longer invent target defaults or commission slabs; commission fields are null with `policy_not_configured` until an approved policy exists. Profitability no longer substitutes selling price or a ₹50 sample-cost default: ROI, net profit and total investment are explicitly unavailable while sample cost and commission policy are incomplete. Dashboard expense totals use approved claims only.
+
+**Regression coverage added:** Invoice attribution tests cover source-MR precedence, assigned-MR attribution, customer credit-note subtraction and empty scopes. Incentive route tests cover missing target configuration, null commission payout, invoice-backed sales and manager-only leaderboard access. Frontend assertions protect the distinction between order enquiries and invoiced sales and prevent the old arithmetic ROI label from returning.
+
+**Remaining:** Configure an effective-dated and approved commission policy; record verified cost for every sample handover and product COGS; reconcile invoice sales with dispatch, collections, returns and chargebacks; update any remaining legacy analytics consumers; complete business-owner approval and field UAT. Invoiced sales are not the same as cash collected.
+
 ## Review rules
 
 1. Preserve tenant isolation at both the parent record and every referenced record boundary.
