@@ -1,3 +1,11 @@
+## 2026-12-08 — Source-batch MR sample COGS traceability
+
+- Added explicit per-box/per-piece purchase-rate basis to inventory entries; legacy/unknown basis is never inferred.
+- Added an inventory UI editor for purchase rate and basis.
+- Propagated verified weighted-average per-box cost through MR field bags, visit-linked and direct sample issuance, exact batch allocations and quarantined returns.
+- Updated MR profitability to report sample COGS only when every visit handover and source allocation is traceable and verified; unknown legacy rates remain unavailable.
+- Added regression coverage for rate conversion, weighted averaging, missing-cost handling, visit-linked issuance grouping and return cost retention.
+
 ## 2026-12-08 — Phase 1 MR controls verified
 
 - Merged RWA-012 witnessed MR sample-return destruction and RWA-013 finance-referenced approved expense claim reversal into `audit/production-readiness`; `main` was not changed.
