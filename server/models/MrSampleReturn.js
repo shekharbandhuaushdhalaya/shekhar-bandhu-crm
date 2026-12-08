@@ -1,0 +1,26 @@
+const mongoose = require('mongoose');
+const tenantPlugin = require('../utils/tenantPlugin');
+
+const mrSampleReturnSchema = new mongoose.Schema({
+  returnNo: { type: String, required: true, unique: true, trim: true },
+  mrId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRepresentative', required: true, index: true },
+  returnedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  returnedByName: { type: String, required: true, trim: true },
+  returnedAt: { type: Date, required: true, default: Date.now },
+  reason: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
+  // Every returned unit is held outside saleable warehouse stock until an
+  // authorised quality disposition workflow accepts or rejects it.
+  status: { type: String, enum: ['quarantined'], default: 'quarantined' },
+  items: [{
+    productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+    batchNo: { type: String, required: true, trim: true },
+    qty: { type: Number, required: true, min: 1, validate: Number.isInteger },
+    expiryDate: { type: Date, default: null },
+    condition: { type: String, enum: ['sealed', 'damaged', 'expired', 'recalled', 'other'], required: true },
+    notes: { type: String, default: '', trim: true, maxlength: 500 }
+  }]
+}, { timestamps: true });
+
+mrSampleReturnSchema.index({ mrId: 1, returnedAt: -1 });
+mrSampleReturnSchema.plugin(tenantPlugin);
+module.exports = mongoose.model('MrSampleReturn', mrSampleReturnSchema);
