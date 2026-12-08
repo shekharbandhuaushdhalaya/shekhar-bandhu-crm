@@ -274,3 +274,10 @@ A scenario is complete only when:
 **Regression coverage added:** Tests assert that unknown-expiry stock is excluded from eligible field-bag queries and that recall lookup uses the exact product plus batch pair before stock mutation.
 
 **Limitations:** This closes the MR handover eligibility gap, not the full stock reconciliation requirement. A bounded, firm-scoped exception view spanning warehouse inventory, MR field bags and quarantined returns—with damage, near-expiry, expired, recalled and missing-lineage classifications—remains to be implemented and tested. No returned promotional stock is eligible for re-entry; the existing witnessed-destruction workflow remains in force.
+
+
+### RWA-020 — Raw-material expiry eligibility at production reservation
+- Production planning availability and batch reservation exclude raw-material lots with missing or expired expiry dates.
+- Existing plan reservations are revalidated at batch creation; a reservation whose source lot has unknown expiry is rejected before the batch is created.
+- Dispensing submission and independent verification both re-check the source lot expiry, so a lot that expires or loses its expiry evidence after reservation cannot be consumed.
+- Missing-expiry legacy lots require source documentation and controlled master-data correction; they are not silently treated as shelf-stable.

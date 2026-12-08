@@ -476,10 +476,10 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
 
       if (manufacturingUnitId) {
         const manufacturingWarehouse = await resolveManufacturingWarehouse(manufacturingUnitId);
-        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, warehouseId: manufacturingWarehouse._id, qcStatus: 'approved', $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }] });
+        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, warehouseId: manufacturingWarehouse._id, qcStatus: 'approved', expiryDate: { $gt: new Date() } });
         totalAvailable = entries.reduce((s, e) => s + Math.max(0, Number(e.qty || 0) - Number(e.reservedQty || 0)), 0);
       } else {
-        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, qcStatus: 'approved', $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }] });
+        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, qcStatus: 'approved', expiryDate: { $gt: new Date() } });
         totalAvailable = entries.reduce((sum, entry) => sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
       }
 
@@ -758,7 +758,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
               String(entry.warehouseId) !== String(manufacturingWarehouse._id) ||
               entry.qcStatus !== 'approved' || Number(entry.qty || 0) < reservation.qtyReserved ||
               Number(entry.reservedQty || 0) < reservation.qtyReserved ||
-              (entry.expiryDate && new Date(entry.expiryDate) <= new Date())) {
+              (!entry.expiryDate || new Date(entry.expiryDate) <= new Date())) {
               throw new Error('A plan-reserved stock lot is no longer eligible or has an inconsistent reserved balance; no batch was created');
             }
             ingredientsReserved.push(reservation);
@@ -769,23 +769,18 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
               rawMaterialId: item.rawMaterialId,
               warehouseId: manufacturingWarehouse._id,
               qcStatus: 'approved',
-              $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }]
+              expiryDate: { $gt: new Date() }
             }).session(session);
 
-            entries.sort((a, b) => {
-              if (a.expiryDate && b.expiryDate) return new Date(a.expiryDate) - new Date(b.expiryDate);
-              if (a.expiryDate && !b.expiryDate) return -1;
-              if (!a.expiryDate && b.expiryDate) return 1;
-              return new Date(a.createdAt) - new Date(b.createdAt);
-            });
+            entries.sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
 
             const totalAvailable = entries.reduce((sum, entry) =>
               sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
             if (totalAvailable + 0.0001 < item.qtyNeeded) {
-              throw new Error('Insufficient available stock for raw material: ' + item.rmName +
+              throw Object.assign(new Error('Insufficient available stock for raw material: ' + item.rmName +
                 '. Needed: ' + item.qtyNeeded.toFixed(2) + ' ' + item.unit +
                 ', Available: ' + totalAvailable.toFixed(2) + ' ' + item.unit +
-                ' (excluding stock reserved for other runs)');
+                ' (excluding stock reserved for other runs)'), { statusCode: 400 });
             }
 
             let needed = item.qtyNeeded;
@@ -806,7 +801,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
               });
               needed = Number((needed - reserve).toFixed(2));
             }
-            if (needed > 0.0001) throw new Error('Unable to reserve the full required quantity for raw material: ' + item.rmName);
+            if (needed > 0.0001) throw Object.assign(new Error('Unable to reserve the full required quantity for raw material: ' + item.rmName), { statusCode: 400 });
           }
         }
       }
@@ -885,7 +880,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 
     res.status(201).json(newBatch);
   } catch (err) {
-    const statusCode = err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : (err.code === 'INVALID_FORMULATION_CONVERSION' ? 400 : 500);
+    const statusCode = err.statusCode || (err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : (err.code === 'INVALID_FORMULATION_CONVERSION' ? 400 : 500));
     res.status(statusCode).json({ error: err.message, code: err.code });
   }
 });

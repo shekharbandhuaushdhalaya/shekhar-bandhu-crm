@@ -68,6 +68,9 @@ All notable changes to this project are documented here. This project uses the K
 
 ## [Unreleased]
 
+- Fail closed on raw-material lots with missing expiry dates during manufacturing availability checks, production-plan approval, batch reservations and both dispensing submission and independent verification.
+- Added regression coverage proving unknown-expiry raw material cannot be reserved for a new batch or approved in a production plan.
+
 - Added a firm-scoped, admin/owner-only MR sample-stock exception queue with bounded results and explicit truncation metadata.
 - Added regression coverage for recall matching by product plus batch, expiry exceptions, missing batch lineage and quarantined-return isolation.
 

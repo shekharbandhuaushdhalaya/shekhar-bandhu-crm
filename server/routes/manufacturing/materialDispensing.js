@@ -62,7 +62,7 @@ router.post('/:id/dispensings', authorize('manufacturing:edit'), idempotency, as
         const entry = await RawMaterialEntry.findById(new mongoose.Types.ObjectId(line.rawMaterialEntryId)).session(session);
         if (!entry || String(entry.rawMaterialId) !== String(line.rawMaterialId) || entry.qcStatus !== 'approved' ||
             Number(entry.qty || 0) < alreadyPending + qty || Number(entry.reservedQty || 0) < alreadyPending + qty ||
-            (entry.expiryDate && new Date(entry.expiryDate) <= new Date())) {
+            (!entry.expiryDate || new Date(entry.expiryDate) <= new Date())) {
           throw Object.assign(new Error('Selected raw-material lot is missing, expired, not QC-approved, or has insufficient reserved balance'), { statusCode: 409 });
         }
         const material = await RawMaterial.findById(new mongoose.Types.ObjectId(line.rawMaterialId)).session(session);
@@ -100,7 +100,7 @@ router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:e
         if (!reservation || (reservation.stageName && reservation.stageName !== stage.name) || Number(reservation.qtyReserved || 0) + 0.0001 < line.qtyDispensed) throw Object.assign(new Error('Batch reservation changed; dispensing cannot be verified'), { statusCode: 409 });
         const entry = await RawMaterialEntry.findById(new mongoose.Types.ObjectId(String(line.rawMaterialEntryId))).session(session);
         if (!entry || entry.qcStatus !== 'approved' || !entry.warehouseId || Number(entry.qty || 0) < line.qtyDispensed ||
-            Number(entry.reservedQty || 0) < line.qtyDispensed || (entry.expiryDate && new Date(entry.expiryDate) <= new Date())) {
+            Number(entry.reservedQty || 0) < line.qtyDispensed || (!entry.expiryDate || new Date(entry.expiryDate) <= new Date())) {
           throw Object.assign(new Error('Stock lot eligibility, warehouse assignment or reserved balance changed; dispensing cannot be verified'), { statusCode: 409 });
         }
         entry.qty = Number((entry.qty - line.qtyDispensed).toFixed(2));
