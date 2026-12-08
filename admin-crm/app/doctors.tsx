@@ -721,7 +721,6 @@ export default function DoctorsScreen() {
                 </View>
               </View>
 
-              {isOrgAdmin && (
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <FormField label="City">
@@ -733,6 +732,7 @@ export default function DoctorsScreen() {
                     />
                   </FormField>
                 </View>
+                {isOrgAdmin && (
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 6, marginTop: 4 }}>
@@ -753,8 +753,8 @@ export default function DoctorsScreen() {
                     ))}
                   </ScrollView>
                 </View>
+                )}
               </View>
-              )}
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
