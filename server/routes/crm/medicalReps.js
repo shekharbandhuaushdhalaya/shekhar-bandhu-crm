@@ -829,7 +829,7 @@ router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), requireMrQ
 
 // ─── Doctor Classification & Event Matrix ───
 
-router.get('/doctors/matrix', authorize('mr:view'), async (req, res) => {
+router.get('/doctors/matrix', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
 
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
@@ -889,11 +889,13 @@ router.get('/doctors/matrix', authorize('mr:view'), async (req, res) => {
   }
 });
 
-router.get('/doctors/events', authorize('mr:view'), async (req, res) => {
+router.get('/doctors/events', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
-    const doctors = await Doctor.find({
+    const doctorFilter = {
       $or: [{ birthday: { $ne: null } }, { anniversary: { $ne: null } }]
-    }).populate('assignedMrId', 'name phone').lean();
+    };
+    if (req.query.mrId) doctorFilter.assignedMrId = { $eq: req.query.mrId };
+    const doctors = await Doctor.find(doctorFilter).populate('assignedMrId', 'name phone').lean();
 
     const events = [];
 
