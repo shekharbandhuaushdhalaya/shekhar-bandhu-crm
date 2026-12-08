@@ -164,3 +164,13 @@ All notable changes to this project are documented here. This project uses the K
 - Added regression tests for MFA TOTP timing-safe comparison (including all three permitted time steps), print HTML escaping and signature image URL allowlisting, and password-reset expiry, failed-attempt increments, maximum-attempt handling, successful completion, session revocation and replay rejection.
 - Extracted the credit/debit-note print HTML escaping and signature image allowlist into a focused utility with direct tests.
 - Completed Phase 2 on `10b3fb6c68473a22e0e17714016a9402e0ad3575`. GitHub Actions runs `47857014638` (project quality), `47857014940` (CodeQL), and `47857014561` (dependency and secret security) all passed: backend ESLint/Jest (204 suites, 1,059 tests), frontend TypeScript/tests/web export, CodeQL zero-open-alert enforcement, both npm audits and Gitleaks.
+
+## 2026-12-08 — Enterprise MR hierarchy and customer lifecycle
+
+- Added configurable, tenant-scoped sales hierarchy seats for multi-level reporting (area/territory, regional, zonal, national or custom titles), including parent links, level order, region/zone and managed territories.
+- Added sequential doctor onboarding approvals: MR-submitted doctors remain inactive until the configured superior chain approves; captures immutable decision events, comments, approvers, 48-hour SLA, peer delegation, duplicate review, return-for-correction/resubmission and rejection.
+- Prevented ordinary field users from bypassing doctor approval through the legacy doctor-create endpoint; protected doctor-book assignment from generic doctor edits.
+- Added superior-controlled MR territory/reporting/doctor-book transfers with territory propagation, explicit retain/reassign/unassign operations, effective-dated assignment history and transactional audit records.
+- Extended MR data access to configured reporting superiors and scoped doctor list, detail, matrix and event endpoints to the user's assigned doctor book.
+- Added unified B2C, B2B and Doctor/HCP customer segments, B2B account subtypes, linked HCP directory profiles and distinct UI filters. HCP profiles remain separate from financial debtor workflows.
+- Added regression tests for governance model contracts and multi-level superior access. Current CI and staging UAT are pending; no claim of production readiness is made.
