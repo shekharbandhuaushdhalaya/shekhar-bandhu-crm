@@ -1,5 +1,12 @@
 # Changelog
 
+### Real-world operations hardening — 2026-12-08
+- Reject malformed, empty, zero, negative and fractional MR sample allocation/consumption lines before stock mutation; do not silently skip invalid lines.
+- Restrict MR field-bag allocations to QC-approved, explicitly market-released, non-expired inventory with a traceable batch number.
+- Block doctor handovers from recalled field-bag batches and persist the actual batch/quantity split on visit and direct issuance records.
+- Generate the BMR batch QR label after independent QC signoff; public scans remain `NOT_RELEASED` until the separate independent market-release gate passes.
+- Add regression coverage for sample-line validation, batch genealogy, recall blocking, pre-release QR status and QR activation after market release.
+
 All notable changes to this project are documented here. This project uses the Keep a Changelog format and Semantic Versioning.
 
 ## [Unreleased]
