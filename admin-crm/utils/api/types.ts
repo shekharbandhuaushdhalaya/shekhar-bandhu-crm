@@ -1121,7 +1121,7 @@ export type MrExpense = {
   latitude?: number;
   longitude?: number;
   location?: string;
-  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'reversed';
   createdBy?: string | null;
   createdByName?: string;
   cancelledBy?: string | null;
@@ -1130,6 +1130,10 @@ export type MrExpense = {
   approvedBy?: { _id: string; name?: string } | null;
   approvedAt?: string;
   rejectionReason?: string;
+  reversedBy?: string | { _id: string; name?: string } | null;
+  reversedAt?: string | null;
+  reversalReason?: string;
+  reversalReference?: string;
 };
 
 export type MrDashboardSummary = {
