@@ -2050,7 +2050,7 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
     if (typeof reason !== 'string' || !reason.trim() || reason.length > 1000) return res.status(400).json({ error: 'A reason is required for the assignment audit trail' });
     if (areaName !== undefined && (typeof areaName !== 'string' || areaName.length > 150)) return res.status(400).json({ error: 'Invalid area name' });
     if (preferredVisitDay !== undefined && !['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', ''].includes(preferredVisitDay)) return res.status(400).json({ error: 'Invalid preferred visit day' });
-    const mr = await MedicalRepresentative.findById(mrId);
+    const mr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(mrId));
     if (!mr || !mr.isActive) return res.status(404).json({ error: 'Active medical representative not found' });
     if (!(await verifyMrAccess(req, mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const actorRole = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
