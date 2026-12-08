@@ -4,6 +4,7 @@ const CreditNote = require('../../models/CreditNote');
 const GeneralExpense = require('../../models/GeneralExpense');
 const MrExpense = require('../../models/MrExpense');
 const Dispatch = require('../../models/Dispatch');
+const Challan = require('../../models/Challan');
 const Payment = require('../../models/Payment');
 const SalesReturn = require('../../models/SalesReturn');
 const { authorize } = require('../../middleware/authorize');
@@ -173,10 +174,14 @@ router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async 
       });
     }
 
+    const challans = await Challan.find({ invoiceId: { $in: invoiceIds } }).select('_id invoiceId').lean();
+    const invoiceByChallan = new Map(challans.map(challan => [String(challan._id), String(challan.invoiceId)]));
+    const challanIds = challans.map(challan => challan._id);
+    const linkedDocumentFilter = { $or: [{ invoiceId: { $in: invoiceIds } }, { challanId: { $in: challanIds } }] };
     const [dispatches, payments, returns, creditNotes] = await Promise.all([
-      Dispatch.find({ invoiceId: { $in: invoiceIds } }).lean(),
+      Dispatch.find(linkedDocumentFilter).lean(),
       Payment.find({ type: 'receive', status: 'active', 'allocations.invoiceId': { $in: invoiceIds } }).lean(),
-      SalesReturn.find({ invoiceId: { $in: invoiceIds }, status: 'posted' }).lean(),
+      SalesReturn.find({ ...linkedDocumentFilter, status: 'posted' }).lean(),
       CreditNote.find({
         invoiceId: { $in: invoiceIds }, partyType: 'Customer',
         type: 'credit_note', status: 'finalized'
@@ -185,7 +190,8 @@ router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async 
 
     const quantityValue = value => { const number = Number(value); return Number.isFinite(number) && number > 0 ? number : 0; };
     const groupByInvoice = records => records.reduce((map, record) => {
-      const id = String(record.invoiceId || '');
+      const id = String(record.invoiceId || invoiceByChallan.get(String(record.challanId || '')) || '');
+      if (!id) return map;
       if (!map.has(id)) map.set(id, []);
       map.get(id).push(record);
       return map;
