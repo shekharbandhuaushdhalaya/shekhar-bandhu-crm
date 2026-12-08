@@ -56,7 +56,7 @@ export default function DoctorsScreen() {
   const [approvalComments, setApprovalComments] = useState<Record<string, string>>({});
   const userRole = String(user?.role || '').toLowerCase();
   const isOrgAdmin = ['admin', 'owner'].includes(userRole);
-  const canNominateDoctor = perm.can('mr:create') && (isOrgAdmin || ['mr', 'agent'].includes(userRole));
+  const canNominateDoctor = perm.can('mr:create') && (isOrgAdmin || Boolean(user?.mrId) || ['mr', 'agent'].includes(userRole));
 
   // MR List for Selector
   const [mrs, setMrs] = useState<MedicalRepresentative[]>([]);
