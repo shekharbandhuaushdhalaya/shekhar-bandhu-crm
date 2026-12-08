@@ -145,6 +145,21 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
   });
 
   describe('3b. Doctor ROI & MR Rollup Reports', () => {
+    test('POST /api/mr-sample-stock/issue-to-doctor rejects zero or fractional sample quantities', async () => {
+      const res = await request(app)
+        .post('/api/mr-sample-stock/issue-to-doctor')
+        .send({
+          mrId: '507f1f77bcf86cd799439033',
+          doctorId: '507f1f77bcf86cd799439034',
+          productId: '507f1f77bcf86cd799439035',
+          qty: 0
+        });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/positive whole number/i);
+      expect(reserveDoctorMonthlySampleQuota).not.toHaveBeenCalled();
+      expect(consumeSamplesFromMr).not.toHaveBeenCalled();
+    });
+
     test('GET /api/doctors/:id/sample-roi computes total sample cost, rx revenue, and ROI ratio', async () => {
       Doctor.findById.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439034', name: 'Dr. S. K. Roy' })
