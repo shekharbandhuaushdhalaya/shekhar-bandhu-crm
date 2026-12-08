@@ -305,3 +305,13 @@ A scenario is complete only when:
 **Regression coverage added:** Zero-coordinate acceptance, out-of-range rejection without mutation, bounded history/truncation metadata, and server-owned check-out timestamps.
 
 **Remaining:** Add privacy notice/retention policy approval, device-source/accuracy review, tamper-resistance or independent corroboration where operationally justified, exception approval for denied/offline GPS, and mobile field UAT. Geofence distance alone is not proof of a visit.
+
+### Repository consolidation and branch governance — 2026-12-08
+
+**Canonical working branch:** `project/production-readiness`, created from `audit/production-readiness` after PR #144 merged successfully.
+
+**Consolidation review:** The canonical branch contains the current implementations for MR hierarchy/doctor governance, sample COGS/expiry/recall controls, sample stock exception reporting, expense claim reversal, currency-safe MR sales, CodeQL quarantine hardening, interrupted idempotency reconciliation, invoice-to-dispatch/collection reconciliation, raw-material expiry reservations, public QR expiry verification and MR location evidence safeguards. Stale duplicate PRs #131–#135 were closed; their old branch snapshots were not merged over newer code.
+
+**Outstanding branch review:** `feat/ui-gaps-qa-colours` is divergent and contains older snapshots of screens and UI-conformance files. It is not considered merged as a whole. Its remaining candidate changes must be reviewed and selectively ported against current UI implementations and standards.
+
+**Future workflow:** All remaining Phase 1/2/3 implementation, tests and documentation must be committed directly to `project/production-readiness`. Do not create more feature branches or target `main` until the full release and operational acceptance gates are complete.
