@@ -171,6 +171,7 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
       throw sampleError('INVALID_SAMPLE_CONSUMPTION_LINE', 'Every sample detail requires a valid product, positive whole-unit quantity and valid optional batch number');
     }
   }
+  const allocations = [];
   for (const sample of sampleDetails) {
     const qty = Number(sample.qty);
     const now = new Date();
@@ -186,9 +187,15 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
       const take = Math.min(remaining, Number(bag.qty || 0));
       bag.qty = Number(bag.qty || 0) - take;
       await bag.save({ session });
+      allocations.push({
+        productId: String(sample.productId),
+        batchNo: bag.batchNo || '',
+        qty: take
+      });
       remaining -= take;
     }
   }
+  return { mrId, allocations };
 }
 
 module.exports = { issueSamplesToMr, consumeSamplesFromMr, reserveDoctorMonthlySampleQuota };
