@@ -390,9 +390,11 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), async (req
           if (!await canManageMr(req, targetMr)) throw new Error('Target MR is outside your reporting authority');
           doctor.assignmentHistory.push({ mrId: targetMr._id, previousMrId: mr._id, territory: targetMr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
           doctor.assignedMrId = targetMr._id;
+          doctor.areaName = targetMr.territory || '';
         } else if (item.action === 'unassign') {
           doctor.assignmentHistory.push({ mrId: null, previousMrId: mr._id, territory: mr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
           doctor.assignedMrId = null;
+          doctor.areaName = '';
         }
         await doctor.save({ session });
         changed.push({ doctorId: doctor._id, action: item.action, targetMrId: item.targetMrId || null });
