@@ -629,12 +629,14 @@ export default function PaymentsScreen() {
   const [bankReviewMatches, setBankReviewMatches] = useState<any[]>([]);
   const [bankReviewStats, setBankReviewStats] = useState({ pending: 0, exceptions: 0, verified: 0, complete: true });
   const [bankReviewLoading, setBankReviewLoading] = useState(false);
+  const [bankReviewVisibleCount, setBankReviewVisibleCount] = useState(30);
 
   const loadBankReview = useCallback(async () => {
     setBankReviewLoading(true);
     try {
       const result = await api.getBankReconciliationReview();
       setBankReviewEntries(result.reviewQueue || []);
+      setBankReviewVisibleCount(30);
       setBankReviewMatches(result.matches || []);
       setBankReviewStats({
         pending: Number(result.pendingReviewCount || 0),
@@ -949,7 +951,7 @@ export default function PaymentsScreen() {
             <Text style={{ ...Typography.bodySm, color: colors.success }}>No statement entries are awaiting verification.</Text>
           ) : (
             <ScrollView style={{ maxHeight: 230 }} nestedScrollEnabled>
-              {bankReviewEntries.slice(0, 30).map((entry: any) => {
+              {bankReviewEntries.slice(0, bankReviewVisibleCount).map((entry: any) => {
                 const suggestion = bankReviewMatches.find(match => String(match.bankStatementId) === String(entry.bankStatementId));
                 const amount = Number(entry.credit || 0) > 0 ? Number(entry.credit) : Number(entry.debit || 0);
                 return (
@@ -972,7 +974,7 @@ export default function PaymentsScreen() {
                   </View>
                 );
               })}
-              {bankReviewEntries.length > 30 && <Text style={{ ...Typography.caption, color: colors.text.muted, paddingTop: 8 }}>Showing the first 30 review items. Use the server review queue for the remaining entries.</Text>}
+              {bankReviewEntries.length > bankReviewVisibleCount && <TouchableOpacity onPress={() => setBankReviewVisibleCount(count => Math.min(count + 30, bankReviewEntries.length))} style={{ paddingTop: 10 }}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Show next entries ({bankReviewVisibleCount} of {bankReviewEntries.length})</Text></TouchableOpacity>}
             </ScrollView>
           )}
         </View>

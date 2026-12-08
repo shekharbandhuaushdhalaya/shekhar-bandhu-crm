@@ -12,30 +12,32 @@ const RECONCILIATION_SCAN_LIMIT = 2000;
 // GET /api/bank-reconciliations — bounded review suggestions only; never auto-post.
 router.get('/', authorize('payment:view'), async (req, res) => {
   try {
-    const [bankRows, paymentRows] = await Promise.all([
-      BankStatement.find({})
+    const [bankRows, paymentRows, totalStatementEntries, verifiedPostedCount] = await Promise.all([
+      BankStatement.find({ reviewStatus: { $ne: 'verified_posted' } })
         .sort({ transactionDate: 1, _id: 1 })
         .limit(RECONCILIATION_SCAN_LIMIT + 1)
         .lean(),
       Payment.find({ status: 'active' })
         .sort({ date: 1, _id: 1 })
         .limit(RECONCILIATION_SCAN_LIMIT + 1)
-        .lean()
+        .lean(),
+      BankStatement.countDocuments({}),
+      BankStatement.countDocuments({ reviewStatus: 'verified_posted' })
     ]);
     const hasMoreBankLines = bankRows.length > RECONCILIATION_SCAN_LIMIT;
     const hasMoreLedgerPayments = paymentRows.length > RECONCILIATION_SCAN_LIMIT;
     const bankStatements = bankRows.slice(0, RECONCILIATION_SCAN_LIMIT);
     const ledgerPayments = paymentRows.slice(0, RECONCILIATION_SCAN_LIMIT);
-    const reviewQueue = bankStatements.filter(row => row.reviewStatus !== 'verified_posted');
+    const reviewQueue = bankStatements;
     const result = suggestBankStatementMatches({ bankStatements: reviewQueue.filter(row => ['unmatched', 'flagged'].includes(row.status)), ledgerPayments });
     const complete = !hasMoreBankLines && !hasMoreLedgerPayments;
     res.json({
       reconciliationMode: 'mandatory_authority_review_no_automatic_ledger_posting',
       reviewRequired: true,
-      totalStatementEntries: bankStatements.length,
+      totalStatementEntries: Number(totalStatementEntries || 0),
       pendingReviewCount: reviewQueue.filter(row => row.reviewStatus !== 'exception').length,
       exceptionCount: reviewQueue.filter(row => row.reviewStatus === 'exception').length,
-      verifiedPostedCount: bankStatements.filter(row => row.reviewStatus === 'verified_posted').length,
+      verifiedPostedCount: Number(verifiedPostedCount || 0),
       reviewQueue: reviewQueue.map(row => ({
         bankStatementId: row._id,
         transactionDate: row.transactionDate,
@@ -52,7 +54,6 @@ router.get('/', authorize('payment:view'), async (req, res) => {
         reviewedAt: row.reviewedAt || null,
         reviewedByName: row.reviewedByName || ''
       })),
-      statementEntries: bankStatements,
       complete,
       warning: complete ? null : 'The scan reached its safety limit; results are partial and must not be treated as a complete reconciliation',
       scanLimit: RECONCILIATION_SCAN_LIMIT,

@@ -61,6 +61,7 @@ describe('Bank reconciliation API', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    BankStatement.countDocuments.mockResolvedValue(0);
     RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
   });
 
