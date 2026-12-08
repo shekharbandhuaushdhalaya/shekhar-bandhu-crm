@@ -996,73 +996,65 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
   ];
 
   return (
-    <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.dialogSheet}>
-          <Pressable style={styles.dialogContainer}>
-            <View style={styles.dialogHeader}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.dialogTitle}>Purchase Cost Basis</Text>
-                <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                  {entry.warehouseName} · {entry.batchNo || 'Batch not recorded'} · Packing {entry.packing || 1} pcs/box
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Purchase Cost Basis"
+      subtitle={`${entry.warehouseName} · ${entry.batchNo || 'Batch not recorded'} · Packing ${entry.packing || 1} pcs/box`}
+      size="md"
+      loading={saving}
+      footer={
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
+          <TouchableOpacity style={styles.actionBtnSecondary} onPress={onClose} disabled={saving}>
+            <Text style={styles.actionBtnSecondaryText}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.dialogSave, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
+            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
+          </TouchableOpacity>
+        </View>
+      }
+    >
+      <View style={{ padding: Spacing.lg, gap: Spacing.sm }}>
+        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        <FormField label="Purchase rate" required>
+          <TextInput
+            style={styles.formInput}
+            value={purchaseRate}
+            onChangeText={setPurchaseRate}
+            keyboardType="decimal-pad"
+            placeholder="0.00"
+            accessibilityLabel="Inventory purchase rate"
+          />
+        </FormField>
+        <FormField label="Rate basis" required>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {basisOptions.map(option => (
+              <TouchableOpacity
+                key={option.value}
+                onPress={() => setBasis(option.value)}
+                style={{
+                  flex: 1,
+                  minHeight: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: Radius.sm,
+                  borderWidth: 1,
+                  borderColor: basis === option.value ? colors.primary : colors.border,
+                  backgroundColor: basis === option.value ? colors.primary + '12' : colors.bg.card
+                }}
+              >
+                <Text style={{ ...Typography.caption, fontWeight: '700', color: basis === option.value ? colors.primary : colors.text.secondary }}>
+                  {option.label}
                 </Text>
-              </View>
-              <TouchableOpacity onPress={onClose}>
-                <Ionicons name="close" size={24} color={colors.text.muted} />
               </TouchableOpacity>
-            </View>
-            <View style={{ marginVertical: Spacing.sm }}>
-              {error ? <Text style={styles.errorText}>{error}</Text> : null}
-              <FormField label="Purchase rate" required>
-                <TextInput
-                  style={styles.formInput}
-                  value={purchaseRate}
-                  onChangeText={setPurchaseRate}
-                  keyboardType="decimal-pad"
-                  placeholder="0.00"
-                  accessibilityLabel="Inventory purchase rate"
-                />
-              </FormField>
-              <FormField label="Rate basis" required>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  {basisOptions.map(option => (
-                    <TouchableOpacity
-                      key={option.value}
-                      onPress={() => setBasis(option.value)}
-                      style={{
-                        flex: 1,
-                        minHeight: 40,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        borderRadius: Radius.sm,
-                        borderWidth: 1,
-                        borderColor: basis === option.value ? colors.primary : colors.border,
-                        backgroundColor: basis === option.value ? colors.primary + '12' : colors.bg.card
-                      }}
-                    >
-                      <Text style={{ ...Typography.caption, fontWeight: '700', color: basis === option.value ? colors.primary : colors.text.secondary }}>
-                        {option.label}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </FormField>
-              <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                Per box uses the entered rate directly. Per piece multiplies the rate by packing to calculate cost per box. Unknown rates are never used for sample COGS.
-              </Text>
-            </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: Spacing.md }}>
-              <TouchableOpacity style={styles.actionBtnSecondary} onPress={onClose} disabled={saving}>
-                <Text style={styles.actionBtnSecondaryText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.dialogSave, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
-                <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
-              </TouchableOpacity>
-            </View>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </Pressable>
-    </Modal>
+            ))}
+          </View>
+        </FormField>
+        <Text style={{ ...Typography.caption, color: colors.text.muted }}>
+          Per box uses the entered rate directly. Per piece multiplies the rate by packing to calculate cost per box. Unknown rates are never used for sample COGS.
+        </Text>
+      </View>
+    </AppModal>
   );
 }
 
