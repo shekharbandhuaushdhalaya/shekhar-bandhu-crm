@@ -315,6 +315,8 @@ export default function DoctorsScreen() {
         anniversary: doctorForm.anniversary ? new Date(doctorForm.anniversary) : undefined,
         notes: doctorForm.notes.trim()
       };
+      // Monthly sample quota is an administrator-owned policy field.
+      if (!isOrgAdmin) delete payload.monthlySampleQuota;
 
       if (editingDoctor) {
         await api.updateDoctor(editingDoctor._id, payload);
@@ -692,7 +694,7 @@ export default function DoctorsScreen() {
                       onChangeText={v => setDoctorForm({ ...doctorForm, specialization: v })}
                     />
                   </FormField>
-                </View>
+                </View>}
               </View>
 
               <View style={styles.rowForm}>
@@ -711,8 +713,11 @@ export default function DoctorsScreen() {
                   </View>
                 </View>
 
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <FormField label="Monthly Sample Quota (Units)">
+                {isOrgAdmin && <View style={[styles.formGroup, { flex: 1 }]}>
+                  <FormField
+                    label="Monthly Sample Quota (Units)"
+                    description="Required before sample handover. Set the approved whole-unit limit; no category-based default is applied."
+                  >
                     <TextInput
                       placeholder="Enter approved monthly limit"
                       placeholderTextColor={colors.text.muted}

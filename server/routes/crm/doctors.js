@@ -375,6 +375,10 @@ router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
   try {
     const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
     if (!['admin', 'owner'].includes(role)) return res.status(403).json({ error: 'Doctors added by field staff must be submitted through the superior approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
+    if (req.body?.monthlySampleQuota !== undefined && req.body.monthlySampleQuota !== null &&
+        (!Number.isInteger(req.body.monthlySampleQuota) || req.body.monthlySampleQuota < 0)) {
+      return res.status(400).json({ error: 'Monthly sample quota must be a non-negative whole number', code: 'INVALID_SAMPLE_QUOTA' });
+    }
     const doctor = await Doctor.create({ ...req.body, approvalStatus: 'approved', isActive: true, approvedBy: req.user?.id, approvedAt: new Date() });
     const Customer = require('../../models/Customer');
     const linkedCustomer = new Customer({ name: doctor.name, company: doctor.clinicName || '', phone: doctor.phone || '', customerSegment: 'doctor', partySubType: 'doctor', customerType: 'cash', recordTracking: 'cash_ledger', paymentTerms: 'Not applicable — HCP engagement profile', tradeCategory: 'other', linkedDoctorId: doctor._id, customerLifecycleStatus: 'active' });
