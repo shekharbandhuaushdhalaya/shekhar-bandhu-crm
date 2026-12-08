@@ -22,6 +22,8 @@ const doctorSchema = new mongoose.Schema({
     default: ''
   },
   monthlySampleQuota: { type: Number, default: null },
+  // Atomic monthly sample quota reservations keyed by yYYYYMM; updated in the same transaction as sample consumption and visit creation.
+  sampleQuotaUsage: { type: Map, of: Number, default: {} },
   assignedMrId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRepresentative', default: null },
   areaName: { type: String, default: '', trim: true },
   linkedContactId: { type: mongoose.Schema.Types.ObjectId, ref: 'Contact', default: null },
