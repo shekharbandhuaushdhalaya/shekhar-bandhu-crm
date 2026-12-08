@@ -769,13 +769,10 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
               rawMaterialId: item.rawMaterialId,
               warehouseId: manufacturingWarehouse._id,
               qcStatus: 'approved',
-              $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }]
+              expiryDate: { $gt: new Date() }
             }).session(session);
 
-            entries.sort((a, b) => {
-              return new Date(a.expiryDate) - new Date(b.expiryDate);
-              return new Date(a.createdAt) - new Date(b.createdAt);
-            });
+            entries.sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
 
             const totalAvailable = entries.reduce((sum, entry) =>
               sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
