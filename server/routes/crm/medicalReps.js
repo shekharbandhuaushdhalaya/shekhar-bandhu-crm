@@ -786,7 +786,7 @@ router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requ
   } catch (err) {
     const status = err.code === 'EXPENSE_REVERSAL_NOT_FOUND' ? 404 :
       err.code === 'EXPENSE_REVERSAL_MAKER_CHECKER_REQUIRED' ? 403 :
-      ['EXPENSE_REVERSAL_STATE_CONFLICT', 'EXPENSE_REVERSAL_CONCURRENT_UPDATE'].includes(err.code) ? 409 :
+      ['EXPENSE_REVERSAL_STATE_CONFLICT', 'EXPENSE_REVERSAL_CONCURRENT_UPDATE', 'EXPENSE_REVERSAL_MAKER_CHECKER_METADATA_REQUIRED'].includes(err.code) ? 409 :
       err.code === 'INVALID_EXPENSE_REVERSAL' ? 400 : 500;
     if (status === 500) return sendInternalError(err, req, res);
     return res.status(status).json({ error: err.message || 'Unable to reverse expense claim', code: err.code || 'EXPENSE_REVERSAL_FAILED' });
