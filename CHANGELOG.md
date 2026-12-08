@@ -68,6 +68,9 @@ All notable changes to this project are documented here. This project uses the K
 
 ## [Unreleased]
 
+- Fail closed on raw-material lots with missing expiry dates during manufacturing availability checks and production reservations, including revalidation of plan-reserved lots.
+- Added a regression test proving unknown-expiry raw material cannot be reserved for a new batch.
+
 ### MR sample handover and record-scope integrity
 - Closed the monthly quota bypass in direct MR-to-doctor sample issuance by reserving quota atomically in the same transaction as field-bag consumption and issuance/conversion writes.
 - Reject zero, negative, fractional and invalid-date direct sample handovers before stock mutation; respect explicitly configured zero doctor quotas in the visit flow.
