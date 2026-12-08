@@ -92,13 +92,25 @@ async function resolveSourceWarehouse(warehouseId, session) {
 }
 
 async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = null, actorName = 'System' }) {
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+      !Array.isArray(items) || items.length === 0) {
+    throw sampleError('INVALID_SAMPLE_ALLOCATION', 'A valid MR and at least one sample allocation line are required');
+  }
+  // Validate the complete request before opening a transaction or consuming any stock.
+  for (const item of items) {
+    const qty = Number(item?.qty);
+    if (typeof item?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(item.productId) ||
+        !Number.isInteger(qty) || qty < 1 ||
+        (item.batchNo !== undefined && (typeof item.batchNo !== 'string' || item.batchNo.length > 100))) {
+      throw sampleError('INVALID_SAMPLE_ALLOCATION_LINE', 'Every sample allocation requires a valid product, positive whole-unit quantity and valid optional batch number');
+    }
+  }
   return withTransaction(async session => {
     const warehouse = await resolveSourceWarehouse(warehouseId, session);
     const results = [];
-    for (let idx = 0; idx < (items || []).length; idx += 1) {
+    for (let idx = 0; idx < items.length; idx += 1) {
       const requested = items[idx];
-      const qty = Number(requested.qty || 0);
-      if (!requested.productId || !(qty > 0)) continue;
+      const qty = Number(requested.qty);
       const product = await Product.findOne({ _id: { $eq: requested.productId } }).session(session);
       if (!product) throw sampleError('PRODUCT_NOT_FOUND', 'Sample product not found');
       const now = new Date();
@@ -146,12 +158,21 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
 
 async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
   if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
-      (sampleDetails !== undefined && !Array.isArray(sampleDetails))) {
-    throw sampleError('INVALID_SAMPLE_CONSUMPTION', 'Valid MR and sample details are required');
+      !Array.isArray(sampleDetails) || sampleDetails.length === 0 || !session) {
+    throw sampleError('INVALID_SAMPLE_CONSUMPTION', 'Valid MR, transaction session and at least one sample detail are required');
   }
-  for (const sample of sampleDetails || []) {
-    const qty = Number(sample.qty || 0);
-    if (typeof sample.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(sample.productId) || !(qty > 0)) continue;
+  // Never silently skip a malformed line: the visit/issuance record must match
+  // the physical stock movement exactly.
+  for (const sample of sampleDetails) {
+    const qty = Number(sample?.qty);
+    if (typeof sample?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(sample.productId) ||
+        !Number.isInteger(qty) || qty < 1 ||
+        (sample.batchNo !== undefined && (typeof sample.batchNo !== 'string' || sample.batchNo.length > 100))) {
+      throw sampleError('INVALID_SAMPLE_CONSUMPTION_LINE', 'Every sample detail requires a valid product, positive whole-unit quantity and valid optional batch number');
+    }
+  }
+  for (const sample of sampleDetails) {
+    const qty = Number(sample.qty);
     const now = new Date();
     const filter = { mrId: { $eq: mrId }, productId: { $eq: sample.productId }, qty: { $gt: 0 }, $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] };
     if (sample.batchNo !== undefined && (typeof sample.batchNo !== 'string' || sample.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
