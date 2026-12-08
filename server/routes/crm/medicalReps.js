@@ -21,7 +21,7 @@ const { getHaversineDistanceInMeters, compileMRDailyCallReport, calculateMRLeade
 const { safeEscapeRegex, sendWhatsAppNotification } = require('../../utils/whatsappService');
 const config = require('../../src/config');
 const { withTransaction } = require('../../utils/withTransaction');
-const { issueSamplesToMr, consumeSamplesFromMr } = require('../../services/mrSampleInventoryService');
+const { issueSamplesToMr, consumeSamplesFromMr, reserveDoctorMonthlySampleQuota } = require('../../services/mrSampleInventoryService');
 const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const idempotency = require('../../middleware/idempotency');
 const MrSampleOtp = require('../../models/MrSampleOtp');
@@ -429,46 +429,23 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
       }
     }
 
-    // Doctor Monthly Sample Quota Validation
+    // Reserve the doctor's monthly allowance atomically in the same transaction
+    // as field-bag consumption and visit creation. A read-then-write visit scan
+    // allowed concurrent requests to exceed the quota.
+    let monthlyQuota = null;
+    let requestedQty = 0;
+    const visitDate = new Date(data.date || Date.now());
     if (data.sampleDetails && data.sampleDetails.length > 0) {
-      const requestedQty = data.sampleDetails.reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
+      requestedQty = data.sampleDetails.reduce((sum, sample) => sum + (Number(sample.qty) || 0), 0);
       if (requestedQty > 0) {
-        let monthlyQuota = doctorObj && doctorObj.monthlySampleQuota ? doctorObj.monthlySampleQuota : null;
+        if (!doctorObj?._id) return res.status(400).json({ error: 'A valid doctor record is required for sample quota enforcement' });
+        monthlyQuota = doctorObj.monthlySampleQuota || null;
         if (!monthlyQuota) {
-          const category = (doctorObj ? doctorObj.category || '' : '').toUpperCase();
+          const category = String(doctorObj.category || '').toUpperCase();
           if (category === 'A') monthlyQuota = 10;
           else if (category === 'B') monthlyQuota = 5;
           else if (category === 'C') monthlyQuota = 2;
           else monthlyQuota = 5;
-        }
-
-        const visitDate = new Date(data.date || Date.now());
-        const startOfMonth = new Date(visitDate.getFullYear(), visitDate.getMonth(), 1);
-        const endOfMonth = new Date(visitDate.getFullYear(), visitDate.getMonth() + 1, 0, 23, 59, 59, 999);
-
-        const filterDoc = {};
-        if (doctorObj) {
-          filterDoc.$or = [{ doctorId: doctorObj._id }, { doctorName: data.doctorName }];
-        } else {
-          filterDoc.doctorName = { $eq: data.doctorName };
-        }
-        filterDoc.date = { $gte: startOfMonth, $lte: endOfMonth };
-
-        const monthVisits = await MrVisit.find(filterDoc).lean();
-        let alreadyGivenQty = 0;
-        for (const mv of monthVisits) {
-          if (mv.sampleDetails && mv.sampleDetails.length > 0) {
-            alreadyGivenQty += mv.sampleDetails.reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
-          }
-        }
-
-        if (alreadyGivenQty + requestedQty > monthlyQuota) {
-          return res.status(400).json({
-            error: `Sample monthly quota exceeded for doctor "${data.doctorName}". Monthly limit: ${monthlyQuota} units, Already issued this month: ${alreadyGivenQty} units, Requested: ${requestedQty} units.`,
-            monthlyQuota,
-            alreadyGivenQty,
-            requestedQty
-          });
         }
       }
     }
@@ -477,7 +454,14 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
     // left warehouse inventory when they were allocated to the MR field bag; a doctor
     // visit consumes only that field bag and must never touch Product/warehouse stock again.
     const visit = await withTransaction(async session => {
-      if (data.sampleDetails && data.sampleDetails.length > 0) {
+      if (requestedQty > 0) {
+        await reserveDoctorMonthlySampleQuota({
+          doctorId: String(doctorObj._id),
+          visitDate,
+          requestedQty,
+          monthlyQuota,
+          session
+        });
         await consumeSamplesFromMr({ mrId: req.params.mrId, sampleDetails: data.sampleDetails, session });
       }
       const [created] = await MrVisit.create([data], { session });
