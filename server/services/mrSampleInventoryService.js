@@ -7,6 +7,7 @@ const Warehouse = require('../models/Warehouse');
 const StockLedger = require('../models/StockLedger');
 const Recall = require('../models/Recall');
 const MrSampleReturn = require('../models/MrSampleReturn');
+const User = require('../models/User');
 const { withTransaction } = require('../utils/withTransaction');
 
 function sampleError(code, message) { const e = new Error(message); e.code = code; return e; }
@@ -280,4 +281,52 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
   return record;
 }
 
-module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota };
+
+async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, method, reason, evidenceRef, session }) {
+  const objectId = value => typeof value === 'string' && /^[a-fA-F0-9]{24}$/.test(value);
+  if (!objectId(returnId) || !objectId(actorId) || !objectId(witnessId) ||
+      typeof actorName !== 'string' || !actorName.trim() ||
+      !['incineration', 'authorized_waste_contractor', 'other'].includes(method) ||
+      typeof reason !== 'string' || reason.trim().length < 10 || reason.length > 1000 ||
+      typeof evidenceRef !== 'string' || !evidenceRef.trim() || evidenceRef.length > 500 ||
+      !session) {
+    throw sampleError('INVALID_SAMPLE_RETURN_DISPOSITION', 'A valid return, quality approver, independent witness, destruction method, substantive reason, evidence reference and transaction are required');
+  }
+  if (actorId === witnessId) {
+    throw sampleError('SAMPLE_RETURN_DISPOSITION_WITNESS_REQUIRED', 'The quality approver and destruction witness must be different people');
+  }
+  const current = await MrSampleReturn.findById(returnId).session(session);
+  if (!current) throw sampleError('SAMPLE_RETURN_NOT_FOUND', 'MR sample return record not found');
+  if (current.status !== 'quarantined') {
+    throw sampleError('SAMPLE_RETURN_ALREADY_DISPOSED', 'Only quarantined MR sample returns can be disposed');
+  }
+  if (String(current.returnedBy) === actorId || String(current.returnedBy) === witnessId) {
+    throw sampleError('SAMPLE_RETURN_MAKER_CHECKER_REQUIRED', 'The return recorder cannot approve or witness destruction of the same returned stock');
+  }
+  const witness = await User.findById(witnessId).select('name email').session(session).lean();
+  if (!witness) throw sampleError('SAMPLE_RETURN_WITNESS_NOT_FOUND', 'The recorded destruction witness must be an existing user in this firm');
+  const filter = { _id: { $eq: returnId }, status: 'quarantined', returnedBy: { $ne: actorId } };
+  if (current.updatedAt) filter.updatedAt = current.updatedAt;
+  const disposed = await MrSampleReturn.findOneAndUpdate(
+    filter,
+    { $set: {
+      status: 'disposed',
+      disposition: {
+        outcome: 'destroyed',
+        method,
+        reason: reason.trim(),
+        evidenceRef: evidenceRef.trim(),
+        disposedAt: new Date(),
+        disposedBy: actorId,
+        disposedByName: actorName.trim(),
+        witnessedBy: witness._id,
+        witnessedByName: String(witness.name || witness.email || '').trim()
+      }
+    } },
+    { new: true, session, runValidators: true }
+  );
+  if (!disposed) throw sampleError('SAMPLE_RETURN_DISPOSITION_CONFLICT', 'The return changed or was disposed by another approver; reload before retrying');
+  return disposed;
+}
+
+module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn };
