@@ -49,8 +49,11 @@ function getHaversineDistanceInMeters(lat1, lon1, lat2, lon2) {
 async function getMRInvoicedSalesSummary({ mrIds = [], startDate, endDate } = {}) {
   const ids = [...new Set((mrIds || []).map(id => String(id || '')).filter(id => /^[a-fA-F0-9]{24}$/.test(id)))];
   const empty = () => new Map(ids.map(id => [id, {
+    // Backwards-compatible KPI fields are explicitly INR-only. Foreign
+    // currency amounts are retained separately and never added to INR.
     grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0,
-    invoiceCount: 0, creditNoteCount: 0
+    invoiceCount: 0, creditNoteCount: 0, currency: 'INR',
+    currencyBreakdown: { INR: { grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0 } }
   }]));
   if (!ids.length) return new Map();
 
@@ -73,7 +76,7 @@ async function getMRInvoicedSalesSummary({ mrIds = [], startDate, endDate } = {}
   if (Object.keys(dateFilter).length) invoiceFilter.date = dateFilter;
 
   const invoices = await Invoice.find(invoiceFilter)
-    .select('_id mrId assignedMrId amount')
+    .select('_id mrId assignedMrId amount currency')
     .lean();
 
   const creditFilter = {
@@ -93,7 +96,7 @@ async function getMRInvoicedSalesSummary({ mrIds = [], startDate, endDate } = {}
         _id: { $in: creditInvoiceIds },
         type: 'sale',
         ...attributionFilter
-      }).select('_id mrId assignedMrId').lean()
+      }).select('_id mrId assignedMrId currency').lean()
     : [];
 
   const summary = empty();
@@ -106,25 +109,45 @@ async function getMRInvoicedSalesSummary({ mrIds = [], startDate, endDate } = {}
   };
 
   for (const invoice of [...invoices, ...creditInvoices]) invoiceById.set(String(invoice._id), invoice);
+  const ensureCurrency = (row, currency) => {
+    const code = typeof currency === 'string' && /^[A-Z]{3}$/.test(currency) ? currency : 'INR';
+    if (!row.currencyBreakdown[code]) {
+      row.currencyBreakdown[code] = {
+        grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0,
+        invoiceCount: 0, creditNoteCount: 0
+      };
+    }
+    return row.currencyBreakdown[code];
+  };
   for (const invoice of invoices) {
     const key = attributedMrId(invoice);
     if (!key) continue;
     const row = summary.get(key);
-    row.grossInvoicedSales += Number(invoice.amount || 0);
-    row.invoiceCount += 1;
+    const currency = ensureCurrency(row, invoice.currency || 'INR');
+    currency.grossInvoicedSales += Number(invoice.amount || 0);
+    currency.invoiceCount += 1;
   }
   for (const note of creditNotes) {
     const invoice = note.invoiceId ? invoiceById.get(String(note.invoiceId)) : null;
     const key = invoice ? attributedMrId(invoice) : null;
     if (!key) continue;
     const row = summary.get(key);
-    row.creditNoteValue += Number(note.totalAmount || 0);
-    row.creditNoteCount += 1;
+    const currency = ensureCurrency(row, invoice.currency || 'INR');
+    currency.creditNoteValue += Number(note.totalAmount || 0);
+    currency.creditNoteCount += 1;
   }
   for (const row of summary.values()) {
-    row.netInvoicedSales = Number((row.grossInvoicedSales - row.creditNoteValue).toFixed(2));
-    row.grossInvoicedSales = Number(row.grossInvoicedSales.toFixed(2));
-    row.creditNoteValue = Number(row.creditNoteValue.toFixed(2));
+    for (const currency of Object.values(row.currencyBreakdown)) {
+      currency.netInvoicedSales = Number((currency.grossInvoicedSales - currency.creditNoteValue).toFixed(2));
+      currency.grossInvoicedSales = Number(currency.grossInvoicedSales.toFixed(2));
+      currency.creditNoteValue = Number(currency.creditNoteValue.toFixed(2));
+    }
+    const inr = row.currencyBreakdown.INR;
+    row.grossInvoicedSales = inr.grossInvoicedSales;
+    row.creditNoteValue = inr.creditNoteValue;
+    row.netInvoicedSales = inr.netInvoicedSales;
+    row.invoiceCount = inr.invoiceCount;
+    row.creditNoteCount = inr.creditNoteCount;
   }
   return summary;
 }
