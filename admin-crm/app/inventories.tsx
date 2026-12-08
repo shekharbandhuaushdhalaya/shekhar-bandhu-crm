@@ -1057,8 +1057,8 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
               <TouchableOpacity style={styles.actionBtnSecondary} onPress={onClose} disabled={saving}>
                 <Text style={styles.actionBtnSecondaryText}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.actionBtnPrimary, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
-                <Text style={styles.actionBtnPrimaryText}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
+              <TouchableOpacity style={[styles.dialogSave, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
+                <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
               </TouchableOpacity>
             </View>
           </Pressable>
