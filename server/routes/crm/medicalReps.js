@@ -6,6 +6,7 @@ const { logAction } = require('../../utils/auditLogger');
 const { reverseApprovedMrExpense } = require('../../services/mrExpenseService');
 const crypto = require('crypto');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
+const SalesHierarchyNode = require('../../models/SalesHierarchyNode');
 const MrDailyLog = require('../../models/MrDailyLog');
 const MrVisit = require('../../models/MrVisit');
 const MrExpense = require('../../models/MrExpense');
@@ -31,6 +32,40 @@ const MrSampleOtp = require('../../models/MrSampleOtp');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
 const router = express.Router();
+
+async function getVisibleMrIds(req) {
+  const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+  if (['admin', 'owner'].includes(role)) return null;
+  const userId = req.user?.id || req.user?._id;
+  const managerIds = new Set();
+  if (userId) {
+    const nodes = await SalesHierarchyNode.find({ isActive: true }).select('userId parentUserId').lean();
+    const children = new Map();
+    for (const node of nodes) {
+      const parent = node.parentUserId ? String(node.parentUserId) : '';
+      if (!children.has(parent)) children.set(parent, []);
+      children.get(parent).push(String(node.userId));
+    }
+    const queue = [String(userId)];
+    while (queue.length) {
+      const current = queue.shift();
+      if (managerIds.has(current)) continue;
+      managerIds.add(current);
+      for (const child of children.get(current) || []) queue.push(child);
+    }
+  }
+  const ids = new Set();
+  if (managerIds.size) {
+    const reports = await MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) }, isActive: true }).select('_id').lean();
+    reports.forEach(item => ids.add(String(item._id)));
+  }
+  if (req.user?.mrId) ids.add(String(req.user.mrId));
+  else if (req.user?.email) {
+    const own = await MedicalRepresentative.findOne({ email: String(req.user.email).trim().toLowerCase(), isActive: true }).select('_id').lean();
+    if (own) ids.add(String(own._id));
+  }
+  return Array.from(ids);
+}
 
 // Apply self-scope after route authentication has populated req.user.
 async function requireMrScope(req, res, next) {
@@ -60,6 +95,8 @@ router.get('/', authorize('mr:view'), async (req, res) => {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
     const filter = {};
+    const visibleMrIds = await getVisibleMrIds(req);
+    if (visibleMrIds !== null) filter._id = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
     if (active === 'true') filter.isActive = true;
     if (active === 'false') filter.isActive = false;
     if (search) {
