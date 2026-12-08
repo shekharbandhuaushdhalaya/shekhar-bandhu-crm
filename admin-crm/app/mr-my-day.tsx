@@ -1,11 +1,12 @@
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useRef, useState } from 'react';
-import { View, ScrollView, StyleSheet, Alert, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceLoading, WorkspaceError } from '../components/WorkspacePrimitives';
+import { ResponsiveSelect } from '../components/ResponsiveSelect';
 
 const req = <T = any,>(path: string) => api.requestJson<T>(path);
 
@@ -73,7 +74,7 @@ export default function MrMyDay() {
 
   const selectedMr = mrs.find((m) => m._id === id);
   const summary = day?.summary || {};
-  const mrSelectStyle = { ...Typography.bodySm, minHeight: 40, padding: '0 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, minWidth: 220, outline: 'none' } as any;
+  const representativeOptions = mrs.map((mr) => ({ value: mr._id, label: mr.name || mr.code || 'Unnamed representative', description: mr.territory || undefined }));
 
   return (
     <View style={styles.screen}>
@@ -83,11 +84,16 @@ export default function MrMyDay() {
           <Ionicons name="person-outline" size={16} color={colors.primary} />
           <Text style={styles.selectorLabel}>Medical Representative</Text>
         </View>
-        {Platform.OS === 'web' ? (
-          <select value={id} onChange={(e: any) => load(e.target.value)} style={mrSelectStyle}>
-            {mrs.map((m) => <option key={m._id} value={m._id}>{m.name}</option>)}
-          </select>
-        ) : null}
+        <ResponsiveSelect
+          options={representativeOptions}
+          value={id || null}
+          onChange={(nextId) => { void load(nextId); }}
+          placeholder="Select medical representative"
+          searchable
+          searchPlaceholder="Search representatives or territory"
+          disabled={loading || representativeOptions.length === 0}
+          style={{ minWidth: 220, flex: 1, maxWidth: 380 }}
+        />
       </View>
 
       {loading ? <WorkspaceLoading title="Loading MR workboard…" message="Fetching today’s visits, coverage, focus products and attribution." /> : null}
