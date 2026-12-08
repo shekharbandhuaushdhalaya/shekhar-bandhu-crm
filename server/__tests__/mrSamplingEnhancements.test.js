@@ -223,7 +223,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
 
     const updatedDoctor = await Doctor.findById(doctor._id).lean();
     const periodKey = `y${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-    expect(Number(updatedDoctor.sampleQuotaUsage.get(periodKey))).toBe(4);
+    expect(Number(updatedDoctor.sampleQuotaUsage?.get?.(periodKey) ?? updatedDoctor.sampleQuotaUsage?.[periodKey])).toBe(4);
 
     const bag = await MrSampleBag.findOne({ mrId: mr._id, productId: product._id }).lean();
     expect(bag.qty).toBe(16);
