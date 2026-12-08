@@ -128,6 +128,9 @@ export default function MedicalRepsScreen() {
   const [expenseForm, setExpenseForm] = useState({ category: 'travel', amount: 0, description: '' });
   const [expenseRejectionId, setExpenseRejectionId] = useState<string | null>(null);
   const [expenseRejectionReason, setExpenseRejectionReason] = useState('');
+  const [expenseReversalId, setExpenseReversalId] = useState<string | null>(null);
+  const [expenseReversalReason, setExpenseReversalReason] = useState('');
+  const [expenseReversalReference, setExpenseReversalReference] = useState('');
 
   // Dashboard
   const [dashboard, setDashboard] = useState<MrDashboardSummary | null>(null);
@@ -713,6 +716,31 @@ export default function MedicalRepsScreen() {
       if (selectedMrId) loadExpenses(selectedMrId);
     } catch (err: any) {
       showToast(err.message || 'Failed to reject expense', 'error');
+    }
+  };
+
+
+  const handleConfirmExpenseReversal = async () => {
+    const reason = expenseReversalReason.trim();
+    const reference = expenseReversalReference.trim();
+    if (reason.length < 10) {
+      showToast('Enter a reversal reason of at least 10 characters', 'info');
+      return;
+    }
+    if (reference.length < 4) {
+      showToast('Enter the posted finance journal or settlement reference', 'info');
+      return;
+    }
+    if (!expenseReversalId) return;
+    try {
+      await api.reverseMrExpense(expenseReversalId, reason, reference);
+      showToast('Approved expense claim reversed; finance reference recorded', 'success');
+      setExpenseReversalId(null);
+      setExpenseReversalReason('');
+      setExpenseReversalReference('');
+      if (selectedMrId) loadExpenses(selectedMrId);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to reverse expense claim', 'error');
     }
   };
 
@@ -1794,7 +1822,7 @@ export default function MedicalRepsScreen() {
 
           {/* Status Filters */}
           <View style={styles.filterChipRow}>
-            {['all', 'pending', 'approved', 'rejected', 'cancelled'].map(s => {
+            {['all', 'pending', 'approved', 'rejected', 'cancelled', 'reversed'].map(s => {
               const isActive = expenseFilter === s;
               const count = expenses.filter(e => s === 'all' || e.status === s).length;
               return (
@@ -1810,7 +1838,7 @@ export default function MedicalRepsScreen() {
           <View style={{ gap: 10 }}>
             {expenses.filter(e => expenseFilter === 'all' || e.status === expenseFilter).map(e => {
               const iconName = categoryIcons[e.category] || 'cash-outline';
-              const statusFg = e.status === 'approved' ? colors.success : e.status === 'rejected' ? colors.danger : e.status === 'cancelled' ? colors.text.muted : colors.warning;
+              const statusFg = e.status === 'approved' ? colors.success : e.status === 'rejected' ? colors.danger : (e.status === 'cancelled' || e.status === 'reversed') ? colors.text.muted : colors.warning;
 
               // Resolve MR name for display
               const mrName = typeof e.mrId === 'object' && e.mrId?.name
@@ -1843,6 +1871,19 @@ export default function MedicalRepsScreen() {
                   <View style={styles.expenseCardFooter}>
                     <StatusPill label={e.status.toUpperCase()} color={statusFg} />
 
+                    {e.status === 'approved' && perm.can('mr:approveExpenses') && (
+                      <TouchableOpacity
+                        style={[styles.miniApproveBtn, { backgroundColor: colors.text.muted }]}
+                        onPress={() => {
+                          setExpenseReversalId(e._id);
+                          setExpenseReversalReason('');
+                          setExpenseReversalReference('');
+                        }}
+                      >
+                        <Ionicons name="undo" size={14} color="#fff" />
+                        <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '700' }}>Reverse</Text>
+                      </TouchableOpacity>
+                    )}
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
                       <View style={{ flexDirection: 'row', gap: 6 }}>
                         <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.success }]} onPress={() => handleApproveExpense(e._id, 'approved')}>
@@ -1927,6 +1968,50 @@ export default function MedicalRepsScreen() {
             placeholderTextColor={colors.text.muted}
             multiline
             accessibilityLabel="Expense rejection reason"
+          />
+        </View>
+      </AppModal>
+
+      <AppModal
+        visible={!!expenseReversalId}
+        onClose={() => {
+          setExpenseReversalId(null);
+          setExpenseReversalReason('');
+          setExpenseReversalReference('');
+        }}
+        title="Reverse Approved Expense Claim"
+        size="md"
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => {
+            setExpenseReversalId(null);
+            setExpenseReversalReason('');
+            setExpenseReversalReference('');
+          } },
+          { label: 'Record Reversal', variant: 'danger', onPress: handleConfirmExpenseReversal },
+        ]}
+      >
+        <View style={{ padding: Spacing.lg }}>
+          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.sm }}>
+            Use this only after the matching finance journal or settlement adjustment has been posted. This records the claim reversal and audit reference; it does not move money automatically.
+          </Text>
+          <Text style={styles.fieldLabelText}>Finance journal / settlement reference *</Text>
+          <TextInput
+            style={styles.fieldInput}
+            value={expenseReversalReference}
+            onChangeText={setExpenseReversalReference}
+            placeholder="e.g. JOURNAL-ADJ-2026-0194"
+            placeholderTextColor={colors.text.muted}
+            accessibilityLabel="Finance reversal reference"
+          />
+          <Text style={[styles.fieldLabelText, { marginTop: Spacing.md }]}>Reversal reason *</Text>
+          <TextInput
+            style={[styles.fieldInput, { minHeight: 96, textAlignVertical: 'top', paddingTop: 8 }]}
+            value={expenseReversalReason}
+            onChangeText={setExpenseReversalReason}
+            placeholder="Explain why the approved claim is being reversed (at least 10 characters)…"
+            placeholderTextColor={colors.text.muted}
+            multiline
+            accessibilityLabel="Expense reversal reason"
           />
         </View>
       </AppModal>
