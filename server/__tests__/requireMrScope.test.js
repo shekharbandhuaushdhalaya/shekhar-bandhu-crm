@@ -122,7 +122,7 @@ describe('Medical Representative record and selector scope middleware', () => {
     expect((await request(selfApp).get(`/query?mrId=${TARGET_MR}`)).status).toBe(200);
 
     const managerApp = createApp(requireMrQueryScope('mrId', { required: false }), { role: 'manager' });
-    expect((await request(managerApp).get('/query')).status).toBe(200);
+    expect((await request(managerApp).get('/query')).status).toBe(403);
   });
 
   test('requires an MR selector for scoped reports and limits organization reports to privileged roles', async () => {
