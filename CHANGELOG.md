@@ -13,6 +13,8 @@ All notable changes to this project are documented here. This project uses the K
 - Added reusable MR record, body-selector and query-selector access guards; applied self-scope to ID-addressed field records and organisation-role checks to cross-MR reporting and approval routes.
 - Added focused regression coverage for own-record access, cross-MR denial, malformed identifiers and manager-only aggregate access.
 - Corrected MR leave approval status persistence. CI verification for this milestone is pending.
+- Scoped doctor matrix and event views to the caller's MR identity unless an explicitly privileged organisation role requests an unfiltered view.
+- Updated MR removal confirmation and success feedback to describe history-preserving deactivation; added a frontend regression assertion.
 
 ### Project roadmap
 - Reorganised the complete project into three business-outcome phases: Business Operations Foundation; Manufacturing, Quality and Traceability; and Intelligence, Automation and Production Readiness.
