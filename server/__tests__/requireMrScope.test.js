@@ -125,6 +125,11 @@ describe('Medical Representative record and selector scope middleware', () => {
     expect((await request(managerApp).get('/query')).status).toBe(403);
   });
 
+  test('recognizes the firmRole claim for organisation-wide administrator scope', async () => {
+    const organizationApp = createApp(requireMrOrganizationScope(), { role: 'staff', firmRole: 'admin' });
+    expect((await request(organizationApp).get('/organization')).status).toBe(200);
+  });
+
   test('requires an MR selector for scoped reports and limits organization reports to privileged roles', async () => {
     const staffApp = createApp(requireMrQueryScope('mrId'), { role: 'staff', mrId: TARGET_MR });
     expect((await request(staffApp).get('/query')).status).toBe(400);
