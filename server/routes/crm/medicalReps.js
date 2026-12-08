@@ -2065,9 +2065,6 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
       if (doctors.some(doctor => doctor.assignedMrId && String(doctor.assignedMrId) !== mrId)) {
         return res.status(409).json({ error: 'A doctor already assigned to another MR must be moved through the explicit transfer workflow', code: 'DOCTOR_TRANSFER_REQUIRED' });
       }
-      if (doctors.some(doctor => String(doctor.assignedMrId || '') !== mrId)) {
-        return res.status(409).json({ error: 'Unassigned doctors must be onboarded through the superior approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
-      }
     }
 
     const updateObj = {};
@@ -2083,14 +2080,50 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
     }
 
     let totalAssigned = 0;
-    if (uniqueDoctorIds.length && Object.keys(updateObj).length) {
-      const docRes = await Doctor.updateMany(
-        { _id: { $in: uniqueDoctorIds }, assignedMrId: mrId, approvalStatus: 'approved', isActive: true },
-        { $set: updateObj }
-      );
-      totalAssigned = docRes.modifiedCount || 0;
+    if (uniqueDoctorIds.length) {
+      totalAssigned = await withTransaction(async session => {
+        const freshDoctors = await Doctor.find({ _id: { $in: uniqueDoctorIds } }).session(session).lean();
+        if (freshDoctors.length !== uniqueDoctorIds.length) {
+          throw Object.assign(new Error('One or more doctors were changed or removed; reload the portfolio'), { status: 409, code: 'DOCTOR_ASSIGNMENT_CONFLICT' });
+        }
+        let updatedCount = 0;
+        const actorId = req.user?._id || req.user?.id;
+        const validActorId = typeof actorId === 'string' && /^[a-fA-F0-9]{24}$/.test(actorId) ? actorId : null;
+        for (const doctor of freshDoctors) {
+          if (doctor.approvalStatus !== 'approved' || doctor.isActive !== true) {
+            throw Object.assign(new Error('Doctor onboarding approval is required before assignment'), { status: 409, code: 'DOCTOR_APPROVAL_REQUIRED' });
+          }
+          if (doctor.assignedMrId && String(doctor.assignedMrId) !== mrId) {
+            throw Object.assign(new Error('A doctor already assigned to another MR must be moved through the explicit transfer workflow'), { status: 409, code: 'DOCTOR_TRANSFER_REQUIRED' });
+          }
+          const alreadyAssigned = String(doctor.assignedMrId || '') === mrId;
+          const setValues = { ...updateObj };
+          if (!alreadyAssigned) setValues.assignedMrId = mrId;
+          const update = { $set: setValues };
+          if (!alreadyAssigned) {
+            update.$push = {
+              assignmentHistory: {
+                mrId,
+                previousMrId: null,
+                territory: targetMr.territory || areaName || '',
+                changedBy: validActorId,
+                reason: reason.trim(),
+                effectiveAt: new Date()
+              }
+            };
+          }
+          const updated = await Doctor.findOneAndUpdate(
+            { _id: doctor._id, approvalStatus: 'approved', isActive: true, assignedMrId: doctor.assignedMrId || null },
+            update,
+            { new: true, session, runValidators: true }
+          );
+          if (!updated) throw Object.assign(new Error('Doctor assignment changed concurrently; no partial assignment was retained'), { status: 409, code: 'DOCTOR_ASSIGNMENT_CONFLICT' });
+          updatedCount += 1;
+        }
+        return updatedCount;
+      });
     }
-    res.json({ message: 'Approved doctor assignments verified; only existing portfolio metadata was updated', mrId, totalAssigned });
+    res.json({ message: 'Approved doctors assigned with reason and audit history', mrId, totalAssigned });
   } catch (err) {
     sendInternalError(err, req, res);
   }
