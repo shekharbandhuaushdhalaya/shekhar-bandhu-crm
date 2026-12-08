@@ -140,6 +140,10 @@ async function ensureDoctorCustomer(doctor, session) {
       phone: doctor.phone || '',
       customerSegment: 'doctor',
       partySubType: 'doctor',
+      customerType: 'cash',
+      recordTracking: 'cash_ledger',
+      paymentTerms: 'Not applicable — HCP engagement profile',
+      tradeCategory: 'other',
       linkedDoctorId: doctor._id,
       customerLifecycleStatus: 'active'
     });
