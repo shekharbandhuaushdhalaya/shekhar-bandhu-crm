@@ -202,6 +202,14 @@ router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), idempotency, a
     if (parentUserId) {
       const parentMembership = await UserFirm.findOne({ userId: new mongoose.Types.ObjectId(parentUserId), firmId: firmObjectId, active: true }).lean();
       if (!parentMembership) return res.status(404).json({ error: 'Reporting superior does not have active membership in this firm' });
+      const parentNode = await getHierarchy(parentUserId);
+      const parentRole = String(parentMembership.role || '').toLowerCase();
+      if (!parentNode && !['admin', 'owner'].includes(parentRole)) {
+        return res.status(409).json({ error: 'A non-administrator reporting superior must first have an active hierarchy seat' });
+      }
+      if (parentNode && Number(parentNode.levelOrder) <= levelOrder) {
+        return res.status(409).json({ error: 'A reporting superior must have a higher hierarchy level order than the subordinate' });
+      }
     }
     let cursor = parentUserId;
     const seen = new Set([userId]);
