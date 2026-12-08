@@ -4,14 +4,16 @@ jest.mock('../models/Doctor', () => ({
   updateOne: jest.fn()
 }));
 jest.mock('../models/MrVisit', () => ({ find: jest.fn() }));
-jest.mock('../models/MrSampleBag', () => ({ find: jest.fn() }));
+jest.mock('../models/MrSampleBag', () => ({ find: jest.fn(), findOneAndUpdate: jest.fn() }));
 jest.mock('../models/Recall', () => ({ find: jest.fn() }));
+jest.mock('../models/MrSampleReturn', () => ({ create: jest.fn() }));
 
 const Doctor = require('../models/Doctor');
 const MrVisit = require('../models/MrVisit');
 const MrSampleBag = require('../models/MrSampleBag');
 const Recall = require('../models/Recall');
-const { reserveDoctorMonthlySampleQuota, issueSamplesToMr, consumeSamplesFromMr } = require('../services/mrSampleInventoryService');
+const MrSampleReturn = require('../models/MrSampleReturn');
+const { reserveDoctorMonthlySampleQuota, issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr } = require('../services/mrSampleInventoryService');
 
 const DOCTOR_ID = '507f1f77bcf86cd799439011';
 
@@ -138,6 +140,60 @@ describe('MR sample stock movement input integrity', () => {
       batchNo: 'BATCH-2026-001',
       qty: 3
     }]);
+  });
+});
+
+describe('MR batch-specific sample returns', () => {
+  test('rejects malformed return lines before any field-bag update', async () => {
+    await expect(returnSamplesFromMr({
+      mrId: '507f1f77bcf86cd799439012',
+      actorId: '507f1f77bcf86cd799439013',
+      actorName: 'Warehouse Manager',
+      reason: 'End of territory assignment',
+      returnNo: 'MRR-000001',
+      items: [{ productId: 'not-an-id', batchNo: 'BATCH-1', qty: 1, condition: 'sealed' }],
+      session: { id: 'transaction-session' }
+    })).rejects.toMatchObject({ code: 'INVALID_SAMPLE_RETURN_LINE' });
+    expect(MrSampleBag.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  test('decrements only the specified batch and records returned stock in quarantine', async () => {
+    const session = { id: 'transaction-session' };
+    const expiryDate = new Date('2027-12-01T00:00:00Z');
+    MrSampleBag.findOneAndUpdate.mockResolvedValue({ expiryDate });
+    MrSampleReturn.create.mockImplementation(async ([data]) => [{ _id: 'return_1', ...data }]);
+    const result = await returnSamplesFromMr({
+      mrId: '507f1f77bcf86cd799439012',
+      actorId: '507f1f77bcf86cd799439013',
+      actorName: 'Warehouse Manager',
+      reason: 'Territory closure and stock reconciliation',
+      returnNo: 'MRR-000001',
+      items: [{
+        productId: '507f1f77bcf86cd799439011',
+        batchNo: 'BATCH-2026-001',
+        qty: 2,
+        condition: 'sealed',
+        expiryDate: new Date('2035-01-01T00:00:00Z')
+      }],
+      session
+    });
+    expect(MrSampleBag.findOneAndUpdate).toHaveBeenCalledWith(
+      {
+        mrId: { $eq: '507f1f77bcf86cd799439012' },
+        productId: { $eq: '507f1f77bcf86cd799439011' },
+        batchNo: { $eq: 'BATCH-2026-001' },
+        qty: { $gte: 2 }
+      },
+      { $inc: { qty: -2 } },
+      { new: true, session, runValidators: true }
+    );
+    expect(result.status).toBe('quarantined');
+    expect(result.items[0].expiryDate).toEqual(expiryDate);
+    expect(MrSampleReturn.create).toHaveBeenCalledWith([expect.objectContaining({
+      returnNo: 'MRR-000001',
+      status: 'quarantined',
+      items: [expect.objectContaining({ batchNo: 'BATCH-2026-001', qty: 2, expiryDate })]
+    })], { session });
   });
 });
 
