@@ -43,10 +43,18 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 | Phase | Business outcome | Scope | Current status |
 |---|---|---|---|
 | 1 — Business Operations Foundation | Reliable daily business operations | CRM, MR field operations, sales, procurement, inventory, dispatch, finance, tenancy and operational controls | Engineering implementation substantially complete and CI green; exact-lot sales/sample/supplier-return controls, authority bank verification, idempotency recovery and exception reporting are implemented. Formal exit remains blocked on legacy data reconciliation, owner-approved finance policy/settlement, cross-domain acceptance and staging/field/restore evidence |
-| 2 — Manufacturing, Quality and Traceability | Controlled, traceable medicine lifecycle | BOM, planning, raw materials, BMR, QC/QA, CAPA, equipment, training, batch QR, release, recall and regulatory records | Partially implemented — BMR QR label now issues after independent QC signoff while public verification remains blocked until separate market release; full lifecycle validation remains |
-| 3 — Intelligence, Automation and Production Readiness | Measurable, supportable and production-ready business platform | Analytics, profitability, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | Later phase — some infrastructure/security foundations already exist |
+| 2 — Unified Business Workspaces | Role-based, connected daily work | Customer 360, MR My Day, permission-aware approval entry point, inventory control workspace and transaction timelines | In progress — customer detail now combines orders, posted ledger position, returns and recent activity; an approval centre routes authorised users to source queues; MR My Day now has a mobile-friendly representative selector; live cross-module queue counts and complete transaction timelines remain |
+| 3 — Manufacturing and Quality Excellence | Controlled, traceable medicine lifecycle | BOM, planning, raw materials, BMR, QC/QA, CAPA, equipment, training, batch QR, release, recall and regulatory records | Partially implemented — BMR QR label issues after independent QC signoff while public verification remains blocked until separate market release; full lifecycle validation remains |\n| 4 — Intelligence and Automation | Measurable, explainable business decisions | Analytics, profitability, forecasting, reminders, escalation and policy automation | Later phase — existing analytics/security foundations will be audited after Phase 3 |\n| 5 — Enterprise Readiness and Acceptance | Operable, recoverable and accepted production service | Multi-company onboarding, mobile/offline, scale, security, backup/restore, monitoring, deployment, training and UAT | Later phase — real environment and owner acceptance evidence required |
 
 ---
+
+## Phase 2 — Unified Business Workspaces delivery (2026-12-08)
+
+- Customer detail now acts as a role-aware 360 workspace: it combines customer orders, the existing read-only posted party ledger (subject to `payment:view` and the server's cash-access filtering), customer-filtered sales returns (subject to `salesreturn:view`), and a date-sorted recent activity timeline. The workspace does not create or mutate ledger entries.
+- Added a permission-filtered Approval Centre entry point for doctor onboarding, MR field/expense governance, procurement, GRN/incoming QC, manufacturing sign-offs, sales-return disposition, bank verification and compliance. It routes users to the authoritative source modules; it does not invent queue counts or bypass their approval, maker-checker or audit controls.
+- MR My Day now uses the shared responsive selector on web and native mobile, so authorised managers can select a representative on both clients.
+- The inventory workspace already provides stock, transfer, warehouse and ledger tabs, summary totals, dead-stock/expiry visibility and a separate reconciliation view; this was retained rather than duplicated.
+- Phase 2 remains in progress. The next engineering slice is a true cross-module pending-approval aggregation API with per-queue permission/tenant scoping, plus complete customer transaction timeline coverage and role-specific mobile/web UAT. Existing approval decisions remain in their source modules until the aggregation contract is implemented and tested.
 
 ## Phase 1 — Business Operations Foundation
 
@@ -99,7 +107,7 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 
 ---
 
-## Phase 2 — Manufacturing, Quality and Traceability
+## Phase 3 — Manufacturing, Quality and Traceability (reclassified under the five-phase plan)
 
 **Outcome:** Each medicine batch is controlled from approved formulation and raw-material issue through production, quality approval, market release, dispatch and public verification.
 
@@ -134,7 +142,7 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 - Ensure controlled documents have versions, effective dates, review/approval history and obsolete-document controls.
 - Map configurable records and controls to requirements confirmed by the organisation's quality/regulatory personnel.
 
-### Phase 2 exit criteria
+### Phase 4 exit criteria
 - A representative batch can be followed from approved BOM and raw-material lots through BMR, QC, QA release, finished stock, dispatch and consumer QR verification.
 - Invalid, expired, recalled, quarantined and unreleased materials/batches are blocked at every relevant transition.
 - Every controlled transition has authorised actor, timestamp, reason and immutable/reversal evidence.
@@ -145,7 +153,7 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 
 ---
 
-## Phase 3 — Intelligence, Automation and Production Readiness
+## Phase 4 — Intelligence, Automation and Production Readiness (reclassified under the five-phase plan)
 
 **Outcome:** Management can make decisions using trustworthy data, and the application can be deployed, monitored, recovered and maintained responsibly.
 
