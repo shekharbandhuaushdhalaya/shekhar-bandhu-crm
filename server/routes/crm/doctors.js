@@ -318,6 +318,11 @@ router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
     const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
     if (!['admin', 'owner'].includes(role)) return res.status(403).json({ error: 'Doctors added by field staff must be submitted through the superior approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
     const doctor = await Doctor.create({ ...req.body, approvalStatus: 'approved', isActive: true, approvedBy: req.user?.id, approvedAt: new Date() });
+    const Customer = require('../../models/Customer');
+    const linkedCustomer = new Customer({ name: doctor.name, company: doctor.clinicName || '', phone: doctor.phone || '', customerSegment: 'doctor', partySubType: 'doctor', linkedDoctorId: doctor._id, customerLifecycleStatus: 'active' });
+    await linkedCustomer.save();
+    doctor.linkedCustomerId = linkedCustomer._id;
+    await doctor.save();
     res.status(201).json(doctor);
   } catch (err) {
     res.status(400).json({ error: err.message });
