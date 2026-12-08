@@ -14,8 +14,8 @@ const router = require('../routes/finance/bankReconciliations');
 function query(rows) {
   return {
     sort: jest.fn().mockReturnThis(),
-    limit: jest.fn().mockResolvedValue(rows),
-    lean: jest.fn().mockReturnThis()
+    limit: jest.fn().mockReturnThis(),
+    lean: jest.fn().mockResolvedValue(rows)
   };
 }
 
