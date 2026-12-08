@@ -1,3 +1,19 @@
+## 2026-12-08 — Sales fulfillment and collection reconciliation view
+
+- Added a bounded read-only finance report correlating finalized sales invoices with direct- and challan-linked dispatch/delivery records, posted returns and QC disposition, finalized customer credit notes, and active payment allocations.
+- Added discrepancy flags for partial dispatch/delivery, returns awaiting/failing QC, missing dispatch batch references, credit-note overages and payment-allocation mismatches.
+- Avoided foreign-currency payment comparisons where payment records do not establish a comparable currency.
+- Added regression tests for challan-linked dispatch/returns, partial delivery, QC disposition, credits, payment allocations, currency safety, bounded pagination and empty results.
+- The report is advisory only; refunds/chargebacks, controlled posting corrections and staging/field UAT remain separate acceptance gates.
+
+## 2026-12-08 — Operator reconciliation for uncertain idempotent requests
+
+- Added a firm-scoped administrator/owner queue for requests left in `needs_review` after an interrupted mutation.
+- Require an explicit committed/not-committed decision, substantive reason, operator identity and reconciliation reference; transitions are conditional and audited on the idempotency record.
+- Resolved keys remain permanently non-replayable; the middleware returns a conflict rather than automatically repeating an uncertain stock or finance mutation.
+- Added a compound queue index and regression coverage for access control, bounded queue output, evidence validation and concurrent resolution.
+- CI passed; production-like crash-window and operator UAT remain required.
+
 ## 2026-12-08 — Enterprise MR hierarchy and customer lifecycle
 
 - Added tenant-scoped configurable sales hierarchy seats for area/territory, regional, zonal, national and custom reporting levels.
