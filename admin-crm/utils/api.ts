@@ -581,10 +581,11 @@ class ApiClient {
 
 
   // --- Customers ---
-  async getCustomers(search = '', mode = 'all', page?: number, limit?: number): Promise<any> {
+  async getCustomers(search = '', mode = 'all', page?: number, limit?: number, segment: 'b2c' | 'b2b' | 'doctor' = 'b2b'): Promise<any> {
     const params = new URLSearchParams();
     if (search) params.append('search', search);
     if (mode && mode !== 'all') params.append('mode', mode);
+    if (segment) params.append('segment', segment);
     if (page !== undefined) params.append('page', page.toString());
     if (limit !== undefined) params.append('limit', limit.toString());
     const query = params.toString() ? `?${params.toString()}` : '';
