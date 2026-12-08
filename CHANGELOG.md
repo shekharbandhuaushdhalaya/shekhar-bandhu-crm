@@ -13,6 +13,7 @@ All notable changes to this project are documented here. This project uses the K
 ### Medical Representative audit-preserving lifecycle
 - Replaced destructive visit and pending-expense deletion with reasoned cancellation records; visits with sample handovers cannot be cancelled until sample reconciliation is complete.
 - Made visit sample handovers immutable through ordinary edits and added expense submitter identity, maker-checker approval and optimistic review-state checks.
+- Added a manager rejection-reason modal, a cancelled-expense filter state, and reason-required expense-cancellation API support.
 - Excluded cancelled visits and unapproved expenses from selected operational reporting totals; approved expense deletion now requires a controlled reversal.
 - Visit cancellation now updates the visit and reverses its PJP target/adherence in the same transaction, unless another active same-doctor visit still satisfies that target.
 - Unified the legacy MR analytics leaderboard with invoice-backed sales and cancellation-aware field metrics.
