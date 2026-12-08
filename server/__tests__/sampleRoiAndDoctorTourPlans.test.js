@@ -213,6 +213,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
         ])
       });
       Invoice.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
         lean: jest.fn().mockResolvedValue([
           { _id: 'inv_1', amount: 5000 }
         ])
