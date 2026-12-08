@@ -20,7 +20,7 @@ import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import { WorkspaceTabs } from '../components/WorkspacePrimitives';
 
-type ViewTab = 'directory' | 'matrix' | 'events';
+type ViewTab = 'directory' | 'matrix' | 'events' | 'approvals' | 'my-requests';
 
 export default function DoctorsScreen() {
   const { colors } = useTheme();
@@ -51,6 +51,12 @@ export default function DoctorsScreen() {
   // Classification Matrix & Events
   const [matrixReport, setMatrixReport] = useState<any[]>([]);
   const [eventsList, setEventsList] = useState<any[]>([]);
+  const [approvalInbox, setApprovalInbox] = useState<any[]>([]);
+  const [myDoctorRequests, setMyDoctorRequests] = useState<any[]>([]);
+  const [approvalComments, setApprovalComments] = useState<Record<string, string>>({});
+  const userRole = String(user?.firmRole || user?.role || '').toLowerCase();
+  const isOrgAdmin = ['admin', 'owner'].includes(userRole);
+  const canNominateDoctor = perm.can('mr:create') && (isOrgAdmin || ['mr', 'agent'].includes(userRole));
 
   // MR List for Selector
   const [mrs, setMrs] = useState<MedicalRepresentative[]>([]);
@@ -144,6 +150,55 @@ export default function DoctorsScreen() {
     }
   }, [showToast]);
 
+  const loadApprovalInbox = useCallback(async () => {
+    try {
+      const data = await api.getDoctorApprovalInbox();
+      setApprovalInbox(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to load doctor approval inbox.', 'error');
+    }
+  }, [showToast]);
+
+  const loadMyDoctorRequests = useCallback(async () => {
+    try {
+      const data = await api.getMyDoctorRequests();
+      setMyDoctorRequests(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to load your doctor nominations.', 'error');
+    }
+  }, [showToast]);
+
+  const handleApprovalDecision = async (requestId: string, decision: 'approve' | 'reject' | 'return') => {
+    const comments = (approvalComments[requestId] || '').trim();
+    if (decision !== 'approve' && !comments) {
+      showToast('Add a reason before returning or rejecting a doctor nomination.', 'info');
+      return;
+    }
+    try {
+      await api.decideDoctorApproval(requestId, decision, comments);
+      showToast(decision === 'approve' ? 'Doctor nomination approved.' : decision === 'reject' ? 'Doctor nomination rejected.' : 'Doctor nomination returned for correction.', 'success');
+      await loadApprovalInbox();
+      if (activeTab === 'directory') await loadDoctors(1, false);
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to process doctor approval.', 'error');
+    }
+  };
+
+  const handleDuplicateReview = async (requestId: string, outcome: 'distinct' | 'duplicate') => {
+    const comments = (approvalComments[requestId] || '').trim();
+    if (!comments) {
+      showToast('Add review comments before resolving a possible duplicate.', 'info');
+      return;
+    }
+    try {
+      await api.reviewDoctorDuplicate(requestId, outcome, comments);
+      showToast(outcome === 'distinct' ? 'Duplicate check cleared.' : 'Duplicate nomination rejected.', 'success');
+      await loadApprovalInbox();
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to resolve duplicate review.', 'error');
+    }
+  };
+
   useEffect(() => {
     loadMRs();
   }, [loadMRs]);
@@ -155,8 +210,12 @@ export default function DoctorsScreen() {
       loadMatrix();
     } else if (activeTab === 'events') {
       loadEvents();
+    } else if (activeTab === 'approvals') {
+      loadApprovalInbox();
+    } else if (activeTab === 'my-requests') {
+      loadMyDoctorRequests();
     }
-  }, [activeTab, debouncedSearch, selectedCategory, loadDoctors, loadMatrix, loadEvents]);
+  }, [activeTab, debouncedSearch, selectedCategory, loadDoctors, loadMatrix, loadEvents, loadApprovalInbox, loadMyDoctorRequests]);
 
   const onRefresh = useCallback(async () => {
     const requestId = ++refreshRequestSequence.current;
@@ -166,10 +225,12 @@ export default function DoctorsScreen() {
       if (activeTab === 'directory') await loadDoctors(1, false);
       else if (activeTab === 'matrix') await loadMatrix();
       else if (activeTab === 'events') await loadEvents();
+      else if (activeTab === 'approvals') await loadApprovalInbox();
+      else if (activeTab === 'my-requests') await loadMyDoctorRequests();
     } finally {
       if (requestId === refreshRequestSequence.current) setRefreshing(false);
     }
-  }, [activeTab, loadDoctors, loadMatrix, loadEvents]);
+  }, [activeTab, loadDoctors, loadMatrix, loadEvents, loadApprovalInbox, loadMyDoctorRequests]);
 
   const handleLoadMore = useInfiniteScrollTrigger(
     () => loadDoctors(page + 1, true),
@@ -239,9 +300,13 @@ export default function DoctorsScreen() {
       if (editingDoctor) {
         await api.updateDoctor(editingDoctor._id, payload);
         showToast('Doctor record updated successfully', 'success');
-      } else {
+      } else if (isOrgAdmin) {
         await api.createDoctor(payload);
-        showToast('New Doctor created successfully', 'success');
+        showToast('Doctor record created and activated by administrator.', 'success');
+      } else {
+        delete payload.assignedMrId;
+        await api.submitDoctorForApproval(payload);
+        showToast('Doctor nomination submitted to your reporting superior for approval.', 'success');
       }
 
       setDoctorModal(false);
@@ -278,7 +343,7 @@ export default function DoctorsScreen() {
 
   return (
     <View style={styles.container}>
-      {perm.can('mr:create') ? (
+      {canNominateDoctor ? (
         <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' }}>
           <WorkspaceButton label="New Doctor" icon="add-circle" onPress={handleOpenAddModal} />
         </View>
@@ -290,6 +355,8 @@ export default function DoctorsScreen() {
           { id: 'directory', label: 'Doctor Directory List', icon: 'list-outline' },
           { id: 'matrix', label: 'Classification & Call Compliance', icon: 'grid-outline' },
           { id: 'events', label: 'Birthdays & Reminders', icon: 'gift-outline' },
+          ...(perm.can('mr:approveDoctors') ? [{ id: 'approvals' as ViewTab, label: 'Approval Inbox', icon: 'shield-checkmark-outline' }] : []),
+          ...(perm.can('mr:create') && !isOrgAdmin && !perm.can('mr:approveDoctors') ? [{ id: 'my-requests' as ViewTab, label: 'My Nominations', icon: 'time-outline' }] : [])
         ] as { id: ViewTab; label: string; icon: any }[]}
         value={activeTab}
         onChange={setActiveTab}
@@ -490,6 +557,66 @@ export default function DoctorsScreen() {
                 </View>
               ))
             )}
+          </View>
+        </ScrollView>
+      )}
+
+      {activeTab === 'approvals' && (
+        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Doctor Onboarding Approval Queue</Text>
+            <Text style={styles.sectionSub}>Review only the requests assigned to your current hierarchy level. Approval advances to the next configured superior.</Text>
+            {approvalInbox.length === 0 ? <EmptyState title="No doctor nominations awaiting your approval" /> : approvalInbox.map(request => {
+              const step = request.approvalChain?.[request.currentApprovalIndex];
+              const doctor = request.doctorId || {};
+              return (
+                <View key={request._id} style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: 8 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <Text style={styles.doctorName}>{doctor.name || request.doctorSnapshot?.name || 'Doctor nomination'}</Text>
+                    <StatusPill tone={request.isOverdue ? 'danger' : 'warning'} label={request.isOverdue ? 'SLA overdue' : 'Pending'} />
+                  </View>
+                  <Text style={styles.specText}>{doctor.clinicName || request.doctorSnapshot?.clinicName || 'Clinic not supplied'} · {doctor.specialization || request.doctorSnapshot?.specialization || 'Specialty not supplied'}</Text>
+                  <Text style={styles.specText}>Request {request.requestNo} · MR {request.mrId?.name || 'Unknown'} · Current approver: {step?.roleTitle || 'Administrator'}</Text>
+                  {request.duplicateCheckStatus === 'possible_match' ? (
+                    <View style={{ padding: 10, borderRadius: Radius.sm, backgroundColor: colors.warning + '12' }}>
+                      <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '700' }}>Possible duplicate: {request.duplicateCandidates?.length || 0} matching record(s). Resolve before approval.</Text>
+                      {(request.duplicateCandidates || []).map((candidate: any) => <Text key={candidate._id} style={styles.specText}>{candidate.name} · {candidate.clinicName || 'Clinic unknown'} · {candidate.phone || 'No phone'}</Text>)}
+                    </View>
+                  ) : null}
+                  <TextInput value={approvalComments[request._id] || ''} onChangeText={value => setApprovalComments(prev => ({ ...prev, [request._id]: value }))} placeholder="Approval / return / duplicate review comments" placeholderTextColor={colors.text.muted} />
+                  {request.duplicateCheckStatus === 'possible_match' ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      <WorkspaceButton label="Confirmed distinct" icon="checkmark-circle-outline" onPress={() => handleDuplicateReview(request._id, 'distinct')} />
+                      <WorkspaceButton label="Confirmed duplicate" icon="alert-circle-outline" variant="secondary" onPress={() => handleDuplicateReview(request._id, 'duplicate')} />
+                    </View>
+                  ) : (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      <WorkspaceButton label="Approve" icon="checkmark-circle-outline" onPress={() => handleApprovalDecision(request._id, 'approve')} />
+                      <WorkspaceButton label="Return for correction" icon="return-up-back-outline" variant="secondary" onPress={() => handleApprovalDecision(request._id, 'return')} />
+                      <WorkspaceButton label="Reject" icon="close-circle-outline" variant="secondary" onPress={() => handleApprovalDecision(request._id, 'reject')} />
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        </ScrollView>
+      )}
+
+      {activeTab === 'my-requests' && (
+        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>My Doctor Nominations</Text>
+            {myDoctorRequests.length === 0 ? <EmptyState title="No doctor nominations submitted yet" /> : myDoctorRequests.map(request => (
+              <View key={request._id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 12, gap: 5 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={styles.doctorName}>{request.doctorId?.name || request.doctorSnapshot?.name}</Text>
+                  <StatusPill tone={request.status === 'approved' ? 'success' : request.status === 'rejected' ? 'danger' : 'warning'} label={String(request.status).replace(/_/g, ' ')} />
+                </View>
+                <Text style={styles.specText}>{request.requestNo} · {request.approvalChain?.[request.currentApprovalIndex]?.roleTitle || 'Approval chain complete'}</Text>
+                {request.rejectionReason ? <Text style={styles.specText}>Reason: {request.rejectionReason}</Text> : null}
+              </View>
+            ))}
           </View>
         </ScrollView>
       )}
