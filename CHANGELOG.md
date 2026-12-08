@@ -1,3 +1,10 @@
+## 2026-12-08 — Phase 1: controlled MR sample return re-entry and legacy lineage exceptions
+
+- Added an independent-QC `returned_to_warehouse` disposition for sealed MR samples only. It requires a different quality approver, an independent same-firm witness, evidence reference, exact original inventory entry and warehouse, matching batch/packing/expiry, current market release, no recall and current manufacturing release where applicable.
+- The receipt updates the original inventory lot, product aggregate and stock ledger in one transaction; damaged, expired, recalled or untraceable returns remain blocked.
+- MR field-bag exception reporting now separately identifies missing source-lot allocation lineage, so legacy records can be reconciled rather than silently treated as traceable.
+- Updated regression coverage for valid source-lot re-entry, missing-lineage rejection and legacy field-bag records.
+
 ## 2026-12-08 — Phase 1: preserve MR sample source allocations
 
 - Retain exact source inventory-entry and warehouse allocation, expiry, manufacturing, release and purchase-cost evidence in MR field bags.

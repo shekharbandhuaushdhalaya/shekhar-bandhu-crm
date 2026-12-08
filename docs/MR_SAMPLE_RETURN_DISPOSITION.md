@@ -24,10 +24,11 @@ Queue query parameters:
 - `limit`: positive integer, default 25, maximum 100.
 - `search`: optional bounded search across return number and batch number.
 
-Disposition body:
+Disposition body for witnessed destruction (for warehouse re-entry use `outcome: returned_to_warehouse` and `method: independent_qc_reinspection`):
 
 ```json
 {
+  "outcome": "destroyed",
   "witnessId": "24-character-user-object-id",
   "method": "authorized_waste_contractor",
   "reason": "Returned promotional stock is not eligible for reuse.",

@@ -15,7 +15,7 @@ function buildMrSampleStockExceptionReport({ bags = [], returns = [], recalls = 
   const totals = {
     expired: { records: 0, quantity: 0 }, near_expiry: { records: 0, quantity: 0 },
     missing_expiry: { records: 0, quantity: 0 }, recalled: { records: 0, quantity: 0 },
-    missing_batch_lineage: { records: 0, quantity: 0 }, quarantined_return: { records: 0, quantity: 0 }
+    missing_batch_lineage: { records: 0, quantity: 0 }, missing_source_lot_lineage: { records: 0, quantity: 0 }, quarantined_return: { records: 0, quantity: 0 }
   };
   for (const bag of bags.slice(0, limit)) {
     if (items.length >= limit) { reportTruncated = true; break; }
@@ -23,12 +23,23 @@ function buildMrSampleStockExceptionReport({ bags = [], returns = [], recalls = 
     if (!quantity) continue;
     const key = recallKey(bag.productId, bag.batchNo);
     const expiryTime = bag.expiryDate ? new Date(bag.expiryDate).getTime() : NaN;
+    const sourceAllocations = Array.isArray(bag.sourceAllocations) ? bag.sourceAllocations : [];
+    const sourceQty = sourceAllocations.reduce((sum, allocation) => sum + Number(allocation.qty || 0), 0);
+    const sourceLineageComplete = sourceAllocations.length > 0 &&
+      Math.abs(sourceQty - quantity) < 0.0001 &&
+      sourceAllocations.every(allocation =>
+        Boolean(allocation.sourceInventoryEntryId && allocation.warehouseId) &&
+        Number.isInteger(Number(allocation.qty)) && Number(allocation.qty) > 0 &&
+        Number.isInteger(Number(allocation.packing)) && Number(allocation.packing) > 0 &&
+        Boolean(allocation.expiryDate && Number.isFinite(new Date(allocation.expiryDate).getTime()))
+      );
     let category = null;
     if (key && recallKeys.has(key)) category = 'recalled';
     else if (!String(bag.batchNo || '').trim()) category = 'missing_batch_lineage';
     else if (!Number.isFinite(expiryTime)) category = 'missing_expiry';
     else if (expiryTime <= currentTime) category = 'expired';
     else if (expiryTime <= currentTime + 30 * DAY_MS) category = 'near_expiry';
+    else if (!sourceLineageComplete) category = 'missing_source_lot_lineage';
     if (!category) continue;
     totals[category].records += 1;
     totals[category].quantity += quantity;
@@ -36,7 +47,7 @@ function buildMrSampleStockExceptionReport({ bags = [], returns = [], recalls = 
       type: 'mr_field_bag', category, mrId: bag.mrId?._id || bag.mrId || null,
       mrName: bag.mrId?.name || '', productId: bag.productId?._id || bag.productId || null,
       productName: bag.productId?.name || '', sku: bag.productId?.sku || '',
-      batchNo: bag.batchNo || '', expiryDate: bag.expiryDate || null, quantity
+      batchNo: bag.batchNo || '', expiryDate: bag.expiryDate || null, quantity, sourceLineageComplete
     });
   }
   for (const record of returns.slice(0, limit)) {
