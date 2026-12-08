@@ -146,25 +146,39 @@ router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.parti
 
 router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
   try {
-    const mr = await MedicalRepresentative.findByIdAndDelete(req.params.id);
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid medical representative identifier' });
+    }
+    const mr = await MedicalRepresentative.findById(req.params.id);
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    // Revoke system access: Permanently delete associated login credentials
+    // Preserve field, financial and sample evidence. Deactivation revokes access
+    // without destroying the records needed for audit, returns or reconciliation.
+    const deactivatedAt = mr.deactivatedAt || new Date();
+    mr.isActive = false;
+    mr.deactivatedAt = deactivatedAt;
+    const actorId = req.user?._id || req.user?.id;
+    if (!mr.deactivatedBy && typeof actorId === 'string' && /^[a-fA-F0-9]{24}$/.test(actorId)) {
+      mr.deactivatedBy = actorId;
+    }
+    await mr.save();
+
     const User = require('../../models/User');
     if (mr.email) {
-      await User.deleteMany({ email: mr.email.toLowerCase() });
+      await User.updateMany(
+        { email: mr.email.toLowerCase() },
+        { $set: { canAccessCash: false, role: 'disabled', activeSessions: [], passwordChangedAt: deactivatedAt } }
+      );
     }
-
-    await MrDailyLog.deleteMany({ mrId: req.params.id });
-    await MrVisit.deleteMany({ mrId: req.params.id });
-    await MrExpense.deleteMany({ mrId: req.params.id });
-    await MrTourPlan.deleteMany({ mrId: req.params.id });
-    await MrSampleBag.deleteMany({ mrId: req.params.id });
+    await MrAssignment.updateMany(
+      { mrId: mr._id, isActive: true },
+      { $set: { isActive: false, endDate: deactivatedAt } }
+    );
 
     if (req.io) {
-      req.io.emit('medrep_updated', { type: 'deleted', id: req.params.id });
+      req.io.emit('medrep_updated', { type: 'deactivated', id: mr._id });
     }
-    res.json({ message: 'MR deleted and system user access revoked' });
+    res.json({ message: 'MR deactivated; operational history retained', mr });
   } catch (err) {
     sendInternalError(err, req, res);
   }
