@@ -1,3 +1,11 @@
+## 2026-12-08 — Phase 2 Unified Business Workspaces
+
+- Expanded customer details into a permission-aware 360 view with orders, the existing posted party ledger, customer-filtered sales returns and a recent activity timeline. Ledger access remains read-only and honours server-side cash visibility.
+- Added a permission-filtered Approval Centre that routes users to existing doctor, MR, procurement, GRN/QC, manufacturing, sales-return, bank-verification and compliance review modules. Source modules retain all decision authority and audit controls; live aggregate queue counts are not yet implemented.
+- Replaced the web-only MR My Day selector with the shared responsive selector so manager users can select representatives on mobile as well as web.
+- Kept the existing inventory control workspace and reconciliation view; no duplicate stock-control screen was introduced.
+- Phase 2 remains in progress pending a tenant/permission-scoped approval aggregation API, broader transaction event coverage and role-specific mobile/web acceptance.
+
 ## 2026-12-08 — Phase 1 integration verification and bank review queue fairness
 
 - Confirmed all required workflows passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`: Project Quality, CodeQL, and Dependency/Secret Security.
@@ -10,7 +18,15 @@
 - Removed category-derived MR doctor sample quotas from both visit and direct handover routes. A configured whole-unit quota is required; only firm administrators/owners can set it. MR nominations and resubmissions cannot set quota policy, and the doctor form hides the setting from field users.
 - Removed the legacy sales-target report's hard-coded 5% commission fallback and caller-supplied rate override. It reports gross finalized invoice activity while clearly marking commission as unavailable until approved policy and payout reconciliation are implemented.
 - Added regression coverage for unconfigured sample quota blocking and the legacy commission report's no-invented-payout contract. Latest full CI verification passed on `60710bc328fb4e4c208dc46037d0132ec89654f0` (Project Quality, CodeQL, Dependency/Secret Security).
-\n### Phase 1 — require an approved MR sample quota\n- Removed category-based sample quota defaults (A/B/C) from both visit-linked and direct doctor handover paths. A doctor must have an explicit whole-unit monthly quota configured before any sample handover can consume stock. Missing policy returns a conflict without consuming field-bag stock or creating an issuance.\n- Only firm administrators/owners can change the quota; assigned MRs cannot self-authorise a higher sample allowance. Negative and fractional quota values are rejected. The doctor form now makes the required explicit limit clear.\n\n### Phase 1 — remove legacy invented commission payout\n- The legacy sales-target commission report no longer defaults to 5% or accepts a caller-supplied rate. It reports finalized invoice activity separately and returns commission as unavailable until an approved effective-dated policy and reconciled payout workflow exist.\n- Invalid/incomplete month-year filters are rejected; the report groups by stable agent identity where available and does not expose raw internal errors.\n
+
+### Phase 1 — require an approved MR sample quota
+- Removed category-based sample quota defaults (A/B/C) from both visit-linked and direct doctor handover paths. A doctor must have an explicit whole-unit monthly quota configured before any sample handover can consume stock. Missing policy returns a conflict without consuming field-bag stock or creating an issuance.
+- Only firm administrators/owners can change the quota; assigned MRs cannot self-authorise a higher sample allowance. Negative and fractional quota values are rejected. The doctor form now makes the required explicit limit clear.
+
+### Phase 1 — remove legacy invented commission payout
+- The legacy sales-target commission report no longer defaults to 5% or accepts a caller-supplied rate. It reports finalized invoice activity separately and returns commission as unavailable until an approved effective-dated policy and reconciled payout workflow exist.
+- Invalid/incomplete month-year filters are rejected; the report groups by stable agent identity where available and does not expose raw internal errors.
+
 ### Payment approving authority
 - Payment entry captures the authenticated signed-in user as the approving authority. The server derives the authority identity and timestamp from the authenticated session; client-supplied names are not trusted. Payment details display the recorded authority and approval time. Legacy records without approval metadata are clearly marked as not recorded.
 ### Bank statement authority verification gate
@@ -92,7 +108,13 @@
 - Arrow actions scroll the tab strip by a viewport-relative page; controls appear/disappear at the relevant scroll boundaries.
 - Added regression assertions for the controls and scroll behavior.
 
-## 2026-12-08 — Public batch verification requires a valid expiry date\n\n- Public QR scans now fail closed with `EXPIRY_UNKNOWN` when a batch has no valid recorded expiry date; a QC-approved and released batch is not presented as verified without this consumer-critical field.\n- Added regression coverage for missing expiry while preserving recalled, revoked and expired status precedence.\n- Physical label inspection, legacy data reconciliation and manufacturer UAT remain required.\n\n## 2026-12-08 — Sales fulfillment and collection reconciliation view
+## 2026-12-08 — Public batch verification requires a valid expiry date
+
+- Public QR scans now fail closed with `EXPIRY_UNKNOWN` when a batch has no valid recorded expiry date; a QC-approved and released batch is not presented as verified without this consumer-critical field.
+- Added regression coverage for missing expiry while preserving recalled, revoked and expired status precedence.
+- Physical label inspection, legacy data reconciliation and manufacturer UAT remain required.
+
+## 2026-12-08 — Sales fulfillment and collection reconciliation view
 
 - Added a bounded read-only finance report correlating finalized sales invoices with direct- and challan-linked dispatch/delivery records, posted returns and QC disposition, finalized customer credit notes, and active payment allocations.
 - Added discrepancy flags for partial dispatch/delivery, returns awaiting/failing QC, missing dispatch batch references, credit-note overages and payment-allocation mismatches.
