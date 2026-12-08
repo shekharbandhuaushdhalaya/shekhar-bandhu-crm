@@ -22,9 +22,10 @@ describe('medical representative self-scope', () => {
   });
 
   test('allows only explicitly privileged organization roles', async () => {
-    for (const role of ['admin', 'manager', 'owner']) {
+    for (const role of ['admin', 'owner']) {
       expect(await verifyMrAccess({ user: { role } }, targetMrId, MedicalRepresentative)).toBe(true);
     }
+    expect(await verifyMrAccess({ user: { role: 'manager' } }, targetMrId, MedicalRepresentative)).toBe(false);
     expect(await verifyMrAccess({ user: { role: 'staff' } }, targetMrId, MedicalRepresentative)).toBe(false);
   });
 
@@ -62,7 +63,7 @@ describe('medical representative self-scope', () => {
       select: jest.fn(() => ({ lean: jest.fn().mockResolvedValue({ reportingTo: managerId }) }))
     });
     expect(await verifyMrAccess({
-      user: { id: managerId, role: 'zonal_manager' }
+      user: { id: managerId, role: 'manager' }
     }, targetMrId, MedicalRepresentative)).toBe(true);
   });
 
