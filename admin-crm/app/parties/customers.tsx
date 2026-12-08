@@ -421,8 +421,8 @@ function AddEditCustomerModal({
 
   useEffect(() => {
     if (customer) {
-      setCustomerType(customer.customerType || 'gst');
       setCustomerSegment(customer.customerSegment || 'b2b');
+      setCustomerType(customer.customerSegment === 'b2c' ? 'cash' : customer.customerType || 'gst');
       setPartySubType(customer.partySubType || (customer.customerSegment === 'b2c' ? 'individual' : 'distributor'));
       setCompany(customer.company || '');
       setContactPerson(customer.contactPerson || customer.name || '');
