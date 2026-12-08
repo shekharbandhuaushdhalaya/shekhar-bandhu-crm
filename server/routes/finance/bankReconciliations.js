@@ -7,25 +7,43 @@ const { withTransaction } = require('../../utils/withTransaction');
 const { suggestBankStatementMatches, evaluateBankPaymentMatch } = require('../../services/bankReconciliationService');
 
 const router = express.Router();
+const RECONCILIATION_SCAN_LIMIT = 2000;
 
-// GET /api/bank-reconciliations — produce review suggestions only; never auto-post.
+// GET /api/bank-reconciliations — bounded review suggestions only; never auto-post.
 router.get('/', authorize('payment:view'), async (req, res) => {
   try {
-    const [bankStatements, ledgerPayments] = await Promise.all([
-      BankStatement.find({ status: { $in: ['unmatched', 'flagged'] } }).lean(),
-      Payment.find({ status: 'active' }).lean()
+    const [bankRows, paymentRows] = await Promise.all([
+      BankStatement.find({ status: { $in: ['unmatched', 'flagged'] } })
+        .sort({ transactionDate: 1, _id: 1 })
+        .limit(RECONCILIATION_SCAN_LIMIT + 1)
+        .lean(),
+      Payment.find({ status: 'active' })
+        .sort({ date: 1, _id: 1 })
+        .limit(RECONCILIATION_SCAN_LIMIT + 1)
+        .lean()
     ]);
+    const hasMoreBankLines = bankRows.length > RECONCILIATION_SCAN_LIMIT;
+    const hasMoreLedgerPayments = paymentRows.length > RECONCILIATION_SCAN_LIMIT;
+    const bankStatements = bankRows.slice(0, RECONCILIATION_SCAN_LIMIT);
+    const ledgerPayments = paymentRows.slice(0, RECONCILIATION_SCAN_LIMIT);
     const result = suggestBankStatementMatches({ bankStatements, ledgerPayments });
+    const complete = !hasMoreBankLines && !hasMoreLedgerPayments;
     res.json({
       reconciliationMode: 'suggestion_only_no_ledger_posting',
+      complete,
+      warning: complete ? null : 'The scan reached its safety limit; results are partial and must not be treated as a complete reconciliation',
+      scanLimit: RECONCILIATION_SCAN_LIMIT,
       totalBankLinesAnalyzed: bankStatements.length,
+      ledgerPaymentsAnalyzed: ledgerPayments.length,
+      hasMoreBankLines,
+      hasMoreLedgerPayments,
       matchedCount: result.matches.length,
       unreconciledCount: result.unreconciledBankLines.length,
       matches: result.matches,
       unreconciledBankLines: result.unreconciledBankLines
     });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  } catch (_err) {
+    res.status(500).json({ error: 'Bank reconciliation suggestions are temporarily unavailable' });
   }
 });
 
