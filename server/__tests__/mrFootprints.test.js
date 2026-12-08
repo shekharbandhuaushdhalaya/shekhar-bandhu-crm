@@ -58,13 +58,17 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     const doc1 = await Doctor.create({
       name: 'Dr. Amit Patel',
       clinicName: 'Patel Clinic',
-      phone: '9876543210'
+      phone: '9876543210',
+      approvalStatus: 'approved',
+      isActive: true
     });
 
     const doc2 = await Doctor.create({
       name: 'Dr. Sunita Rao',
       clinicName: 'Rao Medicos',
-      phone: '9123456789'
+      phone: '9123456789',
+      approvalStatus: 'approved',
+      isActive: true
     });
 
     const assignRes = await request(app)
@@ -73,7 +77,8 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
         mrId: mr._id.toString(),
         doctorIds: [doc1._id.toString(), doc2._id.toString()],
         areaName: 'Lanka Market',
-        preferredVisitDay: 'Monday'
+        preferredVisitDay: 'Monday',
+        reason: 'Initial territory account assignment'
       });
 
     expect(assignRes.status).toBe(200);
