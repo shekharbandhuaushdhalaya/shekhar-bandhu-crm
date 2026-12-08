@@ -115,3 +115,7 @@ MR sales KPIs now retain the legacy numeric totals as **INR-only** and expose a 
 
 ### MR field-stock expiry and recall eligibility
 MR sample allocation from warehouse lots and subsequent field-bag consumption both require an explicit, unexpired expiry date; missing/unknown-expiry quantities cannot be moved into the field bag or handed to doctors and require source-lot reconciliation. Recall screening is scoped by both product ID and batch number, preventing a same-label batch belonging to another product from blocking or being confused with the requested product. Regression coverage verifies unknown-expiry exclusion and product-plus-batch recall matching. This does not yet constitute a complete warehouse/MR stock exception dashboard; damage, expiry, recall and quarantined-return reconciliation across all locations remains open pending the next audit slice and CI.
+
+
+### Manufacturing raw-material expiry eligibility
+Production availability projections and batch reservations require a known expiry date strictly later than the current time. Plan-reserved lots are revalidated at batch creation; unknown-expiry legacy lots are excluded and require source-document reconciliation before use.
