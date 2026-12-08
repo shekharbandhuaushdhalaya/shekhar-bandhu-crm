@@ -80,6 +80,7 @@ router.get('/', authorize('customer:view'), async (req, res) => {
 router.post('/', authorize('customer:create'), validate(schemas.customerSchema), idempotency, async (req, res) => {
   try {
     const data = { ...req.body };
+    if (data.customerSegment === 'doctor' || data.partySubType === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles are created only through the approved MR onboarding workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
     if (!req.user || !req.user.canAccessCash) {
       delete data.cashBalance;
     }
@@ -115,6 +116,7 @@ router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.p
     const parsedUpdate = schemas.customerSchema.partial().safeParse(data);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid customer update fields' });
     const customer = await Customer.findById(new mongoose.Types.ObjectId(req.params.id));
+    if (data.customerSegment === 'doctor' || data.partySubType === 'doctor' || customer?.customerSegment === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles are read-only here and must be managed through the MR approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
     if (customer) {
       Object.assign(customer, parsedUpdate.data);
       await customer.save();
@@ -145,6 +147,7 @@ router.delete('/:id', authorize('customer:delete'), idempotency, async (req, res
   try {
     const customer = await Customer.findById(req.params.id);
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
+    if (customer.customerSegment === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles cannot be deleted from the financial customer directory', code: 'DOCTOR_PROFILE_READ_ONLY' });
     const referenceCounts = await getCustomerReferenceCounts(customer._id);
     if (hasReferences(referenceCounts)) {
       return res.status(409).json({
@@ -235,6 +238,7 @@ router.put('/:id/portal-access', authorize('customer:edit'), async (req, res) =>
     const bcrypt = require('bcryptjs');
     const customer = await Customer.findById(req.params.id);
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
+    if (customer.customerSegment === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles do not use customer portal access', code: 'DOCTOR_PROFILE_READ_ONLY' });
     if (req.body.email !== undefined) customer.email = String(req.body.email || '').trim().toLowerCase();
     if (req.body.enabled !== undefined) customer.portalEnabled = !!req.body.enabled;
     if (req.body.password) {
