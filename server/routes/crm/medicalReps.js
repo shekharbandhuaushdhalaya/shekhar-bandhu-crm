@@ -1200,35 +1200,57 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
     }
     const MrSampleIssuance = require('../../models/MrSampleIssuance');
     const Product = require('../../models/Product');
-    const { mrId, doctorId, productId, qty, unitCost, date, batchNo = '' } = req.body;
-    if (!mrId || !doctorId || !productId || !qty) return res.status(400).json({ error: 'mrId, doctorId, productId, and qty are required' });
+    const { mrId, doctorId, productId, qty, date, batchNo = '' } = req.body;
+    if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+        typeof doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(doctorId) ||
+        typeof productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(productId)) {
+      return res.status(400).json({ error: 'Valid MR, doctor and product identifiers are required' });
+    }
+    const qtyVal = Number(qty);
+    if (!Number.isFinite(qtyVal) || qtyVal <= 0) return res.status(400).json({ error: 'Sample quantity must be a positive number' });
+    if (typeof batchNo !== 'string' || batchNo.length > 100) return res.status(400).json({ error: 'Invalid sample batch number' });
+    const visitDate = date === undefined ? new Date() : new Date(date);
+    if (Number.isNaN(visitDate.getTime())) return res.status(400).json({ error: 'Invalid sample issuance date' });
     if (!(await verifyMrAccess(req, mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
-    const qtyVal = Math.max(1, Number(qty) || 1);
     const issuance = await withTransaction(async session => {
+      const Doctor = require('../../models/Doctor');
+      const doctor = await Doctor.findOne({ _id: { $eq: doctorId } }).session(session).lean();
+      if (!doctor) {
+        const error = new Error('Doctor record not found');
+        error.code = 'SAMPLE_DOCTOR_NOT_FOUND';
+        throw error;
+      }
+      let monthlyQuota = doctor.monthlySampleQuota;
+      if (monthlyQuota === null || monthlyQuota === undefined || !Number.isFinite(Number(monthlyQuota))) {
+        const category = String(doctor.category || '').toUpperCase();
+        monthlyQuota = category === 'A' ? 10 : category === 'B' ? 5 : category === 'C' ? 2 : 5;
+      } else {
+        monthlyQuota = Number(monthlyQuota);
+      }
+      await reserveDoctorMonthlySampleQuota({
+        doctorId,
+        doctorName: doctor.name,
+        visitDate,
+        requestedQty: qtyVal,
+        monthlyQuota,
+        session
+      });
       await consumeSamplesFromMr({ mrId, sampleDetails: [{ productId, qty: qtyVal, batchNo }], session });
       const prod = await Product.findOne({ _id: { $eq: productId } }).session(session).lean();
-      let effectiveUnitCost = Number(unitCost);
-      if (!(effectiveUnitCost > 0)) {
-        effectiveUnitCost = prod ? (prod.price || prod.mrp || 0) : 0;
-      }
-      const [created] = await MrSampleIssuance.create([{ mrId, doctorId, productId, qty: qtyVal, unitCost: effectiveUnitCost, date: date ? new Date(date) : new Date() }], { session });
+      // A field handover is not a cost source. Do not accept a caller-supplied
+      // cost or substitute the product's selling price/MRP for actual sample COGS.
+      // Until source-batch cost is carried through the MR bag, keep ROI incomplete.
+      const [created] = await MrSampleIssuance.create([{ mrId, doctorId, productId, qty: qtyVal, unitCost: 0, date: visitDate }], { session });
 
-      // Also write to SampleConversion log (conversionStatus: 'pending') for unified
-      // tracking, feeding the Doctor/MR Sample ROI reports. This mirrors the
-      // pre-stabilization behavior, which was dropped in the transactional rewrite.
       const SampleConversion = require('../../models/SampleConversion');
-      const Doctor = require('../../models/Doctor');
-      const [mrObj, docObj] = await Promise.all([
-        req.body.mrName ? null : MedicalRepresentative.findOne({ _id: { $eq: mrId } }).session(session).lean(),
-        req.body.doctorName ? null : Doctor.findOne({ _id: { $eq: doctorId } }).session(session).lean(),
-      ]);
+      const mrObj = req.body.mrName ? null : await MedicalRepresentative.findOne({ _id: { $eq: mrId } }).session(session).lean();
       const mrName = req.body.mrName || (mrObj ? mrObj.name : 'Medical Rep');
-      const doctorName = req.body.doctorName || (docObj ? docObj.name : 'Doctor');
+      const doctorName = req.body.doctorName || doctor.name || 'Doctor';
       const productName = req.body.productName || (prod ? prod.name : 'Sample Product');
       await SampleConversion.create([{
         mrId, mrName, doctorId, doctorName, productId, productName,
         samplesQtyGiven: qtyVal,
-        givenDate: date ? new Date(date) : new Date(),
+        givenDate: visitDate,
         conversionStatus: 'pending'
       }], { session });
 
