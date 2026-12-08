@@ -138,7 +138,9 @@ describe('MR sample stock movement input integrity', () => {
     expect(result.allocations).toEqual([{
       productId: '507f1f77bcf86cd799439011',
       batchNo: 'BATCH-2026-001',
-      qty: 3
+      qty: 3,
+      unitCostPerBox: 0,
+      costStatus: 'missing'
     }]);
   });
 });
@@ -160,7 +162,7 @@ describe('MR batch-specific sample returns', () => {
   test('decrements only the specified batch and records returned stock in quarantine', async () => {
     const session = { id: 'transaction-session' };
     const expiryDate = new Date('2027-12-01T00:00:00Z');
-    MrSampleBag.findOneAndUpdate.mockResolvedValue({ expiryDate });
+    MrSampleBag.findOneAndUpdate.mockResolvedValue({ expiryDate, qty: 1, unitCostPerBox: 0, costStatus: 'missing', save: jest.fn().mockResolvedValue(undefined) });
     MrSampleReturn.create.mockImplementation(async ([data]) => [{ _id: 'return_1', ...data }]);
     const result = await returnSamplesFromMr({
       mrId: '507f1f77bcf86cd799439012',

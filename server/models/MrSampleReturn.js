@@ -26,6 +26,8 @@ const mrSampleReturnSchema = new mongoose.Schema({
     productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
     batchNo: { type: String, required: true, trim: true },
     qty: { type: Number, required: true, min: 1, validate: Number.isInteger },
+    unitCostPerBox: { type: Number, default: 0, min: 0 },
+    costStatus: { type: String, enum: ['verified', 'missing'], default: 'missing' },
     expiryDate: { type: Date, default: null },
     condition: { type: String, enum: ['sealed', 'damaged', 'expired', 'recalled', 'other'], required: true },
     notes: { type: String, default: '', trim: true, maxlength: 500 }

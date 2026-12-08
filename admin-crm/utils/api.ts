@@ -1297,6 +1297,14 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/inventory-entries`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('inventory-entry') }, body: JSON.stringify(data) });
     return res.json();
   }
+  async updateInventoryEntryMetadata(id: string, data: Pick<InventoryEntry, 'purchaseRate' | 'purchaseRateBasis'>): Promise<InventoryEntry> {
+    const res = await this.request(`${API_BASE}/inventory-entries/${id}`, {
+      method: 'PATCH',
+      headers: { 'Idempotency-Key': createMutationKey(`inventory-cost-${id}`) },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  }
   async getStockLedger(productId: string, warehouseId?: string, packing?: number, vendorId?: string, startDate?: string, endDate?: string): Promise<StockLedger[]> {
     let url = `${API_BASE}/inventory-entries/ledger/${productId}?`;
     const params = new URLSearchParams();
