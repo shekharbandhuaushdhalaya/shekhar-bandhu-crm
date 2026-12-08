@@ -254,6 +254,7 @@ export type InventoryEntry = {
   vendorName: string;
   qtyBoxes: number;
   purchaseRate?: number;
+  purchaseRateBasis?: 'unknown' | 'per_box' | 'per_piece';
   updatedAt: string;
   packing: number;
   batchNo?: string;
