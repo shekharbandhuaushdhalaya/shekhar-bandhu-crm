@@ -44,6 +44,15 @@ test('MR removal confirmation accurately describes history-preserving deactivati
   assert.doesNotMatch(source, /permanently delete this representative/);
 });
 
+test('MR dashboard distinguishes order enquiries from invoiced sales and does not invent ROI', () => {
+  const source = read('app/medicalreps.tsx');
+  assert.match(source, /Order enquiries/);
+  assert.match(source, /Net invoiced sales/);
+  assert.match(source, /ROI unavailable — cost policy incomplete/);
+  assert.match(source, /Not configured/);
+  assert.doesNotMatch(source, /const roi = m\.expenses > 0/);
+});
+
 test('campaign list and social-account requests are invalidated when their effects clean up', () => {
   const source = read('app/campaigns.tsx');
   assert.match(source, /socialAccountsRequestRef\.current \+= 1/);
