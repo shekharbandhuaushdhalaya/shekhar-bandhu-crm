@@ -30,7 +30,7 @@ export default function MedicalRepsScreen() {
   const { showToast } = useToast();
   const { confirm } = useConfirm();
   const { user } = useAuth();
-  const isOrgAdmin = ['admin', 'owner'].includes(String(user?.role || '').toLowerCase());
+  const isOrgAdmin = ['admin', 'owner'].includes(String(user?.firmRole || user?.role || '').toLowerCase());
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
