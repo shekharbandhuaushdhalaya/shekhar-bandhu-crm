@@ -25,6 +25,7 @@ const PERMISSIONS = {
   rbac:          ['manage'],
   stockmovement: ['view', 'create', 'edit', 'delete'],
   pricing:       ['view', 'edit', 'delete'],
+  commission:    ['view', 'manage', 'approve'],
 };
 
 const ALL_PERMISSIONS = [];

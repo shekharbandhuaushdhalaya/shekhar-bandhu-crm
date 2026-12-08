@@ -2,6 +2,7 @@ const express = require('express');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
 const MrVisit = require('../../models/MrVisit');
 const Doctor = require('../../models/Doctor');
+const CommissionRule = require('../../models/CommissionRule');
 const { authorize } = require('../../middleware/authorize');
 const {
   requireMrOrganizationScope,
@@ -184,5 +185,115 @@ router.get('/leaderboard', authorize('mr:view'), requireMrOrganizationScope(), a
     sendInternalError(err, req, res);
   }
 });
+
+
+function policyActor(req) {
+  const id = req.user?._id || req.user?.id;
+  const name = String(req.user?.name || req.user?.email || '').trim();
+  if (!id || !/^[a-f0-9]{24}$/i.test(String(id)) || !name) return null;
+  return { id, name };
+}
+
+function parseCommissionPolicy(body = {}) {
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const appliesTo = body.appliesTo || 'mr';
+  const basis = body.basis || 'net_sales';
+  const validFrom = new Date(body.validFrom);
+  const validUntil = body.validUntil ? new Date(body.validUntil) : null;
+  const percent = Number(body.percent);
+  const slabs = Array.isArray(body.slabs) ? body.slabs : [];
+  if (!name || name.length > 120 || !['mr', 'salesperson', 'all'].includes(appliesTo) ||
+      !['net_sales', 'collections'].includes(basis) ||
+      !Number.isFinite(validFrom.getTime()) ||
+      (validUntil && (!Number.isFinite(validUntil.getTime()) || validUntil <= validFrom))) return null;
+  if (appliesTo !== 'all' && !/^[a-f0-9]{24}$/i.test(String(body.personId || ''))) return null;
+  if (slabs.length) {
+    let previousMax = -1;
+    for (const slab of slabs) {
+      const min = Number(slab.min);
+      const max = slab.max === null || slab.max === '' || slab.max === undefined ? null : Number(slab.max);
+      const rate = Number(slab.percent);
+      if (!Number.isFinite(min) || min < 0 || (max !== null && (!Number.isFinite(max) || max <= min)) ||
+          !Number.isFinite(rate) || rate < 0 || rate > 100 || min < previousMax) return null;
+      previousMax = max === null ? Number.POSITIVE_INFINITY : max;
+    }
+  } else if (!Number.isFinite(percent) || percent < 0 || percent > 100) return null;
+  return {
+    name, appliesTo, personId: appliesTo === 'all' ? null : body.personId,
+    productId: body.productId || null, customerId: body.customerId || null,
+    basis, percent: slabs.length ? 0 : percent, slabs, validFrom, validUntil
+  };
+}
+
+// Immutable policy versions: creation is a proposal; a different authorised reviewer must approve it.
+router.get('/commission-policies', authorize('commission:view'), async (req, res) => {
+  try {
+    const policies = await CommissionRule.find({}).sort({ createdAt: -1 }).limit(200).lean();
+    res.json({ policies });
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
+router.post('/commission-policies', authorize('commission:manage'), async (req, res) => {
+  try {
+    const actor = policyActor(req);
+    const policy = parseCommissionPolicy(req.body);
+    if (!actor) return res.status(403).json({ error: 'Authenticated policy creator identity is required' });
+    if (!policy) return res.status(400).json({ error: 'Invalid commission policy; check scope, effective dates, basis and percentage/slabs', code: 'INVALID_COMMISSION_POLICY' });
+    const created = await CommissionRule.create({
+      ...policy, active: false, approvalStatus: 'pending_approval',
+      createdByUserId: actor.id, createdByName: actor.name, submittedAt: new Date()
+    });
+    res.status(201).json({ policy: created, message: 'Policy submitted for independent approval; it is not active or payable yet' });
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
+router.post('/commission-policies/:id/approve', authorize('commission:approve'), async (req, res) => {
+  try {
+    const actor = policyActor(req);
+    if (!actor) return res.status(403).json({ error: 'Authenticated policy approver identity is required' });
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(400).json({ error: 'Invalid policy identifier' });
+    const policy = await CommissionRule.findById(req.params.id);
+    if (!policy) return res.status(404).json({ error: 'Commission policy not found' });
+    if (policy.approvalStatus !== 'pending_approval') return res.status(409).json({ error: 'Only pending commission policies can be approved' });
+    if (String(policy.createdByUserId) === String(actor.id)) return res.status(403).json({ error: 'Policy creator cannot approve their own policy', code: 'COMMISSION_POLICY_MAKER_CHECKER_REQUIRED' });
+    const proposedStart = new Date(policy.validFrom);
+    const proposedEnd = policy.validUntil ? new Date(policy.validUntil) : new Date('9999-12-31T23:59:59.999Z');
+    const existing = await CommissionRule.find({
+      _id: { $ne: policy._id }, approvalStatus: 'approved', active: true,
+      appliesTo: policy.appliesTo, personId: policy.personId || null,
+      productId: policy.productId || null, customerId: policy.customerId || null
+    }).lean();
+    const overlaps = existing.some(item => {
+      const start = new Date(item.validFrom);
+      const end = item.validUntil ? new Date(item.validUntil) : new Date('9999-12-31T23:59:59.999Z');
+      return proposedStart <= end && start <= proposedEnd;
+    });
+    if (overlaps) return res.status(409).json({ error: 'An approved policy already covers part of this scope and effective period; supersede or end-date it first', code: 'COMMISSION_POLICY_EFFECTIVE_DATE_OVERLAP' });
+    const approved = await CommissionRule.findOneAndUpdate(
+      { _id: policy._id, approvalStatus: 'pending_approval', createdByUserId: { $ne: actor.id } },
+      { $set: { approvalStatus: 'approved', active: true, approvedByUserId: actor.id, approvedByName: actor.name, approvedAt: new Date() } },
+      { new: true, runValidators: true }
+    );
+    if (!approved) return res.status(409).json({ error: 'Commission policy changed while being approved; refresh and retry' });
+    res.json({ policy: approved, message: 'Commission policy approved and effective only within its configured dates' });
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
+router.post('/commission-policies/:id/reject', authorize('commission:approve'), async (req, res) => {
+  try {
+    const actor = policyActor(req);
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+    if (!actor) return res.status(403).json({ error: 'Authenticated policy reviewer identity is required' });
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id) || reason.length < 10 || reason.length > 1000) return res.status(400).json({ error: 'A valid policy identifier and substantive rejection reason are required' });
+    const rejected = await CommissionRule.findOneAndUpdate(
+      { _id: req.params.id, approvalStatus: 'pending_approval', createdByUserId: { $ne: actor.id } },
+      { $set: { approvalStatus: 'rejected', active: false, rejectedByUserId: actor.id, rejectedByName: actor.name, rejectedAt: new Date(), rejectionReason: reason } },
+      { new: true, runValidators: true }
+    );
+    if (!rejected) return res.status(409).json({ error: 'Pending policy not found or reviewer is not independent of its creator' });
+    res.json({ policy: rejected, message: 'Commission policy rejected and kept inactive' });
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
 
 module.exports = router;

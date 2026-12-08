@@ -1,3 +1,11 @@
+## 2026-12-08 — Phase 1: commission policy approval governance
+
+- Added commission policy view/manage/approve permissions.
+- Commission rules now retain pending/approved/rejected lifecycle, maker-checker identities and timestamps.
+- Added firm-scoped API endpoints for policy listing, proposal, independent approval and rejection.
+- Prevented self-approval, invalid rates/slabs and overlapping approved effective periods; policies remain inactive until approval.
+- Added regression tests. Commission payout remains unavailable until approved policy semantics and finance reconciliation are connected.
+
 ## 2026-12-08 — Phase 1: accepted-stock supplier returns
 
 - GRN items retain the exact inventory-entry or raw-material-entry ID created by the receipt.

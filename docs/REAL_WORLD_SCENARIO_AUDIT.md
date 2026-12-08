@@ -384,3 +384,10 @@ A scenario is complete only when:
 **Change made on `project/production-readiness`:** GRN lines now persist the exact source inventory entry. Supplier returns identify whether the quantity is rejected (not inwarded) or accepted stock. Accepted-stock dispatch revalidates source QC, expiry, recall/market-release and available quantity, then atomically decrements the exact source entry and product balance (or raw-material entry), posts the corresponding OUT ledger movement and records dispatch evidence. The rejected-quantity path remains non-stock-moving.
 
 **Verification:** Regression coverage checks accepted finished-goods and raw-material dispatch, reservation protection and exact stock-ledger movement. Full CI passed; staging supplier-handover rehearsal remains an acceptance check.
+
+
+## Phase 1 — RWA-016: effective-dated commission policy governance
+
+**Change implemented:** The existing commission-rule record now supports an immutable approval lifecycle: draft/pending approval, approved, rejected and superseded. New API endpoints let users with explicit commission permissions list, submit, independently approve and reject policies. Proposals are inactive until approval; creator self-approval is blocked; invalid effective periods, invalid percentage/slab definitions and overlapping approved policies for the same scope are rejected. Policy creation records creator/submission evidence; approval/rejection records reviewer identity, timestamp and decision evidence.
+
+**Important financial boundary:** This establishes controlled policy configuration, not an automatic commission payable. Existing reporting continues to show commission as unavailable until the policy calculation, collection-basis source, payroll/finance reconciliation and owner-approved policy values are connected and tested. No rate or target is invented. Finance/business owners must still supply the actual rates, thresholds, scope and effective dates and complete staging signoff.
