@@ -619,7 +619,7 @@ router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(M
           status: { $ne: 'cancelled' },
           $or: [
             ...(doctorId ? [{ doctorId: { $eq: currentVisit.doctorId } }] : []),
-            ...(doctorName ? [{ doctorName: { $eq: currentVisit.doctorName } }] : [])
+            ...(doctorName ? [{ doctorName: { $regex: new RegExp('^' + escapeRegex(String(currentVisit.doctorName).trim()) + '$', 'i') } }] : [])
           ]
         }).session(session);
         if (!otherVisit) {
@@ -1383,6 +1383,9 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), requireMrOrganizati
       .lean();
     res.json(expenses);
   } catch (err) {
+    if (['VISIT_ALREADY_CANCELLED', 'SAMPLE_RETURN_REQUIRED'].includes(err.code)) {
+      return res.status(409).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
@@ -1556,65 +1559,89 @@ router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScop
 
 // ─── MR P&L / ROI Dashboard ───
 
-// GET /api/medical-reps/roi-dashboard — Compute per-MR / territory profitability
-// GET /api/medical-reps/:id/sample-roi — MR-level aggregate Sample ROI across assigned doctors
-// NOTE: this route existed in the pre-stabilization codebase and was dropped
-// during the medicalReps.js sample-bag consolidation with no replacement
-// (the similarly-named /roi-dashboard below computes a different metric via
-// calculateMRProfitability). Restored as-is; worth confirming with the
-// product owner whether /roi-dashboard was meant to supersede it.
+// GET /api/medical-reps/roi-dashboard — reports invoice-backed sales and cost-basis completeness.
+// GET /api/medical-reps/:id/sample-roi — reports MR-attributed doctor invoices and recorded sample costs.
+// ROI remains null until sample-to-invoice attribution policy is explicitly approved.
 router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(MedicalRepresentative, 'id', 'Medical representative', '_id'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
+    const CreditNote = require('../../models/CreditNote');
     const MrSampleIssuance = require('../../models/MrSampleIssuance');
     const SampleConversion = require('../../models/SampleConversion');
     const Doctor = require('../../models/Doctor');
-
     const mrId = req.params.id;
     const mr = await MedicalRepresentative.findById(mrId).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    const doctors = await Doctor.find({ assignedMrId: mrId }).lean();
-    const docIds = doctors.map(d => d._id);
-    const docNames = doctors.map(d => d.name.trim());
-
-    const [issuances, conversions, invoices] = await Promise.all([
-      MrSampleIssuance.find({ mrId }).lean(),
-      SampleConversion.find({ mrId }).lean(),
-      Invoice.find({
-        $or: [
-          { prescribingDoctorId: { $in: docIds } },
-          { doctorName: { $in: docNames } }
-        ]
-      }).lean()
+    const doctors = await Doctor.find({ assignedMrId: { $eq: mrId } }).lean();
+    const docIds = doctors.map(doctor => doctor._id);
+    const docNames = doctors.map(doctor => String(doctor.name || '').trim()).filter(Boolean);
+    const doctorInvoiceMatch = [
+      ...(docIds.length ? [{ prescribingDoctorId: { $in: docIds } }] : []),
+      ...(docNames.length ? [{ doctorName: { $in: docNames } }] : [])
+    ];
+    const invoiceQuery = doctorInvoiceMatch.length
+      ? Invoice.find({
+          type: 'sale',
+          isFinalized: true,
+          status: { $nin: ['draft', 'cancelled', 'void'] },
+          $and: [
+            { $or: [{ mrId: { $eq: mrId } }, { assignedMrId: { $eq: mrId } }] },
+            { $or: doctorInvoiceMatch }
+          ]
+        }).select('_id amount').lean()
+      : Promise.resolve([]);
+    const [issuances, conversions, visitHandovers, invoices] = await Promise.all([
+      MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
+      SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
+      MrVisit.find({
+        mrId: { $eq: mrId },
+        sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }
+      }).select('_id').lean(),
+      invoiceQuery
     ]);
 
-    const totalSampleCost = issuances.reduce((sum, iss) => sum + ((iss.qty || 0) * (iss.unitCost || 0)), 0);
-
-    const convertedRecords = conversions.filter(c => c.conversionStatus === 'converted');
-    const pendingRecords = conversions.filter(c => c.conversionStatus === 'pending');
-
-    const convertedRevenue = convertedRecords.reduce((sum, c) => sum + (c.prescriptionOrderAmount || 0), 0);
-    const estimatedInvoiceRevenue = invoices.reduce((sum, inv) => sum + (inv.amount || 0), 0);
-
-    let totalRxRevenue = 0;
-    if (convertedRecords.length > 0) {
-      totalRxRevenue = convertedRevenue + (pendingRecords.length > 0 ? estimatedInvoiceRevenue : 0);
-    } else {
-      totalRxRevenue = estimatedInvoiceRevenue;
-    }
-
-    const roiRatio = totalSampleCost > 0 ? Number((totalRxRevenue / totalSampleCost).toFixed(2)) : 0;
+    const invoiceIds = invoices.map(invoice => invoice._id);
+    const creditNotes = invoiceIds.length
+      ? await CreditNote.find({
+          type: 'credit_note',
+          partyType: 'Customer',
+          status: 'finalized',
+          invoiceId: { $in: invoiceIds }
+        }).select('totalAmount').lean()
+      : [];
+    const grossInvoicedSales = invoices.reduce((sum, invoice) => sum + Number(invoice.amount || 0), 0);
+    const creditNoteValue = creditNotes.reduce((sum, note) => sum + Number(note.totalAmount || 0), 0);
+    const netInvoicedSales = Number((grossInvoicedSales - creditNoteValue).toFixed(2));
+    const convertedRecords = conversions.filter(conversion => conversion.conversionStatus === 'converted');
+    const pendingRecords = conversions.filter(conversion => conversion.conversionStatus === 'pending');
+    const reportedConversionValue = convertedRecords.reduce((sum, conversion) =>
+      sum + Number(conversion.prescriptionOrderAmount || 0), 0);
+    const hasUncostedIssuances = issuances.some(issuance => !(Number(issuance.unitCost) > 0));
+    const hasUncostedConversions = conversions.length > 0 && issuances.length === 0;
+    const sampleCostComplete = visitHandovers.length === 0 && !hasUncostedIssuances && !hasUncostedConversions;
+    const totalSampleCost = sampleCostComplete
+      ? Number(issuances.reduce((sum, issuance) => sum + (Number(issuance.qty || 0) * Number(issuance.unitCost || 0)), 0).toFixed(2))
+      : null;
 
     res.json({
       mrId,
       mrName: mr.name,
       doctorCount: doctors.length,
-      totalSampleCost: Number(totalSampleCost.toFixed(2)),
-      totalRxRevenue: Number(totalRxRevenue.toFixed(2)),
-      roiRatio,
+      totalSampleCost,
+      sampleCostComplete,
+      sampleIssuanceCount: issuances.length,
+      sampleVisitHandoverCount: visitHandovers.length,
+      reportedConversionValue: Number(reportedConversionValue.toFixed(2)),
+      convertedRecordsCount: convertedRecords.length,
+      pendingRecordsCount: pendingRecords.length,
+      grossInvoicedSales: Number(grossInvoicedSales.toFixed(2)),
+      creditNoteValue: Number(creditNoteValue.toFixed(2)),
+      netInvoicedSales,
       invoiceCount: invoices.length,
-      sampleIssuanceCount: issuances.length
+      totalRxRevenue: null,
+      roiRatio: null,
+      roiStatus: 'sample_attribution_policy_not_configured'
     });
   } catch (err) {
     sendInternalError(err, req, res);
@@ -1634,92 +1661,30 @@ router.get('/roi-dashboard', authorize('mr:view'), requireMrQueryScope('mrId', {
 // GET /api/medical-reps/analytics/leaderboard — Rank MRs by total doctor visits, sales volume, and calls
 router.get('/analytics/leaderboard', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
-    const mrs = await MedicalRepresentative.find({ status: 'active' }).lean();
-    const Invoice = require('../../models/Invoice');
-    const MrVisit = require('../../models/MrVisit');
-
-    const leaderboard = [];
-
-    for (const mr of mrs) {
-      const visitsCount = await MrVisit.countDocuments({ mrId: mr._id });
-      const salesInvoices = await Invoice.find({
-        type: 'sale',
-        isFinalized: true,
-        $or: [{ mrId: mr._id }, { assignedMrId: mr._id }]
-      }).select('nettTotal amount').lean();
-
-      const totalSalesVolume = salesInvoices.reduce((sum, inv) => sum + (inv.nettTotal || inv.amount || 0), 0);
-
-      leaderboard.push({
-        mrId: mr._id,
-        name: mr.name,
-        code: mr.code || 'N/A',
-        headquarter: mr.headquarter || '',
-        totalVisits: visitsCount,
-        totalSalesVolume,
-        salesInvoicesCount: salesInvoices.length
-      });
-    }
-
-    leaderboard.sort((a, b) => b.totalSalesVolume - a.totalSalesVolume || b.totalVisits - a.totalVisits);
-
-    const rankedLeaderboard = leaderboard.map((item, index) => ({
+    const result = await calculateMRLeaderboard(req.query.month, req.query.year);
+    const leaderboard = result.leaderboard.map((item, index) => ({
       rank: index + 1,
-      ...item
+      mrId: item.mrId,
+      name: item.name,
+      code: item.code || 'N/A',
+      headquarter: item.territory || '',
+      totalVisits: item.totalVisits,
+      totalSalesVolume: item.totalOrderValue,
+      orderEnquiryValue: item.orderEnquiryValue,
+      creditNoteValue: item.creditNoteValue || 0,
+      salesInvoicesCount: item.invoiceCount || 0,
+      geofenceCompliancePct: item.geofenceCompliancePct,
+      targetAmount: item.monthlyTarget,
+      achievementPercent: item.targetAchievementPct,
+      commissionStatus: 'policy_not_configured',
+      salesMetric: 'net_invoiced_sales',
+      performanceScore: item.performanceScore
     }));
-
-    res.json(rankedLeaderboard);
+    res.json(leaderboard);
   } catch (err) {
     sendInternalError(err, req, res);
   }
-});
-
-// POST /api/medical-reps/visits/check-in — Geo-tagged check-in for MR visit
-router.post('/visits/check-in', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, async (req, res) => {
-  try {
-    const { mrId, doctorName, latitude, longitude, photo } = req.body;
-    if (!mrId || !doctorName) return res.status(400).json({ error: 'mrId and doctorName are required' });
-
-    const visit = await MrVisit.create({
-      mrId,
-      doctorName,
-      date: new Date(),
-      latitude: latitude ? Number(latitude) : null,
-      longitude: longitude ? Number(longitude) : null,
-      checkIn: { time: new Date(), photo: photo || '' },
-      status: 'checked_in'
-    });
-
-    if (req.io) req.io.emit('medrep_updated', { type: 'check_in', id: visit._id });
-    res.status(201).json(visit);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-// POST /api/medical-reps/visits/:id/check-out — Geo-tagged check-out for MR visit
-router.post('/visits/:id/check-out', authorize('mr:edit'), requireMrRecordScope(MrVisit, 'id', 'Visit'), idempotency, async (req, res) => {
-  try {
-    const { photo, feedback, orderTaken, orderAmount } = req.body;
-    const visit = await MrVisit.findById(req.params.id);
-    if (!visit) return res.status(404).json({ error: 'MR Visit record not found' });
-
-    visit.checkOut = { time: new Date(), photo: photo || '' };
-    visit.status = 'checked_out';
-    if (feedback) visit.feedback = feedback;
-    if (orderTaken !== undefined) visit.orderTaken = Boolean(orderTaken);
-    if (orderAmount !== undefined) visit.orderAmount = Number(orderAmount);
-
-    await visit.save();
-    if (req.io) req.io.emit('medrep_updated', { type: 'check_out', id: visit._id });
-    res.json(visit);
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
-
-// GET /api/medical-reps/analytics/territory-heatmap — Territory coverage density & visit heatmap
-router.get('/analytics/territory-heatmap', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
+});router.get('/analytics/territory-heatmap', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
     const visits = await MrVisit.find({ status: { $in: ['checked_in', 'checked_out'] } }).lean();
 
@@ -1850,7 +1815,8 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
     // 2. Actual Visits Logged
     const actualVisitsCount = await MrVisit.countDocuments({
       mrId,
-      date: { $gte: startOfMonth, $lte: endOfMonth }
+      date: { $gte: startOfMonth, $lte: endOfMonth },
+      status: { $ne: 'cancelled' }
     });
 
     const adherencePercentage = totalPlannedVisits > 0
@@ -1887,7 +1853,11 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
       sampleToConversionRatio,
       totalSamplesGiven,
       convertedCount,
-      incentivePayout
+      targetAmount: incCalc.targetAmount,
+      actualAchievedAmount: incCalc.actualAchievedAmount,
+      achievementPercent: incCalc.achievementPercent,
+      incentivePayout,
+      commissionStatus: incCalc.commissionStatus || 'policy_not_configured'
     });
   } catch (err) {
     sendInternalError(err, req, res);
@@ -2023,7 +1993,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     const log = await MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
-    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
+    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean();
 
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const dayOfWeekStr = dayNames[targetDate.getDay()];
