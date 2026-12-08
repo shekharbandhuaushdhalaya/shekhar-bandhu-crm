@@ -39,7 +39,7 @@ export default function ApprovalCentreScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader title="Approval Centre" subtitle="One starting point for controlled reviews across business workspaces." />
+      <PageHeader title="Approval Centre" showTitle subtitle="One starting point for controlled reviews across business workspaces." />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.notice}>
           <Ionicons name="information-circle-outline" size={19} color={colors.primary} />
@@ -87,7 +87,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' },
   queueDescription: { ...Typography.caption, color: colors.text.secondary, lineHeight: 18 },
   empty: { alignItems: 'center', gap: 8, padding: 28, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
-  emptyTitle: { ...Typography.bodyMd, color: colors.text.primary, fontWeight: '800' },
+  emptyTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' },
   emptyText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
   footer: { ...Typography.caption, color: colors.text.muted, lineHeight: 18 },
 });
