@@ -68,16 +68,23 @@ describe('Module 1: AI & Intelligent Field Operations', () => {
 
   describe('POST /api/medical-reps/visits/:visitId/send-summary-whatsapp', () => {
     test('dispatches post-visit e-brochure & sample handover receipt message', async () => {
-      MrVisit.findById.mockResolvedValue({
-        _id: 'v101',
+      const visitId = '507f1f77bcf86cd799439101';
+      const visit = {
+        _id: visitId,
         mrId: '507f1f77bcf86cd799439011',
         doctorName: 'Dr. Verma',
         mrName: 'Vikram Singh',
         samplesGiven: [{ productName: 'Abhayarishta', qty: 2 }],
-      });
+      };
+      const visitQuery = {
+        select() { return this; },
+        lean: jest.fn().mockResolvedValue({ mrId: visit.mrId }),
+        then(resolve, reject) { return Promise.resolve(visit).then(resolve, reject); }
+      };
+      MrVisit.findById.mockReturnValue(visitQuery);
 
       const res = await request(app)
-        .post('/api/medical-reps/visits/v101/send-summary-whatsapp')
+        .post('/api/medical-reps/visits/' + visitId + '/send-summary-whatsapp')
         .send({ doctorPhone: '9876543210' });
 
       expect(res.status).toBe(200);
