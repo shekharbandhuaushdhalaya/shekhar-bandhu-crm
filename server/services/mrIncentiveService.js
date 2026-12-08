@@ -11,7 +11,8 @@ function calculateCommissionSlabPercent() {
 async function calculateMrIncentive(mrId, year, month) {
   const targetMonth = Number.parseInt(month, 10);
   const targetYear = Number.parseInt(year, 10);
-  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
+  const mrIdString = mrId && typeof mrId.toString === 'function' ? mrId.toString() : '';
+  if (!/^[a-fA-F0-9]{24}$/.test(mrIdString) ||
       !Number.isInteger(targetMonth) || targetMonth < 1 || targetMonth > 12 ||
       !Number.isInteger(targetYear) || targetYear < 2000 || targetYear > 2199) {
     throw new Error('Valid MR identifier, month and year are required');
@@ -19,15 +20,15 @@ async function calculateMrIncentive(mrId, year, month) {
 
   const startDate = new Date(targetYear, targetMonth - 1, 1, 0, 0, 0, 0);
   const endDate = new Date(targetYear, targetMonth, 0, 23, 59, 59, 999);
-  const mr = await MedicalRepresentative.findById(mrId).lean();
+  const mr = await MedicalRepresentative.findById(mrIdString).lean();
   if (!mr) return null;
 
   const salesByMr = await getMRInvoicedSalesSummary({
-    mrIds: [mrId],
+    mrIds: [mrIdString],
     startDate,
     endDate
   });
-  const sales = salesByMr.get(String(mrId)) || {
+  const sales = salesByMr.get(mrIdString) || {
     grossInvoicedSales: 0,
     creditNoteValue: 0,
     netInvoicedSales: 0,
