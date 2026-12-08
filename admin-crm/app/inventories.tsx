@@ -20,6 +20,7 @@ import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { WorkspaceButton } from '../components/WorkspaceButton';
+import { FormField } from '../components/FormField';
 
 
 // Helper to format strings to Upper Camel Case (Title Case)
@@ -1013,7 +1014,7 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
             <View style={{ marginVertical: Spacing.sm }}>
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
               <FormField label="Purchase rate" required>
-                <AppTextInput
+                <TextInput
                   style={styles.formInput}
                   value={purchaseRate}
                   onChangeText={setPurchaseRate}
@@ -1690,6 +1691,8 @@ export default function InventoriesScreen() {
           qtyBoxes: number;
           warehouses: { warehouseId: string; warehouseName: string; qtyBoxes: number }[];
           _id: string;
+          purchaseRate?: number;
+          purchaseRateBasis?: 'unknown' | 'per_box' | 'per_piece';
           batchNo?: string;
           mfgDate?: string;
           expiryDate?: string;
