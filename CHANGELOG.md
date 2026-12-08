@@ -1,3 +1,9 @@
+## 2026-12-08 — Workspace navigation overflow controls
+
+- Added accessible left/right arrow controls to shared workspace tab strips when the pill list exceeds the viewport.
+- Arrow actions scroll the tab strip by a viewport-relative page; controls appear/disappear at the relevant scroll boundaries.
+- Added regression assertions for the controls and scroll behavior.
+
 ## 2026-12-08 — Public batch verification requires a valid expiry date\n\n- Public QR scans now fail closed with `EXPIRY_UNKNOWN` when a batch has no valid recorded expiry date; a QC-approved and released batch is not presented as verified without this consumer-critical field.\n- Added regression coverage for missing expiry while preserving recalled, revoked and expired status precedence.\n- Physical label inspection, legacy data reconciliation and manufacturer UAT remain required.\n\n## 2026-12-08 — Sales fulfillment and collection reconciliation view
 
 - Added a bounded read-only finance report correlating finalized sales invoices with direct- and challan-linked dispatch/delivery records, posted returns and QC disposition, finalized customer credit notes, and active payment allocations.
