@@ -2065,6 +2065,9 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
     if (!isOrgAdmin && permittedTerritories.length && (!permittedTerritories.includes(mr.territory || '') || !permittedTerritories.includes(assignmentTerritory))) {
       return res.status(403).json({ error: 'MR or requested doctor assignment territory is outside your configured management scope' });
     }
+    if (!isOrgAdmin && !permittedTerritories.length && areaName !== undefined && assignmentTerritory !== (mr.territory || '')) {
+      return res.status(403).json({ error: 'An administrator must assign territory scope before changing a doctor assignment territory' });
+    }
     const ids = [...new Set(doctorIds.map(String))];
     if (ids.some(id => !/^[a-fA-F0-9]{24}$/.test(id))) return res.status(400).json({ error: 'One or more doctor identifiers are invalid' });
     const doctorObjectIds = ids.map(id => new mongoose.Types.ObjectId(id));
