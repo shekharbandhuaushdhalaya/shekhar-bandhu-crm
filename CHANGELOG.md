@@ -197,3 +197,8 @@ All notable changes to this project are documented here. This project uses the K
 - Added regression tests for MFA TOTP timing-safe comparison (including all three permitted time steps), print HTML escaping and signature image URL allowlisting, and password-reset expiry, failed-attempt increments, maximum-attempt handling, successful completion, session revocation and replay rejection.
 - Extracted the credit/debit-note print HTML escaping and signature image allowlist into a focused utility with direct tests.
 - Completed Phase 2 on `10b3fb6c68473a22e0e17714016a9402e0ad3575`. GitHub Actions runs `47857014638` (project quality), `47857014940` (CodeQL), and `47857014561` (dependency and secret security) all passed: backend ESLint/Jest (204 suites, 1,059 tests), frontend TypeScript/tests/web export, CodeQL zero-open-alert enforcement, both npm audits and Gitleaks.
+
+
+### MR finance correctness
+- Prevented MR invoiced-sales KPIs from mixing foreign-currency invoices and credit notes into INR totals; retained per-currency breakdowns without inventing exchange-rate conversions.
+- Added regression coverage for mixed-currency MR sales and credit-note attribution.
