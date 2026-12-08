@@ -247,3 +247,14 @@ A scenario is complete only when:
 **Regression coverage added:** Tests cover partial dispatch, partial delivery, approved versus pending/damaged returns, credit notes, payment-allocation variance, missing dispatch batch references, invalid date/pagination, empty results and unconfirmed foreign-currency comparison.
 
 **Limitations:** The report is an exception-finding aid, not an accounting subledger or an automatic reconciliation engine. Unit/box conversions must be confirmed where source documents differ, and finance/warehouse operators must investigate and post any correction through the existing controlled workflows. Staging data reconciliation and owner UAT remain required.
+
+
+### RWA-017 — MR invoiced sales could mix currencies in one KPI
+
+**Risk:** MR performance summaries aggregated invoice and credit-note numeric amounts without considering invoice currency. A foreign-currency sale could therefore be added to INR totals, overstating or understating sales and incentive metrics.
+
+**Change made:** MR sales attribution now selects invoice currency, keeps the existing numeric KPI fields explicitly INR-only, and provides a separate currency breakdown for each attributed MR. Finalized customer credit notes inherit the currency of their linked sale invoice; foreign-currency amounts are never converted using an assumed rate or mixed into INR totals.
+
+**Regression coverage added:** Mixed INR/USD invoices and linked credit notes remain in separate currency buckets while the INR KPI includes only INR invoice and credit-note amounts.
+
+**Limitations:** This is a currency-separation safeguard, not an FX accounting feature. Any converted reporting must use an approved rate source, rate date, rounding policy and audit trail.
