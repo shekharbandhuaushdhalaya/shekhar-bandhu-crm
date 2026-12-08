@@ -8,7 +8,7 @@ const SalesHierarchyNode = require('../models/SalesHierarchyNode');
 async function verifyMrAccess(req, targetMrId, MedicalRepresentative) {
   if (!req?.user || !targetMrId || !MedicalRepresentative) return false;
   const role = String(req.user.firmRole || req.user.role || '').toLowerCase();
-  if (['admin', 'manager', 'owner'].includes(role)) return true;
+  if (['admin', 'owner'].includes(role)) return true;
 
   const targetId = String(targetMrId);
   if (req.user.mrId !== undefined && req.user.mrId !== null && String(req.user.mrId) === targetId) {
