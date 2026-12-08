@@ -137,7 +137,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrRecordScope(Medica
       doctorCoveragePercent,
       totalVisitsCount: visits.length,
       sampleVisitsCount,
-      sampleConversionPercent,
+      sampleVisitRatePercent: sampleConversionPercent,
       targetAmount,
       actualAchievedSales: sales.netInvoicedSales,
       grossInvoicedSales: sales.grossInvoicedSales,
