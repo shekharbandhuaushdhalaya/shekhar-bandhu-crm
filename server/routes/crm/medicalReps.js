@@ -1383,6 +1383,9 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), requireMrOrganizati
       .lean();
     res.json(expenses);
   } catch (err) {
+    if (['VISIT_ALREADY_CANCELLED', 'SAMPLE_RETURN_REQUIRED'].includes(err.code)) {
+      return res.status(409).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
