@@ -264,7 +264,7 @@ A scenario is complete only when:
 
 **Risk:** MR field bags previously treated missing expiry dates as eligible for doctor handover, and recall screening matched only batch number. Unknown-expiry stock could therefore be distributed without verified shelf-life evidence, while a batch label reused by another product could cause an unrelated recall match.
 
-**Change made:** Sample consumption now requires an explicit expiry date on or after the current date. Missing-expiry legacy quantities are not eligible for issue and must be reconciled to their source warehouse lot. Recall screening now matches both product ID and batch number, within the tenant-scoped recall model, before any bag quantity is decremented.
+**Change made:** Both warehouse-to-MR sample allocation and MR-to-doctor consumption now require an explicit expiry date on or after the current date. Missing-expiry warehouse lots cannot be transferred into field bags, and missing-expiry legacy field-bag quantities cannot be handed to doctors; both require reconciliation to source-lot evidence. Recall screening now matches both product ID and batch number, within the tenant-scoped recall model, before any bag quantity is decremented.
 
 **Regression coverage added:** Tests assert that unknown-expiry stock is excluded from eligible field-bag queries and that recall lookup uses the exact product plus batch pair before stock mutation.
 
