@@ -34,7 +34,7 @@ function parseDoctorUpdate(body) {
     if (body[field] !== null && (typeof body[field] !== 'string' || Number.isNaN(Date.parse(body[field])))) return null;
     updates[field] = body[field] === null ? null : new Date(body[field]);
   }
-  for (const field of ['assignedMrId', 'linkedContactId', 'linkedCustomerId']) {
+  for (const field of ['linkedContactId', 'linkedCustomerId']) {
     if (body[field] === undefined) continue;
     if (body[field] === null || body[field] === '') updates[field] = null;
     else if (typeof body[field] !== 'string' || !/^[a-fA-F0-9]{24}$/.test(body[field])) return null;
@@ -154,7 +154,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
     if (search !== undefined && (typeof search !== 'string' || search.length > 100)) return res.status(400).json({ error: 'Search must be plain text of at most 100 characters' });
     if (category !== undefined && (typeof category !== 'string' || !['A', 'B', 'C', ''].includes(category))) return res.status(400).json({ error: 'Invalid doctor category' });
     if (assignedMrId !== undefined && (typeof assignedMrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(assignedMrId))) return res.status(400).json({ error: 'Invalid assigned MR identifier' });
-    const filter = {};
+    const filter = { approvalStatus: { $nin: ['pending', 'returned_for_correction', 'rejected'] }, isActive: { $ne: false } };
 
     if (category) filter.category = { $eq: category };
     if (assignedMrId) filter.assignedMrId = { $eq: new mongoose.Types.ObjectId(assignedMrId) };
@@ -315,7 +315,9 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
 // POST /api/doctors — Create doctor
 router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
   try {
-    const doctor = await Doctor.create(req.body);
+    const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+    if (!['admin', 'owner'].includes(role)) return res.status(403).json({ error: 'Doctors added by field staff must be submitted through the superior approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
+    const doctor = await Doctor.create({ ...req.body, approvalStatus: 'approved', isActive: true, approvedBy: req.user?.id, approvedAt: new Date() });
     res.status(201).json(doctor);
   } catch (err) {
     res.status(400).json({ error: err.message });
