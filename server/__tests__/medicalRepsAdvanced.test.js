@@ -9,11 +9,14 @@ const Invoice = require('../models/Invoice');
 const MrTourPlan = require('../models/MrTourPlan');
 const MrSampleBag = require('../models/MrSampleBag');
 const Doctor = require('../models/Doctor');
+const SalesHierarchyNode = require('../models/SalesHierarchyNode');
 const medicalRepsRouter = require('../routes/crm/medicalReps');
 
 jest.mock('../middleware/authorize', () => ({
   authorize: () => (req, res, next) => {
-    req.user = { id: 'usr1', name: 'Admin', role: 'admin' };
+    req.user = req.headers['x-test-manager'] === 'true'
+      ? { id: '507f1f77bcf86cd799439099', name: 'Area Manager', role: 'manager' }
+      : { id: '507f1f77bcf86cd799439011', name: 'Admin', role: 'admin' };
     next();
   }
 }));
@@ -43,8 +46,34 @@ describe('MR Advanced Suite Models & Performance Summary API', () => {
     await SalesTarget.deleteMany({});
     await Invoice.deleteMany({});
     await Doctor.deleteMany({});
+    await SalesHierarchyNode.deleteMany({});
   });
 
+
+  it('allows a manager to create an MR only inside their configured reporting and territory scope', async () => {
+    const managerId = new mongoose.Types.ObjectId('507f1f77bcf86cd799439099');
+    await SalesHierarchyNode.create({
+      userId: managerId, title: 'Area Manager', levelKey: 'area', levelOrder: 2,
+      territories: ['Lanka Varanasi']
+    });
+
+    const allowed = await request(app).post('/api/medical-reps')
+      .set('x-test-manager', 'true')
+      .send({ name: 'Scoped New MR', phone: '9876500095', email: 'scoped-new-mr@example.com', code: 'MR-SCOPE-01', territory: 'Lanka Varanasi' });
+    expect(allowed.status).toBe(201);
+    expect(String(allowed.body.reportingTo)).toBe(String(managerId));
+    expect(allowed.body.territories).toContain('Lanka Varanasi');
+
+    const outsideTerritory = await request(app).post('/api/medical-reps')
+      .set('x-test-manager', 'true')
+      .send({ name: 'Out of Scope MR', phone: '9876500096', email: 'out-of-scope-mr@example.com', code: 'MR-SCOPE-02', territory: 'Other Zone' });
+    expect(outsideTerritory.status).toBe(403);
+
+    const forgedReportingLine = await request(app).post('/api/medical-reps')
+      .set('x-test-manager', 'true')
+      .send({ name: 'Forged Reporting MR', phone: '9876500097', email: 'forged-reporting-mr@example.com', code: 'MR-SCOPE-03', territory: 'Lanka Varanasi', reportingTo: '507f1f77bcf86cd799439088' });
+    expect(forgedReportingLine.status).toBe(403);
+  });
 
   it('requires an auditable reason before a superior assigns doctors', async () => {
     const mr = await MedicalRepresentative.create({
