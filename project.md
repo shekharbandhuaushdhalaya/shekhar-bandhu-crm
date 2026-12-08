@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Status date:** 2026-12-08  
-**Current milestone:** Phase 1 real-world hardening in progress on `audit/production-readiness`; MR sample movements now enforce released batch/recall controls and preserve handover batch splits; BMR QR is issued after QC signoff while public verification remains gated on market release; latest CI revalidation pending
+**Current milestone:** Phase 1 real-world hardening in progress on `audit/production-readiness`; MR sample movements now enforce released batch/recall controls, preserve handover batch splits and route returns into quarantine; BMR QR is issued after QC signoff while public verification remains gated on market release; latest CI revalidation pending
 
 ## Project objective
 
@@ -28,7 +28,7 @@ A new end-to-end review is underway in [`docs/REAL_WORLD_SCENARIO_AUDIT.md`](doc
 
 ## Phase 1 implementation summary
 
-The latest MR hardening pass closes additional gaps: direct MR-to-doctor sample issuance reserves the doctor's monthly quota transactionally and does not trust caller-supplied or selling-price-derived sample cost; MR master detail/update/deactivation endpoints enforce self-scope; all sample movement lines and legacy stock balances require valid whole-unit quantities; only released, batch-identified stock can enter MR bags; recalled batches are blocked from doctor handover; and visit/issuance records retain the actual batch split. Configured zero quotas are respected. Regression tests cover these controls. Phase 1 is not yet marked complete because batch-aware MR sample returns/recalls, approved-expense reversals, source-batch cost propagation, operator resolution of ambiguous idempotent outcomes, broader sales-to-dispatch-to-collection reconciliation and staging/field UAT remain open.
+The latest MR hardening pass closes additional gaps: direct MR-to-doctor sample issuance reserves the doctor's monthly quota transactionally and does not trust caller-supplied or selling-price-derived sample cost; MR master detail/update/deactivation endpoints enforce self-scope; all sample movement lines and legacy stock balances require valid whole-unit quantities; only released, batch-identified stock can enter MR bags; recalled batches are blocked from doctor handover; visit/issuance records retain the actual batch split; and batch-specific returns are recorded in quarantine without being made saleable. Configured zero quotas are respected. Regression tests cover these controls. Phase 1 is not yet marked complete because batch-aware MR sample returns/recalls, approved-expense reversals, source-batch cost propagation, operator resolution of ambiguous idempotent outcomes, broader sales-to-dispatch-to-collection reconciliation and staging/field UAT remain open.
 
 
 ### Reliability and request lifecycle
