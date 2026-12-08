@@ -39,7 +39,7 @@ function suggestBankStatementMatches({ bankStatements = [], ledgerPayments = [],
   const paymentsByKey = new Map();
   for (const payment of ledgerPayments) {
     if (payment.status !== 'active' || !['receive', 'make'].includes(payment.type)) continue;
-    const key = payment.type + ':' + money(payment.amount);
+    const key = payment.type + ':' + Math.round(money(payment.amount) * 100);
     if (!paymentsByKey.has(key)) paymentsByKey.set(key, []);
     paymentsByKey.get(key).push(payment);
   }
@@ -62,7 +62,7 @@ function suggestBankStatementMatches({ bankStatements = [], ledgerPayments = [],
       continue;
     }
 
-    const possiblePayments = paymentsByKey.get(direction.type + ':' + direction.amount) || [];
+    const amountCents = Math.round(direction.amount * 100);\n    const possiblePayments = [-1, 0, 1].flatMap(offset =>\n      paymentsByKey.get(direction.type + ':' + (amountCents + offset)) || []\n    );
     const bankDate = new Date(statement.transactionDate);
     const dateIsValid = Number.isFinite(bankDate.getTime());
     const candidates = possiblePayments.filter(payment => {
