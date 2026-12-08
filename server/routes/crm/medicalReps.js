@@ -17,7 +17,7 @@ const MrAssignment = require('../../models/MrAssignment');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
-const { getHaversineDistanceInMeters, compileMRDailyCallReport, calculateMRLeaderboard, calculateTourPlanCompliance, calculateMRProfitability } = require('../../services/medicalRepService');
+const { getHaversineDistanceInMeters, getMRInvoicedSalesSummary, compileMRDailyCallReport, calculateMRLeaderboard, calculateTourPlanCompliance, calculateMRProfitability } = require('../../services/medicalRepService');
 const { safeEscapeRegex, sendWhatsAppNotification } = require('../../utils/whatsappService');
 const config = require('../../src/config');
 const { withTransaction } = require('../../utils/withTransaction');
@@ -1231,19 +1231,24 @@ router.get('/dashboard/summary', authorize('mr:view'), requireMrQueryScope('mrId
     const visitFilter = { mrId: { $in: mrIds }, ...dateFilter };
     const expenseFilter = { mrId: { $in: mrIds }, ...dateFilter };
 
-    const [visits, expenses, attendance] = await Promise.all([
+    const [visits, expenses, attendance, salesByMr] = await Promise.all([
       MrVisit.find({ ...visitFilter, status: { $ne: 'cancelled' } }).lean(),
       MrExpense.find({ ...expenseFilter, status: 'approved' }).lean(),
       MrDailyLog.find({ mrId: { $in: mrIds }, ...dateFilter }).lean(),
+      getMRInvoicedSalesSummary({
+        mrIds,
+        startDate: dateFilter.date?.$gte,
+        endDate: dateFilter.date?.$lte
+      })
     ]);
 
     const visitMap = {};
     visits.forEach(v => {
-      if (!visitMap[v.mrId]) visitMap[v.mrId] = { total: 0, orders: 0, orderValue: 0 };
+      if (!visitMap[v.mrId]) visitMap[v.mrId] = { total: 0, orders: 0, orderEnquiryValue: 0 };
       visitMap[v.mrId].total++;
       if (v.orderTaken) {
         visitMap[v.mrId].orders++;
-        visitMap[v.mrId].orderValue += (v.orderAmount || 0);
+        visitMap[v.mrId].orderEnquiryValue += Number(v.orderAmount || 0);
       }
     });
 
@@ -1260,29 +1265,41 @@ router.get('/dashboard/summary', authorize('mr:view'), requireMrQueryScope('mrId
       attendanceMap[a.mrId].totalDistance += (a.totalDistance || 0);
     });
 
-    const summary = mrs.map(m => ({
-      _id: m._id,
-      name: m.name,
-      code: m.code,
-      phone: m.phone,
-      photo: m.photo,
-      territory: m.territory,
-      monthlyTarget: m.monthlyTarget,
-      visits: visitMap[m._id]?.total || 0,
-      orders: visitMap[m._id]?.orders || 0,
-      orderValue: visitMap[m._id]?.orderValue || 0,
-      expenses: expenseMap[m._id] || 0,
-      daysWorked: attendanceMap[m._id]?.days || 0,
-      totalDistance: attendanceMap[m._id]?.totalDistance || 0,
-    }));
+    const summary = mrs.map(m => {
+      const sales = salesByMr.get(String(m._id)) || { grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0 };
+      return {
+        _id: m._id,
+        name: m.name,
+        code: m.code,
+        phone: m.phone,
+        photo: m.photo,
+        territory: m.territory,
+        monthlyTarget: Number(m.targetConfig?.sales || m.monthlyTarget || 0),
+        visits: visitMap[m._id]?.total || 0,
+        orders: visitMap[m._id]?.orders || 0,
+        orderEnquiryValue: visitMap[m._id]?.orderEnquiryValue || 0,
+        orderValue: sales.netInvoicedSales,
+        invoicedSales: sales.netInvoicedSales,
+        grossInvoicedSales: sales.grossInvoicedSales,
+        creditNoteValue: sales.creditNoteValue,
+        invoiceCount: sales.invoiceCount,
+        creditNoteCount: sales.creditNoteCount,
+        expenses: expenseMap[m._id] || 0,
+        daysWorked: attendanceMap[m._id]?.days || 0,
+        totalDistance: attendanceMap[m._id]?.totalDistance || 0,
+      };
+    });
 
     const totals = summary.reduce((acc, m) => ({
       visits: acc.visits + m.visits,
       orders: acc.orders + m.orders,
+      orderEnquiryValue: acc.orderEnquiryValue + m.orderEnquiryValue,
       orderValue: acc.orderValue + m.orderValue,
+      invoicedSales: acc.invoicedSales + m.invoicedSales,
+      creditNoteValue: acc.creditNoteValue + m.creditNoteValue,
       expenses: acc.expenses + m.expenses,
       distance: acc.distance + m.totalDistance,
-    }), { visits: 0, orders: 0, orderValue: 0, expenses: 0, distance: 0 });
+    }), { visits: 0, orders: 0, orderEnquiryValue: 0, orderValue: 0, invoicedSales: 0, creditNoteValue: 0, expenses: 0, distance: 0 });
 
     res.json({ mrs: summary, totals });
   } catch (err) {
