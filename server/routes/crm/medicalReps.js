@@ -1346,9 +1346,9 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
       });
       const consumed = await consumeSamplesFromMr({ mrId, sampleDetails: [{ productId, qty: qtyVal, batchNo }], session });
       const prod = await Product.findOne({ _id: { $eq: productId } }).session(session).lean();
-      // A field handover is not a cost source. Do not accept a caller-supplied
-      // cost or substitute the product's selling price/MRP for actual sample COGS.
-      // Until source-batch cost is carried through the MR bag, keep ROI incomplete.
+      // COGS is derived only from explicit source InventoryEntry purchase-rate basis
+      // carried through the MR field bag. Unknown legacy source costs remain unavailable;
+      // never substitute the product's selling price or MRP for actual sample COGS.
       const [created] = await recordMrSampleIssuances({
         mrId,
         doctorId,
