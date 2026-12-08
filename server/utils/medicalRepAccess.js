@@ -3,7 +3,7 @@ const SalesHierarchyNode = require('../models/SalesHierarchyNode');
 /**
  * A field user can access only their own MR record. A configured reporting
  * superior can access the MRs below them through the tenant-scoped hierarchy.
- * Admin/manager/owner retain organisation-wide access.
+ * Only firm admins and owners retain organisation-wide access.
  */
 async function verifyMrAccess(req, targetMrId, MedicalRepresentative) {
   if (!req?.user || !targetMrId || !MedicalRepresentative) return false;
