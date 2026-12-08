@@ -37,6 +37,9 @@ const mrVisitSchema = new mongoose.Schema({
   sampleAcknowledged: { type: Boolean, default: false },
   sampleAcknowledgedAt: { type: Date, default: null },
   status: { type: String, enum: ['planned', 'checked_in', 'checked_out', 'cancelled'], default: 'planned' },
+  cancelledAt: { type: Date, default: null },
+  cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  cancellationReason: { type: String, default: '' },
   notes: { type: String, default: '' }
 }, { timestamps: true });
 
