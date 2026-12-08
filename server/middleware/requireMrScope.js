@@ -61,9 +61,6 @@ function requireMrRecordScope(Model, paramName, label = 'Record', mrIdPath = 'mr
       if (typeof id !== 'string' || !OBJECT_ID_PATTERN.test(id)) {
         return res.status(400).json({ error: `Invalid ${label.toLowerCase()} identifier` });
       }
-      // Organisation-wide roles are authorised by the role gate; the handler
-      // still performs the tenant-scoped record lookup and returns 404 if absent.
-      if (canViewOrganizationMrData(req.user)) return next();
       const record = await Model.findById(id).select(mrIdPath).lean();
       if (!record) return res.status(404).json({ error: `${label} not found` });
       const targetMrId = mrIdPath === '_id' ? record._id : record[mrIdPath];
