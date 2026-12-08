@@ -57,7 +57,7 @@ async function getVisibleMrIds(req) {
   }
   const ids = new Set();
   if (managerIds.size) {
-    const reports = await MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) }, isActive: true }).select('_id').lean();
+    const reports = await MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) } }).select('_id').lean();
     reports.forEach(item => ids.add(String(item._id)));
   }
   if (req.user?.mrId) ids.add(String(req.user.mrId));
