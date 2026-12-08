@@ -1,9 +1,9 @@
-const mongoose = require('mongoose');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const MrDailyLog = require('../models/MrDailyLog');
 const MrVisit = require('../models/MrVisit');
 const MrExpense = require('../models/MrExpense');
-const MrSampleBag = require('../models/MrSampleBag');
+const Invoice = require('../models/Invoice');
+const CreditNote = require('../models/CreditNote');
 const MrTourPlan = require('../models/MrTourPlan');
 
 /**
@@ -39,6 +39,94 @@ function getHaversineDistanceInMeters(lat1, lon1, lat2, lon2) {
 }
 
 /**
+ * Summarises posted MR-attributed sales from finalized sale invoices, net of
+ * finalized customer credit notes issued in the requested reporting period.
+ * Visit-entered order amounts are enquiries, never booked or invoiced revenue.
+ */
+async function getMRInvoicedSalesSummary({ mrIds = [], startDate, endDate } = {}) {
+  const ids = [...new Set((mrIds || []).map(id => String(id || '')).filter(id => /^[a-fA-F0-9]{24}$/.test(id)))];
+  const empty = () => new Map(ids.map(id => [id, {
+    grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0,
+    invoiceCount: 0, creditNoteCount: 0
+  }]));
+  if (!ids.length) return new Map();
+
+  const objectIds = ids.map(id => new (require('mongoose').Types.ObjectId)(id));
+  const attributionFilter = {
+    $or: [
+      { mrId: { $in: objectIds } },
+      { assignedMrId: { $in: objectIds } }
+    ]
+  };
+  const dateFilter = {};
+  if (startDate) dateFilter.$gte = startDate;
+  if (endDate) dateFilter.$lte = endDate;
+  const invoiceFilter = {
+    type: 'sale',
+    isFinalized: true,
+    status: { $nin: ['draft', 'cancelled', 'void'] },
+    ...attributionFilter
+  };
+  if (Object.keys(dateFilter).length) invoiceFilter.date = dateFilter;
+
+  const invoices = await Invoice.find(invoiceFilter)
+    .select('_id mrId assignedMrId amount')
+    .lean();
+
+  const creditFilter = {
+    type: 'credit_note',
+    partyType: 'Customer',
+    status: 'finalized',
+    invoiceId: { $exists: true, $ne: null }
+  };
+  if (Object.keys(dateFilter).length) creditFilter.date = dateFilter;
+  const creditNotes = await CreditNote.find(creditFilter)
+    .select('invoiceId totalAmount')
+    .lean();
+
+  const creditInvoiceIds = [...new Set(creditNotes.map(note => note.invoiceId).filter(Boolean).map(String))];
+  const creditInvoices = creditInvoiceIds.length
+    ? await Invoice.find({
+        _id: { $in: creditInvoiceIds },
+        type: 'sale',
+        ...attributionFilter
+      }).select('_id mrId assignedMrId').lean()
+    : [];
+
+  const summary = empty();
+  const invoiceById = new Map();
+  const mrIdSet = new Set(ids);
+  const attributedMrId = invoice => {
+    const candidate = invoice.mrId || invoice.assignedMrId;
+    const key = candidate ? String(candidate) : '';
+    return mrIdSet.has(key) ? key : null;
+  };
+
+  for (const invoice of [...invoices, ...creditInvoices]) invoiceById.set(String(invoice._id), invoice);
+  for (const invoice of invoices) {
+    const key = attributedMrId(invoice);
+    if (!key) continue;
+    const row = summary.get(key);
+    row.grossInvoicedSales += Number(invoice.amount || 0);
+    row.invoiceCount += 1;
+  }
+  for (const note of creditNotes) {
+    const invoice = note.invoiceId ? invoiceById.get(String(note.invoiceId)) : null;
+    const key = invoice ? attributedMrId(invoice) : null;
+    if (!key) continue;
+    const row = summary.get(key);
+    row.creditNoteValue += Number(note.totalAmount || 0);
+    row.creditNoteCount += 1;
+  }
+  for (const row of summary.values()) {
+    row.netInvoicedSales = Number((row.grossInvoicedSales - row.creditNoteValue).toFixed(2));
+    row.grossInvoicedSales = Number(row.grossInvoicedSales.toFixed(2));
+    row.creditNoteValue = Number(row.creditNoteValue.toFixed(2));
+  }
+  return summary;
+}
+
+/**
  * Compiles a single-day Daily Call Report (DCR) for an MR.
  */
 async function compileMRDailyCallReport(mrId, targetDate) {
@@ -51,18 +139,22 @@ async function compileMRDailyCallReport(mrId, targetDate) {
   const mr = await MedicalRepresentative.findOne({ _id: { $eq: mrId } }).lean();
   if (!mr) return null;
 
-  const [dailyLog, visits, expenses, sampleBag] = await Promise.all([
+  const [dailyLog, visits, expenses, sampleBag, salesSummaryByMr] = await Promise.all([
     MrDailyLog.findOne({ mrId: { $eq: mrId }, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
-    MrVisit.find({ mrId: { $eq: mrId }, date: { $gte: startOfDay, $lte: endOfDay } }).populate('sampleDetails.productId', 'name').lean(),
+    MrVisit.find({ mrId: { $eq: mrId }, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).populate('sampleDetails.productId', 'name').lean(),
     MrExpense.find({ mrId: { $eq: mrId }, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
-    MrSampleBag.find({ mrId: { $eq: mrId } }).populate('productId', 'name').lean()
+    MrSampleBag.find({ mrId: { $eq: mrId } }).populate('productId', 'name').lean(),
+    getMRInvoicedSalesSummary({ mrIds: [mrId], startDate: startOfDay, endDate: endOfDay })
   ]);
 
   const totalVisits = visits.length;
   const geofencedVisits = visits.filter(v => v.doctorVerified).length;
   const ordersTaken = visits.filter(v => v.orderTaken).length;
-  const totalOrderValue = visits.reduce((sum, v) => sum + (v.orderAmount || 0), 0);
-  const totalExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+  const orderEnquiryValue = visits.reduce((sum, v) => sum + (v.orderTaken ? Number(v.orderAmount || 0) : 0), 0);
+  const totalExpenses = expenses.filter(e => e.status === 'approved').reduce((sum, e) => sum + (e.amount || 0), 0);
+  const salesSummary = salesSummaryByMr.get(String(mrId)) || {
+    grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0
+  };
 
   return {
     mr: { id: mr._id, name: mr.name, code: mr.code, territory: mr.territory },
@@ -80,7 +172,13 @@ async function compileMRDailyCallReport(mrId, targetDate) {
       geofencedVisits,
       geofenceRatePct: totalVisits > 0 ? Number(((geofencedVisits / totalVisits) * 100).toFixed(1)) : 0,
       ordersTaken,
-      totalOrderValue,
+      orderEnquiryValue,
+      totalOrderValue: salesSummary.netInvoicedSales,
+      invoicedSales: salesSummary.netInvoicedSales,
+      grossInvoicedSales: salesSummary.grossInvoicedSales,
+      creditNoteValue: salesSummary.creditNoteValue,
+      invoiceCount: salesSummary.invoiceCount,
+      creditNoteCount: salesSummary.creditNoteCount,
       totalExpenses
     },
     visits,
@@ -103,9 +201,10 @@ async function calculateMRLeaderboard(month, year) {
   const mrs = await MedicalRepresentative.find({ isActive: true }).lean();
   const mrIds = mrs.map(m => m._id);
 
-  const [visits, attendance] = await Promise.all([
-    MrVisit.find({ mrId: { $in: mrIds }, date: { $gte: startOfMonth, $lte: endOfMonth } }).lean(),
-    MrDailyLog.find({ mrId: { $in: mrIds }, date: { $gte: startOfMonth, $lte: endOfMonth } }).lean()
+  const [visits, attendance, salesByMr] = await Promise.all([
+    MrVisit.find({ mrId: { $in: mrIds }, date: { $gte: startOfMonth, $lte: endOfMonth }, status: { $ne: 'cancelled' } }).lean(),
+    MrDailyLog.find({ mrId: { $in: mrIds }, date: { $gte: startOfMonth, $lte: endOfMonth } }).lean(),
+    getMRInvoicedSalesSummary({ mrIds, startDate: startOfMonth, endDate: endOfMonth })
   ]);
 
   const statsMap = {};
@@ -115,11 +214,12 @@ async function calculateMRLeaderboard(month, year) {
       name: m.name,
       code: m.code,
       territory: m.territory,
-      monthlyTarget: m.monthlyTarget || 100000,
+      monthlyTarget: Number(m.targetConfig?.sales || m.monthlyTarget || 0) > 0 ? Number(m.targetConfig?.sales || m.monthlyTarget) : null,
       daysWorked: 0,
       totalVisits: 0,
       geofencedVisits: 0,
       ordersTaken: 0,
+      orderEnquiryValue: 0,
       totalOrderValue: 0
     };
   });
@@ -138,22 +238,37 @@ async function calculateMRLeaderboard(month, year) {
       if (v.doctorVerified) statsMap[key].geofencedVisits++;
       if (v.orderTaken) {
         statsMap[key].ordersTaken++;
-        statsMap[key].totalOrderValue += (v.orderAmount || 0);
+        statsMap[key].orderEnquiryValue += Number(v.orderAmount || 0);
       }
     }
   });
+
+  for (const [key, sales] of salesByMr.entries()) {
+    if (statsMap[key]) {
+      statsMap[key].totalOrderValue = sales.netInvoicedSales;
+      statsMap[key].grossInvoicedSales = sales.grossInvoicedSales;
+      statsMap[key].creditNoteValue = sales.creditNoteValue;
+      statsMap[key].invoiceCount = sales.invoiceCount;
+      statsMap[key].creditNoteCount = sales.creditNoteCount;
+    }
+  }
 
   const leaderboard = Object.values(statsMap).map(s => {
     const callAverage = s.daysWorked > 0 ? Number((s.totalVisits / s.daysWorked).toFixed(1)) : 0;
     const geofenceCompliancePct = s.totalVisits > 0 ? Number(((s.geofencedVisits / s.totalVisits) * 100).toFixed(1)) : 0;
     const strikeRatePct = s.totalVisits > 0 ? Number(((s.ordersTaken / s.totalVisits) * 100).toFixed(1)) : 0;
-    const targetAchievementPct = s.monthlyTarget > 0 ? Number(((s.totalOrderValue / s.monthlyTarget) * 100).toFixed(1)) : 0;
-
-    const performanceScore = Number((
-      (targetAchievementPct * 0.4) +
+    const targetAchievementPct = s.monthlyTarget > 0
+      ? Number(((s.totalOrderValue / s.monthlyTarget) * 100).toFixed(1))
+      : null;
+    const fieldExecutionScore = (
       (geofenceCompliancePct * 0.3) +
       (strikeRatePct * 0.2) +
       (Math.min(callAverage / 10, 1) * 100 * 0.1)
+    );
+    const performanceScore = Number((
+      s.monthlyTarget > 0
+        ? (targetAchievementPct * 0.4) + fieldExecutionScore
+        : fieldExecutionScore / 0.6
     ).toFixed(1));
 
     return {
@@ -162,6 +277,8 @@ async function calculateMRLeaderboard(month, year) {
       geofenceCompliancePct,
       strikeRatePct,
       targetAchievementPct,
+      targetConfigured: s.monthlyTarget !== null,
+      salesMetric: 'net_invoiced_sales',
       performanceScore
     };
   });
@@ -191,7 +308,7 @@ async function calculateTourPlanCompliance(mrId, month, year) {
       !Number.isInteger(qYear) || qYear < 2000 || qYear > 2199) throw new Error('Invalid MR tour-plan report filters');
   const [tourPlan, visits] = await Promise.all([
     MrTourPlan.findOne({ mrId: { $eq: mrId }, month: { $eq: qMonth }, year: { $eq: qYear } }).lean(),
-    MrVisit.find({ mrId: { $eq: mrId }, date: { $gte: startOfMonth, $lte: endOfMonth } }).lean()
+    MrVisit.find({ mrId: { $eq: mrId }, date: { $gte: startOfMonth, $lte: endOfMonth }, status: { $ne: 'cancelled' } }).lean()
   ]);
 
   if (!tourPlan || !tourPlan.entries || tourPlan.entries.length === 0) {
@@ -266,52 +383,55 @@ async function calculateMRProfitability(mrId, month, year) {
   const filter = { date: { $gte: startOfMonth, $lte: endOfMonth } };
   if (mrId) filter.mrId = { $eq: mrId };
 
-  const [visits, expenses, sampleBags] = await Promise.all([
-    MrVisit.find(filter).lean(),
-    MrExpense.find({ ...filter, status: { $eq: 'approved' } }).lean(),
-    MrSampleBag.find(mrId ? { mrId: { $eq: mrId } } : {}).populate('productId', 'price mrp').lean()
+  const mrs = mrId
+    ? [await MedicalRepresentative.findById(mrId).lean()].filter(Boolean)
+    : await MedicalRepresentative.find({ isActive: true }).lean();
+  const mrIds = mrs.map(mr => mr._id);
+  const scopedFilter = {
+    date: { $gte: startOfMonth, $lte: endOfMonth },
+    mrId: { $in: mrIds },
+    status: { $ne: 'cancelled' }
+  };
+  const [visits, expenses, salesByMr] = await Promise.all([
+    MrVisit.find(scopedFilter).lean(),
+    MrExpense.find({ ...scopedFilter, status: 'approved' }).lean(),
+    getMRInvoicedSalesSummary({ mrIds, startDate: startOfMonth, endDate: endOfMonth })
   ]);
 
-  const mr = mrId ? await MedicalRepresentative.findById(new mongoose.Types.ObjectId(mrId)).lean() : null;
+  const grossSales = [...salesByMr.values()].reduce((sum, row) => sum + row.grossInvoicedSales, 0);
+  const creditNoteValue = [...salesByMr.values()].reduce((sum, row) => sum + row.creditNoteValue, 0);
+  const netInvoicedSales = [...salesByMr.values()].reduce((sum, row) => sum + row.netInvoicedSales, 0);
+  const totalApprovedExpenses = expenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+  const hasSampleHandovers = visits.some(visit =>
+    (visit.sampleDetails || []).some(sample => Number(sample.qty || 0) > 0)
+  );
 
-  const grossSales = visits.reduce((sum, v) => sum + (v.orderAmount || 0), 0);
-  const totalApprovedExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
-
-  let totalSampleCost = 0;
-  visits.forEach(v => {
-    if (v.sampleDetails && v.sampleDetails.length > 0) {
-      v.sampleDetails.forEach(s => {
-        const bagItem = sampleBags.find(sb => sb.productId && sb.productId._id.toString() === s.productId?.toString());
-        const unitCost = bagItem && bagItem.productId ? (bagItem.productId.price || 0) : 50;
-        totalSampleCost += (s.qty || 1) * unitCost;
-      });
-    }
-  });
-
-  const commissionRate = mr ? (mr.commissionRate || 5) : 5;
-  const estimatedCommission = Number(((grossSales * commissionRate) / 100).toFixed(2));
-
-  const totalInvestmentCost = Number((estimatedCommission + totalApprovedExpenses + totalSampleCost).toFixed(2));
-  const netProfit = Number((grossSales - totalInvestmentCost).toFixed(2));
-  const roiPct = totalInvestmentCost > 0 ? Number(((netProfit / totalInvestmentCost) * 100).toFixed(1)) : 0;
-
+  // The current visit handover model does not persist a verified cost basis for
+  // every sample, and no effective-dated commission policy is configured on MR.
+  // Return unavailable values instead of inventing a unit cost or commission rate.
   return {
     mrId,
-    mrName: mr ? mr.name : 'All MRs',
+    mrName: mrId ? (mrs[0]?.name || 'Unknown MR') : 'All MRs',
     month: qMonth,
     year: qYear,
     grossSales,
-    estimatedCommission,
+    creditNoteValue,
+    netInvoicedSales,
+    estimatedCommission: null,
+    commissionStatus: 'policy_not_configured',
     totalApprovedExpenses,
-    totalSampleCost,
-    totalInvestmentCost,
-    netProfit,
-    roiPct
+    totalSampleCost: hasSampleHandovers ? null : 0,
+    sampleCostStatus: hasSampleHandovers ? 'visit_handover_cost_not_recorded' : 'no_sample_handover_cost',
+    totalInvestmentCost: null,
+    netProfit: null,
+    roiPct: null,
+    profitabilityStatus: 'incomplete_cost_basis'
   };
 }
 
 module.exports = {
   getHaversineDistanceInMeters,
+  getMRInvoicedSalesSummary,
   compileMRDailyCallReport,
   calculateMRLeaderboard,
   calculateTourPlanCompliance,
