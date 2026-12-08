@@ -54,6 +54,14 @@ export default function MedicalRepsScreen() {
   const [mrSaving, setMrSaving] = useState(false);
   const [editMr, setEditMr] = useState<MedicalRepresentative | null>(null);
   const [mrForm, setMrForm] = useState({ name: '', phone: '', email: '', code: '', territory: '', monthlyTarget: 0, address: '', notes: '' });
+  const [transferModal, setTransferModal] = useState(false);
+  const [transferMr, setTransferMr] = useState<MedicalRepresentative | null>(null);
+  const [transferTerritory, setTransferTerritory] = useState('');
+  const [transferReason, setTransferReason] = useState('');
+  const [transferDoctors, setTransferDoctors] = useState<Doctor[]>([]);
+  const [transferAssignments, setTransferAssignments] = useState<Record<string, 'retain' | 'assign' | 'unassign'>>({});
+  const [transferTargetMrId, setTransferTargetMrId] = useState('');
+  const [transferLoading, setTransferLoading] = useState(false);
 
   // Flexible MR portfolio assignments
   const [assignments, setAssignments] = useState<MrAssignment[]>([]);
@@ -560,7 +568,8 @@ export default function MedicalRepsScreen() {
 
     setMrSaving(true);
     try {
-      const payload = { ...mrForm, name, phone, email, monthlyTarget: Number(mrForm.monthlyTarget) || 0 };
+      const payload: any = { ...mrForm, name, phone, email, monthlyTarget: Number(mrForm.monthlyTarget) || 0 };
+      if (editMr) delete payload.territory;
       const saved = editMr
         ? await api.updateMR(editMr._id, payload)
         : await api.createMR(payload);
@@ -576,6 +585,52 @@ export default function MedicalRepsScreen() {
       showToast(err?.message || 'Unable to save Medical Representative. Please check the highlighted data and try again.', 'error');
     } finally {
       setMrSaving(false);
+    }
+  };
+
+  const openTransferModal = async (mr: MedicalRepresentative) => {
+    setTransferMr(mr);
+    setTransferTerritory(mr.territory || '');
+    setTransferReason('');
+    setTransferAssignments({});
+    const otherActiveMrs = mrs.filter(item => item.isActive && item._id !== mr._id);
+    setTransferTargetMrId(otherActiveMrs[0]?._id || '');
+    setTransferModal(true);
+    try {
+      const result = await api.getDoctors('', undefined, mr._id, 1, 100);
+      setTransferDoctors(Array.isArray(result) ? result : (result?.data || []));
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to load the MR doctor book.', 'error');
+      setTransferDoctors([]);
+    }
+  };
+
+  const handleSaveTransfer = async () => {
+    if (!transferMr) return;
+    if (!transferReason.trim()) { showToast('A reason is required for an auditable territory or doctor-book transfer.', 'info'); return; }
+    const assignments = Object.entries(transferAssignments)
+      .filter(([, action]) => action !== 'retain')
+      .map(([doctorId, action]) => ({ doctorId, action, ...(action === 'assign' ? { targetMrId: transferTargetMrId } : {}) }));
+    if (assignments.some(item => item.action === 'assign') && !transferTargetMrId) {
+      showToast('Select an active target MR before moving doctors.', 'info');
+      return;
+    }
+    setTransferLoading(true);
+    try {
+      await api.transferMedicalRep(transferMr._id, {
+        territory: transferTerritory.trim(),
+        reason: transferReason.trim(),
+        doctorAssignments: assignments
+      });
+      showToast('MR territory and doctor-book transfer saved with audit history.', 'success');
+      setTransferModal(false);
+      setTransferMr(null);
+      await loadMrs();
+      await loadDoctors?.();
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to transfer territory or doctor assignments.', 'error');
+    } finally {
+      setTransferLoading(false);
     }
   };
 
@@ -1027,6 +1082,11 @@ export default function MedicalRepsScreen() {
                 </View>
 
                 <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {perm.can('mr:transferTerritory') && (
+                    <TouchableOpacity style={styles.circleActionBtn} onPress={() => openTransferModal(m)}>
+                      <Ionicons name="git-branch-outline" size={15} color={colors.warning} />
+                    </TouchableOpacity>
+                  )}
                   {perm.can('mr:edit') && (
                     <TouchableOpacity style={styles.circleActionBtn} onPress={() => { setEditMr(m); setMrForm({ name: m.name, phone: m.phone, email: m.email || '', code: m.code || '', territory: m.territory || '', monthlyTarget: m.monthlyTarget || 0, address: m.address || '', notes: m.notes || '' }); setMrModal(true); }}>
                       <Ionicons name="pencil-outline" size={15} color={colors.primary} />
@@ -1071,6 +1131,59 @@ export default function MedicalRepsScreen() {
         ListEmptyComponent={loading ? <WorkspaceLoading /> : <EmptyState title={<>No Medical Representatives Found</>} message={<>Add your first representative to start tracking visits, targets and field activity.</>} actionLabel="Add Representative" onAction={handleOpenNewMrModal} />}
       />
 
+      <AppModal
+        visible={transferModal}
+        onClose={() => { if (!transferLoading) setTransferModal(false); }}
+        title={transferMr ? `Territory & Doctor Book · ${transferMr.name}` : 'Territory transfer'}
+        size="lg"
+        loading={transferLoading}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setTransferModal(false), disabled: transferLoading },
+          { label: 'Save transfer', variant: 'primary', onPress: handleSaveTransfer, loading: transferLoading },
+        ]}
+      >
+        <ScrollView style={{ padding: Spacing.lg, maxHeight: 620 }}>
+          <FormField label="New territory / area">
+            <TextInput style={styles.fieldInput} value={transferTerritory} onChangeText={setTransferTerritory} placeholder="Territory / area headquarters" placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <FormField label="Reason for change" required>
+            <TextInput style={[styles.fieldInput, { minHeight: 72, textAlignVertical: 'top' }]} value={transferReason} onChangeText={setTransferReason} multiline placeholder="Promotion, territory realignment, leave cover, account redistribution..." placeholderTextColor={colors.text.muted} />
+          </FormField>
+          <Text style={styles.sectionTitle}>Doctor book assignment</Text>
+          <Text style={styles.sectionSubtitle}>Each doctor remains with this MR unless you explicitly move or unassign them. Historical visits and samples remain attributed to their original MR.</Text>
+          {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
+            <>
+              <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 8 }}>
+                {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
+                  <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.mrChip, transferTargetMrId === item._id && styles.mrChipActive]}>
+                    <Text style={[styles.mrChipText, transferTargetMrId === item._id && styles.mrChipTextActive]}>{item.name}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              {transferDoctors.map(doctor => {
+                const action = transferAssignments[doctor._id] || 'retain';
+                return (
+                  <View key={doctor._id} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 7 }}>
+                    <Text style={styles.mrDirectoryName}>{doctor.name}</Text>
+                    <Text style={styles.sectionSubtitle}>{doctor.clinicName || 'Clinic not recorded'} · {doctor.specialization || 'Specialty not recorded'}</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                      {([
+                        ['retain', 'Keep here'], ['assign', 'Move to selected MR'], ['unassign', 'Unassign']
+                      ] as const).map(([value, label]) => (
+                        <TouchableOpacity key={value} onPress={() => setTransferAssignments(prev => ({ ...prev, [doctor._id]: value }))} style={[styles.mrChip, action === value && styles.mrChipActive]}>
+                          <Text style={[styles.mrChipText, action === value && styles.mrChipTextActive]}>{label}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                );
+              })}
+            </>
+          )}
+        </ScrollView>
+      </AppModal>
+
       {/* Modal: Add/Edit MR */}
       <AppModal
         visible={mrModal}
@@ -1090,7 +1203,7 @@ export default function MedicalRepsScreen() {
             ['email', 'Email Address', 'Enter email...', false],
             ['code', 'MR Code / Badge ID', 'e.g. MR-001', false],
             ['territory', 'Territory / Area Headquarters', 'e.g. Varanasi North', false],
-          ].map(([k, label, ph, required]) => {
+          ].filter(([k]) => !editMr || k !== 'territory').map(([k, label, ph, required]) => {
              let errorMsg;
              if (showErrors && required && !(mrForm as any)[k as string].trim()) errorMsg = `${label} is required`;
              if (showErrors && k === 'email' && (mrForm as any)[k].trim() && !/^\S+@\S+\.\S+$/.test((mrForm as any)[k])) errorMsg = 'Invalid email address';
