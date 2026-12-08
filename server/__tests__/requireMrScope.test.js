@@ -98,6 +98,19 @@ describe('Medical Representative record and selector scope middleware', () => {
     expect((await request(app).post('/body').send({ mrId: OTHER_MR })).status).toBe(403);
   });
 
+  test('rejects conflicting MR identity claim and email mapping', async () => {
+    MedicalRepresentative.findOne.mockReturnValue({
+      lean: jest.fn().mockResolvedValue({ _id: OTHER_MR })
+    });
+    const app = createApp(requireMrBodyScope('mrId'), {
+      role: 'staff', mrId: TARGET_MR, email: 'conflicting@example.com'
+    });
+
+    const response = await request(app).post('/body').send({ mrId: TARGET_MR });
+    expect(response.status).toBe(403);
+    expect(MedicalRepresentative.findOne).toHaveBeenCalledWith({ email: 'conflicting@example.com' });
+  });
+
   test('requires organization role for unfiltered reporting and allows a scoped self query', async () => {
     MedicalRepresentative.findOne.mockReturnValue({
       lean: jest.fn().mockResolvedValue({ _id: TARGET_MR })
