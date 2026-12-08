@@ -111,3 +111,7 @@ The customer directory uses three distinct segments: **B2C** individual consumer
 
 ### Currency-safe MR invoiced sales
 MR sales KPIs now retain the legacy numeric totals as **INR-only** and expose a per-currency breakdown for foreign-currency invoices and their linked finalized credit notes. A foreign-currency invoice is never added directly to INR totals; its credit note is attributed using the linked invoice currency. No exchange-rate conversion is inferred. Finance must approve any future base-currency conversion policy before converted amounts are used for targets or incentives.
+
+
+### MR field-stock expiry and recall eligibility
+MR sample allocation from warehouse lots and subsequent field-bag consumption both require an explicit, unexpired expiry date; missing/unknown-expiry quantities cannot be moved into the field bag or handed to doctors and require source-lot reconciliation. Recall screening is scoped by both product ID and batch number, preventing a same-label batch belonging to another product from blocking or being confused with the requested product. Regression coverage verifies unknown-expiry exclusion and product-plus-batch recall matching. This does not yet constitute a complete warehouse/MR stock exception dashboard; damage, expiry, recall and quarantined-return reconciliation across all locations remains open pending the next audit slice and CI.

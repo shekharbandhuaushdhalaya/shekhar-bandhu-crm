@@ -131,6 +131,49 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
     expect(bagRes.body[0].daysToExpiry).toBeLessThanOrEqual(15);
   });
 
+  it('blocks MR sample allocation from warehouse lots with unknown expiry', async () => {
+    const mr = await MedicalRepresentative.create({
+      name: 'Unknown Expiry MR',
+      email: 'unknown-expiry-mr@example.com',
+      phone: '9876543299',
+      code: 'MR-UNKNOWN-EXPIRY'
+    });
+    const product = await Product.create({
+      name: 'Unknown Expiry Sample',
+      sku: 'SKU-UNKNOWN-EXPIRY',
+      stockLevel: 10
+    });
+    const warehouse = await Warehouse.create({
+      name: 'Unknown Expiry Sample Warehouse',
+      type: 'main',
+      isDefault: true
+    });
+    const lot = await InventoryEntry.create({
+      warehouseId: warehouse._id,
+      warehouseName: warehouse.name,
+      productId: product._id,
+      qtyBoxes: 10,
+      packing: 1,
+      batchNo: 'BATCH-UNKNOWN-EXPIRY',
+      qcStatus: 'approved',
+      marketReleased: true
+    });
+
+    const response = await request(app)
+      .post(`/api/medical-reps/${mr._id}/sample-bag/issue`)
+      .set('Idempotency-Key', 'sample-bag-unknown-expiry')
+      .send({
+        productId: product._id.toString(),
+        batchNo: 'BATCH-UNKNOWN-EXPIRY',
+        qty: 2
+      });
+
+    expect(response.status).toBe(400);
+    expect(await MrSampleBag.countDocuments({ mrId: mr._id })).toBe(0);
+    expect((await InventoryEntry.findById(lot._id).lean()).qtyBoxes).toBe(10);
+    expect((await Product.findById(product._id).lean()).stockLevel).toBe(10);
+  });
+
   it('enforces doctor monthly sample quota based on category and custom limit', async () => {
     const mr = await MedicalRepresentative.create({
       name: 'Suresh Kumar',
@@ -157,7 +200,8 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
       mrId: mr._id,
       productId: prod._id,
       batchNo: 'BATCH-QUOTA-01',
-      qty: 20
+      qty: 20,
+      expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
     });
 
     // Visit 1: Hand over 4 samples (Allowed)
@@ -205,7 +249,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
       sku: 'SKU-QUOTA-CONCURRENT',
       stockLevel: 20
     });
-    await MrSampleBag.create({ mrId: mr._id, productId: product._id, batchNo: 'BATCH-QUOTA-CONCURRENT', qty: 20 });
+    await MrSampleBag.create({ mrId: mr._id, productId: product._id, batchNo: 'BATCH-QUOTA-CONCURRENT', qty: 20, expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000) });
 
     const submitVisit = () => request(app)
       .post(`/api/medical-reps/${mr._id}/visits`)
@@ -274,7 +318,7 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
     });
 
     const prod = await Product.create({ name: 'Churna', sku: 'SKU-SMP-03', stockLevel: 50 });
-    await MrSampleBag.create({ mrId: mr._id, productId: prod._id, batchNo: 'BATCH-SIGNATURE-01', qty: 10 });
+    await MrSampleBag.create({ mrId: mr._id, productId: prod._id, batchNo: 'BATCH-SIGNATURE-01', qty: 10, expiryDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000) });
 
     const visitRes = await request(app)
       .post(`/api/medical-reps/${mr._id}/visits`)
