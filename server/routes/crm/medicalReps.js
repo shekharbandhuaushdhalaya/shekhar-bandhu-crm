@@ -578,21 +578,74 @@ router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(M
     if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'VISIT_CANCELLATION_REASON_REQUIRED' });
     const actorId = req.user?.id || req.user?._id;
     if (!actorId) return res.status(403).json({ error: 'Authenticated cancellation identity is required' });
-    const visit = await MrVisit.findById(req.params.visitId);
+    const visit = await withTransaction(async session => {
+      const currentVisit = await MrVisit.findById(req.params.visitId).session(session);
+      if (!currentVisit) return null;
+      if (currentVisit.status === 'cancelled') {
+        const error = new Error('Visit is already cancelled');
+        error.code = 'VISIT_ALREADY_CANCELLED';
+        throw error;
+      }
+      const issuedQty = (currentVisit.sampleDetails || []).reduce((sum, item) => sum + Math.max(0, Number(item.qty || 0)), 0);
+      if (issuedQty > 0) {
+        const error = new Error('This visit has recorded sample handovers. Reconcile or return the samples before cancelling the visit.');
+        error.code = 'SAMPLE_RETURN_REQUIRED';
+        throw error;
+      }
+
+      currentVisit.status = 'cancelled';
+      currentVisit.cancelledAt = new Date();
+      currentVisit.cancelledBy = actorId;
+      currentVisit.cancellationReason = reason;
+      await currentVisit.save({ session });
+
+      // Reverse the PJP check-off only when no other non-cancelled visit on
+      // this MR/day still satisfies the same doctor target.
+      const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
+      const visitDate = new Date(currentVisit.date);
+      const startOfDay = new Date(visitDate); startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(visitDate); endOfDay.setHours(23, 59, 59, 999);
+      const pjp = await PermanentJourneyPlan.findOne({
+        mrId: currentVisit.mrId,
+        plannedDate: { $gte: startOfDay, $lte: endOfDay }
+      }).session(session);
+      if (pjp?.targetDoctors?.length) {
+        const doctorName = String(currentVisit.doctorName || '').trim().toLowerCase();
+        const doctorId = currentVisit.doctorId ? String(currentVisit.doctorId) : null;
+        const otherVisit = await MrVisit.exists({
+          _id: { $ne: currentVisit._id },
+          mrId: currentVisit.mrId,
+          date: { $gte: startOfDay, $lte: endOfDay },
+          status: { $ne: 'cancelled' },
+          $or: [
+            ...(doctorId ? [{ doctorId: { $eq: currentVisit.doctorId } }] : []),
+            ...(doctorName ? [{ doctorName: { $eq: currentVisit.doctorName } }] : [])
+          ]
+        }).session(session);
+        if (!otherVisit) {
+          pjp.targetDoctors.forEach(target => {
+            const sameId = doctorId && target.doctorId && String(target.doctorId) === doctorId;
+            const sameName = doctorName && String(target.doctorName || '').trim().toLowerCase() === doctorName;
+            if (sameId || sameName) {
+              target.visited = false;
+              target.visitedAt = null;
+            }
+          });
+          const visitedCount = pjp.targetDoctors.filter(target => target.visited).length;
+          pjp.adherencePercentage = Number(((visitedCount / pjp.targetDoctors.length) * 100).toFixed(1));
+          if (pjp.adherencePercentage >= 100) pjp.status = 'completed';
+          else if (pjp.adherencePercentage > 0) pjp.status = 'partially_completed';
+          else {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            pjp.status = startOfDay < today ? 'missed' : 'planned';
+          }
+          await pjp.save({ session });
+        }
+      }
+      return currentVisit;
+    });
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
-    if (visit.status === 'cancelled') return res.status(409).json({ error: 'Visit is already cancelled', code: 'VISIT_ALREADY_CANCELLED' });
-    const issuedQty = (visit.sampleDetails || []).reduce((sum, item) => sum + Math.max(0, Number(item.qty || 0)), 0);
-    if (issuedQty > 0) {
-      return res.status(409).json({
-        error: 'This visit has recorded sample handovers. Reconcile or return the samples before cancelling the visit.',
-        code: 'SAMPLE_RETURN_REQUIRED'
-      });
-    }
-    visit.status = 'cancelled';
-    visit.cancelledAt = new Date();
-    visit.cancelledBy = actorId;
-    visit.cancellationReason = reason;
-    await visit.save();
     if (req.io) req.io.emit('medrep_updated', { type: 'visit_cancelled', visitId: visit._id });
     res.json({ message: 'Visit cancelled; audit history retained', visit });
   } catch (err) {
