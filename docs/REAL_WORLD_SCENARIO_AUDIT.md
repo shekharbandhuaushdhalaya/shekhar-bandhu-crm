@@ -2,7 +2,7 @@
 
 **Working branch:** `audit/production-readiness`  
 **Started:** 2026-12-07  
-**Status:** In progress — scenario-driven code review and hardening  
+**Status:** Phase 1 code hardening in progress — latest MR fixes committed; final CI and operational acceptance gates outstanding  
 **Rule:** A feature is not considered production-ready merely because its route or UI exists. Each scenario needs a defined expected outcome, automated regression coverage where practical, and staging evidence for environment-dependent behavior.
 
 ## Objective
@@ -15,9 +15,9 @@ This review does not claim AYUSH/GMP/legal compliance. Product configuration, st
 
 | Domain | Real-world scenario | Expected system behaviour | Current review status |
 |---|---|---|---|
-| Identity and tenancy | A user switches firms, is removed from a firm, or submits another firm's record ID | Every read, write, assignment, notification and reference remains scoped to an active firm membership | Focused quality-audit reference checks implemented; broader route-by-route review pending |
+| Identity and tenancy | A user switches firms, is removed from a firm, or submits another firm's record ID | Every read, write, assignment, notification and reference remains scoped to an active firm membership | Quality-audit firm references and MR record self-scope hardened; broader cross-domain tenant review remains |
 | Roles and separation of duties | The same person attempts to create, approve and release a controlled record | Enforce configured permissions and required independent approvals; preserve actor and timestamp evidence | Existing QC/release gates identified; end-to-end role matrix and negative tests pending |
-| CRM and field operations | Two reps update the same doctor/contact; an offline rep retries a visit | No silent overwrite or duplicate activity; stale requests are ignored; retry is safe and visible | Existing lifecycle protections identified; concurrent-edit and offline replay tests pending |
+| CRM and field operations | Two reps update the same doctor/contact; an offline rep retries a visit | No silent overwrite or duplicate activity; stale requests are ignored; retry is safe and visible | MR self-scope, audit-preserving edits, atomic quota reservation and invoice-backed reporting hardened; sample returns, expense reversals, offline replay and field UAT remain |
 | Procurement and GRN | Partial delivery, excess delivery, damaged goods, supplier return, duplicate invoice/GRN | Accepted, quarantined and rejected quantities reconcile; duplicate posting is prevented; supplier and lot evidence is retained | Workflow inventory and exception-path tests pending |
 | Inventory and warehouses | Two users issue the last available stock; a transfer is interrupted; a lot expires or is recalled | No negative/duplicated stock; ledger and balance update atomically; FEFO and blocked-lot rules are enforced | Ledger/idempotency foundations identified; concurrency, rollback and high-volume reconciliation tests pending |
 | Manufacturing planning | BOM changes after planning; a raw-material lot is short, rejected or expired; a plan is cancelled | Batch uses an immutable approved BOM snapshot; reservations are released/reallocated correctly; rejected lots cannot be consumed | Existing reservation and BOM snapshot mechanisms identified; adversarial lifecycle tests pending |
@@ -37,7 +37,7 @@ The internal-audit creation route accepted auditor IDs without checking active m
 
 **Change made:** Added `server/utils/qualityAuditScope.js` and regression tests. Internal audit creation now verifies the location through the tenant-scoped Warehouse model and verifies every auditor against active `UserFirm` membership. Training-record creation resolves the operator only after active membership in the current firm is confirmed. Route responses preserve intentional 403/404 validation statuses.
 
-**Verification:** Code and focused tests committed on this branch; GitHub Actions verification is pending.
+**Verification:** The earlier implementation passed all three required workflows on `8013164`; latest branch-head changes are undergoing a fresh run. Production-like query-plan measurement remains a staging task.
 
 ### RWA-002 — Inventory reconciliation workload was not bounded by the requested result limit
 
@@ -47,7 +47,7 @@ The internal-audit creation route accepted auditor IDs without checking active m
 
 **Regression coverage added:** Matching and mismatching finished-goods slots, stored-only and ledger-only lots, raw-material-only lots, cross-firm isolation, bounded result behavior, and rejection outside a firm context.
 
-**Verification:** CI verification is pending. The large-tenant query plan and runtime should still be measured against production-like data before go-live.
+**Verification:** The earlier implementation passed all three required workflows on `8013164`; latest branch-head changes are undergoing a fresh run. The large-tenant query plan and runtime must still be measured against production-like data before go-live.
 ### RWA-003 — Interrupted idempotent requests and provider webhooks needed explicit recovery states
 
 `server/middleware/idempotency.js` creates a processing record before the business handler runs. The TTL index expires only records with a non-null `completedAt`, which remains null if the process exits before the response is completed.
@@ -56,7 +56,7 @@ The internal-audit creation route accepted auditor IDs without checking active m
 
 The Razorpay webhook inbox now records a processing timestamp and unique attempt token. Failed/received events and processing events older than 15 minutes can be claimed atomically. The token prevents an older worker from overwriting the status of a newer attempt. Payment posting is protected by the tenant-scoped unique gateway transaction ID, so a retried captured payment cannot create a second receipt.
 
-**Remaining:** CI verification is pending. A controlled operator workflow for inspecting and resolving `needs_review` idempotency records is still required; do not delete or reset these records without reconciling the corresponding business transaction.
+**Verification:** The idempotency and webhook changes passed the required checks on `8013164`; the current branch head is being revalidated. A controlled operator workflow for inspecting and resolving `needs_review` records is still required; do not delete or reset these records without reconciling the corresponding business transaction.
 
 ### RWA-004 — Gateway verification needed provider-side capture and exact amount evidence
 
@@ -66,7 +66,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Provider-confirmed captured payment, rejection of authorised-but-uncaptured payment, retryable webhook claim conditions, and incomplete `order.paid` payload handling.
 
-**Verification:** CI is pending. Live Razorpay credentials, sandbox webhook delivery, refund/chargeback handling, settlement reconciliation and finance-team UAT remain outstanding.
+**Verification:** The gateway changes passed the required checks on `8013164`; the current branch head is being revalidated. Live Razorpay credentials, sandbox webhook delivery, refund/chargeback handling, settlement reconciliation and finance-team UAT remain outstanding.
 
 ### RWA-005 — Medical Representative field operations need an end-to-end control review
 
@@ -100,7 +100,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Code fixes made in this pass:** Corrected tour-plan approval status persistence and GPS coordinate edge cases. Closed fail-open MR self-scope and applied authenticated self-scope middleware to all 24 :mrId routes, plus visit/expense/assignment record IDs and MR body/query selectors including doctor matrix and event views. Added regression coverage for identity scope. Replaced destructive MR deletion with auditable deactivation. Doctor monthly sample quota is now an atomic transaction reservation, with first-use seeding from legacy visit handovers and concurrent quota tests. Visit sample handovers are immutable; no-sample visits can be cancelled with reason and retained history, with transactional PJP adherence reversal. Pending expenses can be cancelled with reason, approved expenses cannot be deleted, and new expense claims enforce maker-checker approval. MR financial metrics now use net invoiced sales, configured targets and no invented commission/ROI values. Frontend labels now distinguish order enquiries from invoiced sales and describe MR deactivation accurately. Focused middleware, quota, audit-history, invoice-attribution and UI regression tests have been added. CI verification for the latest changes is pending.
 
-**Still open:** Complete the remaining route-by-route scope matrix and verify every MR selector/ID path; implement batch-aware sample returns, damaged/expired/recall handling and approved-expense financial reversals; capture verified unit cost for every visit sample handover and configure approved effective-dated commission policy; harden attendance/visit evidence privacy and anti-spoofing; reconcile invoices with dispatch, collections and chargebacks; complete concurrency/tenant/role lifecycle coverage, mobile/offline UAT and CI verification. Do not describe the MR module as production-ready until these are verified.
+**Still open:** Complete the cross-domain tenant/role review; implement batch-aware MR sample returns, damaged/expired/recall handling and approved-expense financial reversals; carry verified source-batch cost through allocation, MR bag and handover; configure owner-approved effective-dated sample quota and commission policies; harden attendance/visit evidence privacy and anti-spoofing; reconcile invoiced sales with dispatch, collections, refunds and chargebacks; provide an operator workflow for `needs_review`; complete production-like reconciliation query measurement, mobile/offline UAT, Razorpay sandbox/settlement UAT and staging restore/operational drills. These items are not safe to infer or waive. Do not describe Phase 1 as production-ready until the applicable code, CI and staging/owner evidence is complete.
 
 ### RWA-006 — MR record-ID and selector routes needed consistent self-scope enforcement
 
@@ -110,7 +110,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** New middleware tests cover own-record access, cross-MR denial, missing and malformed records, body/query selector validation, manager-only unfiltered reporting and organisation-wide report restrictions.
 
-**Verification:** GitHub Actions is running on commit `79e2bc13dddd3a0a3f226682638a336c30c25837`; do not treat this finding as CI-verified until all required workflows complete successfully.
+**Verification:** MR selector and record-scope work is covered by focused regression tests. A later green baseline exists on `8013164`; current master-record scope regressions are included in the fresh branch-head CI run.
 
 **Remaining:** Review ID-based mutations for immutable history/reversal semantics, verify all query/body selector routes in the full route matrix, and run mobile/offline field UAT. The new middleware enforces MR ownership; it does not replace tenant-plugin firm isolation or route-specific permission checks.
 
@@ -123,6 +123,26 @@ The original checkout verification accepted a valid signature and immediately po
 **Regression coverage added:** Integration tests verify visit cancellation history, sample-handover cancellation/edit blocks, pending-expense cancellation, approved-expense reversal protection and expense maker-checker enforcement.
 
 **Remaining:** Implement batch-aware MR sample return/recall and approved-expense reversal workflows; complete the remaining cost/commission policy and mobile/offline UAT. Existing legacy expenses without submitter metadata need a controlled transition policy.
+
+### RWA-009 — Direct MR-to-doctor sample issuance bypassed the monthly quota and used unverified cost
+
+**Risk:** The compatibility endpoint for direct doctor sample issuance consumed MR bag stock and created issuance/conversion records without reserving the doctor's monthly quota. It also accepted a caller-supplied unit cost and otherwise substituted product selling price/MRP, which could make sample-cost and ROI reporting look complete without source-cost evidence.
+
+**Change made:** Direct issuance now loads the doctor in the same tenant-scoped transaction, reserves the monthly quota through the same atomic quota helper used by visit handovers, then consumes MR bag stock and writes issuance/conversion records in that transaction. Quantity must be a positive whole number and the supplied date must be valid. Caller-supplied unit cost and selling-price fallback are no longer trusted; until source-batch cost is carried through the field bag, the issuance records zero/unknown cost and ROI remains incomplete. The visit-based quota path now also respects an explicitly configured zero quota rather than replacing it with a category default.
+
+**Regression coverage added:** Direct issuance must reserve quota before consumption, zero/fractional quantities are rejected without quota or stock mutation, and unknown sample cost is persisted rather than fabricated.
+
+**Verification:** Fresh branch-head CI is running; do not treat this finding as CI-verified until all required workflows pass.
+
+### RWA-010 — MR master detail and mutation routes did not apply self-scope
+
+**Risk:** The MR directory detail route and ID-addressed update/deactivation routes relied on the permission check and tenant filter but did not call the shared MR identity guard. A non-manager account with the relevant permission could attempt another MR's master record by ID.
+
+**Change made:** MR detail, update and deactivation now call `verifyMrAccess` before loading or mutating the target record. Privileged organisation roles retain their explicitly allowlisted access; other users must resolve to the same MR identity. History-preserving deactivation remains unchanged.
+
+**Regression coverage added:** An MR identity attempting another representative's detail, update and deactivation endpoints receives 403, and no target record lookup is performed.
+
+**Verification:** Fresh branch-head CI is running; do not treat this finding as CI-verified until all required workflows pass.
 
 ### RWA-008 — MR sales, target, commission and ROI metrics were not grounded in the commercial ledger
 
