@@ -167,6 +167,10 @@ All notable changes to this project are documented here. This project uses the K
 
 ## 2026-12-08 — Enterprise MR hierarchy and customer lifecycle
 
+- Closed the legacy bulk doctor-assignment bypass: only an assigned superior or administrator can assign active, approved Doctor records; a reason and audit record are mandatory, and cross-MR moves must use the explicit transfer workflow.
+- Restricted hierarchy-directory reads to the caller's reporting subtree and made organisation-wide scope consistently depend on the firm admin/owner claim; generic manager roles no longer imply global access.
+- Added route regressions for pending-doctor assignment, cross-MR assignment attempts, missing transfer reasons and firm-role organisation scope.
+- Added `docs/MR_ENTERPRISE_OPERATING_MODEL.md` with the configurable MNC hierarchy, HCP onboarding SOP, B2C/B2B/HCP account boundaries, manager cadence, recommended KPIs and staging rollout controls.
 - Added configurable, tenant-scoped sales hierarchy seats for multi-level reporting (area/territory, regional, zonal, national or custom titles), including parent links, level order, region/zone and managed territories.
 - Added sequential doctor onboarding approvals: MR-submitted doctors remain inactive until the configured superior chain approves; captures immutable decision events, comments, approvers, 48-hour SLA, peer delegation, duplicate review, return-for-correction/resubmission and rejection.
 - Prevented ordinary field users from bypassing doctor approval through the legacy doctor-create endpoint; protected doctor-book assignment from generic doctor edits.
