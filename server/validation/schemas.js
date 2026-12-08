@@ -90,6 +90,7 @@ const customerSchema = z.object({
   shippingSameAsBilling: z.boolean().default(false),
   customerType: z.enum(['gst', 'cash']).default('gst'),
   customerSegment: z.enum(['b2c', 'b2b', 'doctor']).default('b2b'),
+  linkedDoctorId: objectId.optional(),
   partySubType: z.enum(['individual', 'retailer', 'pharmacy', 'distributor', 'stockist', 'hospital', 'clinic', 'institution', 'doctor', 'other']).default('distributor'),
   salesTerritory: z.string().default(''),
 
