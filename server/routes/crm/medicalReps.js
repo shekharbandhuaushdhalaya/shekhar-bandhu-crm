@@ -439,13 +439,15 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
       requestedQty = data.sampleDetails.reduce((sum, sample) => sum + (Number(sample.qty) || 0), 0);
       if (requestedQty > 0) {
         if (!doctorObj?._id) return res.status(400).json({ error: 'A valid doctor record is required for sample quota enforcement' });
-        monthlyQuota = doctorObj.monthlySampleQuota || null;
-        if (!monthlyQuota) {
+        monthlyQuota = doctorObj.monthlySampleQuota;
+        if (monthlyQuota === null || monthlyQuota === undefined || !Number.isFinite(Number(monthlyQuota))) {
           const category = String(doctorObj.category || '').toUpperCase();
           if (category === 'A') monthlyQuota = 10;
           else if (category === 'B') monthlyQuota = 5;
           else if (category === 'C') monthlyQuota = 2;
           else monthlyQuota = 5;
+        } else {
+          monthlyQuota = Number(monthlyQuota);
         }
       }
     }
