@@ -147,12 +147,36 @@ async function ensureDoctorCustomer(doctor, session) {
 }
 
 // Admin defines the organisation's configurable management seats and reporting tree.
-router.get('/hierarchy', authorize('mr:manageHierarchy'), async (req, res) => {
-  const nodes = await SalesHierarchyNode.find({ isActive: true })
-    .populate('userId', 'name email role')
-    .populate('parentUserId', 'name email')
-    .sort({ levelOrder: -1, title: 1 }).lean();
-  res.json(nodes);
+router.get('/hierarchy', authorize('mr:view'), async (req, res) => {
+  try {
+    const nodes = await SalesHierarchyNode.find({ isActive: true })
+      .populate('userId', 'name email role')
+      .populate('parentUserId', 'name email')
+      .sort({ levelOrder: -1, title: 1 }).lean();
+    if (isAdmin(req)) return res.json(nodes);
+    const actor = String(actorId(req) || '');
+    if (!actor) return res.status(403).json({ error: 'Access denied' });
+    const children = new Map();
+    for (const node of nodes) {
+      const parent = node.parentUserId?._id ? String(node.parentUserId._id) : String(node.parentUserId || '');
+      if (!children.has(parent)) children.set(parent, []);
+      children.get(parent).push(node);
+    }
+    const visible = [];
+    const queue = [actor];
+    const seen = new Set();
+    while (queue.length) {
+      const current = queue.shift();
+      if (seen.has(current)) continue;
+      seen.add(current);
+      const node = nodes.find(item => String(item.userId?._id || item.userId) === current);
+      if (node) visible.push(node);
+      for (const child of children.get(current) || []) queue.push(String(child.userId?._id || child.userId));
+    }
+    return res.json(visible);
+  } catch (err) {
+    return res.status(500).json({ error: 'Unable to load reporting hierarchy' });
+  }
 });
 
 router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), idempotency, async (req, res) => {
