@@ -130,3 +130,11 @@ test('global header search and profile controls meet minimum touch target dimens
   assert.match(header, /headerBtn: \{\s*width: 44,\s*height: 44,\s*minWidth: 44,\s*minHeight: 44/);
   assert.match(header, /headerUser: \{\s*minHeight: 44,\s*minWidth: 44/);
 });
+
+
+test('workspace tab overflow exposes accessible previous and next controls', () => {
+  assert.match(source, /accessibilityLabel="Scroll navigation tabs left"/);
+  assert.match(source, /accessibilityLabel="Scroll navigation tabs right"/);
+  assert.match(source, /onContentSizeChange=\{\(width\) => setContentWidth\(width\)\}/);
+  assert.match(source, /scrollRef\.current\?\.scrollTo\(\{ x: nextOffset, animated: true \}\)/);
+});
