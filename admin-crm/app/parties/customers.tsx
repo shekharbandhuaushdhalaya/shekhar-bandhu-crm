@@ -1629,7 +1629,7 @@ export default function CustomersScreen() {
               <Text style={styles.primaryText} numberOfLines={1}>{compName}</Text>
               {c.name && c.company ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.name)}</Text> : null}
               <StatusPill
-                tone={c.customerSegment === 'doctor' ? 'info' : c.customerSegment === 'b2c' ? 'warning' : 'success'}
+                tone={c.customerSegment === 'doctor' ? 'primary' : c.customerSegment === 'b2c' ? 'warning' : 'success'}
                 label={c.customerSegment === 'doctor' ? 'Doctor / HCP' : c.customerSegment === 'b2c' ? 'B2C Individual' : 'B2B Account'}
               />
             </View>
