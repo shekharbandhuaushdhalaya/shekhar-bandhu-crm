@@ -98,12 +98,12 @@ function validateDoctor(body) {
 }
 
 // Admin configures seats/levels and reporting relationships. Parent references must remain acyclic.
-router.get('/hierarchy', authorize('mr:view'), async (req, res) => {
+router.get('/hierarchy', authorize('mr:manageHierarchy'), async (req, res) => {
   const nodes = await SalesHierarchyNode.find({ isActive: true }).populate('userId', 'name email role').populate('parentUserId', 'name email').sort({ levelOrder: -1, title: 1 }).lean();
   res.json(nodes);
 });
 
-router.put('/hierarchy/:userId', authorize('mr:edit'), async (req, res) => {
+router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), async (req, res) => {
   try {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Only an administrator can configure the organisation hierarchy' });
     const { userId } = req.params;
@@ -171,7 +171,7 @@ router.post('/doctors', authorize('mr:create'), async (req, res) => {
   } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
 });
 
-router.post('/approvals/:requestId/decision', authorize('mr:approveExpenses'), async (req, res) => {
+router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), async (req, res) => {
   try {
     if (!ID.test(req.params.requestId)) return res.status(400).json({ error: 'Invalid approval request identifier' });
     const { decision, comments, returnForCorrection } = req.body || {};
@@ -187,7 +187,13 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveExpenses'), a
     if (!admin && String(request.submittedBy) === String(actorId(req))) return res.status(403).json({ error: 'A requester cannot approve their own doctor onboarding request' });
     const note = clean(comments);
     const at = new Date();
-    if (decision === 'reject' || decision === 'return') {
+    if (admin && decision === 'approve') {
+      step.status = 'approved'; step.actedBy = actorId(req); step.actedAt = at; step.comments = note || 'Administrator override';
+      for (let i = request.currentApprovalIndex + 1; i < request.approvalChain.length; i += 1) request.approvalChain[i].status = 'skipped';
+      request.status = 'approved'; request.completedAt = at;
+      request.events.push({ action: 'admin_override', actorId: actorId(req), actorName: actorName(req), roleTitle: 'Administrator', comments: note || 'Final approval override', at });
+      await Doctor.findByIdAndUpdate(request.doctorId, { $set: { approvalStatus: 'approved', isActive: true, approvedAt: at, approvedBy: actorId(req) } });
+    } else if (decision === 'reject' || decision === 'return') {
       step.status = decision === 'reject' ? 'rejected' : 'pending';
       step.actedBy = actorId(req); step.actedAt = at; step.comments = note;
       request.status = decision === 'reject' ? 'rejected' : 'returned_for_correction';
@@ -201,7 +207,13 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveExpenses'), a
       if (request.currentApprovalIndex + 1 < request.approvalChain.length) request.currentApprovalIndex += 1;
       else {
         request.status = 'approved'; request.completedAt = at;
-        await Doctor.findByIdAndUpdate(request.doctorId, { $set: { approvalStatus: 'approved', isActive: true } });
+        const approvedDoctor = await Doctor.findByIdAndUpdate(request.doctorId, { $set: { approvalStatus: 'approved', isActive: true, approvedAt: at, approvedBy: actorId(req) } }, { new: true });
+        const Customer = require('../../models/Customer');
+        await Customer.findOneAndUpdate(
+          { linkedDoctorId: approvedDoctor._id },
+          { $setOnInsert: { name: approvedDoctor.name, company: approvedDoctor.clinicName || '', phone: approvedDoctor.phone || '', email: approvedDoctor.email || undefined, customerSegment: 'doctor', partySubType: 'doctor', linkedDoctorId: approvedDoctor._id, customerLifecycleStatus: 'active' } },
+          { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
       }
     }
     await request.save();
@@ -211,7 +223,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveExpenses'), a
 });
 
 // Superior-controlled territory, reporting and doctor assignment transfer.
-router.post('/mrs/:mrId/transfer', authorize('mr:edit'), async (req, res) => {
+router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), async (req, res) => {
   try {
     if (!ID.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid MR identifier' });
     const mr = await MedicalRepresentative.findById(req.params.mrId);
@@ -233,6 +245,7 @@ router.post('/mrs/:mrId/transfer', authorize('mr:edit'), async (req, res) => {
         if (territory !== undefined) mr.territory = territory.trim();
         if (territories !== undefined) mr.territories = territories.filter(v => typeof v === 'string').map(v => v.trim()).filter(Boolean).slice(0,100);
         if (reportingTo !== undefined) mr.reportingTo = reportingTo || null;
+        mr.territoryHistory.push({ territory: mr.territory, territories: mr.territories, reportingTo: mr.reportingTo, changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
         await mr.save({ session });
         const changed = [];
         for (const item of doctorAssignments || []) {
@@ -243,19 +256,22 @@ router.post('/mrs/:mrId/transfer', authorize('mr:edit'), async (req, res) => {
             if (!ID.test(item.targetMrId || '')) throw new Error('A target MR is required for reassignment');
             const targetMr = await MedicalRepresentative.findById(item.targetMrId).session(session);
             if (!targetMr || !targetMr.isActive) throw new Error('Target MR is not active');
+            if (!await canManageMr(req, targetMr)) throw new Error('Target MR is outside your reporting authority');
+            doctor.assignmentHistory.push({ mrId: targetMr._id, territory: targetMr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
             doctor.assignedMrId = targetMr._id;
-          } else if (item.action === 'unassign') doctor.assignedMrId = null;
+          } else if (item.action === 'unassign') {
+            doctor.assignmentHistory.push({ mrId: null, territory: mr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
+            doctor.assignedMrId = null;
+          }
           await doctor.save({ session });
           changed.push({ doctorId: doctor._id, action: item.action, targetMrId: item.targetMrId || null });
         }
-        if (changed.length) {
-          const DoctorAssignmentAudit = require('../../models/DoctorAssignmentAudit');
-          await DoctorAssignmentAudit.create([{
-            mrId: mr._id, changedBy: actorId(req), changedByName: actorName(req), reason: clean(reason),
-            fromTerritory: old.territory, toTerritory: mr.territory, fromReportingTo: old.reportingTo, toReportingTo: mr.reportingTo,
-            doctorChanges: changed
-          }], { session });
-        }
+        const DoctorAssignmentAudit = require('../../models/DoctorAssignmentAudit');
+        await DoctorAssignmentAudit.create([{
+          mrId: mr._id, changedBy: actorId(req), changedByName: actorName(req), reason: clean(reason),
+          fromTerritory: old.territory, toTerritory: mr.territory, fromReportingTo: old.reportingTo, toReportingTo: mr.reportingTo,
+          doctorChanges: changed
+        }], { session });
       });
     } finally { await session.endSession(); }
     res.json({ mr, previous: old, reason: clean(reason) });
