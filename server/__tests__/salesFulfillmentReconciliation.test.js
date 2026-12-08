@@ -60,6 +60,9 @@ describe('sales fulfillment and collection reconciliation report', () => {
         { qty: 1, condition: 'saleable', qcDisposition: 'approved' },
         { qty: 1, condition: 'damaged', qcDisposition: 'pending' }
       ]
+    }, {
+      challanId: 'challan_1', status: 'posted',
+      items: [{ qty: 1, condition: 'saleable', qcDisposition: 'approved' }]
     }]));
     CreditNote.find.mockReturnValue(query([{
       invoiceId, type: 'credit_note', status: 'finalized', partyType: 'Customer', totalAmount: 100
