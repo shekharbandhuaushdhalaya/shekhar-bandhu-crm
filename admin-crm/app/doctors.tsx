@@ -652,7 +652,7 @@ export default function DoctorsScreen() {
       {/* ── CREATE / EDIT DOCTOR MODAL ─────────────────────────────────────── */}
       <AppModal
         visible={doctorModal}
-        onClose={() => setDoctorModal(false)}
+        onClose={() => { setDoctorModal(false); setResubmittingRequestId(null); }}
         title={editingDoctor ? 'Edit Doctor Record' : resubmittingRequestId ? 'Correct Doctor Nomination' : 'Add New Doctor'}
         size="md"
         footer={[
