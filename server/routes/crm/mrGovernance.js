@@ -410,23 +410,24 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotenc
     }
     const old = { territory: mr.territory, territories: mr.territories, reportingTo: mr.reportingTo };
     const actorNode = await getHierarchy(actorId(req));
-    const proposedTerritories = territories !== undefined ? territories : (territory !== undefined ? [territory] : mr.territories);
     const changesTerritory = territory !== undefined || territories !== undefined;
     if (!isAdmin(req) && changesTerritory) {
-      const requested = new Set([
-        ...(proposedTerritories || []).map(value => value.trim()).filter(Boolean),
-        ...(territory !== undefined && territory.trim() ? [territory.trim()] : [])
-      ]);
+      const requestedTerritories = territories !== undefined
+        ? territories.map(value => value.trim()).filter(Boolean)
+        : (Array.isArray(mr.territories) ? mr.territories.filter(Boolean) : []);
+      const primaryTerritory = territory !== undefined ? territory.trim() : (mr.territory || '');
       if (actorNode?.territories?.length) {
-        if (!requested.size || Array.from(requested).some(value => !actorNode.territories.includes(value))) {
+        const allowed = new Set(actorNode.territories);
+        const allRequested = new Set([...requestedTerritories, ...(primaryTerritory ? [primaryTerritory] : [])]);
+        if (!allRequested.size || Array.from(allRequested).some(value => !allowed.has(value))) {
           return res.status(403).json({ error: 'Transfer includes a territory outside your assigned management scope' });
         }
       } else {
-        const currentTerritories = new Set([
-          ...(Array.isArray(mr.territories) ? mr.territories : []),
-          ...(mr.territory ? [mr.territory] : [])
-        ].filter(Boolean));
-        if (requested.size !== currentTerritories.size || Array.from(requested).some(value => !currentTerritories.has(value))) {
+        const currentTerritories = Array.isArray(mr.territories) ? mr.territories.filter(Boolean) : [];
+        const sameTerritories = territories === undefined ||
+          (requestedTerritories.length === currentTerritories.length && requestedTerritories.every(value => currentTerritories.includes(value)));
+        const samePrimary = territory === undefined || primaryTerritory === (mr.territory || '');
+        if (!sameTerritories || !samePrimary) {
           return res.status(403).json({ error: 'An administrator must assign territory scope before you can change this MR territory' });
         }
       }
