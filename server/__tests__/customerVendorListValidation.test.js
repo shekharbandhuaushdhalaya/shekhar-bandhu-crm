@@ -20,6 +20,14 @@ describe('customer and vendor list query safeguards', () => {
     expect(handler).toContain('Customer.countDocuments(filter)');
   });
 
+  test('doctor/HCP customer profiles cannot bypass MR onboarding or be edited as financial parties', () => {
+    const source = fs.readFileSync(path.join(__dirname, '../routes/sales/customers.js'), 'utf8');
+    expect(source).toContain("data.customerSegment === 'doctor' || data.partySubType === 'doctor'");
+    expect(source).toContain("customer?.customerSegment === 'doctor'");
+    expect(source).toContain("code: 'DOCTOR_PROFILE_READ_ONLY'");
+    expect(source).toContain('Doctor/HCP profiles are created only through the approved MR onboarding workflow');
+  });
+
   test('vendor search and pagination are validated and bounded', () => {
     const handler = readListHandler('../routes/sales/vendors.js', "// POST /api/vendors");
     expect(handler).toContain("const allowedQueryKeys = new Set(['search', 'page', 'limit'])");
