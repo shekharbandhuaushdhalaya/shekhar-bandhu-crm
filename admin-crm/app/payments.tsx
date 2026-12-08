@@ -625,6 +625,73 @@ export default function PaymentsScreen() {
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   
   const [filterType, setFilterType] = useState<'all' | 'receive' | 'make'>('all');
+  const [bankReviewEntries, setBankReviewEntries] = useState<any[]>([]);
+  const [bankReviewMatches, setBankReviewMatches] = useState<any[]>([]);
+  const [bankReviewStats, setBankReviewStats] = useState({ pending: 0, exceptions: 0, verified: 0, complete: true });
+  const [bankReviewLoading, setBankReviewLoading] = useState(false);
+
+  const loadBankReview = useCallback(async () => {
+    setBankReviewLoading(true);
+    try {
+      const result = await api.getBankReconciliationReview();
+      setBankReviewEntries(result.reviewQueue || []);
+      setBankReviewMatches(result.matches || []);
+      setBankReviewStats({
+        pending: Number(result.pendingReviewCount || 0),
+        exceptions: Number(result.exceptionCount || 0),
+        verified: Number(result.verifiedPostedCount || 0),
+        complete: result.complete !== false,
+      });
+    } catch (error: any) {
+      showToast(error?.message || 'Unable to load bank statement review queue.', 'error');
+    } finally {
+      setBankReviewLoading(false);
+    }
+  }, [showToast]);
+
+  const reviewBankLine = (entry: any) => {
+    const suggestion = bankReviewMatches.find(match => String(match.bankStatementId) === String(entry.bankStatementId));
+    const paymentId = entry.matchedPaymentId || suggestion?.paymentId;
+    if (paymentId) {
+      confirm({
+        title: 'Verify statement entry',
+        description: 'Confirm that this bank statement entry is already represented by the selected ledger payment. This action does not create a new payment.',
+        iconName: 'shield-check',
+        onConfirm: async () => {
+          try {
+            await api.verifyBankStatementLine(
+              String(entry.bankStatementId),
+              String(paymentId),
+              'Authority verified bank amount, direction and reference against the existing ledger payment.'
+            );
+            showToast('Statement entry verified against the ledger.', 'success');
+            await loadBankReview();
+          } catch (error: any) {
+            showToast(error?.message || 'Unable to verify statement entry.', 'error');
+          }
+        }
+      });
+      return;
+    }
+    confirm({
+      title: 'Mark as not posted',
+      description: 'This records an exception for finance follow-up. It will not create or post a ledger payment.',
+      iconName: 'alert-circle',
+      onConfirm: async () => {
+        try {
+          await api.markBankStatementException(
+            String(entry.bankStatementId),
+            'Authority reviewed this bank statement line; no matching ledger payment was found. Finance follow-up is required.'
+          );
+          showToast('Statement entry recorded as a finance exception.', 'success');
+          await loadBankReview();
+        } catch (error: any) {
+          showToast(error?.message || 'Unable to record statement exception.', 'error');
+        }
+      }
+    });
+  };
+
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -670,6 +737,7 @@ export default function PaymentsScreen() {
   }, [hasMore, loadingMore, loading, page, filterType, debouncedSearch]);
 
   const handleLoadMorePayments = useInfiniteScrollTrigger(loadMorePayments, loading || loadingMore, hasMore);
+  useEffect(() => { loadBankReview(); }, [loadBankReview]);
   useEffect(() => {
     load();
     const sub = DeviceEventEmitter.addListener('payment_updated_event', () => load());
@@ -856,6 +924,57 @@ export default function PaymentsScreen() {
               </View>
             )}
           />
+        </View>
+
+        {/* Mandatory bank statement authority verification */}
+        <View style={{ marginHorizontal: Spacing.lg, marginTop: Spacing.sm, marginBottom: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ ...Typography.body, fontWeight: '800', color: colors.text.primary }}>Bank Statement Verification</Text>
+              <Text style={{ ...Typography.caption, color: colors.text.muted }}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
+            </View>
+            <TouchableOpacity onPress={loadBankReview} disabled={bankReviewLoading}>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>{bankReviewLoading ? 'Refreshing…' : 'Refresh'}</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 8, marginBottom: 8 }}>
+            <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Pending: {bankReviewStats.pending}</Text>
+            <Text style={{ ...Typography.caption, color: colors.warning }}>Exceptions: {bankReviewStats.exceptions}</Text>
+            <Text style={{ ...Typography.caption, color: colors.success }}>Verified posted: {bankReviewStats.verified}</Text>
+            {!bankReviewStats.complete && <Text style={{ ...Typography.caption, color: colors.danger }}>Partial scan — more entries remain</Text>}
+          </View>
+          {bankReviewLoading && bankReviewEntries.length === 0 ? (
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading statement review queue…</Text>
+          ) : bankReviewEntries.length === 0 ? (
+            <Text style={{ ...Typography.bodySm, color: colors.success }}>No statement entries are awaiting verification.</Text>
+          ) : (
+            <ScrollView style={{ maxHeight: 230 }} nestedScrollEnabled>
+              {bankReviewEntries.slice(0, 30).map((entry: any) => {
+                const suggestion = bankReviewMatches.find(match => String(match.bankStatementId) === String(entry.bankStatementId));
+                const amount = Number(entry.credit || 0) > 0 ? Number(entry.credit) : Number(entry.debit || 0);
+                return (
+                  <View key={String(entry.bankStatementId)} style={{ paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>
+                        {entry.transactionDate ? new Date(entry.transactionDate).toLocaleDateString('en-IN') : 'Date unavailable'} · ₹{amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
+                      </Text>
+                      <Text style={{ ...Typography.caption, color: entry.reviewStatus === 'exception' ? colors.warning : colors.text.muted }}>
+                        {entry.reviewStatus === 'exception' ? 'Exception — not posted' : suggestion ? 'Ledger payment suggestion available' : 'Awaiting ledger verification'}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => reviewBankLine(entry)}
+                      style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: Radius.sm, backgroundColor: colors.primary + '14', borderWidth: 1, borderColor: colors.primary + '35' }}
+                    >
+                      <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '800' }}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
+                    </TouchableOpacity>
+                  </View>
+                );
+              })}
+              {bankReviewEntries.length > 30 && <Text style={{ ...Typography.caption, color: colors.text.muted, paddingTop: 8 }}>Showing the first 30 review items. Use the server review queue for the remaining entries.</Text>}
+            </ScrollView>
+          )}
         </View>
 
         {/* Financial Summary Cards */}

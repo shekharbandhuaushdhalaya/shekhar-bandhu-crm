@@ -1342,6 +1342,26 @@ class ApiClient {
     }, { receive: 0, make: 0 });
     return { ...normalizePaginatedArray(payload, page, limit || 50), summary };
   }
+  async getBankReconciliationReview(): Promise<any> {
+    const res = await this.request(`${API_BASE}/bank-reconciliations`);
+    return res.json();
+  }
+  async verifyBankStatementLine(statementId: string, paymentId: string, reviewNotes: string): Promise<any> {
+    const res = await this.request(`${API_BASE}/bank-reconciliations/${encodeURIComponent(statementId)}/match`, {
+      method: 'PATCH',
+      headers: { 'Idempotency-Key': createMutationKey('bank-statement-review') },
+      body: JSON.stringify({ paymentId, reviewNotes }),
+    });
+    return res.json();
+  }
+  async markBankStatementException(statementId: string, reviewNotes: string): Promise<any> {
+    const res = await this.request(`${API_BASE}/bank-reconciliations/${encodeURIComponent(statementId)}/review`, {
+      method: 'PATCH',
+      headers: { 'Idempotency-Key': createMutationKey('bank-statement-exception') },
+      body: JSON.stringify({ decision: 'not_posted', reviewNotes }),
+    });
+    return res.json();
+  }
   async getPaymentSummary(startDate: string, endDate: string): Promise<{ received: number; made: number }> {
     const params = new URLSearchParams({ startDate, endDate });
     const res = await this.request(`${API_BASE}/payments/summary?${params.toString()}`);
