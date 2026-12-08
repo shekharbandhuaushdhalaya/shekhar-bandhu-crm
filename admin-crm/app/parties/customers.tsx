@@ -454,6 +454,7 @@ function AddEditCustomerModal({
       setSalesVolume(customer.salesVolume.toString());
     } else {
       setCustomerType('gst');
+      setCustomerSegment('b2b');
       setRecordTracking('invoice_ledger');
       setCompany('');
       setContactPerson('');
@@ -1627,6 +1628,10 @@ export default function CustomersScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.primaryText} numberOfLines={1}>{compName}</Text>
               {c.name && c.company ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.name)}</Text> : null}
+              <StatusPill
+                tone={c.customerSegment === 'doctor' ? 'info' : c.customerSegment === 'b2c' ? 'warning' : 'success'}
+                label={c.customerSegment === 'doctor' ? 'Doctor / HCP' : c.customerSegment === 'b2c' ? 'B2C Individual' : 'B2B Account'}
+              />
             </View>
           </Pressable>
         );
