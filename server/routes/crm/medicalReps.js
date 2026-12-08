@@ -2180,13 +2180,9 @@ router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScop
 
 // ─── MR P&L / ROI Dashboard ───
 
-// GET /api/medical-reps/roi-dashboard — Compute per-MR / territory profitability
-// GET /api/medical-reps/:id/sample-roi — MR-level aggregate Sample ROI across assigned doctors
-// NOTE: this route existed in the pre-stabilization codebase and was dropped
-// during the medicalReps.js sample-bag consolidation with no replacement
-// (the similarly-named /roi-dashboard below computes a different metric via
-// calculateMRProfitability). Restored as-is; worth confirming with the
-// product owner whether /roi-dashboard was meant to supersede it.
+// GET /api/medical-reps/roi-dashboard — reports invoice-backed sales and cost-basis completeness.
+// GET /api/medical-reps/:id/sample-roi — reports MR-attributed doctor invoices and recorded sample costs.
+// ROI remains null until sample-to-invoice attribution policy is explicitly approved.
 router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(MedicalRepresentative, 'id', 'Medical representative', '_id'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
