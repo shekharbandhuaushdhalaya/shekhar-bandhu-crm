@@ -75,6 +75,8 @@ function CustomerDetailModal({
   const { user } = useAuth();
   const perm = usePermission();
   const canAccessCash = user?.canAccessCash ?? false;
+  const canViewCustomerLedger = perm.can('payment:view');
+  const canViewCustomerReturns = perm.can('salesreturn:view');
 
   const [customerOrders, setCustomerOrders] = React.useState<any[]>([]);
   const [customerLedger, setCustomerLedger] = React.useState<any>(null);
@@ -100,10 +102,10 @@ function CustomerDetailModal({
       setCustomer360Error('');
       const jobs: Promise<any>[] = [
         api.getOrders(1, 25, customer._id),
-        perm.can('payment:view')
+        canViewCustomerLedger
           ? api.requestJson(`/payments/ledger/Customer/${encodeURIComponent(customer._id)}?page=1&limit=25`)
           : Promise.resolve(null),
-        perm.can('salesreturn:view')
+        canViewCustomerReturns
           ? api.requestJson(`/sales-returns?customerId=${encodeURIComponent(customer._id)}&page=1&limit=25`)
           : Promise.resolve(null),
       ];
@@ -144,7 +146,7 @@ function CustomerDetailModal({
       active = false;
       customer360Request.current += 1;
     };
-  }, [visible, customer?._id, perm]);
+  }, [visible, customer?._id, canViewCustomerLedger, canViewCustomerReturns]);
 
   const getOrderStatusColor = (status: string) => {
     switch (status) {
@@ -393,7 +395,7 @@ function CustomerDetailModal({
             <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, marginTop: 12 }}>{customer360Error}</Text>
           ) : null}
 
-          {perm.can('payment:view') ? (
+          {canViewCustomerLedger ? (
             <View style={{ marginTop: 20 }}>
               <View style={styles.infoSectionHeader}>
                 <Text style={styles.infoSectionTitle}>Financial Position</Text>
@@ -435,7 +437,7 @@ function CustomerDetailModal({
             </View>
           ) : null}
 
-          {perm.can('salesreturn:view') ? (
+          {canViewCustomerReturns ? (
             <View style={{ marginTop: 20 }}>
               <View style={styles.infoSectionHeader}>
                 <Text style={styles.infoSectionTitle}>Sales Return History</Text>
