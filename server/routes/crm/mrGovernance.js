@@ -299,7 +299,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
     const admin = isAdmin(req);
     const delegated = String(step.delegatedToUserId || '') === String(actorId(req));
     if (!admin && !delegated && String(step.approverUserId) !== String(actorId(req))) return res.status(403).json({ error: 'This approval is assigned to another superior' });
-    if (!admin && String(request.submittedBy) === String(actorId(req))) return res.status(403).json({ error: 'A requester cannot approve their own doctor onboarding request' });
+    if (String(request.submittedBy) === String(actorId(req))) return res.status(403).json({ error: 'A requester cannot approve their own doctor onboarding request, including through administrator override' });
     const note = clean(comments);
     const at = new Date();
     await session.withTransaction(async () => {
