@@ -1490,7 +1490,7 @@ router.get('/dashboard/summary', authorize('mr:view'), requireMrQueryScope('mrId
 router.get('/expenses/all', authorize('mr:approveExpenses'), requireMrOrganizationScope(), async (req, res) => {
   try {
 
-    if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected', 'cancelled'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid expense status' });
+    if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected', 'cancelled', 'reversed'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid expense status' });
     if (req.query.from !== undefined && (typeof req.query.from !== 'string' || Number.isNaN(Date.parse(req.query.from)))) return res.status(400).json({ error: 'Invalid expense start date' });
     if (req.query.to !== undefined && (typeof req.query.to !== 'string' || Number.isNaN(Date.parse(req.query.to)))) return res.status(400).json({ error: 'Invalid expense end date' });
     if (req.query.limit !== undefined && (typeof req.query.limit !== 'string' || !/^[1-9]\d{0,2}$/.test(req.query.limit) || Number(req.query.limit) > 500)) return res.status(400).json({ error: 'Invalid expense limit' });
