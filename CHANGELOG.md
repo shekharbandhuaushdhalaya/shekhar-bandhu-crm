@@ -1,3 +1,11 @@
+## 2026-12-08 — Controlled MR expense claim reversal
+
+- Added a terminal reversed state for approved MR expense claims, with a finance journal/settlement reference, substantive reason, reversing actor and timestamp.
+- Enforced separation from both the original submitter and original approver and guarded the transition with optimistic concurrency.
+- Added audit logging, reversed status filtering, an API client method and an admin UI reversal flow.
+- Clarified that the feature records a claim correction only; it does not move money or post a ledger journal automatically.
+- Added regression tests for validation, state conflicts, maker-checker and concurrent reversal.
+
 ## 2026-12-08 — MR sample return quality disposition
 
 - Added a firm-scoped, paginated quality queue and quality-authorised terminal disposition for quarantined MR sample returns.
