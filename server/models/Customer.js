@@ -35,6 +35,7 @@ const customerSchema = new mongoose.Schema({
   recordTracking: { type: String, enum: ['invoice_ledger', 'cash_ledger'], default: 'invoice_ledger' },
   discountPercent: { type: Number, default: 0, min: 0, max: 100 },
   customerSegment: { type: String, enum: ['b2c', 'b2b', 'doctor'], default: 'b2b', index: true },
+  linkedDoctorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', default: null, index: true },
   partySubType: { type: String, enum: ['individual', 'retailer', 'pharmacy', 'distributor', 'stockist', 'hospital', 'clinic', 'institution', 'doctor', 'other'], default: 'distributor' },
   assignedSalesRepId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   salesTerritory: { type: String, default: '', trim: true },
