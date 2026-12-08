@@ -48,6 +48,23 @@ describe('public batch verification privacy and status', () => {
     expect(JSON.stringify(res.body)).not.toContain('5000');
     expect(JSON.stringify(res.body)).not.toContain('Private Supplier');
   });
+  test('keeps a QC-approved but not-yet-released batch in NOT_RELEASED state', async () => {
+    BatchProduction.findOne.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
+      _id: '65a000000000000000000004', batchNo: 'AY-2026-002', productId: '65a000000000000000000001',
+      status: 'completed', qcStatus: 'approved', qcApprovedByUser: 'qa',
+      qcApprovedAt: new Date('2026-12-01T10:00:00Z'), releasedBy: null, releasedAt: null,
+      batchVerification: { revokedAt: null }, expiryDate: new Date('2027-12-01')
+    }) });
+    Product.findById.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({ name: 'Medicine' }) }) });
+    SystemSettings.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({}) }) });
+    Recall.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    BatchProduction.updateOne.mockResolvedValue({ modifiedCount: 1 });
+    const res = await request(app).get('/api/public/batch-verification/' + 'c'.repeat(64));
+    expect(res.status).toBe(200);
+    expect(res.body.verificationStatus).toBe('NOT_RELEASED');
+    expect(res.body.verified).toBe(false);
+  });
+
   test('marks recalled batches as not verified', async () => {
     BatchProduction.findOne.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
       _id: '65a000000000000000000003', batchNo: 'AY-2026-001', productId: '65a000000000000000000001',
