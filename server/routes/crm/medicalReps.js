@@ -29,29 +29,7 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 
 const router = express.Router();
 
-// Helper: Enforces MR Self-Scoping (MR users can only access their own field data)
-async function verifyMrAccess(req, targetMrId) {
-  if (!req.user || !targetMrId) return true;
-  const role = (req.user.role || '').toLowerCase();
-
-  // Admins, managers, and owners have organization-wide access
-  if (role === 'admin' || role === 'manager' || role === 'owner') {
-    return true;
-  }
-
-  // Scoped MR check by mrId
-  if (req.user.mrId && req.user.mrId.toString() !== targetMrId.toString()) {
-    return false;
-  }
-
-  if (req.user.email) {
-    const mr = await MedicalRepresentative.findOne({ email: req.user.email.toLowerCase() }).lean();
-    if (mr && mr._id.toString() !== targetMrId.toString()) {
-      return false;
-    }
-  }
-  return true;
-}
+const { verifyMrAccess } = require('../../utils/medicalRepAccess');
 
 // ─── MR Master CRUD ───
 
@@ -180,7 +158,7 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
 
 router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { entityType, active = 'true', area, territory, page } = req.query;
     const hasPagination = page !== undefined;
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
@@ -205,7 +183,7 @@ router.get('/:mrId/assignments', authorize('mr:view'), async (req, res) => {
 router.post('/:mrId/assignments', authorize('mr:edit'), idempotency, async (req, res) => {
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const parsedAssignment = schemas.mrAssignmentSchema.safeParse(req.body);
     if (!parsedAssignment.success) return res.status(400).json({ error: 'Invalid medical representative assignment' });
     const assignment = await MrAssignment.create({ mrId: req.params.mrId, ...parsedAssignment.data });
@@ -921,7 +899,7 @@ router.get('/doctors/events', authorize('mr:view'), async (req, res) => {
 
 router.get('/:mrId/sample-bag', authorize('mr:view'), async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only view your own sample bag.' });
     }
 
@@ -961,7 +939,7 @@ router.get('/:mrId/sample-bag', authorize('mr:view'), async (req, res) => {
 
 router.post('/:mrId/sample-bag/issue', authorize('mr:edit'), validate(schemas.mrSampleIssueSchema), requiredIdempotency, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { productId, batchNo = '', qty, warehouseId } = req.body;
     const result = await issueSamplesToMr({
       mrId: req.params.mrId,
@@ -1034,7 +1012,7 @@ router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, async (re
 // GET /api/medical-reps/:mrId/sample-stock — backwards-compatible view of the canonical MR sample bag
 router.get('/:mrId/sample-stock', authorize('mr:view'), async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const stock = await MrSampleBag.find({ mrId: req.params.mrId }).populate('productId', 'name sku productType packing stockLevel').lean();
     res.json(stock);
   } catch (err) { sendInternalError(err, req, res); }
@@ -1043,7 +1021,7 @@ router.get('/:mrId/sample-stock', authorize('mr:view'), async (req, res) => {
 // POST /api/medical-reps/:mrId/sample-stock/issue — allocate approved warehouse stock into the canonical MR bag
 router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requiredIdempotency, async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) return res.status(403).json({ error: 'Access denied' });
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { items, warehouseId } = req.body;
     if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ error: 'items array is required' });
     const mr = await MedicalRepresentative.findById(req.params.mrId);
@@ -1801,7 +1779,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => 
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (req.query.dayOfWeek !== undefined && (typeof req.query.dayOfWeek !== 'string' || req.query.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
     if (req.query.areaName !== undefined && (typeof req.query.areaName !== 'string' || req.query.areaName.length > 100)) return res.status(400).json({ error: 'Invalid area name' });
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only view your own assigned doctors list.' });
     }
 
@@ -1834,7 +1812,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), async (req, res) => 
 // POST /api/medical-reps/:mrId/location-ping — Background GPS location breadcrumbs ping (MR Scoped)
 router.post('/:mrId/location-ping', authorize('mr:attendance'), async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only record location pings for yourself.' });
     }
 
@@ -1880,7 +1858,7 @@ router.post('/:mrId/location-ping', authorize('mr:attendance'), async (req, res)
 // GET /api/medical-reps/:mrId/footprint-trail — Full GPS route map, check-ins & verified clinic pins (MR Scoped)
 router.get('/:mrId/footprint-trail', authorize('mr:view'), async (req, res) => {
   try {
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only view your own footprint trail.' });
     }
 
@@ -1937,7 +1915,7 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), async (req, res) => {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (req.body?.dayOfWeek !== undefined && (typeof req.body.dayOfWeek !== 'string' || req.body.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
     if (req.body?.areaName !== undefined && (typeof req.body.areaName !== 'string' || req.body.areaName.length > 100)) return res.status(400).json({ error: 'Invalid area name' });
-    if (!(await verifyMrAccess(req, req.params.mrId))) {
+    if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only optimize route for your own schedule.' });
     }
 
