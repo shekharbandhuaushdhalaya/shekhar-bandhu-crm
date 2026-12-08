@@ -4,7 +4,7 @@ jest.mock('../models/Doctor', () => ({
   updateOne: jest.fn()
 }));
 jest.mock('../models/MrVisit', () => ({ find: jest.fn() }));
-jest.mock('../models/MrSampleBag', () => ({ find: jest.fn(), findOneAndUpdate: jest.fn() }));
+jest.mock('../models/MrSampleBag', () => ({ find: jest.fn(), findOne: jest.fn() }));
 jest.mock('../models/Recall', () => ({ find: jest.fn() }));
 jest.mock('../models/MrSampleReturn', () => ({ create: jest.fn() }));
 
@@ -114,6 +114,7 @@ describe('MR sample stock movement input integrity', () => {
     const bag = {
       batchNo: 'BATCH-2026-001',
       qty: 7,
+      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439021', warehouseId: '507f1f77bcf86cd799439022', batchNo: 'BATCH-2026-001', qty: 7, packing: 10, expiryDate: new Date('2027-12-01T00:00:00Z') }],
       save: jest.fn().mockResolvedValue(undefined)
     };
     MrSampleBag.find.mockReturnValue({
@@ -135,13 +136,15 @@ describe('MR sample stock movement input integrity', () => {
     });
     expect(bag.qty).toBe(4);
     expect(bag.save).toHaveBeenCalledWith({ session: expect.any(Object) });
-    expect(result.allocations).toEqual([{
+    expect(result.allocations).toEqual([expect.objectContaining({
       productId: '507f1f77bcf86cd799439011',
       batchNo: 'BATCH-2026-001',
+      sourceInventoryEntryId: '507f1f77bcf86cd799439021',
+      warehouseId: '507f1f77bcf86cd799439022',
       qty: 3,
       unitCostPerBox: 0,
       costStatus: 'missing'
-    }]);
+    })]);
   });
 });
 
@@ -156,13 +159,16 @@ describe('MR batch-specific sample returns', () => {
       items: [{ productId: 'not-an-id', batchNo: 'BATCH-1', qty: 1, condition: 'sealed' }],
       session: { id: 'transaction-session' }
     })).rejects.toMatchObject({ code: 'INVALID_SAMPLE_RETURN_LINE' });
-    expect(MrSampleBag.findOneAndUpdate).not.toHaveBeenCalled();
+    expect(MrSampleBag.findOne).not.toHaveBeenCalled();
   });
 
   test('decrements only the specified batch and records returned stock in quarantine', async () => {
     const session = { id: 'transaction-session' };
     const expiryDate = new Date('2027-12-01T00:00:00Z');
-    MrSampleBag.findOneAndUpdate.mockResolvedValue({ expiryDate, qty: 1, unitCostPerBox: 0, costStatus: 'missing', save: jest.fn().mockResolvedValue(undefined) });
+    const bag = { expiryDate, qty: 2, unitCostPerBox: 0, costStatus: 'missing',
+      sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439021', warehouseId: '507f1f77bcf86cd799439022', batchNo: 'BATCH-2026-001', qty: 2, packing: 10, expiryDate }],
+      save: jest.fn().mockResolvedValue(undefined) };
+    MrSampleBag.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(bag) });
     MrSampleReturn.create.mockImplementation(async ([data]) => [{ _id: 'return_1', ...data }]);
     const result = await returnSamplesFromMr({
       mrId: '507f1f77bcf86cd799439012',
@@ -179,16 +185,15 @@ describe('MR batch-specific sample returns', () => {
       }],
       session
     });
-    expect(MrSampleBag.findOneAndUpdate).toHaveBeenCalledWith(
-      {
-        mrId: { $eq: '507f1f77bcf86cd799439012' },
-        productId: { $eq: '507f1f77bcf86cd799439011' },
-        batchNo: { $eq: 'BATCH-2026-001' },
-        qty: { $gte: 2 }
-      },
-      { $inc: { qty: -2 } },
-      { new: true, session, runValidators: true }
-    );
+    expect(MrSampleBag.findOne).toHaveBeenCalledWith({
+      mrId: { $eq: '507f1f77bcf86cd799439012' },
+      productId: { $eq: '507f1f77bcf86cd799439011' },
+      batchNo: { $eq: 'BATCH-2026-001' },
+      qty: { $gte: 2 }
+    });
+    expect(bag.qty).toBe(0);
+    expect(bag.sourceAllocations).toHaveLength(0);
+    expect(bag.save).toHaveBeenCalledWith({ session });
     expect(result.status).toBe('quarantined');
     expect(result.items[0].expiryDate).toEqual(expiryDate);
     expect(MrSampleReturn.create).toHaveBeenCalledWith([expect.objectContaining({

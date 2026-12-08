@@ -104,8 +104,8 @@ describe('MR sample cost propagation', () => {
       unitCost: 12,
       costStatus: 'verified',
       batchAllocations: [
-        { batchNo: 'BATCH-A', qty: 2, unitCostPerBox: 10, costStatus: 'verified' },
-        { batchNo: 'BATCH-B', qty: 1, unitCostPerBox: 16, costStatus: 'verified' }
+        { batchNo: 'BATCH-A', sourceInventoryEntryId: null, warehouseId: null, expiryDate: null, qty: 2, unitCostPerBox: 10, costStatus: 'verified' },
+        { batchNo: 'BATCH-B', sourceInventoryEntryId: null, warehouseId: null, expiryDate: null, qty: 1, unitCostPerBox: 16, costStatus: 'verified' }
       ]
     }));
     expect(second).toEqual(expect.objectContaining({
