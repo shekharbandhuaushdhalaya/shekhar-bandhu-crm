@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. This project uses the Keep a Changelog format and Semantic Versioning.
 
 ## [Unreleased]
+### Medical Representative audit-preserving lifecycle
+- Replaced destructive visit and pending-expense deletion with reasoned cancellation records; visits with sample handovers cannot be cancelled until sample reconciliation is complete.
+- Made visit sample handovers immutable through ordinary edits and added expense submitter identity, maker-checker approval and optimistic review-state checks.
+- Excluded cancelled visits and unapproved expenses from selected operational reporting totals; approved expense deletion now requires a controlled reversal.
+
 ### Medical Representative sample quota integrity
 - Replaced read-before-write monthly sample quota checks with an atomic tenant-scoped monthly reservation inside the visit/sample-consumption transaction.
 - Added service and concurrent integration regressions; preserved quota rejection details and rejected a single request above the full monthly allowance.
