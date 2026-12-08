@@ -24,7 +24,7 @@ const { getHaversineDistanceInMeters, getMRInvoicedSalesSummary, compileMRDailyC
 const { safeEscapeRegex, sendWhatsAppNotification } = require('../../utils/whatsappService');
 const config = require('../../src/config');
 const { withTransaction } = require('../../utils/withTransaction');
-const { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota } = require('../../services/mrSampleInventoryService');
+const { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, recordMrSampleIssuances } = require('../../services/mrSampleInventoryService');
 const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const idempotency = require('../../middleware/idempotency');
 const MrSampleOtp = require('../../models/MrSampleOtp');
@@ -470,6 +470,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
     let visit;
     try {
       visit = await withTransaction(async session => {
+        let consumedAllocations = [];
         if (requestedQty > 0) {
           await reserveDoctorMonthlySampleQuota({
             doctorId: String(doctorObj._id),
@@ -480,6 +481,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
             session
           });
           const consumed = await consumeSamplesFromMr({ mrId: req.params.mrId, sampleDetails: data.sampleDetails, session });
+          consumedAllocations = consumed.allocations;
           const requestedDetails = data.sampleDetails;
           data.sampleDetails = consumed.allocations.map(allocation => {
             const source = requestedDetails.find(item => String(item.productId) === allocation.productId);
@@ -487,6 +489,16 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
           });
         }
         const [created] = await MrVisit.create([data], { session });
+        if (consumedAllocations.length) {
+          await recordMrSampleIssuances({
+            mrId: req.params.mrId,
+            doctorId: String(doctorObj._id),
+            visitId: String(created._id),
+            date: visitDate,
+            allocations: consumedAllocations,
+            session
+          });
+        }
         return created;
       });
     } catch (err) {
@@ -1296,7 +1308,6 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
         typeof req.body?.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.productId)) {
       return res.status(400).json({ error: 'Valid MR, doctor and product identifiers are required' });
     }
-    const MrSampleIssuance = require('../../models/MrSampleIssuance');
     const Product = require('../../models/Product');
     const { mrId, doctorId, productId, qty, date, batchNo = '' } = req.body;
     if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
@@ -1338,13 +1349,13 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
       // A field handover is not a cost source. Do not accept a caller-supplied
       // cost or substitute the product's selling price/MRP for actual sample COGS.
       // Until source-batch cost is carried through the MR bag, keep ROI incomplete.
-      const [created] = await MrSampleIssuance.create([{
-        mrId, doctorId, productId, qty: qtyVal, unitCost: 0, date: visitDate,
-        batchAllocations: consumed.allocations.map(({ batchNo: allocatedBatchNo, qty: allocatedQty }) => ({
-          batchNo: allocatedBatchNo,
-          qty: allocatedQty
-        }))
-      }], { session });
+      const [created] = await recordMrSampleIssuances({
+        mrId,
+        doctorId,
+        date: visitDate,
+        allocations: consumed.allocations,
+        session
+      });
 
       const SampleConversion = require('../../models/SampleConversion');
       const mrObj = req.body.mrName ? null : await MedicalRepresentative.findOne({ _id: { $eq: mrId } }).session(session).lean();
