@@ -36,6 +36,7 @@ The legacy bulk-assignment endpoint is also guarded: it requires superior-level 
 - Freeze the doctor book during month-end target closure except for approved emergency transfers.
 - Use effective dates for planned territory splits and maintain a transfer register.
 - Keep old MR visits, sample acknowledgements, expenses and incentives attributed to the original owner.
+- Preserve manager visibility of inactive-MR portfolios so a superior can reconcile and transfer doctors, open follow-ups and sample custody after leave, exit or deactivation.
 - Require the receiving MR to acknowledge a transferred book and review open follow-ups, samples and outstanding commitments.
 - Run a monthly exception report for doctors with no owner, duplicate ownership, inactive MRs with active doctors, and doctors outside the MR's territory.
 
@@ -102,3 +103,17 @@ Before production rollout, validate:
 - UAT with real MRs, managers, finance, compliance and customer-service users.
 
 Automated reminders/escalations, HR/CRM master-data synchronisation, ERP territory planning and adverse-event integrations should be treated as separate delivery items until implemented and tested.
+
+
+## 8. Further MNC extensions (planned, not yet implemented)
+
+These are useful next increments, but must not be mistaken for shipped controls:
+
+- **HRIS and identity lifecycle:** joiner/mover/leaver synchronisation, SSO, MFA policy by role, temporary acting-manager assignments and automatic access revocation.
+- **Territory capacity planning:** headcount and workload modelling, territory potential, travel burden, vacancy cover, effective-dated target allocation and a receiving-MR handover checklist.
+- **HCP compliance workspace:** verified professional credentials, consent and contact preferences, approved scientific-material version tracking, interaction-frequency controls, conflict-of-interest declarations and auditable adverse-event escalation.
+- **Channel partner governance:** distributor/retailer onboarding checks, drug-licence expiry alerts, credit review, collection promises, returns and dispute workflows.
+- **Training and certification:** role-based product, quality, promotion and data-privacy training with expiry reminders and competency evidence.
+- **Enterprise integrations:** ERP order/invoice/collection sync, HRIS, approved content library and pharmacovigilance system integration with reconciliation and retry queues.
+
+Each extension needs an owner, policy approval, data-retention design, access model and staging UAT before being marked complete.
