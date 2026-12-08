@@ -8,6 +8,7 @@ All notable changes to this project are documented here. This project uses the K
 - Removed default monthly sales targets and hard-coded commission slabs; incentive payouts remain unavailable until an approved policy is configured.
 - Removed fabricated sample-cost and ROI calculations; profitability is explicitly incomplete until verified sample costs and commission policy are recorded.
 - Updated MR reporting tests and UI labels to distinguish enquiries, invoiced sales and unavailable profitability.
+- Updated MR sales-performance and incentive scorecards to use net invoiced sales and configured targets; removed fallback commission payouts and exposed incomplete profitability explicitly.
 
 ### Medical Representative audit-preserving lifecycle
 - Replaced destructive visit and pending-expense deletion with reasoned cancellation records; visits with sample handovers cannot be cancelled until sample reconciliation is complete.
