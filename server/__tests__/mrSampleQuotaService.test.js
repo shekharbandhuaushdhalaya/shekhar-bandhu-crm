@@ -7,9 +7,51 @@ jest.mock('../models/MrVisit', () => ({ find: jest.fn() }));
 
 const Doctor = require('../models/Doctor');
 const MrVisit = require('../models/MrVisit');
-const { reserveDoctorMonthlySampleQuota } = require('../services/mrSampleInventoryService');
+const { reserveDoctorMonthlySampleQuota, issueSamplesToMr, consumeSamplesFromMr } = require('../services/mrSampleInventoryService');
 
 const DOCTOR_ID = '507f1f77bcf86cd799439011';
+
+
+describe('MR sample stock movement input integrity', () => {
+  test.each([
+    [{ productId: 'not-an-object-id', qty: 1 }],
+    [{ productId: '507f1f77bcf86cd799439011', qty: 0 }],
+    [{ productId: '507f1f77bcf86cd799439011', qty: 1.5 }],
+    [{ productId: '507f1f77bcf86cd799439011', qty: 1, batchNo: 42 }],
+  ])('rejects malformed field-bag allocation lines before stock work', async items => {
+    await expect(issueSamplesToMr({
+      mrId: '507f1f77bcf86cd799439012',
+      items
+    })).rejects.toMatchObject({ code: 'INVALID_SAMPLE_ALLOCATION_LINE' });
+  });
+
+  test('rejects an empty field-bag allocation instead of returning a successful no-op', async () => {
+    await expect(issueSamplesToMr({
+      mrId: '507f1f77bcf86cd799439012',
+      items: []
+    })).rejects.toMatchObject({ code: 'INVALID_SAMPLE_ALLOCATION' });
+  });
+
+  test.each([
+    [{ productId: 'not-an-object-id', qty: 1 }],
+    [{ productId: '507f1f77bcf86cd799439011', qty: 0 }],
+    [{ productId: '507f1f77bcf86cd799439011', qty: 1.25 }],
+    [{ productId: '507f1f77bcf86cd799439011', qty: 1, batchNo: {} }],
+  ])('rejects malformed visit consumption lines rather than silently skipping them', async sampleDetails => {
+    await expect(consumeSamplesFromMr({
+      mrId: '507f1f77bcf86cd799439012',
+      sampleDetails,
+      session: { id: 'transaction-session' }
+    })).rejects.toMatchObject({ code: 'INVALID_SAMPLE_CONSUMPTION_LINE' });
+  });
+
+  test('requires a transaction and at least one sample detail for consumption', async () => {
+    await expect(consumeSamplesFromMr({
+      mrId: '507f1f77bcf86cd799439012',
+      sampleDetails: []
+    })).rejects.toMatchObject({ code: 'INVALID_SAMPLE_CONSUMPTION' });
+  });
+});
 
 describe('MR monthly sample quota reservation', () => {
   beforeEach(() => {
