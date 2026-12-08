@@ -167,6 +167,16 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Verification:** Awaiting all required CI workflows on the latest branch commit; staging field-operations UAT remains separate.
 
+### RWA-012 — Quarantined MR sample returns needed an independent, witnessed final disposition
+
+**Risk:** MR sample returns were correctly removed from the field bag and held in quarantine, but the lifecycle had no controlled final disposition. A quarantined return could remain indefinitely without an auditable quality decision, while allowing an ordinary operator to close it would create a risk of unverified stock re-entry.
+
+**Change made:** Added a quality-authorised disposition endpoint under the manufacturing quarantine API. The only implemented terminal outcome is witnessed destruction; the route requires a substantive reason, a bounded evidence reference and an approved destruction method. The approver must differ from the original return recorder, the witness must be a third person, and the witness must be an active member of the same firm. The transition is transaction-backed, conditionally updates only a still-quarantined record using its observed timestamp, stores approver/witness identity and time, and writes an audit event. Returned stock is never added back to saleable inventory by this endpoint.
+
+**Regression coverage added:** Invalid evidence/transaction rejection, approver/witness separation, return-recorder maker-checker rejection, same-firm active witness membership, immutable terminal state and optimistic-concurrency update contract.
+
+**Remaining:** Physical destruction evidence must be checked in staging against the organisation's approved waste-disposal SOP and retained evidence repository. Safe return-to-warehouse/reissue is deliberately not supported until source inventory-entry lineage, packing/cost metadata and independent reinspection can be proven end to end. Damaged, expired and recalled items require their corresponding approved disposition and recall reconciliation; this destruction workflow is not a substitute for those controls.
+
 ## Review rules
 
 1. Preserve tenant isolation at both the parent record and every referenced record boundary.
