@@ -88,6 +88,8 @@ describe('MR Doctor Assignment, Day Turns, GPS Footprints & Access Control', () 
     expect(updatedDoc1.assignedMrId.toString()).toBe(mr._id.toString());
     expect(updatedDoc1.areaName).toBe('Lanka Market');
     expect(updatedDoc1.preferredVisitDay).toBe('Monday');
+    expect(updatedDoc1.assignmentHistory).toHaveLength(1);
+    expect(updatedDoc1.assignmentHistory[0].reason).toBe('Initial territory account assignment');
 
     const updatedDoc2 = await Doctor.findById(doc2._id);
     expect(updatedDoc2.assignedMrId.toString()).toBe(mr._id.toString());
