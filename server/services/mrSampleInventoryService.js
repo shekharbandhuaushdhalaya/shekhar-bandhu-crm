@@ -8,6 +8,7 @@ const StockLedger = require('../models/StockLedger');
 const Recall = require('../models/Recall');
 const MrSampleReturn = require('../models/MrSampleReturn');
 const User = require('../models/User');
+const UserFirm = require('../models/UserFirm');
 const { withTransaction } = require('../utils/withTransaction');
 
 function sampleError(code, message) { const e = new Error(message); e.code = code; return e; }
@@ -282,9 +283,9 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
 }
 
 
-async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, method, reason, evidenceRef, session }) {
+async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, firmId, method, reason, evidenceRef, session }) {
   const objectId = value => typeof value === 'string' && /^[a-fA-F0-9]{24}$/.test(value);
-  if (!objectId(returnId) || !objectId(actorId) || !objectId(witnessId) ||
+  if (!objectId(returnId) || !objectId(actorId) || !objectId(witnessId) || !objectId(firmId) ||
       typeof actorName !== 'string' || !actorName.trim() ||
       !['incineration', 'authorized_waste_contractor', 'other'].includes(method) ||
       typeof reason !== 'string' || reason.trim().length < 10 || reason.length > 1000 ||
@@ -303,8 +304,10 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
   if (String(current.returnedBy) === actorId || String(current.returnedBy) === witnessId) {
     throw sampleError('SAMPLE_RETURN_MAKER_CHECKER_REQUIRED', 'The return recorder cannot approve or witness destruction of the same returned stock');
   }
+  const membership = await UserFirm.findOne({ userId: { $eq: witnessId }, firmId: { $eq: firmId }, active: true }).session(session).lean();
+  if (!membership) throw sampleError('SAMPLE_RETURN_WITNESS_NOT_FOUND', 'The destruction witness must be an active member of this firm');
   const witness = await User.findById(witnessId).select('name email').session(session).lean();
-  if (!witness) throw sampleError('SAMPLE_RETURN_WITNESS_NOT_FOUND', 'The recorded destruction witness must be an existing user in this firm');
+  if (!witness) throw sampleError('SAMPLE_RETURN_WITNESS_NOT_FOUND', 'The recorded destruction witness user no longer exists');
   const filter = { _id: { $eq: returnId }, status: 'quarantined', returnedBy: { $ne: actorId } };
   if (current.updatedAt) filter.updatedAt = current.updatedAt;
   const disposed = await MrSampleReturn.findOneAndUpdate(
