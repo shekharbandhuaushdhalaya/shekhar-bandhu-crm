@@ -1,3 +1,11 @@
+## 2026-12-08 — Operator reconciliation for uncertain idempotent requests
+
+- Added a firm-scoped administrator/owner queue for requests left in `needs_review` after an interrupted mutation.
+- Require an explicit committed/not-committed decision, substantive reason, operator identity and reconciliation reference; transitions are conditional and audited on the idempotency record.
+- Resolved keys remain permanently non-replayable; the middleware returns a conflict rather than automatically repeating an uncertain stock or finance mutation.
+- Added a compound queue index and regression coverage for access control, bounded queue output, evidence validation and concurrent resolution.
+- CI passed; production-like crash-window and operator UAT remain required.
+
 ## 2026-12-08 — Source-batch MR sample COGS traceability
 
 - Added explicit per-box/per-piece purchase-rate basis to inventory entries; legacy/unknown basis is never inferred.
