@@ -58,6 +58,17 @@ describe('MR monthly sample quota reservation', () => {
     });
   });
 
+  test('rejects a single request larger than the full monthly allowance', async () => {
+    await expect(reserveDoctorMonthlySampleQuota({
+      doctorId: DOCTOR_ID,
+      visitDate: new Date(2026, 11, 8),
+      requestedQty: 6,
+      monthlyQuota: 5,
+      session: { id: 'transaction-session' }
+    })).rejects.toMatchObject({ code: 'SAMPLE_MONTHLY_QUOTA_EXCEEDED' });
+    expect(Doctor.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
   test('rejects malformed reservations before touching the database', async () => {
     await expect(reserveDoctorMonthlySampleQuota({
       doctorId: 'not-an-object-id',
