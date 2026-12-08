@@ -4,9 +4,11 @@ jest.mock('../models/Doctor', () => ({
   updateOne: jest.fn()
 }));
 jest.mock('../models/MrVisit', () => ({ find: jest.fn() }));
+jest.mock('../models/MrSampleBag', () => ({ find: jest.fn() }));
 
 const Doctor = require('../models/Doctor');
 const MrVisit = require('../models/MrVisit');
+const MrSampleBag = require('../models/MrSampleBag');
 const { reserveDoctorMonthlySampleQuota, issueSamplesToMr, consumeSamplesFromMr } = require('../services/mrSampleInventoryService');
 
 const DOCTOR_ID = '507f1f77bcf86cd799439011';
@@ -50,6 +52,31 @@ describe('MR sample stock movement input integrity', () => {
       mrId: '507f1f77bcf86cd799439012',
       sampleDetails: []
     })).rejects.toMatchObject({ code: 'INVALID_SAMPLE_CONSUMPTION' });
+  });
+
+  test('returns the exact batch split consumed from the field bag', async () => {
+    const bag = {
+      batchNo: 'BATCH-2026-001',
+      qty: 7,
+      save: jest.fn().mockResolvedValue(undefined)
+    };
+    MrSampleBag.find.mockReturnValue({
+      session: jest.fn().mockReturnValue({
+        sort: jest.fn().mockResolvedValue([bag])
+      })
+    });
+    const result = await consumeSamplesFromMr({
+      mrId: '507f1f77bcf86cd799439012',
+      sampleDetails: [{ productId: '507f1f77bcf86cd799439011', qty: 3 }],
+      session: { id: 'transaction-session' }
+    });
+    expect(bag.qty).toBe(4);
+    expect(bag.save).toHaveBeenCalledWith({ session: expect.any(Object) });
+    expect(result.allocations).toEqual([{
+      productId: '507f1f77bcf86cd799439011',
+      batchNo: 'BATCH-2026-001',
+      qty: 3
+    }]);
   });
 });
 
