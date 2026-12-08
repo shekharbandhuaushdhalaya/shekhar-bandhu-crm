@@ -7,6 +7,7 @@ const MedicalRepresentative = require('../models/MedicalRepresentative');
 const MrVisit = require('../models/MrVisit');
 const MrExpense = require('../models/MrExpense');
 const PermanentJourneyPlan = require('../models/PermanentJourneyPlan');
+require('../models/User'); // register the populated approver reference for this isolated router test
 const medicalRepsRouter = require('../routes/crm/medicalReps');
 
 const USER_ID = '507f1f77bcf86cd799439099';
