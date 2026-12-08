@@ -242,6 +242,7 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
     }
   }
 
+  const persistedItems = [];
   for (const item of items) {
     const updatedBag = await MrSampleBag.findOneAndUpdate(
       {
@@ -256,6 +257,14 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
     if (!updatedBag) {
       throw sampleError('MR_SAMPLE_RETURN_STOCK_CONFLICT', 'Returned quantity exceeds the available batch-specific MR field-bag balance');
     }
+    persistedItems.push({
+      productId: item.productId,
+      batchNo: item.batchNo.trim(),
+      qty: Number(item.qty),
+      expiryDate: updatedBag.expiryDate || null,
+      condition: item.condition,
+      notes: item.notes || ''
+    });
   }
 
   const [record] = await MrSampleReturn.create([{
@@ -266,14 +275,7 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
     returnedAt: new Date(),
     reason: reason.trim(),
     status: 'quarantined',
-    items: items.map(item => ({
-      productId: item.productId,
-      batchNo: item.batchNo.trim(),
-      qty: Number(item.qty),
-      expiryDate: item.expiryDate || null,
-      condition: item.condition,
-      notes: item.notes || ''
-    }))
+    items: persistedItems
   }], { session });
   return record;
 }
