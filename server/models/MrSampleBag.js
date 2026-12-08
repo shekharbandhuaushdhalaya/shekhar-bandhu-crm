@@ -15,6 +15,8 @@ const mrSampleBagSchema = new mongoose.Schema({
   batchNo: { type: String, default: '', trim: true },
   expiryDate: { type: Date, default: null },
   qty: { type: Number, required: true, default: 0, min: 0 },
+  unitCostPerBox: { type: Number, default: 0, min: 0 },
+  costStatus: { type: String, enum: ['verified', 'missing'], default: 'missing' },
   allocatedBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
