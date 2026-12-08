@@ -298,7 +298,9 @@ router.post('/approvals/:requestId/duplicate-review', authorize('mr:approveDocto
     const assigned = step && (String(step.approverUserId) === String(actorId(req)) || String(step.delegatedToUserId || '') === String(actorId(req)));
     if (!isAdmin(req) && !assigned) return res.status(403).json({ error: 'Only the current approver or administrator can review possible duplicates' });
     if (outcome === 'duplicate') {
-      request.status = 'rejected'; request.rejectionReason = clean(comments); request.completedAt = new Date();
+      const at = new Date();
+      if (step) { step.status = 'rejected'; step.actedBy = actorId(req); step.actedAt = at; step.comments = clean(comments); }
+      request.status = 'rejected'; request.rejectionReason = clean(comments); request.completedAt = at;
       await Doctor.findByIdAndUpdate(request.doctorId, { $set: { approvalStatus: 'rejected', isActive: false } });
     } else request.duplicateCheckStatus = 'reviewed';
     request.events.push({ action: 'duplicate_reviewed', actorId: actorId(req), actorName: actorName(req), roleTitle: step?.roleTitle || 'Administrator', comments: clean(comments) });
@@ -314,6 +316,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
     const { decision, comments } = req.body || {};
     if (!['approve', 'reject', 'return'].includes(decision)) return res.status(400).json({ error: 'Decision must be approve, reject or return' });
     if (comments !== undefined && (typeof comments !== 'string' || comments.length > 1000)) return res.status(400).json({ error: 'Comments must be at most 1000 characters' });
+    if (decision !== 'approve' && !clean(comments)) return res.status(400).json({ error: 'A reason is required when returning or rejecting a doctor nomination' });
     const request = await DoctorApprovalRequest.findById(req.params.requestId);
     if (!request || request.status !== 'pending') return res.status(404).json({ error: 'Pending approval request not found' });
     if (decision === 'approve' && request.duplicateCheckStatus === 'possible_match') return res.status(409).json({ error: 'Potential duplicate must be reviewed before approval', code: 'DUPLICATE_REVIEW_REQUIRED' });
