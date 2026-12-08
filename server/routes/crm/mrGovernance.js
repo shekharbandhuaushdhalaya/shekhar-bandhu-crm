@@ -384,7 +384,7 @@ router.post('/approvals/:requestId/resubmit', authorize('mr:create'), idempotenc
     const duplicates = await findDuplicateDoctors(snapshot, request.doctorId);
     const doctor = await Doctor.findById(request.doctorId);
     if (!doctor) return res.status(404).json({ error: 'Doctor record not found' });
-    Object.assign(doctor, snapshot, { approvalStatus: 'pending', isActive: false });
+    Object.assign(doctor, snapshot, { approvalStatus: 'pending', isActive: false, monthlySampleQuota: null });
     await doctor.save();
     request.doctorSnapshot = snapshot; request.approvalChain = chain; request.currentApprovalIndex = 0;
     request.status = 'pending'; request.completedAt = null; request.rejectionReason = '';

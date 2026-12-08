@@ -21,7 +21,7 @@ const doctorSchema = new mongoose.Schema({
     enum: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', ''],
     default: ''
   },
-  monthlySampleQuota: { type: Number, default: null },
+  monthlySampleQuota: { type: Number, default: null, min: 0, validate: { validator: Number.isInteger, message: 'Monthly sample quota must be a whole number' } },
   // Atomic monthly sample quota reservations keyed by yYYYYMM; updated in the same transaction as sample consumption and visit creation.
   sampleQuotaUsage: { type: Map, of: Number, default: {} },
   assignedMrId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRepresentative', default: null },
