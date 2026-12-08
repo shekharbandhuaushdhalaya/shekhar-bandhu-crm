@@ -60,6 +60,15 @@ RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissio
 
 // Routers
 const mrRouter = require('../routes/crm/medicalReps');
+
+function makeVisitQuery(visit) {
+  return {
+    select() { return this; },
+    lean: jest.fn().mockResolvedValue({ mrId: visit.mrId }),
+    then(resolve, reject) { return Promise.resolve(visit).then(resolve, reject); }
+  };
+}
+
 const portalRouter = require('../routes/portal/portal');
 const retentionRouter = require('../routes/manufacturing/retentionSamples');
 const recallRouter = require('../routes/manufacturing/recalls');
@@ -103,12 +112,13 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
   // Feature 3 Tests
   describe('Feature 3: Digital Sample Handover E-Sign & WhatsApp Acknowledgment', () => {
     test('POST /api/medical-reps/visits/:visitId/send-sample-ack-whatsapp dispatches 1-tap link', async () => {
-      MrVisit.findById.mockResolvedValue({
+      MrVisit.findById.mockReturnValue(makeVisitQuery({
         _id: '507f1f77bcf86cd799439123',
+        mrId: '507f1f77bcf86cd799439011',
         doctorName: 'R. K. Pandey',
         phone: '9876543210',
         sampleDetails: [{ name: 'Chyawanprash Special', qty: 2 }]
-      });
+      }));
 
       const res = await request(app)
         .post('/api/medical-reps/visits/507f1f77bcf86cd799439123/send-sample-ack-whatsapp')
@@ -124,11 +134,12 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       const mockSave = jest.fn().mockResolvedValue(true);
       const mockVisit = {
         _id: '507f1f77bcf86cd799439123',
+        mrId: '507f1f77bcf86cd799439011',
         doctorName: 'R. K. Pandey',
         sampleAcknowledged: false,
         save: mockSave
       };
-      MrVisit.findById.mockResolvedValue(mockVisit);
+      MrVisit.findById.mockReturnValue(makeVisitQuery(mockVisit));
 
       const res = await request(app)
         .post('/api/medical-reps/visits/507f1f77bcf86cd799439123/acknowledge-samples')
