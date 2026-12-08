@@ -133,7 +133,7 @@ describe('Connected Standalone Components Suite (Options 1 & 3)', () => {
           email: 'city@pharmacy.com',
           phone: '9876543210',
           shippingAddress: 'Main Road Varanasi',
-          mrId: 'mr_777',
+          mrId: '507f1f77bcf86cd799439035',
           mrName: 'Rajesh Kumar MR',
           items: [{ productId: 'prod_1', qty: 50 }]
         });
@@ -147,22 +147,22 @@ describe('Connected Standalone Components Suite (Options 1 & 3)', () => {
       Order.find.mockReturnValue({
         sort: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { _id: 'ord_101', mrId: 'mr_777', totalAmount: 10000, commissionAmount: 200 }
+            { _id: 'ord_101', mrId: '507f1f77bcf86cd799439035', totalAmount: 10000, commissionAmount: 200 }
           ])
         })
       });
 
       SalesTarget.findOne.mockReturnValue({
         lean: jest.fn().mockResolvedValue({
-          agentId: 'mr_777',
+          agentId: '507f1f77bcf86cd799439035',
           targetAmount: 50000,
           achievedAmount: 10000
         })
       });
 
-      const res = await request(app).get('/api/medical-reps/mr_777/sales-performance');
+      const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439035/sales-performance');
       expect(res.status).toBe(200);
-      expect(res.body.mrId).toBe('mr_777');
+      expect(res.body.mrId).toBe('507f1f77bcf86cd799439035');
       expect(res.body.totalSalesBooked).toBe(10000);
       expect(res.body.totalCommissionEarned).toBe(200);
       expect(res.body.monthlyTarget.achievementPercentage).toBe(20);
