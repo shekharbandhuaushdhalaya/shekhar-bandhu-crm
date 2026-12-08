@@ -1,8 +1,10 @@
 jest.mock('../models/MrSampleReturn', () => ({ findById: jest.fn(), findOneAndUpdate: jest.fn() }));
 jest.mock('../models/User', () => ({ findById: jest.fn() }));
+jest.mock('../models/UserFirm', () => ({ findOne: jest.fn() }));
 
 const MrSampleReturn = require('../models/MrSampleReturn');
 const User = require('../models/User');
+const UserFirm = require('../models/UserFirm');
 const { disposeMrSampleReturn } = require('../services/mrSampleInventoryService');
 
 const RETURN_ID = '507f1f77bcf86cd799439011';
@@ -15,6 +17,7 @@ const existing = { _id: RETURN_ID, returnedBy: RETURNER_ID, status: 'quarantined
 function setup() {
   jest.clearAllMocks();
   MrSampleReturn.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(existing) });
+  UserFirm.findOne.mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({ active: true }) }) });
   User.findById.mockReturnValue({
     select: jest.fn().mockReturnValue({
       session: jest.fn().mockReturnValue({
@@ -34,6 +37,7 @@ const validInput = {
   actorId: APPROVER_ID,
   actorName: 'Quality Manager',
   witnessId: WITNESS_ID,
+  firmId: '507f1f77bcf86cd799439015',
   method: 'authorized_waste_contractor',
   reason: 'Returned promotional stock is not eligible for reuse.',
   evidenceRef: 'WASTE-MANIFEST-2026-0042',
@@ -63,6 +67,14 @@ describe('MR sample return quality disposition', () => {
     });
     await expect(disposeMrSampleReturn(validInput))
       .rejects.toMatchObject({ code: 'SAMPLE_RETURN_WITNESS_NOT_FOUND' });
+    expect(MrSampleReturn.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  test('requires the witness to be an active member of the same firm', async () => {
+    UserFirm.findOne.mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    await expect(disposeMrSampleReturn(validInput))
+      .rejects.toMatchObject({ code: 'SAMPLE_RETURN_WITNESS_NOT_FOUND' });
+    expect(User.findById).not.toHaveBeenCalled();
     expect(MrSampleReturn.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
