@@ -335,3 +335,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Verify valid, invalid, expired, revoked and non-verified token states and ensure no private/internal data is exposed.
 - [ ] Verify public QR scan pages on mobile and desktop, including long medicine/manufacturer fields and narrow screens.
 - [ ] Run public verification regression tests, typecheck/build, UI conformance and final-head CI.
+
+
+### Batch 13 — Authentication accessibility — 2026-12-09
+- [x] Password visibility toggle has an explicit accessible name and 44px minimum hit area.
+- [x] Forgot-password and return-to-login links use 44px minimum hit areas.
+- [x] Login, MFA, password-reset validation, session handling and responsive layout were not intentionally changed.
+- [ ] Verify keyboard/screen-reader operation and desktop/mobile login layout.
+- [ ] Run authentication, MFA and password-reset regression tests on the final head.
