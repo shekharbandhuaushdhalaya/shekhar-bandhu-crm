@@ -125,7 +125,7 @@ export default function PipelineScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.lg, marginBottom: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
+  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md },
   summaryItem: { alignItems: 'center' },
   summaryLabel: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 4 },
   summaryValue: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
@@ -136,7 +136,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   columnSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   columnCount: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   columnCountText: { ...Typography.bodySm, fontWeight: '800' },
-  dealCard: { backgroundColor: colors.bg.primary, borderRadius: Radius.md, marginHorizontal: Spacing.md, marginTop: Spacing.sm, padding: Spacing.md, borderWidth: 1, borderColor: colors.border },
+  dealCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, marginHorizontal: Spacing.md, marginTop: Spacing.sm, padding: Spacing.md, borderWidth: 1, borderColor: colors.border },
   dealTop: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   dealAvatar: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)' },
   dealAvatarText: { ...Typography.body, fontWeight: '800', color: colors.text.primary },
