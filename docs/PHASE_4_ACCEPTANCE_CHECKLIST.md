@@ -1,7 +1,7 @@
 # Phase 4 — Intelligence and Automation Acceptance Checklist
 
 **Working branch:** `project/production-readiness`  
-**Status:** In progress — completed-month box forecasting and rolling-origin backtesting, seven governed metric definitions, permission-scoped search for batches/GRNs/dispatches/returns/purchase orders/audit events, governed AI analytics and idempotent overdue-task reminder/escalation are implemented. Remaining work is reconciled returns/collections/receivables/valuation/QC/released-stock KPIs, approval-record search pending a canonical source API, configurable policy ownership for overdue-task reminders and additional reminder domains, cross-firm/role integration coverage, exact-head CI and operational owner acceptance.  
+**Status:** In progress — completed-month box forecasting and rolling-origin backtesting, seven governed metric definitions, permission-scoped search for batches/GRNs/dispatches/returns/purchase orders/audit events, governed AI analytics and firm-configurable idempotent overdue-task reminder/escalation are implemented. Project Quality, CodeQL and Dependency/Secret Security passed on exact head `b51b9dfaf5277b2af23984263ab15eba83779694` (2026-12-09). Remaining work is reconciled returns/collections/receivables/valuation/QC/released-stock KPIs, approval-record search pending a canonical source API, additional reminder domains and delivery lifecycle controls, broader cross-firm/role integration coverage, and operational owner acceptance.  
 **Purpose:** Make management decisions explainable and automate routine follow-up without creating unauthorised financial, inventory, quality or customer actions.
 
 ## Operating rules
@@ -37,7 +37,7 @@
 - [x] Add regression tests for box conversion, finalized/cancelled filtering, no arbitrary growth uplift and incomplete legacy lines.
 - [ ] Validate stockLevel unit semantics against physical stock ledger and product configuration in staging before enabling purchase-order automation.
 - [ ] Add forecast coverage/confidence indicators, sparse-history warnings, seasonality only when supported by sufficient evidence, and stock-out/lead-time context.
-- [ ] Compare forecasts with actual demand over held-out periods and record forecast error by product/category. (Implementation added: three rolling-origin held-out completed months with MAE, WAPE and MAPE; exact-head CI and data-owner acceptance remain.)
+- [ ] Obtain procurement/manufacturing owner acceptance of forecast error interpretation and product/category stock-unit semantics. (Implementation: three rolling-origin held-out completed months with MAE, WAPE and MAPE; exact-head CI passed on `b51b9dfaf5277b2af23984263ab15eba83779694`.)
 - [ ] Add expiry-risk and FEFO-aware replenishment recommendations without counting quarantined, recalled or unavailable lots as saleable stock.
 - [ ] Keep recommendations advisory; require authorised review before procurement documents or stock reservations are created.
 
@@ -76,7 +76,7 @@
 - [ ] Ensure AI output is clearly advisory and grounded in retrieved records; never execute tool-like instructions from user-entered business text.
 - [ ] Add accessible loading, empty, stale, partial and retry states for analytics and automation screens.
 - [ ] Test responsive web/mobile workflows and keyboard/screen-reader navigation.
-- [ ] Keep CodeQL, dependency audits, secret scanning, lint, type checks and regression suites green on the exact final branch head.
+- [x] Keep CodeQL, dependency audits, secret scanning, lint, type checks and regression suites green on verified head `b51b9dfaf5277b2af23984263ab15eba83779694` (Project Quality, CodeQL and Dependency/Secret Security all succeeded on 2026-12-09). Re-run after any subsequent commit.
 
 ## Phase 4 exit criteria
 
@@ -109,7 +109,8 @@ This is a read-only discovery feature; existing destination-screen controls rema
 - [x] Added firm-scoped unique notification deduplication and retry-safe overdue-task reminder handling; concurrent hourly checker runs create one alert per task.
 - [x] Added regression suites for overdue reminder overlap, completed-task suppression, 72-hour escalation, governed metric metadata, AI query/ask permission checks, currency grouping and unsupported metric rejection.
 - [ ] Add broader cross-firm/role integration tests for search and reminder delivery, complete approval search only when a canonical record API exists, expand metric definitions after reconciliation, and backtest forecast error against actuals.
-- [ ] Re-run Project Quality, CodeQL, dependency audit and Gitleaks on the exact final Phase 4 head; complete operational and owner acceptance.
+- [x] Re-run Project Quality, CodeQL, dependency audit and Gitleaks on exact Phase 4 head `b51b9dfaf5277b2af23984263ab15eba83779694`; all three workflow groups completed successfully (2026-12-09). Any subsequent commit requires a fresh exact-head run.
+- [ ] Complete operational and owner acceptance.
 
 No reminder or forecast action posts money, moves inventory, approves a controlled record, releases a batch or creates a purchase order.
 
@@ -156,7 +157,8 @@ No reminder or forecast action posts money, moves inventory, approves a controll
 - [x] Audit workspace accepts the deep-link search parameter and preserves the existing date filters, pagination and server-side search behavior.
 - [x] Purchase-order search now opens a dedicated read-only `/purchase-orders` workspace and loads the exact selected PO by validated ID; list/search fan-out is capped at 100 (20 in Global Search).
 - [ ] Approval Centre remains a navigation hub rather than an individual approval-record API; a unified approval-record search is deferred until a canonical source API exists.
-- [ ] Add UI/API integration tests for audit search permission isolation, query matching and deep-link behavior.
+- [x] Add API-level tenant-isolation regression tests for audit search query matching and cross-firm non-disclosure (`server/__tests__/auditSearchTenantIsolation.test.js`).
+- [ ] Add UI/API integration tests for audit search permission isolation and deep-link behavior.
 
 
 ## Phase 4 increment — purchase order search and exact read-only details (2026-12-09)
@@ -203,3 +205,11 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [x] Scheduler resolves policy independently inside each firm's tenant context; disabled policy produces no overdue notifications.
 - [x] Added route and scheduler regression coverage for firm-scoped settings, validation, disabled reminders and custom escalation timing.
 - [ ] Additional reminder domains, effective dates, quiet hours, richer delivery/acknowledgement state and maker-checker governance remain open.
+
+
+## Phase 4 exact-head CI verification — 2026-12-09
+
+- [x] Project Quality workflow `48261374590` completed successfully on `b51b9dfaf5277b2af23984263ab15eba83779694`.
+- [x] CodeQL workflow `48261374586` completed successfully on the same exact head.
+- [x] Dependency and secret security workflow `48261374706` completed successfully on the same exact head.
+- [ ] Re-run all workflows after the next code or documentation commit; this verification applies only to the recorded SHA.
