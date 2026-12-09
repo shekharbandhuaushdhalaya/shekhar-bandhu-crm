@@ -103,3 +103,8 @@ The following safeguards are implemented in the current branch. These entries de
 - [ ] Backend audit findings include the MongoDB driver pulled by `mongodb-memory-server-core@11.4.0` and vulnerable transitive `glob`/`minimatch` versions in the Jest coverage dependency chain. Do not apply `npm audit fix --force` without validating major-version compatibility and the full Jest suite.
 - [ ] The follow-on Phase 4 forecast code and test commits were pushed after that verified head; a fresh full CI/security run on the latest branch head is required before Phase 3 can be considered repository-verified.
 - [ ] The dependency remediation must preserve the backend test runtime and must not suppress the audit or weaken the workflow's severity threshold.
+
+
+## 11. Superseding CI verification update — 2026-12-09
+
+The earlier dependency-audit failure recorded above was resolved before the production-readiness consolidation was merged. All three required workflows subsequently passed on merged baseline `a93cf564adc50487d884540478669467efab321e`: Project Quality run `48059478169`, CodeQL run `48059478069`, and Dependency/Secret Security run `48059478040`. This supersedes the earlier failing-audit status for that merged baseline. The remaining checkboxes above are physical/staging/owner acceptance gates and must still be completed; do not infer that they passed from CI.
