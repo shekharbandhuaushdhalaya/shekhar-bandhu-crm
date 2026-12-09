@@ -9,6 +9,7 @@ jest.mock('../models/PurchaseRequisition');
 jest.mock('../models/GoodsReceivedNote');
 jest.mock('../models/SalesReturn');
 jest.mock('../models/BankStatement');
+jest.mock('../models/MrExpense');
 
 const { getRolePermissions } = require('../middleware/authorize');
 const DoctorApprovalRequest = require('../models/DoctorApprovalRequest');
@@ -16,16 +17,18 @@ const PurchaseRequisition = require('../models/PurchaseRequisition');
 const GoodsReceivedNote = require('../models/GoodsReceivedNote');
 const SalesReturn = require('../models/SalesReturn');
 const BankStatement = require('../models/BankStatement');
+const MrExpense = require('../models/MrExpense');
 const router = require('../routes/system/workspaceSummary');
 
 describe('workspace approval summary', () => {
   let app;
   const userId = '507f1f77bcf86cd799439099';
+  let userRole = 'manager';
 
   beforeAll(() => {
     app = express();
     app.use((req, _res, next) => {
-      req.user = { id: userId, role: 'manager', firmId: 'firm-1' };
+      req.user = { id: userId, role: userRole, firmId: 'firm-1' };
       next();
     });
     app.use('/api/workspace', router);
@@ -33,14 +36,16 @@ describe('workspace approval summary', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    userRole = 'manager';
     getRolePermissions.mockResolvedValue([
-      'mr:approveDoctors', 'vendor:edit', 'manufacturing:qcApprove', 'quality:approve', 'payment:create'
+      'mr:approveDoctors', 'mr:approveExpenses', 'vendor:edit', 'manufacturing:qcApprove', 'quality:approve', 'payment:create'
     ]);
     DoctorApprovalRequest.countDocuments.mockResolvedValue(2);
     PurchaseRequisition.countDocuments.mockResolvedValue(3);
     GoodsReceivedNote.countDocuments.mockResolvedValue(4);
     SalesReturn.countDocuments.mockResolvedValue(5);
     BankStatement.countDocuments.mockResolvedValue(6);
+    MrExpense.countDocuments.mockResolvedValue(7);
   });
 
   test('returns only permission-scoped live counts and never mutates source records', async () => {
@@ -62,6 +67,15 @@ describe('workspace approval summary', () => {
     expect(response.body.generatedAt).toBeTruthy();
   });
 
+  test('counts MR expense claims only for organisation-level reviewers permitted by the source queue', async () => {
+    userRole = 'admin';
+    const response = await request(app).get('/api/workspace/approval-summary');
+
+    expect(response.status).toBe(200);
+    expect(response.body.counts.mrExpenses).toBe(7);
+    expect(MrExpense.countDocuments).toHaveBeenCalledWith({ status: 'pending' });
+  });
+
   test('does not query queues outside the caller permissions', async () => {
     getRolePermissions.mockResolvedValue(['quality:approve']);
     const response = await request(app).get('/api/workspace/approval-summary');
@@ -72,5 +86,6 @@ describe('workspace approval summary', () => {
     expect(PurchaseRequisition.countDocuments).not.toHaveBeenCalled();
     expect(GoodsReceivedNote.countDocuments).not.toHaveBeenCalled();
     expect(BankStatement.countDocuments).not.toHaveBeenCalled();
+    expect(MrExpense.countDocuments).not.toHaveBeenCalled();
   });
 });
