@@ -283,3 +283,9 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 - Vendor details now show a chronological procurement history containing purchase orders, goods-received notes and supplier returns.
 - The read-only endpoint scopes all three source collections to the selected vendor and current tenant, validates the vendor identifier, selects only timeline fields and caps each source query at 20 records.
 - Added regression coverage for vendor scoping, event chronology, key source details and invalid identifiers.
+
+
+### Phase 2 — integrated supplier procurement history (2026-12-09)
+
+- Vendor detail now combines a procurement timeline (PO, GRN, supplier return) with its separate posted financial ledger timeline.
+- This keeps operational procurement milestones distinct from posted financial activity and avoids treating receipt or return events as ledger postings.
