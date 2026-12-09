@@ -1671,6 +1671,10 @@ class ApiClient {
     });
     return res.json();
   }
+  async getBatchLifecycleCockpit(id: string): Promise<any> {
+    const res = await this.request(`${API_BASE}/batch-productions/${encodeURIComponent(id)}/cockpit`);
+    return res.json();
+  }
   async getBMRReport(id: string): Promise<BMRReport> {
     const res = await this.request(`${API_BASE}/batch-productions/${id}/bmr-report`);
     return res.json();
