@@ -70,3 +70,8 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Quotations retry action uses `WorkspaceButton`; empty search results are distinct and clearable; create action remains permission-gated.
 - [ ] Verify screen-reader announcements and responsive list layouts on desktop, tablet and mobile.
 - [ ] Run exact-head UI-conformance, frontend tests/typecheck/build and required backend/security workflows.
+
+### Product catalogue empty state — 2026-12-09
+- [x] Product catalogue differentiates no search matches from an empty result set.
+- [x] Create action in the empty state respects `product:create`; search can be cleared directly.
+- [ ] Verify responsive layout and accessibility; run exact-head UI-conformance and full CI.
