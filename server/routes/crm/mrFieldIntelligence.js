@@ -6,6 +6,8 @@ const MrTourPlan=require('../../models/MrTourPlan');
 const MrExpense=require('../../models/MrExpense');
 const Order=require('../../models/Order');
 const PaymentPromise=require('../../models/PaymentPromise');
+const Doctor=require('../../models/Doctor');
+const Payment=require('../../models/Payment');
 const FocusProduct=require('../../models/FocusProduct');
 const CompetitorObservation=require('../../models/CompetitorObservation');
 const Product=require('../../models/Product');
@@ -29,11 +31,23 @@ router.get('/:mrId/my-day', authorize('mr:view'), async(req,res)=>{
    Order.find({sourcePersonId:mr._id,status:{$in:['pending','processing','partially_fulfilled']}}).sort({createdAt:1}).limit(20).lean(),
    FocusProduct.find({active:true,validFrom:{$lte:end},$and:[{$or:[{validUntil:null},{validUntil:{$gte:today}}]},{$or:[{mrIds:{$size:0}},{mrIds:mr._id}]}]}).lean()
   ]);
+  // Attribute posted receipts only through the MR's currently assigned Doctor records
+  // that explicitly link to a Customer. Do not infer ownership from names or promises.
+  const assignedDoctorIds=assignments.filter(a=>a.entityType==='doctor'&&a.entityId).map(a=>a.entityId);
+  const linkedDoctors=assignedDoctorIds.length
+   ? await Doctor.find({_id:{$in:assignedDoctorIds},isActive:true,approvalStatus:'approved'}).select('linkedCustomerId').lean()
+   : [];
+  const assignedCustomerIds=[...new Set(linkedDoctors.map(d=>d.linkedCustomerId).filter(Boolean).map(String))];
+  const paymentFilter={partyType:'Customer',partyId:{$in:assignedCustomerIds},type:'receive',status:'active',date:{$gte:today,$lte:end}};
+  if(!req.user||!req.user.canAccessCash) paymentFilter.mode='regular';
+  const postedCollections=assignedCustomerIds.length
+   ? await Payment.find(paymentFilter).select('_id partyId partyName amount date referenceNo paymentMethod mode').sort({date:-1,createdAt:-1}).limit(50).lean()
+   : [];
   const completed=visits.filter(v=>v.status==='checked_out').length;
   const followups=await MrVisit.find({mrId:mr._id,followUpAt:{$gte:today,$lte:end},status:{$ne:'cancelled'}}).sort({followUpAt:1}).lean();
   const weekday=today.toLocaleDateString('en-US',{weekday:'long'});
   const dueAssignments=assignments.filter(a=>!a.preferredVisitDays?.length||a.preferredVisitDays.some(d=>String(d).toLowerCase()===weekday.toLowerCase())).slice(0,30);
-  res.json({mr,date:today,summary:{plannedVisits:visits.length,completedVisits:completed,pendingVisits:Math.max(0,visits.length-completed),followUps:followups.length,collections:promises.length,pendingOrders:orders.length},nextVisit:visits.find(v=>v.status==='planned'||v.status==='checked_in')||null,visits,followups,paymentPromises:promises,dueAssignments,tourPlans,orders,focusProducts});
+  res.json({mr,date:today,summary:{plannedVisits:visits.length,completedVisits:completed,pendingVisits:Math.max(0,visits.length-completed),followUps:followups.length,collections:promises.length,collectionCommitments:promises.length,postedCollections:postedCollections.length,totalPostedCollectionAmount:money(postedCollections.reduce((sum,p)=>sum+Number(p.amount||0),0)),pendingOrders:orders.length},nextVisit:visits.find(v=>v.status==='planned'||v.status==='checked_in')||null,visits,followups,paymentPromises:promises,postedCollections,dueAssignments,tourPlans,orders,focusProducts});
  }catch(e){res.status(500).json({error:e.message});}
 });
 
