@@ -439,7 +439,7 @@ export default function GoodsReceivedNotesScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
-  toolbar: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, gap: Spacing.sm },
+  toolbar: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm, gap: Spacing.sm },
   searchBox: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.bg.card },
   searchInput: { flex: 1, color: colors.text.primary, ...Typography.bodySm, paddingVertical: 8, outlineStyle: 'none' as any },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -448,8 +448,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterText: { color: colors.text.secondary, ...Typography.caption, fontWeight: '600' },
   filterTextActive: { color: '#fff' },
   countText: { color: colors.text.muted, ...Typography.caption },
-  listContent: { paddingHorizontal: Spacing.lg, paddingBottom: 40, gap: 10 },
-  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: 8 },
+  listContent: { paddingHorizontal: Spacing.md, paddingBottom: 32, gap: 10 },
+  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, gap: 8 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   grnNo: { color: colors.text.primary, ...Typography.body, fontWeight: '700' },
   vendor: { color: colors.text.secondary, ...Typography.bodySm, marginTop: 3 },
