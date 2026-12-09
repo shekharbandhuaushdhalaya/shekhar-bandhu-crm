@@ -668,3 +668,9 @@ Automated CI is green. Manual responsive/device review, keyboard/focus and scree
 - Not covered: stock transfers (approve has no maker-checker), doctor onboarding, MR expenses, goods receipts, sales returns and bank verification (count-and-link only). Stale-record handling relies on each domain endpoint's 409 and is not verified against a database outside CI.
 - Fixed a flaky CI test (`doctorGreetingsScheduler`, firm-isolation case) that assumed firm iteration order.
 - CI on head `bdc2e9b82f62983250723498548773f4e4ef2931` (2026-12-09): Project quality, CodeQL and Dependency/secret security all passed for both push and pull_request (run ids 48345860502, 48345860547, 48345860660, 48345883918, 48345884091, 48345883932). PR #146 reported mergeable/clean. This is engineering verification only; it does not replace the open operational and business sign-offs.
+
+## UI minimalisation — Doctors directory load-state correction (2026-12-09)
+
+- Prevent the directory's successful-empty-state message from rendering when the initial Doctors API request fails. The error and retry control remain visible; successful empty responses continue to show the empty-state prompt.
+- Existing doctor records, search/filter behavior, onboarding approval actions, hierarchy gates and API contracts are unchanged.
+- Exact-head CI is required after this correction; role-based operational/UAT review remains separate.

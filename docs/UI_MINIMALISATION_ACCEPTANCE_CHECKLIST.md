@@ -408,3 +408,8 @@ Verified against commit `8f8af1be7cdc4636a6caf008c937de971888942f`.
 All jobs in the three exact-head GitHub Actions workflows completed successfully: Project quality checks (run 48337149161), Dependency and secret security checks (run 48337149345), and CodeQL security analysis (run 48337149158).
 
 **Still pending and not implied by CI:** physical-device/browser responsive review, keyboard/focus and screen-reader verification, role-based workflow regression with representative accounts, and regulated-workflow/quality-owner acceptance. Keep these unchecked until actually performed.
+
+### Batch 19 — Doctors directory load/error distinction — 2026-12-09
+- [x] A failed initial directory request shows the retryable error and does not imply that the directory is successfully empty.
+- [x] A successful empty result still shows the existing empty-state prompt; cached records remain visible alongside a refresh error.
+- [ ] Verify directory search/filter, doctor classification, approval inbox and nomination tabs with representative roles on desktop/mobile; run final-head UI and backend regression checks.

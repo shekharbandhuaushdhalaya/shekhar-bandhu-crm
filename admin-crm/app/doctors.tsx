@@ -438,7 +438,7 @@ export default function DoctorsScreen() {
           ) : (
             <>
               {directoryError ? <WorkspaceError message={directoryError} onRetry={() => loadDoctors(1, false)} /> : null}
-              {doctors.length === 0 ? (
+              {!directoryError && doctors.length === 0 ? (
                 search.trim() || selectedCategory !== 'all' ? (
                   <EmptyState title={<>No matching doctors found</>} message="Try a different search or category." actionLabel="Clear filters" onAction={() => { setSearch(''); setSelectedCategory('all'); }} />
                 ) : (
