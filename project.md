@@ -175,52 +175,19 @@ Background MR GPS collection now validates coordinate/speed/accuracy inputs, acc
 The bank reconciliation suggestion endpoint now reads at most 2,000 unmatched/flagged bank lines and 2,000 active ledger payments per request, with deterministic ordering and a one-record lookahead. If either source exceeds the cap, the response sets complete=false, identifies which source has more rows and warns that the results are partial. Suggestions remain read-only and do not post or confirm ledger matches. This protects the finance review endpoint from unbounded collection scans and prevents a capped result from being presented as a complete reconciliation. Pagination/date-window workflow and production-scale query-plan validation remain follow-ups.
 
 
-## Phase 2 progress — 2026-12-09
+## Phase 2 — Unified Business Workspaces: engineering completion review (2026-12-09)
 
-Customer 360's recent activity timeline now includes the linked sales order → posted challan → invoice → dispatch chain, alongside read-only posted ledger entries (including payments and credit notes) and sales returns. The backend order enrichment now selects the date/amount fields required for an accurate timeline, and a focused regression test covers the linked source records. The Approval Centre's read-only summary endpoint currently exposes five permission-scoped queue counts. Phase 2 remains in progress: exact ledger-entry drilldowns, broader collection-event coverage and role-specific responsive/mobile UAT remain outstanding.
+The Phase 2 engineering scope is implemented on `project/production-readiness`:
 
+- **Customer 360:** read-only, date-sorted source timeline covering sales orders, posted challans, invoices, dispatches, sales returns and posted ledger activity. Source events navigate to the exact supported record or a validated source search. Partial-load retry and stale-response/unmount protection are included.
+- **Supplier 360:** separate procurement history (PO, GRN, supplier returns) and posted financial ledger history (invoice, payment, credit/debit note). The two streams use their own permissions and authoritative source records; operational receipts/returns are not misrepresented as ledger postings.
+- **Exact financial drilldowns:** payment details resolve by validated source ID through tenant-scoped, read-only endpoints; cash records remain hidden without cash access. Credit/debit notes resolve to their exact source; invoices open a matching invoice search.
+- **MR My Day:** visits, follow-ups, active orders and collection commitments are distinct. Posted receipts are resolved only through active assigned accounts that map to actual Customer records: approved assigned Doctors with explicit Doctor-to-Customer links, or directly assigned chemist/stockist/institution/distributor Customer IDs. No name/phone matching or promise-to-receipt inference is permitted. Receipt access is gated by `payment:view`, firm/assignment scope, current-day bounds and cash visibility, and opens the exact payment record.
+- **Approval Centre:** permission-scoped live counts for available review queues; the source modules remain authoritative for decisions and audit trails.
+- **Inventory reconciliation:** a read-only, tenant-scoped append-only movement feed with source reference, warehouse, batch, quantity and resulting ledger balance.
+- **Responsive foundation:** shared MR My Day representative selector and accessible workspace tab overflow navigation are implemented; physical device and role-specific acceptance is still required.
 
-### Phase 2 — supplier financial activity (2026-12-09)
-
-Vendor details now include a recent financial activity timeline backed by the existing read-only supplier party-ledger endpoint. The timeline is hidden without `payment:view`, relies on server-side cash visibility filtering, and has loading, empty and failure states. This provides supplier invoice/payment/credit-note visibility without duplicating or mutating financial records. Supplier PO/GRN/return source-document drilldowns, MR My Day activity and inventory movement timelines are implemented. Exact ledger-entry drilldowns and role-specific responsive/mobile UAT remain open.
-
-
-Customer 360 now also exposes an accessible retry action after partial activity-load failures. Retry re-requests the permitted source modules, while request sequencing and unmount protection prevent stale responses from replacing the currently selected customer's data.
-
-
-### Phase 2 — MR and inventory timelines (2026-12-09)
-
-MR My Day now displays a source-labelled daily activity timeline combining visits, collection commitments and active sales orders; promises are clearly not represented as posted payments. Inventory reconciliation now displays recent append-only stock movements (IN/OUT/adjustment), including source reference, warehouse, batch, quantity and resulting ledger balance. A permission-gated, tenant-scoped, read-only endpoint supports the feed and rejects malformed filters. Regression tests cover query safety and returned movement records. Remaining work includes supplier PO/GRN/return drilldowns, approval queues only where safe authority scopes are established, and role-specific responsive/mobile UAT.
-
-
-Vendor details now include a source-document timeline for purchase orders, GRNs and supplier returns. The server endpoint is read-only, permission-gated by `vendor:view`, tenant-scoped through the source models, identifier-validated and bounded to 20 rows per source. Regression tests verify chronology, source references and invalid-ID rejection.
-
-
-Supplier workspace now has two distinct histories: procurement source events (purchase orders, GRNs, supplier returns) and posted supplier ledger activity (available only with `payment:view`). The procurement timeline uses `vendor:view`, is tenant-scoped, read-only, and does not infer financial postings from operational receipt/return events.
-
-
-## Phase 2 progress — 2026-12-09 workspace integration
-
-- Customer 360: linked sales order, challan, invoice and dispatch history combined with posted ledger activity and returns; partial-load retry.
-- Supplier workspace: distinct procurement timeline (PO, GRN, supplier returns) and posted financial ledger activity, each gated by the relevant permission.
-- MR My Day: source-labelled activity timeline for visits, collection commitments and active sales orders; promises are not represented as posted receipts.
-- Inventory reconciliation: recent append-only stock movement feed with batch, warehouse, reference, quantity and running balance.
-- Approval Centre: live queue counts for doctor onboarding, organisation-admin/owner MR expense review, purchase requisitions, GRN verification, supplier returns, sales returns and bank verification.
-- Customer timeline entries now open the corresponding supported workspace: orders open the selected Sales Workspace order, invoices filter the invoice list, and challans, dispatches, returns and posted ledger entries open their relevant workspaces.
-- Supplier GRN and supplier-return events now open the related GRN search with all receipt statuses included; GRN supports validated deep-link search/status parameters.
-- Regression coverage now checks supplier timeline source targets and GRN deep-link filters.
-
-Phase 2 engineering is substantially implemented but is not declared complete until MR collection attribution beyond explicitly linked Doctor accounts, focused regression/CI verification, and role-specific responsive/mobile UAT are closed. On `024dcae5b319afa3a5ce3ebab5057101e1cc838b`, backend ESLint/Jest, frontend typecheck/unit tests/web export and CodeQL zero-open-alert enforcement passed. Gitleaks and the frontend npm audit passed; backend npm audit remains blocked by 3 critical and 18 moderate dependency advisories. The audit's proposed Jest 30 and mongodb-memory-server 12 upgrades are breaking-major changes and will not be forced without compatibility validation.
-
-
-### Phase 2 — exact financial source navigation (2026-12-09)
-
-Customer and supplier posted-ledger entries now preserve the authoritative source type and ID. Payment entries open the exact payment detail through a validated tenant-scoped endpoint that hides cash payments from users without cash access. Credit/debit-note entries open the exact note record; invoice entries open the relevant invoice search. Vendor financial activity is clickable as well as Customer 360 activity. Regression coverage verifies ledger source metadata and cash-entry exclusion. Phase 2 remains in progress pending validation of collection attribution across MR/customer workflows, complete regression/CI verification, and role-specific responsive/mobile UAT. No dependencies were changed.
-
-
-### Phase 2 — MR posted collection receipts (2026-12-09)
-
-MR My Day now shows actual active customer receipts for currently assigned, approved Doctor records only when the Doctor has an explicit `linkedCustomerId`. The endpoint does not infer attribution from matching names or from a payment promise. Receipts are visible only to users with `payment:view`, bounded to the current day, restricted to assigned accounts, exclude cash transactions without cash access, and link to the exact payment record. Collection promises remain separately labelled commitments, not posted receipts. Directly assigned chemist, stockist, institution and distributor IDs are also resolved against actual Customer records; no arbitrary entity IDs or name-based matching are used. Role-specific mobile/web UAT remains outstanding; use `docs/PHASE_2_ACCEPTANCE_CHECKLIST.md` to record role, firm, device, pass/fail and defect evidence before operational sign-off.
+The engineering implementation is considered substantially complete. **Phase 2 is not operationally signed off yet.** Remaining exit gates are live role/permission and cross-firm rehearsals, desktop plus supported physical mobile testing, recorded business-owner acceptance, and successful required CI/security workflows on the final branch head. The detailed evidence log is `docs/PHASE_2_ACCEPTANCE_CHECKLIST.md`. The existing backend npm audit has previously reported 3 critical and 18 moderate dependency advisories; dependency upgrades are intentionally out of scope for this phase and must not be forced without a separately approved compatibility plan.
 
 ## Phase 3 — batch cockpit commercial-data permission boundary (2026-12-09)
 
