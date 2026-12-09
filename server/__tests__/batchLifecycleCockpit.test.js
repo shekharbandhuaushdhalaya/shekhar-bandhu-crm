@@ -13,6 +13,8 @@ jest.mock('../models/DeviationCapa');
 jest.mock('../models/Recall');
 jest.mock('../models/InventoryEntry');
 jest.mock('../models/Challan');
+jest.mock('../models/Dispatch');
+jest.mock('../models/Invoice');
 
 const BatchProduction = require('../models/BatchProduction');
 const ProductQualitySpecification = require('../models/ProductQualitySpecification');
@@ -23,6 +25,8 @@ const DeviationCapa = require('../models/DeviationCapa');
 const Recall = require('../models/Recall');
 const InventoryEntry = require('../models/InventoryEntry');
 const Challan = require('../models/Challan');
+const Dispatch = require('../models/Dispatch');
+const Invoice = require('../models/Invoice');
 const router = require('../routes/manufacturing/batchProductions');
 
 function rows(value) {
@@ -69,6 +73,8 @@ describe('read-only batch lifecycle cockpit', () => {
     Recall.find.mockReturnValue(rows([]));
     InventoryEntry.find.mockReturnValue(rows([]));
     Challan.find.mockReturnValue(rows([]));
+    Dispatch.find.mockReturnValue(rows([]));
+    Invoice.find.mockReturnValue(rows([]));
   });
 
   test('returns connected lifecycle evidence and explicit blockers without authorising release', async () => {
@@ -90,6 +96,8 @@ describe('read-only batch lifecycle cockpit', () => {
     expect(response.body.releaseReadiness.authoritativeDecision).toMatch(/does not authorise release/i);
     expect(BatchProduction.findById).toHaveBeenCalledWith(batchId);
     expect(Recall.find).toHaveBeenCalledWith({ $or: [{ batchId }, { batchNo: 'AY-2026-COCKPIT' }] });
+    expect(Dispatch.find).toHaveBeenCalledWith({ 'items.batchNo': 'AY-2026-COCKPIT' });
+    expect(Invoice.find).toHaveBeenCalledWith({ type: 'sale', isFinalized: true, 'items.batchNo': 'AY-2026-COCKPIT' });
   });
 
   test('rejects malformed IDs before querying batch records', async () => {
