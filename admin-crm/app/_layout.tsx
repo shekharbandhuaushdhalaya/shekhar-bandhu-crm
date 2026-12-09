@@ -687,7 +687,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerControls: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 10,
   },
   headerDivider: {
     width: 1,
@@ -820,7 +820,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   drawerContent: {
-    width: 260,
+    width: 272,
     height: '100%',
     flexDirection: 'column',
     backgroundColor: colors.bg.primary,
