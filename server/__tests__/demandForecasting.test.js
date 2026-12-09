@@ -3,7 +3,7 @@ jest.mock('../models/Invoice');
 
 const Product = require('../models/Product');
 const Invoice = require('../models/Invoice');
-const { computeDemandForecast } = require('../routes/analytics/demandForecasting');
+const { computeDemandForecast, computeDemandForecastBacktest } = require('../routes/analytics/demandForecasting');
 
 function queryResult(rows) {
   return {
@@ -104,6 +104,69 @@ describe('demand forecasting', () => {
       forecastCoverage: 'no_sales_history',
       reorderRecommended: false
     });
+  });
+
+  test('backtests three held-out completed months without look-ahead leakage', async () => {
+    const now = new Date('2026-12-09T12:00:00.000Z');
+    Product.find.mockReturnValue(queryResult([
+      { _id: 'product-1', name: 'Herbal A', sku: 'HA-1' }
+    ]));
+    const monthlyBoxes = [
+      ['2026-06-15', 30],
+      ['2026-07-15', 60],
+      ['2026-08-15', 90],
+      ['2026-09-15', 50],
+      ['2026-10-15', 70],
+      ['2026-11-15', 80]
+    ];
+    Invoice.find.mockReturnValue(queryResult(monthlyBoxes.map(([date, boxes]) => ({
+      date: new Date(`${date}T00:00:00.000Z`),
+      items: [{ productId: 'product-1', boxes, qty: boxes, packing: 1 }]
+    }))));
+
+    const result = await computeDemandForecastBacktest({ now });
+
+    expect(Invoice.find).toHaveBeenCalledWith({
+      type: 'sale',
+      isFinalized: true,
+      status: { $nin: ['Cancelled', 'cancelled'] },
+      date: { $gte: new Date('2026-06-01T00:00:00.000Z'), $lt: new Date('2026-12-01T00:00:00.000Z') }
+    });
+    expect(result).toMatchObject({
+      method: 'three_completed_month_moving_average',
+      unit: 'boxes',
+      evaluationMonths: ['2026-09', '2026-10', '2026-11'],
+      metrics: {
+        evaluatedProductMonths: 3,
+        zeroActualProductMonths: 0,
+        actualBoxes: 200,
+        absoluteErrorBoxes: 23,
+        maeBoxes: 7.67,
+        wapePercent: 11.5
+      }
+    });
+    expect(result.results.map(row => [row.month, row.forecastBoxes, row.actualBoxes])).toEqual([
+      ['2026-09', 60, 50],
+      ['2026-10', 67, 70],
+      ['2026-11', 70, 80]
+    ]);
+  });
+
+  test('backtest reports undefined percentage metrics when actual demand is zero', async () => {
+    Product.find.mockReturnValue(queryResult([
+      { _id: 'product-1', name: 'New Product', sku: 'NEW-1' }
+    ]));
+    Invoice.find.mockReturnValue(queryResult([
+      { date: new Date('2026-08-15T00:00:00.000Z'), items: [{ productId: 'product-1', boxes: 30 }] }
+    ]));
+
+    const result = await computeDemandForecastBacktest({ now: new Date('2026-12-09T12:00:00.000Z') });
+
+    expect(result.metrics.evaluatedProductMonths).toBe(1);
+    expect(result.metrics.zeroActualProductMonths).toBe(1);
+    expect(result.metrics.wapePercent).toBeNull();
+    expect(result.metrics.mapePercent).toBeNull();
+    expect(result.results[0].percentageError).toBeNull();
   });
 
 });
