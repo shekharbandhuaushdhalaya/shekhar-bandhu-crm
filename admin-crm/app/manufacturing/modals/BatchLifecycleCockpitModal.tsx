@@ -37,7 +37,7 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
         <View style={{ maxHeight: '92%', borderRadius: 16, backgroundColor: colors.bg.card, padding: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.h3, color: colors.text.primary }}>Batch Lifecycle Cockpit</Text>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: colors.text.primary }}>Batch Lifecycle Cockpit</Text>
               <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{data?.batch?.batchNo || 'Batch evidence'}</Text>
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close batch lifecycle cockpit" onPress={onClose} style={{ padding: 8 }}>
