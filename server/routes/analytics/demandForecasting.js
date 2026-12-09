@@ -31,10 +31,15 @@ async function computeDemandForecast({ now = new Date() } = {}) {
       if (!productId) continue;
 
       const explicitBoxes = Number(item.boxes);
+      const hasNonZeroExplicitBoxes = item.boxes !== undefined && item.boxes !== null &&
+        item.boxes !== '' && explicitBoxes !== 0;
       const quantity = Number(item.qty);
       const packing = Number(item.packing);
-      const boxes = Number.isFinite(explicitBoxes) && explicitBoxes > 0
-        ? explicitBoxes
+      // A zero/absent box field is a legacy signal to derive from units/packing.
+      // A malformed or negative explicit box value is invalid evidence; do not
+      // silently replace it with a different quantity calculation.
+      const boxes = hasNonZeroExplicitBoxes
+        ? (Number.isFinite(explicitBoxes) && explicitBoxes > 0 ? explicitBoxes : 0)
         : (Number.isFinite(quantity) && quantity > 0 && Number.isFinite(packing) && packing > 0
           ? quantity / packing
           : 0);
