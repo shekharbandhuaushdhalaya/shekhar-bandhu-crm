@@ -110,7 +110,7 @@ const METRIC_DEFINITIONS = Object.freeze([
       'This is an activity signal, not a churn prediction.',
       'Legacy orders without customerId use normalized email, phone or name as a fallback identity.'
     ]
-  }),,
+  }),
   Object.freeze({
     id: 'demand_forecast_backtest_error',
     label: 'Demand forecast backtest error',
