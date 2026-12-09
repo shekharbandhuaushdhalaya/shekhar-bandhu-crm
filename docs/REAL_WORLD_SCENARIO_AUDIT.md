@@ -456,3 +456,12 @@ A scenario is complete only when:
 **Change implemented:** Both source queries now use stable date/ID ordering and a 2,001-row lookahead, then analyze no more than 2,000 rows from each source. The API returns source scan counts, hasMoreBankLines, hasMoreLedgerPayments, and an explicit complete flag. If either side exceeds the limit, a warning states that the suggestions are partial. No automatic match confirmation or ledger posting is performed. Regression tests cover both truncated and complete scans.
 
 **Remaining:** Add date-window/pagination controls for operators who need to reconcile more than the bounded page; validate indexes and query plans against production-like tenant volumes; confirm finance users understand that complete=false requires another scoped scan.
+
+## 2026-12-09 — Phase 3 release/recall race hardening
+
+- Review found that a recall could be initiated independently of the batch release route. A release preflight that only read recall records could be vulnerable to a concurrent recall/release race.
+- Added BatchProduction.recallHold and writes it in the same MongoDB transaction as recall creation and inventory containment. The release transaction writes the same batch document, checks the permanent hold and re-reads recall records, so concurrent operations conflict on the shared batch record rather than allowing saleable stock to be restored after recall.
+- Market release now revalidates effective product specification, line-clearance approvals, material dispensing/genealogy, packaging reconciliation, retention-sample evidence, equipment calibration and deviations within the transaction that records release and updates finished-stock saleability.
+- Added server/__tests__/batchRecallReleaseRace.test.js to guard the transactional source boundary. Existing stage qualification, equipment calibration, lifecycle cockpit, genealogy, QR issuance/public verification and recall tests remain relevant regression suites.
+- The cockpit's challan, dispatch and invoice detail queries remain separately permission-gated. BMR QR generation remains tied to independent QC sign-off; public verification remains blocked until separate market release.
+- Required CI was triggered on the final code commit; repository CI/security outcomes and dependency audit findings must be checked on the final branch head. Staging transaction rehearsal, physical QR scan, full mock recall reconciliation and quality-owner sign-off remain outstanding.
