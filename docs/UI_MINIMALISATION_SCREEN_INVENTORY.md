@@ -211,3 +211,14 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Standardised Campaign statistics and cards with the shared modern radius and bordered surface treatment.
 - Orders and Quotations inherit the modern global palette/radius system; their tables, filters, pagination, detail and action logic were not intentionally changed.
 - CRM role variants, lifecycle actions, search/filter/pagination, tests, UI conformance, typecheck/build and exact-head CI remain to be verified.
+
+
+## Inventory, warehouse and procurement visual pass
+
+- Main Inventory canvas expanded to a 1440px responsive maximum; header, summary and control surfaces use tighter spacing and shared modern radii.
+- Dispatch content canvas and cards use the shared width and bordered surface treatment.
+- Stock movement archive search/table spacing and Inventory Reconciliation content spacing tightened.
+- GRN list/detail cards and toolbar spacing aligned with shared surface tokens.
+- Purchase Orders and Purchase Requisitions list spacing/card surfaces aligned with the modern system.
+- No intentional changes to stock mutations, lot lineage, warehouse filters, transfers, dispatch lifecycle, GRN verification/returns, PO approvals/receipts or requisition review logic.
+- Workflow regression, role/device review, UI conformance, frontend typecheck/build and exact-head CI remain pending.
