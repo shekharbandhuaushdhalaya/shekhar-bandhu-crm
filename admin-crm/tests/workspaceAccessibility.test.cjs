@@ -146,3 +146,14 @@ test('supplier GRN workspace accepts bounded deep-link search and status filters
   assert.match(grn, /params\.search !== search/);
   assert.match(grn, /STATUS_OPTIONS\.some\(option => option\.value === params\.status\)/);
 });
+
+
+test('customer timeline order links open a read-only exact-order highlight without triggering fulfilment', () => {
+  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const sales = fs.readFileSync(path.join(__dirname, '../app/sales-workspace.tsx'), 'utf8');
+  assert.match(customers, /tab=orders&viewOrderId=\$\{encodeURIComponent\(row\._id\)\}/);
+  assert.match(sales, /viewOrderId\?: string/);
+  assert.match(sales, /if \(params\.viewOrderId\) setTab\('orders'\)/);
+  assert.match(sales, /String\(params\.viewOrderId \|\| ''\) === String\(order\._id\)/);
+  assert.match(sales, /const orderId = String\(params\.orderId \|\| ''\)/);
+});
