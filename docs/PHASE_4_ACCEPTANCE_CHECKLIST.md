@@ -321,3 +321,13 @@ CI success verifies code quality and security gates only. It does not waive sour
 - [x] Return per-firm sent/failed counts and failure summaries without exposing recipient phone numbers.
 - [ ] Greeting idempotency, durable retry state and provider delivery receipts remain open; this change does not claim exactly-once delivery.
 - [ ] Verify regression tests and all Project Quality, CodeQL and Dependency/Secret Security workflows on the exact resulting head.
+
+
+## Phase 4 increment — durable doctor greeting delivery lifecycle (2026-12-09)
+
+- [x] Add tenant-scoped delivery state keyed by firm, doctor, greeting type and calendar year.
+- [x] Use atomic claims and expiring leases to prevent ordinary overlapping scheduler runs from dispatching the same greeting concurrently.
+- [x] Persist failures and permit retry on a later scheduler run; suppress routine repeat sends after confirmed success.
+- [x] Add regression coverage for failed-send retry, successful-send deduplication and firm isolation.
+- [ ] Confirm this change in backend Jest and all exact-head Project Quality, CodeQL and Dependency/Secret Security workflows.
+- [ ] Exactly-once delivery remains unavailable until the messaging provider supports idempotency keys or delivery-status reconciliation; current semantics are retryable at-least-once.
