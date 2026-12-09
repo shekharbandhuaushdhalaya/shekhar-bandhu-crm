@@ -675,7 +675,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 11, paddingVertical: 9, width: 170 },
   searchChipType: { ...Typography.eyebrow, fontWeight: '800', color: colors.primary },
   searchChipText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginTop: 2 },
-  content: { padding: Spacing.lg, paddingTop: Spacing.md, paddingBottom: 64, gap: Spacing.md, maxWidth: 1240, width: '100%', alignSelf: 'center' },
+  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: 48, gap: Spacing.md, maxWidth: 1440, width: '100%', alignSelf: 'center' },
   orderListHeader: { paddingBottom: Spacing.sm },
   panelListTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
   panelListSubtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 3 },
