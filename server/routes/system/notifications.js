@@ -37,7 +37,9 @@ router.patch('/:id/read', async (req, res) => {
     else if (userId && !(notification.readBy || []).some(id => String(id) === String(userId))) notification.readBy.push(userId);
     await notification.save();
     if (req.io) {
-      req.io.emit('notification_updated', { type: 'read', id: notification._id });
+      if (userId && typeof req.io.to === 'function') {
+        req.io.to(`user:${String(userId)}`).emit('notification_updated', { type: 'read', id: notification._id });
+      }
     }
     res.json(notification);
   } catch (err) {
