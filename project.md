@@ -561,3 +561,11 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Standardised manufacturing modal input/select/action minimum heights and MRP plan card/control surfaces.
 - No intentional changes to batch lifecycle, production scheduling, MRP calculations, material consumption, BMR, CoA, QC sign-off, genealogy, QR traceability or GMP controls.
 - Verification pending: manufacturing/QC regression, BMR/CoA print review, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — Finance and compliance batch (2026-12-09)
+
+- Standardised Payments, Ageing, GST Returns, Credit Notes and Compliance card/summary surfaces and spacing.
+- Aligned Approval Centre queue cards and tightened Audit/Reports header spacing.
+- No intentional changes to financial calculations, payment allocation/reconciliation, GST filing/evidence, credit-note approval, compliance lifecycle, approval sequencing or audit records.
+- Verification pending: financial/compliance workflow tests, role/device review, UI conformance, frontend typecheck/build and exact-head CI.
