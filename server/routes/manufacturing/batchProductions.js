@@ -2487,12 +2487,16 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
     const stages = Array.isArray(batch.stages) ? batch.stages : [];
     const completedStages = stages.filter(stage => stage.status === 'completed').length;
     const skippedStages = stages.filter(stage => stage.status === 'skipped').length;
+    const batchProductId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
+    const specificationIsEffective = Boolean(spec && spec.status === 'approved' && spec.approvedBy && spec.approvedAt &&
+      String(spec.productId) === String(batchProductId) &&
+      (!spec.effectiveDate || new Date(spec.effectiveDate) <= new Date()));
     const mandatoryTests = (spec?.tests || []).filter(test => test.mandatory !== false);
     const latestTests = new Map();
     for (const test of (batch.qcTests || [])) latestTests.set(String(test.code || '').trim().toLowerCase(), test);
     const missingTests = mandatoryTests.filter(test => {
       const result = latestTests.get(String(test.code || '').trim().toLowerCase());
-      return !result || result.status !== 'pass' ||
+      return !result || result.status !== 'pass' || !result.testedBy || !result.testedByName || !result.testedAt ||
         (!String(result.result || '').trim() && (result.numericResult === undefined || result.numericResult === null));
     }).map(test => ({ code: test.code, name: test.name }));
     const failedTests = Array.from(latestTests.values()).filter(test => test.status === 'fail').length;
@@ -2507,10 +2511,13 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       return { phase, complete: passed, submittedAt: row?.submittedAt || null, verifiedAt: row?.verifiedAt || null, clearedAt: row?.clearedAt || null };
     });
     const validRetentionSamples = (retentionSamples || []).filter(sample =>
+      String(sample.batchNo || '') === String(batch.batchNo || '') &&
+      String(sample.productId || '') === String(batchProductId || '') &&
       sample.status === 'stored' && Number(sample.qtyRetained) > 0 &&
       sample.retainedBy && sample.retainedAt && String(sample.storageLocation || '').trim() &&
       sample.retentionUntil && new Date(sample.retentionUntil) > new Date()
     );
+    const retentionSampleIssues = getRetentionSampleIssues(batch, retentionSamples || []);
     const openDeviations = (deviations || []).map(item => ({
       id: item._id, deviationNo: item.deviationNo, deviationType: item.deviationType,
       status: item.status, description: item.description || ''
@@ -2522,14 +2529,17 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
     const blockers = [];
     if (!batch.bmrApprovedBy || !batch.bmrApprovedAt) blockers.push('PRE_EXECUTION_BMR_APPROVAL_MISSING');
     if (batch.status !== 'completed') blockers.push('PRODUCTION_NOT_COMPLETED');
-    if (!spec || spec.status !== 'approved' || !spec.approvedBy || !spec.approvedAt) blockers.push('APPROVED_PRODUCT_SPECIFICATION_MISSING');
+    if (!specificationIsEffective) blockers.push('APPROVED_PRODUCT_SPECIFICATION_MISSING');
     if (mandatoryTests.length === 0) blockers.push('MANDATORY_QC_SPECIFICATION_TESTS_MISSING');
     if (missingTests.length) blockers.push('MANDATORY_QC_TESTS_INCOMPLETE');
     if (failedTests) blockers.push('FAILED_QC_TEST_PRESENT');
-    if (batch.qcStatus !== 'approved' || !batch.qcApprovedByUser || !batch.qcApprovedAt) blockers.push('INDEPENDENT_QA_DISPOSITION_MISSING');
+    if (batch.qcStatus !== 'approved' || !batch.qcApprovedByUser || !batch.qcApprovedAt || !batch.qcPassedByUser || String(batch.qcApprovedByUser) === String(batch.qcPassedByUser)) blockers.push('INDEPENDENT_QA_DISPOSITION_MISSING');
     if (stages.some(stage => !['completed', 'skipped'].includes(stage.status))) blockers.push('MANUFACTURING_STAGES_INCOMPLETE');
+    if (stages.some(stage => ['completed', 'skipped'].includes(stage.status) && (!stage.performedBy || !stage.verifiedBy || !stage.verifiedAt || String(stage.performedBy) === String(stage.verifiedBy)))) blockers.push('STAGE_OPERATOR_VERIFICATION_INCOMPLETE');
+    if (stages.some(stage => stage.status === 'skipped' && !String(stage.notes || '').trim())) blockers.push('STAGE_SKIP_REASON_MISSING');
+    if (stages.some(stage => stage.status === 'completed' && (!stage.isDualSigned || !stage.operatorTrainingRecordId || !stage.equipmentId || stage.equipmentCalibrationStatus !== 'valid'))) blockers.push('STAGE_DUAL_SIGNATURE_TRAINING_OR_CALIBRATION_EVIDENCE_MISSING');
     if (clearanceEvidence.some(item => !item.complete)) blockers.push('LINE_CLEARANCE_INCOMPLETE');
-    if (!validRetentionSamples.length) blockers.push('RETENTION_SAMPLE_EVIDENCE_MISSING');
+    if (!validRetentionSamples.length || retentionSampleIssues.length) blockers.push('RETENTION_SAMPLE_EVIDENCE_MISSING');
     if ((dispensing || []).some(item => item.status !== 'verified') || !(dispensing || []).length) blockers.push('MATERIAL_DISPENSING_VERIFICATION_INCOMPLETE');
     const materialGenealogyIssues = getMaterialGenealogyIssues(batch, dispensing || []);
     if (materialGenealogyIssues.length) blockers.push('MATERIAL_GENEALOGY_RECONCILIATION_INCOMPLETE');
@@ -2564,7 +2574,7 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       qualityEvidence: {
         lineClearances: clearanceEvidence,
         dispensing: { total: (dispensing || []).length, verified: (dispensing || []).filter(item => item.status === 'verified').length, pending: (dispensing || []).filter(item => item.status === 'pending_verification').length, rejected: (dispensing || []).filter(item => item.status === 'rejected').length },
-        retentionSamples: { total: (retentionSamples || []).length, currentlyValid: validRetentionSamples.length },
+        retentionSamples: { total: (retentionSamples || []).length, currentlyValid: validRetentionSamples.length, issues: retentionSampleIssues },
         openDeviations,
         recalls: activeRecallRecords
       },
