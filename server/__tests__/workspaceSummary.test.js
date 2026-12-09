@@ -56,7 +56,7 @@ describe('workspace approval summary', () => {
     });
     expect(DoctorApprovalRequest.countDocuments).toHaveBeenCalledWith({
       status: 'pending',
-      approvalChain: { $elemMatch: { approverUserId: userId, status: 'pending' } }
+      approvalChain: { $elemMatch: { $or: [{ approverUserId: userId }, { delegatedToUserId: userId }], status: 'pending' } }
     });
     expect(response.body.partial).toBe(false);
     expect(response.body.generatedAt).toBeTruthy();
