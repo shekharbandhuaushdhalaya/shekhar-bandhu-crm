@@ -592,100 +592,140 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     const SystemSettings = require('../../models/SystemSettings');
 
     const now = new Date();
-    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
-    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+    const currentMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    const previousMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+    const previousMonthDays = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0)).getUTCDate();
+    const comparablePreviousDay = Math.min(now.getUTCDate(), previousMonthDays);
+    const previousPeriodEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, comparablePreviousDay + 1));
+    const currentPeriodEnd = new Date(now.getTime() + 1);
+    const salesFilter = {
+      type: 'sale',
+      isFinalized: true,
+      status: { $nin: ['Cancelled', 'cancelled'] }
+    };
 
-    // 1. MoM Revenue Change
-    const currentInvoices = await Invoice.find({ type: 'sale', isFinalized: true, date: { $gte: currentMonthStart } }).lean();
-    const lastInvoices = await Invoice.find({ type: 'sale', isFinalized: true, date: { $gte: lastMonthStart, $lte: lastMonthEnd } }).lean();
-
-    const currentRevenue = currentInvoices.reduce((sum, i) => sum + (i.amount || 0), 0);
-    const lastRevenue = lastInvoices.reduce((sum, i) => sum + (i.amount || 0), 0);
+    // Compare month-to-date with the same elapsed calendar days last month.
+    // Keep currencies separate; the legacy scalar fields remain explicitly INR.
+    const [currentInvoices, lastInvoices] = await Promise.all([
+      Invoice.find({ ...salesFilter, date: { $gte: currentMonthStart, $lt: currentPeriodEnd } }).select('amount currency date').lean(),
+      Invoice.find({ ...salesFilter, date: { $gte: previousMonthStart, $lt: previousPeriodEnd } }).select('amount currency date').lean()
+    ]);
+    const sumByCurrency = invoices => invoices.reduce((totals, invoice) => {
+      const currency = invoice.currency || 'UNSPECIFIED';
+      totals[currency] = (totals[currency] || 0) + (Number(invoice.amount) || 0);
+      return totals;
+    }, {});
+    const currentRevenueByCurrency = sumByCurrency(currentInvoices);
+    const lastRevenueByCurrency = sumByCurrency(lastInvoices);
+    const currencies = Array.from(new Set([
+      ...Object.keys(currentRevenueByCurrency),
+      ...Object.keys(lastRevenueByCurrency)
+    ])).sort();
+    const revenueByCurrency = currencies.map(currency => {
+      const currentRevenue = currentRevenueByCurrency[currency] || 0;
+      const lastRevenue = lastRevenueByCurrency[currency] || 0;
+      return {
+        currency,
+        currentMonthToDate: Number(currentRevenue.toFixed(2)),
+        previousMonthComparablePeriod: Number(lastRevenue.toFixed(2)),
+        changePct: lastRevenue > 0 ? Math.round(((currentRevenue - lastRevenue) / lastRevenue) * 1000) / 10 : 0
+      };
+    });
+    const currentRevenue = currentRevenueByCurrency.INR || 0;
+    const lastRevenue = lastRevenueByCurrency.INR || 0;
     const momRevenueChangePct = lastRevenue > 0
-      ? Math.round(((currentRevenue - lastRevenue) / lastRevenue) * 100 * 10) / 10
+      ? Math.round(((currentRevenue - lastRevenue) / lastRevenue) * 1000) / 10
       : 0;
 
-    // 2. Low Stock Products (stockLevel <= minReorderLevel)
+    // Product schema defines minReorder, not minReorderLevel.
     const lowStockProducts = await Product.find({
-      $expr: { $lte: ['$stockLevel', { $ifNull: ['$minReorderLevel', 10] }] }
-    }).select('name sku stockLevel minReorderLevel').lean();
+      $expr: { $lte: ['$stockLevel', { $ifNull: ['$minReorder', 5] }] }
+    }).select('name sku stockLevel minReorder').lean();
     const lowStockCount = lowStockProducts.length;
 
-    // 3. Batches with yield >15% below trailing-90-day average yield
+    // Compare each completed batch with the same product's other completed
+    // batches in the trailing 90 days; the batch is excluded from its baseline.
     const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-    const recentBatches = await BatchProduction.find({ status: 'completed', createdAt: { $gte: ninetyDaysAgo } }).lean();
-
-    const productYields = {};
-    recentBatches.forEach(b => {
-      if (!b.productId) return;
-      const pKey = b.productId.toString();
-      const actual = b.actualYieldQty || b.actualYield || 0;
-      const expected = b.plannedQty || b.expectedYield || 1;
-
-      if (!productYields[pKey]) productYields[pKey] = { totalActual: 0, totalExpected: 0, batches: [] };
-      productYields[pKey].totalActual += actual;
-      productYields[pKey].totalExpected += expected;
-      productYields[pKey].batches.push({
-        batchNo: b.batchNo,
-        productName: b.productName || 'Batch Product',
+    const recentBatches = await BatchProduction.find({
+      status: 'completed',
+      createdAt: { $gte: ninetyDaysAgo }
+    }).lean();
+    const productYields = new Map();
+    recentBatches.forEach(batch => {
+      if (!batch.productId) return;
+      const actual = Number(batch.actualYieldQty ?? batch.actualYield) || 0;
+      const expected = Number(batch.plannedQty ?? batch.expectedYield) || 0;
+      if (expected <= 0) return;
+      const productId = String(batch.productId);
+      if (!productYields.has(productId)) productYields.set(productId, []);
+      productYields.get(productId).push({
+        batchNo: batch.batchNo,
+        productName: batch.productName || 'Batch Product',
         actual,
         expected
       });
     });
 
     const lowYieldBatches = [];
-    Object.keys(productYields).forEach(pKey => {
-      const group = productYields[pKey];
-      const avgYieldPct = group.totalExpected > 0 ? (group.totalActual / group.totalExpected) * 100 : 0;
-      group.batches.forEach(b => {
-        const bYieldPct = b.expected > 0 ? ((b.actual / b.expected) * 100) : 0;
-        if (avgYieldPct > 0 && (avgYieldPct - bYieldPct) > 15) {
+    for (const batches of productYields.values()) {
+      const totalActual = batches.reduce((sum, batch) => sum + batch.actual, 0);
+      const totalExpected = batches.reduce((sum, batch) => sum + batch.expected, 0);
+      for (const batch of batches) {
+        const baselineExpected = totalExpected - batch.expected;
+        const baselineActual = totalActual - batch.actual;
+        if (baselineExpected <= 0) continue;
+        const baselineYieldPct = (baselineActual / baselineExpected) * 100;
+        const batchYieldPct = (batch.actual / batch.expected) * 100;
+        if (baselineYieldPct > 0 && baselineYieldPct - batchYieldPct > 15) {
           lowYieldBatches.push({
-            batchNo: b.batchNo,
-            productName: b.productName,
-            actualYield: b.actual,
-            expectedYield: b.expected,
-            batchYieldPct: Math.round(bYieldPct * 10) / 10,
-            avgYieldPct: Math.round(avgYieldPct * 10) / 10,
-            dropPct: Math.round((avgYieldPct - bYieldPct) * 10) / 10
+            batchNo: batch.batchNo,
+            productName: batch.productName,
+            actualYield: batch.actual,
+            expectedYield: batch.expected,
+            batchYieldPct: Math.round(batchYieldPct * 10) / 10,
+            avgYieldPct: Math.round(baselineYieldPct * 10) / 10,
+            dropPct: Math.round((baselineYieldPct - batchYieldPct) * 10) / 10
           });
         }
-      });
-    });
-
-    // 4. Customers with order frequency down >50% vs trailing 3-month average
-    const threeMonthsAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-    const pastOrders = await Order.find({ createdAt: { $gte: threeMonthsAgo } }).lean();
-
-    const custOrdersMonthMap = {};
-    pastOrders.forEach(o => {
-      const key = (o.email || o.phone || o.name || '').trim().toLowerCase();
-      if (!key) return;
-      if (!custOrdersMonthMap[key]) custOrdersMonthMap[key] = { name: o.name || key, currentMonth: 0, pastTotal: 0 };
-      const oDate = new Date(o.createdAt);
-      if (oDate >= currentMonthStart) {
-        custOrdersMonthMap[key].currentMonth++;
-      } else {
-        custOrdersMonthMap[key].pastTotal++;
       }
+    }
+
+    // Use the last three completed UTC calendar months plus current month-to-date;
+    // compare customer activity by stable customer ID when available.
+    const threeMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
+    const pastOrders = await Order.find({
+      createdAt: { $gte: threeMonthsAgo, $lt: currentPeriodEnd },
+      status: { $nin: ['cancelled', 'Cancelled'] }
+    }).lean();
+    const custOrdersMonthMap = {};
+    pastOrders.forEach(order => {
+      const key = order.customerId
+        ? String(order.customerId)
+        : (order.email || order.phone || order.name || '').trim().toLowerCase();
+      if (!key) return;
+      if (!custOrdersMonthMap[key]) {
+        custOrdersMonthMap[key] = { name: order.name || 'Customer', currentMonth: 0, pastTotal: 0 };
+      }
+      const orderDate = new Date(order.createdAt);
+      if (orderDate >= currentMonthStart) custOrdersMonthMap[key].currentMonth++;
+      else custOrdersMonthMap[key].pastTotal++;
     });
 
     const droppedCustomers = [];
-    Object.values(custOrdersMonthMap).forEach(c => {
-      const avgMonthlyPast = c.pastTotal / 2;
-      if (avgMonthlyPast >= 1.5 && c.currentMonth < (avgMonthlyPast * 0.5)) {
-        const dropPct = Math.round(((avgMonthlyPast - c.currentMonth) / avgMonthlyPast) * 100);
+    Object.values(custOrdersMonthMap).forEach(customer => {
+      const avgMonthlyPast = customer.pastTotal / 2;
+      if (avgMonthlyPast >= 1.5 && customer.currentMonth < (avgMonthlyPast * 0.5)) {
+        const dropPct = Math.round(((avgMonthlyPast - customer.currentMonth) / avgMonthlyPast) * 100);
         droppedCustomers.push({
-          customerName: c.name,
+          customerName: customer.name,
           avgMonthlyPast: Math.round(avgMonthlyPast * 10) / 10,
-          currentMonthCount: c.currentMonth,
+          currentMonthCount: customer.currentMonth,
           dropPct
         });
       }
     });
 
-    let narrative = `Revenue is ${momRevenueChangePct >= 0 ? '+' : ''}${momRevenueChangePct}% MoM. ${lowStockCount} products are below min reorder levels. ${lowYieldBatches.length} production batches showed a yield drop >15% below product 90-day averages, and ${droppedCustomers.length} customers had an order drop >50%.`;
+    let narrative = `INR finalized sales invoice amount is ${momRevenueChangePct >= 0 ? '+' : ''}${momRevenueChangePct}% month-to-date versus the comparable period last month. ${lowStockCount} products are at or below their configured minimum reorder level. ${lowYieldBatches.length} batches were more than 15 percentage points below the other recent batches for their product, and ${droppedCustomers.length} customers showed a material order-frequency decline.`;
 
     const sys = await SystemSettings.findOne({ key: 'company_config' }).select('+geminiApiKey').lean();
     const apiKey = process.env.GEMINI_API_KEY || ((sys && sys.geminiApiKey && sys.geminiApiKey.trim()) ? sys.geminiApiKey.trim() : '');
@@ -694,33 +734,35 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
       try {
         const genAIClient = new GoogleGenerativeAI(apiKey);
         const model = genAIClient.getGenerativeModel({ model: 'gemini-2.5-flash' });
-        const prompt = `You are an AI Operations & Financial Analyst for Shekhar Bandhu Aushadhalaya (Ayurvedic Pharma/CRM).
-Summarize the following pre-computed operational signals into 2-4 clear, professional narrative sentences:
-
-Signals:
-- Month-over-Month Revenue Change: ${momRevenueChangePct}% (Current Month: ₹${currentRevenue}, Prior Month: ₹${lastRevenue})
-- Products Below Min Stock Reorder Level: ${lowStockCount} items
-- Manufacturing Batches with Yield Drop >15% below 90-day avg: ${lowYieldBatches.length} batches (${lowYieldBatches.map(b => b.batchNo).join(', ') || 'None'})
-- Customers with >50% Order Frequency Drop: ${droppedCustomers.length} accounts (${droppedCustomers.map(c => c.customerName).join(', ') || 'None'})
-
-Write ONLY 2-4 sentences summarizing key risks and executive insights. Do not include bullet points or headers.`;
-
+        // Send aggregate counts only; record names and user-entered identifiers are
+        // deliberately excluded from the external narrative prompt.
+        const prompt = `Summarize these precomputed CRM operating signals in 2–4 concise sentences. Do not infer profit, combine currencies, or invent actions.\n- INR finalized sales invoice amount change versus the comparable prior-month period: ${momRevenueChangePct}%\n- Product count at/below configured minimum reorder: ${lowStockCount}\n- Batch yield anomalies against other recent batches of the same product: ${lowYieldBatches.length}\n- Customer order-frequency decline signals: ${droppedCustomers.length}`;
         const result = await model.generateContent(prompt);
-        if (result && result.response) {
-          narrative = result.response.text().trim();
-        }
+        if (result && result.response) narrative = result.response.text().trim();
       } catch (err) {
-        // Fallback narrative remains intact
+        // Keep the deterministic narrative when the AI provider is unavailable.
       }
     }
 
     res.json({
       signals: {
         momRevenueChangePct,
-        currentMonthRevenue: currentRevenue,
-        lastMonthRevenue: lastRevenue,
+        revenueCurrency: 'INR',
+        currentMonthRevenue: Number(currentRevenue.toFixed(2)),
+        lastMonthRevenue: Number(lastRevenue.toFixed(2)),
+        revenueByCurrency,
+        comparisonWindow: {
+          currentStart: currentMonthStart,
+          currentEndExclusive: currentPeriodEnd,
+          previousStart: previousMonthStart,
+          previousEndExclusive: previousPeriodEnd
+        },
         lowStockProductsCount: lowStockCount,
-        lowStockProducts: lowStockProducts.map(p => ({ name: p.name, stock: p.stockLevel, minReorder: p.minReorderLevel || 10 })),
+        lowStockProducts: lowStockProducts.map(product => ({
+          name: product.name,
+          stock: product.stockLevel,
+          minReorder: product.minReorder ?? 5
+        })),
         lowYieldBatchesCount: lowYieldBatches.length,
         lowYieldBatches,
         customerDropCount: droppedCustomers.length,
@@ -732,5 +774,4 @@ Write ONLY 2-4 sentences summarizing key risks and executive insights. Do not in
     res.status(500).json({ error: err.message });
   }
 });
-
 module.exports = router;
