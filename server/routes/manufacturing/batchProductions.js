@@ -22,13 +22,13 @@ const { resolveManufacturingWarehouse } = require('../../services/manufacturingW
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
-const MaterialDispensing = require('../../models/MaterialDispensing');
+
 const Vendor = require('../../models/Vendor');
-const LineClearance = require('../../models/LineClearance');
-const RetentionSample = require('../../models/RetentionSample');
-const DeviationCapa = require('../../models/DeviationCapa');
+
+
+
 const Recall = require('../../models/Recall');
-const Challan = require('../../models/Challan');
+
 const Dispatch = require('../../models/Dispatch');
 const Invoice = require('../../models/Invoice');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
@@ -911,7 +911,7 @@ router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency,
       !checklist.previousLabelsDocumentsRemoved || !checklist.areaVisuallyInspected) {
       return res.status(400).json({ error: 'All 4 line-clearance checklist items must be verified true before submission' });
     }
-    const LineClearance = require('../../models/LineClearance');
+
     if (typeof phase !== 'string' || !['manufacturing', 'filling', 'packing'].includes(phase)) {
       return res.status(400).json({ error: 'Invalid line-clearance phase' });
     }
@@ -951,7 +951,7 @@ router.patch('/:id/line-clearance/:clearanceId/verify', authorize('manufacturing
     if (!req.user || !req.user.id || !req.user.name) {
       return res.status(401).json({ error: 'Authenticated independent line-clearance verifier identity is required' });
     }
-    const LineClearance = require('../../models/LineClearance');
+
     const record = await LineClearance.findById(req.params.clearanceId);
     if (!record || String(record.batchId) !== String(batch._id)) {
       return res.status(404).json({ error: 'Line-clearance record not found for this batch' });
@@ -1112,7 +1112,7 @@ router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate
     const requiredClearancePhase = stageNameForClearance.includes('filling') ? 'filling' :
       (stageNameForClearance.includes('packaging') || stageNameForClearance.includes('label')) ? 'packing' : null;
     if (requiredClearancePhase && batch.stages[stageIndex].status === 'pending' && status !== 'pending') {
-      const LineClearance = require('../../models/LineClearance');
+
       const phaseClearance = await LineClearance.findOne({ batchId: batch._id, phase: requiredClearancePhase });
       const c = phaseClearance && phaseClearance.checklist;
       const complete = Boolean(phaseClearance && phaseClearance.cleared === true && phaseClearance.submittedBy &&
@@ -1128,7 +1128,7 @@ router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate
     // A newly created batch stays in draft until both pre-execution BMR approval
     // and a complete, independently recorded manufacturing line clearance exist.
     if (stageIndex === 0 && batch.stages[0].status === 'pending' && status !== 'pending') {
-      const LineClearance = require('../../models/LineClearance');
+
       const clearance = await LineClearance.findOne({ batchId: batch._id, phase: 'manufacturing' });
       const checklist = clearance && clearance.checklist;
       const clearanceComplete = Boolean(clearance && clearance.cleared === true &&
@@ -1384,7 +1384,7 @@ router.patch('/:id/complete', authorize('manufacturing:complete'), validate(sche
           code: 'COMPLETED_BATCH_TRANSFER_MISSING'
         });
       }
-      const Challan = require('../../models/Challan');
+
       const existingChallan = await Challan.findById(batch.productionTransferChallanId).lean();
       if (!existingChallan) {
         return res.status(409).json({
@@ -1762,7 +1762,7 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
       return res.status(400).json({ error: 'At least one actual QC test result is required' });
     }
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
-    const DeviationCapa = require('../../models/DeviationCapa');
+
     const specificationId = batch.qcSpecificationId ? String(batch.qcSpecificationId) : req.body.qcSpecificationId;
     if (typeof specificationId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(specificationId)) {
       return res.status(409).json({ error: 'Select an approved product-specific quality specification before recording QC tests' });
@@ -1898,7 +1898,7 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
       );
       const createdDeviations = [];
       if (failed) {
-        const DeviationCapa = require('../../models/DeviationCapa');
+
         current.qcStatus = 'rejected';
         current.qcPassedByUser = req.user.id;
         current.qcPassedBy = req.user.name;
@@ -2106,7 +2106,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       }
     }
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
-    const LineClearance = require('../../models/LineClearance');
+
     const spec = batch.qcSpecificationId ? await ProductQualitySpecification.findById(batch.qcSpecificationId).lean() : null;
     const productId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
     if (!spec || spec.status !== 'approved' || String(spec.productId) !== String(productId) ||
@@ -2136,7 +2136,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       return res.status(409).json({ error: 'Independent QA release is required; a QC test analyst cannot release the same batch' });
     }
     const clearances = await LineClearance.find({ batchId: batch._id }).lean();
-    const MaterialDispensing = require('../../models/MaterialDispensing');
+
     const dispensingRecords = await MaterialDispensing.find({ batchId: batch._id }).lean();
     const materialGenealogyIssues = getMaterialGenealogyIssues(batch, dispensingRecords);
     if (materialGenealogyIssues.length) return res.status(400).json({
@@ -2144,7 +2144,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       code: 'MATERIAL_GENEALOGY_INCOMPLETE',
       missingEvidence: materialGenealogyIssues
     });
-    const RetentionSample = require('../../models/RetentionSample');
+
     const retentionSamples = await RetentionSample.find({ batchId: batch._id }).lean();
     const retentionIssues = getRetentionSampleIssues(batch, retentionSamples);
     if (retentionIssues.length) return res.status(400).json({
@@ -2158,7 +2158,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       code: 'PACKAGING_RECONCILIATION_INCOMPLETE',
       missingEvidence: packagingIssues
     });
-    const DeviationCapa = require('../../models/DeviationCapa');
+
     const openBatchDeviations = getOpenBatchDeviationReleaseSummary(await DeviationCapa.find({
       batchId: batch._id, status: { $ne: 'closed' }
     }).lean());
@@ -2644,12 +2644,12 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
 
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const SystemSettings = require('../../models/SystemSettings');
-    const LineClearance = require('../../models/LineClearance');
-    const RetentionSample = require('../../models/RetentionSample');
-    const MaterialDispensing = require('../../models/MaterialDispensing');
+
+
+
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
     const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
-    const DeviationCapa = require('../../models/DeviationCapa');
+
     const settings = await SystemSettings.findOne().lean() || {};
     const [lineClearance, retentionSamples, dispensingRecords, qualitySpecification, openQcDeviations] = await Promise.all([
       LineClearance.find({ batchId: batch._id }).lean(),
