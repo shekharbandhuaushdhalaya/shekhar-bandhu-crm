@@ -7,10 +7,12 @@ const GoodsReceivedNote = require('../../models/GoodsReceivedNote');
 const SalesReturn = require('../../models/SalesReturn');
 const BankStatement = require('../../models/BankStatement');
 const MrExpense = require('../../models/MrExpense');
+const SupplierReturn = require('../../models/SupplierReturn');
 
 const router = express.Router();
 const QUEUE_PERMISSIONS = {
   mrExpenses: 'mr:approveExpenses',
+  supplierReturns: 'vendor:approve',
   doctorOnboarding: 'mr:approveDoctors',
   purchaseRequisitions: 'vendor:edit',
   goodsReceipts: 'manufacturing:qcApprove',
@@ -43,6 +45,10 @@ router.get('/approval-summary', async (req, res) => {
     if (canSee(QUEUE_PERMISSIONS.purchaseRequisitions)) {
       jobs.push(PurchaseRequisition.countDocuments({ status: 'pending_approval' })
         .then(value => { counts.purchaseRequisitions = value; }));
+    }
+    if (canSee(QUEUE_PERMISSIONS.supplierReturns)) {
+      jobs.push(SupplierReturn.countDocuments({ status: 'pending_approval' })
+        .then(value => { counts.supplierReturns = value; }));
     }
     if (canSee(QUEUE_PERMISSIONS.goodsReceipts)) {
       jobs.push(GoodsReceivedNote.countDocuments({ status: 'pending_verification' })
