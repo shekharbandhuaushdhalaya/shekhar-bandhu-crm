@@ -77,17 +77,22 @@ describe('dispatch search tenant isolation and input validation', () => {
     expect(response.body).toEqual([]);
   });
 
-  test('rejects object-valued and oversized search terms before querying', async () => {
+  test('rejects operator-shaped query keys and oversized search terms before querying', async () => {
     const findSpy = jest.spyOn(Dispatch, 'find');
-    const objectValue = await request(app)
-      .get('/api/dispatches?search[$ne]=x')
-      .set('x-test-firm', String(firmA._id));
+    const malformedUrls = [
+      '/api/dispatches?search[$ne]=x',
+      '/api/dispatches?search.foo=x',
+      '/api/dispatches?search%24ne=x'
+    ];
+    const malformedResponses = await Promise.all(malformedUrls.map(url =>
+      request(app).get(url).set('x-test-firm', String(firmA._id))
+    ));
     const oversized = await request(app)
       .get('/api/dispatches')
       .query({ search: 'x'.repeat(101) })
       .set('x-test-firm', String(firmA._id));
 
-    expect(objectValue.status).toBe(400);
+    expect(malformedResponses.map(response => response.status)).toEqual([400, 400, 400]);
     expect(oversized.status).toBe(400);
     expect(findSpy).not.toHaveBeenCalled();
     findSpy.mockRestore();
