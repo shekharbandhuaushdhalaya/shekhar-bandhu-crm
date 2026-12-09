@@ -186,6 +186,13 @@ const batchProductionSchema = new mongoose.Schema({
   qcApprovedByName: { type: String, default: '' },
   qcApprovedAt: { type: Date, default: null },
   qcApprovalNotes: { type: String, default: '' },
+  recallHold: {
+    active: { type: Boolean, default: false },
+    recallId: { type: mongoose.Schema.Types.ObjectId, ref: 'Recall', default: null },
+    initiatedAt: { type: Date, default: null },
+    initiatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    reason: { type: String, default: '' }
+  },
   releasedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   releasedByName: { type: String, default: '' },
   releasedAt: { type: Date, default: null },
