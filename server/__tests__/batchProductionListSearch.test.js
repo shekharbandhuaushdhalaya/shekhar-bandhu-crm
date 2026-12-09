@@ -43,9 +43,10 @@ describe('manufacturing batch list search', () => {
 
     expect(response.status).toBe(200);
     const filter = BatchProduction.find.mock.calls[0][0];
-    expect(filter.batchNo.$regex).toBeInstanceOf(RegExp);
-    expect(filter.batchNo.$regex.test('BATCH.*-01')).toBe(true);
-    expect(filter.batchNo.$regex.test('BATCHxyz-01')).toBe(false);
+    expect(filter.batchNo.$regex).toBe('BATCH\\.\\*');
+    const literalMatcher = new RegExp(filter.batchNo.$regex, filter.batchNo.$options);
+    expect(literalMatcher.test('BATCH.*-01')).toBe(true);
+    expect(literalMatcher.test('BATCHxyz-01')).toBe(false);
     expect(query.skip).toHaveBeenCalledWith(0);
     expect(query.limit).toHaveBeenCalledWith(20);
     expect(BatchProduction.countDocuments).toHaveBeenCalledWith(filter);
@@ -74,7 +75,7 @@ describe('manufacturing batch list search', () => {
     expect(response.status).toBe(200);
     expect(BatchProduction.find.mock.calls[0][0]).toEqual({
       status: { $eq: 'completed' },
-      batchNo: { $regex: expect.any(RegExp), $options: 'i' }
+      batchNo: { $regex: 'AYU-24', $options: 'i' }
     });
   });
 });
