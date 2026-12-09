@@ -23,7 +23,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { FormField } from '../../components/FormField';
 import { PageHeader } from '../../components/PageHeader';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 
 const GST_STATE_CODES: { [key: string]: string } = {
@@ -72,6 +72,7 @@ function CustomerDetailModal({
 }: { customer: Customer | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const router = useRouter();
   const { user } = useAuth();
   const perm = usePermission();
   const canAccessCash = user?.canAccessCash ?? false;
@@ -178,13 +179,13 @@ function CustomerDetailModal({
   const shipping = customer.shippingAddress || { street: '', city: '', pin: '', state: '' };
   const customerTimeline = [
     ...customerOrders.flatMap((row: any) => [
-      { id: `order-${row._id}`, date: row.createdAt, title: 'Sales order', reference: row.orderNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0) },
-      ...(row.challans || []).map((challan: any) => ({ id: `challan-${challan._id}`, date: challan.date || challan.createdAt, title: 'Sale challan', reference: challan.challanNo || String(challan._id || '').slice(-8).toUpperCase(), detail: challan.inventoryPostingStatus || challan.status || 'Status unavailable', amount: Number(challan.totalAmount || 0) })),
-      ...(row.invoices || []).map((invoice: any) => ({ id: `invoice-${invoice._id}`, date: invoice.date || invoice.createdAt, title: 'Sales invoice', reference: invoice.invoiceNo || String(invoice._id || '').slice(-8).toUpperCase(), detail: invoice.isFinalized ? (invoice.status || 'Finalized') : 'Draft', amount: Number(invoice.nettTotal || invoice.amount || 0) })),
-      ...(row.dispatches || []).map((dispatch: any) => ({ id: `dispatch-${dispatch._id}`, date: dispatch.deliveredAt || dispatch.createdAt, title: 'Dispatch', reference: dispatch.dispatchNo || String(dispatch._id || '').slice(-8).toUpperCase(), detail: dispatch.status || 'Status unavailable', amount: 0 })),
+      { id: `order-${row._id}`, date: row.createdAt, title: 'Sales order', reference: row.orderNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0), route: row._id ? `/sales-workspace?tab=orders&orderId=${encodeURIComponent(row._id)}` : null },
+      ...(row.challans || []).map((challan: any) => ({ id: `challan-${challan._id}`, date: challan.date || challan.createdAt, title: 'Sale challan', reference: challan.challanNo || String(challan._id || '').slice(-8).toUpperCase(), detail: challan.inventoryPostingStatus || challan.status || 'Status unavailable', amount: Number(challan.totalAmount || 0), route: '/sales-workspace?tab=challans' })),
+      ...(row.invoices || []).map((invoice: any) => ({ id: `invoice-${invoice._id}`, date: invoice.date || invoice.createdAt, title: 'Sales invoice', reference: invoice.invoiceNo || String(invoice._id || '').slice(-8).toUpperCase(), detail: invoice.isFinalized ? (invoice.status || 'Finalized') : 'Draft', amount: Number(invoice.nettTotal || invoice.amount || 0), route: invoice.invoiceNo ? `/invoices/sale?search=${encodeURIComponent(invoice.invoiceNo)}` : '/invoices/sale' })),
+      ...(row.dispatches || []).map((dispatch: any) => ({ id: `dispatch-${dispatch._id}`, date: dispatch.deliveredAt || dispatch.createdAt, title: 'Dispatch', reference: dispatch.dispatchNo || String(dispatch._id || '').slice(-8).toUpperCase(), detail: dispatch.status || 'Status unavailable', amount: 0, route: '/inventorydispatch' })),
     ]),
-    ...(customerLedger?.entries || []).map((row: any) => ({ id: `ledger-${row.id}`, date: row.date, title: row.documentType || 'Ledger entry', reference: row.documentNo || '', detail: row.debit > 0 ? 'Debit' : 'Credit', amount: Number(row.debit || row.credit || 0) })),
-    ...customerReturns.map((row: any) => ({ id: `return-${row._id}`, date: row.createdAt, title: 'Sales return', reference: row.returnNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0) })),
+    ...(customerLedger?.entries || []).map((row: any) => ({ id: `ledger-${row.id}`, date: row.date, title: row.documentType || 'Ledger entry', reference: row.documentNo || '', detail: row.debit > 0 ? 'Debit' : 'Credit', amount: Number(row.debit || row.credit || 0), route: '/payments' })),
+    ...customerReturns.map((row: any) => ({ id: `return-${row._id}`, date: row.createdAt, title: 'Sales return', reference: row.returnNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0), route: '/sales-returns' })),
   ].filter((event: any) => event.date && Number.isFinite(new Date(event.date).getTime()))
     .filter((event: any, index: number, events: any[]) => events.findIndex(candidate => candidate.id === event.id) === index)
     .sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -472,7 +473,14 @@ function CustomerDetailModal({
             ) : (
               <View style={{ marginTop: 8, gap: 10 }}>
                 {customerTimeline.map((event: any) => (
-                  <View key={event.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                  <TouchableOpacity
+                    key={event.id}
+                    disabled={!event.route}
+                    onPress={() => event.route && router.push(event.route as any)}
+                    accessibilityRole={event.route ? 'button' : undefined}
+                    accessibilityLabel={event.route ? `Open ${event.title} workspace for ${event.reference}` : undefined}
+                    style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', opacity: event.route ? 1 : 0.82 }}
+                  >
                     <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: colors.primary }} />
                     <View style={{ flex: 1, paddingBottom: 9, borderBottomWidth: 1, borderBottomColor: colors.border }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
@@ -480,8 +488,9 @@ function CustomerDetailModal({
                         <Text style={{ ...Typography.caption, color: colors.text.muted }}>{new Date(event.date).toLocaleDateString('en-IN')}</Text>
                       </View>
                       <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>{event.detail}{event.amount > 0 ? ` · ₹${event.amount.toLocaleString('en-IN')}` : ''}</Text>
+                      {event.route ? <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 3 }}>Open source workspace →</Text> : null}
                     </View>
-                  </View>
+                  </TouchableOpacity>
                 ))}
               </View>
             )}
