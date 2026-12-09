@@ -81,6 +81,9 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
                   <Line label="Stock entries still blocked" value={trace.finishedStock?.blockedEntryCount ?? 0} />
                   <Line label="Linked challans / dispatch documents" value={trace.dispatchDocuments?.length ?? 0} />
                   {(trace.dispatchDocuments || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.challanNo} · {item.type} · {item.status} · {item.inventoryPostingStatus}</Text>)}
+                  <Line label="Physical dispatches / sale invoices" value={`${trace.physicalDispatches?.length ?? 0} / ${trace.saleInvoices?.length ?? 0}`} />
+                  {(trace.physicalDispatches || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.dispatchNo} · {item.status} · {item.customerName} · {item.invoiceNo || item.challanNo}</Text>)}
+                  {(trace.saleInvoices || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.invoiceNo} · {item.status} · {item.customerName} · ₹{Number(item.amount || 0).toFixed(2)}</Text>)}
                 </Section>
                 <Section title="Release evidence review">
                   <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 8 }}>This is a read-only evidence snapshot. It does not authorise release; the controlled release workflow revalidates all requirements.</Text>
