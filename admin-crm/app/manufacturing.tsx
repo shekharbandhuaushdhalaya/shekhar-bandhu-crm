@@ -486,7 +486,8 @@ export default function ManufacturingScreen() {
     loadingBatchesRef.current = true;
     try {
       const nextPage = batchesPage + 1;
-      const res = await api.getBatchProductions(nextPage, 50);
+      const batchSearch = typeof batchSearchParam === 'string' ? batchSearchParam.trim() : '';
+      const res = await api.getBatchProductions(nextPage, 50, batchSearch || undefined);
       if (res && res.data) {
         setBatches(prev => {
           const existingIds = new Set(prev.map(b => b._id));
@@ -557,6 +558,17 @@ export default function ManufacturingScreen() {
       prevTabRef.current = activeTab;
     }
   }, [activeTab, fetchTabData]);
+
+  // Global search can deep-link directly to a batch number. Reload only the
+  // batch dataset when that URL parameter changes, preserving other tab data.
+  const prevBatchSearchRef = useRef(batchSearchParam);
+  useEffect(() => {
+    if (prevBatchSearchRef.current !== batchSearchParam && activeTab === 'batches') {
+      loadedRef.current.delete('batches');
+      fetchDataset('batches');
+    }
+    prevBatchSearchRef.current = batchSearchParam;
+  }, [batchSearchParam, activeTab, fetchDataset]);
 
   // On mfgUnitFilter change: re-fetch materials + entries
   useEffect(() => {
