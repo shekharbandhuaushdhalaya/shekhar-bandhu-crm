@@ -288,3 +288,11 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [ ] Operational acceptance remains open: finance/operations reconciliation and owner sign-off for the withheld KPIs; canonical approval-record source API and permission contract; broader reminder-domain/delivery lifecycle controls; large-firm search performance evidence; and staging/UAT.
 
 CI success verifies code quality and security gates only. It does not waive source-of-truth, staging, or business-owner acceptance requirements.
+
+
+## Phase 4 increment — scheduler failure visibility and tenant continuation (2026-12-09)
+
+- [x] The overdue-task scheduler now logs top-level failures instead of silently swallowing a rejected initial or recurring check.
+- [x] Added a two-firm regression proving that a task-query failure in one firm is reported while the next firm still receives its overdue reminder.
+- [x] Existing one-firm failure reporting test now restores its mock in a `finally` block, including when an assertion fails.
+- [ ] Verify all Project Quality, CodeQL and Dependency/Secret Security workflows on exact head `f7e8f76d2ba363b6a68e825b803f8233d032bade` before treating this increment as validated.
