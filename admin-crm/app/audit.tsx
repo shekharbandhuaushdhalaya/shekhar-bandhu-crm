@@ -1,4 +1,5 @@
 import { DataTable, Column } from '../components/DataTable';
+import { useLocalSearchParams } from 'expo-router';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { ListToolbar } from '../components/ListToolbar';
 import { StatusPill, WorkspaceLoading, EmptyState } from './../components/WorkspacePrimitives';
@@ -32,6 +33,7 @@ type AuditLogItem = {
 };
 
 export default function AuditLogsScreen() {
+  const params = useLocalSearchParams<{ search?: string }>();
   const { user } = useAuth();
   const perm = usePermission();
   const { colors } = useTheme();
@@ -100,6 +102,14 @@ export default function AuditLogsScreen() {
       if (requestId === requestSequence.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); }
     }
   }, [dateFrom, dateTo]);
+
+  useEffect(() => {
+    if (typeof params.search === 'string' && params.search.trim() && params.search !== searchVal) {
+      setSearchText(params.search);
+      setSearchVal(params.search);
+      setPage(1);
+    }
+  }, [params.search]);
 
   const activeSearch = debouncedSearchText || searchVal;
 
