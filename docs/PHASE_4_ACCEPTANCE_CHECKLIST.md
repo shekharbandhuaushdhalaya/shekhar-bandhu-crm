@@ -1,7 +1,7 @@
 # Phase 4 — Intelligence and Automation Acceptance Checklist
 
 **Working branch:** `project/production-readiness`  
-**Status:** In progress — completed-month forecast coverage, permission-scoped GRN/dispatch search, a versioned metric dictionary and retry-safe overdue-task reminders are implemented. Full metric coverage, broader search, escalation policies, forecast backtesting and final CI/owner acceptance remain.  
+**Status:** In progress — completed-month box forecasting and rolling-origin backtesting, seven governed metric definitions, permission-scoped search for batches/GRNs/dispatches/returns/purchase orders/audit events, governed AI analytics and idempotent overdue-task reminder/escalation are implemented. Remaining work is reconciled returns/collections/receivables/valuation/QC/released-stock KPIs, approval-record search pending a canonical source API, configurable policy ownership and reminder domains, cross-firm/role integration coverage, exact-head CI and operational owner acceptance.  
 **Purpose:** Make management decisions explainable and automate routine follow-up without creating unauthorised financial, inventory, quality or customer actions.
 
 ## Operating rules
