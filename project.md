@@ -544,3 +544,12 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Orders and Quotations inherit the refreshed shared theme and radius tokens; no intentional changes to their table, search, pagination, detail or action workflows.
 - No intended changes to sales calculations, lead stage transitions, campaign lifecycle, doctor records, role permissions, APIs or backend behaviour.
 - Verification pending: CRM role variants, lifecycle actions, filters/search/pagination, focused tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — Inventory, warehouse and procurement batch (2026-12-09)
+
+- Expanded the Inventory responsive content canvas and compacted header/summary/control spacing.
+- Standardised Dispatch cards/content width, Stock Movements toolbar/table spacing and Inventory Reconciliation content spacing.
+- Aligned GRN cards/toolbars and Purchase Orders/Requisitions list surfaces with shared modern design tokens.
+- No intentional changes to stock mutations, lot lineage, warehouse filters, transfers, dispatch lifecycle, GRN verification/returns, PO approvals/receipts or requisition approval rules.
+- Verification pending: inventory/procurement workflow regression, role/device review, UI conformance, frontend typecheck/build and exact-head CI.
