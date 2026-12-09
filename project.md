@@ -408,3 +408,10 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Customer list loading failures now use the shared workspace error state with retry instead of a blocking alert. If a refresh or later-page request fails after customers are already visible, the existing list remains on screen with an inline retry action.
 - Empty customer results now distinguish an empty segment from a search with no matches and provide a clear-search action. Customer creation remains gated by `customer:create`; customer ledger, GST/cash filtering, segment selection, pagination and detail actions are unchanged.
 - Verification: source-level migration only; run the frontend typecheck, UI conformance suite and customer/ledger regression tests before treating this screen as accepted.
+
+
+## UI minimalisation — medical representative directory
+
+- Medical Representative directory load failures now render the shared workspace error and retry state instead of relying only on a toast. When records are already visible, the list is retained with an inline retry action.
+- Empty search results are distinguished from a genuinely empty directory. The clear-search action is always available, while Add Representative remains gated by `mr:create`.
+- Territory transfer, edit/delete permission gates, pagination, attendance, visits, expense, hierarchy and dashboard workflows are unchanged. Verification is still required through frontend typecheck, UI conformance and MR workflow regression tests.
