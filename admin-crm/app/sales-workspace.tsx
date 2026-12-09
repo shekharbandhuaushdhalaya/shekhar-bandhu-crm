@@ -288,9 +288,6 @@ export default function SalesWorkspace() {
     } finally { setBusyAction(''); }
   };
 
-  // Deep links from Website Orders land here instead of the retired
-  // StockMovement archive. Prepare the draft Challan once the order list is
-  // available, then leave finalization as an explicit user action.
   useEffect(() => {
     const challanId = String(params.viewChallanId || '');
     if (!challanId || viewChallanRequestRef.current === challanId) return;
@@ -303,7 +300,10 @@ export default function SalesWorkspace() {
       if (active) showToast('The linked challan could not be loaded. Check your access or refresh the workspace.', 'warning');
     });
     return () => { active = false; };
-  }, [params.viewChallanId]);
+  }, [params.viewChallanId, showToast]);
+  // Deep links from Website Orders land here instead of the retired
+  // StockMovement archive. Prepare the draft Challan once the order list is
+  // available, then leave finalization as an explicit user action.
   useEffect(() => {
     const orderId = String(params.orderId || '');
     if (!orderId || !orders.length || autoFulfillOrderRef.current === orderId) return;
