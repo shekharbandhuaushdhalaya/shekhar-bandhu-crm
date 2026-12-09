@@ -326,3 +326,12 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] No intentional changes to batch lifecycle, stage progression, QC/QA, stock consumption or material eligibility.
 - [ ] Verify manufacturing action states with production, QA and inventory role accounts; confirm all guarded actions remain correctly enabled/disabled.
 - [ ] Run focused manufacturing tests and final-head frontend/backend/security CI; complete responsive and keyboard/screen-reader review.
+
+
+### Batch 12 — Public medicine verification — 2026-12-09
+- [x] Batch verification presentation uses theme-aware shared surfaces, typography and status/error states; all existing verification fields retained.
+- [x] Pack verification presentation uses shared spacing, typography, radii and neutral cards.
+- [x] Token validation, API endpoints, cache policy, status semantics and statutory disclaimers were not intentionally changed.
+- [ ] Verify valid, invalid, expired, revoked and non-verified token states and ensure no private/internal data is exposed.
+- [ ] Verify public QR scan pages on mobile and desktop, including long medicine/manufacturer fields and narrow screens.
+- [ ] Run public verification regression tests, typecheck/build, UI conformance and final-head CI.
