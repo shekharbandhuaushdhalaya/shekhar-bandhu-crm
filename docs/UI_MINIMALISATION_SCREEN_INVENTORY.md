@@ -144,3 +144,12 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Refresh failures preserve existing stock, dead-stock and transfer records for context. Retry reuses the existing loader.
 - Stock adjustments, additions, transfers, ledger operations, costing/valuation and inventory mutation rules were not intentionally changed.
 - Inventory regression tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI remain outstanding.
+
+
+## Dispatches and movement archive — recovery refinement
+
+- Dispatch pagination failures now remain visible alongside already loaded dispatch records; the page no longer replaces a populated dispatch workspace with a blocking error view.
+- A failed dispatch request does not render the no-dispatch empty state. Successful reloads clear the persistent error.
+- The read-only historical stock movement archive now retains its table when a refresh fails and displays retry feedback; its empty state is suppressed during a failed request.
+- Dispatch lifecycle/status updates, challan eligibility, shipment details and the read-only nature of the movement archive were not intentionally changed.
+- Dispatch and archive regression tests, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
