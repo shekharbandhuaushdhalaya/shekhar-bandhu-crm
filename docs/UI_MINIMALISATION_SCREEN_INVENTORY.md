@@ -243,3 +243,15 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Audit and Reports page header spacing tightened.
 - No intentional changes to financial calculations, payment allocation/reconciliation, GST filing/evidence, credit-note approval, compliance lifecycle, approval sequencing or audit records.
 - Finance/compliance workflow tests, role/device review, UI conformance, frontend typecheck/build and exact-head CI remain pending.
+
+
+## Administration and support visual pass
+
+- RBAC user/role cards and role selection controls aligned with modern shared surfaces and touch targets; permission checks and role mutation behaviour were not intentionally changed.
+- Profile settings card/content spacing standardised.
+- More navigation content spacing tightened without changing route visibility.
+- Queries search/header spacing and tabs aligned with shared navigation/touch-target rules.
+- AI analytics configuration cards and controls aligned with the shared surface/touch-target system.
+- Pricing header/action spacing and Sales Pipeline summary/deal card surfaces refined.
+- No intentional changes to RBAC grants, user activation, profile security, query triage, AI configuration/storage, pricing calculations or pipeline stage transitions.
+- Role/permission regression, settings/security review, tests, UI conformance, typecheck/build and exact-head CI remain pending.
