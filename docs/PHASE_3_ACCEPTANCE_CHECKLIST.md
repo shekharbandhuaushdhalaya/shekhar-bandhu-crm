@@ -1,6 +1,6 @@
 # Phase 3 — Manufacturing and Quality Acceptance Checklist
 
-Status: Phase 3 engineering is substantially implemented on `project/production-readiness`. The connected batch lifecycle cockpit is a read-only evidence view; it does not authorise production, QC approval or market release. The repository evidence below records implemented controls and automated regression coverage. The operational checklist remains open until controlled staging, physical BMR/QR inspection and quality-owner sign-off are recorded.
+Status: Phase 3 engineering and automated CI verification are complete on consolidated commit `0d7a53f9e0ab7d6ea75612a7bdb97ea2e99d5c1f`. The connected batch lifecycle cockpit is a read-only evidence view; it does not authorise production, QC approval or market release. Operational acceptance remains open until controlled staging, physical BMR/QR inspection and manufacturing/quality-owner sign-off are recorded.
 
 ## 1. Product formula and production planning
 
@@ -93,7 +93,7 @@ The following safeguards are implemented in the current branch. These entries de
 - [ ] Run expired, revoked, recalled, unknown-token and cross-firm public verification tests against the deployed staging URL.
 - [ ] Rehearse mock recall customer notifications, physical dispatch recovery, held stock, returned quantity and outstanding quantity with a signed reconciliation.
 - [ ] Complete role/tenant isolation and responsive desktop/mobile tests with named manufacturing, QC and QA testers.
-- [ ] Record required CI/security run IDs and final conclusions on the exact final branch head. The backend dependency audit currently fails on 3 critical and 18 moderate advisories in the existing dependency tree; no breaking dependency upgrade has been attempted as part of Phase 3.
+- [x] Record required CI/security run IDs and final conclusions for consolidated commit `0d7a53f9e0ab7d6ea75612a7bdb97ea2e99d5c1f`; all six push/pull-request Project Quality, CodeQL and Dependency/Secret Security workflows passed. This completes the automated CI evidence item only; staging, physical QR/label inspection and owner sign-off remain open.
 - [ ] Obtain manufacturing/quality-owner SOP approval and record physical BMR/QR label inspection.
 
 ## 10. Repository CI and dependency security status (2026-12-09)
@@ -108,3 +108,14 @@ The following safeguards are implemented in the current branch. These entries de
 ## 11. Superseding CI verification update — 2026-12-09
 
 The earlier dependency-audit failure recorded above was resolved before the production-readiness consolidation was merged. All three required workflows subsequently passed on merged baseline `a93cf564adc50487d884540478669467efab321e`: Project Quality run `48059478169`, CodeQL run `48059478069`, and Dependency/Secret Security run `48059478040`. This supersedes the earlier failing-audit status for that merged baseline. The remaining checkboxes above are physical/staging/owner acceptance gates and must still be completed; do not infer that they passed from CI.
+
+
+## 12. Superseding consolidated-head CI verification — 2026-12-09
+
+All six required GitHub Actions runs completed successfully on consolidated commit `0d7a53f9e0ab7d6ea75612a7bdb97ea2e99d5c1f`:
+
+- [x] Project Quality — push run `48356652576` and pull-request run `48356651187` (backend ESLint/Jest, frontend typecheck/unit tests and web build).
+- [x] CodeQL — push run `48356652491` and pull-request run `48356650834`.
+- [x] Dependency and Secret Security — push run `48356652596` and pull-request run `48356650867` (backend/Admin dependency audits and Gitleaks).
+
+This closes the automated CI gate for that exact commit. It does not mark Phase 3 operational acceptance or UAT complete. Controlled staging lifecycle rehearsal, transactional recall/release test, physical QR scans, mock-recall reconciliation, role/tenant/device testing, physical label inspection and manufacturing/quality-owner SOP approval remain unchecked. Software CI does not certify AYUSH/GMP/regulatory compliance.
