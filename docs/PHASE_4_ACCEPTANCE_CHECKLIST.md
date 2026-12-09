@@ -274,3 +274,6 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [x] Add a request-scoped `toUser` socket emitter that targets the authenticated user's private room.
 - [x] Route both task-created and task-reassigned notification payloads to the assigned user only; keep non-sensitive task refresh events separate.
 - [ ] Verify task creation/reassignment and private socket notification behavior in exact-head CI and role-based staging tests.
+
+
+- [x] Add task-route regressions confirming both initial assignment and reassignment notification payloads are sent through the recipient-only socket emitter.

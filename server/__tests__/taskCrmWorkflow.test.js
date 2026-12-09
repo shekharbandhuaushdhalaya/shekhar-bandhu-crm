@@ -15,6 +15,8 @@ jest.mock('../middleware/authorize', () => ({
 }));
 jest.mock('../middleware/idempotency', () => (_req, _res, next) => next());
 
+const toUser = jest.fn();
+
 const Task = require('../models/Task');
 const Contact = require('../models/Contact');
 const Lead = require('../models/Lead');
@@ -29,6 +31,7 @@ describe('CRM task and lead follow-up workflow', () => {
   beforeAll(() => {
     app = express();
     app.use(express.json());
+    app.use((req, _res, next) => { req.io = { toUser }; next(); });
     app.use('/api/tasks', router);
   });
 
@@ -70,6 +73,40 @@ describe('CRM task and lead follow-up workflow', () => {
       assignedBy: null
     }));
     expect(Task.create.mock.calls[0][0]).not.toHaveProperty('description');
+  });
+
+  test('sends task creation and reassignment notifications only to the assigned user room', async () => {
+    const assignee = '507f1f77bcf86cd799439013';
+    Notification.create.mockResolvedValue({ _id: 'notification-1', userId: assignee });
+
+    const created = await request(app).post('/api/tasks').send({
+      title: 'Private assigned task',
+      dueDate: '2026-12-10',
+      assignedTo: assignee
+    });
+    expect(created.status).toBe(201);
+    expect(toUser).toHaveBeenCalledWith(assignee, 'notification_updated', expect.objectContaining({
+      _id: 'notification-1',
+      userId: assignee
+    }));
+
+    toUser.mockClear();
+    const existingTask = {
+      _id: id,
+      title: 'Reassigned private task',
+      assignedTo: '507f1f77bcf86cd799439014',
+      assignedBy: id,
+      save: jest.fn().mockResolvedValue(true)
+    };
+    Task.findById.mockResolvedValue(existingTask);
+    Notification.create.mockResolvedValue({ _id: 'notification-2', userId: assignee });
+
+    const reassigned = await request(app).put('/api/tasks/' + id + '/assign').send({ assignedTo: assignee });
+    expect(reassigned.status).toBe(200);
+    expect(toUser).toHaveBeenCalledWith(assignee, 'notification_updated', expect.objectContaining({
+      _id: 'notification-2',
+      userId: assignee
+    }));
   });
 
   test('rejects unsupported filters and malformed assignee filters', async () => {
