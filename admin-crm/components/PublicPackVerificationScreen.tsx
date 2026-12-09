@@ -37,14 +37,14 @@ export default function PublicPackVerificationScreen({ token }: { token: string 
           <Text style={{ color: colors.text.primary, marginTop: 6, lineHeight: 21 }}>{data.message}</Text>
           {data.scanNotice ? <Text style={{ color: colors.warning, marginTop: 8, lineHeight: 20 }}>{data.scanNotice}</Text> : null}
         </View>
-        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: 4, backgroundColor: colors.bg.card, borderColor: colors.border }}>
+        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: 4, backgroundColor: colors.bg.card }}>
           <Text style={{ color: colors.text.primary, ...Typography.body, fontWeight: '800', marginBottom: 12 }}>Pack identity</Text>
           {line('Unique pack serial', data.pack?.serial)}
           {line('Batch number', data.pack?.batchNo)}
           {line('Recorded scans', data.pack?.scanCount)}
         </View>
-        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, marginBottom: 12 }}>
-          <Text style={{ color: colors.text.primary, fontSize: 18, fontWeight: '800', marginBottom: 12 }}>Medicine</Text>
+        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: 4, backgroundColor: colors.bg.card }}>
+          <Text style={{ color: colors.text.primary, ...Typography.body, fontWeight: '800', marginBottom: 12 }}>Medicine</Text>
           {line('Name', data.medicine?.name)}
           {line('SKU', data.medicine?.sku)}
           {line('Category', data.medicine?.category)}
