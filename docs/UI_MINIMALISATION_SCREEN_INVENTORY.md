@@ -69,3 +69,9 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - **Quotations:** list retry uses WorkspaceButton; empty search results are distinguished from a genuinely empty list and can be cleared. Create action remains permission-gated by quotation:create.
 - **Products:** empty catalogue distinguishes no search matches from an empty catalogue and offers a clear-search action. Create action remains permission-gated by product:create.
 - These are targeted consistency changes, not full visual redesigns or responsive/device acceptance.
+
+
+## Contacts and vendor permissions — 2026-12-09
+
+- Contacts: first-load failures now use the shared WorkspaceError; retry on an already populated list uses WorkspaceButton; the zero-results state distinguishes empty data from no search matches. Contact creation remains gated by `contact:create`.
+- Vendors: the empty-state create action now respects `vendor:create`; search-clear remains available independently of create permission. Existing ledger, cash/regular balance, vendor detail, pagination and API flows are unchanged.
