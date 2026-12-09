@@ -1,3 +1,10 @@
+## 2026-12-09 — Phase 4: permission-scoped manufacturing batch search
+
+- Added manufacturing batch-number results to Global Search for users with `manufacturing:view`.
+- Added bounded, regex-escaped server-side batch matching while preserving existing firm authorization, status filtering and pagination.
+- Added deep links from search results to the filtered BMR Production Runs tab.
+- Confirmed all three required CI/security workflows passed on the merged Phase 3 baseline; physical QR, staging lifecycle/recall rehearsal and quality-owner acceptance remain open.
+
 ## 2026-12-09 — Phase 4 kickoff: explainable demand forecasting
 
 - Corrected demand forecasting to use finalized, non-cancelled sales and a consistent box-based unit for demand and stock comparison.
