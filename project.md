@@ -369,3 +369,9 @@ The first commit establishes the roadmap and acceptance gates. No UI screen migr
 - Quotations distinguish no matching search results from an empty quotation list and offer a clear-search action. Creating the first quotation remains permission-gated by `quotation:create`.
 - Existing DataTable loading, refresh, pagination, filters, record selection, quotation GST/print calculations, API contracts and order workflows are unchanged.
 - Responsive/device and assistive-technology acceptance remains open pending the normal verification suite.
+
+### UI Minimalisation — Product catalogue empty state (2026-12-09)
+
+- Refined the product catalogue empty state with separate search/no-data messaging and a clear-search action.
+- Aligned the empty-state create action with the existing `product:create` permission gate.
+- Product filtering, pagination, pricing, product detail/edit behaviour and API calls are unchanged.
