@@ -70,10 +70,10 @@ export default function InventoryReconciliationScreen() {
           <View style={styles.statusRow}>
             <Ionicons name={report?.ok ? 'checkmark-circle' : 'warning'} size={28} color={report?.ok ? colors.success : colors.danger} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.statusTitle}>{report?.ok ? 'No variance detected' : 'Review required'}</Text>
-              <Text style={styles.statusCopy}>{report?.checkedInventorySlots || 0} inventory slots and {report?.checkedLedgerRows || 0} ledger rows checked.</Text>
+              <Text style={styles.statusTitle}>{error ? 'Last successful check — refresh failed' : report?.ok ? 'No variance detected' : 'Review required'}</Text>
+              <Text style={styles.statusCopy}>{error ? 'Showing the previous successful reconciliation. Retry to verify current stock integrity.' : `${report?.checkedInventorySlots || 0} inventory slots and ${report?.checkedLedgerRows || 0} ledger rows checked.`}</Text>
             </View>
-            <StatusPill label={report?.ok ? 'Healthy' : 'Variance'} tone={report?.ok ? 'success' : 'danger'} />
+            <StatusPill label={error ? 'Stale' : report?.ok ? 'Healthy' : 'Variance'} tone={error ? 'info' : report?.ok ? 'success' : 'danger'} />
           </View>
         </Panel>
 
