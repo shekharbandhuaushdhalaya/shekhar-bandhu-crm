@@ -222,3 +222,12 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Purchase Orders and Purchase Requisitions list spacing/card surfaces aligned with the modern system.
 - No intentional changes to stock mutations, lot lineage, warehouse filters, transfers, dispatch lifecycle, GRN verification/returns, PO approvals/receipts or requisition review logic.
 - Workflow regression, role/device review, UI conformance, frontend typecheck/build and exact-head CI remain pending.
+
+
+## Manufacturing and GMP visual foundation
+
+- Updated shared manufacturing workspace styles: compact content spacing, consistent bordered card surfaces and modern shared radii.
+- Primary/outline controls, batch cancel/complete controls, modal inputs, picker wrappers and modal actions now retain at least 44px minimum touch height.
+- MRP planning cards and controls aligned to the same surface and touch-target rules.
+- No intentional changes to batch lifecycle, production scheduling, MRP calculations, material consumption, BMR, CoA, QC sign-off, genealogy, QR traceability or GMP controls.
+- Manufacturing/QC workflow regression, BMR/CoA print review, UI conformance, typecheck/build and exact-head CI remain pending.
