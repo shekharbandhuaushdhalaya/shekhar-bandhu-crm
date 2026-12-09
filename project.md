@@ -569,3 +569,10 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Aligned Approval Centre queue cards and tightened Audit/Reports header spacing.
 - No intentional changes to financial calculations, payment allocation/reconciliation, GST filing/evidence, credit-note approval, compliance lifecycle, approval sequencing or audit records.
 - Verification pending: financial/compliance workflow tests, role/device review, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — Administration and support batch (2026-12-09)
+
+- Refined RBAC user/role cards and role-selection controls, Profile settings surfaces, More navigation spacing, Queries tabs/search, AI analytics configuration surfaces, Pricing header/actions and Sales Pipeline summary/deal cards.
+- No intentional changes to RBAC grants, user activation, profile security, query triage, AI configuration/storage, pricing calculations or pipeline stage transitions.
+- Verification pending: role/permission and settings/security regression, focused tests, UI conformance, frontend typecheck/build and exact-head CI.
