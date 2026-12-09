@@ -423,10 +423,11 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       .select('-bomSnapshot.stages')
       .populate('productId', 'name sku size packing')
       .populate('ingredientsConsumed.rawMaterialId', 'name sku unit')
-      .sort({ createdAt: -1 })
-      .lean();
+      .sort({ createdAt: -1 });
+    // Apply pagination while this is still a Mongoose query; lean() returns
+    // the execution promise and must therefore be called after query options.
     if (limit > 0) query = query.skip(skip).limit(limit);
-    const batches = await query;
+    const batches = await query.lean();
     const total = await BatchProduction.countDocuments(filter);
     if (limit > 0) {
       res.json({ data: batches, total, limit, skip });
