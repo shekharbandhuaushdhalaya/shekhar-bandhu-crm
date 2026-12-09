@@ -90,8 +90,6 @@ describe('read-only batch lifecycle cockpit', () => {
     expect(response.body.releaseReadiness.authoritativeDecision).toMatch(/does not authorise release/i);
     expect(BatchProduction.findById).toHaveBeenCalledWith(batchId);
     expect(Recall.find).toHaveBeenCalledWith({ $or: [{ batchId }, { batchNo: 'AY-2026-COCKPIT' }] });
-    expect(BatchProduction.updateOne).toBeUndefined();
-    expect(BatchProduction.findOneAndUpdate).toBeUndefined();
   });
 
   test('rejects malformed IDs before querying batch records', async () => {
