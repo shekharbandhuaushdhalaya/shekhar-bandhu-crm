@@ -9,10 +9,6 @@ const { runWithTenant } = require('../utils/tenantContext');
 jest.mock('../routes/auth/auth', () => ({
   authenticateToken: (_req, _res, next) => next()
 }));
-jest.mock('../middleware/authorize', () => ({
-  authorize: () => (_req, _res, next) => next()
-}));
-
 const router = require('../routes/system/system');
 
 let mongoServer;
@@ -29,7 +25,7 @@ describe('audit search tenant isolation', () => {
     app = express();
     app.use((req, _res, next) => {
       const firmId = req.headers['x-test-firm'];
-      req.user = { id: new mongoose.Types.ObjectId().toString(), role: 'admin', firmId };
+      req.user = { id: new mongoose.Types.ObjectId().toString(), role: req.headers['x-test-role'] || 'admin', firmId };
       runWithTenant({ firmId }, next);
     });
     app.use('/api/system', router);
@@ -72,6 +68,17 @@ describe('audit search tenant isolation', () => {
     expect(response.body.logs[0].action).toBe('FIRM_A_APPROVAL');
     expect(String(response.body.logs[0].firmId)).toBe(String(firmA._id));
     expect(JSON.stringify(response.body)).not.toContain('Firm B');
+  });
+
+  test('audit search is denied when the active role lacks audit:view', async () => {
+    const response = await request(app)
+      .get('/api/system/audit-logs?search=confidential')
+      .set('x-test-firm', String(firmA._id))
+      .set('x-test-role', 'restricted-audit-role');
+
+    expect(response.status).toBe(403);
+    expect(response.body.missing).toContain('audit:view');
+    expect(JSON.stringify(response.body)).not.toContain('Firm A confidential approval event');
   });
 
   test('search cannot retrieve another firm event by its unique action', async () => {
