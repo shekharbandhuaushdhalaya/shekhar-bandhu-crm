@@ -110,3 +110,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Existing list data is retained on failed refresh; complaint/sample pagination, filters, target and commission business logic are unchanged.
 - [ ] Verify permissions and responsive/accessibility behaviour across the three tabs.
 - [ ] Run focused Sales CRM tests, UI-conformance, frontend typecheck/build and exact-head CI.
+
+
+### Doctor directory — 2026-12-09
+- [x] Directory load failures use shared WorkspaceError and retry without discarding already loaded records.
+- [x] Empty directory and no-match search/category results are distinguished; filters can be cleared.
+- [x] Doctor classification, event, nomination, approval and permission workflows were not intentionally changed.
+- [ ] Review the remaining doctor workspace tabs and verify role-specific access, responsive layout and accessibility.
+- [ ] Run doctor directory regression tests, UI-conformance, frontend typecheck/build and exact-head CI.
