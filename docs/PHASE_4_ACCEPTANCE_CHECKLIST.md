@@ -119,3 +119,13 @@ No reminder or forecast action posts money, moves inventory, approves a controll
 - [x] Yield anomaly baselines exclude the batch being evaluated; customer order-frequency baselines use the prior three completed months and stable customer IDs where available.
 - [x] External narrative prompts receive aggregate summaries only; customer names, batch identifiers, product names and warehouse labels remain in the CRM response and are not sent to the AI provider.
 - [ ] Reconcile returns/credit notes, COGS, tax and expense allocations before exposing net sales, profit, margin or GST KPIs.
+
+
+## Phase 4 CI reliability follow-up — 2026-12-09
+
+- [x] Keep MongoDB Node Driver 7.8.0 in the memory-server dependency tree to retain the security fixes for the 7.x driver line; do not downgrade below the patched release to work around Jest.
+- [x] Enable Node's VM modules in the backend Jest CI process so the driver's OS runtime adapter resolves correctly in Jest's CommonJS VM. The Jest-only Mongoose connection adapter remains in `server/jest.setup.js`; production connection behavior is unchanged.
+- [x] Reject bracket-operator-shaped batch search query keys under Express 5's simple query parser rather than silently ignoring them.
+- [x] Treat malformed or negative explicit box quantities as invalid evidence; only absent/zero legacy box values may fall back to units/packing conversion.
+- [x] Align overdue-task reminder tests with the idempotent notification + conditional task-marker write contract.
+- [ ] Re-run the full backend suite and confirm remaining failures are resolved on the exact branch head.
