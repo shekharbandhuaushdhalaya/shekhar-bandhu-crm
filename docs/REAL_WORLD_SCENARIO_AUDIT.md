@@ -13,7 +13,7 @@
 - Added a permission-filtered Approval Centre that routes users to existing doctor, MR, procurement, GRN/QC, manufacturing, sales-return, bank-verification and compliance review modules. Source modules retain all decision authority and audit controls; live aggregate queue counts are not yet implemented.
 - Replaced the web-only MR My Day selector with the shared responsive selector so manager users can select representatives on mobile as well as web.
 - Kept the existing inventory control workspace and reconciliation view; no duplicate stock-control screen was introduced.
-- Phase 2 remains in progress pending a tenant/permission-scoped approval aggregation API, broader transaction event coverage and role-specific mobile/web acceptance.
+- Phase 2 remains in progress. The Approval Centre summary API is permission-scoped and runs inside the authenticated firm tenant context; Customer 360 has exact read-only order, challan, dispatch and sales-return drilldowns; supplier procurement events link to their source records; MR My Day and inventory movement timelines are implemented. Remaining engineering work is exact ledger-entry drilldowns and broader collection-event coverage, followed by role-specific mobile/web acceptance.
 
 ## Phase 1 verification update — 2026-12-08
 
