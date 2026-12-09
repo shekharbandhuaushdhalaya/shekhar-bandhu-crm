@@ -1,4 +1,5 @@
 import { FormField } from '../components/FormField';
+import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
@@ -60,6 +61,7 @@ const STATUS_OPTIONS = [
 const formatDate = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
 export default function GoodsReceivedNotesScreen() {
+  const params = useLocalSearchParams<{ search?: string; status?: string }>();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { user } = useAuth();
@@ -83,8 +85,8 @@ export default function GoodsReceivedNotesScreen() {
   const [returnResolution, setReturnResolution] = useState<'return_to_supplier' | 'replacement_requested' | 'debit_note_requested'>('replacement_requested');
   const [items, setItems] = useState<Grn[]>([]);
   const [selected, setSelected] = useState<Grn | null>(null);
-  const [status, setStatus] = useState('pending_verification');
-  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState(() => STATUS_OPTIONS.some(option => option.value === params.status) ? (params.status as string) : 'pending_verification');
+  const [search, setSearch] = useState(typeof params.search === 'string' ? params.search : '');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -128,6 +130,11 @@ export default function GoodsReceivedNotesScreen() {
       }
     }
   }, [canView, search, status, page]);
+
+  useEffect(() => {
+    if (typeof params.search === 'string' && params.search !== search) { setSearch(params.search); setPage(1); }
+    if (typeof params.status === 'string' && STATUS_OPTIONS.some(option => option.value === params.status) && params.status !== status) { setStatus(params.status); setPage(1); }
+  }, [params.search, params.status]);
 
   useEffect(() => {
     const timer = setTimeout(() => { load(); }, 250);
