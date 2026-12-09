@@ -63,7 +63,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] }
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] }
           ])
         })
       });
@@ -111,7 +111,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       expect(sug.requiredForProduction).toBe(5);
       expect(sug.suggestedPurchaseQty).toBe(5);
       expect(sug.drivenByProducts[0].productName).toBe('Ashwagandha Syrup');
-      expect(sug.drivenByProducts[0].shortfallUnits).toBe(110);
+      expect(sug.drivenByProducts[0].shortfallUnits).toBe(100);
     });
 
     test('1b. Stock aggregation sums available stock across lots, excluding reserved and expired lots', async () => {
@@ -126,7 +126,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
           ])
         })
       });
@@ -187,7 +187,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }, { productId: 'prod_2', qty: 600, boxes: 600, packing: 1 }] }
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }, { productId: 'prod_2', qty: 600, boxes: 600, packing: 1 }] }
           ])
         })
       });
@@ -287,7 +287,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
           ])
         })
       });
@@ -349,7 +349,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { date: new Date('2026-11-15T00:00:00.000Z'), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] }
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] }
           ])
         })
       });
