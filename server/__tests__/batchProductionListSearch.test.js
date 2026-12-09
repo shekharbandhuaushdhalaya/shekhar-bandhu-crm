@@ -67,6 +67,21 @@ describe('manufacturing batch list search', () => {
     expect(BatchProduction.countDocuments).not.toHaveBeenCalled();
   });
 
+  test.each([
+    [{ limit: '-1', skip: '0' }, 'negative limit'],
+    [{ limit: '501', skip: '0' }, 'oversized limit'],
+    [{ limit: '1.5', skip: '0' }, 'fractional limit'],
+    [{ limit: '20', skip: '-1' }, 'negative skip'],
+    [{ limit: '20', skip: '1.5' }, 'fractional skip'],
+    [{ skip: '20' }, 'skip without limit']
+  ])('rejects invalid pagination parameters (%s)', async (params) => {
+    const response = await request(app).get('/api/batch-productions').query(params);
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_BATCH_PAGINATION');
+    expect(BatchProduction.find).not.toHaveBeenCalled();
+    expect(BatchProduction.countDocuments).not.toHaveBeenCalled();
+  });
+
   test('combines batch-number search with the validated status filter', async () => {
     const response = await request(app)
       .get('/api/batch-productions')

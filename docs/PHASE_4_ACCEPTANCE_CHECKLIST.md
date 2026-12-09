@@ -94,7 +94,8 @@
 - [x] Batch search accepts a bounded 1–80 character query and escapes regular-expression metacharacters before matching.
 - [x] Existing authenticated route authorization, firm scoping, status filtering and pagination remain in force; total counts use the same filtered query.
 - [x] Search results deep-link to the BMR Production Runs tab, which reloads the matching server-side page and retains the search during pagination.
-- [ ] Add route-level regression tests for regex literals, invalid/oversized queries, pagination totals and cross-firm isolation.
+- [x] Add route-level regression tests for literal regex matching, invalid/oversized queries, status filtering and pagination totals; reject negative, fractional, oversized and skip-without-limit pagination before querying.
+- [ ] Add a multi-firm integration test for the batch list route and verify tenant isolation under real firm context.
 - [x] Run Project Quality, CodeQL and Dependency/Secret Security on feature head `5ef1e23d4404148e232197d5cd9c0094542a7553`; all three workflow groups completed successfully.
 - [ ] Extend search to approval, procurement and dispatch sources only after confirming each source's permission and tenant boundaries.
 
@@ -242,3 +243,11 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [x] Do not set reminder/escalation markers when the intended recipient lacks active membership or permission, allowing safe retry if access is restored.
 - [x] Add regressions for inactive/missing membership, an active role without task permission, and an assigning user whose current role cannot view tasks.
 - [ ] Verify the implementation and regression tests with all CI/security workflows on the final exact Phase 4 head.
+
+
+## Phase 4 increment — strict manufacturing batch search pagination (2026-12-09)
+
+- [x] Reject malformed, fractional, negative and oversized batch-list pagination values before database queries.
+- [x] Require a positive integer page size (maximum 500) and a non-negative integer offset; reject an offset supplied without a page size.
+- [x] Add route regressions proving invalid pagination returns `INVALID_BATCH_PAGINATION` and does not execute list/count queries.
+- [ ] Complete real multi-firm batch-list integration coverage and final exact-head CI verification.

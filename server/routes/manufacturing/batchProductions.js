@@ -400,8 +400,18 @@ router.post('/planning/aggregate-sufficiency', authorize('manufacturing:view'), 
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-    const limit = Math.min(parseInt(req.query.limit) || 0, 500);
-    const skip = parseInt(req.query.skip) || 0;
+    const hasLimit = req.query.limit !== undefined;
+    const hasSkip = req.query.skip !== undefined;
+    const limit = hasLimit ? Number(req.query.limit) : 0;
+    const skip = hasSkip ? Number(req.query.skip) : 0;
+    if ((hasLimit && (!Number.isSafeInteger(limit) || limit < 1 || limit > 500)) ||
+        (hasSkip && (!Number.isSafeInteger(skip) || skip < 0)) ||
+        (hasSkip && !hasLimit)) {
+      return res.status(400).json({
+        error: 'limit must be an integer from 1 to 500 and skip must be a non-negative integer used with limit',
+        code: 'INVALID_BATCH_PAGINATION'
+      });
+    }
     const statusFilter = req.query.status;
     if (statusFilter !== undefined && (typeof statusFilter !== 'string' ||
         !['draft', 'in_progress', 'qc_hold', 'completed', 'cancelled', 'rejected'].includes(statusFilter))) {
