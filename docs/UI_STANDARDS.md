@@ -56,6 +56,8 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 
 ## Modern visual direction
 
+- Standard interactive controls, standard buttons, inputs, table rows that are actionable, and pagination controls should provide at least a 44px touch target; small utility icon controls must use an equivalent hit area or explicit hitSlop.
+
 - Light mode uses a neutral, low-contrast slate canvas with white content surfaces; dark mode uses layered charcoal/slate surfaces. Brand colour is reserved for primary actions, active navigation and selected states.
 - Use semantic tokens for success, warning, danger and information; do not use status colours as decorative card borders.
 - Prefer restrained one-pixel separators and consistent shared radii over heavy shadows, nested borders or decorative card chrome.
