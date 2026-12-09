@@ -55,3 +55,9 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Orders: replaced the bespoke retry action in the list error banner with `WorkspaceButton`; retained the existing DataTable loading, refresh, pagination, status filtering, row selection and empty-state behaviour.
 - Quotations: replaced the bespoke retry action with `WorkspaceButton`; differentiated empty search results from a genuinely empty quotation list and added a clear-search action. The create-quotation empty-state action remains gated by `quotation:create`.
 - No quotation calculations, GST/printing logic, API contracts, order status transitions or permission rules were changed.
+
+## Product catalogue — empty state
+
+- Product catalogue empty state now distinguishes a search with no matches from an empty catalogue and provides a clear-search action.
+- The empty-catalogue create action is permission-gated by `product:create`, matching the existing toolbar action.
+- Existing product filtering, pagination, pricing tab, data loading, detail and edit flows are unchanged.
