@@ -619,3 +619,10 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 
 - Login password visibility control now has an explicit accessible name and 44px minimum hit area; password-recovery and return-to-login links also use 44px minimum targets.
 - No intentional changes to authentication, MFA, password-reset validation or session behaviour. Focused regression and assistive-technology review remain open.
+
+
+## Modern UI transformation — GMP material master/pharmacopoeia controls (2026-12-09)
+
+- Enlarged Raw Material form close, option chips, presets and material category/unit controls to 44px minimum touch targets.
+- Enlarged Pharmacopoeia review tabs, bulk import, filters, search-clear, verify/import and monograph-reference controls; adopted shared radius tokens.
+- No intentional changes to material classification, Schedule E1, API/AFI verification, import or master-data refresh logic. QA/procurement workflow regression remains pending.
