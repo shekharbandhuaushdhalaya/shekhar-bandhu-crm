@@ -29,6 +29,7 @@ describe('overdue task reminder idempotency', () => {
   beforeEach(async () => {
     await Notification.deleteMany({});
     await Task.deleteMany({});
+    await UserFirm.deleteMany({});
     await Firm.deleteMany({});
   });
 
@@ -43,7 +44,6 @@ describe('overdue task reminder idempotency', () => {
     });
 
     await activateMembers(firm._id, [task.assignedTo]);
-    await activateMembers(firm._id, [assignee, assigner]);
     await Promise.all([
       checkOverdueTasks(),
       checkOverdueTasks()
@@ -106,6 +106,8 @@ describe('overdue task reminder idempotency', () => {
       assignedTo: assignee,
       assignedBy: assigner
     });
+
+    await activateMembers(firm._id, [assignee, assigner]);
 
     await Promise.all([
       checkOverdueTasks(),
