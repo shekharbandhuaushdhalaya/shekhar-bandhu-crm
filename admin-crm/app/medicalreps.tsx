@@ -1045,6 +1045,7 @@ export default function MedicalRepsScreen() {
     const { mrs: mrData, totals } = dashboard;
     return (
       <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        {activityErrors.dashboard ? <WorkspaceError message={activityErrors.dashboard} onRetry={loadDashboard} /> : null}
         {/* Hero Filter Controls */}
         <View style={styles.heroFilterBar}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
