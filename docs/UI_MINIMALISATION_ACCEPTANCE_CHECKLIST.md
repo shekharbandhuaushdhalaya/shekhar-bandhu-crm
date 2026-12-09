@@ -176,3 +176,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Previously loaded records remain visible after pagination failures; false empty states are suppressed after initial-load failure.
 - [x] QC specification, inspection, independent disposition, eligibility and permission workflows were not intentionally changed.
 - [ ] Run incoming-QC regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Purchase Orders — 2026-12-09
+- [x] Existing list rows remain visible while search/refresh requests are loading.
+- [x] List and detail errors are independent; detail retry stays within the selected purchase-order modal.
+- [x] Failed refresh preserves last successful list; successful refresh clears list error.
+- [x] Read-only purchase-order behaviour and procurement business rules were not intentionally changed.
+- [ ] Run purchase-order regression tests, UI conformance, frontend typecheck/build and exact-head CI.
