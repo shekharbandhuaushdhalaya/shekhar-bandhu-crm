@@ -35,12 +35,15 @@ describe('Task Assignment and Overdue Detection Logic', () => {
       title: 'Prepare GST Return',
       dueDate: pastDate,
       assignedTo: 'user_123',
+      assignedBy: 'user_456',
       completed: false,
-      overdueNotifiedAt: null,
-      save: jest.fn().mockResolvedValue(true)
+      overdueNotifiedAt: null
     };
 
-    jest.spyOn(Task, 'find').mockResolvedValue([mockTask]);
+    jest.spyOn(Task, 'find')
+      .mockResolvedValueOnce([mockTask])
+      .mockResolvedValueOnce([]);
+    const updateOne = jest.spyOn(Task, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
     Notification.create.mockResolvedValue({ _id: 'notif_1' });
     Firm.find.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: 'firm_1' }]) }) });
 
@@ -53,17 +56,24 @@ describe('Task Assignment and Overdue Detection Logic', () => {
       assignedTo: { $ne: null }
     });
 
-    expect(Notification.create).toHaveBeenCalledWith({
+    expect(Notification.create).toHaveBeenCalledWith(expect.objectContaining({
       title: 'Task overdue',
       message: expect.stringContaining('Prepare GST Return'),
       type: 'alert',
       userId: 'user_123',
-      link: '/tasks'
-    });
+      link: '/tasks',
+      dedupeKey: expect.stringContaining('task-overdue:507f1f77bcf86cd799439011:user_123:')
+    }));
 
-    expect(mockTask.save).toHaveBeenCalled();
-    expect(mockTask.overdueNotifiedAt).toBeInstanceOf(Date);
+    expect(updateOne).toHaveBeenCalledWith(
+      { _id: mockTask._id, overdueNotifiedAt: null },
+      { $set: expect.objectContaining({
+        overdueNotifiedAt: expect.any(Date),
+        overdueReminderPolicyVersion: expect.any(String)
+      }) }
+    );
 
     Task.find.mockRestore();
+    updateOne.mockRestore();
   });
 });
