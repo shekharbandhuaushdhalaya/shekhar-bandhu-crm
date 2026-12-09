@@ -377,3 +377,14 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Existing accessible close labels and callbacks retained.
 - [x] No intentional changes to BMR generation/printing, CoA evidence, batch launch validation or stock genealogy.
 - [ ] Verify all four dialogs on desktop/mobile and with keyboard/screen reader; run their focused workflow tests and final-head CI.
+
+
+### Batch 18 — Remaining screen coverage and shared modal chrome — 2026-12-09
+- [x] Production Scheduler BMR action aligned to 44px minimum.
+- [x] Raw-material deletion Cancel/Delete actions aligned to 44px and footer wraps on narrow widths; stock-positive deletion block retained.
+- [x] Product Add/Edit close, packaging-row remove and Back/Next/Save controls aligned to 44px.
+- [x] Shared AppModal close controls/footer buttons aligned to 44px; footer groups wrap for narrow layouts.
+- [x] Confirmed Manufacturing Units tab uses shared typography/cards/WorkspaceButton; Product Detail uses updated product action styles; public QR routes delegate to refreshed verification components.
+- [ ] Verify AppModal and native Product Add/Edit modal on narrow mobile/tablet widths, including footer wrapping and keyboard interaction.
+- [ ] Verify manufacturing unit create/edit, batch lifecycle evidence display, deletion stock guard, scheduler BMR access, product variant/packaging edits and public QR token states.
+- [ ] Run full typecheck/build, backend Jest, UI conformance, CodeQL and security workflows on the latest commit.
