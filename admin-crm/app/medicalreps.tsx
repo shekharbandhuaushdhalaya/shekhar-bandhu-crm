@@ -39,6 +39,7 @@ export default function MedicalRepsScreen() {
   const refreshRequestRef = useRef(0);
   const [loading, setLoading] = useState(true);
   const [mrLoadError, setMrLoadError] = useState('');
+  const [activityErrors, setActivityErrors] = useState<Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>>({});
 
   // MR Master
   const [mrs, setMrs] = useState<MedicalRepresentative[]>([]);
@@ -203,8 +204,11 @@ export default function MedicalRepsScreen() {
       const [nodes, users] = await Promise.all([api.getSalesHierarchy(), api.getUsers()]);
       setHierarchyNodes(Array.isArray(nodes) ? nodes : []);
       setOrgUsers(Array.isArray(users) ? users.filter((item: any) => item && item._id) : []);
+      setActivityErrors(prev => ({ ...prev, hierarchy: undefined }));
     } catch (err: any) {
-      showToast(err?.message || 'Unable to load sales reporting hierarchy.', 'error');
+      const message = err?.message || 'Unable to load sales reporting hierarchy.';
+      setActivityErrors(prev => ({ ...prev, hierarchy: message }));
+      showToast(message, 'error');
     }
   }, [isOrgAdmin, showToast]);
 
@@ -309,10 +313,12 @@ export default function MedicalRepsScreen() {
       if (requestId !== activityRequestRef.current) return;
       setAssignments(result.items || []);
       setAssignmentHasMore((result.page || 1) < (result.totalPages || 1));
+      setActivityErrors(prev => ({ ...prev, portfolio: undefined }));
     } catch (err: any) {
       if (mountedRef.current && requestId === activityRequestRef.current) {
-        setAssignments([]);
-        showToast(err?.message || 'Unable to load portfolio assignments', 'error');
+        const message = err?.message || 'Unable to load portfolio assignments';
+        setActivityErrors(prev => ({ ...prev, portfolio: message }));
+        showToast(message, 'error');
       }
     }
   }, [showToast]);
@@ -328,8 +334,13 @@ export default function MedicalRepsScreen() {
       if (requestId !== activityRequestRef.current) return;
       setAttendanceLogs(result.items || []);
       setAttendanceHasMore((result.page || 1) < (result.totalPages || 1));
+      setActivityErrors(prev => ({ ...prev, attendance: undefined }));
     } catch (err: any) {
-      if (mountedRef.current && requestId === activityRequestRef.current) showToast(err?.message || 'Unable to load attendance records', 'error');
+      if (mountedRef.current && requestId === activityRequestRef.current) {
+        const message = err?.message || 'Unable to load attendance records';
+        setActivityErrors(prev => ({ ...prev, attendance: message }));
+        showToast(message, 'error');
+      }
     }
   }, [showToast]);
 
@@ -344,8 +355,13 @@ export default function MedicalRepsScreen() {
       if (requestId !== activityRequestRef.current) return;
       setVisits(result.items || []);
       setVisitsHasMore((result.page || 1) < (result.totalPages || 1));
+      setActivityErrors(prev => ({ ...prev, visits: undefined }));
     } catch (err: any) {
-      if (mountedRef.current && requestId === activityRequestRef.current) showToast(err?.message || 'Unable to load visit records', 'error');
+      if (mountedRef.current && requestId === activityRequestRef.current) {
+        const message = err?.message || 'Unable to load visit records';
+        setActivityErrors(prev => ({ ...prev, visits: message }));
+        showToast(message, 'error');
+      }
     }
   }, [showToast]);
 
@@ -360,8 +376,13 @@ export default function MedicalRepsScreen() {
       if (requestId !== activityRequestRef.current) return;
       setExpenses(result.items || []);
       setExpensesHasMore((result.page || 1) < (result.totalPages || 1));
+      setActivityErrors(prev => ({ ...prev, expenses: undefined }));
     } catch (err: any) {
-      if (mountedRef.current && requestId === activityRequestRef.current) showToast(err?.message || 'Unable to load expense claims', 'error');
+      if (mountedRef.current && requestId === activityRequestRef.current) {
+        const message = err?.message || 'Unable to load expense claims';
+        setActivityErrors(prev => ({ ...prev, expenses: message }));
+        showToast(message, 'error');
+      }
     }
   }, [showToast]);
 
@@ -432,9 +453,16 @@ export default function MedicalRepsScreen() {
         to = now.toISOString();
       }
       const result = await api.getMrDashboard(from, to);
-      if (mountedRef.current && requestId === dashboardRequestRef.current) setDashboard(result);
+      if (mountedRef.current && requestId === dashboardRequestRef.current) {
+        setDashboard(result);
+        setActivityErrors(prev => ({ ...prev, dashboard: undefined }));
+      }
     } catch (err: any) {
-      if (mountedRef.current && requestId === dashboardRequestRef.current) showToast(err?.message || 'Unable to load medical representative dashboard', 'error');
+      if (mountedRef.current && requestId === dashboardRequestRef.current) {
+        const message = err?.message || 'Unable to load medical representative dashboard';
+        setActivityErrors(prev => ({ ...prev, dashboard: message }));
+        showToast(message, 'error');
+      }
     }
   }, [dateRange, showToast]);
 
@@ -903,6 +931,7 @@ export default function MedicalRepsScreen() {
       <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>Configure reporting hierarchy</Text>
+          {activityErrors.hierarchy ? <WorkspaceError message={activityErrors.hierarchy} onRetry={loadHierarchy} /> : null}
           <Text style={styles.sectionSubtitle}>Create any organisation-specific ladder: Territory / Area Manager → Regional Manager → Zonal Manager → National Manager. Higher levelOrder values must sit above lower values.</Text>
           <ResponsiveSelect label="User / hierarchy seat" groups={userGroups} value={hierarchyUserId} onChange={setHierarchyUserId} placeholder="Select a firm user..." searchable />
           <FormField label="Designation / level title" required>
@@ -1009,11 +1038,9 @@ export default function MedicalRepsScreen() {
   // ── 1. DASHBOARD RENDER ──────────────────────────────────────────────────────
   const renderDashboard = () => {
     if (!dashboard) {
-      return (
-        <View style={styles.loadingBox}>
-          <WorkspaceLoading />
-        </View>
-      );
+      return activityErrors.dashboard
+        ? <WorkspaceError message={activityErrors.dashboard} onRetry={loadDashboard} />
+        : <View style={styles.loadingBox}><WorkspaceLoading /></View>;
     }
     const { mrs: mrData, totals } = dashboard;
     return (
@@ -1452,6 +1479,7 @@ export default function MedicalRepsScreen() {
           </View>
 
           <View style={{ gap: 10 }}>
+            {activityErrors.attendance ? <WorkspaceError message={activityErrors.attendance} onRetry={() => loadAttendance(selectedMrId)} /> : null}
             {attendanceLogs.map(log => {
               const isCheckedIn = log.status === 'checked_in';
               return (
@@ -1560,7 +1588,7 @@ export default function MedicalRepsScreen() {
               );
             })}
 
-            {attendanceLogs.length === 0 && (
+            {attendanceLogs.length === 0 && !activityErrors.attendance && (
               <EmptyState title={<>No Attendance Records</>} message={<>Selected MR has not submitted any field check-ins yet.</>} />
             )}
           </View>
@@ -1715,6 +1743,7 @@ export default function MedicalRepsScreen() {
           }}
           scrollEventThrottle={300}>
           <View style={{ gap: 10 }}>
+            {activityErrors.visits ? <WorkspaceError message={activityErrors.visits} onRetry={() => loadVisits(selectedMrId)} /> : null}
             {visits.map(v => (
               <View key={v._id} style={styles.visitCard}>
                 <View style={styles.visitCardHeader}>
@@ -1781,7 +1810,7 @@ export default function MedicalRepsScreen() {
               </View>
             ))}
 
-            {visits.length === 0 && (
+            {visits.length === 0 && !activityErrors.visits && (
               <EmptyState title={<>No Doctor Visits Recorded</>} message={<>No doctor calls or clinic visits logged for this Medical Representative.</>} />
             )}
           </View>
@@ -2027,7 +2056,8 @@ export default function MedicalRepsScreen() {
             <Ionicons name="options-outline" size={20} color={colors.primary} />
             <Text style={styles.infoBannerText}>One MR can have multiple doctors, chemists, stockists, institutions and distributors. Assignments can be primary, secondary or temporary and can carry their own area, priority and visit-day rules.</Text>
           </View>
-          {Object.keys(grouped).length === 0 ? <EmptyState title={<>No portfolio assignments</>} message={<>Start by assigning a doctor, chemist, stockist or another field account.</>} /> : Object.entries(grouped).map(([type, list]) => (
+          {activityErrors.portfolio ? <WorkspaceError message={activityErrors.portfolio} onRetry={() => loadAssignments(selectedMrId)} /> : null}
+          {!activityErrors.portfolio && Object.keys(grouped).length === 0 ? <EmptyState title={<>No portfolio assignments</>} message={<>Start by assigning a doctor, chemist, stockist or another field account.</>} /> : !activityErrors.portfolio ? Object.entries(grouped).map(([type, list]) => (
             <View key={type} style={styles.sectionCard}>
               <Text style={styles.cardTitle}>{type.charAt(0).toUpperCase()+type.slice(1)}s ({list.length})</Text>
               {list.map(a => <View key={a._id} style={styles.assignmentRow}>
@@ -2067,6 +2097,7 @@ export default function MedicalRepsScreen() {
             if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
           }}
           scrollEventThrottle={300}>
+          {activityErrors.expenses ? <WorkspaceError message={activityErrors.expenses} onRetry={() => loadExpenses(selectedMrId)} /> : null}
           {/* Expense Summary Metric Cards */}
           {(() => {
             const total = expenses.reduce((a, b) => a + (b.amount || 0), 0);
