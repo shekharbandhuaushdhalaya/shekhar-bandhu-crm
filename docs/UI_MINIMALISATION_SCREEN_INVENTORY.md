@@ -273,3 +273,12 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Purchase Invoices: enlarged add/row-action controls, standardised form inputs, status/mode/filter controls and item table inputs/actions to 44px.
 - No intentional changes to invoice calculations, GST, payment status, invoice lifecycle, returns processing, field-day assignment or intelligence data calculations.
 - Device-level overflow checks, role-based workflow regression and final-head CI remain open.
+
+
+## Batch 10 — Manufacturing sub-workspace foundation
+
+- Shared manufacturing styles now use wrapping section/action rows, modern bordered consumed-material surfaces and consistent 44px minimum targets for void/delete/remove/add-row actions.
+- Raw Materials Ledger and Delete actions now have 44px minimum touch targets and consistent spacing.
+- Manufacturing Units and Production Scheduler already use the shared card/button primitives; this batch preserves their existing route and callbacks.
+- No intentional changes to batch creation, stage advancement/skip/failure, production yield/costing, raw-material reservation/consumption, QC sign-off, independent QA release, BMR evidence, QR issuance or batch traceability.
+- This is a shared visual foundation pass, not acceptance of regulated manufacturing workflows. BMR/QC/QA/batch lifecycle and traceability require dedicated quality-owner review and regression evidence.
