@@ -46,6 +46,71 @@ const METRIC_DEFINITIONS = Object.freeze([
       'Recommendation is advisory and does not create a purchase order or stock reservation.'
     ]
   })
+  Object.freeze({
+    id: 'inr_sales_month_to_date_change_pct',
+    label: 'INR finalized sales amount change',
+    category: 'sales',
+    source: ['Invoice.amount', 'Invoice.currency', 'Invoice.date'],
+    filters: ['type = sale', 'isFinalized = true', 'status not in (Cancelled, cancelled)', 'currency = INR'],
+    calculation: 'Compare current UTC month-to-date finalized invoice amount with the same elapsed calendar days of the previous UTC month; percentage change is (current - previous) / previous × 100.',
+    unit: 'percent; supporting amounts are INR',
+    dateField: 'Invoice.date',
+    requiredPermission: 'report:view or invoice:view',
+    drilldownPath: '/invoices/sale',
+    limitations: [
+      'This is invoice amount, not profit or gross margin.',
+      'Returns and credit notes are not netted from the comparison.',
+      'Other currencies are returned as separate totals and never included in the INR percentage.'
+    ]
+  }),
+  Object.freeze({
+    id: 'low_stock_product_count',
+    label: 'Products at or below minimum reorder level',
+    category: 'inventory',
+    source: ['Product.stockLevel', 'Product.minReorder'],
+    filters: ['Product stockLevel <= Product minReorder; missing minReorder defaults to 5'],
+    calculation: 'Count products whose stored stockLevel is less than or equal to the configured minReorder threshold.',
+    unit: 'products',
+    dateField: 'current snapshot',
+    requiredPermission: 'inventory:view or product:view or report:view',
+    drilldownPath: '/inventories',
+    limitations: [
+      'This is a count, not a stock valuation or quantity sum.',
+      'Product schema does not define a common stock unit; compare with physical stock ledger semantics before automated replenishment.'
+    ]
+  }),
+  Object.freeze({
+    id: 'manufacturing_yield_anomaly_count',
+    label: 'Completed batches below product yield baseline',
+    category: 'manufacturing',
+    source: ['BatchProduction.actualYieldQty', 'BatchProduction.plannedQty', 'BatchProduction.productId'],
+    filters: ['status = completed', 'createdAt within trailing 90 days', 'comparison batches must share productId'],
+    calculation: 'For each batch, compare actualYieldQty / plannedQty with the weighted yield of the other completed batches for the same product in the same 90-day window; flag a drop greater than 15 percentage points.',
+    unit: 'batches; yield comparison in percentage points',
+    dateField: 'BatchProduction.createdAt',
+    requiredPermission: 'manufacturing:view or report:view',
+    drilldownPath: '/manufacturing',
+    limitations: [
+      'A batch is not flagged when no other valid planned-quantity baseline exists.',
+      'This is an operational signal, not a batch release or quality disposition.'
+    ]
+  }),
+  Object.freeze({
+    id: 'customer_order_frequency_drop_count',
+    label: 'Customers with material order-frequency decline',
+    category: 'sales',
+    source: ['Order.customerId', 'Order.createdAt', 'Order.status'],
+    filters: ['exclude cancelled orders', 'compare current UTC month-to-date with the previous three completed UTC calendar months'],
+    calculation: 'Count customers with an average of at least 1.5 orders per prior month whose current month-to-date order count is less than 50% of that prior monthly average; group by customerId where available.',
+    unit: 'customers',
+    dateField: 'Order.createdAt',
+    requiredPermission: 'customer:view or report:view',
+    drilldownPath: '/orders',
+    limitations: [
+      'This is an activity signal, not a churn prediction.',
+      'Legacy orders without customerId use normalized email, phone or name as a fallback identity.'
+    ]
+  }),
 ]);
 
 module.exports = { METRIC_DICTIONARY_VERSION, METRIC_DEFINITIONS };
