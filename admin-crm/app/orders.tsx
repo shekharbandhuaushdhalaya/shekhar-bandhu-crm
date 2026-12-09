@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { DataTable, Column } from '../components/DataTable';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -374,7 +375,7 @@ export default function OrdersScreen() {
         {loadError ? (
           <View style={{ padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-            <TouchableOpacity onPress={load}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text></TouchableOpacity>
+            <WorkspaceButton label="Retry" onPress={load} variant="ghost" style={{ minHeight: 40, paddingHorizontal: 0 }} />
           </View>
         ) : null}
         <DataTable
