@@ -31,7 +31,8 @@ describe('purchase order discovery and exact detail', () => {
   test('searches purchase orders by literal PO number/supplier text within the authorized list route', async () => {
     const rows = [{ _id: purchaseOrderId, poNo: 'PO/2026/001', vendorName: 'Herb Traders' }];
     const lean = jest.fn().mockResolvedValue(rows);
-    const sort = jest.fn().mockReturnValue({ lean });
+    const limit = jest.fn().mockReturnValue({ lean });
+    const sort = jest.fn().mockReturnValue({ limit });
     PurchaseOrder.find.mockReturnValue({ sort });
 
     const response = await request(app).get('/api/procurement/purchase-orders?search=PO%2F2026%2F001');
@@ -46,6 +47,14 @@ describe('purchase order discovery and exact detail', () => {
     });
     expect(RolePermission.getEffectivePermissions).toHaveBeenCalledWith('procurement');
   });
+
+
+  test('bounds list result fan-out to at most 100 records', async () => {
+    const response = await request(app).get('/api/procurement/purchase-orders?limit=101');
+    expect(response.status).toBe(400);
+    expect(PurchaseOrder.find).not.toHaveBeenCalled();
+  });
+
 
   test('returns an exact tenant-scoped purchase order by validated identifier', async () => {
     const row = { _id: purchaseOrderId, poNo: 'PO/2026/001', vendorName: 'Herb Traders', items: [] };
