@@ -218,3 +218,8 @@ Regression coverage for this boundary is in server/__tests__/batchRecallReleaseR
 ## Phase 4 KPI source-of-truth audit — 2026-12-09
 
 Reviewed the existing payment-allocation, credit/debit-note, party-balance, receivables-ageing and sales-return controls against the underlying models and services. These controls are read-only and useful for reconciliation, but they do not yet justify publishing net-sales-after-returns, currency-specific collections, consolidated receivables, inventory valuation or saleable/QC-stock KPIs. In particular, Payment has no explicit currency field, sales returns are controlled by linked credit notes (so both must not be counted), and inventory valuation requires lot-level rate-basis and stock-ledger reconciliation. The Phase 4 checklist now records the exact inclusion rules and acceptance tests required before these measures can enter the governed metric dictionary. Existing controls are not being misrepresented as completed analytics KPIs.
+
+### Phase 4 verification update — 2026-12-09
+- Verified Project Quality (backend lint/Jest and frontend typecheck/build), CodeQL, and Dependency/Secret Security (including dependency audit and Gitleaks) all completed successfully on commit `5ef1e23d4404148e232197d5cd9c0094542a7553`.
+- Recorded exact-head verification in `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md`.
+- This closes the current CI verification gate only. Phase 4 remains in progress: reconciled financial/inventory KPIs, reminder-policy ownership and additional reminder domains, approval-record search design, and remaining role/tenant and operational acceptance work are not yet complete. No finance/procurement/quality-owner sign-off is implied.
