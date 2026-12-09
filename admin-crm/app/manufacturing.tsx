@@ -34,6 +34,7 @@ import QCSignoffModal from './manufacturing/modals/QCSignoffModal';
 import FinishedProductQcModal from './manufacturing/modals/FinishedProductQcModal';
 import BMRReportModal from './manufacturing/modals/BMRReportModal';
 import CoAModal from './manufacturing/modals/CoAModal';
+import BatchLifecycleCockpitModal from './manufacturing/modals/BatchLifecycleCockpitModal';
 import PharmacopoeiaModal from './manufacturing/modals/PharmacopoeiaModal';
 import ManufacturingUnitModal from './manufacturing/modals/ManufacturingUnitModal';
 import { createStyles } from './manufacturing/manufacturingStyles';
@@ -107,6 +108,9 @@ export default function ManufacturingScreen() {
   const [coaData, setCoaData] = useState<any>(null);
   const [coaModalVisible, setCoaModalVisible] = useState(false);
   const [loadingCoa, setLoadingCoa] = useState(false);
+  const [batchCockpitData, setBatchCockpitData] = useState<any>(null);
+  const [batchCockpitVisible, setBatchCockpitVisible] = useState(false);
+  const [batchCockpitLoading, setBatchCockpitLoading] = useState(false);
 
   const [materialModalVisible, setMaterialModalVisible] = useState(false);
   const [deleteConfirmModalVisible, setDeleteConfirmModalVisible] = useState(false);
@@ -1670,6 +1674,21 @@ export default function ManufacturingScreen() {
     }
   };
 
+  const handleOpenBatchCockpit = async (batchId: string) => {
+    setBatchCockpitVisible(true);
+    setBatchCockpitLoading(true);
+    setBatchCockpitData(null);
+    try {
+      const data = await api.getBatchLifecycleCockpit(batchId);
+      setBatchCockpitData(data);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to load batch lifecycle evidence.', 'error');
+      setBatchCockpitVisible(false);
+    } finally {
+      setBatchCockpitLoading(false);
+    }
+  };
+
   const handleOpenCoA = async (batchId: string) => {
     try {
       setLoadingCoa(true);
@@ -2084,6 +2103,7 @@ export default function ManufacturingScreen() {
             onDeleteBatchDoc={handleDeleteBatchDoc}
             onUploadBatchDoc={handleUploadBatchDoc}
             onOpenBMR={handleOpenBMR}
+            onOpenCockpit={handleOpenBatchCockpit}
             onOpenCoA={handleOpenCoA}
             onCancelProduction={handleCancelProduction}
             onQcSignOff={(batch) => {
@@ -2293,6 +2313,12 @@ export default function ManufacturingScreen() {
         }}
       />
 
+      <BatchLifecycleCockpitModal
+        visible={batchCockpitVisible}
+        loading={batchCockpitLoading}
+        data={batchCockpitData}
+        onClose={() => setBatchCockpitVisible(false)}
+      />
       <BMRReportModal
         visible={bmrModalVisible}
         loadingBmr={loadingBmr}
