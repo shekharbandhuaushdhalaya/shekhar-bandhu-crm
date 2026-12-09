@@ -120,7 +120,7 @@ describe('CRM task and lead follow-up workflow', () => {
     });
 
     expect(response.status).toBe(200);
-    expect(task.dueDate).toEqual(new Date('2026-12-12T10:00:00.000Z'));
+    expect(new Date(task.dueDate)).toEqual(new Date('2026-12-12T10:00:00.000Z'));
     expect(task.overdueNotifiedAt).toBeNull();
     expect(task.overdueReminderPolicyVersion).toBeNull();
     expect(task.overdueEscalatedAt).toBeNull();
