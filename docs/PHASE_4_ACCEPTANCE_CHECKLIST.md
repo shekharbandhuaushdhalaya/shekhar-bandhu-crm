@@ -20,7 +20,8 @@
 - [x] Extend Global Search to audit events for users with `audit:view`; the result deep-links into the audit workspace with the selected event's action/description as the server-side search.
 - [x] Extend Global Search to purchase orders for users with `vendor:view`; add a bounded search result set and an exact, validated PO detail endpoint/workspace.
 - [ ] Extend search coverage to approval records only after confirming a record-level source API and permission contract.
-- [ ] Review search fan-out latency, server-side pagination, cancellation, result caps and tenant isolation under large firm datasets.
+- [x] Use bounded server-side pagination (20 records per supported category) and a 20-result render cap in Global Search; bound the search input to 100 characters.
+- [ ] Measure search fan-out latency, add request cancellation, and verify query/index plans and tenant isolation under large firm datasets.
 - [x] Audited the existing hourly overdue-task checker, six-hour expiry/reorder checker, daily digest scheduler, notification model and job worker; did not create a parallel scheduler.
 - [x] Added a firm-scoped unique notification event key and retry-safe overdue-task reminder creation so overlapping checker runs cannot duplicate the same task alert.
 - [ ] Complete provider delivery/read-state, retry/backoff, dead-letter and recipient permission review across all notification channels.
@@ -222,3 +223,12 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [ ] Confirm Dispatch and GRN regression tests pass in backend Jest on the exact final branch head; rerun the complete CI suite after the latest procurement route correction.
 - [ ] Extend the same tenant/role matrix to remaining Global Search categories and validate permission-gated UI deep-links.
 
+
+
+## Phase 4 increment — bounded Global Search fan-out (2026-12-09)
+
+- [x] Bound Global Search input to 100 characters to avoid sending oversized search terms to module APIs.
+- [x] Apply page 1 and a 20-record server-side limit to customers, vendors, products, sales invoices, purchase invoices, payments and medical representatives; manufacturing batches, GRNs, dispatches, sales returns, audit records and purchase orders already use bounded page/limit parameters.
+- [x] Keep a client-side 20-record category cap as a defensive limit for legacy endpoints that return arrays rather than paginated payloads.
+- [ ] Validate search fan-out latency, cancellation behavior and query plans against representative large-firm datasets.
+- [ ] Run exact-head Project Quality, CodeQL and Dependency/Secret Security checks for the implementation commit before closing this increment.
