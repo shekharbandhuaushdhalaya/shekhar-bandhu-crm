@@ -90,7 +90,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {/* Manufacturing Unit Filter Dropdown */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 10, height: 38 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 10, minHeight: 44 }}>
               <Ionicons name="business" size={14} color={colors.text.muted} style={{ marginRight: 4 }} />
               {Platform.OS === 'web' ? (
                 <select
@@ -105,6 +105,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                 </select>
               ) : (
                 <TouchableOpacity
+                  style={{ minHeight: 44, justifyContent: 'center' }}
                   onPress={() => {
                     const options = ['all', ...manufacturingUnits.map(u => u._id)];
                     const currentIdx = options.indexOf(mfgUnitFilter);
@@ -121,7 +122,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
 
             {/* Search Stocks Box */}
             <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 10, height: 38, width: isDesktop ? 220 : undefined }}>
-              <Ionicons name="search-outline" size={14} color={colors.text.muted} style={{ marginRight: 6 }} />
+              <Ionicons name="search-outline" size={14} color={colors.text.muted} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginRight: 6 }} />
               <TextInput
                 style={[{ ...Typography.bodySm, flex: 1, color: colors.text.primary, padding: 0, height: '100%' }, Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}]}
                 placeholder="Search stocks..."
@@ -151,6 +152,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                 </select>
               ) : (
                 <TouchableOpacity
+                  style={{ minHeight: 44, justifyContent: 'center' }}
                   onPress={() => {
                     const nextFilter = stockFilter === 'all' ? 'low' : (stockFilter === 'low' ? 'in_stock' : 'all');
                     setStockFilter(nextFilter);
@@ -234,7 +236,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                   <View style={{ width: isDesktop ? 224 : '100%', flexShrink: 0, flexDirection: 'row', justifyContent: isDesktop ? 'center' : 'flex-end', flexWrap: 'nowrap', gap: 5, alignItems: 'center' }}>
                     <TouchableOpacity
                       onPress={() => onEditMaterial(rm)}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4, paddingHorizontal: 8, borderRadius: 4, backgroundColor: colors.primary + '10', borderWidth: 0.5, borderColor: colors.primary + '30' }}
+                      style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.primary + '10', borderWidth: 0.5, borderColor: colors.primary + '30' }}
                     >
                       <Ionicons name="pencil-outline" size={13} color={colors.primary} />
                       <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Edit</Text>
