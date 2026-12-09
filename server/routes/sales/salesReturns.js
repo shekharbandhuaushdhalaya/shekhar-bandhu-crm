@@ -37,13 +37,14 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
 
     // Convert user-supplied identifiers to validated ObjectIds before they enter
     // the MongoDB filter. This prevents query operators or objects being supplied.
-    for (const field of ['challanId', 'customerId']) {
-      const value = req.query[field];
+    const identifierFilters = { challanId: 'challanId', customerId: 'customerId', returnId: '_id' };
+    for (const [queryField, modelField] of Object.entries(identifierFilters)) {
+      const value = req.query[queryField];
       if (value !== undefined && value !== '') {
         if (typeof value !== 'string' || !/^[a-fA-F0-9]{24}$/.test(value) || !mongoose.Types.ObjectId.isValid(value)) {
-          return res.status(400).json({ error: `Invalid ${field} filter` });
+          return res.status(400).json({ error: `Invalid ${queryField} filter` });
         }
-        filter[field] = new mongoose.Types.ObjectId(value);
+        filter[modelField] = new mongoose.Types.ObjectId(value);
       }
     }
     // Callers that do not ask for a page keep getting the plain array (backwards compatible).
