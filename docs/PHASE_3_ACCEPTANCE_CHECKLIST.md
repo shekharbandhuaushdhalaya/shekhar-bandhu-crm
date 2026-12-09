@@ -95,3 +95,11 @@ The following safeguards are implemented in the current branch. These entries de
 - [ ] Complete role/tenant isolation and responsive desktop/mobile tests with named manufacturing, QC and QA testers.
 - [ ] Record required CI/security run IDs and final conclusions on the exact final branch head. The backend dependency audit currently fails on 3 critical and 18 moderate advisories in the existing dependency tree; no breaking dependency upgrade has been attempted as part of Phase 3.
 - [ ] Obtain manufacturing/quality-owner SOP approval and record physical BMR/QR label inspection.
+
+## 10. Repository CI and dependency security status (2026-12-09)
+
+- [x] On the last verified Phase 3 head `9c4ee611649e587997ab7b40cb2aba08e6ded9c2`, Project Quality passed and CodeQL passed with zero open alerts.
+- [ ] Dependency/Secret Security did not pass: Gitleaks and the Admin frontend dependency audit passed, but the backend `npm audit --audit-level=high` failed with 21 findings (3 critical, 18 moderate).
+- [ ] Backend audit findings include the MongoDB driver pulled by `mongodb-memory-server-core@11.4.0` and vulnerable transitive `glob`/`minimatch` versions in the Jest coverage dependency chain. Do not apply `npm audit fix --force` without validating major-version compatibility and the full Jest suite.
+- [ ] The follow-on Phase 4 forecast code and test commits were pushed after that verified head; a fresh full CI/security run on the latest branch head is required before Phase 3 can be considered repository-verified.
+- [ ] The dependency remediation must preserve the backend test runtime and must not suppress the audit or weaken the workflow's severity threshold.
