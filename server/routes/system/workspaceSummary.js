@@ -6,9 +6,11 @@ const PurchaseRequisition = require('../../models/PurchaseRequisition');
 const GoodsReceivedNote = require('../../models/GoodsReceivedNote');
 const SalesReturn = require('../../models/SalesReturn');
 const BankStatement = require('../../models/BankStatement');
+const MrExpense = require('../../models/MrExpense');
 
 const router = express.Router();
 const QUEUE_PERMISSIONS = {
+  mrExpenses: 'mr:approveExpenses',
   doctorOnboarding: 'mr:approveDoctors',
   purchaseRequisitions: 'vendor:edit',
   goodsReceipts: 'manufacturing:qcApprove',
@@ -26,6 +28,12 @@ router.get('/approval-summary', async (req, res) => {
     const counts = {};
     const jobs = [];
 
+    // The source /expenses/all queue also requires requireMrOrganizationScope,
+    // which is intentionally limited to firm admins and owners.
+    if (['admin', 'owner'].includes(String(role).toLowerCase()) && canSee(QUEUE_PERMISSIONS.mrExpenses)) {
+      jobs.push(MrExpense.countDocuments({ status: 'pending' })
+        .then(value => { counts.mrExpenses = value; }));
+    }
     if (canSee(QUEUE_PERMISSIONS.doctorOnboarding)) {
       jobs.push(DoctorApprovalRequest.countDocuments({
         status: 'pending',
