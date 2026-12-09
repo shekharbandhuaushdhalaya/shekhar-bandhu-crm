@@ -211,6 +211,9 @@ test('MR My Day separates posted receipts from collection promises and links exa
   const screen = fs.readFileSync(path.join(__dirname, '../app/mr-my-day.tsx'), 'utf8');
   assert.match(route, /MrAssignment\.find/);
   assert.match(route, /Doctor\.find\(\{_id:\{\$in:assignedDoctorIds\},isActive:true,approvalStatus:'approved'\}\)/);
+  assert.match(route, /Customer\.find\(\{\$or:/);
+  assert.match(route, /linkedDoctorId:\{\$in:assignedDoctorIds\}/);
+  assert.match(route, /\['chemist','stockist','institution','distributor'\]/);
   assert.match(route, /Payment\.find\(paymentFilter\)/);
   assert.match(route, /hasPermission\(rolePermissions,'payment:view'\)/);
   assert.match(route, /paymentFilter\.mode='regular'/);
