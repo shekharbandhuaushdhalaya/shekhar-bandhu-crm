@@ -396,3 +396,8 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Purchase requisitions now use the shared WorkspaceError component for first-load failures and a retry action that reuses the existing loader. Errors during later refreshes remain inline so previously loaded requisitions are not hidden.
 - Existing status filtering, pagination, create/submit/review permission checks, supplier quotation comparison and API/business workflows were left unchanged.
 - This is another focused screen-state migration, not a completed procurement redesign. Responsive/accessibility checks and exact-head CI remain outstanding.
+
+
+### UI minimalisation — campaigns recovery state (2026-12-09)
+- Campaigns now use the shared WorkspaceError for an initial load failure when there are no records, with retry through the existing campaign fetch function. If records are already visible, a later load error remains inline to avoid hiding the existing list.
+- Existing campaign filtering, pagination, social promotion feed, publish workflow, lifecycle actions and permission-gated creation were not changed. Responsive/accessibility verification and exact-head CI remain outstanding.
