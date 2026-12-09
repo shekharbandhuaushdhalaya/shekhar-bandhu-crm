@@ -592,6 +592,15 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     const SystemSettings = require('../../models/SystemSettings');
 
     const now = new Date();
+    const canViewFinancials = await checkUserPermission(req.user, 'report:view') ||
+      await checkUserPermission(req.user, 'invoice:view');
+    const canViewInventory = await checkUserPermission(req.user, 'report:view') ||
+      await checkUserPermission(req.user, 'inventory:view') ||
+      await checkUserPermission(req.user, 'product:view');
+    const canViewManufacturing = await checkUserPermission(req.user, 'report:view') ||
+      await checkUserPermission(req.user, 'manufacturing:view');
+    const canViewCustomers = await checkUserPermission(req.user, 'report:view') ||
+      await checkUserPermission(req.user, 'customer:view');
     const currentMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
     const previousMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
     const previousMonthDays = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0)).getUTCDate();
@@ -606,10 +615,10 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
 
     // Compare month-to-date with the same elapsed calendar days last month.
     // Keep currencies separate; the legacy scalar fields remain explicitly INR.
-    const [currentInvoices, lastInvoices] = await Promise.all([
+    const [currentInvoices, lastInvoices] = canViewFinancials ? await Promise.all([
       Invoice.find({ ...salesFilter, date: { $gte: currentMonthStart, $lt: currentPeriodEnd } }).select('amount currency date').lean(),
       Invoice.find({ ...salesFilter, date: { $gte: previousMonthStart, $lt: previousPeriodEnd } }).select('amount currency date').lean()
-    ]);
+    ]) : [[], []];
     const sumByCurrency = invoices => invoices.reduce((totals, invoice) => {
       const currency = invoice.currency || 'UNSPECIFIED';
       totals[currency] = (totals[currency] || 0) + (Number(invoice.amount) || 0);
@@ -631,25 +640,25 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
         changePct: lastRevenue > 0 ? Math.round(((currentRevenue - lastRevenue) / lastRevenue) * 1000) / 10 : 0
       };
     });
-    const currentRevenue = currentRevenueByCurrency.INR || 0;
-    const lastRevenue = lastRevenueByCurrency.INR || 0;
-    const momRevenueChangePct = lastRevenue > 0
-      ? Math.round(((currentRevenue - lastRevenue) / lastRevenue) * 1000) / 10
-      : 0;
+    const currentRevenue = canViewFinancials ? (currentRevenueByCurrency.INR || 0) : null;
+    const lastRevenue = canViewFinancials ? (lastRevenueByCurrency.INR || 0) : null;
+    const momRevenueChangePct = !canViewFinancials
+      ? null
+      : (lastRevenue > 0 ? Math.round(((currentRevenue - lastRevenue) / lastRevenue) * 1000) / 10 : 0);
 
     // Product schema defines minReorder, not minReorderLevel.
-    const lowStockProducts = await Product.find({
+    const lowStockProducts = canViewInventory ? await Product.find({
       $expr: { $lte: ['$stockLevel', { $ifNull: ['$minReorder', 5] }] }
-    }).select('name sku stockLevel minReorder').lean();
-    const lowStockCount = lowStockProducts.length;
+    }).select('name sku stockLevel minReorder').lean() : [];
+    const lowStockCount = canViewInventory ? lowStockProducts.length : null;
 
     // Compare each completed batch with the same product's other completed
     // batches in the trailing 90 days; the batch is excluded from its baseline.
     const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-    const recentBatches = await BatchProduction.find({
+    const recentBatches = canViewManufacturing ? await BatchProduction.find({
       status: 'completed',
       createdAt: { $gte: ninetyDaysAgo }
-    }).lean();
+    }).lean() : [];
     const productYields = new Map();
     recentBatches.forEach(batch => {
       if (!batch.productId) return;
@@ -693,10 +702,10 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     // Use the last three completed UTC calendar months plus current month-to-date;
     // compare customer activity by stable customer ID when available.
     const threeMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
-    const pastOrders = await Order.find({
+    const pastOrders = canViewCustomers ? await Order.find({
       createdAt: { $gte: threeMonthsAgo, $lt: currentPeriodEnd },
       status: { $nin: ['cancelled', 'Cancelled'] }
-    }).lean();
+    }).lean() : [];
     const custOrdersMonthMap = {};
     pastOrders.forEach(order => {
       const key = order.customerId
@@ -713,7 +722,7 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
 
     const droppedCustomers = [];
     Object.values(custOrdersMonthMap).forEach(customer => {
-      const avgMonthlyPast = customer.pastTotal / 2;
+      const avgMonthlyPast = customer.pastTotal / 3;
       if (avgMonthlyPast >= 1.5 && customer.currentMonth < (avgMonthlyPast * 0.5)) {
         const dropPct = Math.round(((avgMonthlyPast - customer.currentMonth) / avgMonthlyPast) * 100);
         droppedCustomers.push({
@@ -725,7 +734,7 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
       }
     });
 
-    let narrative = `INR finalized sales invoice amount is ${momRevenueChangePct >= 0 ? '+' : ''}${momRevenueChangePct}% month-to-date versus the comparable period last month. ${lowStockCount} products are at or below their configured minimum reorder level. ${lowYieldBatches.length} batches were more than 15 percentage points below the other recent batches for their product, and ${droppedCustomers.length} customers showed a material order-frequency decline.`;
+    let narrative = `INR finalized sales invoice amount change: ${canViewFinancials ? `${momRevenueChangePct >= 0 ? '+' : ''}${momRevenueChangePct}% month-to-date versus the comparable prior-month period` : 'not available for this role'}. Low-stock products: ${canViewInventory ? lowStockCount : 'not available for this role'}. Yield anomaly batches: ${canViewManufacturing ? lowYieldBatches.length : 'not available for this role'}. Customer order-frequency declines: ${canViewCustomers ? droppedCustomers.length : 'not available for this role'}.`;
 
     const sys = await SystemSettings.findOne({ key: 'company_config' }).select('+geminiApiKey').lean();
     const apiKey = process.env.GEMINI_API_KEY || ((sys && sys.geminiApiKey && sys.geminiApiKey.trim()) ? sys.geminiApiKey.trim() : '');
@@ -736,7 +745,7 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
         const model = genAIClient.getGenerativeModel({ model: 'gemini-2.5-flash' });
         // Send aggregate counts only; record names and user-entered identifiers are
         // deliberately excluded from the external narrative prompt.
-        const prompt = `Summarize these precomputed CRM operating signals in 2–4 concise sentences. Do not infer profit, combine currencies, or invent actions.\n- INR finalized sales invoice amount change versus the comparable prior-month period: ${momRevenueChangePct}%\n- Product count at/below configured minimum reorder: ${lowStockCount}\n- Batch yield anomalies against other recent batches of the same product: ${lowYieldBatches.length}\n- Customer order-frequency decline signals: ${droppedCustomers.length}`;
+        const prompt = `Summarize only the permitted precomputed CRM operating signals in 2–4 concise sentences. Do not infer profit, combine currencies, or invent actions.\n- INR finalized sales invoice amount change: ${canViewFinancials ? momRevenueChangePct : 'not visible'}\n- Product count at/below configured minimum reorder: ${canViewInventory ? lowStockCount : 'not visible'}\n- Batch yield anomalies: ${canViewManufacturing ? lowYieldBatches.length : 'not visible'}\n- Customer order-frequency decline signals: ${canViewCustomers ? droppedCustomers.length : 'not visible'}`;
         const result = await model.generateContent(prompt);
         if (result && result.response) narrative = result.response.text().trim();
       } catch (err) {
@@ -747,9 +756,9 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     res.json({
       signals: {
         momRevenueChangePct,
-        revenueCurrency: 'INR',
-        currentMonthRevenue: Number(currentRevenue.toFixed(2)),
-        lastMonthRevenue: Number(lastRevenue.toFixed(2)),
+        revenueCurrency: canViewFinancials ? 'INR' : null,
+        currentMonthRevenue: canViewFinancials ? Number(currentRevenue.toFixed(2)) : null,
+        lastMonthRevenue: canViewFinancials ? Number(lastRevenue.toFixed(2)) : null,
         revenueByCurrency,
         comparisonWindow: {
           currentStart: currentMonthStart,
@@ -758,14 +767,17 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
           previousEndExclusive: previousPeriodEnd
         },
         lowStockProductsCount: lowStockCount,
+        lowStockMetricsAvailable: canViewInventory,
         lowStockProducts: lowStockProducts.map(product => ({
           name: product.name,
           stock: product.stockLevel,
           minReorder: product.minReorder ?? 5
         })),
-        lowYieldBatchesCount: lowYieldBatches.length,
+        lowYieldBatchesCount: canViewManufacturing ? lowYieldBatches.length : null,
+        manufacturingMetricsAvailable: canViewManufacturing,
         lowYieldBatches,
-        customerDropCount: droppedCustomers.length,
+        customerDropCount: canViewCustomers ? droppedCustomers.length : null,
+        customerMetricsAvailable: canViewCustomers,
         droppedCustomers
       },
       narrative
