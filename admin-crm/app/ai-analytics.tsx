@@ -282,7 +282,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
   header: {
     paddingHorizontal: Spacing.lg,
-    paddingVertical: 14,
+    paddingVertical: 12,
     backgroundColor: colors.bg.card,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -293,14 +293,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   aiIconBadge: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
   headerSubtitle: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
-  keyConfigBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm, backgroundColor: colors.primary + '12', borderWidth: 1, borderColor: colors.primary + '30' },
+  keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm, backgroundColor: colors.primary + '12', borderWidth: 1, borderColor: colors.primary + '30' },
   keyConfigBtnText: { ...Typography.bodySm, fontWeight: '700', color: colors.primary },
 
-  keyCard: { margin: Spacing.lg, padding: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.primary },
+  keyCard: { margin: Spacing.lg, padding: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
   keyCardTitle: { ...Typography.body, fontWeight: '800', color: colors.text.primary },
   keyCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
-  keyInput: { ...Typography.bodySm, flex: 1, height: 40, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
-  keySaveBtn: { paddingHorizontal: 16, height: 40, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
+  keyInput: { ...Typography.bodySm, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
+  keySaveBtn: { paddingHorizontal: 16, minHeight: 44, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
   keySaveBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
 
   metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
