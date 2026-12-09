@@ -21,7 +21,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   outstandingText: { ...Typography.bodySm, fontWeight: '800' },
   actionIconButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center' },
-  viewBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 6, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  viewBtn: { minHeight: 44, paddingHorizontal: 14, paddingVertical: 6, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   viewBtnText: { ...Typography.bodySm, fontWeight: '700', color: '#fff' },
   emptyTableContainer: { padding: 40, alignItems: 'center', justifyContent: 'center' },
 
