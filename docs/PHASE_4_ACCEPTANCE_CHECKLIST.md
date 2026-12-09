@@ -305,3 +305,9 @@ CI success verifies code quality and security gates only. It does not waive sour
 - [x] Isolate provider failures per recipient and firm so one failed send does not stop later recipients or tenants.
 - [ ] Validate this increment with Project Quality, CodeQL and Dependency/Secret Security on the exact resulting head.
 - [ ] Operationally verify delivery-provider outcomes and finance-approved KPI definitions before relying on the digest for decisions.
+
+
+## Phase 4 security increment — private notification read events (2026-12-09)
+
+- [x] Route single-notification read-state socket updates to the authenticated recipient's private `user:<id>` room rather than broadcasting the event to all connected sockets.
+- [ ] Add/verify route-level regression coverage for recipient-only read events and verify exact-head backend Jest, CodeQL and dependency/secret workflows.
