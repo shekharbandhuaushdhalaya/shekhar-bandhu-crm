@@ -211,3 +211,8 @@ Supplier workspace now has two distinct histories: procurement source events (pu
 - Regression coverage now checks supplier timeline source targets and GRN deep-link filters.
 
 Phase 2 engineering is substantially implemented but is not declared complete until role-specific responsive/mobile UAT and remaining exact-record navigation/acceptance are closed. On `024dcae5b319afa3a5ce3ebab5057101e1cc838b`, backend ESLint/Jest, frontend typecheck/unit tests/web export and CodeQL zero-open-alert enforcement passed. Gitleaks and the frontend npm audit passed; backend npm audit remains blocked by 3 critical and 18 moderate dependency advisories. The audit's proposed Jest 30 and mongodb-memory-server 12 upgrades are breaking-major changes and will not be forced without compatibility validation.
+
+
+### Phase 2 — exact financial source navigation (2026-12-09)
+
+Customer and supplier posted-ledger entries now preserve the authoritative source type and ID. Payment entries open the exact payment detail through a validated tenant-scoped endpoint that hides cash payments from users without cash access. Credit/debit-note entries open the exact note record; invoice entries open the relevant invoice search. Vendor financial activity is clickable as well as Customer 360 activity. Regression coverage verifies ledger source metadata and cash-entry exclusion. Phase 2 remains in progress pending validation of collection attribution across MR/customer workflows, complete regression/CI verification, and role-specific responsive/mobile UAT. No dependencies were changed.
