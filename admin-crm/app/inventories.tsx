@@ -1420,6 +1420,7 @@ export default function InventoriesScreen() {
       if (selectedWarehouseId === 'all') {
         const result = await api.getConsolidatedInventory(debouncedSearch, nextPage, 50) as { items: ConsolidatedInventory[]; totalPages: number };
         if (requestId !== loadRequestRef.current) return;
+        setLoadError('');
         setConsolidatedItems(previous => {
           const keyOf = (item: ConsolidatedInventory) => [item.productId, item.vendorId, item.packing, item.batchNo || ''].join(':');
           const ids = new Set(previous.map(keyOf));
@@ -1429,6 +1430,7 @@ export default function InventoriesScreen() {
       } else {
         const result = await api.getInventoryEntries(selectedWarehouseId, debouncedSearch, false, nextPage, 50) as { items: InventoryEntry[]; totalPages: number };
         if (requestId !== loadRequestRef.current) return;
+        setLoadError('');
         setWarehouseEntries(previous => {
           const ids = new Set(previous.map(item => item._id));
           return [...previous, ...(result.items || []).filter(item => !ids.has(item._id))];
@@ -1452,6 +1454,7 @@ export default function InventoriesScreen() {
     try {
       const result = await api.getStockTransfers(nextPage, 50);
       if (requestId !== loadRequestRef.current) return;
+      setTransferError('');
       setTransfers(previous => {
         const ids = new Set(previous.map(item => item._id));
         return [...previous, ...(result.items || []).filter(item => !ids.has(item._id))];
@@ -1474,6 +1477,7 @@ export default function InventoriesScreen() {
     try {
       const result = await api.getDeadStock(nextPage, 50);
       if (requestId !== loadRequestRef.current) return;
+      setDeadStockError('');
       setDeadStockItems(previous => {
         const ids = new Set(previous.map(item => `${item.productId}:${item.warehouseId}`));
         return [...previous, ...(result.items || []).filter(item => !ids.has(`${item.productId}:${item.warehouseId}`))];
