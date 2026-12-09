@@ -111,3 +111,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Successful reloads clear only the corresponding tab error; failed refreshes do not clear already loaded records.
 - Classification and event tabs distinguish an empty result from a failed request. Approval and nomination actions, hierarchy routing, duplicate review, permissions and API contracts are unchanged.
 - Exact-head typecheck, focused doctor workflow tests, role/device/accessibility review and CI remain outstanding.
+
+
+## Medical Representatives — field operations recovery
+
+- Attendance, visit history, expense claims and portfolio assignments now retain resource-specific load errors and display shared retry controls. Failed refreshes preserve the previously loaded records.
+- The MR performance dashboard and administrator hierarchy view expose persistent error/retry feedback on initial failure; successful reloads clear the corresponding error.
+- Existing GPS check-in/check-out requirements, visit GPS validation, sample/inventory handling, expense approval/reversal controls, territory-transfer audit reason, reporting hierarchy rules and role gates were not intentionally changed.
+- Field-operation regression tests, UI conformance, responsive/accessibility checks and exact-head CI remain outstanding.
