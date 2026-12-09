@@ -374,15 +374,19 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
               ) : (
                 <View style={{ gap: 9, marginTop: 8 }}>
                   {(supplierLedger.entries || []).slice(0, 10).map((entry: any) => (
-                    <View key={entry.id} style={{ flexDirection: 'row', gap: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                    <TouchableOpacity key={entry.id} onPress={() => {
+                      if (entry.sourceType === 'payment') router.push(`/payments?paymentId=${encodeURIComponent(entry.id)}`);
+                      else if (entry.sourceType === 'credit-note' || entry.sourceType === 'debit-note') router.push(`/credit-notes?noteId=${encodeURIComponent(entry.id)}`);
+                      else if (entry.sourceType === 'invoice' && entry.documentNo) router.push(`/invoices/purchase?search=${encodeURIComponent(entry.documentNo)}`);
+                    }} style={{ flexDirection: 'row', gap: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.infoValue}>{entry.documentType || 'Ledger entry'} · {entry.documentNo || 'Reference unavailable'}</Text>
-                        <Text style={styles.infoLabel}>{entry.date ? new Date(entry.date).toLocaleDateString('en-IN') : 'Date unavailable'}</Text>
+                        <Text style={styles.infoLabel}>{entry.date ? new Date(entry.date).toLocaleDateString('en-IN') : 'Date unavailable'} · View source</Text>
                       </View>
                       <Text style={[styles.infoValue, { textAlign: 'right' }]}>
                         {entry.debit > 0 ? `Debit ₹${Number(entry.debit).toLocaleString('en-IN')}` : `Credit ₹${Number(entry.credit || 0).toLocaleString('en-IN')}`}
                       </Text>
-                    </View>
+                    </TouchableOpacity>
                   ))}
                 </View>
               )}
