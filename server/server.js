@@ -153,6 +153,11 @@ app.use((req, res, next) => {
       io.to(`firm:${String(firmId)}`).emit(event, payload);
       return true;
     },
+    toUser(userId, event, payload) {
+      if (!userId) return false;
+      io.to(`user:${String(userId)}`).emit(event, payload);
+      return true;
+    },
   };
   next();
 });

@@ -208,7 +208,7 @@ router.post('/', authorize('task:create'), validate(schemas.taskSchema), idempot
         title: 'New task assigned to you', message: task.title, type: 'info',
         userId: task.assignedTo, link: '/tasks'
       });
-      if (req.io) req.io.emit('notification_updated', notif);
+      if (req.io?.toUser) req.io.toUser(notif.userId, 'notification_updated', notif);
     }
     if (req.io) req.io.emit('task_updated', { type: 'created', id: task._id, leadId: task.leadId || null });
     res.status(201).json({ ...task.toObject(), status: task.status || 'pending', description: task.desc || '' });
@@ -238,7 +238,7 @@ router.put('/:id/assign', authorize('task:edit'), idempotency, async (req, res) 
           title: 'Task assigned to you', message: task.title, type: 'info',
           userId: task.assignedTo, link: '/tasks'
         });
-        if (req.io) req.io.emit('notification_updated', notif);
+        if (req.io?.toUser) req.io.toUser(notif.userId, 'notification_updated', notif);
       }
       if (req.io) req.io.emit('task_updated', { type: 'assigned', id: task._id, assignedTo: task.assignedTo });
     }

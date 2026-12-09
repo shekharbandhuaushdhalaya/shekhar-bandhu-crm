@@ -267,3 +267,10 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [x] Overdue reminder and escalation payloads, including task-specific notification text, are emitted only to the intended recipient's user room rather than broadcast to every member of the firm.
 - [x] Add a regression proving reminder and task-update events target the assignee room and never the firm-wide room.
 - [ ] Verify socket delivery and reminder regression suites in exact-head CI; perform role-based multi-user staging verification.
+
+
+## Phase 4 security increment — private task-assignment notifications (2026-12-09)
+
+- [x] Add a request-scoped `toUser` socket emitter that targets the authenticated user's private room.
+- [x] Route both task-created and task-reassigned notification payloads to the assigned user only; keep non-sensitive task refresh events separate.
+- [ ] Verify task creation/reassignment and private socket notification behavior in exact-head CI and role-based staging tests.
