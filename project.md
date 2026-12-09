@@ -177,7 +177,7 @@ The bank reconciliation suggestion endpoint now reads at most 2,000 unmatched/fl
 
 ## Phase 2 progress — 2026-12-09
 
-Customer 360's recent activity timeline now includes the linked sales order → posted challan → invoice → dispatch chain, alongside read-only posted ledger entries (including payments and credit notes) and sales returns. The backend order enrichment now selects the date/amount fields required for an accurate timeline, and a focused regression test covers the linked source records. The Approval Centre's read-only summary endpoint currently exposes five permission-scoped queue counts. Phase 2 remains in progress: supplier/MR/inventory timelines, broader queue counts where action scope is safely modelled, and role-specific responsive/mobile UAT are outstanding.
+Customer 360's recent activity timeline now includes the linked sales order → posted challan → invoice → dispatch chain, alongside read-only posted ledger entries (including payments and credit notes) and sales returns. The backend order enrichment now selects the date/amount fields required for an accurate timeline, and a focused regression test covers the linked source records. The Approval Centre's read-only summary endpoint currently exposes five permission-scoped queue counts. Phase 2 remains in progress: exact ledger-entry drilldowns, broader collection-event coverage and role-specific responsive/mobile UAT remain outstanding.
 
 
 ### Phase 2 — supplier financial activity (2026-12-09)
