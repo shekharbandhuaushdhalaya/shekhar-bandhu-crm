@@ -430,3 +430,9 @@ All notable changes to this project are documented here. This project uses the K
 - Hardened the read-only batch lifecycle cockpit so linked challan, dispatch and invoice records are queried only when the signed-in firm role also has the corresponding `challan:view`, `dispatch:view` or `invoice:view` permission.
 - Manufacturing visibility alone no longer exposes customer names, commercial dispatch details or invoice amounts through the batch cockpit. The underlying source workflows remain authoritative.
 - No dependencies or lockfiles were changed. Regression/CI verification for this commit remains pending.
+
+## 2026-12-09 — Phase 2 engineering completion review
+
+- Consolidated the Customer 360, Supplier 360, exact financial drilldown, MR posted-receipt attribution, Approval Centre and inventory movement work as the completed engineering scope for Unified Business Workspaces.
+- Updated the Phase 2 acceptance checklist to distinguish repository implementation evidence from live business UAT; desktop/mobile role rehearsals, cross-firm checks and business-owner sign-off remain explicitly open.
+- No dependency manifests or lockfiles were changed. Existing backend dependency advisories remain outside this phase's scope and are documented rather than silently bypassed.
