@@ -606,3 +606,10 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Enlarged production batch trace, stage completion/skip/fail, expansion, document and lifecycle action hit areas; enlarged raw-material filter, search-clear, edit, ledger and delete controls.
 - Manufacturing section/action rows wrap on narrow layouts.
 - No intentional changes to callbacks, production stages, batch lifecycle, material eligibility/consumption, QC sign-off or independent QA release. Focused workflow regression and quality-owner acceptance remain pending.
+
+
+## Modern UI transformation — public medicine verification (2026-12-09)
+
+- Refreshed public batch and pack verification pages with theme-aware cards, shared typography, spacing and clearer verification status/error surfaces.
+- Preserved token validation, public endpoints, cache behaviour, verification semantics, displayed medicine/batch/manufacturer fields and regulatory disclaimers.
+- Valid/invalid/expired/revoked token regression, privacy checks and QR scan responsive review remain pending.
