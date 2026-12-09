@@ -262,3 +262,9 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 - Vendor details now show a recent supplier-ledger activity timeline for users with `payment:view`.
 - The view uses the existing read-only Vendor party-ledger endpoint, preserving server-side firm scoping and cash-access filtering; it does not calculate balances or post payments locally.
 - Loading, empty and failure states are explicit. Purchase-order/GRN/supplier-return source-event drilldowns and MR/inventory timelines remain follow-up work.
+
+
+### Phase 2 — Customer 360 resilience (2026-12-09)
+
+- Added a visible, accessible retry action when one or more customer activity sources fail to load. Retrying re-fetches the role-permitted order, ledger and return sources without changing source records.
+- Existing request sequencing and unmount protection prevent stale responses from overwriting a newly selected customer.
