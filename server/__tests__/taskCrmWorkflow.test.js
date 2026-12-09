@@ -5,9 +5,11 @@ jest.mock('../models/Task');
 jest.mock('../models/Contact');
 jest.mock('../models/Lead');
 jest.mock('../models/Notification');
+jest.mock('../models/Firm');
+jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn().mockResolvedValue(true) }));
 jest.mock('../middleware/authorize', () => ({
   authorize: () => (req, _res, next) => {
-    req.user = { id: '507f1f77bcf86cd799439011', name: 'CRM User' };
+    req.user = { id: '507f1f77bcf86cd799439011', firmId: '507f1f77bcf86cd799439012', name: 'CRM User' };
     next();
   }
 }));
@@ -16,6 +18,7 @@ jest.mock('../middleware/idempotency', () => (_req, _res, next) => next());
 const Task = require('../models/Task');
 const Contact = require('../models/Contact');
 const Lead = require('../models/Lead');
+const Firm = require('../models/Firm');
 const router = require('../routes/crm/tasks');
 
 describe('CRM task and lead follow-up workflow', () => {
@@ -95,6 +98,49 @@ describe('CRM task and lead follow-up workflow', () => {
     expect(task.completed).toBe(true);
     expect(task.completedAt).toBeInstanceOf(Date);
     expect(task.save).toHaveBeenCalled();
+  });
+
+
+  test('returns the active firm reminder policy without exposing another firm', async () => {
+    const firm = { settings: { taskOverduePolicy: { enabled: false, escalationAfterHours: 48, revision: 3 } } };
+    const lean = jest.fn().mockResolvedValue(firm);
+    const select = jest.fn(() => ({ lean }));
+    Firm.findById.mockReturnValue({ select });
+
+    const response = await request(app).get('/api/tasks/reminder-policy');
+
+    expect(response.status).toBe(200);
+    expect(Firm.findById).toHaveBeenCalledWith('507f1f77bcf86cd799439012');
+    expect(response.body).toMatchObject({
+      enabled: false, escalationAfterHours: 48, escalationRecipient: 'assignedBy', version: '1.1.3'
+    });
+  });
+
+  test('updates only the active firm reminder policy and rejects unbounded escalation', async () => {
+    const firm = {
+      settings: { existingSetting: true },
+      markModified: jest.fn(),
+      save: jest.fn().mockResolvedValue(true)
+    };
+    Firm.findById.mockResolvedValue(firm);
+
+    const invalid = await request(app).put('/api/tasks/reminder-policy').send({
+      enabled: true, escalationAfterHours: 1
+    });
+    expect(invalid.status).toBe(400);
+    expect(Firm.findById).not.toHaveBeenCalled();
+
+    const response = await request(app).put('/api/tasks/reminder-policy').send({
+      enabled: false, escalationAfterHours: 48
+    });
+    expect(response.status).toBe(200);
+    expect(firm.settings.existingSetting).toBe(true);
+    expect(firm.settings.taskOverduePolicy).toMatchObject({
+      enabled: false, escalationAfterHours: 48, revision: 1
+    });
+    expect(firm.markModified).toHaveBeenCalledWith('settings');
+    expect(firm.save).toHaveBeenCalled();
+    expect(response.body.version).toBe('1.1.1');
   });
 
   test('rescheduling an overdue task clears both reminder and escalation claims', async () => {
