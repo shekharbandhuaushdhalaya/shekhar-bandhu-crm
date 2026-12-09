@@ -189,6 +189,8 @@ router.post('/create-production-plans', authorize('manufacturing:create'), idemp
       });
     }
 
+    const whId = defaultWh._id;
+    const whName = defaultWh.name;
     const createdPlans = [];
     const currentYear = new Date().getFullYear();
     const fy = `${currentYear % 100}-${(currentYear + 1) % 100}`;
@@ -234,7 +236,7 @@ router.post('/create-production-plans', authorize('manufacturing:create'), idemp
               overheadCost: bom.overheadCost || 0
             }
           }
-        ],,
+        ],
         rawMaterialSufficiencyStatus: 'not_checked',
         shortageDetails: [],
         status: 'draft',
