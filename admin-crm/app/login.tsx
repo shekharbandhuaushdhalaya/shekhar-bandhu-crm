@@ -283,7 +283,7 @@ export default function LoginScreen() {
                         returnKeyType="go"
                         onSubmitEditing={() => handleLogin()}
                       />
-                      <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.passwordToggle}>
+                      <TouchableOpacity onPress={() => setShowPassword(!showPassword)} accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'} style={styles.passwordToggle}>
                         <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={18} color={colors.text.muted} />
                       </TouchableOpacity>
                     </View>
@@ -300,7 +300,7 @@ export default function LoginScreen() {
                       </>
                     )}
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} style={{ marginTop: 14, alignItems: 'center' }}>
+                  <TouchableOpacity onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} style={styles.textLink}>
                     <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Forgot password?</Text>
                   </TouchableOpacity>
                 </>
@@ -348,7 +348,7 @@ export default function LoginScreen() {
                     )}
                   </TouchableOpacity>
 
-                  <TouchableOpacity onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} style={{ marginTop: 14, alignItems: 'center' }}>
+                  <TouchableOpacity onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} style={styles.textLink}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' }}>← Back to Login</Text>
                   </TouchableOpacity>
                 </>
@@ -518,7 +518,16 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // which would otherwise draw a second border inside the bordered `inputContainer`.
   input: { ...Typography.bodySm, flex: 1, color: colors.text.primary, height: '100%', borderWidth: 0, backgroundColor: 'transparent' },
   passwordToggle: {
-    padding: Spacing.sm,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textLink: {
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: 14,
+    alignItems: 'center',
   },
   loginBtn: {
     flexDirection: 'row',
