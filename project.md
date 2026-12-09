@@ -186,3 +186,8 @@ Vendor details now include a recent financial activity timeline backed by the ex
 
 
 Customer 360 now also exposes an accessible retry action after partial activity-load failures. Retry re-requests the permitted source modules, while request sequencing and unmount protection prevent stale responses from replacing the currently selected customer's data.
+
+
+### Phase 2 — MR and inventory timelines (2026-12-09)
+
+MR My Day now displays a source-labelled daily activity timeline combining visits, collection commitments and active sales orders; promises are clearly not represented as posted payments. Inventory reconciliation now displays recent append-only stock movements (IN/OUT/adjustment), including source reference, warehouse, batch, quantity and resulting ledger balance. A permission-gated, tenant-scoped, read-only endpoint supports the feed and rejects malformed filters. Regression tests cover query safety and returned movement records. Remaining work includes supplier PO/GRN/return drilldowns, approval queues only where safe authority scopes are established, and role-specific responsive/mobile UAT.
