@@ -127,3 +127,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Inventory Reconciliation now uses shared retry feedback for reconciliation and recent-movement failures. Failed reconciliation refreshes no longer present stale zero-variance arrays as a successful clean result; previously loaded report data remains visible for context.
 - The report remains read-only: no inventory repair, stock ledger mutation, purchase-order status change or procurement workflow change was introduced.
 - Purchase-order detail failure handling, inventory reconciliation regression coverage, UI conformance, frontend typecheck/build and exact-head CI remain to be verified.
+
+
+## Goods Received Notes — list recovery
+
+- GRN list failures now have a dedicated shared retry state, separate from verification, supplier-return, and detail/action errors.
+- Failed list or pagination requests no longer render the “No GRNs found” empty state; already loaded GRNs remain available for context.
+- Retry reloads the first page. GRN verification, rejection, supplier-return workflows, COA review, traceability fields and permission checks were not changed.
+- Detail/action failure retry semantics and GRN workflow regression tests remain to be verified.
