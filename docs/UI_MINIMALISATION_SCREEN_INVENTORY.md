@@ -42,3 +42,10 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Inputs use `AppTextInput` wrapped by `FormField`.
 - Approval-sensitive quality forms and large full-screen forms are known exceptions in the existing standards; do not mass-convert them without dedicated review.
 - CI, staging, role-based UAT, physical-device checks and business-owner acceptance are separate evidence categories.
+
+## Leads workspace — shared state migration
+
+- Migrated the leads pipeline's initial loading, first-load error/retry and zero-results states to `WorkspaceLoading`, `WorkspaceError` and `EmptyState`.
+- The empty state distinguishes an empty pipeline from a search with no matches; the first-lead action remains permission-gated by `contact:create`.
+- Retry on an already populated pipeline uses `WorkspaceButton`; existing lead stages, summary calculations, search, pagination, drag/move callbacks and record detail flows are unchanged.
+- This is a focused state-consistency pass, not a claim of full screen visual or device acceptance.
