@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const Firm = require('../models/Firm');
+const UserFirm = require('../models/UserFirm');
 const Task = require('../models/Task');
 const Notification = require('../models/Notification');
 const { checkOverdueTasks } = require('../utils/taskOverdueChecker');
@@ -19,6 +20,12 @@ describe('overdue task reminder idempotency', () => {
     if (mongoServer) await mongoServer.stop();
   });
 
+  async function activateMembers(firmId, userIds) {
+    await UserFirm.insertMany([...new Set(userIds.filter(Boolean).map(String))].map(userId => ({
+      userId, firmId, role: 'agent', active: true
+    })));
+  }
+
   beforeEach(async () => {
     await Notification.deleteMany({});
     await Task.deleteMany({});
@@ -35,6 +42,8 @@ describe('overdue task reminder idempotency', () => {
       assignedTo: new mongoose.Types.ObjectId()
     });
 
+    await activateMembers(firm._id, [task.assignedTo]);
+    await activateMembers(firm._id, [assignee, assigner]);
     await Promise.all([
       checkOverdueTasks(),
       checkOverdueTasks()
@@ -49,6 +58,24 @@ describe('overdue task reminder idempotency', () => {
     expect(reminders).toHaveLength(1);
     expect(reminders[0].userId.toString()).toBe(task.assignedTo.toString());
     expect(refreshedTask.overdueNotifiedAt).toBeInstanceOf(Date);
+  });
+
+  test('does not notify users whose firm membership is inactive or missing', async () => {
+    const firm = await Firm.create({ name: 'Inactive Member Reminder Firm' });
+    const inactiveUser = new mongoose.Types.ObjectId();
+    await UserFirm.create({ userId: inactiveUser, firmId: firm._id, role: 'agent', active: false });
+    const task = await Task.create({
+      firmId: firm._id,
+      title: 'Former member follow-up',
+      dueDate: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      assignedTo: inactiveUser
+    });
+
+    await checkOverdueTasks();
+
+    expect(await Notification.countDocuments({ firmId: firm._id })).toBe(0);
+    const refreshed = await Task.findById(task._id).lean();
+    expect(refreshed.overdueNotifiedAt).toBeNull();
   });
 
   test('does not create reminders for completed tasks', async () => {
@@ -120,6 +147,8 @@ describe('overdue task reminder idempotency', () => {
       assignedTo: assigneeB, assignedBy: assignerB
     });
 
+    await activateMembers(firmA._id, [assigneeA, assignerA]);
+    await activateMembers(firmB._id, [assigneeB, assignerB]);
     await checkOverdueTasks();
 
     const { runWithTenant } = require('../utils/tenantContext');
@@ -178,6 +207,7 @@ describe('overdue task reminder idempotency', () => {
       assignedBy: assigner
     });
 
+    await activateMembers(firm._id, [assignee, assigner]);
     await checkOverdueTasks();
 
     const notifications = await Notification.find({ firmId: firm._id }).lean();
@@ -197,6 +227,7 @@ describe('overdue task reminder idempotency', () => {
       assignedBy: userId
     });
 
+    await activateMembers(firm._id, [userId]);
     await checkOverdueTasks();
 
     const refreshedTask = await Task.findById(task._id).lean();

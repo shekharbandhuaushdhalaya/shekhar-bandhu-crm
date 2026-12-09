@@ -1,6 +1,7 @@
 const Task = require('../models/Task');
 const Notification = require('../models/Notification');
 const Firm = require('../models/Firm');
+const UserFirm = require('../models/UserFirm');
 const { runWithTenant } = require('./tenantContext');
 const { resolveTaskOverduePolicy } = require('../services/taskOverduePolicy');
 
@@ -8,6 +9,11 @@ const { resolveTaskOverduePolicy } = require('../services/taskOverduePolicy');
  * Checks for overdue uncompleted tasks that have an assignee and haven't been notified yet.
  * Creates an alert Notification for assignedTo user and sets overdueNotifiedAt.
  */
+async function hasActiveFirmMembership(userId, firmId) {
+  if (!userId || !firmId) return false;
+  return Boolean(await UserFirm.exists({ userId, firmId, active: true }));
+}
+
 async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
   try {
     const policy = resolveTaskOverduePolicy(firmSettings);
@@ -21,6 +27,9 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
     });
 
     for (const task of overdueTasks) {
+      // Re-check membership at delivery time so removed/deactivated users do not
+      // continue receiving firm notifications after their access is revoked.
+      if (!(await hasActiveFirmMembership(task.assignedTo, firmId))) continue;
       const dateStr = new Date(task.dueDate).toLocaleDateString('en-IN');
       const dueDateKey = new Date(task.dueDate).getTime();
       const dedupeKey = `task-overdue:${String(task._id)}:${String(task.assignedTo)}:${dueDateKey}`;
@@ -73,6 +82,7 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
     });
 
     for (const task of escalationCandidates) {
+      if (!(await hasActiveFirmMembership(task.assignedBy, firmId))) continue;
       if (policy.escalationRequiresDifferentRecipient &&
           String(task.assignedBy) === String(task.assignedTo)) continue;
 
