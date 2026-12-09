@@ -1,6 +1,6 @@
 # Phase 2 — Operational Acceptance Checklist
 
-Status: engineering implementation is on `project/production-readiness`; business-owner and real-device acceptance are pending. This checklist is the exit evidence to complete before Phase 2 is declared operationally closed.
+Status: engineering implementation is substantially complete on `project/production-readiness`. Automated source-level safeguards and focused regression coverage are recorded in `project.md` and `CHANGELOG.md`. The checkboxes below are deliberately still open: they require a human tester to execute the live role/firm/device scenarios and record actual evidence. This distinction prevents code review or CI from being misreported as business UAT.
 
 ## 1. Customer 360 and financial source navigation
 
@@ -55,3 +55,29 @@ Record the tester, role, firm/test dataset, device/browser, date, pass/fail and 
 4. any cross-tenant, permission, cash-visibility or financial-source mismatch is fixed and retested.
 
 No production customer data should be used for acceptance unless the organization's data-handling policy explicitly permits it.
+
+## 7. Engineering implementation evidence (repository review, 2026-12-09)
+
+The following implementation items are present on the canonical branch; this is repository evidence, not a substitute for the live acceptance checks above:
+
+- [x] Customer 360 read-only timeline links to authoritative sales order, challan, invoice, dispatch, sales-return and posted-ledger sources.
+- [x] Exact payment and credit/debit-note navigation uses source identifiers and tenant-scoped read-only lookup; cash visibility is enforced server-side.
+- [x] Supplier workspace separates PO/GRN/return procurement events from posted supplier financial ledger activity; each is permission-gated.
+- [x] MR My Day distinguishes visits, follow-ups, active orders and collection commitments from actual posted receipts.
+- [x] Actual MR receipts resolve approved assigned Doctor accounts through explicit Doctor-to-Customer links and directly assigned chemist, stockist, institution and distributor identifiers through Customer records; no name/phone inference is used.
+- [x] Receipt lookup is permission-gated by `payment:view`, firm/assignment scoped, bounded to the current day, cash-filtered and linked to the exact payment.
+- [x] Approval Centre exposes permission-scoped live queue counts while source modules retain decision authority.
+- [x] Inventory reconciliation exposes a read-only, tenant-scoped append-only stock movement feed with source, warehouse, batch, quantity and resulting balance.
+- [x] Customer activity loading has retry and stale-response/unmount protection.
+
+## 8. Operational closure evidence still required
+
+These checks cannot be truthfully completed by repository inspection alone:
+
+- [ ] Execute every source-navigation and role-permission scenario in sections 1–4 against two isolated test firms.
+- [ ] Execute admin/business authority, finance authority, MR and MR-superior scenarios on desktop and a supported physical mobile device.
+- [ ] Record tester, role, firm/test dataset, device/browser, date, pass/fail and defect link for every scenario.
+- [ ] Confirm no horizontal overflow, clipped modal, inaccessible touch target or hidden primary action on supported screen sizes.
+- [ ] Confirm all required workflows pass on the final branch head and record their run IDs. The repository's existing backend dependency audit has previously reported 3 critical and 18 moderate advisories; dependency changes are outside this phase and must not be silently introduced to claim a green audit.
+- [ ] Obtain business-owner sign-off after the above evidence is recorded.
+
