@@ -90,7 +90,116 @@ async function computeDemandForecast({ now = new Date() } = {}) {
   });
 }
 
+
+// Backtest the same three-month moving-average method against the three most
+// recent completed months. Each evaluation month uses only the preceding
+// completed months, so no future or same-month sales leak into its forecast.
+async function computeDemandForecastBacktest({ now = new Date() } = {}) {
+  const products = await Product.find({}).select('name sku').lean();
+  const currentMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const evaluationStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
+  const historyStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 6, 1));
+  const invoices = await Invoice.find({
+    type: 'sale',
+    isFinalized: true,
+    status: { $nin: ['Cancelled', 'cancelled'] },
+    date: { $gte: historyStart, $lt: currentMonthStart }
+  }).select('items date').lean();
+
+  const monthlySales = new Map();
+  for (const invoice of invoices) {
+    const date = invoice.date ? new Date(invoice.date) : null;
+    if (!date || !Number.isFinite(date.getTime())) continue;
+    const month = date.toISOString().slice(0, 7);
+    for (const item of invoice.items || []) {
+      const productId = item.productId ? String(item.productId) : null;
+      if (!productId) continue;
+      const explicitBoxes = Number(item.boxes);
+      const hasNonZeroExplicitBoxes = item.boxes !== undefined && item.boxes !== null &&
+        item.boxes !== '' && explicitBoxes !== 0;
+      const quantity = Number(item.qty);
+      const packing = Number(item.packing);
+      const boxes = hasNonZeroExplicitBoxes
+        ? (Number.isFinite(explicitBoxes) && explicitBoxes > 0 ? explicitBoxes : 0)
+        : (Number.isFinite(quantity) && quantity > 0 && Number.isFinite(packing) && packing > 0
+          ? quantity / packing
+          : 0);
+      if (!Number.isFinite(boxes) || boxes <= 0) continue;
+      const key = `${productId}:${month}`;
+      monthlySales.set(key, (monthlySales.get(key) || 0) + boxes);
+    }
+  }
+
+  const rows = [];
+  for (const product of products) {
+    const productId = String(product._id);
+    for (let offset = 3; offset >= 1; offset -= 1) {
+      const evaluationDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
+      const evaluationMonth = evaluationDate.toISOString().slice(0, 7);
+      let trainingTotal = 0;
+      for (let historyOffset = 1; historyOffset <= 3; historyOffset += 1) {
+        const historyDate = new Date(Date.UTC(evaluationDate.getUTCFullYear(), evaluationDate.getUTCMonth() - historyOffset, 1));
+        const historyMonth = historyDate.toISOString().slice(0, 7);
+        trainingTotal += monthlySales.get(`${productId}:${historyMonth}`) || 0;
+      }
+      const actualBoxes = Number((monthlySales.get(`${productId}:${evaluationMonth}`) || 0).toFixed(2));
+      const forecastBoxes = Math.ceil(trainingTotal / 3);
+      if (trainingTotal <= 0 && actualBoxes <= 0) continue;
+      const absoluteErrorBoxes = Number(Math.abs(forecastBoxes - actualBoxes).toFixed(2));
+      rows.push({
+        productId: product._id,
+        productName: product.name,
+        month: evaluationMonth,
+        forecastBoxes,
+        actualBoxes,
+        absoluteErrorBoxes,
+        percentageError: actualBoxes > 0
+          ? Number((absoluteErrorBoxes / actualBoxes * 100).toFixed(2))
+          : null
+      });
+    }
+  }
+
+  const absoluteErrorTotal = rows.reduce((sum, row) => sum + row.absoluteErrorBoxes, 0);
+  const actualTotal = rows.reduce((sum, row) => sum + row.actualBoxes, 0);
+  const percentageRows = rows.filter(row => row.percentageError !== null);
+  const metrics = {
+    maeBoxes: rows.length ? Number((absoluteErrorTotal / rows.length).toFixed(2)) : null,
+    wapePercent: actualTotal > 0 ? Number((absoluteErrorTotal / actualTotal * 100).toFixed(2)) : null,
+    mapePercent: percentageRows.length
+      ? Number((percentageRows.reduce((sum, row) => sum + row.percentageError, 0) / percentageRows.length).toFixed(2))
+      : null,
+    evaluatedProductMonths: rows.length,
+    zeroActualProductMonths: rows.length - percentageRows.length,
+    actualBoxes: Number(actualTotal.toFixed(2)),
+    absoluteErrorBoxes: Number(absoluteErrorTotal.toFixed(2))
+  };
+
+  return {
+    method: 'three_completed_month_moving_average',
+    unit: 'boxes',
+    evaluationWindowStart: evaluationStart,
+    evaluationWindowEndExclusive: currentMonthStart,
+    historyWindowStart: historyStart,
+    historyWindowEndExclusive: currentMonthStart,
+    evaluationMonths: [0, 1, 2].map(index =>
+      new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3 + index, 1)).toISOString().slice(0, 7)
+    ),
+    metrics,
+    results: rows
+  };
+}
+
 // GET /api/analytics/demand-forecasting — transparent moving-average forecast per product
+router.get('/backtest', authorize('report:view'), async (req, res) => {
+  try {
+    const result = await computeDemandForecastBacktest();
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to backtest demand forecast' });
+  }
+});
+
 router.get('/', authorize('report:view'), async (req, res) => {
   try {
     const forecastResults = await computeDemandForecast();
@@ -102,3 +211,4 @@ router.get('/', authorize('report:view'), async (req, res) => {
 
 module.exports = router;
 module.exports.computeDemandForecast = computeDemandForecast;
+module.exports.computeDemandForecastBacktest = computeDemandForecastBacktest;
