@@ -19,6 +19,7 @@ describe('Doctor greeting scheduler reliability', () => {
   beforeAll(async () => {
     mongoServer = await MongoMemoryServer.create();
     await mongoose.connect(mongoServer.getUri());
+    await DoctorGreetingDelivery.syncIndexes();
   }, 30000);
 
   afterAll(async () => {
