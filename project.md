@@ -390,3 +390,9 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Contacts now use shared WorkspaceError/WorkspaceButton for load recovery and EmptyState for empty/no-search-match feedback. Contact creation stays permission-gated.
 - Vendor empty-state create action now matches the toolbar's `vendor:create` permission gate; search clearing remains available to all users who can view vendors.
 - These changes do not alter contact/vendor APIs, pagination, ledger calculations, balances or record workflows. Device/role verification and CI remain required.
+
+
+### UI minimalisation — procurement recovery state (2026-12-09)
+- Purchase requisitions now use the shared WorkspaceError component for first-load failures and a retry action that reuses the existing loader. Errors during later refreshes remain inline so previously loaded requisitions are not hidden.
+- Existing status filtering, pagination, create/submit/review permission checks, supplier quotation comparison and API/business workflows were left unchanged.
+- This is another focused screen-state migration, not a completed procurement redesign. Responsive/accessibility checks and exact-head CI remain outstanding.
