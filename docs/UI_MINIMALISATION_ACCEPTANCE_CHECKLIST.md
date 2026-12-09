@@ -306,3 +306,14 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Verify sales return posting/reversal, MR My Day assignments, invoice creation/editing, GST calculations, payment allocation and purchase invoice workflow with role variants.
 - [ ] Verify invoice and returns layouts at desktop/tablet/mobile widths, including horizontal table overflow and keyboard/screen-reader operation.
 - [ ] Rerun UI conformance, frontend typecheck/tests/build, backend tests and security workflows on the final head.
+
+
+### Batch 10 — Manufacturing sub-workspace foundation — 2026-12-09
+- [x] Manufacturing shared section headers and action rows wrap cleanly for narrower layouts.
+- [x] Shared void/delete/remove/add-row actions use at least 44px touch targets.
+- [x] Consumed-material detail surface aligned with modern bordered surfaces.
+- [x] Raw Materials Ledger/Delete controls use 44px minimum touch targets.
+- [x] No intentional changes to production, material, QC, QA, BMR, QR or traceability business logic.
+- [ ] Validate manufacturing tabs at desktop/tablet/mobile widths and with keyboard/screen reader.
+- [ ] Quality-owner review and focused regression for batch lifecycle, stage actions, raw-material allocation/consumption, BMR, QC sign-off, independent QA release, QR issuance and genealogy.
+- [ ] Run exact-head frontend/backend tests, UI conformance, web build, security scans and CodeQL after the programme stabilises.
