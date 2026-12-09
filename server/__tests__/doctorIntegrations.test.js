@@ -25,6 +25,13 @@ jest.mock('../models/PharmacopoeiaEntry');
 // active tenant (Firm.find) and run per-firm inside runWithTenant. Mock Firm
 // so this outer loop doesn't hang on a real unconnected Mongoose model.
 jest.mock('../models/Firm');
+// Greeting delivery is claimed through the durable DoctorGreetingDelivery
+// record and sent through smsFallbackService; the real persistence and retry
+// behaviour is covered against a database in doctorGreetingsScheduler.test.js.
+jest.mock('../models/DoctorGreetingDelivery');
+jest.mock('../services/smsFallbackService', () => ({
+  sendMultiChannelNotification: jest.fn()
+}));
 // Sample issuance to the MR field bag and MrVisit creation now run inside a
 // real Mongoose transaction (see services/mrSampleInventoryService.js and
 // routes/crm/medicalReps.js). Run the callback without a session for these
@@ -142,7 +149,13 @@ describe('5 CRM Enhancements Integration Suite', () => {
   describe('3. Automated Doctor Birthday & Anniversary Greetings', () => {
     test('sendDoctorGreetings dispatches SMS & creates notification for matching doctor event', async () => {
       const Firm = require('../models/Firm');
-      Firm.find.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: 'firm_1' }]) }) });
+      const DoctorGreetingDelivery = require('../models/DoctorGreetingDelivery');
+      const { sendMultiChannelNotification } = require('../services/smsFallbackService');
+      Firm.find.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: '507f1f77bcf86cd799439099' }]) }) });
+      DoctorGreetingDelivery.findOneAndUpdate.mockResolvedValue(null);
+      DoctorGreetingDelivery.create.mockResolvedValue({ _id: 'delivery_1' });
+      DoctorGreetingDelivery.updateOne.mockResolvedValue({ modifiedCount: 1 });
+      sendMultiChannelNotification.mockResolvedValue({ success: true, channel: 'sms' });
       const today = new Date();
       Doctor.find.mockReturnValue({
         populate: jest.fn().mockReturnValue({
