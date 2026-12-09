@@ -1,3 +1,12 @@
+## 2026-12-09 — Phase 4: metric governance, wider search and reminder reliability
+
+- Corrected demand forecasting to use only the three completed UTC calendar months; exposed window bounds and no-history/limited-history coverage states.
+- Expanded Global Search with permission-scoped GRN and dispatch results, in addition to manufacturing batches; dispatch links search all dates so historical results remain visible.
+- Added a versioned metric dictionary API and AI Analytics glossary for finalized sales invoice amount and demand forecasting, with explicit currency, unit and calculation limitations.
+- Made overdue-task reminders retry-safe and idempotent across overlapping workers using a unique firm-scoped notification event key.
+- Added regression tests for forecast boundaries/coverage, metric metadata and overdue reminder concurrency.
+- Broader search sources, full KPI reconciliation/backtesting, policy-versioned escalation, cross-firm acceptance and final exact-head CI remain open.
+
 ## 2026-12-09 — Phase 4: permission-scoped manufacturing batch search
 
 - Added manufacturing batch-number results to Global Search for users with `manufacturing:view`.
