@@ -360,3 +360,13 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] No intentional changes to SKU/variant, pricing/MRP/GST, packaging/BOM, stock/reorder, image, delete-permission or inventory-ledger behaviour.
 - [ ] Verify product create/edit, variants, packaging/BOM, pricing and GST fields, role permissions and delete/ledger preservation.
 - [ ] Verify product forms and details at desktop/tablet/mobile widths; run product regression, typecheck/build, UI conformance and final-head CI.
+
+
+### Batch 16 — QC and BOM dialog controls — 2026-12-09
+- [x] Finished-product QC specification, Pass/Fail, close/footer and submit controls aligned to 44px minimum targets.
+- [x] Manufacturing completion/QC sign-off close and split-yield controls aligned to 44px; shared add/remove-row controls inherit the shared system.
+- [x] BOM/recipe close, remove-row and active/default toggles aligned to 44px.
+- [x] No intentional changes to specification selection, QC results, QA separation, market release, yield calculations, BOM stages/ingredients or activation rules.
+- [ ] QA-owner verifies analyst/independent reviewer separation, failed-test retest, QC completion and market-release guards.
+- [ ] Manufacturing regression verifies batch yield/split, BOM ingredient/stage edits, stock transfer and downstream inventory postings.
+- [ ] Run focused QC/BOM tests, typecheck/build, UI conformance and final-head CI.
