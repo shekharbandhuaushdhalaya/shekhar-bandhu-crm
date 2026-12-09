@@ -126,7 +126,7 @@ export default function PurchaseRequisitionsScreen() {
     </ScrollView>
     <Text style={styles.count}>{items.length} requisition{items.length === 1 ? '' : 's'} shown</Text>
     {error && items.length === 0 && !loading ? <WorkspaceError message={error} onRetry={() => load(true)} /> : error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-    {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> :
+    {loading && items.length === 0 ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> :
       <InfiniteScrollList
         data={items}
         keyExtractor={item => item._id}
@@ -135,7 +135,7 @@ export default function PurchaseRequisitionsScreen() {
         onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
             hasMore={page < totalPages}
         loadMoreThreshold={0.45}
-        ListEmptyComponent={<EmptyState title="No requisitions found" message="There are no requisitions in this status." />}
+        ListEmptyComponent={error ? null : <EmptyState title="No requisitions found" message="There are no requisitions in this status." />}
         isLoadingMore={loadingMore}
         loadingMessage="Loading more requisitions…"
         renderItem={({ item }) => (
