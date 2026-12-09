@@ -490,3 +490,12 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - False empty states are suppressed when the initial load fails.
 - No intentional changes to QC specification approval, inspection results, independent QA disposition, quarantine eligibility or permission checks.
 - Verification pending: incoming-QC regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Purchase Orders recovery (2026-12-09)
+
+- Purchase-order list rows remain visible during refresh/search loading when prior data exists.
+- List errors and detail errors now have separate retry feedback; detail retry is scoped to the selected purchase-order modal.
+- Failed refreshes preserve the last successful list; successful refresh clears the list error.
+- No intentional changes to read-only purchase-order behaviour, approvals, receipts, supplier or pricing rules.
+- Verification pending: purchase-order regression tests, UI conformance, frontend typecheck/build and exact-head CI.
