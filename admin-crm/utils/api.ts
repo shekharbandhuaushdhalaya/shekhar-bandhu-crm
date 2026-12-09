@@ -635,6 +635,10 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/vendors/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`vendor-delete-${id}`) } });
     return res.ok;
   }
+  async getVendorActivityTimeline(vendorId: string): Promise<{ events: Array<{ id: string; type: string; date: string; reference: string; detail: string; amount: number | null }>; counts: Record<string, number> }> {
+    const res = await this.request(`${API_BASE}/purchase-orders/vendor-activity/${encodeURIComponent(vendorId)}`);
+    return res.json();
+  }
   async getSupplierScorecard(id: string): Promise<any> {
     const res = await this.request(`${API_BASE}/purchase-orders/supplier-scorecards/${id}`);
     return res.json();
