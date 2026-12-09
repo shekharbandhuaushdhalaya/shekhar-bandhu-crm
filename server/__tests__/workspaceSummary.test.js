@@ -20,35 +20,42 @@ const SalesReturn = require('../models/SalesReturn');
 const BankStatement = require('../models/BankStatement');
 const MrExpense = require('../models/MrExpense');
 const SupplierReturn = require('../models/SupplierReturn');
+const { runWithTenant, getFirmId } = require('../utils/tenantContext');
 const router = require('../routes/system/workspaceSummary');
 
 describe('workspace approval summary', () => {
   let app;
   const userId = '507f1f77bcf86cd799439099';
   let userRole = 'manager';
+  let observedFirmIds = [];
 
   beforeAll(() => {
     app = express();
     app.use((req, _res, next) => {
       req.user = { id: userId, role: userRole, firmId: 'firm-1' };
-      next();
+      runWithTenant({ firmId: 'firm-1', userId }, next);
     });
     app.use('/api/workspace', router);
   });
 
   beforeEach(() => {
     jest.clearAllMocks();
+    observedFirmIds = [];
+    const countForActiveFirm = value => jest.fn(() => {
+      observedFirmIds.push(getFirmId());
+      return Promise.resolve(value);
+    });
     userRole = 'manager';
     getRolePermissions.mockResolvedValue([
       'mr:approveDoctors', 'mr:approveExpenses', 'vendor:edit', 'vendor:approve', 'manufacturing:qcApprove', 'quality:approve', 'payment:create'
     ]);
-    DoctorApprovalRequest.countDocuments.mockResolvedValue(2);
-    PurchaseRequisition.countDocuments.mockResolvedValue(3);
-    GoodsReceivedNote.countDocuments.mockResolvedValue(4);
-    SalesReturn.countDocuments.mockResolvedValue(5);
-    BankStatement.countDocuments.mockResolvedValue(6);
-    MrExpense.countDocuments.mockResolvedValue(7);
-    SupplierReturn.countDocuments.mockResolvedValue(8);
+    DoctorApprovalRequest.countDocuments = countForActiveFirm(2);
+    PurchaseRequisition.countDocuments = countForActiveFirm(3);
+    GoodsReceivedNote.countDocuments = countForActiveFirm(4);
+    SalesReturn.countDocuments = countForActiveFirm(5);
+    BankStatement.countDocuments = countForActiveFirm(6);
+    MrExpense.countDocuments = countForActiveFirm(7);
+    SupplierReturn.countDocuments = countForActiveFirm(8);
   });
 
   test('returns only permission-scoped live counts and never mutates source records', async () => {
@@ -69,6 +76,8 @@ describe('workspace approval summary', () => {
     });
     expect(response.body.partial).toBe(false);
     expect(response.body.generatedAt).toBeTruthy();
+    expect(observedFirmIds.length).toBe(6);
+    expect(observedFirmIds.every(firmId => firmId === 'firm-1')).toBe(true);
   });
 
   test('counts MR expense claims only for organisation-level reviewers permitted by the source queue', async () => {
