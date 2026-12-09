@@ -1,7 +1,7 @@
 ## 2026-12-09 — Phase 2 customer timeline deep-link safety
 
 - Customer timeline sales-order events now link with a dedicated `viewOrderId` parameter. Sales Workspace selects the Orders tab and visually highlights that exact order.
-- Challan events now use `viewChallanId`; Sales Workspace loads the tenant-authorised record by ID if it is not on the first list page, then highlights the record. Both links are read-only.
+- Challan events now use `viewChallanId`; Sales Workspace loads the tenant-authorised record by ID if it is not on the first list page, then highlights the record. Dispatch events use `viewDispatchId` to load and highlight the exact dispatch record. All three links are read-only.
 - The customer-history link no longer uses the existing `orderId` website-order fulfilment deep link, which prepares a draft challan. Viewing historical activity is therefore read-only and does not initiate fulfilment.
 - Added a source-level regression test for the distinct read-only route and retained the website fulfilment route separately.
 - The Approval Centre's `/workspace/approval-summary` route counts only queues allowed by the caller's role permissions. Authenticated request middleware establishes the active firm AsyncLocalStorage context; the tenant plugin scopes each model count query to that firm. Regression coverage now checks the firm context and permission-based queue inclusion.
