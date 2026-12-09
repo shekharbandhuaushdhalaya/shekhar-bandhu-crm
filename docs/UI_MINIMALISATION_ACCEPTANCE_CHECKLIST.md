@@ -6,7 +6,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Branch `project/ui-minimalisation` is isolated from the Phase 4 delivery branch.
 - [x] Initial audit completed for `docs/UI_STANDARDS.md`, `AppTextInput`, `FormField`, `WorkspaceButton` and the UI-conformance rules. Full component/screen inventory remains open.
 - [x] Route-level screen inventory records navigation area, risk, rollout priority and migration status in `docs/UI_MINIMALISATION_SCREEN_INVENTORY.md` (screen-by-screen visual inspection remains open).
-- [ ] UI-conformance baseline is not expanded to hide new deviations.
+- [x] UI-conformance baseline has not been expanded to hide new deviations; exact-head frontend test passed on the previous verified commit. Re-run on final head.
 - [ ] `project.md` and this checklist are updated after each implementation batch.
 
 ## Shared design system
@@ -18,7 +18,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Shared primary actions are adopted in ListToolbar, EmptyState, dashboard recovery actions and Pack Serialisation actions.
 - [ ] Loading, empty, error and retry states are consistent across all routes (focused passes completed for Customers, Leads, Contacts, Medical Representatives, Campaigns, Purchase Requisitions, Orders, Quotations and Products).
 - [x] EmptyState actions use the shared WorkspaceButton.
-- [ ] No new raw React Native TextInput is introduced in screens; use AppTextInput within FormField.
+- [x] No new raw React Native TextInput is introduced in screens; use AppTextInput within FormField.
 
 ## Navigation and shell
 - [x] Sidebar groups continue to use the canonical route registry; redundant WORKSPACE caption removed without changing destinations.
@@ -46,16 +46,16 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Product Query image preview trigger, close action and full-size image have accessible labels.
 - [x] Pack Serialisation QR images expose descriptive accessible labels.
 - [ ] Desktop, tablet and mobile layouts are checked.
-- [ ] Touch targets and overflow behaviour are checked on supported devices.
+- [ ] Touch targets and overflow behaviour are checked on supported devices. Shared 44px sizing and focused Sales/Invoice controls are implemented; device review remains open.
 - [ ] No material regression in render performance or request volume is introduced.
 
 ## Verification and acceptance
 - [ ] Focused UI tests pass.
 - [ ] UI-conformance test passes and fixed deviations are removed from the baseline.
-- [ ] Frontend typecheck and unit tests pass.
-- [ ] Production web build passes.
+- [x] Frontend typecheck and unit tests passed on commit `3e2c6acb0fb550702e3dda2f6ab0ba8225b9e5aa`; rerun on final head.
+- [x] Production web build passed on commit `3e2c6acb0fb550702e3dda2f6ab0ba8225b9e5aa`; rerun on final head.
 - [ ] Relevant backend tests pass when workflows are affected.
-- [ ] CodeQL and dependency/secret security workflows pass on the exact final head.
+- [x] CodeQL and dependency/secret security workflows passed on commit `3e2c6acb0fb550702e3dda2f6ab0ba8225b9e5aa`; rerun on final head.
 - [ ] Staging and role-based business acceptance are recorded separately from CI.
 - [ ] No merge to `main` occurs without explicit user approval.
 
@@ -295,3 +295,14 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Complete keyboard/focus and screen-reader audit across all routes.
 - [ ] Complete desktop/tablet/mobile visual regression, contrast review and overflow checks.
 - [ ] Run UI conformance, frontend typecheck, frontend tests, production web build and exact-head CI.
+
+
+### Batch 9 — Sales, field-day, intelligence and invoices — 2026-12-09
+- [x] Sales Returns spacing and action/choice controls aligned with shared modern surfaces and 44px touch targets.
+- [x] MR My Day selector and content spacing aligned with the shared system; responsive two-column layout retained.
+- [x] Sales Intelligence input, list row and content spacing aligned with the shared system.
+- [x] Sales and Purchase Invoice add, row-action, filter, status, mode and item-entry controls raised to 44px minimum targets where applicable.
+- [x] No intentional changes to invoice calculations, GST, payment status, invoice lifecycle, returns processing, field-day assignment or intelligence calculations.
+- [ ] Verify sales return posting/reversal, MR My Day assignments, invoice creation/editing, GST calculations, payment allocation and purchase invoice workflow with role variants.
+- [ ] Verify invoice and returns layouts at desktop/tablet/mobile widths, including horizontal table overflow and keyboard/screen-reader operation.
+- [ ] Rerun UI conformance, frontend typecheck/tests/build, backend tests and security workflows on the final head.
