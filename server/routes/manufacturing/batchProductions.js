@@ -2484,9 +2484,13 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
         .sort({ date: -1 }).limit(100).lean()
     ]);
 
-    const stages = Array.isArray(batch.stages) ? batch.stages : [];
+    const allStages = Array.isArray(batch.stages) ? batch.stages : [];
+    const qcStage = allStages.find(stage => String(stage.name || '').trim().toLowerCase() === 'qc testing') || null;
+    const stages = allStages.filter(stage => String(stage.name || '').trim().toLowerCase() !== 'qc testing');
     const completedStages = stages.filter(stage => stage.status === 'completed').length;
     const skippedStages = stages.filter(stage => stage.status === 'skipped').length;
+    const failedStages = stages.filter(stage => stage.status === 'failed').length;
+    const pendingStages = stages.filter(stage => ['pending', 'in_progress'].includes(stage.status)).length;
     const batchProductId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
     const specificationIsEffective = Boolean(spec && spec.status === 'approved' && spec.approvedBy && spec.approvedAt &&
       String(spec.productId) === String(batchProductId) &&
@@ -2565,7 +2569,7 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       },
       lifecycle: {
         bmr: { approved: Boolean(batch.bmrApprovedBy && batch.bmrApprovedAt), approvedBy: batch.bmrApprovedBy || null, approvedAt: batch.bmrApprovedAt || null },
-        production: { totalStages: stages.length, completedStages, skippedStages, pendingStages: stages.length - completedStages - skippedStages },
+        production: { totalStages: stages.length, completedStages, skippedStages, pendingStages, failedStages, qcStageStatus: qcStage?.status || 'not_recorded' },
         qc: { status: batch.qcStatus || 'pending', specificationVersion: batch.qcSpecificationVersion || '', mandatoryTestCount: mandatoryTests.length, missingTests, failedTestCount: failedTests },
         qa: { approved: Boolean(batch.qcApprovedByUser && batch.qcApprovedAt), approvedBy: batch.qcApprovedByName || '', approvedAt: batch.qcApprovedAt || null },
         marketRelease: { released: Boolean(batch.releasedBy && batch.releasedAt), releasedBy: batch.releasedByName || '', releasedAt: batch.releasedAt || null },
