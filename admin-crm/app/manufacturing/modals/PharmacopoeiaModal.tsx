@@ -186,7 +186,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 Official Ayurvedic Ingredients Master Monograph Database & Verification Review
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog">
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="close" size={22} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
@@ -196,7 +196,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
             <TouchableOpacity
               onPress={() => setViewTab('all')}
               style={{
-                paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 2,
+                minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 2,
                 borderBottomColor: viewTab === 'all' ? colors.primary : 'transparent'
               }}
             >
@@ -208,7 +208,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
             <TouchableOpacity
               onPress={() => setViewTab('unverified')}
               style={{
-                paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 2,
+                minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 2,
                 borderBottomColor: viewTab === 'unverified' ? colors.warning : 'transparent',
                 flexDirection: 'row', alignItems: 'center', gap: 6
               }}
@@ -241,7 +241,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               </View>
               <TouchableOpacity
                 style={{
-                  backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8,
+                  backgroundColor: colors.primary, minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 8,
                   borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: importingAll ? 0.6 : 1
                 }}
                 disabled={importingAll}
@@ -261,7 +261,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
 
           {/* Search & Filter Toolbar */}
           <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6, flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-            <View style={{ flex: 2, minWidth: 200, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6 }}>
+            <View style={{ flex: 2, minWidth: 200, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 10, paddingVertical: 6, minHeight: 44 }}>
               <Ionicons name="search-outline" size={16} color={colors.text.muted} style={{ marginRight: 6 }} />
               <TextInput
                 style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary, padding: 0 }}
@@ -274,7 +274,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 <ActivityIndicator size="small" color={colors.primary} style={{ marginRight: 6 }} />
               )}
               {search.length > 0 && (
-                <TouchableOpacity onPress={() => setSearch('')}>
+                <TouchableOpacity onPress={() => setSearch('')} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="close-circle" size={15} color={colors.text.muted} />
                 </TouchableOpacity>
               )}
@@ -289,7 +289,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                       key={std}
                       onPress={() => setSelectedStandard(std)}
                       style={{
-                        paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, borderWidth: 1,
+                        minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.md, borderWidth: 1,
                         backgroundColor: active ? colors.primary : colors.bg.secondary,
                         borderColor: active ? colors.primary : colors.border
                       }}
@@ -366,7 +366,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                         {m.verified === false && (
                           <TouchableOpacity
                             style={{
-                              backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 6,
+                              backgroundColor: colors.primary, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6,
                               borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 6,
                               opacity: verifyingId === m._id ? 0.6 : 1
                             }}
@@ -387,7 +387,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                         <TouchableOpacity
                           style={{
                             backgroundColor: colors.success + '15', borderColor: colors.success, borderWidth: 1,
-                            paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, flexDirection: 'row',
+                            minHeight: 44, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.md, flexDirection: 'row',
                             alignItems: 'center', gap: 6, opacity: importingId === m._id ? 0.6 : 1
                           }}
                           disabled={importingId === m._id}
@@ -418,12 +418,12 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                             value={refText}
                             onChangeText={setRefText}
                           />
-                          <TouchableOpacity onPress={() => handleVerify(m)} style={{ backgroundColor: colors.success, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
+                          <TouchableOpacity onPress={() => handleVerify(m)} style={{ minHeight: 44, justifyContent: 'center', backgroundColor: colors.success, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.md }}>
                             <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: '#fff' }}>Save</Text>
                           </TouchableOpacity>
                         </View>
                       ) : (
-                        <TouchableOpacity onPress={() => { setEditingRefId(m._id); setRefText(m.monographRef || ''); }}>
+                        <TouchableOpacity onPress={() => { setEditingRefId(m._id); setRefText(m.monographRef || ''); }} style={{ minHeight: 44, justifyContent: 'center' }}>
                           <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
                             Ref: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{m.monographRef || '(Click to edit ref)'}</Text>
                             <Ionicons name="pencil-outline" size={11} color={colors.primary} style={{ marginLeft: 4 }} />
