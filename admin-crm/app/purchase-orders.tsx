@@ -34,6 +34,7 @@ export default function PurchaseOrdersScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [detailError, setDetailError] = useState('');
   const [selected, setSelected] = useState<PurchaseOrder | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
@@ -58,7 +59,7 @@ export default function PurchaseOrdersScreen() {
     setDetailLoading(true);
     api.getPurchaseOrder(params.poId)
       .then((record: PurchaseOrder) => { if (active) setSelected(record); })
-      .catch((err: any) => { if (active) setError(err?.message || 'Unable to load the selected purchase order.'); })
+      .catch((err: any) => { if (active) setDetailError(err?.message || 'Unable to load the selected purchase order.'); })
       .finally(() => { if (active) setDetailLoading(false); });
     return () => { active = false; };
   }, [canView, params.poId]);
@@ -66,14 +67,14 @@ export default function PurchaseOrdersScreen() {
   const refresh = () => {
     setRefreshing(true); api.clearCache();
     api.getPurchaseOrders(debouncedSearch)
-      .then(result => setItems(Array.isArray(result) ? result : []))
+      .then(result => { setItems(Array.isArray(result) ? result : []); setError(''); })
       .catch((err: any) => setError(err?.message || 'Unable to refresh purchase orders.'))
       .finally(() => setRefreshing(false));
   };
   const openDetail = async (item: PurchaseOrder) => {
-    setSelected(item); setDetailLoading(true);
+    setSelected(item); setDetailError(''); setDetailLoading(true);
     try { setSelected(await api.getPurchaseOrder(item._id)); }
-    catch (err: any) { setError(err?.message || 'Unable to load purchase order details.'); }
+    catch (err: any) { setDetailError(err?.message || 'Unable to load purchase order details.'); }
     finally { setDetailLoading(false); }
   };
 
@@ -85,7 +86,7 @@ export default function PurchaseOrdersScreen() {
       <ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />
       {items.length === 100 ? <Text style={styles.meta}>Showing the first 100 matching records. Refine the search to narrow the result set.</Text> : null}
       {error ? <WorkspaceError message={error} onRetry={refresh} /> : null}
-      {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
+      {loading && items.length === 0 ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
         <ScrollView contentContainerStyle={styles.list} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
           {!error && items.length === 0 ? <EmptyState title="No purchase orders found" message={search.trim() ? 'Try another PO number or supplier name.' : 'Purchase orders will appear here when available.'} /> :
             items.map(item => (
@@ -108,7 +109,8 @@ export default function PurchaseOrdersScreen() {
         </ScrollView>
       )}
       <AppModal visible={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.poNo || 'Purchase order'} subtitle={selected?.vendorName || 'Supplier not recorded'} size="lg" scrollable={false}>
-            {detailLoading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.lg }} /> : (
+            {detailError ? <WorkspaceError message={detailError} onRetry={() => selected && openDetail(selected)} /> : null}
+            {detailLoading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.lg }} /> : !detailError ? (
               <ScrollView contentContainerStyle={styles.detailBody}>
                 <View style={styles.detailMeta}>
                   <View><Text style={styles.metaLabel}>Status</Text><StatusPill label={selected?.status || '—'} /></View>
