@@ -18,6 +18,7 @@ jest.mock('../middleware/idempotency', () => (_req, _res, next) => next());
 const toUser = jest.fn();
 
 const Task = require('../models/Task');
+const Notification = require('../models/Notification');
 const Contact = require('../models/Contact');
 const Lead = require('../models/Lead');
 const Firm = require('../models/Firm');
