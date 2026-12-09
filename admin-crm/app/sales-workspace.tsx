@@ -296,7 +296,6 @@ export default function SalesWorkspace() {
     if (!challanId || viewChallanRequestRef.current === challanId) return;
     viewChallanRequestRef.current = challanId;
     setTab('challans');
-    if (challans.some(row => String(row._id) === challanId)) return;
     let active = true;
     request(`/challans/${encodeURIComponent(challanId)}`).then((challan: any) => {
       if (active && challan?._id) setChallans(current => [challan, ...current.filter(row => String(row._id) !== challanId)]);
@@ -304,7 +303,7 @@ export default function SalesWorkspace() {
       if (active) showToast('The linked challan could not be loaded. Check your access or refresh the workspace.', 'warning');
     });
     return () => { active = false; };
-  }, [params.viewChallanId, challans]);
+  }, [params.viewChallanId]);
   useEffect(() => {
     const orderId = String(params.orderId || '');
     if (!orderId || !orders.length || autoFulfillOrderRef.current === orderId) return;
