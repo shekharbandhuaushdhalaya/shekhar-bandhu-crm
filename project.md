@@ -422,3 +422,10 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Sales CRM now records separate load errors for complaints, samples, targets, users and commission data. Initial failures with no list data show the shared retry state; a successful resource response clears only that resource's error.
 - Previously loaded records remain visible when refreshes fail. Complaint/sample paging and filters, target-period selection, commission calculations and create/resolve/delete/status actions were not intentionally changed.
 - This is a source-level UI recovery migration. Focused tests, role checks, responsive/accessibility review and exact-head CI remain outstanding.
+
+
+## UI minimalisation — doctor directory
+
+- Doctor directory fetch failures now use the shared workspace error/retry state. If a later page or refresh fails, loaded records remain visible alongside the error.
+- Empty results distinguish a genuinely empty directory from search/category filters with no matches and provide a clear-filters action.
+- Classification, birthday/event, doctor nomination and approval flows were left unchanged. This pass does not complete the other doctor workspace tabs; tests, role checks, responsive/accessibility review and exact-head CI remain outstanding.
