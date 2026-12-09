@@ -362,3 +362,10 @@ The first commit establishes the roadmap and acceptance gates. No UI screen migr
 - The empty state distinguishes an empty pipeline from a search with no matches. The create-first-lead action remains permission-gated by `contact:create`; the populated pipeline retains its retry action through `WorkspaceButton`.
 - Existing pipeline stages, summary calculations, search, pagination, lead movement, detail navigation and API behaviour are unchanged.
 - Responsive/device and assistive-technology acceptance remains open. The current branch's backend CI has a separate failing doctor-greeting scheduler test and is not green.
+
+### UI Minimalisation — Sales list state consistency (2026-12-09)
+
+- Orders and Quotations now use the shared `WorkspaceButton` for retry actions rather than bespoke text links.
+- Quotations distinguish no matching search results from an empty quotation list and offer a clear-search action. Creating the first quotation remains permission-gated by `quotation:create`.
+- Existing DataTable loading, refresh, pagination, filters, record selection, quotation GST/print calculations, API contracts and order workflows are unchanged.
+- Responsive/device and assistive-technology acceptance remains open pending the normal verification suite.
