@@ -64,3 +64,9 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Empty-state lead creation remains gated by `contact:create`; populated-list retry uses `WorkspaceButton`.
 - [ ] Verify keyboard/screen-reader behaviour and responsive pipeline layout on desktop, tablet and mobile.
 - [ ] Run exact-head UI-conformance, frontend tests/typecheck/build and required backend/security workflows.
+
+### Sales list state consistency — 2026-12-09
+- [x] Orders retry action uses `WorkspaceButton`; existing table loading, refresh, pagination and status filters are retained.
+- [x] Quotations retry action uses `WorkspaceButton`; empty search results are distinct and clearable; create action remains permission-gated.
+- [ ] Verify screen-reader announcements and responsive list layouts on desktop, tablet and mobile.
+- [ ] Run exact-head UI-conformance, frontend tests/typecheck/build and required backend/security workflows.
