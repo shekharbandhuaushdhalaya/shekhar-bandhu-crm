@@ -341,3 +341,17 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - BMR Report, CoA, Launch Batch and Stock Trace modal close controls now expose 44px minimum hit areas with existing accessible names.
 - No changes to BMR generation/printing, CoA evidence, batch launch validation, stock genealogy calculations or traceability content.
 - Batch launch, BMR/CoA and stock trace workflows remain subject to focused regression and role/quality-owner review.
+
+
+## Batch 18 — Close remaining uncovered screen files and shared dialogs
+
+- Manufacturing Units tab confirmed to use shared typography, themed manufacturing cards and WorkspaceButton; no extra screen-local patch was needed.
+- Production Scheduler BMR action now has a 44px minimum hit area.
+- Batch Lifecycle Cockpit remains a read-only AppModal evidence snapshot; its shared modal chrome is now covered by the 44px close/footer update.
+- Raw-material Confirm Delete footer actions now have 44px minimum hit areas and wrap on narrow widths; stock-positive deletion block and delete confirmation callbacks remain unchanged.
+- Manufacturing Unit form uses the shared AppModal footer and shared 44px manufacturing inputs; the shared modal close/footer controls are now 44px.
+- Product Detail inherits the refreshed product edit/delete control styles and shared AppModal controls.
+- Product Add/Edit form close, packaging-row removal and Back/Next/Save actions now have 44px minimum hit areas; existing shared form input and product catalogue styles remain in place.
+- Shared AppModal close controls and footer buttons are now 44px minimum; footer/action groups wrap to accommodate narrow layouts. This also covers multiple dialogs that were already using AppModal.
+- Public batch/pack verification route files are intentionally thin route wrappers; their underlying public verification screens were refreshed in Batch 12.
+- No intentional changes to production scheduling, BMR, batch lifecycle evidence, stock deletion safeguards, manufacturing unit fields, product pricing/variants/BOM or public token verification behaviour.
