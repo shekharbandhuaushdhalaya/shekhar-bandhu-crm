@@ -29,6 +29,8 @@ const RetentionSample = require('../../models/RetentionSample');
 const DeviationCapa = require('../../models/DeviationCapa');
 const Recall = require('../../models/Recall');
 const Challan = require('../../models/Challan');
+const Dispatch = require('../../models/Dispatch');
+const Invoice = require('../../models/Invoice');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
 const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDeviationReleaseGate');
 
@@ -2458,7 +2460,7 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       .lean();
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
 
-    const [spec, clearances, dispensing, retentionSamples, deviations, recalls, stockRows, challans] = await Promise.all([
+    const [spec, clearances, dispensing, retentionSamples, deviations, recalls, stockRows, challans, dispatches, invoices] = await Promise.all([
       batch.qcSpecificationId ? require('../../models/ProductQualitySpecification').findById(batch.qcSpecificationId).lean() : Promise.resolve(null),
       LineClearance.find({ batchId: batch._id }).limit(10).lean(),
       MaterialDispensing.find({ batchId: batch._id }).sort({ stageIndex: 1, dispensedAt: 1 }).limit(100).lean(),
@@ -2468,6 +2470,12 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       InventoryEntry.find({ productionBatchId: batch._id }).select('warehouseId warehouseName qtyBoxes qcStatus marketReleased marketReleasedAt expiryDate batchNo').limit(100).lean(),
       Challan.find({ $or: [{ productionBatchId: batch._id }, { 'items.batchNo': batch.batchNo }] })
         .select('challanNo challanType status inventoryPostingStatus date partyName destinationWarehouseName')
+        .sort({ date: -1 }).limit(100).lean(),
+      Dispatch.find({ 'items.batchNo': batch.batchNo })
+        .select('dispatchNo invoiceNo challanNo customerName dispatchDate status deliveredAt totalBoxes')
+        .sort({ dispatchDate: -1 }).limit(100).lean(),
+      Invoice.find({ type: 'sale', isFinalized: true, 'items.batchNo': batch.batchNo })
+        .select('invoiceNo date customerName amount status')
         .sort({ date: -1 }).limit(100).lean()
     ]);
 
@@ -2559,7 +2567,9 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
         consumedMaterialLots: (batch.ingredientsConsumed || []).length,
         reservedMaterialLots: (batch.ingredientsReserved || []).length,
         finishedStock: stock,
-        dispatchDocuments: (challans || []).map(item => ({ id: item._id, challanNo: item.challanNo, type: item.challanType, status: item.status, inventoryPostingStatus: item.inventoryPostingStatus, date: item.date || null, destination: item.destinationWarehouseName || '', partyName: item.partyName || '' }))
+        dispatchDocuments: (challans || []).map(item => ({ id: item._id, challanNo: item.challanNo, type: item.challanType, status: item.status, inventoryPostingStatus: item.inventoryPostingStatus, date: item.date || null, destination: item.destinationWarehouseName || '', partyName: item.partyName || '' })),
+        physicalDispatches: (dispatches || []).map(item => ({ id: item._id, dispatchNo: item.dispatchNo, challanNo: item.challanNo || '', invoiceNo: item.invoiceNo || '', customerName: item.customerName || '', status: item.status, dispatchDate: item.dispatchDate || null, deliveredAt: item.deliveredAt || null, totalBoxes: item.totalBoxes || 0 })),
+        saleInvoices: (invoices || []).map(item => ({ id: item._id, invoiceNo: item.invoiceNo, date: item.date || null, customerName: item.customerName || '', amount: item.amount || 0, status: item.status || '' }))
       },
       releaseReadiness: { assessment: 'EVIDENCE_SNAPSHOT_ONLY', blockers, authoritativeDecision: 'This read-only snapshot does not authorise release. The controlled market-release endpoint revalidates all evidence transactionally.' }
     });
