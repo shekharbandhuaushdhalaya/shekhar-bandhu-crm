@@ -1,3 +1,8 @@
+## 2026-12-09 — Supplier procurement timeline
+
+- Added a read-only vendor activity endpoint for purchase orders, goods receipts and supplier returns.
+- Added a procurement timeline to vendor details and regression tests for source scoping and chronology.
+
 ## 2026-12-09 — MR and inventory activity timelines
 
 - Added an MR My Day timeline for visits, collection commitments and active sales orders, with explicit distinction between commitments and posted payments.
