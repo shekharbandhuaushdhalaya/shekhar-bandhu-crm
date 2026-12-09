@@ -2,7 +2,7 @@ const Task = require('../models/Task');
 const Notification = require('../models/Notification');
 const Firm = require('../models/Firm');
 const UserFirm = require('../models/UserFirm');
-const { getRolePermissions } = require('../middleware/authorize');
+const RolePermission = require('../models/RolePermission');
 const { hasPermission } = require('./permissions');
 const { runWithTenant } = require('./tenantContext');
 const { resolveTaskOverduePolicy } = require('../services/taskOverduePolicy');
@@ -15,8 +15,11 @@ async function hasActiveFirmMembership(userId, firmId) {
   if (!userId || !firmId) return false;
   const membership = await UserFirm.findOne({ userId, firmId, active: true }).select('role').lean();
   if (!membership?.role) return false;
-  const permissions = await getRolePermissions(membership.role, firmId);
-  return hasPermission(permissions, 'task:view');
+  // Read the current firm role policy directly; the HTTP authorization cache is
+  // intentionally bypassed so a revoked task:view permission takes effect on
+  // the next scheduled delivery attempt.
+  const effective = await runWithTenant({ firmId }, () => RolePermission.getEffectivePermissions(membership.role));
+  return hasPermission(effective.permissions || [], 'task:view');
 }
 
 async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
