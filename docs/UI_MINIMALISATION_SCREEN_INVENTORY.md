@@ -162,3 +162,12 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Existing loaded records remain visible after pagination failures; successful page loads clear only the corresponding error.
 - Empty states are suppressed when the initial list request failed. QC specification authoring/approval, inspection recording, independent disposition, quarantine eligibility and permission checks were not intentionally changed.
 - Incoming QC regression coverage, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
+
+
+## Purchase Orders — list and detail recovery
+
+- Refresh/search loading retains previously loaded purchase-order rows instead of replacing the workspace with a blocking spinner.
+- List errors and purchase-order detail errors are tracked separately; detail failures show retry feedback within the detail modal and do not overwrite list state.
+- Failed refreshes preserve the last successful list. Successful list refresh clears its error.
+- Purchase orders remain read-only; approval, receipt, supplier, pricing and procurement business logic were not intentionally changed.
+- Purchase-order regression tests, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
