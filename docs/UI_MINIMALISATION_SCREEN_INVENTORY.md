@@ -103,3 +103,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - The doctor directory now uses the shared workspace error/retry state for failed directory loads, including later-page failures; already loaded doctor records remain visible.
 - Empty results distinguish an empty directory from search/category filters with no matches, with a clear-filters action for the latter.
 - Existing doctor records, search/category filters, pagination, classification, events, nomination approvals and permission gates are unchanged. The other doctor workspace tabs still require focused recovery-state review.
+
+
+## Doctor workspace tabs — recovery states
+
+- Classification matrix, birthday/events, approval inbox and personal nomination tabs now retain resource-specific load errors and expose the shared WorkspaceError retry action.
+- Successful reloads clear only the corresponding tab error; failed refreshes do not clear already loaded records.
+- Classification and event tabs distinguish an empty result from a failed request. Approval and nomination actions, hierarchy routing, duplicate review, permissions and API contracts are unchanged.
+- Exact-head typecheck, focused doctor workflow tests, role/device/accessibility review and CI remain outstanding.
