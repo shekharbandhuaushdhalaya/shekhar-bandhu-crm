@@ -1,3 +1,11 @@
+## 2026-12-09 — Phase 4: versioned overdue-task escalation
+
+- Added a versioned default reminder policy: immediate overdue alert to the assignee and a single escalation after 72 hours to the assigning user.
+- Persisted reminder/escalation timestamps and policy versions; made both stages firm-scoped and idempotent across overlapping scheduler runs.
+- Reset reminder state on task reschedule, reassignment and reopening, with dedupe keys scoped to the assignment and due-date generation.
+- Added integration coverage for concurrent reminder creation, completed-task suppression and the 72-hour escalation.
+- Configurable policy ownership and other reminder domains remain open.
+
 ## 2026-12-09 — Phase 4: metric governance, wider search and reminder reliability
 
 - Corrected demand forecasting to use only the three completed UTC calendar months; exposed window bounds and no-history/limited-history coverage states.
