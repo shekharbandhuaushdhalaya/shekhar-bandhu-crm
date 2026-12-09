@@ -244,8 +244,7 @@ router.post('/ask', authenticateToken, authorize('analytics:query'), async (req,
       }));
       aggregateContext = {
         category: 'customer_outstanding_ledger',
-        recordCount: dataContext.length,
-        totalOutstandingLedgerBalance: Number(dataContext.reduce((sum, row) => sum + row.outstandingLedgerBalance, 0).toFixed(2))
+        returnedRecordCount: dataContext.length
       };
     } else if (isManufacturingQuery) {
       const canViewManufacturing = await checkUserPermission(req.user, 'manufacturing:view') ||
@@ -273,8 +272,8 @@ router.post('/ask', authenticateToken, authorize('analytics:query'), async (req,
       const validYieldRows = dataContext.filter(row => row.yieldPct !== null);
       aggregateContext = {
         category: 'completed_manufacturing_batches',
-        recordCount: dataContext.length,
-        weightedYieldPct: validYieldRows.length
+        returnedRecordCount: dataContext.length,
+        latest20BatchesWeightedYieldPct: validYieldRows.length
           ? Math.round((validYieldRows.reduce((sum, row) => sum + row.actualYieldQty, 0) /
               validYieldRows.reduce((sum, row) => sum + row.plannedQty, 0)) * 1000) / 10
           : null
@@ -296,8 +295,8 @@ router.post('/ask', authenticateToken, authorize('analytics:query'), async (req,
       }));
       aggregateContext = {
         category: 'inventory_on_hand',
-        recordCount: dataContext.length,
-        returnedBoxes: Number(dataContext.reduce((sum, row) => sum + row.boxes, 0).toFixed(2)),
+        returnedRecordCount: dataContext.length,
+        returnedItemBoxes: Number(dataContext.reduce((sum, row) => sum + row.boxes, 0).toFixed(2)),
         unit: 'boxes'
       };
     }
