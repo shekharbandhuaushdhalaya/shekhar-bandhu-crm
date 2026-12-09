@@ -1,3 +1,9 @@
+## 2026-12-09 — Phase 2 Customer 360 fulfillment timeline
+
+- Extended Customer 360 activity history with linked sales challans, invoices and dispatches from the existing read-only order enrichment response.
+- Preserved source event dates and invoice amounts in the backend response; timeline events are deduplicated and date-sorted.
+- Added regression coverage for linked fulfillment records and their timeline fields.
+
 ## 2026-12-08 — Phase 2 Unified Business Workspaces
 
 - Expanded customer details into a permission-aware 360 view with orders, the existing posted party ledger, customer-filtered sales returns and a recent activity timeline. Ledger access remains read-only and honours server-side cash visibility.
