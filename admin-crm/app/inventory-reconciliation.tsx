@@ -148,7 +148,7 @@ export default function InventoryReconciliationScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.md },
+  content: { padding: Spacing.md, gap: Spacing.md },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   statusTitle: { ...Typography.h3, color: colors.text.primary },
