@@ -317,3 +317,12 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Validate manufacturing tabs at desktop/tablet/mobile widths and with keyboard/screen reader.
 - [ ] Quality-owner review and focused regression for batch lifecycle, stage actions, raw-material allocation/consumption, BMR, QC sign-off, independent QA release, QR issuance and genealogy.
 - [ ] Run exact-head frontend/backend tests, UI conformance, web build, security scans and CodeQL after the programme stabilises.
+
+
+### Batch 11 — Manufacturing production and material controls — 2026-12-09
+- [x] Production batch trace, stage, expand, document and lifecycle action hit areas enlarged without changing callbacks or workflow conditions.
+- [x] Raw-material unit/status filters, clear-search, edit, ledger and delete controls aligned to 44px minimum targets.
+- [x] Manufacturing section/action rows wrap at narrower widths.
+- [x] No intentional changes to batch lifecycle, stage progression, QC/QA, stock consumption or material eligibility.
+- [ ] Verify manufacturing action states with production, QA and inventory role accounts; confirm all guarded actions remain correctly enabled/disabled.
+- [ ] Run focused manufacturing tests and final-head frontend/backend/security CI; complete responsive and keyboard/screen-reader review.
