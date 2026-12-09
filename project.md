@@ -230,3 +230,18 @@ Reviewed the existing payment-allocation, credit/debit-note, party-balance, rece
 - The hourly scheduler resolves the policy inside each firm's tenant context. Firms can disable reminders or configure the escalation window; escalation remains notification-only and targets the assigning user. Task markers retain the resolved policy version.
 - Added route and scheduler regression coverage for policy validation, firm ownership, disabled reminders and custom escalation timing.
 - Remaining policy work: additional reminder domains, effective dates, quiet hours, recipient scopes/escalation ladders, delivery acknowledgement states and maker-checker controls. Phase 4 remains open pending broader integration coverage, finance-approved KPI reconciliation, approval API availability and operational acceptance.
+
+
+## Phase 4 — latest engineering progress (2026-12-09)
+
+**Active delivery:** PR [#146](https://github.com/shekharbandhuaushdhalaya/shekhar-bandhu-crm/pull/146), branch `project/production-readiness`. This PR remains open and unmerged; do not treat it as released to `main`.
+
+- Global Search is bounded to a 100-character query and 20 results per category. Seven legacy search categories now request page 1 with a 20-record server-side limit; the client also caps legacy array responses. Batch, GRN, dispatch, sales-return, audit and purchase-order search retain their own bounded pagination and permission-gated source APIs.
+- Overdue-task reminder and escalation delivery now re-check the intended recipient's active firm membership and current firm-scoped `task:view` permission. The role permission is read fresh at delivery rather than from the HTTP authorization cache. Recipients without current access are skipped without consuming the reminder/escalation marker, allowing safe retry if access is restored.
+- Added regression coverage for active/inactive/missing firm membership and restricted task-view roles, alongside existing overlap, tenant isolation, policy and escalation tests.
+- The full source-of-truth audit continues to block publication of net-sales-after-returns, currency-specific collections, consolidated receivables, inventory valuation and saleable/QC-stock KPIs until finance/operations reconcile source records and approve calculation semantics. Payment records still have no explicit currency field.
+- Approval-record search remains deferred because Approval Centre is a navigation hub and there is no verified canonical record-level API/permission contract. Do not infer or bypass approval records.
+- Broader reminder domains, effective periods/quiet hours, provider delivery/read/acknowledgement lifecycle, retries/dead-letter recovery, cross-firm/role UI integration, query-plan/large-firm performance evidence and staging owner acceptance remain open.
+- Phase 4 acceptance remains **in progress**. Exact-head CI/security verification is required after the current changes; staging and business-owner acceptance cannot be inferred from CI.
+
+See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level status and `docs/METRIC_DICTIONARY.md` for currently governed KPI definitions.
