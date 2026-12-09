@@ -1556,12 +1556,13 @@ class ApiClient {
   }
 
   // --- Batch Production ---
-  async getBatchProductions(page?: number, limit?: number): Promise<any> {
+  async getBatchProductions(page?: number, limit?: number, search?: string): Promise<any> {
     const params = new URLSearchParams();
     if (page !== undefined && limit !== undefined) {
       params.append('limit', limit.toString());
       params.append('skip', ((page - 1) * limit).toString());
     }
+    if (search?.trim()) params.append('search', search.trim());
     const qs = params.toString();
     const url = qs ? `${API_BASE}/batch-productions?${qs}` : `${API_BASE}/batch-productions`;
     const res = await this.request(url);
