@@ -317,3 +317,7 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 - Additional incoming QC, BMR and compliance queue counts are intentionally not fabricated until their exact actionable record scopes and reviewer authority can be modelled safely.
 - Role-specific web/mobile UAT, small-screen acceptance, large-list/performance checks and real operator workflow sign-off remain required before Phase 2 is declared complete.
 - The latest CodeQL, backend lint/Jest and frontend typecheck/unit-test/web-build jobs passed. Backend dependency audit still fails on existing critical/moderate transitive vulnerabilities; major-version dependency upgrades require a separate compatibility-tested change.
+
+### Phase 3 — lifecycle cockpit permission isolation (2026-12-09)
+
+The connected batch cockpit now resolves the current firm's effective role permissions and conditionally queries challan, dispatch and finalized invoice sources only when the caller has the matching view permission. This prevents `manufacturing:view` from implicitly granting commercial/customer visibility. No source record is mutated and the cockpit remains an evidence snapshot, not a release authority. Focused regression coverage and required CI on the resulting commit are still pending; this change is not yet accepted as verified.
