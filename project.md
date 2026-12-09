@@ -212,7 +212,7 @@ Regression coverage for this boundary is in server/__tests__/batchRecallReleaseR
 - Phase 4 remains in progress. Purchase-order/approval/audit search, reconciled returns/collections/receivables/valuation/QC/released-stock metrics, configurable reminder policy ownership and cross-firm/role automation tests remain open.
 
 
-- Added Global Search purchase-order results for `vendor:view` users and a dedicated read-only Purchase Orders workspace. The procurement API caps list/search responses, validates exact PO identifiers and returns details under the existing tenant/permission boundary. Audit event search is also permission-gated and deep-links into the audit workspace. A unified approval-record search remains deferred until the Approval Centre has a canonical record-level API.
+- Added Global Search purchase-order results for `vendor:view` users and a dedicated read-only Purchase Orders workspace. The procurement API caps list/search responses, validates exact PO identifiers and returns details under the existing tenant/permission boundary. Audit event search is also permission-gated and deep-links into the audit workspace. A unified approval-record search remains deferred; the Approval Centre now has a read-only record-level queue (see Phase 4 — Approval Centre record queue), but source permission and tenant boundaries for search are not yet verified.
 
 
 ## Phase 4 KPI source-of-truth audit — 2026-12-09
@@ -240,7 +240,7 @@ Reviewed the existing payment-allocation, credit/debit-note, party-balance, rece
 - Overdue-task reminder and escalation delivery now re-check the intended recipient's active firm membership and current firm-scoped `task:view` permission. The role permission is read fresh at delivery rather than from the HTTP authorization cache. Recipients without current access are skipped without consuming the reminder/escalation marker, allowing safe retry if access is restored.
 - Added regression coverage for active/inactive/missing firm membership and restricted task-view roles, alongside existing overlap, tenant isolation, policy and escalation tests.
 - The full source-of-truth audit continues to block publication of net-sales-after-returns, currency-specific collections, consolidated receivables, inventory valuation and saleable/QC-stock KPIs until finance/operations reconcile source records and approve calculation semantics. Payment records still have no explicit currency field.
-- Approval-record search remains deferred because Approval Centre is a navigation hub and there is no verified canonical record-level API/permission contract. Do not infer or bypass approval records.
+- Approval-record search remains deferred: the record queue exists, but a search contract per source (permissions, snippets, counts) has not been verified. Do not infer or bypass approval records.
 - Broader reminder domains, effective periods/quiet hours, provider delivery/read/acknowledgement lifecycle, retries/dead-letter recovery, cross-firm/role UI integration, query-plan/large-firm performance evidence and staging owner acceptance remain open.
 - Phase 4 acceptance remains **in progress**. Exact-head CI/security verification is required after the current changes; staging and business-owner acceptance cannot be inferred from CI.
 
@@ -306,3 +306,10 @@ See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level stat
 ## Phase 4 increment — audit search permission regression (2026-12-09)
 
 - Added an integration regression using the real authorization middleware to prove that audit search returns 403 for a firm role without `audit:view`, while the existing tenant-isolation tests continue to verify firm boundaries.
+
+## Phase 4 — Approval Centre record queue (2026-12-09)
+- Added read-only `GET /api/workspace/approvals` (`server/services/approvalQueueService.js`). It lists pending purchase requisitions, purchase orders, sales orders, product and incoming-material quality specifications and supplier returns, gated by each source's existing permission, scoped to the firm, bounded (default 10, maximum 25 per source) and reporting truncation and partial sources.
+- Records created by the requesting user carry `canDecide: false` and no actions. Decisions are sent by the admin screen to the existing domain endpoints with an Idempotency-Key; the queue holds no approval state of its own, so authority checks, maker-checker, atomic transitions and audit logging stay in the domain modules.
+- Not covered: stock transfers (approve has no maker-checker), doctor onboarding, MR expenses, goods receipts, sales returns and bank verification (count-and-link only). Stale-record handling relies on each domain endpoint's 409 and is not verified against a database outside CI.
+- Fixed a flaky CI test (`doctorGreetingsScheduler`, firm-isolation case) that assumed firm iteration order.
+- CI on head `bdc2e9b82f62983250723498548773f4e4ef2931` (2026-12-09): Project quality, CodeQL and Dependency/secret security all passed for both push and pull_request (run ids 48345860502, 48345860547, 48345860660, 48345883918, 48345884091, 48345883932). PR #146 reported mergeable/clean. This is engineering verification only; it does not replace the open operational and business sign-offs.
