@@ -200,3 +200,14 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Dashboard now uses a wider responsive desktop content canvas, reduced vertical section spacing, contained quick actions and consistent analytics chart surfaces.
 - Dashboard data, KPI values, financial periods, chart data, navigation destinations, permission checks, manufacturing/MR/marketing tabs and refresh behaviour were not intentionally changed.
 - Theme/device visual review, UI conformance, frontend typecheck/build, dashboard regression tests and exact-head CI remain pending.
+
+
+## CRM and commercial workspace visual pass
+
+- Updated Sales Workspace responsive content width and compacted the content canvas spacing.
+- Refined Leads board summary/deal card surfaces; no intentional change to pipeline stage transitions, lead ownership or contact permissions.
+- Expanded Contacts content width and tightened the search container spacing.
+- Tightened Doctors header/control vertical rhythm.
+- Standardised Campaign statistics and cards with the shared modern radius and bordered surface treatment.
+- Orders and Quotations inherit the modern global palette/radius system; their tables, filters, pagination, detail and action logic were not intentionally changed.
+- CRM role variants, lifecycle actions, search/filter/pagination, tests, UI conformance, typecheck/build and exact-head CI remain to be verified.
