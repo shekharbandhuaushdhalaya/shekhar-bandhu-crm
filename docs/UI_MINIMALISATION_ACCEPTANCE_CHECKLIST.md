@@ -13,6 +13,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Theme tokens cover backgrounds, surfaces, borders, text, semantic states and focus.
 - [ ] Typography and spacing scales are consistently used.
 - [ ] Shared buttons, inputs, form fields, tabs, tables, dialogs, status pills and toasts are used.
+- [x] MetricTile surfaces use a quieter theme surface with no decorative border; content, values, drilldowns and loading state are unchanged.
 - [x] Shared primary actions are adopted in ListToolbar, EmptyState, dashboard recovery actions and Pack Serialisation actions.
 - [ ] Loading, empty, error and retry states are consistent.
 - [x] EmptyState actions use the shared WorkspaceButton.
@@ -26,6 +27,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Active state, keyboard operation and accessible names are verified.
 
 ## Dashboard and workspaces
+- [x] Dashboard recovery actions use the shared button primitive; primary KPIs remain permission-gated and retain existing drilldowns.
 - [ ] Dashboard prioritises actionable information without losing data or drilldowns.
 - [ ] KPI currency, permission and source-of-truth rules remain unchanged.
 - [ ] Search, filters, toolbars, tables, row actions and pagination are consistent.
