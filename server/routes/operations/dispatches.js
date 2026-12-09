@@ -58,6 +58,12 @@ async function hydrateDispatchSource(challanId) {
 
 router.get('/', authorize('dispatch:view'), async (req, res) => {
   try {
+    // Express 5's simple query parser preserves bracket/operator syntax in the key
+    // (for example, `search[$ne]`) instead of producing an object-valued `search`.
+    // Reject those keys explicitly so malformed search input cannot be ignored.
+    if (Object.keys(req.query || {}).some(key => /[.$\[\]]/.test(key))) {
+      return res.status(400).json({ error: 'Unsupported query parameter syntax', code: 'INVALID_DISPATCH_QUERY' });
+    }
     const { status, search, from, to } = req.query;
     const event = typeof req.query.event === 'string' ? req.query.event : 'dispatch';
     if (req.query.search !== undefined && (typeof req.query.search !== 'string' || req.query.search.length > 100)) {
