@@ -212,6 +212,7 @@ test('MR My Day separates posted receipts from collection promises and links exa
   assert.match(route, /MrAssignment\.find/);
   assert.match(route, /Doctor\.find\(\{_id:\{\$in:assignedDoctorIds\},isActive:true,approvalStatus:'approved'\}\)/);
   assert.match(route, /Payment\.find\(paymentFilter\)/);
+  assert.match(route, /hasPermission\(rolePermissions,'payment:view'\)/);
   assert.match(route, /paymentFilter\.mode='regular'/);
   assert.match(route, /postedCollections,totalPostedCollectionAmount/);
   assert.match(screen, /label="Posted collections"/);
