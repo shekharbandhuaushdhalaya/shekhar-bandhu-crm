@@ -137,8 +137,8 @@ router.get('/recent-movements', authorize('inventory:view'), async (req, res) =>
     }
     const limit = Math.min(50, Number(limitValue));
     const filter = {};
-    if (warehouseId) filter.warehouseId = warehouseId;
-    if (productId) filter.productId = productId;
+    if (warehouseId) filter.warehouseId = { $eq: warehouseId };
+    if (productId) filter.productId = { $eq: productId };
     const [items, total] = await Promise.all([
       StockLedger.find(filter).sort({ createdAt: -1 }).limit(limit)
         .populate('productId', 'productType size colour shape').lean(),
