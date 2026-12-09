@@ -60,6 +60,9 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
   try {
     const { status, search, from, to } = req.query;
     const event = typeof req.query.event === 'string' ? req.query.event : 'dispatch';
+    if (req.query.search !== undefined && (typeof req.query.search !== 'string' || req.query.search.length > 100)) {
+      return res.status(400).json({ error: 'Search must be plain text of at most 100 characters', code: 'INVALID_DISPATCH_SEARCH' });
+    }
     if (!['dispatch', 'delivery', 'recorded'].includes(event)) {
       return res.status(400).json({ error: 'event must be dispatch, delivery or recorded', code: 'INVALID_DISPATCH_EVENT' });
     }
