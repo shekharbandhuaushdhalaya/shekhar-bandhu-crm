@@ -11,7 +11,8 @@ const Payment=require('../../models/Payment');
 const FocusProduct=require('../../models/FocusProduct');
 const CompetitorObservation=require('../../models/CompetitorObservation');
 const Product=require('../../models/Product');
-const { authorize }=require('../../middleware/authorize');
+const { authorize, getRolePermissions }=require('../../middleware/authorize');
+const { hasPermission }=require('../../utils/permissions');
 const idempotency=require('../../middleware/idempotency');
 const router=express.Router();
 const money=n=>Number(Number(n||0).toFixed(2));
@@ -40,7 +41,9 @@ router.get('/:mrId/my-day', authorize('mr:view'), async(req,res)=>{
   const assignedCustomerIds=[...new Set(linkedDoctors.map(d=>d.linkedCustomerId).filter(Boolean).map(String))];
   const paymentFilter={partyType:'Customer',partyId:{$in:assignedCustomerIds},type:'receive',status:'active',date:{$gte:today,$lte:end}};
   if(!req.user||!req.user.canAccessCash) paymentFilter.mode='regular';
-  const postedCollections=assignedCustomerIds.length
+  const rolePermissions=await getRolePermissions(req.user?.firmRole||req.user?.role,req.user?.firmId);
+  const canViewPayments=rolePermissions.includes('*')||hasPermission(rolePermissions,'payment:view');
+  const postedCollections=canViewPayments&&assignedCustomerIds.length
    ? await Payment.find(paymentFilter).select('_id partyId partyName amount date referenceNo paymentMethod mode').sort({date:-1,createdAt:-1}).limit(50).lean()
    : [];
   const completed=visits.filter(v=>v.status==='checked_out').length;
