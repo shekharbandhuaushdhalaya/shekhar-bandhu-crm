@@ -157,3 +157,13 @@ test('customer timeline order links open a read-only exact-order highlight witho
   assert.match(sales, /String\(params\.viewOrderId \|\| ''\) === String\(order\._id\)/);
   assert.match(sales, /const orderId = String\(params\.orderId \|\| ''\)/);
 });
+
+
+test('customer timeline challan links open and highlight the exact read-only challan record', () => {
+  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const sales = fs.readFileSync(path.join(__dirname, '../app/sales-workspace.tsx'), 'utf8');
+  assert.match(customers, /tab=challans&viewChallanId=\$\{encodeURIComponent\(challan\._id\)\}/);
+  assert.match(sales, /viewChallanId\?: string/);
+  assert.match(sales, /request\(`\\/challans\\/\$\{encodeURIComponent\(challanId\)\}`\)/);
+  assert.match(sales, /String\(params\.viewChallanId \|\| ''\) === String\(ch\._id\)/);
+});
