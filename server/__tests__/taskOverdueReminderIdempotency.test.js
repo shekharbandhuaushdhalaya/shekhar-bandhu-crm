@@ -124,8 +124,8 @@ describe('overdue task reminder idempotency', () => {
 
     const { runWithTenant } = require('../utils/tenantContext');
     const [firmANotifications, firmBNotifications] = await Promise.all([
-      runWithTenant({ firmId: firmA._id }, () => Notification.find({}).lean()),
-      runWithTenant({ firmId: firmB._id }, () => Notification.find({}).lean())
+      runWithTenant({ firmId: firmA._id }, async () => await Notification.find({}).lean()),
+      runWithTenant({ firmId: firmB._id }, async () => await Notification.find({}).lean())
     ]);
 
     expect(firmANotifications).toHaveLength(2);
@@ -136,8 +136,8 @@ describe('overdue task reminder idempotency', () => {
     expect(firmBNotifications.some(item => String(item.userId) === String(assigneeA) || String(item.userId) === String(assignerA))).toBe(false);
 
     const [refreshedA, refreshedB] = await Promise.all([
-      runWithTenant({ firmId: firmA._id }, () => Task.findById(taskA._id).lean()),
-      runWithTenant({ firmId: firmB._id }, () => Task.findById(taskB._id).lean())
+      runWithTenant({ firmId: firmA._id }, async () => await Task.findById(taskA._id).lean()),
+      runWithTenant({ firmId: firmB._id }, async () => await Task.findById(taskB._id).lean())
     ]);
     expect(refreshedA.overdueEscalatedAt).toBeInstanceOf(Date);
     expect(refreshedB.overdueEscalatedAt).toBeInstanceOf(Date);
