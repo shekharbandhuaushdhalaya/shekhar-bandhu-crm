@@ -1,3 +1,10 @@
+## 2026-12-09 — Phase 3 manufacturing lifecycle cockpit kickoff
+
+- Added a bounded read-only batch cockpit joining BMR approval, production-stage progress, QC specification and mandatory-test evidence, independent QA disposition, market release, QR state, line clearances, material dispensing, retention samples, open deviations/CAPA, recall records, finished-stock market-release flags and linked challan documents.
+- The cockpit validates ObjectId input, uses existing tenant-scoped models, bounds related reads, returns 404 for a batch not visible in the active firm and does not mutate source records. Its release assessment is explicitly an evidence snapshot only; the transactional release route remains the authority.
+- Added a manufacturing-workspace entry point, lifecycle evidence modal, route regression tests and a Phase 3 acceptance checklist.
+- Remaining Phase 3 audit items include production-like formula/lot genealogy reconciliation, operator training and equipment calibration evidence at execution time, QC invalidation/retest behavior, complete recall recovery reconciliation, physical BMR/QR inspection and quality-owner staging sign-off.
+
 ## 2026-12-09 — Phase 2 customer timeline deep-link safety
 
 - Customer timeline sales-order events now link with a dedicated `viewOrderId` parameter. Sales Workspace selects the Orders tab and visually highlights that exact order.
