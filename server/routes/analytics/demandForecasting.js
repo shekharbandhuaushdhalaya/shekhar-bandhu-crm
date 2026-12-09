@@ -10,18 +10,21 @@ async function computeDemandForecast({ now = new Date() } = {}) {
     .select('name sku stockLevel minReorder')
     .lean();
 
-  // Use the three most recently completed calendar months as a transparent baseline.
-  const windowStart = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+  // Use the three most recently completed UTC calendar months. Excluding the
+  // current partial month prevents a moving average from understating demand.
+  const windowEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
   const invoices = await Invoice.find({
     type: 'sale',
     isFinalized: true,
-    status: { $ne: 'Cancelled' },
-    date: { $gte: windowStart }
+    status: { $nin: ['Cancelled', 'cancelled'] },
+    date: { $gte: windowStart, $lt: windowEnd }
   }).select('items date').lean();
 
   // Product stockLevel and replenishment recommendations are expressed in boxes.
   // Prefer the persisted box quantity; derive it from units/packing for legacy lines.
   const productSalesBoxes = new Map();
+  const productObservedSalesMonths = new Map();
   for (const invoice of invoices) {
     for (const item of invoice.items || []) {
       const productId = item.productId ? String(item.productId) : null;
@@ -38,11 +41,22 @@ async function computeDemandForecast({ now = new Date() } = {}) {
 
       if (!Number.isFinite(boxes) || boxes <= 0) continue;
       productSalesBoxes.set(productId, (productSalesBoxes.get(productId) || 0) + boxes);
+      const invoiceDate = invoice.date ? new Date(invoice.date) : null;
+      if (invoiceDate && Number.isFinite(invoiceDate.getTime())) {
+        const monthKey = invoiceDate.toISOString().slice(0, 7);
+        if (!productObservedSalesMonths.has(productId)) productObservedSalesMonths.set(productId, new Set());
+        productObservedSalesMonths.get(productId).add(monthKey);
+      }
     }
   }
 
   return products.map(product => {
-    const total3MonthsBoxes = productSalesBoxes.get(String(product._id)) || 0;
+    const productId = String(product._id);
+    const total3MonthsBoxes = productSalesBoxes.get(productId) || 0;
+    const monthsWithObservedSales = productObservedSalesMonths.get(productId)?.size || 0;
+    const forecastCoverage = total3MonthsBoxes <= 0
+      ? 'no_sales_history'
+      : (monthsWithObservedSales < 3 ? 'limited_history' : 'three_month_history');
     const averageMonthlyBoxes = Number((total3MonthsBoxes / 3).toFixed(1));
     // No undocumented seasonal uplift: forecast is the observed moving average.
     const projectedNextMonthBoxes = Math.ceil(averageMonthlyBoxes);
@@ -54,7 +68,11 @@ async function computeDemandForecast({ now = new Date() } = {}) {
       productName: product.name,
       sku: product.sku || 'N/A',
       unit: 'boxes',
-      forecastMethod: 'three_calendar_month_moving_average',
+      forecastMethod: 'three_completed_utc_calendar_month_moving_average',
+      forecastWindowStart: windowStart,
+      forecastWindowEndExclusive: windowEnd,
+      monthsWithObservedSales,
+      forecastCoverage,
       currentStockBoxes,
       past3MonthsTotalSalesBoxes: Number(total3MonthsBoxes.toFixed(2)),
       monthlyMovingAverageDemandBoxes: averageMonthlyBoxes,
