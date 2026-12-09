@@ -456,3 +456,11 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - During a failed reconciliation refresh, previously loaded report data remains available for context, while variance empty states are suppressed so stale data is not presented as a fresh clean result.
 - This is a read-only UI recovery pass. No inventory repair, stock ledger mutation, purchase-order status transition or procurement business logic was introduced.
 - Verification remains pending: purchase-order detail retry review, inventory reconciliation regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Goods Received Notes recovery (2026-12-09)
+
+- Added a dedicated shared retry state for GRN list and pagination failures, distinct from detail and workflow/action errors.
+- Suppressed the “No GRNs found” empty state when a list request fails and retained previously loaded GRNs for context.
+- Retry reloads the first page. No GRN verification/rejection, supplier-return, COA review, traceability or permission logic was changed.
+- Verification pending: GRN detail retry semantics, workflow regression tests, UI conformance, typecheck/build and exact-head CI.
