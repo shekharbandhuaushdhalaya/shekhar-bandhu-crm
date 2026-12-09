@@ -96,3 +96,9 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] First-load errors with no data use shared WorkspaceError and retry; populated lists retain visible data with an inline alert.
 - [x] Existing status filters, pagination, create/submit/review permissions and quotation comparison flows are preserved.
 - [ ] Verify role-specific access and responsive/accessibility behaviour; run focused tests and exact-head CI.
+
+
+### Campaigns — 2026-12-09
+- [x] First-load failures with no campaign data use shared WorkspaceError and retry; errors with existing campaign data remain inline.
+- [x] Existing filters, pagination, social feed, publishing and campaign lifecycle actions are retained.
+- [ ] Verify campaign role permissions, responsive layouts and assistive-technology behaviour; run focused tests and exact-head CI.
