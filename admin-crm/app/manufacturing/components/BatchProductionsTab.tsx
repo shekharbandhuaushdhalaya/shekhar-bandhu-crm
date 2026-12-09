@@ -25,6 +25,7 @@ interface Props {
   onDeleteBatchDoc: (batchId: string, docUrl: string) => void;
   onUploadBatchDoc: (batchId: string) => void;
   onOpenBMR: (batchId: string) => void;
+  onOpenCockpit: (batchId: string) => void;
   onOpenCoA?: (batchId: string) => void;
   onCancelProduction: (batchId: string) => void;
   onQcSignOff: (batch: any) => void;
@@ -36,7 +37,7 @@ interface Props {
 const BatchProductionsTab = React.memo(function BatchProductionsTab({
   batches, products, warehouses, expandedBatchIds, toggleBatchExpanded,
   onStartProductionBatch, onTraceBatch, onAdvanceStage, onSkipStage, onFailStage,
-  onDeleteBatchDoc, onUploadBatchDoc, onOpenBMR, onOpenCoA, onCancelProduction, onQcSignOff, onOpenQcWorkflow,
+  onDeleteBatchDoc, onUploadBatchDoc, onOpenBMR, onOpenCockpit, onOpenCoA, onCancelProduction, onQcSignOff, onOpenQcWorkflow,
   isIntegerQty, getStatusColor
 }: Props) {
   const router = useRouter();
@@ -385,6 +386,15 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, flexWrap: 'wrap', gap: 10 }}>
               {/* Left Side: Report & Genealogy Actions */}
               <View style={{ flexDirection: 'row', gap: 8 }}>
+                <TouchableOpacity
+                  style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12, borderColor: colors.info || colors.primary }]}
+                  onPress={() => onOpenCockpit(batch._id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open lifecycle evidence for batch ${batch.batchNo}`}
+                >
+                  <Ionicons name="git-branch-outline" size={15} color={colors.primary} />
+                  <Text style={[styles.outlineBtnText, { color: colors.primary }]}>Lifecycle Cockpit</Text>
+                </TouchableOpacity>
                 {(isFinished || isQcHold) && (
                   <>
                     <TouchableOpacity
