@@ -1,10 +1,11 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, useEffect, useState } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { PageHeader } from '../components/PageHeader';
 import { usePermission } from '../utils/permissions';
+import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 
@@ -15,17 +16,18 @@ type Queue = {
   permission: string;
   icon: keyof typeof Ionicons.glyphMap;
   group: string;
+  countKey?: string;
 };
 
 const QUEUES: Queue[] = [
-  { title: 'Doctor onboarding', description: 'Review doctor nominations, superior approvals, corrections and duplicate checks.', route: '/doctors', permission: 'mr:view', icon: 'medkit-outline', group: 'CRM & Field Operations' },
+  { title: 'Doctor onboarding', description: 'Review doctor nominations, superior approvals, corrections and duplicate checks.', route: '/doctors', permission: 'mr:view', countKey: 'doctorOnboarding', icon: 'medkit-outline', group: 'CRM & Field Operations' },
   { title: 'MR expenses and field governance', description: 'Review field expenses, manager decisions, hierarchy and assignment exceptions.', route: '/medicalreps?tab=expenses', permission: 'mr:view', icon: 'people-outline', group: 'CRM & Field Operations' },
-  { title: 'Purchase requisitions', description: 'Review procurement requests and their approval or fulfilment status.', route: '/purchase-requisitions', permission: 'vendor:view', icon: 'clipboard-outline', group: 'Procurement' },
-  { title: 'Goods receipt and incoming QC', description: 'Review received quantities, rejected stock and material quality decisions.', route: '/grn', permission: 'vendor:view', icon: 'receipt-outline', group: 'Procurement' },
+  { title: 'Purchase requisitions', description: 'Review procurement requests and their approval or fulfilment status.', route: '/purchase-requisitions', permission: 'vendor:view', countKey: 'purchaseRequisitions', icon: 'clipboard-outline', group: 'Procurement' },
+  { title: 'Goods receipt and incoming QC', description: 'Review received quantities, rejected stock and material quality decisions.', route: '/grn', permission: 'vendor:view', countKey: 'goodsReceipts', icon: 'receipt-outline', group: 'Procurement' },
   { title: 'Incoming material quality', description: 'Inspect raw-material and packaging-material quality records.', route: '/incoming-qc', permission: 'manufacturing:view', icon: 'flask-outline', group: 'Quality & Manufacturing' },
   { title: 'Manufacturing and BMR sign-offs', description: 'Open production plans, batch records, QC checkpoints and release controls.', route: '/manufacturing', permission: 'manufacturing:view', icon: 'hammer-outline', group: 'Quality & Manufacturing' },
-  { title: 'Sales returns and disposition', description: 'Review return drafts, physical receipt, quality disposition and posting status.', route: '/sales-returns', permission: 'invoice:view', icon: 'return-up-back-outline', group: 'Sales & Finance' },
-  { title: 'Bank statement verification', description: 'Verify each statement line against an existing posted ledger payment or record a reasoned exception.', route: '/payments', permission: 'payment:view', icon: 'wallet-outline', group: 'Sales & Finance' },
+  { title: 'Sales returns and disposition', description: 'Review return drafts, physical receipt, quality disposition and posting status.', route: '/sales-returns', permission: 'salesreturn:view', countKey: 'salesReturns', icon: 'return-up-back-outline', group: 'Sales & Finance' },
+  { title: 'Bank statement verification', description: 'Verify each statement line against an existing posted ledger payment or record a reasoned exception.', route: '/payments', permission: 'payment:view', countKey: 'bankVerification', icon: 'wallet-outline', group: 'Sales & Finance' },
   { title: 'Quality, CAPA and compliance', description: 'Review controlled quality records, deviations, CAPA and compliance evidence.', route: '/compliance', permission: 'quality:view', icon: 'shield-checkmark-outline', group: 'Quality & Manufacturing' },
 ];
 
@@ -33,6 +35,21 @@ export default function ApprovalCentreScreen() {
   const router = useRouter();
   const { can } = usePermission();
   const { colors } = useTheme();
+  const [queueCounts, setQueueCounts] = useState<Record<string, number>>({});
+  const [summaryUnavailable, setSummaryUnavailable] = useState(false);
+  useEffect(() => {
+    let active = true;
+    api.getWorkspaceApprovalSummary()
+      .then(summary => {
+        if (!active) return;
+        setQueueCounts(summary.counts || {});
+        setSummaryUnavailable(false);
+      })
+      .catch(() => {
+        if (active) setSummaryUnavailable(true);
+      });
+    return () => { active = false; };
+  }, []);
   const styles = useStyles(createStyles);
   const visibleQueues = QUEUES.filter(queue => can(queue.permission));
   const groups = Array.from(new Set(visibleQueues.map(queue => queue.group)));
@@ -63,12 +80,15 @@ export default function ApprovalCentreScreen() {
                   <Text style={styles.queueTitle}>{queue.title}</Text>
                   <Text style={styles.queueDescription}>{queue.description}</Text>
                 </View>
+                {queue.countKey && queueCounts[queue.countKey] !== undefined ? (
+                  <View style={styles.countBadge}><Text style={styles.countText}>{queueCounts[queue.countKey]}</Text></View>
+                ) : null}
                 <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
               </TouchableOpacity>
             ))}
           </View>
         ))}
-        <Text style={styles.footer}>Queue counts are intentionally not estimated here. The source modules show the current records and enforce the final decision rules.</Text>
+        <Text style={styles.footer}>{summaryUnavailable ? 'Live queue counts are temporarily unavailable. Open a source workspace to view its current records.' : 'Counts are live, read-only summaries of pending source records. Each source workspace enforces its own authority checks, maker-checker rules and audit trail.'}</Text>
       </ScrollView>
     </View>
   );
@@ -84,6 +104,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, minHeight: 76 },
   queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '12' },
   queueCopy: { flex: 1, gap: 3 },
+  countBadge: { minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '12' },
+  countText: { ...Typography.bodySm, color: colors.primary, fontWeight: '800' },
   queueTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' },
   queueDescription: { ...Typography.caption, color: colors.text.secondary, lineHeight: 18 },
   empty: { alignItems: 'center', gap: 8, padding: 28, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
