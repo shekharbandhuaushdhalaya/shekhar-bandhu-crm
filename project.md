@@ -536,3 +536,11 @@ User-approved scope: all CRM modules. Visual direction: modern enterprise SaaS. 
 
 ### Remaining work
 CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, administration/support and cross-module accessibility/responsive/performance regression remain. Theme/device visual review, UI conformance, frontend typecheck/build, relevant tests and exact-head CI have not yet been verified for these batches.
+
+
+## Modern UI transformation — CRM and commercial batch (2026-12-09)
+
+- Refined Sales Workspace content width and spacing; Leads board summary/deal cards; Contacts canvas/search spacing; Doctors header/control rhythm; and Campaign statistics/card surfaces.
+- Orders and Quotations inherit the refreshed shared theme and radius tokens; no intentional changes to their table, search, pagination, detail or action workflows.
+- No intended changes to sales calculations, lead stage transitions, campaign lifecycle, doctor records, role permissions, APIs or backend behaviour.
+- Verification pending: CRM role variants, lifecycle actions, filters/search/pagination, focused tests, UI conformance, frontend typecheck/build and exact-head CI.
