@@ -1,3 +1,8 @@
+## 2026-12-09 — Customer 360 partial-load recovery
+
+- Added an accessible retry action for Customer 360 activity-load failures.
+- Kept the existing request-sequencing and unmount guards so retries cannot apply stale responses to another selected customer.
+
 ## 2026-12-09 — Supplier financial timeline
 
 - Added a permission-aware recent supplier-ledger activity section to vendor details using the existing read-only Vendor ledger API.
