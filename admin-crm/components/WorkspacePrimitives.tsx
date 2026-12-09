@@ -124,7 +124,7 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
     </>
   );
   return onPress ? (
-    <TouchableOpacity style={styles.metric} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}>
+    <TouchableOpacity style={styles.metric} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ busy: loading }}>
       {content}
     </TouchableOpacity>
   ) : (
