@@ -639,3 +639,9 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 
 - Aligned Finished Product QC, Manufacturing Completion/QC Sign-off and BOM dialog close, choice, Pass/Fail, split-yield, add/remove-row and footer controls to 44px minimum hit areas.
 - No intentional changes to approved QC specification, test-result, independent QA/release, yield/split, BOM ingredient/stage or recipe activation logic. QA-owner and focused workflow regression remain mandatory.
+
+
+## Modern UI transformation — manufacturing modal close controls (2026-12-09)
+
+- Increased BMR Report, CoA, Launch Batch and Stock Trace dialog close targets to 44px while preserving accessible labels and callbacks.
+- No intentional changes to BMR, CoA, batch launch or traceability business logic; focused regression remains pending.
