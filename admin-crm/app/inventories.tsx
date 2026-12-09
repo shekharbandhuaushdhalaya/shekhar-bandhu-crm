@@ -2086,6 +2086,7 @@ export default function InventoriesScreen() {
           {activeTab === 'transfers' ? (
             // --- STOCK TRANSFERS VIEW ---
             <View style={{ flex: 1, marginTop: Spacing.md }}>
+              {transferError ? <WorkspaceError message={transferError} onRetry={loadData} /> : null}
               <DataTable 
                 data={transfers} 
                 keyExtractor={(item: any, index: number) => item._id || String(index)} 
@@ -2310,7 +2311,7 @@ export default function InventoriesScreen() {
                 )}
               />
 
-                  {transfers.length === 0 && (
+                  {!transferError && transfers.length === 0 && (
                     <View style={{ padding: 40, alignItems: 'center' }}>
                       <Ionicons name="swap-horizontal-outline" size={36} color={colors.text.muted} />
                       <Text style={{ ...Typography.bodySm, marginTop: 8, color: colors.text.muted }}>No warehouse stock transfers found.</Text>
@@ -2324,6 +2325,7 @@ export default function InventoriesScreen() {
           ) : activeTab === 'stock' && showDeadStock ? (
             // --- DEAD STOCK REPORT VIEW ---
             <View style={{ flex: 1, marginTop: Spacing.md }}>
+              {deadStockError ? <WorkspaceError message={deadStockError} onRetry={loadData} /> : null}
               <DataTable 
                 data={deadStockItems} 
                 keyExtractor={(item: any) => `${item.productId}:${item.warehouseId}`} 
@@ -2384,7 +2386,7 @@ export default function InventoriesScreen() {
                 ]}
               />
 
-                  {deadStockItems.length === 0 ? (
+                  {!deadStockError && deadStockItems.length === 0 ? (
                     <View style={{ padding: 40, alignItems: 'center' }}>
                       <Ionicons name="checkmark-circle-outline" size={36} color={colors.success} />
                       <Text style={{ ...Typography.bodySm, marginTop: 8, color: colors.text.muted }}>All products have active stock movement!</Text>
@@ -2412,6 +2414,7 @@ export default function InventoriesScreen() {
           ) : activeTab === 'stock' && selectedWarehouseId === 'all' ? (
             // --- CONSOLIDATED VIEW TABLE ---
             <View style={{ flex: 1, marginTop: Spacing.md }}>
+              {loadError ? <WorkspaceError message={loadError} onRetry={loadData} /> : null}
               <DataTable 
                 data={processedItems} 
                 columns={[]} 
@@ -2487,6 +2490,7 @@ export default function InventoriesScreen() {
           ) : (
             // --- SINGLE GODOWN FILTERED TABLE ---
             <View style={{ flex: 1, marginTop: Spacing.md }}>
+              {loadError ? <WorkspaceError message={loadError} onRetry={loadData} /> : null}
               <DataTable 
                 data={processedItems} 
                 columns={[]} 
