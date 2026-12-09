@@ -188,7 +188,7 @@ The first Phase 4 increment audits and corrects the existing demand forecast rat
 - The response states its unit and forecast method, and exposes historical total, monthly average, projected demand and advisory reorder quantity as distinct values.
 - Added focused regression tests for the query basis, box conversion, no arbitrary uplift and incomplete legacy lines.
 
-This is an advisory estimate, not a purchase order, reservation or accounting valuation. Staging must validate the product stockLevel unit against physical inventory before any automated replenishment action is considered. The complete scope and exit evidence are tracked in `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md`; CI has not yet run on the follow-on implementation commits.
+This is an advisory estimate, not a purchase order, reservation or accounting valuation. Staging must validate the product stockLevel unit against physical inventory before any automated replenishment action is considered. The complete scope and exit evidence are tracked in `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md`. All three required workflows passed on the merged Phase 3 baseline; Phase 4 forecasting and global-search commits are tracked separately and need fresh CI on the feature head.
 
 ### 1. Management intelligence
 - Consolidate role-appropriate dashboards for sales, collections, receivables, inventory, manufacturing, quality and field operations.
