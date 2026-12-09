@@ -32,7 +32,7 @@ describe('Doctor greeting scheduler reliability', () => {
   it('continues after a failed greeting and does not count an unconfirmed provider response as sent', async () => {
     const firm = await Firm.create({ name: 'Greeting Reliability Firm' });
     const today = new Date();
-    const eventDate = new Date(Date.UTC(2000, today.getMonth(), today.getDate()));
+    const eventDate = new Date(today.getFullYear() - 20, today.getMonth(), today.getDate());
     await runWithTenant({ firmId: firm._id }, async () => {
       await Doctor.create([
         { name: 'Provider Failure', phone: '+919800000001', birthday: eventDate },
@@ -71,7 +71,8 @@ describe('Doctor greeting scheduler reliability', () => {
       const results = await sendDoctorGreetings();
       expect(results).toHaveLength(2);
       expect(results[0]).toMatchObject({ failed: true, error: 'simulated doctor query failure' });
-      expect(results[1]).toMatchObject({ sentCount: 0, failedCount: 0, failed: undefined });
+      expect(results[1]).toMatchObject({ sentCount: 0, failedCount: 0 });
+      expect(results[1].failed).toBeUndefined();
     } finally {
       findSpy.mockRestore();
     }
