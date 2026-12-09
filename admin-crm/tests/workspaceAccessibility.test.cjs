@@ -169,11 +169,11 @@ test('customer timeline challan links open and highlight the exact read-only cha
 });
 
 
-test('customer timeline dispatch links load and highlight the exact read-only dispatch', () => {
+test('customer timeline dispatch links search for and highlight the exact read-only dispatch', () => {
   const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
   const dispatch = fs.readFileSync(path.join(__dirname, '../app/inventorydispatch.tsx'), 'utf8');
-  assert.match(customers, /viewDispatchId=\$\{encodeURIComponent\(dispatch\._id\)\}/);
-  assert.match(dispatch, /useLocalSearchParams<{ viewDispatchId\?: string }>/);
-  assert.match(dispatch, /api\.requestJson<Dispatch>\(`\/dispatches\/\$\{encodeURIComponent\(dispatchId\)\}`\)/);
+  assert.match(customers, /search=\$\{encodeURIComponent\(dispatch\.dispatchNo \|\| ''\)\}&viewDispatchId=/);
+  assert.match(dispatch, /useLocalSearchParams<{ search\?: string; viewDispatchId\?: string }>/);
+  assert.match(dispatch, /if \(params\.search && params\.search !== dispSearch\) setDispSearch\(params\.search\)/);
   assert.match(dispatch, /String\(params\.viewDispatchId \|\| ''\) === String\(disp\._id\)/);
 });
