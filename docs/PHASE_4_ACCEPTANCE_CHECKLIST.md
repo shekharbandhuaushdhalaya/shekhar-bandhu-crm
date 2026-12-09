@@ -92,7 +92,7 @@
 - [x] Existing authenticated route authorization, firm scoping, status filtering and pagination remain in force; total counts use the same filtered query.
 - [x] Search results deep-link to the BMR Production Runs tab, which reloads the matching server-side page and retains the search during pagination.
 - [ ] Add route-level regression tests for regex literals, invalid/oversized queries, pagination totals and cross-firm isolation.
-- [ ] Run Project Quality, CodeQL and Dependency/Secret Security on this feature head before accepting the increment.
+- [x] Run Project Quality, CodeQL and Dependency/Secret Security on feature head `5ef1e23d4404148e232197d5cd9c0094542a7553`; all three workflow groups completed successfully.
 - [ ] Extend search to approval, procurement and dispatch sources only after confirming each source's permission and tenant boundaries.
 
 This is a read-only discovery feature; existing destination-screen controls remain authoritative.
@@ -130,7 +130,7 @@ No reminder or forecast action posts money, moves inventory, approves a controll
 - [x] Reject bracket-operator-shaped batch search query keys under Express 5's simple query parser rather than silently ignoring them.
 - [x] Treat malformed or negative explicit box quantities as invalid evidence; only absent/zero legacy box values may fall back to units/packing conversion.
 - [x] Align overdue-task reminder tests with the idempotent notification + conditional task-marker write contract.
-- [ ] Re-run the full backend suite and confirm remaining failures are resolved on the exact branch head.
+- [x] Re-run the full backend suite and confirm remaining failures are resolved on exact branch head `5ef1e23d4404148e232197d5cd9c0094542a7553`.
 
 
 
@@ -143,7 +143,7 @@ No reminder or forecast action posts money, moves inventory, approves a controll
 - [x] Align MRP raw-material demand and production-plan quantities with the governed `recommendedReorderQtyBoxes` forecast field (not retired legacy quantity fields).
 - [x] Require a configured manufacturing warehouse and active BOM for every generated production plan; resolve all prerequisites before writing any plan to prevent partial creation.
 - [x] Persist each selected BOM's ID and a complete recipe snapshot in the planned batch, satisfying the current ProductionPlan schema and preserving the recipe used for planning.
-- [ ] Confirm the MRP/backtest regression tests, backend Jest, frontend build, CodeQL, dependency audits and Gitleaks pass on the exact final branch head.
+- [x] Confirm the MRP/backtest regression tests, backend Jest, frontend build, CodeQL, dependency audits and Gitleaks pass on exact verified branch head `5ef1e23d4404148e232197d5cd9c0094542a7553` (2026-12-09).
 - [ ] Validate forecast error interpretation, product box/stock units and MRP ingredient scaling with procurement/manufacturing owners in staging.
 
 
