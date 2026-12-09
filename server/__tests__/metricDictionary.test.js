@@ -26,7 +26,11 @@ describe('governed analytics metric dictionary', () => {
     expect(response.body.version).toBe(METRIC_DICTIONARY_VERSION);
     expect(response.body.metrics.map(metric => metric.id)).toEqual([
       'finalized_sales_invoice_amount',
-      'demand_forecast_boxes'
+      'demand_forecast_boxes',
+      'inr_sales_month_to_date_change_pct',
+      'low_stock_product_count',
+      'manufacturing_yield_anomaly_count',
+      'customer_order_frequency_drop_count'
     ]);
     expect(response.body.metrics.every(metric =>
       metric.source.length > 0 &&
@@ -40,5 +44,9 @@ describe('governed analytics metric dictionary', () => {
       .toContain('Foreign-currency values are not converted into INR.');
     expect(METRIC_DEFINITIONS.find(metric => metric.id === 'demand_forecast_boxes').limitations)
       .toContain('Recommendation is advisory and does not create a purchase order or stock reservation.');
+    expect(METRIC_DEFINITIONS.find(metric => metric.id === 'manufacturing_yield_anomaly_count').limitations)
+      .toContain('This is an operational signal, not a batch release or quality disposition.');
+    expect(METRIC_DEFINITIONS.find(metric => metric.id === 'customer_order_frequency_drop_count').limitations)
+      .toContain('This is an activity signal, not a churn prediction.');
   });
 });
