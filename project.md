@@ -216,3 +216,8 @@ Phase 2 engineering is substantially implemented but is not declared complete un
 ### Phase 2 — exact financial source navigation (2026-12-09)
 
 Customer and supplier posted-ledger entries now preserve the authoritative source type and ID. Payment entries open the exact payment detail through a validated tenant-scoped endpoint that hides cash payments from users without cash access. Credit/debit-note entries open the exact note record; invoice entries open the relevant invoice search. Vendor financial activity is clickable as well as Customer 360 activity. Regression coverage verifies ledger source metadata and cash-entry exclusion. Phase 2 remains in progress pending validation of collection attribution across MR/customer workflows, complete regression/CI verification, and role-specific responsive/mobile UAT. No dependencies were changed.
+
+
+### Phase 2 — MR posted collection receipts (2026-12-09)
+
+MR My Day now shows actual active customer receipts for currently assigned, approved Doctor records only when the Doctor has an explicit `linkedCustomerId`. The endpoint does not infer attribution from matching names or from a payment promise. Receipts are bounded to the current day, restricted to assigned accounts, exclude cash transactions without cash access, and link to the exact payment record. Collection promises remain separately labelled commitments, not posted receipts. Other MR assignment types still require an explicit, validated customer relationship before their receipts can be attributed. Role-specific mobile/web UAT remains outstanding.
