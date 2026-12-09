@@ -50,6 +50,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const canViewManufacturing = perm.can('manufacturing:view');
   const canViewProcurement = perm.can('vendor:view');
   const canViewDispatches = perm.can('dispatch:view');
+  const canViewSalesReturns = perm.can('salesreturn:view');
 
   useEffect(() => {
     if (visible) {
@@ -90,7 +91,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       });
 
       try {
-        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs, batches, grns, dispatches] = await Promise.all([
+        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs, batches, grns, dispatches, salesReturns] = await Promise.all([
           canViewCustomers ? safe(api.getCustomers(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewProducts ? safe(api.getProducts(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewSalesInvoices ? safe(api.getSaleInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
@@ -100,7 +101,8 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
           canViewMedicalReps ? safe(api.getMRs(debouncedQuery), []) : Promise.resolve([]),
           canViewManufacturing ? safe(api.getBatchProductions(1, 20, debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewProcurement ? safe(api.getGoodsReceivedNotes({ search: debouncedQuery, status: 'all', page: 1, limit: 20 }), { items: [] }) : Promise.resolve({ items: [] }),
-          canViewDispatches ? safe(api.getDispatches('all', debouncedQuery, 1, 20), { items: [] }) : Promise.resolve({ items: [] })
+          canViewDispatches ? safe(api.getDispatches('all', debouncedQuery, 1, 20), { items: [] }) : Promise.resolve({ items: [] }),
+          canViewSalesReturns ? safe(api.getSalesReturns('all', 1, 20, debouncedQuery), { items: [] }) : Promise.resolve({ items: [] })
         ]);
 
         if (!active || requestId !== requestSequence.current) return;
@@ -144,6 +146,9 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
         const dispatchList = extract(dispatches).map((dispatch: any) => ({ ...dispatch, _type: 'dispatch' }));
         if (dispatchList.length > 0) newSections.push({ title: 'DISPATCHES', data: dispatchList });
 
+        const salesReturnList = extract(salesReturns).map((salesReturn: any) => ({ ...salesReturn, _type: 'salesReturn' }));
+        if (salesReturnList.length > 0) newSections.push({ title: 'SALES RETURNS', data: salesReturnList });
+
         setSections(newSections);
         if (failedRequests > 0) {
           setSearchError('Some search categories could not be loaded. Showing the results that are available.');
@@ -164,7 +169,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       active = false;
       if (requestSequence.current === requestId) requestSequence.current += 1;
     };
-  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, canViewManufacturing, canViewProcurement, canViewDispatches, perm.permissions]);
+  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, canViewManufacturing, canViewProcurement, canViewDispatches, canViewSalesReturns, perm.permissions]);
 
   const handleSelect = (item: any) => {
     onClose();
@@ -179,6 +184,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
     else if (item._type === 'batch') router.push({ pathname: '/manufacturing', params: { tab: 'batches', search: item.batchNo } });
     else if (item._type === 'grn') router.push({ pathname: '/grn', params: { search: item.grnNo, status: 'all' } });
     else if (item._type === 'dispatch') router.push({ pathname: '/inventorydispatch', params: { search: item.dispatchNo, allDates: '1' } });
+    else if (item._type === 'salesReturn') router.push({ pathname: '/sales-returns', params: { returnId: item._id } });
   };
 
   return (
@@ -193,7 +199,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
             <Ionicons name="search" size={20} color={colors.text.muted} />
             <TextInput
               style={{ flex: 1, marginLeft: 10, ...Typography.body, color: colors.text.primary, height: 40, borderWidth: 0, backgroundColor: 'transparent' }}
-              placeholder="Search customers, products, batches, GRNs, dispatches..."
+              placeholder="Search customers, products, invoices, batches, GRNs, dispatches, returns..."
               accessibilityLabel="Search workspace"
               placeholderTextColor={colors.text.muted}
               value={query}
@@ -230,7 +236,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 query.trim() ? (
                   <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
                     <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600' }}>No results found for "{query}"</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, or page name.</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, or page name.</Text>
                   </View>
                 ) : null
               }
@@ -255,6 +261,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 else if (item._type === 'batch') { icon = 'hammer'; label = 'Manufacturing Batch'; title = item.batchNo; }
                 else if (item._type === 'grn') { icon = 'receipt'; label = 'Goods Received Note'; title = item.grnNo; }
                 else if (item._type === 'dispatch') { icon = 'cube'; label = 'Dispatch'; title = item.dispatchNo; }
+                else if (item._type === 'salesReturn') { icon = 'return-up-back'; label = 'Sales Return'; title = item.returnNo; }
                 
                 return (
                   <TouchableOpacity
