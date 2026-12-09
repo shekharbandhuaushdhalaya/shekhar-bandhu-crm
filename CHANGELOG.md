@@ -1,3 +1,10 @@
+## 2026-12-09 — Phase 2 workspace integration
+
+- Extended Customer 360, supplier, MR and inventory activity histories with read-only source-record timelines.
+- Expanded Approval Centre live counts to include MR expense and supplier-return approvals with source-matched permission scope.
+- Added regression coverage for supplier activity chronology, inventory movement query safety and approval queue permission boundaries.
+- CI on the implementation commit: CodeQL, backend lint/Jest and frontend typecheck/unit tests/web build passed; backend npm audit remains failing on existing critical/moderate dependency advisories.
+
 ## 2026-12-09 — Integrated supplier history
 
 - Vendor detail now presents procurement milestones separately from posted supplier financial ledger activity.
