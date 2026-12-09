@@ -312,3 +312,12 @@ CI success verifies code quality and security gates only. It does not waive sour
 - [x] Route single-notification read-state socket updates to the authenticated recipient's private `user:<id>` room rather than broadcasting the event to all connected sockets.
 - [x] Add route-level regression coverage proving read-state events reach only the authenticated recipient room (`server/__tests__/notificationSocketPrivacy.test.js`).
 - [ ] Verify the regression and all Project Quality, CodeQL and Dependency/Secret Security workflows on the exact final head.
+
+## Phase 4 increment — doctor greeting scheduler failure isolation (2026-12-09)
+
+- [x] Isolate birthday and anniversary delivery failures per doctor/event so one provider outage does not prevent other scheduled greetings.
+- [x] Treat provider responses without an explicit `success: true` as failed; persist the dispatch notification only after confirmed provider success.
+- [x] Isolate firm-level doctor-query failures so later tenants continue processing.
+- [x] Return per-firm sent/failed counts and failure summaries without exposing recipient phone numbers.
+- [ ] Greeting idempotency, durable retry state and provider delivery receipts remain open; this change does not claim exactly-once delivery.
+- [ ] Verify regression tests and all Project Quality, CodeQL and Dependency/Secret Security workflows on the exact resulting head.
