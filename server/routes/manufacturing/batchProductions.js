@@ -407,7 +407,12 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
         !['draft', 'in_progress', 'qc_hold', 'completed', 'cancelled', 'rejected'].includes(statusFilter))) {
       return res.status(400).json({ error: 'Invalid production batch status filter' });
     }
+    const search = req.query.search;
+    if (search !== undefined && (typeof search !== 'string' || !search.trim() || search.trim().length > 80)) {
+      return res.status(400).json({ error: 'Batch search must be 1–80 characters', code: 'INVALID_BATCH_SEARCH' });
+    }
     const filter = statusFilter ? { status: { $eq: statusFilter } } : {};
+    if (typeof search === 'string') filter.batchNo = { $regex: escapeRegex(search.trim()), $options: 'i' };
     let query = BatchProduction.find(filter)
       .select('-bomSnapshot.stages')
       .populate('productId', 'name sku size packing')
