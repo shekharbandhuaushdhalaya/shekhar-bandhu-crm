@@ -38,14 +38,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.md,
     paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.lg,
-    paddingBottom: Spacing.md,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.sm,
     backgroundColor: colors.bg.primary,
   },
   leftGroup: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: Spacing.md,
+    gap: Spacing.sm,
     flex: 1,
   },
   backButton: {
@@ -94,8 +94,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   subtitle: {
     ...Typography.bodySm,
     color: colors.text.secondary,
-    marginTop: 6,
-    lineHeight: 20,
+    marginTop: 4,
+    lineHeight: 19,
   },
   actions: {
     flexDirection: 'row',
