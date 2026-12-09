@@ -144,6 +144,48 @@ describe('overdue task reminder idempotency', () => {
   });
 
 
+
+  test('honors a firm policy that disables overdue reminders', async () => {
+    const firm = await Firm.create({
+      name: 'Disabled Reminder Policy Firm',
+      settings: { taskOverduePolicy: { enabled: false, escalationAfterHours: 72, revision: 1 } }
+    });
+    await Task.create({
+      firmId: firm._id,
+      title: 'Do not notify',
+      dueDate: new Date(Date.now() - 96 * 60 * 60 * 1000),
+      assignedTo: new mongoose.Types.ObjectId(),
+      assignedBy: new mongoose.Types.ObjectId()
+    });
+
+    await checkOverdueTasks();
+
+    expect(await Notification.countDocuments({ firmId: firm._id })).toBe(0);
+  });
+
+  test('uses the firm-configured escalation window', async () => {
+    const firm = await Firm.create({
+      name: 'Custom Reminder Window Firm',
+      settings: { taskOverduePolicy: { enabled: true, escalationAfterHours: 24, revision: 2 } }
+    });
+    const assignee = new mongoose.Types.ObjectId();
+    const assigner = new mongoose.Types.ObjectId();
+    const task = await Task.create({
+      firmId: firm._id,
+      title: 'Escalate after one day',
+      dueDate: new Date(Date.now() - 30 * 60 * 60 * 1000),
+      assignedTo: assignee,
+      assignedBy: assigner
+    });
+
+    await checkOverdueTasks();
+
+    const notifications = await Notification.find({ firmId: firm._id }).lean();
+    const refreshed = await Task.findById(task._id).lean();
+    expect(notifications).toHaveLength(2);
+    expect(refreshed.overdueEscalationPolicyVersion).toBe('1.1.2');
+  });
+
   test('does not escalate when the assignee is also the assigning user', async () => {
     const firm = await Firm.create({ name: 'Self Assigned Task Firm' });
     const userId = new mongoose.Types.ObjectId();
