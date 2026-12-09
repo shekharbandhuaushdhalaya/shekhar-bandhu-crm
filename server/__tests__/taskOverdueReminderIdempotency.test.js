@@ -356,4 +356,18 @@ describe('overdue task reminder idempotency', () => {
     expect(refreshed.overdueNotifiedAt).toBeInstanceOf(Date);
   });
 
+
+  test('reports a firm failure without aborting the scheduler summary', async () => {
+    const firm = await Firm.create({ name: 'Reminder Failure Reporting Firm' });
+    const findSpy = jest.spyOn(Task, 'find').mockImplementationOnce(() => {
+      throw new Error('simulated task query failure');
+    });
+
+    const summary = await checkOverdueTasks();
+
+    expect(summary.checkedFirms).toBe(1);
+    expect(summary.failedFirms).toEqual([String(firm._id)]);
+    findSpy.mockRestore();
+  });
+
 });

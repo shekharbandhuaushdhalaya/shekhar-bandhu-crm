@@ -135,15 +135,27 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
 
     }
   } catch (err) {
-    console.error('❌ Error checking overdue tasks:', err.message);
+    // Let the firm-level runner record this failure. Swallowing it here made a
+    // partially failed scheduler pass indistinguishable from a successful one.
+    throw err;
   }
 }
 
 async function checkOverdueTasks(io) {
   const firms = await Firm.find({ active: { $ne: false } }).select('_id settings').lean();
+  const summary = { checkedFirms: 0, failedFirms: [] };
   for (const firm of firms) {
-    await runWithTenant({ firmId: firm._id }, () => checkOverdueTasksForCurrentFirm(io, String(firm._id), firm.settings || {}));
+    summary.checkedFirms += 1;
+    try {
+      await runWithTenant({ firmId: firm._id }, () => checkOverdueTasksForCurrentFirm(io, String(firm._id), firm.settings || {}));
+    } catch (err) {
+      // Isolate failures by firm: a transient issue in one tenant must not
+      // prevent reminders for the remaining active firms from being checked.
+      summary.failedFirms.push(String(firm._id));
+      console.error('Error checking overdue tasks for firm:', String(firm._id), err.message);
+    }
   }
+  return summary;
 }
 
 /**
