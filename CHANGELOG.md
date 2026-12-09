@@ -1,3 +1,12 @@
+## 2026-12-09 — Phase 4 kickoff: explainable demand forecasting
+
+- Corrected demand forecasting to use finalized, non-cancelled sales and a consistent box-based unit for demand and stock comparison.
+- Legacy invoice lines derive boxes from units and packing only when an explicit box count is absent; incomplete lines do not invent demand.
+- Removed the undocumented 10% growth uplift. Forecasts now disclose the three-calendar-month moving-average method and return separate historical, average, projected and advisory reorder values.
+- Added focused forecast regression tests and `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md`.
+- Phase 3's last verified Project Quality and CodeQL workflows passed; the Dependency/Secret Security workflow remains blocked by 3 critical and 18 moderate backend transitive dependency advisories. Fresh CI is required after the Phase 4 implementation commits.
+- No dependency manifests, lockfiles or production stock/financial records were changed.
+
 ## 2026-12-09 — Phase 3 manufacturing lifecycle cockpit kickoff
 
 - Added a tenant-scoped, read-only batch lifecycle cockpit joining BMR approval, production stages, QC specification/test evidence, independent QA disposition, market release, QR issue/revocation, line clearance, dispensing, retention samples, open deviations/CAPA, recall records, finished stock and linked challans.
