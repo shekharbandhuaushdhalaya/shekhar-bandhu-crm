@@ -118,3 +118,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Doctor classification, event, nomination, approval and permission workflows were not intentionally changed.
 - [ ] Review the remaining doctor workspace tabs and verify role-specific access, responsive layout and accessibility.
 - [ ] Run doctor directory regression tests, UI-conformance, frontend typecheck/build and exact-head CI.
+
+
+### Doctor workspace tabs — 2026-12-09
+- [x] Classification, events, approval inbox and personal nominations retain tab-specific load errors and expose shared retry actions.
+- [x] Successful reload clears the matching tab error; failed refresh does not discard already loaded records.
+- [x] Approval decisions, duplicate resolution, nomination resubmission and permission gates remain unchanged.
+- [ ] Run doctor workspace regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+- [ ] Verify admin/MR role visibility, responsive layouts and keyboard/screen-reader behaviour.
