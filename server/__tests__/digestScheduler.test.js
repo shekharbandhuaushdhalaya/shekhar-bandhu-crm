@@ -100,7 +100,7 @@ describe('Task 1 — Daily Executive Digest Scheduler Suite', () => {
 
     expect(result.sentCount).toBe(1);
     expect(sendWhatsAppNotification).toHaveBeenCalledTimes(1);
-    expect(sendWhatsAppNotification).toHaveBeenCalledWith('+919876543210', expect.stringContaining('Daily Executive Sales Digest'));
+    expect(sendWhatsAppNotification).toHaveBeenCalledWith('+919876543210', expect.stringContaining('Daily Executive Sales & Inventory Digest'));
     expect(result.failedCount).toBe(0);
     expect(result.digestText).toContain('Finalized invoice value (INR; before returns)');
     expect(result.digestText).toContain('15,000');
@@ -148,10 +148,12 @@ describe('Task 1 — Daily Executive Digest Scheduler Suite', () => {
 
     const results = await sendDailyDigest();
     expect(results).toHaveLength(2);
-    expect(results[0].failedCount).toBe(1);
-    expect(results[0].sentCount).toBe(1);
-    expect(results[0].recipients.some(item => item.status === 'failed')).toBe(true);
-    expect(results[1].sentCount).toBe(1);
+    const firmAResult = results.find(result => result.recipients?.some(item => item.phone === '+919876543212'));
+    const firmBResult = results.find(result => result.recipients?.some(item => item.phone === '+919876543214'));
+    expect(firmAResult.failedCount).toBe(1);
+    expect(firmAResult.sentCount).toBe(1);
+    expect(firmAResult.recipients.some(item => item.status === 'failed')).toBe(true);
+    expect(firmBResult.sentCount).toBe(1);
     expect(sendWhatsAppNotification).toHaveBeenCalledTimes(3);
   });
 
