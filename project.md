@@ -261,3 +261,11 @@ See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level stat
 - CodeQL passed for both events on the same exact head.
 - Dependency and secret security passed for both events on the same exact head, including backend/frontend dependency audits and Gitleaks.
 - PR #146 remains open and unmerged. Phase 4 remains in progress: code CI is green, but financial/inventory KPI reconciliation, approval-record source API design, broader reminder delivery lifecycle, large-firm search performance evidence, staging and owner acceptance remain outstanding.
+
+
+## Phase 4 reliability increment — scheduler failure isolation (2026-12-09)
+
+- Added a two-firm regression test proving a failed task query for one firm is reported while subsequent active firms still receive their overdue reminders.
+- Hardened the scheduler entry point to log top-level failures (such as inability to enumerate active firms) rather than silently swallowing rejected checks.
+- The scheduler remains firm-isolated and continues to expose a per-run `checkedFirms` / `failedFirms` summary for operational monitoring.
+- This change does not expand the reminder domains or claim delivery-provider observability; those remain open Phase 4 acceptance items.

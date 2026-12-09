@@ -363,11 +363,44 @@ describe('overdue task reminder idempotency', () => {
       throw new Error('simulated task query failure');
     });
 
-    const summary = await checkOverdueTasks();
+    try {
+      const summary = await checkOverdueTasks();
+      expect(summary.checkedFirms).toBe(1);
+      expect(summary.failedFirms).toEqual([String(firm._id)]);
+    } finally {
+      findSpy.mockRestore();
+    }
+  });
 
-    expect(summary.checkedFirms).toBe(1);
-    expect(summary.failedFirms).toEqual([String(firm._id)]);
-    findSpy.mockRestore();
+  test('continues checking later firms after an earlier firm query fails', async () => {
+    const firmA = await Firm.create({ name: 'Reminder Failure Isolation A' });
+    const firmB = await Firm.create({ name: 'Reminder Failure Isolation B' });
+    const assigneeB = new mongoose.Types.ObjectId();
+    const taskB = await Task.create({
+      firmId: firmB._id,
+      title: 'Firm B must still receive its reminder',
+      dueDate: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      assignedTo: assigneeB
+    });
+    await activateMembers(firmB._id, [assigneeB]);
+
+    const findSpy = jest.spyOn(Task, 'find').mockImplementationOnce(() => {
+      throw new Error('simulated first-firm task query failure');
+    });
+
+    try {
+      const summary = await checkOverdueTasks();
+      expect(summary.checkedFirms).toBe(2);
+      expect(summary.failedFirms).toEqual([String(firmA._id)]);
+      const reminder = await Notification.findOne({
+        firmId: firmB._id,
+        dedupeKey: { $regex: `^task-overdue:${String(taskB._id)}:` }
+      }).lean();
+      expect(reminder).not.toBeNull();
+      expect(String(reminder.userId)).toBe(String(assigneeB));
+    } finally {
+      findSpy.mockRestore();
+    }
   });
 
 });

@@ -156,13 +156,17 @@ async function checkOverdueTasks(io) {
  * Starts the hourly interval checker for overdue tasks.
  */
 function startOverdueTaskChecker(io, intervalMs = 60 * 60 * 1000) {
+  // Surface scheduler-level failures (for example, an unavailable Firm collection)
+  // instead of silently losing the initial or recurring check.
+  const runCheck = () => checkOverdueTasks(io).catch(err => {
+    console.error('Overdue task reminder scheduler failed:', err.message);
+  });
+
   // Execute initial check on startup
-  checkOverdueTasks(io).catch(() => {});
+  runCheck();
 
   // Schedule periodic interval
-  return setInterval(() => {
-    checkOverdueTasks(io).catch(() => {});
-  }, intervalMs);
+  return setInterval(runCheck, intervalMs);
 }
 
 module.exports = {
