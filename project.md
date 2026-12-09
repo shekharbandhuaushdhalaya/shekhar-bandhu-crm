@@ -245,3 +245,12 @@ Reviewed the existing payment-allocation, credit/debit-note, party-balance, rece
 - Phase 4 acceptance remains **in progress**. Exact-head CI/security verification is required after the current changes; staging and business-owner acceptance cannot be inferred from CI.
 
 See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level status and `docs/METRIC_DICTIONARY.md` for currently governed KPI definitions.
+
+
+### Phase 4 security and search hardening — 2026-12-09
+
+- Manufacturing batch list pagination now strictly validates page size (integer 1–500) and offset (non-negative integer), rejects skip without limit, and returns a stable validation error before database access for malformed values.
+- Added a Mongo-backed two-firm manufacturing batch search integration test proving search totals/results and exact batch-number lookup remain firm-isolated.
+- Authenticated Socket.IO staff connections join both their firm room and private user room. Overdue reminders/escalations now emit notification payloads only to the intended user's room; task creation and reassignment notifications use the new request-scoped `toUser` emitter rather than firm-wide broadcasts.
+- Added regression coverage for private overdue-reminder socket delivery and task assignment/reassignment notification routing.
+- Latest implementation head before this documentation update: `9ad67bbee00b864db1046f42a757b629a4523a46`. Exact-head Project Quality, CodeQL and Dependency/Secret Security verification is required after this documentation update; Phase 4 remains in progress pending CI, staging and business-owner acceptance.
