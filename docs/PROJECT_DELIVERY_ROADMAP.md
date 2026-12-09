@@ -52,8 +52,8 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 |---|---|---|---|
 | 1 — Business Operations Foundation | Reliable daily business operations | CRM, MR field operations, sales, procurement, inventory, dispatch, finance, tenancy and operational controls | Engineering implementation substantially complete and CI green; exact-lot sales/sample/supplier-return controls, authority bank verification, idempotency recovery and exception reporting are implemented. Formal exit remains blocked on legacy data reconciliation, owner-approved finance policy/settlement, cross-domain acceptance and staging/field/restore evidence |
 | 2 — Unified Business Workspaces | Role-based, connected daily work | Customer 360, MR My Day, permission-aware approval entry point, inventory control workspace and transaction timelines | Engineering substantially implemented — customer/supplier timelines, MR My Day, inventory movement feed, permission-scoped approval counts, partial-load recovery and exact source links for customer/vendor ledger payments and credit/debit notes are in place. MR My Day now includes actual posted receipts for explicitly linked customers of approved assigned doctors and directly assigned chemist, stockist, institution and distributor customer records; collection promises remain separate. Final CI/security verification and role-specific responsive/mobile UAT remain; see `docs/PHASE_2_ACCEPTANCE_CHECKLIST.md` |
-| 3 — Manufacturing and Quality Excellence | Controlled, traceable medicine lifecycle | BOM, planning, raw materials, BMR, QC/QA, CAPA, equipment, training, batch QR, release, recall and regulatory records | Partially implemented — BMR QR label issues after independent QC signoff while public verification remains blocked until separate market release; full lifecycle validation remains |
-| 4 — Intelligence and Automation | Measurable, explainable business decisions | Analytics, profitability, forecasting, reminders, escalation and policy automation | Later phase — existing analytics/security foundations will be audited after Phase 3 |
+| 3 — Manufacturing and Quality Excellence | Controlled, traceable medicine lifecycle | BOM, planning, raw materials, BMR, QC/QA, CAPA, equipment, training, batch QR, release, recall and regulatory records | Engineering substantially implemented. Transactional recall hold and release-evidence revalidation are in place. Project Quality and CodeQL passed on the last verified head; backend npm audit blocks the security workflow (3 critical, 18 moderate transitive advisories). Fresh CI after follow-on commits, staging lifecycle rehearsal, physical QR scan, mock recall reconciliation and quality-owner sign-off remain. |
+| 4 — Intelligence and Automation | Measurable, explainable business decisions | Analytics, profitability, forecasting, reminders, escalation and policy automation | **In progress** — Phase 4 acceptance checklist created; demand forecasting is being corrected to use finalized non-cancelled sales, consistent box units, an explicit three-calendar-month moving average and no undocumented uplift. Universal search expansion, metric governance and idempotent reminder/escalation policies remain. |
 | 5 — Enterprise Readiness and Acceptance | Operable, recoverable and accepted production service | Multi-company onboarding, mobile/offline, scale, security, backup/restore, monitoring, deployment, training and UAT | Later phase — real environment and owner acceptance evidence required |
 
 ---
@@ -177,6 +177,18 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 ## Phase 4 — Intelligence, Automation and Production Readiness (reclassified under the five-phase plan)
 
 **Outcome:** Management can make decisions using trustworthy data, and the application can be deployed, monitored, recovered and maintained responsibly.
+
+### Phase 4 kickoff — explainable demand forecasting (2026-12-09)
+
+The first Phase 4 increment audits and corrects the existing demand forecast rather than introducing a new, duplicate analytics surface:
+
+- Only finalized, non-cancelled sales invoices contribute to demand.
+- Sales and current stock are compared in boxes; legacy lines can derive boxes from quantity and packing when explicit box count is absent.
+- The projection uses a three-calendar-month moving average and removes the previous undocumented 10% uplift.
+- The response states its unit and forecast method, and exposes historical total, monthly average, projected demand and advisory reorder quantity as distinct values.
+- Added focused regression tests for the query basis, box conversion, no arbitrary uplift and incomplete legacy lines.
+
+This is an advisory estimate, not a purchase order, reservation or accounting valuation. Staging must validate the product stockLevel unit against physical inventory before any automated replenishment action is considered. The complete scope and exit evidence are tracked in `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md`; CI has not yet run on the follow-on implementation commits.
 
 ### 1. Management intelligence
 - Consolidate role-appropriate dashboards for sales, collections, receivables, inventory, manufacturing, quality and field operations.
