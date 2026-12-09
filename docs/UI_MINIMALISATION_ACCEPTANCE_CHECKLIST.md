@@ -351,3 +351,12 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] No intentional changes to material master data, Schedule E1, monograph verification or import business logic.
 - [ ] Verify material create/edit, packaging/ingredient presets, Schedule E1, pharmacopoeia approval/import and master-data refresh with QA/procurement roles.
 - [ ] Run focused GMP/master-data tests, frontend typecheck/build, UI conformance and final-head security/CI checks.
+
+
+### Batch 15 — Product catalogue and forms — 2026-12-09
+- [x] Product search/add/filter controls and row actions aligned to 44px minimum targets.
+- [x] Product view/type selection/dropdown/edit/delete controls aligned to shared 44px sizing.
+- [x] Existing larger form input sizing retained; full-screen product sheet remains a documented exception.
+- [x] No intentional changes to SKU/variant, pricing/MRP/GST, packaging/BOM, stock/reorder, image, delete-permission or inventory-ledger behaviour.
+- [ ] Verify product create/edit, variants, packaging/BOM, pricing and GST fields, role permissions and delete/ledger preservation.
+- [ ] Verify product forms and details at desktop/tablet/mobile widths; run product regression, typecheck/build, UI conformance and final-head CI.
