@@ -119,3 +119,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - The MR performance dashboard and administrator hierarchy view expose persistent error/retry feedback on initial failure; successful reloads clear the corresponding error.
 - Existing GPS check-in/check-out requirements, visit GPS validation, sample/inventory handling, expense approval/reversal controls, territory-transfer audit reason, reporting hierarchy rules and role gates were not intentionally changed.
 - Field-operation regression tests, UI conformance, responsive/accessibility checks and exact-head CI remain outstanding.
+
+
+## Procurement and inventory integrity — recovery states
+
+- Purchase Orders now use the shared workspace error/retry presentation and suppress the “no purchase orders” empty state when the list request failed.
+- Inventory Reconciliation now uses shared retry feedback for reconciliation and recent-movement failures. Failed reconciliation refreshes no longer present stale zero-variance arrays as a successful clean result; previously loaded report data remains visible for context.
+- The report remains read-only: no inventory repair, stock ledger mutation, purchase-order status change or procurement workflow change was introduced.
+- Purchase-order detail failure handling, inventory reconciliation regression coverage, UI conformance, frontend typecheck/build and exact-head CI remain to be verified.
