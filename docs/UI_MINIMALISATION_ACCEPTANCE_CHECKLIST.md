@@ -274,3 +274,15 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] No intentional changes to financial calculations, payment allocation/reconciliation, GST filing/evidence, credit-note approval, compliance lifecycle, approval sequencing or audit records.
 - [ ] Verify financial totals, payment matching, GST returns/evidence, credit-note approval, compliance workflows, audit visibility and role variants.
 - [ ] Run finance/compliance regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Batch 7 — Administration and support
+- [x] RBAC user/role cards and role-selection controls aligned with modern surfaces and accessible touch heights; permission logic retained.
+- [x] Profile settings cards and content spacing aligned with shared surfaces.
+- [x] More-navigation content spacing tightened without changing route visibility.
+- [x] Queries tabs and search/header spacing aligned with shared navigation/touch-target rules.
+- [x] AI analytics configuration controls and cards use consistent surface/touch-target styling.
+- [x] Pricing header/action spacing and Sales Pipeline summary/deal card surfaces refined.
+- [x] No intentional changes to RBAC grants, user activation, profile security, query triage, AI configuration/storage, pricing calculations or sales pipeline stages.
+- [ ] Verify permission matrices, user role variants, profile security settings, query handling, AI settings, pricing and pipeline transitions.
+- [ ] Run admin/support regression tests, UI conformance, frontend typecheck/build and exact-head CI.
