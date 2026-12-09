@@ -197,3 +197,15 @@ Vendor details now include a source-document timeline for purchase orders, GRNs 
 
 
 Supplier workspace now has two distinct histories: procurement source events (purchase orders, GRNs, supplier returns) and posted supplier ledger activity (available only with `payment:view`). The procurement timeline uses `vendor:view`, is tenant-scoped, read-only, and does not infer financial postings from operational receipt/return events.
+
+
+## Phase 2 progress — 2026-12-09 workspace integration
+
+- Customer 360: linked sales order, challan, invoice and dispatch history combined with posted ledger activity and returns; partial-load retry.
+- Supplier workspace: distinct procurement timeline (PO, GRN, supplier returns) and posted financial ledger activity, each gated by the relevant permission.
+- MR My Day: source-labelled activity timeline for visits, collection commitments and active sales orders; promises are not represented as posted receipts.
+- Inventory reconciliation: recent append-only stock movement feed with batch, warehouse, reference, quantity and running balance.
+- Approval Centre: live queue counts for doctor onboarding, organisation-admin/owner MR expense review, purchase requisitions, GRN verification, supplier returns, sales returns and bank verification.
+- Regression coverage added for the new supplier and inventory feeds and permission-scoped queue counts.
+
+Phase 2 remains in progress pending role-specific responsive/mobile UAT and remaining source-workspace navigation/acceptance. Latest backend lint/Jest, frontend typecheck/unit tests/web build and CodeQL passed. Backend dependency audit remains blocked by 3 critical and 18 moderate vulnerabilities in the current dependency tree; major-version upgrades must be compatibility-tested rather than forced.
