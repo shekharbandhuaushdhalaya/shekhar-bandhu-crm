@@ -371,3 +371,8 @@ The demand forecast now has a rolling-origin backtest endpoint that evaluates th
 The MRP integration was aligned with the forecast's canonical box-based recommendation field. Draft production-plan creation now prevalidates a configured manufacturing warehouse and an active BOM for every selected product, refuses partial creation when prerequisites are missing, and snapshots the selected BOM into each planned batch. The current Product/ProductionPlan schema is therefore respected rather than generating an incomplete plan.
 
 Exact-head backend Jest, frontend, CodeQL, dependency and secret checks remain required after this increment. Forecast interpretation, box/stock unit semantics and recipe scaling still require staging review with procurement/manufacturing owners.
+
+
+### Phase 4 increment — audit event search (2026-12-09)
+
+Global Search now includes audit events only for users with `audit:view`, using the existing firm-scoped audit API. Selecting an event deep-links to the audit workspace with the event action/description as its search query; the audit screen retains its existing server-side filtering and pagination. Purchase-order search remains deferred until a record-level destination route is available, and Approval Centre currently exposes queues rather than a unified approval-record API.
