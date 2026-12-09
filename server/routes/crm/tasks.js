@@ -13,6 +13,13 @@ const router = express.Router();
 const TASK_STATUSES = ['pending', 'in_progress', 'completed'];
 const MAX_PAGE_SIZE = 100;
 
+function resetOverdueReminderState(task) {
+  task.overdueNotifiedAt = null;
+  task.overdueReminderPolicyVersion = null;
+  task.overdueEscalatedAt = null;
+  task.overdueEscalationPolicyVersion = null;
+}
+
 function validOptionalObjectId(value) {
   return value === null || value === undefined || value === '' || mongoose.Types.ObjectId.isValid(value);
 }
@@ -161,6 +168,7 @@ router.put('/:id/assign', authorize('task:edit'), idempotency, async (req, res) 
       const currentUserId = req.user?.id || req.user?._id || null;
       task.assignedTo = newAssignee;
       task.assignedBy = newAssignee ? currentUserId : null;
+      resetOverdueReminderState(task);
       await task.save();
       if (newAssignee && String(newAssignee) !== String(currentUserId)) {
         const notif = await Notification.create({
@@ -187,6 +195,7 @@ router.patch('/:id/status', authorize('task:edit'), idempotency, async (req, res
     }
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ error: 'Task not found' });
+    if (task.completed && status !== 'completed') resetOverdueReminderState(task);
     task.status = status;
     task.completed = status === 'completed';
     task.completedAt = task.completed ? (task.completedAt || new Date()) : null;
@@ -204,6 +213,7 @@ router.put('/:id/toggle', authorize('task:edit'), idempotency, async (req, res) 
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid task identifier' });
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ error: 'Task not found' });
+    if (task.completed) resetOverdueReminderState(task);
     task.status = task.completed ? 'pending' : 'completed';
     task.completed = task.status === 'completed';
     task.completedAt = task.completed ? (task.completedAt || new Date()) : null;
@@ -226,8 +236,15 @@ router.put('/:id', authorize('task:edit'), validate(schemas.taskSchema.partial()
     await validateTaskLinks(body);
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ error: 'Task not found' });
+    const previousDueDate = task.dueDate ? new Date(task.dueDate).getTime() : null;
+    const previousAssignee = task.assignedTo ? String(task.assignedTo) : null;
     const payload = taskPayload(body, req.user?.id || req.user?._id || null);
     Object.assign(task, payload);
+    const nextDueDate = task.dueDate ? new Date(task.dueDate).getTime() : null;
+    const nextAssignee = task.assignedTo ? String(task.assignedTo) : null;
+    if (previousDueDate !== nextDueDate || previousAssignee !== nextAssignee) {
+      resetOverdueReminderState(task);
+    }
     await task.save();
     if (req.io) req.io.emit('task_updated', { type: 'updated', id: task._id, leadId: task.leadId || null });
     res.json({ ...task.toObject(), status: task.status || 'pending', description: task.desc || '' });
