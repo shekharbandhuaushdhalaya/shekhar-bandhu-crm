@@ -168,7 +168,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       paddingHorizontal: Spacing.sm,
       marginHorizontal: Spacing.xs,
       borderRadius: Radius.md,
-      marginBottom: 4,
+      marginBottom: 8,
     },
     dashboardItemActive: {
       backgroundColor: colors.primaryLight,
@@ -286,7 +286,6 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderRadius: 3,
     },
     badgeText: { ...Typography.caption, fontWeight: '600', marginLeft: 6 },
-    sectionCaption: { ...Typography.caption, color: colors.text.muted, fontWeight: '700', letterSpacing: 1.1 },
     quickAccessLabel: { marginBottom: 6, marginLeft: 12 },
   });
 
@@ -332,10 +331,6 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           colors={colors}
           styles={styles}
         />
-
-        <View style={{ paddingHorizontal: Spacing.md, paddingTop: 18, paddingBottom: 6 }}>
-          <Text style={styles.sectionCaption}>WORKSPACE</Text>
-        </View>
 
         {/* Nav Groups */}
         {NAV_GROUPS.map((group) => {
