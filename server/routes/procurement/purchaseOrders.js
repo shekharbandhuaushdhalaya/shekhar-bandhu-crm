@@ -36,6 +36,10 @@ const router = express.Router();
 router.get('/', authorize('vendor:view'), async (req, res) => {
   try {
     const { search, status, vendorId } = req.query;
+    const requestedLimit = req.query.limit === undefined ? 100 : Number(req.query.limit);
+    if (!Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 100) {
+      return res.status(400).json({ error: 'Purchase order result limit must be between 1 and 100' });
+    }
     if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
       return res.status(400).json({ error: 'Search must be plain text of at most 100 characters' });
     }
@@ -52,7 +56,7 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
     }
     if (status && status !== 'all') filter.status = { $eq: status };
     if (vendorId) filter.vendorId = { $eq: vendorId };
-    res.json(await PurchaseOrder.find(filter).sort({ orderDate: -1, createdAt: -1 }).lean());
+    res.json(await PurchaseOrder.find(filter).sort({ orderDate: -1, createdAt: -1 }).limit(requestedLimit).lean());
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
