@@ -307,3 +307,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Forgot-password and return-to-login links now have 44px minimum hit areas.
 - Existing authentication, MFA, password-reset validation, session handling, heritage branding and responsive two-panel layout were not intentionally changed.
 - Authentication/MFA/password-recovery regression and screen-reader/device verification remain required.
+
+
+## Batch 14 — GMP material master and pharmacopoeia controls
+
+- Raw Material form close, material-type choices, preset suggestions, packaging/material category choices, plant-part, standards and unit chips now use 44px minimum touch targets.
+- Pharmacopoeia library close, review tabs, bulk import, filters, search clear, approve/verify, import and monograph-reference controls now use consistent 44px targets and shared radii.
+- No intentional changes to material classification, Schedule E1 flags, botanical/packaging fields, monograph source data, verification state, import logic or material refresh callbacks.
+- QA/quality-owner review remains necessary for Schedule E1, API/AFI verification and master-data workflows.
