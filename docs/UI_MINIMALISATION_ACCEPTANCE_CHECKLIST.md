@@ -168,3 +168,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Historical movement archive retains loaded rows on refresh failure and suppresses its empty state during errors.
 - [x] Dispatch lifecycle and the archive's read-only behaviour were not intentionally changed.
 - [ ] Run dispatch/archive regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Incoming QC — 2026-12-09
+- [x] Initial list errors use shared retry feedback.
+- [x] Quarantine-lot and eligible-entry pagination errors are tracked independently with section-level retry actions.
+- [x] Previously loaded records remain visible after pagination failures; false empty states are suppressed after initial-load failure.
+- [x] QC specification, inspection, independent disposition, eligibility and permission workflows were not intentionally changed.
+- [ ] Run incoming-QC regression tests, UI conformance, frontend typecheck/build and exact-head CI.
