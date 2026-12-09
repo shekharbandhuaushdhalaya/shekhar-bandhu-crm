@@ -1,0 +1,59 @@
+const express = require('express');
+const { getRolePermissions } = require('../../middleware/authorize');
+const { hasPermission } = require('../../utils/permissions');
+const DoctorApprovalRequest = require('../../models/DoctorApprovalRequest');
+const PurchaseRequisition = require('../../models/PurchaseRequisition');
+const GoodsReceivedNote = require('../../models/GoodsReceivedNote');
+const SalesReturn = require('../../models/SalesReturn');
+const BankStatement = require('../../models/BankStatement');
+
+const router = express.Router();
+const QUEUE_PERMISSIONS = {
+  doctorOnboarding: 'mr:view',
+  purchaseRequisitions: 'vendor:view',
+  goodsReceipts: 'vendor:view',
+  salesReturns: 'salesreturn:view',
+  bankVerification: 'payment:view'
+};
+
+router.get('/approval-summary', async (req, res) => {
+  try {
+    const role = req.user?.firmRole || req.user?.role;
+    if (!role) return res.status(401).json({ error: 'Unauthorized' });
+    const permissions = await getRolePermissions(role, req.user?.firmId);
+    const canSee = permission => permissions.includes('*') || hasPermission(permissions, permission);
+    const userId = req.user?.id || req.user?._id;
+    const counts = {};
+    const jobs = [];
+
+    if (canSee(QUEUE_PERMISSIONS.doctorOnboarding)) {
+      jobs.push(DoctorApprovalRequest.countDocuments({
+        status: 'pending',
+        approvalChain: { $elemMatch: { approverUserId: userId, status: 'pending' } }
+      }).then(value => { counts.doctorOnboarding = value; }));
+    }
+    if (canSee(QUEUE_PERMISSIONS.purchaseRequisitions)) {
+      jobs.push(PurchaseRequisition.countDocuments({ status: 'pending_approval' })
+        .then(value => { counts.purchaseRequisitions = value; }));
+      jobs.push(GoodsReceivedNote.countDocuments({ status: 'pending_verification' })
+        .then(value => { counts.goodsReceipts = value; }));
+    }
+    if (canSee(QUEUE_PERMISSIONS.salesReturns)) {
+      jobs.push(SalesReturn.countDocuments({
+        status: 'draft',
+        items: { $elemMatch: { qcDisposition: 'pending' } }
+      }).then(value => { counts.salesReturns = value; }));
+    }
+    if (canSee(QUEUE_PERMISSIONS.bankVerification)) {
+      jobs.push(BankStatement.countDocuments({ reviewStatus: 'pending' })
+        .then(value => { counts.bankVerification = value; }));
+    }
+
+    await Promise.all(jobs);
+    return res.json({ counts, generatedAt: new Date().toISOString(), partial: false });
+  } catch (error) {
+    return res.status(500).json({ error: 'Unable to load approval queue summary' });
+  }
+});
+
+module.exports = router;
