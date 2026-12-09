@@ -16,7 +16,7 @@ const router = express.Router();
 router.get('/', authorize('report:view'), async (req, res) => {
   try {
     const forecasts = await computeDemandForecast();
-    const shortfallProducts = forecasts.filter(f => f.reorderRecommended && f.recommendedReorderQty > 0);
+    const shortfallProducts = forecasts.filter(f => f.reorderRecommended && f.recommendedReorderQtyBoxes > 0);
 
     // Map rawMaterialId -> { rawMaterialId, requiredForProduction, drivenByProducts: Map<productId, obj> }
     const rmRequirements = new Map();
@@ -25,7 +25,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
       const pId = sp.productId ? sp.productId.toString() : null;
       if (!pId) continue;
 
-      const shortfallUnits = sp.recommendedReorderQty;
+      const shortfallUnits = sp.recommendedReorderQtyBoxes;
 
       // Find primary/default active BOM for the product
       let bom = await BillOfMaterials.findOne({ productId: pId, isDefault: true, isActive: true }).lean();
@@ -152,31 +152,50 @@ router.post('/create-production-plans', authorize('manufacturing:create'), idemp
     let targetProducts = [];
     if (Array.isArray(productIds) && productIds.length > 0) {
       const idSet = new Set(productIds.map(id => id.toString()));
-      targetProducts = forecasts.filter(f => idSet.has(f.productId.toString()));
+      targetProducts = forecasts.filter(f => idSet.has(f.productId.toString()) && f.reorderRecommended && f.recommendedReorderQtyBoxes > 0);
     } else {
-      targetProducts = forecasts.filter(f => f.reorderRecommended && f.recommendedReorderQty > 0);
+      targetProducts = forecasts.filter(f => f.reorderRecommended && f.recommendedReorderQtyBoxes > 0);
     }
 
     if (targetProducts.length === 0) {
       return res.status(400).json({ error: 'No valid shortfall products found to generate production plans.' });
     }
 
-    // Default manufacturing unit/warehouse
-    let defaultWh = await Warehouse.findOne({ isDefault: true }).lean();
-    if (!defaultWh) {
-      defaultWh = await Warehouse.findOne().lean();
+    // Resolve required master data before writing any plans, preventing partial
+    // plan creation when a selected product has no active recipe.
+    const defaultWh = await Warehouse.findOne({ isDefault: true }).lean() ||
+      await Warehouse.findOne().lean();
+    if (!defaultWh?._id) {
+      return res.status(422).json({ error: 'A manufacturing warehouse must be configured before creating production plans.', code: 'MRP_WAREHOUSE_REQUIRED' });
     }
 
-    const whId = defaultWh ? defaultWh._id : '507f1f77bcf86cd799439011';
-    const whName = defaultWh ? defaultWh.name : 'Main Plant';
+    const targetsWithBom = [];
+    const missingBomProducts = [];
+    for (const target of targetProducts) {
+      const productId = target.productId.toString();
+      const bom = await BillOfMaterials.findOne({ productId, isDefault: true, isActive: true }).lean() ||
+        await BillOfMaterials.findOne({ productId, isActive: true }).lean();
+      if (!bom || !Array.isArray(bom.ingredients) || bom.ingredients.length === 0) {
+        missingBomProducts.push({ productId, productName: target.productName });
+        continue;
+      }
+      targetsWithBom.push({ target, bom });
+    }
+    if (missingBomProducts.length) {
+      return res.status(422).json({
+        error: 'Active bill of materials are required for every selected product; no production plans were created.',
+        code: 'MRP_BOM_REQUIRED',
+        products: missingBomProducts
+      });
+    }
 
     const createdPlans = [];
     const currentYear = new Date().getFullYear();
     const fy = `${currentYear % 100}-${(currentYear + 1) % 100}`;
 
-    for (const tp of targetProducts) {
+    for (const { target: tp, bom } of targetsWithBom) {
       const planNo = await generateAtomicDocumentNumber(`productionPlanNo_${fy}`, `PLN/${fy}/`, 5);
-      const plannedQty = tp.recommendedReorderQty > 0 ? tp.recommendedReorderQty : 100;
+      const plannedQty = tp.recommendedReorderQtyBoxes;
 
       const plan = await ProductionPlan.create({
         planNo,
@@ -191,14 +210,36 @@ router.post('/create-production-plans', authorize('manufacturing:create'), idemp
             productName: tp.productName,
             plannedQty,
             targetBatchNo: '',
-            estimatedDays: 7
+            estimatedDays: 7,
+            bomId: bom._id,
+            bomSnapshot: {
+              recipeName: bom.recipeName || 'Standard Recipe',
+              recipeUpdatedAt: bom.updatedAt || new Date(),
+              formulationBasis: bom.formulationBasis || 100,
+              formulationBasisUnit: bom.formulationBasisUnit || '',
+              formulationOutputQty: bom.formulationOutputQty ?? null,
+              formulationOutputUnit: bom.formulationOutputUnit || '',
+              formulationStandardRef: bom.formulationStandardRef || '',
+              ingredients: (bom.ingredients || []).map(ingredient => ({
+                rawMaterialId: ingredient.rawMaterialId,
+                qtyRequired: ingredient.qtyRequired,
+                itemType: ingredient.itemType || 'formulation',
+                stageName: ingredient.stageName || '',
+                isPrintedMaterial: Boolean(ingredient.isPrintedMaterial)
+              })),
+              stages: (bom.stages || []).map(stage => ({
+                name: stage.name,
+                targetDurationHours: stage.targetDurationHours
+              })),
+              overheadCost: bom.overheadCost || 0
+            }
           }
-        ],
+        ],,
         rawMaterialSufficiencyStatus: 'not_checked',
         shortageDetails: [],
         status: 'draft',
         plannerName: req.user ? req.user.name : 'MRP System',
-        notes: `Auto-generated from Material Requirements Plan based on projected demand shortfall of ${plannedQty} units.`
+        notes: `Auto-generated from Material Requirements Plan based on projected demand shortfall of ${plannedQty} boxes.`
       });
 
       createdPlans.push(plan);
