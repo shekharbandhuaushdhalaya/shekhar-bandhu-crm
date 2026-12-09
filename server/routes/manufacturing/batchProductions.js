@@ -22,6 +22,11 @@ const { resolveManufacturingWarehouse } = require('../../services/manufacturingW
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
+const MaterialDispensing = require('../../models/MaterialDispensing');
+const LineClearance = require('../../models/LineClearance');
+const RetentionSample = require('../../models/RetentionSample');
+const DeviationCapa = require('../../models/DeviationCapa');
+const Challan = require('../../models/Challan');
 
 const Vendor = require('../../models/Vendor');
 
