@@ -619,12 +619,28 @@ export default function PaymentsScreen() {
   
   const [search, setSearch] = useListState('payments_search', '');
   
-  const params = useLocalSearchParams<{ search?: string }>();
+  const params = useLocalSearchParams<{ search?: string; paymentId?: string }>();
   useEffect(() => {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
   }, [params.search]);
+
+  useEffect(() => {
+    const paymentId = typeof params.paymentId === 'string' ? params.paymentId : '';
+    if (!paymentId) return;
+    let active = true;
+    api.requestJson(`/payments/${encodeURIComponent(paymentId)}`)
+      .then((payment: Payment) => {
+        if (!active) return;
+        setSelectedPayment(payment);
+        setDetailVisible(true);
+      })
+      .catch((error: any) => {
+        if (active) showToast(error?.message || 'Unable to open the selected ledger payment.', 'error');
+      });
+    return () => { active = false; };
+  }, [params.paymentId, showToast]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
