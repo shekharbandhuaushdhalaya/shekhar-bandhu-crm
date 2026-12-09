@@ -49,7 +49,8 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
             <Line label="Planned / actual yield" value={`${data.batch?.plannedQty ?? '—'} / ${data.batch?.actualYieldQty ?? '—'}`} />
             <Line label="Manufactured / expiry" value={`${data.batch?.mfgDate ? new Date(data.batch.mfgDate).toLocaleDateString('en-IN') : '—'} / ${data.batch?.expiryDate ? new Date(data.batch.expiryDate).toLocaleDateString('en-IN') : '—'}`} />
             <Line label="BMR pre-approval" value={lifecycle.bmr?.approved ? 'Recorded' : 'Missing'} />
-            <Line label="Stages completed / skipped / pending" value={`${lifecycle.production?.completedStages ?? 0} / ${lifecycle.production?.skippedStages ?? 0} / ${lifecycle.production?.pendingStages ?? 0}`} />
+            <Line label="Manufacturing stages completed / skipped / pending / failed" value={`${lifecycle.production?.completedStages ?? 0} / ${lifecycle.production?.skippedStages ?? 0} / ${lifecycle.production?.pendingStages ?? 0} / ${lifecycle.production?.failedStages ?? 0}`} />
+            <Line label="Separate QC stage" value={lifecycle.production?.qcStageStatus || "not recorded"} />
           </Section>
           <Section title="QC, QA and market release">
             <Line label="QC status" value={lifecycle.qc?.status} />
