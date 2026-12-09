@@ -128,7 +128,7 @@ export default function PurchaseOrdersScreen() {
                 ))}
                 {selected?.notes ? <View><Text style={styles.sectionTitle}>Notes</Text><Text style={styles.metaValue}>{selected.notes}</Text></View> : null}
               </ScrollView>
-            )}
+            ) : null}
       </AppModal>
     </View>
   );
