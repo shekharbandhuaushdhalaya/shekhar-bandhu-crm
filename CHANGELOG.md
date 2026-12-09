@@ -1,8 +1,8 @@
 ## 2026-12-09 — MR posted collection visibility
 
-- MR My Day now includes actual active customer receipt records for currently assigned, approved Doctor accounts with an explicit linked Customer record.
+- MR My Day now includes actual active customer receipt records for currently assigned, approved Doctor accounts with explicit Doctor-to-Customer links and directly assigned chemist, stockist, institution and distributor IDs that resolve to Customer records.
 - Collection promises remain separate and are never represented as posted receipts; receipt links open the exact payment record.
-- Cash receipts are excluded unless the signed-in user has cash access. The endpoint returns only a bounded set of today's receipts and uses tenant-scoped models.
+- Cash receipts are excluded unless the signed-in user has cash access. The endpoint requires payment:view, returns only a bounded set of today's receipts, resolves assignments against Customer records (never names), and uses tenant-scoped models.
 - Added regression assertions for account-link attribution, cash filtering, source navigation and promise/receipt distinction.
 
 ## 2026-12-09 — Phase 2 exact financial ledger navigation
