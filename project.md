@@ -645,3 +645,11 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 
 - Increased BMR Report, CoA, Launch Batch and Stock Trace dialog close targets to 44px while preserving accessible labels and callbacks.
 - No intentional changes to BMR, CoA, batch launch or traceability business logic; focused regression remains pending.
+
+
+## Modern UI transformation — remaining screen coverage and shared modal chrome (2026-12-09)
+
+- Completed the remaining uncovered direct UI files with targeted updates: Production Scheduler BMR action, raw-material delete footer, Product Add/Edit close/remove/footer controls and shared AppModal close/footer controls.
+- Shared AppModal now uses 44px close and footer targets with wrapping footer groups; this also improves dialogs already consuming the shared modal component.
+- Confirmed Manufacturing Units, Product Detail, Batch Lifecycle Cockpit and public QR route files already inherit shared components/styles or delegate to refreshed public verification components.
+- No intentional changes to manufacturing scheduling, batch evidence, stock deletion guard, unit master, product pricing/variants/BOM or QR token verification logic. Responsive and workflow regression remains pending.
