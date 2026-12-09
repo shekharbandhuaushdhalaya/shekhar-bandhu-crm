@@ -183,3 +183,6 @@ Customer 360's recent activity timeline now includes the linked sales order → 
 ### Phase 2 — supplier financial activity (2026-12-09)
 
 Vendor details now include a recent financial activity timeline backed by the existing read-only supplier party-ledger endpoint. The timeline is hidden without `payment:view`, relies on server-side cash visibility filtering, and has loading, empty and failure states. This provides supplier invoice/payment/credit-note visibility without duplicating or mutating financial records. Supplier PO/GRN/return drilldowns and MR/inventory timelines remain open.
+
+
+Customer 360 now also exposes an accessible retry action after partial activity-load failures. Retry re-requests the permitted source modules, while request sequencing and unmount protection prevent stale responses from replacing the currently selected customer's data.
