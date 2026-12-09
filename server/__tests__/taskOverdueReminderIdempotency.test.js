@@ -84,7 +84,8 @@ describe('overdue task reminder idempotency', () => {
     const firm = await Firm.create({ name: 'Restricted Reminder Firm' });
     const restrictedUser = new mongoose.Types.ObjectId();
     await UserFirm.create({ userId: restrictedUser, firmId: firm._id, role: 'restricted-task-role', active: true });
-    await RolePermission.create({ firmId: firm._id, role: 'restricted-task-role', permissions: ['customer:view'], isCustom: true });
+    const { runWithTenant } = require('../utils/tenantContext');
+    await runWithTenant({ firmId: firm._id }, async () => await RolePermission.create({ role: 'restricted-task-role', permissions: ['customer:view'], isCustom: true }));
     const task = await Task.create({
       firmId: firm._id,
       title: 'Restricted task follow-up',
