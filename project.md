@@ -194,3 +194,6 @@ MR My Day now displays a source-labelled daily activity timeline combining visit
 
 
 Vendor details now include a source-document timeline for purchase orders, GRNs and supplier returns. The server endpoint is read-only, permission-gated by `vendor:view`, tenant-scoped through the source models, identifier-validated and bounded to 20 rows per source. Regression tests verify chronology, source references and invalid-ID rejection.
+
+
+Supplier workspace now has two distinct histories: procurement source events (purchase orders, GRNs, supplier returns) and posted supplier ledger activity (available only with `payment:view`). The procurement timeline uses `vendor:view`, is tenant-scoped, read-only, and does not infer financial postings from operational receipt/return events.
