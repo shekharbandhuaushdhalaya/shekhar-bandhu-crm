@@ -13,6 +13,7 @@ const Payment = require('../models/Payment');
 const FocusProduct = require('../models/FocusProduct');
 const RolePermission = require('../models/RolePermission');
 const mrRouter = require('../routes/crm/mrFieldIntelligence');
+const { clearPermissionCache } = require('../middleware/authorize');
 
 function query(value) {
   return {
@@ -35,6 +36,7 @@ function createApp(canAccessCash = false) {
 
 describe('MR My Day posted collection attribution', () => {
   beforeEach(() => {
+    clearPermissionCache();
     jest.spyOn(RolePermission, 'getEffectivePermissions').mockResolvedValue({
       permissions: ['mr:view', 'payment:view'],
     });
@@ -56,7 +58,10 @@ describe('MR My Day posted collection attribution', () => {
     ]));
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+    clearPermissionCache();
+  });
 
   it('attributes receipts only to assigned Customer records and excludes cash without cash access', async () => {
     const paymentFind = jest.spyOn(Payment, 'find').mockReturnValue(query([]));
