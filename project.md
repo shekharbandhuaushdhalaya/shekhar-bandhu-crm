@@ -223,3 +223,10 @@ Reviewed the existing payment-allocation, credit/debit-note, party-balance, rece
 - Verified Project Quality (backend lint/Jest and frontend typecheck/build), CodeQL, and Dependency/Secret Security (including dependency audit and Gitleaks) all completed successfully on commit `5ef1e23d4404148e232197d5cd9c0094542a7553`.
 - Recorded exact-head verification in `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md`.
 - This closes the current CI verification gate only. Phase 4 remains in progress: reconciled financial/inventory KPIs, reminder-policy ownership and additional reminder domains, approval-record search design, and remaining role/tenant and operational acceptance work are not yet complete. No finance/procurement/quality-owner sign-off is implied.
+
+
+### Phase 4 — firm-scoped overdue-task reminder policy controls (2026-12-09)
+- Added read/update endpoints for the authenticated firm's overdue-task reminder policy. Updates require `rbac:manage`, validate the allowed fields and escalation window (24–720 hours), preserve unrelated firm settings, increment a policy revision, and emit an audit event.
+- The hourly scheduler resolves the policy inside each firm's tenant context. Firms can disable reminders or configure the escalation window; escalation remains notification-only and targets the assigning user. Task markers retain the resolved policy version.
+- Added route and scheduler regression coverage for policy validation, firm ownership, disabled reminders and custom escalation timing.
+- Remaining policy work: additional reminder domains, effective dates, quiet hours, recipient scopes/escalation ladders, delivery acknowledgement states and maker-checker controls. Phase 4 remains open pending broader integration coverage, finance-approved KPI reconciliation, approval API availability and operational acceptance.
