@@ -164,5 +164,30 @@ No reminder or forecast action posts money, moves inventory, approves a controll
 - [x] Added bounded list query fan-out (maximum 100 records) and a validated `GET /:id` detail endpoint under the existing `vendor:view` authorization and tenant context.
 - [x] Added a read-only detail screen showing supplier, status, order/expected dates, totals, approval metadata and ordered/received line quantities.
 - [x] Added route regression tests for literal PO search, exact detail lookup, invalid/missing identifiers and maximum result limits.
-- [ ] Verify the procurement API/UI changes with exact-head backend Jest, frontend typecheck/build, CodeQL, dependency audit and Gitleaks.
+- [x] Verify the procurement API/UI changes with exact-head backend Jest, frontend typecheck/build, CodeQL, dependency audit and Gitleaks on f30b7939a2c3e302ee89bf1a6d82ccb3696d2494.
 - [ ] Approval record search remains open pending a canonical record-level API and source permission design.
+
+
+## Phase 4 increment — financial and inventory KPI source-of-truth audit (2026-12-09)
+
+This audit distinguishes existing reconciliation controls from metrics that are safe to publish in management analytics. A reconciliation API is not, by itself, approval to publish a new KPI.
+
+### Existing controls verified in source
+
+- [x] Payment allocation reconciliation compares active payment totals, allocated/unallocated amounts, payment-side allocations and invoice-side payment references; it is read-only and returns discrepancy codes without party names or invoice identifiers.
+- [x] Credit/debit-note reconciliation checks note arithmetic, party existence/type and linked invoice finalization/type/party consistency; it returns aggregate discrepancy codes rather than source identifiers.
+- [x] Party-balance reconciliation rebuilds regular/cash party balances from finalized invoices, active payments and finalized notes, with cash checks explicitly suppressible.
+- [x] Receivables ageing is based on finalized invoice balances and excludes cash records unless the caller has cash access. This remains an invoice-ageing view, not a currency-normalized consolidated receivables KPI.
+- [x] Sales-return posting is linked to the original posted Challan and (for credit-note resolution) its finalized sale invoice. Returns have explicit posted/reversed lifecycle states, and linked credit notes are controlled through the return workflow.
+- [x] Returned inventory is segregated into QC-held stock and cannot be treated as market-released until independent QA disposition and source-lot/expiry checks pass.
+
+### KPI publication gates still open
+
+- [ ] **Net sales after returns:** derive only from posted, non-reversed Sales Returns and their controlled finalized credit notes; link each adjustment to the original invoice and its currency. Prevent double counting the return and its generated credit note. Validate partial returns, reversals, free quantities and tax arithmetic against finance-approved examples.
+- [ ] **Collections:** reconcile active customer receipt payments by currency and mode, distinguish allocated receipts from unapplied customer credit, and prove both payment-side and invoice-side allocation totals. Payment records currently do not carry an explicit currency; do not combine currencies or publish a currency-specific collection KPI until the currency source is formally established.
+- [ ] **Receivables:** reconcile invoice balance-due calculations against payment allocations and party ledgers, including finalized notes, cash/regular separation, reversed payments and legacy invoice payment references. Keep currency totals separate. A single consolidated receivables scalar is not approved.
+- [ ] **Inventory valuation:** reconcile snapshot totals with lot-level quantities and purchase-rate basis. Exclude unknown rate basis from valued totals or report it as unvalued; validate raw-material versus finished-goods treatment and avoid treating a snapshot as current without its effective date.
+- [ ] **QC-held/released stock:** report quantities separately by explicit qcStatus and marketReleased state, and reconcile against stock-ledger movements. Never include held, rejected, recalled, expired or otherwise unreleased lots in saleable-stock totals.
+- [ ] Add representative fixtures for returns/credit-note lifecycle, allocation/reversal, cash permission, unknown purchase-rate basis, QC holds and market release; include firm-isolation and role-gating integration tests before exposing the measures.
+
+**Decision:** keep net sales, collections, unified receivables, inventory valuation and saleable/QC stock measures out of the governed metric dictionary until the above reconciliation and owner sign-off gates pass. Existing payment/credit-note/party reconciliation endpoints are supporting controls, not evidence that these analytics KPIs have already been reconciled.
