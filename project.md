@@ -507,3 +507,12 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Failed list requests suppress the no-requisitions empty state and retain retry feedback.
 - No intentional changes to requisition creation, submission, approval/rejection, supplier quotation comparison or independent-review rules.
 - Verification pending: requisition regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Manufacturing workspace recovery (2026-12-09)
+
+- Added per-dataset persistent load errors and active-tab retry actions for manufacturing workspace data.
+- Batch and raw-material pagination failures now remain visible and retryable without discarding loaded rows.
+- Successful dataset reloads clear the corresponding error; unrelated dataset state is preserved.
+- No intentional changes to BMR generation, batch lifecycle, production planning, QC sign-off, CoA, traceability, stock consumption or GMP controls.
+- Verification pending: manufacturing regression tests, UI conformance, frontend typecheck/build and exact-head CI.
