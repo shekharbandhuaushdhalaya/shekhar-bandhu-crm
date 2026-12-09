@@ -1,4 +1,4 @@
-import { WorkspaceLoading, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -35,6 +35,7 @@ export default function DoctorsScreen() {
   const [activeTab, setActiveTab] = useState<ViewTab>('directory');
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [directoryError, setDirectoryError] = useState('');
 
   // Doctors & Search / Filter
   const [doctors, setDoctors] = useState<Doctor[]>([]);
@@ -106,6 +107,7 @@ export default function DoctorsScreen() {
       const catParam = selectedCategory !== 'all' ? selectedCategory : undefined;
       const res = await api.getDoctors(debouncedSearch, catParam, undefined, targetPage, 25);
       if (requestId !== requestSequence.current) return;
+      setDirectoryError('');
       
       if (Array.isArray(res)) {
         setDoctors(res);
@@ -127,7 +129,7 @@ export default function DoctorsScreen() {
         setPage(res?.page ?? targetPage);
       }
     } catch (err: any) {
-      if (requestId === requestSequence.current) showToast(err.message || 'Failed to load doctors', 'error');
+      if (requestId === requestSequence.current) setDirectoryError(err.message || 'Failed to load doctors. Please retry.');
     } finally {
       if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); }
     }
@@ -416,13 +418,20 @@ export default function DoctorsScreen() {
             )}
           />
 
-          {loading ? (
+          {loading && doctors.length === 0 ? (
             <View style={styles.centerLoading}>
-              <WorkspaceLoading />
+              <WorkspaceLoading title="Loading doctor directory…" />
             </View>
-          ) : doctors.length === 0 ? (
-            <EmptyState title={<>No Doctor Records Found</>} message={<>Add doctors to your field force directory to manage MR promotions and sample quotas.</>} />
           ) : (
+            <>
+              {directoryError ? <WorkspaceError message={directoryError} onRetry={() => loadDoctors(1, false)} /> : null}
+              {doctors.length === 0 ? (
+                search.trim() || selectedCategory !== 'all' ? (
+                  <EmptyState title={<>No matching doctors found</>} message="Try a different search or category." actionLabel="Clear filters" onAction={() => { setSearch(''); setSelectedCategory('all'); }} />
+                ) : (
+                  <EmptyState title={<>No Doctor Records Found</>} message={<>Add doctors to your field force directory to manage MR promotions and sample quotas.</>} />
+                )
+              ) : (
             <ScrollView
               contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
@@ -526,6 +535,8 @@ export default function DoctorsScreen() {
 
               {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.loadMoreText}>Loading more doctors…</Text></View> : null}
             </ScrollView>
+              )}
+            </>
           )}
         </View>
       )}
