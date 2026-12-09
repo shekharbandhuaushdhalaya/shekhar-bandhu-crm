@@ -230,23 +230,6 @@ router.get('/', authorize('payment:view'), async (req, res) => {
   }
 });
 
-// GET /api/payments/:id — exact, read-only payment drilldown for source-ledger navigation.
-router.get('/:id', authorize('payment:view'), async (req, res) => {
-  try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(400).json({ error: 'A valid payment ID is required', code: 'INVALID_PAYMENT_ID' });
-    }
-    const payment = await Payment.findById(req.params.id).lean();
-    if (!payment) return res.status(404).json({ error: 'Payment not found', code: 'PAYMENT_NOT_FOUND' });
-    if (payment.mode === 'cash' && (!req.user || !req.user.canAccessCash)) {
-      return res.status(404).json({ error: 'Payment not found', code: 'PAYMENT_NOT_FOUND' });
-    }
-    return res.json(payment);
-  } catch (error) {
-    return res.status(500).json({ error: 'Unable to load payment details' });
-  }
-});
-
 // POST /api/payments — Create a new payment and update balances atomically
 router.post('/', authorize('payment:create'), validate(schemas.paymentSchema), idempotency, async (req, res) => {
   try {
@@ -404,3 +387,21 @@ router.post('/allocate', authorize('payment:create'), validate(schemas.paymentAl
 });
 
 module.exports = router;
+
+// GET /api/payments/:id — exact, read-only payment drilldown for source-ledger navigation.
+router.get('/:id', authorize('payment:view'), async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ error: 'A valid payment ID is required', code: 'INVALID_PAYMENT_ID' });
+    }
+    const payment = await Payment.findById(req.params.id).lean();
+    if (!payment) return res.status(404).json({ error: 'Payment not found', code: 'PAYMENT_NOT_FOUND' });
+    if (payment.mode === 'cash' && (!req.user || !req.user.canAccessCash)) {
+      return res.status(404).json({ error: 'Payment not found', code: 'PAYMENT_NOT_FOUND' });
+    }
+    return res.json(payment);
+  } catch (error) {
+    return res.status(500).json({ error: 'Unable to load payment details' });
+  }
+});
+
