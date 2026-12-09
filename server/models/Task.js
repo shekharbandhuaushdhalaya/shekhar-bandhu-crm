@@ -14,6 +14,9 @@ const taskSchema = new mongoose.Schema({
   assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   assignedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   overdueNotifiedAt: { type: Date, default: null },
+  overdueReminderPolicyVersion: { type: String, default: null, maxlength: 40 },
+  overdueEscalatedAt: { type: Date, default: null },
+  overdueEscalationPolicyVersion: { type: String, default: null, maxlength: 40 },
 }, {
   timestamps: true,
   toJSON: { virtuals: true },
