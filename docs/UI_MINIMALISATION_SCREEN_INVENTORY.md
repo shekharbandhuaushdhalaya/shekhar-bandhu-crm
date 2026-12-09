@@ -1,0 +1,43 @@
+# UI Minimalisation Screen Inventory
+
+Source of route names and role gates: `admin-crm/constants/routes.ts` (`APP_ROUTES` and `APP_NAV_GROUPS`). This is a route-level inventory, not a claim that every screen has been visually inspected. The route registry is canonical; do not duplicate, remove or regroup destinations without verifying deep links and role permissions.
+
+| Navigation area | Screens / route families | Risk | Rollout priority | Status |
+|---|---|---:|---:|---|
+| Approval Centre | `/approval-centre` | Critical | Later, after approval API/role review | Not yet migrated |
+| Sales & Orders | Sales workspace, quotations, orders, sales invoices, returns, sales intelligence | High | High | Not yet migrated |
+| CRM & Field Operations | Customers, leads, contacts, doctors, medical representatives, MR My Day, campaigns, web queries, Sales CRM, pipeline | Medium | Medium | Not yet migrated |
+| Inventory Operations | Inventories, products, reconciliation, dispatch, incoming QC, stock movements, manufacturing/BMR | Critical | Later for QC/manufacturing; inventory overview first | Not yet migrated |
+| Procurement | Vendors, requisitions, purchase orders, GRN, purchase invoices | High | Medium | Not yet migrated |
+| Finance & GST | Payments, credit/debit notes, GST returns, receivable ageing | Critical | Later, after finance KPI and permission review | Not yet migrated |
+| GMP & Compliance | Compliance workspace | Critical | Later, quality-owner review required | Not yet migrated |
+| Reports & Analytics | Reports, AI Business Assistant | High | Medium | Not yet migrated |
+| Settings & Users | Profile, access control, audit logs, pricing | High | Medium | Not yet migrated |
+
+## Shared-shell and cross-screen components
+
+| Component / area | Current finding | Work completed in this branch |
+|---|---|---|
+| Sidebar | Canonical groups and permission-filtered items already exist. Removed the redundant “WORKSPACE” caption; retained every route, active-state rule, expand/collapse behaviour and permission filter. | First navigation declutter pass |
+| ListToolbar | Shared toolbar owns search, filters, counts and optional primary action. | Primary action now delegates to `WorkspaceButton`; search clear target enlarged to 40×40 |
+| WorkspacePrimitives | Shared `MetricTile`, `Panel`, `EmptyState`, `WorkspaceError`, `WorkspaceTabs` are available. | Empty-state action now delegates to `WorkspaceButton` |
+| Dashboard | Permission-gated overview and deferred analytics tabs already exist. | Retry actions use shared `WorkspaceButton`; no KPI formulas, date windows, currency assumptions or permission gates changed |
+| Pack Serialisation | Existing form fields already use `AppTextInput` in `FormField`. | Screen actions use `WorkspaceButton`; QR images have descriptive accessibility labels |
+
+## Migration order and acceptance notes
+
+1. Shared shell and low-risk shared components (in progress).
+2. Dashboard overview and low-risk list workspaces.
+3. CRM/field operations and procurement.
+4. Sales/returns and inventory overview, with regression coverage for calculations and record navigation.
+5. Manufacturing, incoming QC, GRN approvals, compliance and finance only with focused workflow/role regression tests and business-owner review.
+6. Remaining reports, administration and settings.
+
+Every screen migration must preserve route/deep-link behaviour, server-side authorization, role/tenant scoping, audit semantics, validation, exports, filters, pagination and existing business calculations. Hidden navigation is not an authorization control.
+
+## Known standards and constraints
+
+- Follow `docs/UI_STANDARDS.md`; do not relax or inflate the conformance baseline.
+- Inputs use `AppTextInput` wrapped by `FormField`.
+- Approval-sensitive quality forms and large full-screen forms are known exceptions in the existing standards; do not mass-convert them without dedicated review.
+- CI, staging, role-based UAT, physical-device checks and business-owner acceptance are separate evidence categories.
