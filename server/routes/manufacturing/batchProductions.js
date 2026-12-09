@@ -2488,7 +2488,7 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
     const missingTests = mandatoryTests.filter(test => {
       const result = latestTests.get(String(test.code || '').trim().toLowerCase());
       return !result || result.status !== 'pass' ||
-        (!String(result.result || '').trim() && result.numericResult === undefined);
+        (!String(result.result || '').trim() && (result.numericResult === undefined || result.numericResult === null));
     }).map(test => ({ code: test.code, name: test.name }));
     const failedTests = Array.from(latestTests.values()).filter(test => test.status === 'fail').length;
     const clearancePhases = ['manufacturing', 'filling', 'packing'];
