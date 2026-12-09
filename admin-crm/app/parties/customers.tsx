@@ -1,4 +1,4 @@
-import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceError, WorkspaceButton } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
@@ -1757,6 +1757,7 @@ export default function CustomersScreen() {
   const [refreshing, setRefreshing] = useState(false);
   // Initial-load flag so DataTable shows its skeleton instead of an empty table.
   const [listLoading, setListLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [loadingMore, setLoadingMore] = useState(false);
   const [selectedCust, setSelectedCust] = useState<Customer | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
@@ -1779,6 +1780,7 @@ export default function CustomersScreen() {
   const load = useCallback(async () => {
     if (page === 1) setListLoading(true);
     else setLoadingMore(true);
+    setLoadError('');
     try {
       const res = await api.getCustomers(debouncedSearch, customerSegmentFilter === 'doctor' ? 'all' : customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter);
       if (res && res.data) {
@@ -1793,7 +1795,7 @@ export default function CustomersScreen() {
         setTotalPages(1);
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to load customers. Please retry.');
+      setLoadError(err?.message || 'Failed to load customers. Please retry.');
     } finally {
       setListLoading(false);
       setLoadingMore(false);
@@ -2011,25 +2013,37 @@ export default function CustomersScreen() {
         </View>
 
         <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
-          <DataTable
-            data={customers}
-            columns={columns}
-            keyExtractor={item => item._id}
-            isLoading={listLoading}
-            isRefreshing={refreshing}
-            onRefresh={onRefresh}
-            onLoadMore={page < totalPages ? () => {
-              if (!loadingMore) setPage(p => p + 1);
-            } : undefined}
-            hasMore={page < totalPages}
-            isLoadingMore={loadingMore}
-            onRowPress={(c) => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}
-            ListEmptyComponent={
-              <EmptyState title={<>
-                No {customerSegmentFilter === 'b2c' ? 'B2C' : customerSegmentFilter === 'doctor' ? 'Doctor / HCP' : 'B2B'} records registered
-              </>} />
-            }
-          />
+          {loadError && customers.length === 0 && !listLoading ? (
+            <WorkspaceError message={loadError} onRetry={load} />
+          ) : (
+            <>
+              {loadError && customers.length > 0 ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs }}>
+                  <Text style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }} numberOfLines={2}>{loadError}</Text>
+                  <WorkspaceButton label="Retry" variant="secondary" onPress={load} />
+                </View>
+              ) : null}
+              <DataTable
+                data={customers}
+                columns={columns}
+                keyExtractor={item => item._id}
+                isLoading={listLoading}
+                isRefreshing={refreshing}
+                onRefresh={onRefresh}
+                onLoadMore={page < totalPages ? () => {
+                  if (!loadingMore) setPage(p => p + 1);
+                } : undefined}
+                hasMore={page < totalPages}
+                isLoadingMore={loadingMore}
+                onRowPress={(c) => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}
+                ListEmptyComponent={
+                  <EmptyState title={<>
+                    {search.trim() ? 'No matching customers found' : `No ${customerSegmentFilter === 'b2c' ? 'B2C' : customerSegmentFilter === 'doctor' ? 'Doctor / HCP' : 'B2B'} records registered`}
+                  </>} message={search.trim() ? 'Try another search or clear the current query.' : undefined} actionLabel={search.trim() ? 'Clear Search' : undefined} onAction={search.trim() ? () => setSearch('') : undefined} />
+                }
+              />
+            </>
+          )}
         </View>
       </View>
 

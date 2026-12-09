@@ -155,7 +155,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       flexDirection: 'column',
     },
     scrollContent: {
-      paddingTop: 12,
+      paddingTop: 10,
       paddingBottom: Spacing.sm,
       flexGrow: 1,
     },
@@ -184,11 +184,11 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       alignItems: 'center',
       minHeight: ControlHeight.buttonMd,
       justifyContent: 'space-between',
-      paddingVertical: 10,
+      paddingVertical: 8,
       paddingHorizontal: Spacing.sm,
       marginHorizontal: Spacing.xs,
       borderRadius: Radius.md,
-      marginTop: 2,
+      marginTop: 1,
     },
     groupHeaderExpanded: {
       backgroundColor: 'transparent',
@@ -223,15 +223,15 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       marginLeft: 12,
       marginRight: Spacing.xs,
       gap: 1,
-      marginBottom: 4,
-      marginTop: 2,
+      marginBottom: 3,
+      marginTop: 1,
       overflow: 'hidden',
     },
     navItem: {
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: ControlHeight.buttonMd,
-      paddingVertical: 8,
+      paddingVertical: 7,
       paddingHorizontal: 8,
       borderRadius: Radius.md,
       position: 'relative',
@@ -249,7 +249,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     footer: {
       borderTopWidth: 1,
       borderTopColor: colors.border,
-      paddingVertical: Spacing.md,
+      paddingVertical: 12,
       paddingHorizontal: Spacing.md,
     },
     footerIconBtn: {
@@ -286,7 +286,6 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderRadius: 3,
     },
     badgeText: { ...Typography.caption, fontWeight: '600', marginLeft: 6 },
-    sectionCaption: { ...Typography.caption, color: colors.text.muted, fontWeight: '700', letterSpacing: 1.1 },
     quickAccessLabel: { marginBottom: 6, marginLeft: 12 },
   });
 
@@ -332,10 +331,6 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           colors={colors}
           styles={styles}
         />
-
-        <View style={{ paddingHorizontal: Spacing.md, paddingTop: 18, paddingBottom: 6 }}>
-          <Text style={styles.sectionCaption}>WORKSPACE</Text>
-        </View>
 
         {/* Nav Groups */}
         {NAV_GROUPS.map((group) => {

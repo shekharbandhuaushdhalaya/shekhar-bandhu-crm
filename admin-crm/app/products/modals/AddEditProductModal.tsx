@@ -807,7 +807,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
     <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={handleCloseAttempt}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
         <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={handleCloseAttempt} accessibilityRole="button" accessibilityLabel="Close dialog">
+          <TouchableOpacity onPress={handleCloseAttempt} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="close" size={26} color={colors.text.primary} />
           </TouchableOpacity>
           <Text style={styles.modalTitle}>{product ? 'Edit Product Specification' : 'New Product Specification'}</Text>
@@ -1677,7 +1677,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                             )}
                           </View>
                         )}
-                        <TouchableOpacity onPress={() => handleRemoveVariantPackagingRow(vIdx, pIdx)}>
+                        <TouchableOpacity onPress={() => handleRemoveVariantPackagingRow(vIdx, pIdx)} accessibilityRole="button" accessibilityLabel="Remove packaging material" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
                           <Ionicons name="remove-circle" size={22} color={colors.danger} />
                         </TouchableOpacity>
                       </View>
@@ -1708,7 +1708,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
         <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
           {activeStep !== 'step1' && (
             <TouchableOpacity
-              style={{ paddingVertical: 11, paddingHorizontal: 16, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: colors.bg.cardHover, marginRight: 10 }}
+              style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 16, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: colors.bg.cardHover, marginRight: 10 }}
               onPress={() => {
                 if (activeStep === 'step4') setActiveStep('step3');
                 else if (activeStep === 'step3') setActiveStep('step2');
@@ -1720,7 +1720,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
           )}
           <TouchableOpacity
             disabled={isSaving}
-            style={{ flex: 1, paddingVertical: 11, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', opacity: isSaving ? 0.7 : 1 }}
+            style={{ flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: 11, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', opacity: isSaving ? 0.7 : 1 }}
             onPress={() => {
               if (activeStep === 'step1') {
                 if (!name.trim()) { setShowErrors(true); return; }

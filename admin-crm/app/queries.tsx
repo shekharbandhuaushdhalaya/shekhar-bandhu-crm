@@ -1,5 +1,5 @@
 import { DataTable, Column } from '../components/DataTable';
-import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -51,7 +51,7 @@ export default function QueriesScreen() {
     } catch (err: any) {
       if (requestId === loadRequestSequence.current) {
         console.error(err);
-        alert('Failed to load queries: ' + err.message);
+        showToast('Failed to load queries: ' + err.message, 'error');
       }
     } finally {
       if (requestId === loadRequestSequence.current) setLoading(false);
@@ -79,7 +79,7 @@ export default function QueriesScreen() {
       setTotalQueries(result.total || totalQueries);
       if (result.statusCounts) setStatusCounts(result.statusCounts);
     } catch (err: any) {
-      if (requestId === loadRequestSequence.current) alert('Failed to load more queries: ' + err.message);
+      if (requestId === loadRequestSequence.current) showToast('Failed to load more queries: ' + err.message, 'error');
     } finally {
       if (requestId === loadRequestSequence.current) setLoadingMore(false);
     }
@@ -104,7 +104,7 @@ export default function QueriesScreen() {
       await api.updateQueryStatus(id, newStatus);
       await load();
     } catch (err: any) {
-      alert('Failed to update status: ' + err.message);
+      showToast('Failed to update status: ' + err.message, 'error');
     } finally {
       setActionLoading(null);
     }
@@ -117,7 +117,7 @@ export default function QueriesScreen() {
       showToast(`Success: Converted successfully!\nLead created for ${res.lead.name} with product interest: ${res.lead.productInterest?.join(', ')}.`, 'success');
       await load();
     } catch (err: any) {
-      alert('Failed to convert to lead: ' + err.message);
+      showToast('Failed to convert to lead: ' + err.message, 'error');
     } finally {
       setActionLoading(null);
     }
@@ -223,6 +223,8 @@ export default function QueriesScreen() {
               <TouchableOpacity 
                 style={styles.contactItem}
                 onPress={() => Linking.openURL(`mailto:${q.email}`)}
+                accessibilityRole="link"
+                accessibilityLabel={`Email ${q.name} at ${q.email}`}
               >
                 <Ionicons name="mail-outline" size={14} color={colors.text.secondary} />
                 <Text style={styles.contactText}>{q.email}</Text>
@@ -230,6 +232,8 @@ export default function QueriesScreen() {
               <TouchableOpacity 
                 style={styles.contactItem}
                 onPress={() => Linking.openURL(`tel:${q.phone}`)}
+                accessibilityRole="link"
+                accessibilityLabel={`Call ${q.name} at ${q.phone}`}
               >
                 <Ionicons name="call-outline" size={14} color={colors.text.secondary} />
                 <Text style={styles.contactText}>{q.phone}</Text>
@@ -246,7 +250,7 @@ export default function QueriesScreen() {
             {q.image ? (
               <View style={styles.attachmentBox}>
                 <Text style={styles.attachmentLabel}>Attached Photo:</Text>
-                <TouchableOpacity onPress={() => setSelectedImage(getImageUrl(q.image))}>
+                <TouchableOpacity onPress={() => setSelectedImage(getImageUrl(q.image))} accessibilityRole="button" accessibilityLabel={`View attached photo from ${q.name}`}>
                   <Image 
                     source={{ uri: getImageUrl(q.image) }} 
                     style={styles.attachmentThumb} 
@@ -267,31 +271,13 @@ export default function QueriesScreen() {
               ) : (
                 <>
                   {q.status === 'pending' && (
-                    <TouchableOpacity 
-                      style={[styles.actionBtn, { borderColor: colors.warning }]} 
-                      onPress={() => handleUpdateStatus(q._id, 'contacted')}
-                    >
-                      <Ionicons name="chatbubble-ellipses-outline" size={14} color={colors.warning} />
-                      <Text style={[styles.actionBtnText, { color: colors.warning }]}>Mark Contacted</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Mark Contacted" icon="chatbubble-ellipses-outline" variant="secondary" color={colors.warning} onPress={() => handleUpdateStatus(q._id, 'contacted')} />
                   )}
                   {q.status !== 'converted' && q.status !== 'closed' && (
-                    <TouchableOpacity 
-                      style={[styles.actionBtn, { borderColor: colors.text.muted }]} 
-                      onPress={() => handleUpdateStatus(q._id, 'closed')}
-                    >
-                      <Ionicons name="close-circle-outline" size={14} color={colors.text.muted} />
-                      <Text style={[styles.actionBtnText, { color: colors.text.muted }]}>Close Query</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Close Query" icon="close-circle-outline" variant="secondary" color={colors.text.muted} onPress={() => handleUpdateStatus(q._id, 'closed')} />
                   )}
                   {q.status !== 'converted' && (
-                    <TouchableOpacity 
-                      style={[styles.primaryActionBtn, { backgroundColor: colors.primary }]} 
-                      onPress={() => handleConvertToLead(q._id)}
-                    >
-                      <Ionicons name="person-add-outline" size={14} color="#fff" />
-                      <Text style={styles.primaryActionBtnText}>Convert to Lead</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Convert to Lead" icon="person-add-outline" onPress={() => handleConvertToLead(q._id)} />
                   )}
                   {q.status === 'converted' && (
                     <View style={styles.successLabel}>
@@ -319,13 +305,14 @@ export default function QueriesScreen() {
       {/* Image Overlay Modal */}
       <Modal visible={!!selectedImage} transparent animationType="fade" onRequestClose={() => setSelectedImage(null)}>
         <View style={styles.overlayContainer}>
-          <TouchableOpacity style={styles.overlayCloseBtn} onPress={() => setSelectedImage(null)}>
+          <TouchableOpacity style={styles.overlayCloseBtn} onPress={() => setSelectedImage(null)} accessibilityRole="button" accessibilityLabel="Close image preview">
             <Ionicons name="close" size={32} color="#fff" />
           </TouchableOpacity>
           {selectedImage && (
             <Image 
               source={{ uri: selectedImage }} 
               style={styles.overlayImage} 
+              accessibilityLabel="Full-size customer inquiry photo"
               resizeMode="contain" 
             />
           )}
@@ -337,11 +324,11 @@ export default function QueriesScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  topBar: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: Spacing.sm },
+  topBar: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, height: 44 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary, marginLeft: 8 },
   tabsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  tabBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
+  tabBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   tabBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabBtnTextActive: { color: '#fff', fontWeight: '700' },
@@ -367,10 +354,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   zoomOverlay: { position: 'absolute', bottom: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 },
   zoomText: { ...Typography.caption, color: '#fff', fontWeight: '600' },
   cardActions: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
-  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: 'rgba(255,255,255,0.02)' },
-  actionBtnText: { ...Typography.bodySm, fontWeight: '700' },
-  primaryActionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 7, borderRadius: Radius.sm },
-  primaryActionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
   successLabel: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 },
   successLabelText: { ...Typography.bodySm, color: colors.success, fontWeight: '700' },
   emptyContainer: { alignItems: 'center', paddingVertical: 80, gap: 12 },

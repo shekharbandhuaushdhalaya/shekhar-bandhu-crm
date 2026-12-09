@@ -70,15 +70,15 @@ export default function InventoryReconciliationScreen() {
           <View style={styles.statusRow}>
             <Ionicons name={report?.ok ? 'checkmark-circle' : 'warning'} size={28} color={report?.ok ? colors.success : colors.danger} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.statusTitle}>{report?.ok ? 'No variance detected' : 'Review required'}</Text>
-              <Text style={styles.statusCopy}>{report?.checkedInventorySlots || 0} inventory slots and {report?.checkedLedgerRows || 0} ledger rows checked.</Text>
+              <Text style={styles.statusTitle}>{error ? 'Last successful check — refresh failed' : report?.ok ? 'No variance detected' : 'Review required'}</Text>
+              <Text style={styles.statusCopy}>{error ? 'Showing the previous successful reconciliation. Retry to verify current stock integrity.' : `${report?.checkedInventorySlots || 0} inventory slots and ${report?.checkedLedgerRows || 0} ledger rows checked.`}</Text>
             </View>
-            <StatusPill label={report?.ok ? 'Healthy' : 'Variance'} tone={report?.ok ? 'success' : 'danger'} />
+            <StatusPill label={error ? 'Stale' : report?.ok ? 'Healthy' : 'Variance'} tone={error ? 'info' : report?.ok ? 'success' : 'danger'} />
           </View>
         </Panel>
 
         <Panel title="Recent stock movements" subtitle="Latest append-only IN, OUT and adjustment entries. This is activity history, not a balance recalculation.">
-          {movementError ? <Text style={styles.error}>{movementError}</Text> : null}
+          {movementError ? <WorkspaceError message={movementError} onRetry={load} /> : null}
           {!movementError && recentMovements.length === 0 ? <EmptyState icon="time-outline" title="No recent stock movements" message="New receipts, dispatches and adjustments will appear here." /> : null}
           {recentMovements.map((movement: any) => {
             const product = movement.productId && typeof movement.productId === 'object' ? movement.productId : null;
@@ -108,7 +108,7 @@ export default function InventoryReconciliationScreen() {
         </Panel>
 
         <Panel title="Quantity variances" subtitle="InventoryEntry quantity compared with net StockLedger movement.">
-          {!report?.discrepancies?.length ? <EmptyState icon="checkmark-done-outline" title="No quantity variances" message="Stock slots and ledger movements are aligned." /> : report.discrepancies.map((row, index) => (
+          {!error && !report?.discrepancies?.length ? <EmptyState icon="checkmark-done-outline" title="No quantity variances" message="Stock slots and ledger movements are aligned." /> : report?.discrepancies?.map((row, index) => (
             <View key={`${row.warehouseId}-${row.productId}-${row.batchNo}-${index}`} style={styles.row}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>Product {row.productId}</Text>
@@ -120,7 +120,7 @@ export default function InventoryReconciliationScreen() {
         </Panel>
 
         <Panel title="Raw-material ledger variances" subtitle="New raw-material movements are tracked separately from finished-goods stock.">
-          {!report?.rawMaterialDiscrepancies?.length ? <EmptyState icon="flask-outline" title="No raw-material variances" /> : report.rawMaterialDiscrepancies.map((row, index) => (
+          {!error && !report?.rawMaterialDiscrepancies?.length ? <EmptyState icon="flask-outline" title="No raw-material variances" /> : report?.rawMaterialDiscrepancies?.map((row, index) => (
             <View key={`${row.warehouseId}-${row.rawMaterialId}-${row.batchNo}-${index}`} style={styles.row}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>Material {row.rawMaterialId}</Text>
@@ -132,7 +132,7 @@ export default function InventoryReconciliationScreen() {
         </Panel>
 
         <Panel title="Posted Challans without ledger references" subtitle="A posted Sale Challan should have a corresponding physical movement.">
-          {!report?.orphanPostedChallans?.length ? <EmptyState icon="link-outline" title="All posted Challans are linked" /> : report.orphanPostedChallans.map(item => (
+          {!error && !report?.orphanPostedChallans?.length ? <EmptyState icon="link-outline" title="All posted Challans are linked" /> : report?.orphanPostedChallans?.map(item => (
             <View key={String(item._id)} style={styles.row}>
               <Ionicons name="document-text-outline" size={18} color={colors.danger} />
               <Text style={[styles.rowTitle, { flex: 1, marginLeft: Spacing.sm }]}>{item.challanNo || item._id}</Text>
@@ -140,7 +140,7 @@ export default function InventoryReconciliationScreen() {
             </View>
           ))}
         </Panel>
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? <WorkspaceError message={error} onRetry={load} /> : null}
       </ScrollView>
     </View>
   );
@@ -148,7 +148,7 @@ export default function InventoryReconciliationScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.md },
+  content: { padding: Spacing.md, gap: Spacing.md },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   statusTitle: { ...Typography.h3, color: colors.text.primary },

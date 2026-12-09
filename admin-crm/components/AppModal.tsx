@@ -63,23 +63,23 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   title: { ...Typography.h3, color: colors.text.primary, fontWeight: '700' },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary },
   closeButton: {
-    width: 40, height: 40, minWidth: 40, minHeight: 40,
+    width: 44, height: 44, minWidth: 44, minHeight: 44,
     alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md,
   },
   body: { flexShrink: 1 },
   bodyContent: { flexGrow: 1 },
   footer: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md,
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md,
     paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md,
     borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary,
   },
-  footerGroup: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  footerGroup: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
   customFooter: {
     paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md,
     borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary,
   },
   footerButton: {
-    minWidth: 104, minHeight: 42, flexDirection: 'row', alignItems: 'center',
+    minWidth: 104, minHeight: 44, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1,
   },

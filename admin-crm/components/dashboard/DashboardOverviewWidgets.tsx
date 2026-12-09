@@ -10,7 +10,7 @@ import { Spacing, Radius, Typography, LightColors } from '../../constants/theme'
 import type { Activity, Contact, Product, ExpiryAlert } from '../../utils/api';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
-  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0, marginBottom: Spacing.lg },
+  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   sectionTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: Spacing.md },
   activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 14 },
   activityDot: { width: 9, height: 9, borderRadius: 5, marginTop: 4 },

@@ -307,9 +307,370 @@ See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level stat
 
 - Added an integration regression using the real authorization middleware to prove that audit search returns 403 for a firm role without `audit:view`, while the existing tenant-isolation tests continue to verify firm boundaries.
 
+
+## UI Minimalisation workstream — 2026-12-09
+
+A separate UI enhancement branch, `project/ui-minimalisation`, has been created from the current `project/production-readiness` head so the visual redesign can proceed independently without changing or merging the Phase 4 branch. This is a stacked development baseline: the UI branch includes the current production-readiness code as its parent; it is not a release to `main`.
+
+The work is governed by `docs/UI_MINIMALISATION_ROADMAP.md` and `docs/UI_MINIMALISATION_ACCEPTANCE_CHECKLIST.md`. The objective is to reduce visual clutter and standardise navigation, dashboards, data workspaces, forms, accessibility and responsive behaviour while preserving every API, workflow, permission boundary, audit rule and manufacturing/quality/finance control.
+
+The first commit establishes the roadmap and acceptance gates. No UI screen migration is yet claimed complete. Next engineering steps are to inventory the shared design-system primitives and conformance findings, then select a low-risk, high-visibility screen batch for actual component migration. Phase 4 remains separately in progress on `project/production-readiness`; this UI branch does not change its acceptance status.
+
+
+### UI Minimalisation — first implementation batch (2026-12-09)
+
+- Created the isolated branch `project/ui-minimalisation` from the current `project/production-readiness` head. This is a stacked development branch and is not merged into `main`.
+- Added the UI minimalisation roadmap and acceptance checklist.
+- Audited the current UI standards, conformance rules and shared `AppTextInput`, `FormField` and `WorkspaceButton` primitives.
+- Migrated the Pack Serialisation screen's Back, Generate, Print, Revoke and Previous/Next actions to the shared `WorkspaceButton`. Existing callbacks, request flow, validation, loading and disabled states are retained.
+- The Pack Serialisation screen already used `AppTextInput` within `FormField`; this migration introduces no raw React Native `TextInput` and does not alter QR, batch, QC or revocation business logic.
+- This is the first focused UI migration, not completion of the broader UI programme. The screen inventory, dashboard/navigation review, wider module migrations, accessibility/device checks and exact-head validation remain open.
+
+
+### UI Minimalisation — shared list-toolbar migration (2026-12-09)
+
+- Replaced the hand-built primary action inside the shared `ListToolbar` with `WorkspaceButton`. All list screens that use `ListToolbar.primaryAction` now inherit the same button styling, icon spacing, disabled/loading support and accessible button label from the shared primitive.
+- Search, filter rendering, item counts, action callbacks and list data behaviour are unchanged.
+- Together with the Pack Serialisation action migration, this establishes the first cross-screen component standardisation batch. Exact-head typecheck, UI conformance, unit tests and production build are still pending.
+
+
+### UI Minimalisation — second implementation batch (2026-12-09)
+
+- Standardised the shared `EmptyState` call-to-action on `WorkspaceButton`.
+- Standardised both dashboard recovery actions on `WorkspaceButton`; dashboard data loading and retry callbacks are unchanged.
+- Simplified the sidebar by removing the redundant WORKSPACE caption and slightly increasing separation after Dashboard. Canonical navigation groups, role/permission filtering, routes, active state and expand/collapse behaviour are unchanged.
+- Added `docs/UI_MINIMALISATION_SCREEN_INVENTORY.md`, a route-derived inventory with risk and rollout order. It explicitly distinguishes route inventory from screen-by-screen inspection.
+- Updated the acceptance checklist to reflect completed changes and keep visual inspection, cross-device checks and CI/UAT gates open.
+
+
+### UI Minimalisation — dashboard and shared-surface refinement (2026-12-09)
+
+- Reduced visual weight of shared `MetricTile` cards by moving them to the theme's secondary surface, removing the decorative border and tightening vertical padding. Values, helper text, tone/icon cues, loading skeletons, click targets and drilldown callbacks remain unchanged.
+- This is a shared primitive change, so all adopting workspaces receive the same quieter KPI treatment; visual validation across light/dark themes and narrow screens remains required.
+
+
+### UI Minimalisation — Product Queries batch (2026-12-09)
+
+- Migrated Product Queries status-transition and lead-conversion actions to the shared `WorkspaceButton` variants. Existing action callbacks, conditional visibility and API calls remain unchanged.
+- Replaced blocking error alerts in Product Queries loading, pagination, status update and lead conversion flows with the existing toast provider; success feedback remains a toast.
+- Added accessible labels to the image-preview trigger, close control and full-size image. The full-screen image lightbox remains a raw modal by design; it is not a form/dialog migration.
+- Updated the screen inventory and checklist. Query list loading, pagination, filtering, status counts, record data and conversion behaviour were not otherwise changed.
+
+### UI Minimalisation — Leads workspace state migration (2026-12-09)
+
+- Standardised the Leads pipeline's initial loading, first-load failure/retry and zero-results presentation using the shared `WorkspaceLoading`, `WorkspaceError` and `EmptyState` primitives.
+- The empty state distinguishes an empty pipeline from a search with no matches. The create-first-lead action remains permission-gated by `contact:create`; the populated pipeline retains its retry action through `WorkspaceButton`.
+- Existing pipeline stages, summary calculations, search, pagination, lead movement, detail navigation and API behaviour are unchanged.
+- Responsive/device and assistive-technology acceptance remains open. The current branch's backend CI has a separate failing doctor-greeting scheduler test and is not green.
+
+### UI Minimalisation — Sales list state consistency (2026-12-09)
+
+- Orders and Quotations now use the shared `WorkspaceButton` for retry actions rather than bespoke text links.
+- Quotations distinguish no matching search results from an empty quotation list and offer a clear-search action. Creating the first quotation remains permission-gated by `quotation:create`.
+- Existing DataTable loading, refresh, pagination, filters, record selection, quotation GST/print calculations, API contracts and order workflows are unchanged.
+- Responsive/device and assistive-technology acceptance remains open pending the normal verification suite.
+
+### UI Minimalisation — Product catalogue empty state (2026-12-09)
+
+- Refined the product catalogue empty state with separate search/no-data messaging and a clear-search action.
+- Aligned the empty-state create action with the existing `product:create` permission gate.
+- Product filtering, pagination, pricing, product detail/edit behaviour and API calls are unchanged.
+
+
+## UI minimalisation progress — 2026-12-09
+
+**Working branch:** `project/ui-minimalisation` (kept separate from `project/production-readiness`; no merge or branch deletion).
+
+The focused screen passes now recorded in the UI inventory/checklist cover shared shell primitives, dashboard recovery actions, Pack Serialisation, Product Queries, Leads, Orders, Quotations and the Product catalogue. Recent Orders/Quotations/Products changes preserve existing list, filter, pagination, navigation and permission behaviour; Leads preserves stage movement, summaries, search and pagination. These are targeted consistency migrations, not full redesigns.
+
+The branch compares as 41 commits ahead and 0 behind `project/production-readiness` at the latest comparison. Remaining work is substantial: broader design-token/typography/spacing adoption, full navigation and dashboard review, remaining CRM/procurement/sales/inventory screens, critical workflow screens with focused regression tests, accessibility/responsive device checks, and exact-head CI plus staging/business acceptance. The latest documentation commits have no associated workflow runs returned by the GitHub Actions commit-run lookup; therefore this branch is **not declared CI-green or complete**. No staging, physical-device or business-owner acceptance is claimed.
+
+
+### Additional CRM UI minimalisation pass — 2026-12-09
+- Contacts now use shared WorkspaceError/WorkspaceButton for load recovery and EmptyState for empty/no-search-match feedback. Contact creation stays permission-gated.
+- Vendor empty-state create action now matches the toolbar's `vendor:create` permission gate; search clearing remains available to all users who can view vendors.
+- These changes do not alter contact/vendor APIs, pagination, ledger calculations, balances or record workflows. Device/role verification and CI remain required.
+
+
+### UI minimalisation — procurement recovery state (2026-12-09)
+- Purchase requisitions now use the shared WorkspaceError component for first-load failures and a retry action that reuses the existing loader. Errors during later refreshes remain inline so previously loaded requisitions are not hidden.
+- Existing status filtering, pagination, create/submit/review permission checks, supplier quotation comparison and API/business workflows were left unchanged.
+- This is another focused screen-state migration, not a completed procurement redesign. Responsive/accessibility checks and exact-head CI remain outstanding.
+
+
+### UI minimalisation — campaigns recovery state (2026-12-09)
+- Campaigns now use the shared WorkspaceError for an initial load failure when there are no records, with retry through the existing campaign fetch function. If records are already visible, a later load error remains inline to avoid hiding the existing list.
+- Existing campaign filtering, pagination, social promotion feed, publish workflow, lifecycle actions and permission-gated creation were not changed. Responsive/accessibility verification and exact-head CI remain outstanding.
+
+
+## UI minimalisation — customer workspace
+
+- Customer list loading failures now use the shared workspace error state with retry instead of a blocking alert. If a refresh or later-page request fails after customers are already visible, the existing list remains on screen with an inline retry action.
+- Empty customer results now distinguish an empty segment from a search with no matches and provide a clear-search action. Customer creation remains gated by `customer:create`; customer ledger, GST/cash filtering, segment selection, pagination and detail actions are unchanged.
+- Verification: source-level migration only; run the frontend typecheck, UI conformance suite and customer/ledger regression tests before treating this screen as accepted.
+
+
+## UI minimalisation — medical representative directory
+
+- Medical Representative directory load failures now render the shared workspace error and retry state instead of relying only on a toast. When records are already visible, the list is retained with an inline retry action.
+- Empty search results are distinguished from a genuinely empty directory. The clear-search action is always available, while Add Representative remains gated by `mr:create`.
+- Territory transfer, edit/delete permission gates, pagination, attendance, visits, expense, hierarchy and dashboard workflows are unchanged. Verification is still required through frontend typecheck, UI conformance and MR workflow regression tests.
+
+
+## UI minimalisation — Sales CRM recovery states
+
+- Sales CRM now records separate load errors for complaints, samples, targets, users and commission data. Initial failures with no list data show the shared retry state; a successful resource response clears only that resource's error.
+- Previously loaded records remain visible when refreshes fail. Complaint/sample paging and filters, target-period selection, commission calculations and create/resolve/delete/status actions were not intentionally changed.
+- This is a source-level UI recovery migration. Focused tests, role checks, responsive/accessibility review and exact-head CI remain outstanding.
+
+
+## UI minimalisation — doctor directory
+
+- Doctor directory fetch failures now use the shared workspace error/retry state. If a later page or refresh fails, loaded records remain visible alongside the error.
+- Empty results distinguish a genuinely empty directory from search/category filters with no matches and provide a clear-filters action.
+- Classification, birthday/event, doctor nomination and approval flows were left unchanged. This pass does not complete the other doctor workspace tabs; tests, role checks, responsive/accessibility review and exact-head CI remain outstanding.
+
+
+## UI minimalisation — doctor workspace tabs (2026-12-09)
+
+- Added persistent, tab-specific load errors and shared retry states to the Doctor Classification Matrix, Birthdays & Reminders, Approval Inbox and My Nominations tabs.
+- A successful reload clears only its own tab error. Failed refreshes preserve previously loaded matrix, event, approval and nomination records.
+- Empty classification/event/approval/nomination states are shown only after a successful request, avoiding false “no data” messages during service failures.
+- Approval decisions, duplicate review, hierarchy routing, nomination resubmission, permissions and API contracts were not intentionally changed.
+- Verification remains pending: focused doctor workflow tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI.
+
+
+## UI minimalisation — Medical Representatives field operations (2026-12-09)
+
+- Added persistent load-error and retry feedback for attendance, visits, expenses and portfolio assignments. Failed refreshes no longer rely only on transient toasts or clear previously loaded records.
+- Added persistent initial-load recovery to the MR performance dashboard and administrator reporting-hierarchy view.
+- Successful requests clear the corresponding resource error; retry callbacks reuse the existing data loaders.
+- Existing GPS attendance/visit requirements, sample inventory behaviour, expense approval and reversal controls, auditable territory transfer, reporting hierarchy validation and permission gates were not intentionally changed.
+- Verification remains pending: MR workflow regression tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI.
+
+
+## UI minimalisation — procurement and inventory integrity (2026-12-09)
+
+- Standardized Purchase Orders list failure feedback with shared WorkspaceError retry; failed list loads no longer render the empty-result state.
+- Standardized Inventory Reconciliation and recent stock-movement failure feedback with shared retry controls.
+- During a failed reconciliation refresh, previously loaded report data remains available for context, while variance empty states are suppressed so stale data is not presented as a fresh clean result.
+- This is a read-only UI recovery pass. No inventory repair, stock ledger mutation, purchase-order status transition or procurement business logic was introduced.
+- Verification remains pending: purchase-order detail retry review, inventory reconciliation regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Goods Received Notes recovery (2026-12-09)
+
+- Added a dedicated shared retry state for GRN list and pagination failures, distinct from detail and workflow/action errors.
+- Suppressed the “No GRNs found” empty state when a list request fails and retained previously loaded GRNs for context.
+- Retry reloads the first page. No GRN verification/rejection, supplier-return, COA review, traceability or permission logic was changed.
+- Verification pending: GRN detail retry semantics, workflow regression tests, UI conformance, typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Main Inventory workspace recovery (2026-12-09)
+
+- Added persistent shared retry feedback for main stock-list and inventory pagination failures.
+- Added independent dead-stock and stock-transfer load errors; failed requests no longer replace existing records with empty arrays or show misleading empty states.
+- Failed refreshes preserve previously loaded records. Retry reuses the existing loader.
+- No intentional changes to stock adjustments, additions, transfers, ledger operations, costing/valuation or inventory mutation rules.
+- Verification pending: inventory/transfer/dead-stock regression tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI.
+
+
+## UI minimalisation — Dispatches and movement archive (2026-12-09)
+
+- Dispatch load errors now remain visible with existing dispatch rows after refresh or pagination failures; the no-dispatch empty state is suppressed while an error is active.
+- The historical stock movement archive retains previously loaded rows when a refresh fails and shows retry feedback without presenting an empty result.
+- No intentional changes to dispatch status/lifecycle, challan eligibility, shipment details or archive read-only behaviour.
+- Verification pending: dispatch/archive regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Incoming QC recovery (2026-12-09)
+
+- Initial incoming-QC list errors now use shared retry feedback.
+- Quarantine-lot and eligible-entry pagination errors are independently visible and retryable without discarding previously loaded records.
+- False empty states are suppressed when the initial load fails.
+- No intentional changes to QC specification approval, inspection results, independent QA disposition, quarantine eligibility or permission checks.
+- Verification pending: incoming-QC regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Purchase Orders recovery (2026-12-09)
+
+- Purchase-order list rows remain visible during refresh/search loading when prior data exists.
+- List errors and detail errors now have separate retry feedback; detail retry is scoped to the selected purchase-order modal.
+- Failed refreshes preserve the last successful list; successful refresh clears the list error.
+- No intentional changes to read-only purchase-order behaviour, approvals, receipts, supplier or pricing rules.
+- Verification pending: purchase-order regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Purchase Requisitions refresh resilience (2026-12-09)
+
+- Existing requisition rows remain visible while status/refresh requests are loading.
+- Failed list requests suppress the no-requisitions empty state and retain retry feedback.
+- No intentional changes to requisition creation, submission, approval/rejection, supplier quotation comparison or independent-review rules.
+- Verification pending: requisition regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Manufacturing workspace recovery (2026-12-09)
+
+- Added per-dataset persistent load errors and active-tab retry actions for manufacturing workspace data.
+- Batch and raw-material pagination failures now remain visible and retryable without discarding loaded rows.
+- Successful dataset reloads clear the corresponding error; unrelated dataset state is preserved.
+- No intentional changes to BMR generation, batch lifecycle, production planning, QC sign-off, CoA, traceability, stock consumption or GMP controls.
+- Verification pending: manufacturing regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+---
+
+## Modern UI transformation programme — 2026-12-09
+
+User-approved scope: all CRM modules. Visual direction: modern enterprise SaaS. Work proceeds in large sequential batches on `project/ui-minimalisation`, with no merge to the production-readiness branch or main without explicit approval.
+
+### Batch 1 — Foundation and global shell
+- Updated shared light/dark theme palettes to neutral slate surfaces with a restrained terracotta brand accent; semantic status colours retained.
+- Standardised shared radius tokens and tightened sidebar spacing without changing route coverage or permission filtering.
+- Reduced shared page-header and list-toolbar spacing and aligned workspace navigation/shared surfaces to the new design language.
+
+### Batch 2 — Dashboard and overview
+- Expanded the responsive desktop dashboard canvas and reduced excess vertical spacing.
+- Contained quick actions in a consistent surface and standardised analytics chart cards.
+- No intentional changes to dashboard data sources, financial calculations, date ranges, KPI values, role visibility, drilldowns or refresh behaviour.
+
+### Remaining work
+CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, administration/support and cross-module accessibility/responsive/performance regression remain. Theme/device visual review, UI conformance, frontend typecheck/build, relevant tests and exact-head CI have not yet been verified for these batches.
+
+
+## Modern UI transformation — CRM and commercial batch (2026-12-09)
+
+- Refined Sales Workspace content width and spacing; Leads board summary/deal cards; Contacts canvas/search spacing; Doctors header/control rhythm; and Campaign statistics/card surfaces.
+- Orders and Quotations inherit the refreshed shared theme and radius tokens; no intentional changes to their table, search, pagination, detail or action workflows.
+- No intended changes to sales calculations, lead stage transitions, campaign lifecycle, doctor records, role permissions, APIs or backend behaviour.
+- Verification pending: CRM role variants, lifecycle actions, filters/search/pagination, focused tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — Inventory, warehouse and procurement batch (2026-12-09)
+
+- Expanded the Inventory responsive content canvas and compacted header/summary/control spacing.
+- Standardised Dispatch cards/content width, Stock Movements toolbar/table spacing and Inventory Reconciliation content spacing.
+- Aligned GRN cards/toolbars and Purchase Orders/Requisitions list surfaces with shared modern design tokens.
+- No intentional changes to stock mutations, lot lineage, warehouse filters, transfers, dispatch lifecycle, GRN verification/returns, PO approvals/receipts or requisition approval rules.
+- Verification pending: inventory/procurement workflow regression, role/device review, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — Manufacturing and GMP visual foundation (2026-12-09)
+
+- Standardised manufacturing shared cards, spacing and surfaces; increased primary/outline and batch lifecycle action targets to at least 44px.
+- Standardised manufacturing modal input/select/action minimum heights and MRP plan card/control surfaces.
+- No intentional changes to batch lifecycle, production scheduling, MRP calculations, material consumption, BMR, CoA, QC sign-off, genealogy, QR traceability or GMP controls.
+- Verification pending: manufacturing/QC regression, BMR/CoA print review, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — Finance and compliance batch (2026-12-09)
+
+- Standardised Payments, Ageing, GST Returns, Credit Notes and Compliance card/summary surfaces and spacing.
+- Aligned Approval Centre queue cards and tightened Audit/Reports header spacing.
+- No intentional changes to financial calculations, payment allocation/reconciliation, GST filing/evidence, credit-note approval, compliance lifecycle, approval sequencing or audit records.
+- Verification pending: financial/compliance workflow tests, role/device review, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — Administration and support batch (2026-12-09)
+
+- Refined RBAC user/role cards and role-selection controls, Profile settings surfaces, More navigation spacing, Queries tabs/search, AI analytics configuration surfaces, Pricing header/actions and Sales Pipeline summary/deal cards.
+- No intentional changes to RBAC grants, user activation, profile security, query triage, AI configuration/storage, pricing calculations or pipeline stage transitions.
+- Verification pending: role/permission and settings/security regression, focused tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — cross-module accessibility foundation (2026-12-09)
+
+- Raised shared input and standard control tokens to 44px (small-button token 40px).
+- Set DataTable desktop rows and pagination controls to a 44px minimum and aligned mobile card radii with the shared system.
+- Full route-by-route keyboard/focus, screen-reader, contrast, responsive overflow, UI conformance, typecheck/tests/build and exact-head CI verification remain pending.
+
+
+## Modern UI transformation — Sales and invoice control batch (2026-12-09)
+
+- Sales Returns: tightened spacing and aligned modal choice/action controls with the 44px minimum touch target.
+- MR My Day and Sales Intelligence: tightened content spacing and aligned interactive selectors, rows and inputs with shared sizing.
+- Sales and Purchase Invoices: enlarged add/row-action targets and standardised filter, status, mode and item-entry controls to 44px minimum sizing.
+- No intentional changes to invoice calculations, GST, payment status, invoice lifecycle, returns processing, field-day assignment or intelligence calculations.
+- Regression and device review remain open; final-head CI must be rerun after the complete programme.
+
+
+## Modern UI transformation — manufacturing sub-workspace foundation (2026-12-09)
+
+- Shared manufacturing styles now wrap section/action rows, use a modern bordered consumed-material surface and enforce 44px minimum targets for void/delete/remove/add-row actions.
+- Raw Materials Ledger and Delete actions now use 44px minimum touch targets.
+- No intentional changes to production, raw-material, QC/QA, BMR, QR, batch lifecycle or traceability logic. Dedicated regulated-workflow regression and quality-owner review remain required.
+
+
+## Modern UI transformation — manufacturing production/material controls (2026-12-09)
+
+- Enlarged production batch trace, stage completion/skip/fail, expansion, document and lifecycle action hit areas; enlarged raw-material filter, search-clear, edit, ledger and delete controls.
+- Manufacturing section/action rows wrap on narrow layouts.
+- No intentional changes to callbacks, production stages, batch lifecycle, material eligibility/consumption, QC sign-off or independent QA release. Focused workflow regression and quality-owner acceptance remain pending.
+
+
+## Modern UI transformation — public medicine verification (2026-12-09)
+
+- Refreshed public batch and pack verification pages with theme-aware cards, shared typography, spacing and clearer verification status/error surfaces.
+- Preserved token validation, public endpoints, cache behaviour, verification semantics, displayed medicine/batch/manufacturer fields and regulatory disclaimers.
+- Valid/invalid/expired/revoked token regression, privacy checks and QR scan responsive review remain pending.
+
+
+## Modern UI transformation — authentication accessibility (2026-12-09)
+
+- Login password visibility control now has an explicit accessible name and 44px minimum hit area; password-recovery and return-to-login links also use 44px minimum targets.
+- No intentional changes to authentication, MFA, password-reset validation or session behaviour. Focused regression and assistive-technology review remain open.
+
+
+## Modern UI transformation — GMP material master/pharmacopoeia controls (2026-12-09)
+
+- Enlarged Raw Material form close, option chips, presets and material category/unit controls to 44px minimum touch targets.
+- Enlarged Pharmacopoeia review tabs, bulk import, filters, search-clear, verify/import and monograph-reference controls; adopted shared radius tokens.
+- No intentional changes to material classification, Schedule E1, API/AFI verification, import or master-data refresh logic. QA/procurement workflow regression remains pending.
+
+
+## Modern UI transformation — product catalogue/forms (2026-12-09)
+
+- Updated shared product styles for 44px search/add/filter/action targets and modernised view/type/dropdown/edit/delete controls; retained existing larger form input sizing.
+- Product add/edit full-screen sheet remains a documented exception.
+- No intentional changes to SKU/variant, pricing/MRP/GST, packaging/BOM, stock/reorder, image, delete-permission or inventory-ledger behaviour. Focused product regression and responsive review remain open.
+
+
+## Modern UI transformation — QC and BOM dialog controls (2026-12-09)
+
+- Aligned Finished Product QC, Manufacturing Completion/QC Sign-off and BOM dialog close, choice, Pass/Fail, split-yield, add/remove-row and footer controls to 44px minimum hit areas.
+- No intentional changes to approved QC specification, test-result, independent QA/release, yield/split, BOM ingredient/stage or recipe activation logic. QA-owner and focused workflow regression remain mandatory.
+
+
+## Modern UI transformation — manufacturing modal close controls (2026-12-09)
+
+- Increased BMR Report, CoA, Launch Batch and Stock Trace dialog close targets to 44px while preserving accessible labels and callbacks.
+- No intentional changes to BMR, CoA, batch launch or traceability business logic; focused regression remains pending.
+
+
+## Modern UI transformation — remaining screen coverage and shared modal chrome (2026-12-09)
+
+- Completed the remaining uncovered direct UI files with targeted updates: Production Scheduler BMR action, raw-material delete footer, Product Add/Edit close/remove/footer controls and shared AppModal close/footer controls.
+- Shared AppModal now uses 44px close and footer targets with wrapping footer groups; this also improves dialogs already consuming the shared modal component.
+- Confirmed Manufacturing Units, Product Detail, Batch Lifecycle Cockpit and public QR route files already inherit shared components/styles or delegate to refreshed public verification components.
+- No intentional changes to manufacturing scheduling, batch evidence, stock deletion guard, unit master, product pricing/variants/BOM or QR token verification logic. Responsive and workflow regression remains pending.
+
+
+## UI minimalisation — exact-head automated verification (2026-12-09)
+
+Verified on `project/ui-minimalisation`, commit `8f8af1be7cdc4636a6caf008c937de971888942f`: TypeScript, frontend unit tests, production web build, backend ESLint, all three Jest shards, admin/frontend and backend dependency audits, Gitleaks, and CodeQL with zero-open-alert enforcement all completed successfully. GitHub Actions runs: Project quality checks `48337149161`, Dependency and secret security checks `48337149345`, CodeQL `48337149158`.
+
+Automated CI is green. Manual responsive/device review, keyboard/focus and screen-reader checks, role-based business workflow regression and quality-owner acceptance remain open; CI success is not being represented as completion of those checks.
+
+
 ## Phase 4 — Approval Centre record queue (2026-12-09)
 - Added read-only `GET /api/workspace/approvals` (`server/services/approvalQueueService.js`). It lists pending purchase requisitions, purchase orders, sales orders, product and incoming-material quality specifications and supplier returns, gated by each source's existing permission, scoped to the firm, bounded (default 10, maximum 25 per source) and reporting truncation and partial sources.
 - Records created by the requesting user carry `canDecide: false` and no actions. Decisions are sent by the admin screen to the existing domain endpoints with an Idempotency-Key; the queue holds no approval state of its own, so authority checks, maker-checker, atomic transitions and audit logging stay in the domain modules.
 - Not covered: stock transfers (approve has no maker-checker), doctor onboarding, MR expenses, goods receipts, sales returns and bank verification (count-and-link only). Stale-record handling relies on each domain endpoint's 409 and is not verified against a database outside CI.
 - Fixed a flaky CI test (`doctorGreetingsScheduler`, firm-isolation case) that assumed firm iteration order.
 - CI on head `bdc2e9b82f62983250723498548773f4e4ef2931` (2026-12-09): Project quality, CodeQL and Dependency/secret security all passed for both push and pull_request (run ids 48345860502, 48345860547, 48345860660, 48345883918, 48345884091, 48345883932). PR #146 reported mergeable/clean. This is engineering verification only; it does not replace the open operational and business sign-offs.
+
+## UI minimalisation — Doctors directory load-state correction (2026-12-09)
+
+- Prevent the directory's successful-empty-state message from rendering when the initial Doctors API request fails. The error and retry control remain visible; successful empty responses continue to show the empty-state prompt.
+- Existing doctor records, search/filter behavior, onboarding approval actions, hierarchy gates and API contracts are unchanged.
+- Exact-head CI is required after this correction; role-based operational/UAT review remains separate.

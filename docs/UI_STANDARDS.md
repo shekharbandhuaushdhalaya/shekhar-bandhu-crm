@@ -52,3 +52,15 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 - A **new** deviation fails the test with a message saying which shared component to use.
 - Fixing a deviation lowers the count: run `node scripts/ui-conformance.cjs --update` to shrink the baseline
   (the test also fails if a fixed item is left in the baseline, so it can only ever go down).
+
+
+## Modern visual direction
+
+- Standard interactive controls, standard buttons, inputs, table rows that are actionable, and pagination controls should provide at least a 44px touch target; small utility icon controls must use an equivalent hit area or explicit hitSlop.
+
+- Light mode uses a neutral, low-contrast slate canvas with white content surfaces; dark mode uses layered charcoal/slate surfaces. Brand colour is reserved for primary actions, active navigation and selected states.
+- Use semantic tokens for success, warning, danger and information; do not use status colours as decorative card borders.
+- Prefer restrained one-pixel separators and consistent shared radii over heavy shadows, nested borders or decorative card chrome.
+- Keep spacing compact but preserve readable line height, 44-point interactive targets, keyboard focus and accessible labels.
+- Dashboard and list workspaces should expose the most actionable information first. Do not remove metrics, data, actions or workflow controls solely to make a page look sparse.
+- Shared visual changes must be checked in both light and dark themes and at desktop, tablet and mobile widths.

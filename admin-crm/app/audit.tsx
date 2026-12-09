@@ -378,7 +378,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.primary,
   },
   header: {
-    padding: Spacing.lg,
+    padding: Spacing.md,
     backgroundColor: colors.bg.card,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,

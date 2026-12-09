@@ -1,4 +1,4 @@
-import { WorkspaceLoading, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { AppModal } from '../components/AppModal';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -323,7 +323,7 @@ export default function CampaignsScreen() {
   return (
     <View style={styles.screen}>
 
-      {loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={fetchCampaigns}><Text style={{ color: colors.primary, fontWeight: '700', marginTop: 4 }}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError && campaigns.length === 0 ? <WorkspaceError message={loadError} onRetry={fetchCampaigns} /> : loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry loading campaigns" onPress={fetchCampaigns}><Text style={{ color: colors.primary, fontWeight: '700', marginTop: 4 }}>Retry</Text></TouchableOpacity></View> : null}
       {/* Stats Bar */}
       <View style={styles.statsRow}>
         {[
@@ -984,8 +984,8 @@ const createStyles = (colors: typeof LightColors) =>
     screen: { flex: 1, backgroundColor: colors.bg.primary },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: 12, color: colors.text.secondary, fontWeight: '600' },
-    statsRow: { flexDirection: 'row', gap: 8, padding: Spacing.lg, paddingBottom: 0 },
-    statBox: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: 12, alignItems: 'center' },
+    statsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: 0 },
+    statBox: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: 12, alignItems: 'center' },
     statValue: { ...Typography.h1, fontWeight: '800' },
     statLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600', marginTop: 2 },
     searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: Spacing.lg, paddingBottom: 0 },
@@ -995,8 +995,8 @@ const createStyles = (colors: typeof LightColors) =>
     filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
     filterChipText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, textTransform: 'capitalize' },
     addBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-    scrollContent: { padding: Spacing.lg, gap: 12 },
-    card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 0, padding: Spacing.md, position: 'relative' },
+    scrollContent: { padding: Spacing.md, gap: 12 },
+    card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, position: 'relative' },
     cardTop: { marginBottom: 8 },
     cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     cardTitle: { ...Typography.body, fontWeight: '800', color: colors.text.primary, flex: 1 },

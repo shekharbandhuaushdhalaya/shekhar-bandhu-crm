@@ -2003,7 +2003,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.primary,
   },
   scrollContent: {
-    padding: Spacing.lg,
+    padding: Spacing.md,
   },
   layoutGrid: {
     width: '100%',
@@ -2017,9 +2017,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   card: {
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 0,
-    padding: Spacing.lg,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: Spacing.md,
     overflow: 'hidden',
   },
   cardHeader: {

@@ -3,7 +3,7 @@ import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { StatusPill, EmptyState, WorkspaceTabs } from './../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceTabs, WorkspaceError } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -1295,6 +1295,9 @@ export default function InventoriesScreen() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<'stock' | 'transfers' | 'warehouses' | 'ledger' | 'raw_material_ledger' | 'packing_material_ledger' | 'stock_movements'>('inventory_tab', 'stock');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [deadStockError, setDeadStockError] = useState('');
+  const [transferError, setTransferError] = useState('');
   
   const [page, setPage] = useListState('inventory_page', 1);
   const [inventoryHasMore, setInventoryHasMore] = useState(false);
@@ -1349,6 +1352,9 @@ export default function InventoriesScreen() {
     setDeadStockLoadingMore(false);
     const requestId = ++loadRequestRef.current;
     setLoading(true);
+    setLoadError('');
+    setDeadStockError('');
+    setTransferError('');
     try {
       // 1. Fetch Warehouses, Products, Vendors, Dead Stock, and Transfers
       const [ws, prods, vends, dead, trs] = await Promise.all([
@@ -1356,24 +1362,28 @@ export default function InventoriesScreen() {
         api.getProducts(),
         api.getVendors(),
         api.getDeadStock(1, 50).catch((err: any) => {
-          showToast(err?.message || 'Unable to load dead-stock report.', 'error');
-          return { items: [], page: 1, totalPages: 1 };
+          if (requestId === loadRequestRef.current) setDeadStockError(err?.message || 'Unable to load dead-stock report.');
+          return null;
         }),
         api.getStockTransfers(1, 50).catch((err: any) => {
-          showToast(err?.message || 'Unable to load stock transfers.', 'error');
-          return { items: [], page: 1, totalPages: 1 };
+          if (requestId === loadRequestRef.current) setTransferError(err?.message || 'Unable to load stock transfers.');
+          return null;
         })
       ]);
       if (requestId !== loadRequestRef.current) return;
       setWarehouses(ws);
       setProducts(prods);
       setVendors(vends);
-      setDeadStockItems(dead.items || []);
-      setDeadStockPage(dead.page || 1);
-      setDeadStockHasMore((dead.page || 1) < (dead.totalPages || 1));
-      setTransfers(trs.items || []);
-      setTransferPage(trs.page || 1);
-      setTransferHasMore((trs.page || 1) < (trs.totalPages || 1));
+      if (dead) {
+        setDeadStockItems(dead.items || []);
+        setDeadStockPage(dead.page || 1);
+        setDeadStockHasMore((dead.page || 1) < (dead.totalPages || 1));
+      }
+      if (trs) {
+        setTransfers(trs.items || []);
+        setTransferPage(trs.page || 1);
+        setTransferHasMore((trs.page || 1) < (trs.totalPages || 1));
+      }
 
       // 2. Fetch inventory based on selected godown and current search.
       if (selectedWarehouseId === 'all') {
@@ -1394,7 +1404,7 @@ export default function InventoriesScreen() {
     } catch (err: any) {
       if (requestId === loadRequestRef.current) {
         console.error('Error fetching inventories details:', err);
-        showToast(err?.message || 'Unable to load inventory. Please retry.', 'error');
+        setLoadError(err?.message || 'Unable to load inventory. Please retry.');
       }
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
@@ -1410,6 +1420,7 @@ export default function InventoriesScreen() {
       if (selectedWarehouseId === 'all') {
         const result = await api.getConsolidatedInventory(debouncedSearch, nextPage, 50) as { items: ConsolidatedInventory[]; totalPages: number };
         if (requestId !== loadRequestRef.current) return;
+        setLoadError('');
         setConsolidatedItems(previous => {
           const keyOf = (item: ConsolidatedInventory) => [item.productId, item.vendorId, item.packing, item.batchNo || ''].join(':');
           const ids = new Set(previous.map(keyOf));
@@ -1419,6 +1430,7 @@ export default function InventoriesScreen() {
       } else {
         const result = await api.getInventoryEntries(selectedWarehouseId, debouncedSearch, false, nextPage, 50) as { items: InventoryEntry[]; totalPages: number };
         if (requestId !== loadRequestRef.current) return;
+        setLoadError('');
         setWarehouseEntries(previous => {
           const ids = new Set(previous.map(item => item._id));
           return [...previous, ...(result.items || []).filter(item => !ids.has(item._id))];
@@ -1427,7 +1439,7 @@ export default function InventoriesScreen() {
       }
       setPage(nextPage);
     } catch (err: any) {
-      showToast(err?.message || 'Unable to load more inventory records.', 'error');
+      if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load more inventory records.');
     } finally {
       if (requestId === loadRequestRef.current) setInventoryLoadingMore(false);
     }
@@ -1442,6 +1454,7 @@ export default function InventoriesScreen() {
     try {
       const result = await api.getStockTransfers(nextPage, 50);
       if (requestId !== loadRequestRef.current) return;
+      setTransferError('');
       setTransfers(previous => {
         const ids = new Set(previous.map(item => item._id));
         return [...previous, ...(result.items || []).filter(item => !ids.has(item._id))];
@@ -1449,7 +1462,7 @@ export default function InventoriesScreen() {
       setTransferPage(nextPage);
       setTransferHasMore(nextPage < (result.totalPages || nextPage));
     } catch (err: any) {
-      if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more stock transfers.', 'error');
+      if (requestId === loadRequestRef.current) setTransferError(err?.message || 'Unable to load more stock transfers.');
     } finally {
       if (requestId === loadRequestRef.current) setTransferLoadingMore(false);
     }
@@ -1464,6 +1477,7 @@ export default function InventoriesScreen() {
     try {
       const result = await api.getDeadStock(nextPage, 50);
       if (requestId !== loadRequestRef.current) return;
+      setDeadStockError('');
       setDeadStockItems(previous => {
         const ids = new Set(previous.map(item => `${item.productId}:${item.warehouseId}`));
         return [...previous, ...(result.items || []).filter(item => !ids.has(`${item.productId}:${item.warehouseId}`))];
@@ -1471,7 +1485,7 @@ export default function InventoriesScreen() {
       setDeadStockPage(nextPage);
       setDeadStockHasMore(nextPage < (result.totalPages || nextPage));
     } catch (err: any) {
-      if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more dead-stock records.', 'error');
+      if (requestId === loadRequestRef.current) setDeadStockError(err?.message || 'Unable to load more dead-stock records.');
     } finally {
       if (requestId === loadRequestRef.current) setDeadStockLoadingMore(false);
     }
@@ -2076,6 +2090,7 @@ export default function InventoriesScreen() {
           {activeTab === 'transfers' ? (
             // --- STOCK TRANSFERS VIEW ---
             <View style={{ flex: 1, marginTop: Spacing.md }}>
+              {transferError ? <WorkspaceError message={transferError} onRetry={loadData} /> : null}
               <DataTable 
                 data={transfers} 
                 keyExtractor={(item: any, index: number) => item._id || String(index)} 
@@ -2300,7 +2315,7 @@ export default function InventoriesScreen() {
                 )}
               />
 
-                  {transfers.length === 0 && (
+                  {!transferError && transfers.length === 0 && (
                     <View style={{ padding: 40, alignItems: 'center' }}>
                       <Ionicons name="swap-horizontal-outline" size={36} color={colors.text.muted} />
                       <Text style={{ ...Typography.bodySm, marginTop: 8, color: colors.text.muted }}>No warehouse stock transfers found.</Text>
@@ -2314,6 +2329,7 @@ export default function InventoriesScreen() {
           ) : activeTab === 'stock' && showDeadStock ? (
             // --- DEAD STOCK REPORT VIEW ---
             <View style={{ flex: 1, marginTop: Spacing.md }}>
+              {deadStockError ? <WorkspaceError message={deadStockError} onRetry={loadData} /> : null}
               <DataTable 
                 data={deadStockItems} 
                 keyExtractor={(item: any) => `${item.productId}:${item.warehouseId}`} 
@@ -2374,7 +2390,7 @@ export default function InventoriesScreen() {
                 ]}
               />
 
-                  {deadStockItems.length === 0 ? (
+                  {!deadStockError && deadStockItems.length === 0 ? (
                     <View style={{ padding: 40, alignItems: 'center' }}>
                       <Ionicons name="checkmark-circle-outline" size={36} color={colors.success} />
                       <Text style={{ ...Typography.bodySm, marginTop: 8, color: colors.text.muted }}>All products have active stock movement!</Text>
@@ -2402,6 +2418,7 @@ export default function InventoriesScreen() {
           ) : activeTab === 'stock' && selectedWarehouseId === 'all' ? (
             // --- CONSOLIDATED VIEW TABLE ---
             <View style={{ flex: 1, marginTop: Spacing.md }}>
+              {loadError ? <WorkspaceError message={loadError} onRetry={loadData} /> : null}
               <DataTable 
                 data={processedItems} 
                 columns={[]} 
@@ -2477,6 +2494,7 @@ export default function InventoriesScreen() {
           ) : (
             // --- SINGLE GODOWN FILTERED TABLE ---
             <View style={{ flex: 1, marginTop: Spacing.md }}>
+              {loadError ? <WorkspaceError message={loadError} onRetry={loadData} /> : null}
               <DataTable 
                 data={processedItems} 
                 columns={[]} 
@@ -3202,21 +3220,21 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
 // Styling creator
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  innerContainer: { flex: 1, width: '100%', maxWidth: 1200, alignSelf: 'center' },
+  innerContainer: { flex: 1, width: '100%', maxWidth: 1440, alignSelf: 'center' },
   
-  topHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg },
+  topHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingTop: Spacing.md },
   topHeaderTitle: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
   headerBtnPrimary: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: 16, height: 40, gap: 8, borderWidth: 1, borderColor: colors.primary },
   headerBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
 
   sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
-  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: Spacing.md },
+  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: Spacing.md },
   summaryItem: { alignItems: 'center' },
   summaryLabel: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 4 },
   summaryValue: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
   summaryDivider: { width: 1, height: 26, backgroundColor: colors.border },
   
-  controlsBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginVertical: Spacing.md, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: 10, zIndex: 1100 },
+  controlsBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginVertical: Spacing.md, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: 10, zIndex: 1100 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
 
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, height: 36, gap: 6 },

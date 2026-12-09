@@ -1,4 +1,4 @@
-import { StatusPill, EmptyState, WorkspaceTabs } from './../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceTabs, WorkspaceError } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -32,6 +32,7 @@ export default function SalesCRMScreen() {
 
   const [activeTab, setActiveTab] = useState<CRMTab>('complaints');
   const [refreshing, setRefreshing] = useState(false);
+  const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
 
   // ── Complaints ──
   const [complaints, setComplaints] = useState<Complaint[]>([]);
@@ -106,11 +107,14 @@ export default function SalesCRMScreen() {
     ]);
     if (requestId !== loadRequestRef.current) return;
 
-    const labels = ['complaints', 'samples', 'sales targets', 'users', 'commission report'];
-    results.forEach((result, index) => {
-      if (result.status === 'rejected') {
-        showToast(`Unable to load ${labels[index]}: ${result.reason?.message || 'Please retry.'}`, 'error');
-      }
+    const keys = ['complaints', 'samples', 'targets', 'users', 'commission'];
+    setLoadErrors(previous => {
+      const next = { ...previous };
+      results.forEach((result, index) => {
+        if (result.status === 'rejected') next[keys[index]] = result.reason?.message || `Unable to load ${keys[index]}.`;
+        else delete next[keys[index]];
+      });
+      return next;
     });
 
     if (results[0].status === 'fulfilled') {
@@ -302,6 +306,7 @@ export default function SalesCRMScreen() {
         {/* ===== TAB 1: COMPLAINTS ===== */}
         {activeTab === 'complaints' && (
           <View>
+            {loadErrors.complaints ? <WorkspaceError message={loadErrors.complaints} onRetry={load} /> : null}
             {/* Stats */}
             <View style={styles.statsRow}>
               {[
@@ -332,7 +337,7 @@ export default function SalesCRMScreen() {
             </View>
 
             {/* List */}
-            {complaints.length === 0 ? (
+            {complaints.length === 0 && !loadErrors.complaints ? (
               <EmptyState title={<>No complaints found.</>}  />
             ) : complaints.map(cmp => (
               <View key={cmp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: statusColors[cmp.status] || colors.border }]}>
@@ -375,6 +380,7 @@ export default function SalesCRMScreen() {
         {/* ===== TAB 2: SAMPLES ===== */}
         {activeTab === 'samples' && (
           <View>
+            {loadErrors.samples ? <WorkspaceError message={loadErrors.samples} onRetry={load} /> : null}
             {/* KPI */}
             <View style={styles.statsRow}>
               {[
@@ -396,7 +402,7 @@ export default function SalesCRMScreen() {
               </View>
             </View>
 
-            {samples.length === 0 ? (
+            {samples.length === 0 && !loadErrors.samples ? (
               <EmptyState title={<>No samples logged yet.</>}  />
             ) : samples.map(smp => (
               <View key={smp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: sampleStatusColors[smp.status] || colors.primary }]}>
@@ -460,6 +466,7 @@ export default function SalesCRMScreen() {
         {/* ===== TAB 3: TARGETS & Commission ===== */}
         {activeTab === 'targets' && (
           <View>
+            {Object.keys(loadErrors).length > 0 ? <WorkspaceError message={Object.values(loadErrors).join(' ')} onRetry={load} /> : null}
             {/* Month/Year selector */}
             <View style={styles.card}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>

@@ -88,6 +88,7 @@ export default function InventoryDispatchScreen() {
       const dispatchResult = await api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize, from, to, dispatchDateEvent);
       if (requestId !== loadRequestRef.current) return;
       const paginated = dispatchResult as { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> };
+      setLoadError('');
       setDispatches(paginated.items || []);
       setDispatchPage(1);
       setDispatchHasMore((paginated.page || 1) < (paginated.totalPages || 1));
@@ -111,6 +112,7 @@ export default function InventoryDispatchScreen() {
         items: Dispatch[]; total: number; page: number; limit: number; totalPages: number;
       };
       if (requestId !== loadRequestRef.current) return;
+      setLoadError('');
       setDispatches(prev => {
         const ids = new Set(prev.map(item => item._id));
         return [...prev, ...(result.items || []).filter(item => !ids.has(item._id))];
@@ -245,8 +247,8 @@ export default function InventoryDispatchScreen() {
     <View style={styles.screen}>
 
       {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans and logistics records." /> : null}
-      {!loading && loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
-      {!loading && !loadError ? <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
+      {!loading && loadError && dispatches.length === 0 ? <WorkspaceError message={loadError} onRetry={load} /> : null}
+      {!loading && (dispatches.length > 0 || !loadError) ? <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -255,6 +257,7 @@ export default function InventoryDispatchScreen() {
         scrollEventThrottle={300}>
 
           <View>
+            {loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
             {/* Stats Row */}
             <View style={styles.statsRow}>
               {[
@@ -317,7 +320,7 @@ export default function InventoryDispatchScreen() {
             />
 
             {/* List */}
-            {dispatches.length === 0 ? (
+            {!loadError && dispatches.length === 0 ? (
               <EmptyState title={<>No dispatch records found.</>}  />
             ) : dispatches.map(disp => (
               <View key={disp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: dispatchStatusColors[disp.status] || colors.primary }, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primary + '08' } : null]}>
@@ -513,7 +516,7 @@ export default function InventoryDispatchScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  pageHeader: { paddingHorizontal: Spacing.lg, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
+  pageHeader: { paddingHorizontal: Spacing.lg, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   pageTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
@@ -522,8 +525,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabPillTextActive: { color: '#fff', fontWeight: '700' },
-  content: { padding: Spacing.lg, maxWidth: 1200, alignSelf: 'center', width: '100%' },
-  card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0, marginBottom: 12 },
+  content: { padding: Spacing.md, maxWidth: 1440, alignSelf: 'center', width: '100%' },
+  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: 12 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: 12, borderWidth: 0, alignItems: 'center' },
   statValue: { ...Typography.h1, fontWeight: '800' },

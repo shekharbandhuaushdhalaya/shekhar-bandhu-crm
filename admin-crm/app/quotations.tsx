@@ -1,4 +1,5 @@
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -20,7 +21,6 @@ import { ListToolbar } from '../components/ListToolbar';
 import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceButton } from '../components/WorkspaceButton';
 import { useToast } from '../utils/ToastContext';
 
 // ── Print Quotation ──────────────────────────────────────────────────────────────
@@ -1708,7 +1708,7 @@ export default function QuotationsScreen() {
           {loadError ? (
             <View style={{ padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-              <TouchableOpacity onPress={load}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text></TouchableOpacity>
+              <WorkspaceButton label="Retry" onPress={load} variant="ghost" style={{ minHeight: 40, paddingHorizontal: 0 }} />
             </View>
           ) : null}
           <DataTable
@@ -1723,7 +1723,13 @@ export default function QuotationsScreen() {
             isLoadingMore={loadingMore}
             onRowPress={(item) => { setSelectedInv(item); setDetailVisible(true); }}
             ListEmptyComponent={
-              <EmptyState title={<>No quotations found</>}  />
+              <EmptyState
+                 icon="document-text-outline"
+                 title={debouncedSearch ? 'No quotations match your search' : 'No quotations found'}
+                 message={debouncedSearch ? 'Try another quotation number or customer name.' : 'Create a quotation to get started.'}
+                 actionLabel={debouncedSearch ? 'Clear Search' : perm.can('quotation:create') ? 'New Quotation' : undefined}
+                 onAction={debouncedSearch ? () => setSearch('') : perm.can('quotation:create') ? () => { setQuotationToEdit(null); setAddVisible(true); } : undefined}
+               />
             }
           />
         </View>
@@ -1758,7 +1764,7 @@ export default function QuotationsScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.lg, paddingHorizontal: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: 10 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.md, paddingHorizontal: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: 10 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   addBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: 40 },

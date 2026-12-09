@@ -1685,8 +1685,8 @@ export default function VendorsScreen() {
               <EmptyState 
                 title={search ? <>No vendors found for "{search}"</> : <>No vendors registered</>} 
                 message={!search ? <>Add your first vendor to manage purchases and accounts.</> : undefined}
-                actionLabel={!search ? 'Create Vendor' : 'Clear Search'}
-                onAction={!search ? () => { setSelectedVend(null); setIsEditing(false); setAddVisible(true); } : () => setSearch('')}
+                actionLabel={search ? 'Clear Search' : perm.can('vendor:create') ? 'Create Vendor' : undefined}
+                onAction={search ? () => setSearch('') : perm.can('vendor:create') ? () => { setSelectedVend(null); setIsEditing(false); setAddVisible(true); } : undefined}
               />
             }
           />
