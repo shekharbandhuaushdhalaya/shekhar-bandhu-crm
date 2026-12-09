@@ -199,3 +199,33 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Successful dataset reloads clear their own error without invalidating unrelated datasets.
 - [x] No intentional changes to BMR, batch lifecycle, production planning, QC sign-off, CoA, traceability, stock consumption or GMP controls.
 - [ ] Run manufacturing regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+---
+
+## Modern UI transformation programme — 2026-12-09
+
+### Batch 1 — Foundation and global shell
+- [x] Refresh shared light/dark palettes to a neutral modern enterprise surface system while retaining brand accent and semantic status colours.
+- [x] Standardise shared radius tokens.
+- [x] Tighten sidebar vertical rhythm without removing navigation entries or changing permission filtering.
+- [x] Reduce page-header and list-toolbar excess spacing.
+- [x] Align workspace navigation and shared panel/metric surfaces to the modern palette.
+- [ ] Verify theme rendering in light/dark mode, desktop/tablet/mobile shell, keyboard/focus and UI conformance.
+- [ ] Run frontend typecheck, tests, production build and exact-head CI.
+
+### Batch 2 — Dashboard and overview
+- [x] Increase dashboard content width for desktop while retaining responsive width behaviour.
+- [x] Reduce excessive vertical spacing and standardise analytics chart surfaces.
+- [x] Give quick actions a clear, contained workspace surface.
+- [x] Preserve KPI data, financial date ranges, chart periods, drilldowns and permission checks.
+- [ ] Verify dashboard date ranges, role-specific metric visibility, financial summaries, manufacturing/MR/marketing tabs and refresh behaviour.
+- [ ] Run dashboard regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+### Remaining programme batches
+- [ ] CRM and commercial workspaces.
+- [ ] Inventory, warehouse and procurement.
+- [ ] Manufacturing and GMP.
+- [ ] Finance and compliance.
+- [ ] Administration and support.
+- [ ] Cross-module accessibility, responsive, performance and final regression.
