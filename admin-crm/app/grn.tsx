@@ -8,7 +8,7 @@ import { AppText as Text } from '../components/AppText';
 import { PageHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
-import { StatusPill, EmptyState } from '../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceError } from '../components/WorkspacePrimitives';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -99,6 +99,7 @@ export default function GoodsReceivedNotesScreen() {
   const [rejectionReason, setRejectionReason] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
   const [error, setError] = useState('');
+  const [listLoadError, setListLoadError] = useState('');
   const loadRequestSequence = useRef(0);
   const detailRequestSequence = useRef(0);
 
@@ -108,7 +109,7 @@ export default function GoodsReceivedNotesScreen() {
     if (showRefresh) { setRefreshing(true); if (page !== 1) setPage(1); }
     if (page === 1 && !showRefresh) setLoading(true);
     if (page > 1) setLoadingMore(true);
-    setError('');
+    setListLoadError('');
     try {
       const result = await api.getGoodsReceivedNotes({ search: search.trim(), status, page: showRefresh ? 1 : page, limit: 20 });
       if (requestId !== loadRequestSequence.current) return;
@@ -121,7 +122,7 @@ export default function GoodsReceivedNotesScreen() {
       setTotal(result.total || 0);
       setTotalPages(Math.max(1, result.totalPages || 1));
     } catch (err: any) {
-      if (requestId === loadRequestSequence.current) setError(err?.message || 'Unable to load goods received notes');
+      if (requestId === loadRequestSequence.current) setListLoadError(err?.message || 'Unable to load goods received notes');
     } finally {
       if (requestId === loadRequestSequence.current) {
         setLoading(false);
@@ -256,6 +257,7 @@ export default function GoodsReceivedNotesScreen() {
         )}
         containerStyle={styles.toolbar}
       />
+      {listLoadError ? <WorkspaceError message={listLoadError} onRetry={() => load(true)} /> : null}
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
       {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
         <InfiniteScrollList
@@ -266,7 +268,7 @@ export default function GoodsReceivedNotesScreen() {
           onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
             hasMore={page < totalPages}
           loadMoreThreshold={0.45}
-          ListEmptyComponent={<EmptyState title="No GRNs found" message="No goods received notes match the selected filter." />}
+          ListEmptyComponent={!listLoadError ? <EmptyState title="No GRNs found" message="No goods received notes match the selected filter." /> : null}
           isLoadingMore={loadingMore}
           loadingMessage="Loading more GRNs…"
           renderItem={({ item }) => (
