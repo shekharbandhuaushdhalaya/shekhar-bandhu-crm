@@ -95,7 +95,7 @@
 - [x] Existing authenticated route authorization, firm scoping, status filtering and pagination remain in force; total counts use the same filtered query.
 - [x] Search results deep-link to the BMR Production Runs tab, which reloads the matching server-side page and retains the search during pagination.
 - [x] Add route-level regression tests for literal regex matching, invalid/oversized queries, status filtering and pagination totals; reject negative, fractional, oversized and skip-without-limit pagination before querying.
-- [ ] Add a multi-firm integration test for the batch list route and verify tenant isolation under real firm context.
+- [x] Add a multi-firm integration test for batch-number search and exact foreign batch lookup under real firm tenant context.
 - [x] Run Project Quality, CodeQL and Dependency/Secret Security on feature head `5ef1e23d4404148e232197d5cd9c0094542a7553`; all three workflow groups completed successfully.
 - [ ] Extend search to approval, procurement and dispatch sources only after confirming each source's permission and tenant boundaries.
 
@@ -251,3 +251,11 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [x] Require a positive integer page size (maximum 500) and a non-negative integer offset; reject an offset supplied without a page size.
 - [x] Add route regressions proving invalid pagination returns `INVALID_BATCH_PAGINATION` and does not execute list/count queries.
 - [ ] Complete real multi-firm batch-list integration coverage and final exact-head CI verification.
+
+
+## Phase 4 increment — manufacturing batch search tenant isolation (2026-12-09)
+
+- [x] Add real Mongo-backed, two-firm route integration coverage for matching batch-number searches.
+- [x] Verify a firm's search results and total count exclude another firm's matching batch.
+- [x] Verify exact foreign batch-number searches return no records under the active firm's tenant context.
+- [ ] Verify the new integration suite and all other required workflows on the final exact Phase 4 head.
