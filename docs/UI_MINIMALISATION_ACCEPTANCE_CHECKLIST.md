@@ -240,3 +240,15 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Orders and quotations retain their existing table, search, detail and action behaviour; shared theme/radius changes apply consistently.
 - [ ] Verify role-specific actions, filters, pagination, search, sales calculations, campaign lifecycle and doctor/lead workflows.
 - [ ] Run focused CRM regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Batch 4 — Inventory, warehouse and procurement
+- [x] Main Inventory workspace content canvas widened and header/summary/control surfaces compacted.
+- [x] Dispatch workspace uses the shared content width and modern bordered card surfaces.
+- [x] Stock movement archive search/table spacing aligned with the modern layout.
+- [x] Inventory reconciliation content spacing tightened.
+- [x] GRN list/detail cards and toolbar spacing aligned with shared surfaces.
+- [x] Purchase Orders and Purchase Requisitions list spacing/card surfaces aligned.
+- [x] No intentional changes to inventory mutations, stock transfers, dispatch lifecycle, GRN verification/returns, PO approvals/receipts or requisition approval logic.
+- [ ] Verify stock adjustments, lot/warehouse filters, transfer/dispatch workflows, GRN QC/COA, PO/PR approvals and role variants.
+- [ ] Run inventory/procurement regression tests, UI conformance, frontend typecheck/build and exact-head CI.
