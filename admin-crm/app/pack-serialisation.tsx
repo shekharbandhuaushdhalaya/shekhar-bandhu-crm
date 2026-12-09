@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, ScrollView, Text, View } from 'react-native';
 import { AppTextInput } from '../components/AppTextInput';
 import { FormField } from '../components/FormField';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Print from 'expo-print';
 import { api, getApiBaseUrl } from '../utils/api';
@@ -125,7 +126,6 @@ export default function PackSerialisationScreen() {
   };
 
   const card: any = { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 14, marginBottom: 12, backgroundColor: colors.bg.card };
-  const button = (disabled: boolean) => ({ backgroundColor: disabled ? colors.border : colors.primary, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 8, alignItems: 'center' as const, opacity: disabled ? 0.65 : 1 });
 
   if (!batchId) return <View style={{ flex: 1, padding: 24, backgroundColor: colors.bg.primary }}><Text style={{ color: colors.text.primary }}>A batch ID is required.</Text></View>;
 
@@ -136,24 +136,20 @@ export default function PackSerialisationScreen() {
           <Text style={{ color: colors.text.primary, fontSize: 21, fontWeight: '800' }}>Retail Pack QR Serialisation</Text>
           <Text style={{ color: colors.text.secondary, marginTop: 4 }}>Batch {data?.batchNo || '—'} · Unique verification identity for each retail unit.</Text>
         </View>
-        <TouchableOpacity onPress={() => router.back()} style={{ padding: 10 }}><Text style={{ color: colors.primary }}>Back</Text></TouchableOpacity>
+        <WorkspaceButton label="Back" variant="ghost" onPress={() => router.back()} />
       </View>
       <View style={card}>
         <Text style={{ color: colors.text.primary, fontWeight: '700', marginBottom: 6 }}>Controlled generation</Text>
         <Text style={{ color: colors.text.secondary, lineHeight: 20, marginBottom: 12 }}>
           Serials are created only from QC-approved, market-released inventory linked to this batch. Pack count equals boxes multiplied by units per box. Re-running generation preserves existing serial identities.
         </Text>
-        <TouchableOpacity disabled={generating || loading} onPress={generate} style={button(generating || loading)}>
-          {generating ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '700' }}>Generate / Reconcile Pack Serials</Text>}
-        </TouchableOpacity>
+        <WorkspaceButton label="Generate / Reconcile Pack Serials" onPress={generate} loading={generating} disabled={loading} />
       </View>
       {notice ? <Text style={{ color: colors.success, marginBottom: 10 }}>{notice}</Text> : null}
       {error ? <Text accessibilityRole="alert" style={{ color: colors.danger, marginBottom: 10 }}>{error}</Text> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
         <Text style={{ color: colors.text.primary, fontWeight: '700' }}>{data ? data.total + ' serials · page ' + page + ' of ' + data.totalPages : 'Pack labels'}</Text>
-        <TouchableOpacity disabled={printing || loading || !data?.items?.length} onPress={printLabels} style={button(printing || loading || !data?.items?.length)}>
-          {printing ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '700' }}>Print visible labels</Text>}
-        </TouchableOpacity>
+        <WorkspaceButton label="Print visible labels" variant="secondary" onPress={printLabels} loading={printing} disabled={loading || !data?.items?.length} />
       </View>
       <View style={card}>
         <Text style={{ color: colors.text.primary, fontWeight: '700', marginBottom: 6 }}>QA serial revocation</Text>
@@ -172,16 +168,13 @@ export default function PackSerialisationScreen() {
             <Text style={{ color: colors.text.secondary, fontSize: 12 }}>Batch {item.batchNo}</Text>
             <Text style={{ color: item.status === 'active' ? colors.success : colors.danger, fontWeight: '700', marginTop: 4 }}>{item.status.toUpperCase()}</Text>
             <Text style={{ color: colors.text.secondary, fontSize: 11 }}>Scans: {item.scanCount}</Text>
-            {item.status === 'active' ? <TouchableOpacity disabled={revokingId === item.id} onPress={() => revokePack(item)}
-              style={{ marginTop: 8, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 7, backgroundColor: colors.danger, opacity: revokingId === item.id ? 0.6 : 1 }}>
-              {revokingId === item.id ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>Revoke serial</Text>}
-            </TouchableOpacity> : null}
+            {item.status === 'active' ? <WorkspaceButton label="Revoke serial" variant="secondary" color={colors.danger} onPress={() => revokePack(item)} loading={revokingId === item.id} style={{ marginTop: 8 }} /> : null}
           </View>
         ))}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: 18 }}>
-        <TouchableOpacity disabled={loading || page <= 1} onPress={() => load(page - 1)} style={{ padding: 10, opacity: page <= 1 ? 0.4 : 1 }}><Text style={{ color: colors.primary }}>Previous</Text></TouchableOpacity>
-        <TouchableOpacity disabled={loading || !data || page >= data.totalPages} onPress={() => load(page + 1)} style={{ padding: 10, opacity: !data || page >= data.totalPages ? 0.4 : 1 }}><Text style={{ color: colors.primary }}>Next</Text></TouchableOpacity>
+        <WorkspaceButton label="Previous" variant="ghost" disabled={loading || page <= 1} onPress={() => load(page - 1)} />
+        <WorkspaceButton label="Next" variant="ghost" disabled={loading || !data || page >= data.totalPages} onPress={() => load(page + 1)} />
       </View>
     </ScrollView>
   );
