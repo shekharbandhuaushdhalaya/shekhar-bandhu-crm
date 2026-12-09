@@ -174,6 +174,6 @@ test('customer timeline dispatch links load and highlight the exact read-only di
   const dispatch = fs.readFileSync(path.join(__dirname, '../app/inventorydispatch.tsx'), 'utf8');
   assert.match(customers, /viewDispatchId=\$\{encodeURIComponent\(dispatch\._id\)\}/);
   assert.match(dispatch, /useLocalSearchParams<{ viewDispatchId\?: string }>/);
-  assert.match(dispatch, /api\.requestJson<Dispatch>\(`\\/dispatches\\/\$\{encodeURIComponent\(dispatchId\)\}`\)/);
+  assert.match(dispatch, /api\.requestJson<Dispatch>\(`\/dispatches\/\$\{encodeURIComponent\(dispatchId\)\}`\)/);
   assert.match(dispatch, /String\(params\.viewDispatchId \|\| ''\) === String\(disp\._id\)/);
 });
