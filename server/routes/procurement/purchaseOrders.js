@@ -77,12 +77,12 @@ router.get('/vendor-activity/:vendorId', authorize('vendor:view'), async (req, r
       ...goodsReceipts.map(row => ({
         id: String(row._id), type: 'Goods receipt', date: row.receivedDate || row.createdAt,
         reference: row.grnNo || '', detail: `${row.status || 'Status unavailable'} · ${(row.items || []).length} line items`,
-        amount: null
+        amount: null, sourceRoute: row.grnNo ? `/grn?search=${encodeURIComponent(row.grnNo)}&status=all` : null
       })),
       ...supplierReturns.map(row => ({
         id: String(row._id), type: 'Supplier return', date: row.resolvedAt || row.dispatchedAt || row.createdAt,
         reference: row.returnNo || '', detail: `${row.status || 'Status unavailable'} · ${row.itemName || 'Item'} · Batch ${row.batchNo || 'unavailable'} · Qty ${Number(row.qty || 0)} ${row.unit || ''}`.trim(),
-        amount: null
+        amount: null, sourceRoute: row.grnNo ? `/grn?search=${encodeURIComponent(row.grnNo)}&status=all` : null
       }))
     ].filter(event => event.date && Number.isFinite(new Date(event.date).getTime()))
       .sort((a, b) => new Date(b.date) - new Date(a.date))
