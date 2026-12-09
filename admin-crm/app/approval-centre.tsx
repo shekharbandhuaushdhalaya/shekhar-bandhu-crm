@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, View, useEffect, useState } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
