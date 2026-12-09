@@ -96,4 +96,36 @@ describe('CRM task and lead follow-up workflow', () => {
     expect(task.completedAt).toBeInstanceOf(Date);
     expect(task.save).toHaveBeenCalled();
   });
+
+  test('rescheduling an overdue task clears both reminder and escalation claims', async () => {
+    const task = {
+      _id: id,
+      title: 'Follow up with customer',
+      dueDate: new Date('2026-12-08T10:00:00.000Z'),
+      status: 'pending',
+      completed: false,
+      assignedTo: id,
+      assignedBy: id,
+      overdueNotifiedAt: new Date('2026-12-08T11:00:00.000Z'),
+      overdueReminderPolicyVersion: '1.0.0',
+      overdueEscalatedAt: new Date('2026-12-08T12:00:00.000Z'),
+      overdueEscalationPolicyVersion: '1.0.0',
+      save: jest.fn().mockResolvedValue(true),
+      toObject() { return { ...this }; }
+    };
+    Task.findById.mockResolvedValue(task);
+
+    const response = await request(app).put('/api/tasks/' + id).send({
+      dueDate: '2026-12-12T10:00:00.000Z'
+    });
+
+    expect(response.status).toBe(200);
+    expect(task.dueDate).toEqual(new Date('2026-12-12T10:00:00.000Z'));
+    expect(task.overdueNotifiedAt).toBeNull();
+    expect(task.overdueReminderPolicyVersion).toBeNull();
+    expect(task.overdueEscalatedAt).toBeNull();
+    expect(task.overdueEscalationPolicyVersion).toBeNull();
+    expect(task.save).toHaveBeenCalled();
+  });
+
 });
