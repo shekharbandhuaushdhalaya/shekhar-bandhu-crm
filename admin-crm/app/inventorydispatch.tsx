@@ -24,7 +24,7 @@ export default function InventoryDispatchScreen() {
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
   const { showToast } = useToast();
-  const params = useLocalSearchParams<{ search?: string; viewDispatchId?: string }>();
+  const params = useLocalSearchParams<{ search?: string; viewDispatchId?: string; allDates?: string }>();
 
   const [refreshing, setRefreshing] = useState(false);
   const refreshRequestRef = useRef(0);
@@ -84,7 +84,7 @@ export default function InventoryDispatchScreen() {
     try {
       setDispatchPage(1);
       setDispatchHasMore(true);
-      const { from, to } = getDashboardDateBounds(dispatchDateRange);
+      const { from, to } = params.allDates === '1' ? {} : getDashboardDateBounds(dispatchDateRange);
       const dispatchResult = await api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize, from, to, dispatchDateEvent);
       if (requestId !== loadRequestRef.current) return;
       const paginated = dispatchResult as { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> };
@@ -98,7 +98,7 @@ export default function InventoryDispatchScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
-  }, [dispStatusFilter, debouncedDispSearch, dispatchDateRange, dispatchDateEvent]);
+  }, [dispStatusFilter, debouncedDispSearch, dispatchDateRange, dispatchDateEvent, params.allDates]);
 
   const loadMoreDispatches = useCallback(async () => {
     if (!dispatchHasMore || loading || dispatchLoadingMore) return;
@@ -106,7 +106,7 @@ export default function InventoryDispatchScreen() {
     const nextPage = dispatchPage + 1;
     setDispatchLoadingMore(true);
     try {
-      const { from, to } = getDashboardDateBounds(dispatchDateRange);
+      const { from, to } = params.allDates === '1' ? {} : getDashboardDateBounds(dispatchDateRange);
       const result = await api.getDispatches(dispStatusFilter, debouncedDispSearch, nextPage, dispatchPageSize, from, to, dispatchDateEvent) as {
         items: Dispatch[]; total: number; page: number; limit: number; totalPages: number;
       };
@@ -124,7 +124,7 @@ export default function InventoryDispatchScreen() {
         setDispatchLoadingMore(false);
       }
     }
-  }, [dispatchHasMore, loading, dispatchLoadingMore, dispatchPage, dispStatusFilter, debouncedDispSearch, dispatchDateRange, dispatchDateEvent]);
+  }, [dispatchHasMore, loading, dispatchLoadingMore, dispatchPage, dispStatusFilter, debouncedDispSearch, dispatchDateRange, dispatchDateEvent, params.allDates]);
 
   useEffect(() => { load(); }, [load]);
 
