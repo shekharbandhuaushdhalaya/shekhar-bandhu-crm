@@ -1,3 +1,10 @@
+## 2026-12-09 — Phase 2 exact financial ledger navigation
+
+- Party-ledger rows now carry source type and linked invoice reference so workspaces can navigate to authoritative financial records rather than a generic list.
+- Customer and vendor payment entries open the exact payment detail using a validated, tenant-scoped, cash-permission-aware read-only endpoint.
+- Customer and vendor credit/debit-note entries open the exact note record; invoice entries open the corresponding invoice search.
+- Added focused service tests for source identifiers and cash-entry filtering. No dependency manifests or lockfiles were changed.
+
 ## 2026-12-09 — Phase 2 source navigation and validation
 
 - Added Customer 360 activity links to the selected Sales Workspace order and relevant invoice, challan, dispatch, return and payment workspaces.
