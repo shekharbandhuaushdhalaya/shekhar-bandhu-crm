@@ -21,15 +21,15 @@ type Queue = {
 };
 
 const QUEUES: Queue[] = [
-  { title: 'Doctor onboarding', description: 'Review doctor nominations, superior approvals, corrections and duplicate checks.', route: '/doctors', permission: 'mr:view', countKey: 'doctorOnboarding', icon: 'medkit-outline', group: 'CRM & Field Operations' },
-  { title: 'MR expenses and field governance', description: 'Review field expenses, manager decisions, hierarchy and assignment exceptions.', route: '/medicalreps?tab=expenses', permission: 'mr:view', icon: 'people-outline', group: 'CRM & Field Operations' },
-  { title: 'Purchase requisitions', description: 'Review procurement requests and their approval or fulfilment status.', route: '/purchase-requisitions', permission: 'vendor:view', countKey: 'purchaseRequisitions', icon: 'clipboard-outline', group: 'Procurement' },
-  { title: 'Goods receipt and incoming QC', description: 'Review received quantities, rejected stock and material quality decisions.', route: '/grn', permission: 'vendor:view', countKey: 'goodsReceipts', icon: 'receipt-outline', group: 'Procurement' },
-  { title: 'Incoming material quality', description: 'Inspect raw-material and packaging-material quality records.', route: '/incoming-qc', permission: 'manufacturing:view', icon: 'flask-outline', group: 'Quality & Manufacturing' },
-  { title: 'Manufacturing and BMR sign-offs', description: 'Open production plans, batch records, QC checkpoints and release controls.', route: '/manufacturing', permission: 'manufacturing:view', icon: 'hammer-outline', group: 'Quality & Manufacturing' },
-  { title: 'Sales returns and disposition', description: 'Review return drafts, physical receipt, quality disposition and posting status.', route: '/sales-returns', permission: 'salesreturn:view', countKey: 'salesReturns', icon: 'return-up-back-outline', group: 'Sales & Finance' },
-  { title: 'Bank statement verification', description: 'Verify each statement line against an existing posted ledger payment or record a reasoned exception.', route: '/payments', permission: 'payment:view', countKey: 'bankVerification', icon: 'wallet-outline', group: 'Sales & Finance' },
-  { title: 'Quality, CAPA and compliance', description: 'Review controlled quality records, deviations, CAPA and compliance evidence.', route: '/compliance', permission: 'quality:view', icon: 'shield-checkmark-outline', group: 'Quality & Manufacturing' },
+  { title: 'Doctor onboarding', description: 'Review doctor nominations, superior approvals, corrections and duplicate checks.', route: '/doctors', permission: 'mr:approveDoctors', countKey: 'doctorOnboarding', icon: 'medkit-outline', group: 'CRM & Field Operations' },
+  { title: 'MR expenses and field governance', description: 'Review field expenses, manager decisions, hierarchy and assignment exceptions.', route: '/medicalreps?tab=expenses', permission: 'mr:approveExpenses', icon: 'people-outline', group: 'CRM & Field Operations' },
+  { title: 'Purchase requisitions', description: 'Review procurement requests and their approval or fulfilment status.', route: '/purchase-requisitions', permission: 'vendor:edit', countKey: 'purchaseRequisitions', icon: 'clipboard-outline', group: 'Procurement' },
+  { title: 'Goods receipt and incoming QC', description: 'Review received quantities, rejected stock and material quality decisions.', route: '/grn', permission: 'manufacturing:qcApprove', countKey: 'goodsReceipts', icon: 'receipt-outline', group: 'Procurement' },
+  { title: 'Incoming material quality', description: 'Inspect raw-material and packaging-material quality records.', route: '/incoming-qc', permission: 'quality:approve', icon: 'flask-outline', group: 'Quality & Manufacturing' },
+  { title: 'Manufacturing and BMR sign-offs', description: 'Open production plans, batch records, QC checkpoints and release controls.', route: '/manufacturing', permission: 'manufacturing:approveBmr', icon: 'hammer-outline', group: 'Quality & Manufacturing' },
+  { title: 'Sales returns and disposition', description: 'Review return drafts, physical receipt, quality disposition and posting status.', route: '/sales-returns', permission: 'quality:approve', countKey: 'salesReturns', icon: 'return-up-back-outline', group: 'Sales & Finance' },
+  { title: 'Bank statement verification', description: 'Verify each statement line against an existing posted ledger payment or record a reasoned exception.', route: '/payments', permission: 'payment:create', countKey: 'bankVerification', icon: 'wallet-outline', group: 'Sales & Finance' },
+  { title: 'Quality, CAPA and compliance', description: 'Review controlled quality records, deviations, CAPA and compliance evidence.', route: '/compliance', permission: 'quality:approve', icon: 'shield-checkmark-outline', group: 'Quality & Manufacturing' },
 ];
 
 export default function ApprovalCentreScreen() {
