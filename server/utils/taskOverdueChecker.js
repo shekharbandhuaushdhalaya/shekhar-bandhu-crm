@@ -45,7 +45,7 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
       const dateStr = new Date(task.dueDate).toLocaleDateString('en-IN');
       const dueDateKey = new Date(task.dueDate).getTime();
       const dedupeKey = `task-overdue:${String(task._id)}:${String(task.assignedTo)}:${dueDateKey}`;
-      let notif = null;
+      let notif;
       try {
         notif = await Notification.create({
           title: 'Task overdue',
@@ -101,7 +101,7 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
 
       const dueDateKey = new Date(task.dueDate).getTime();
       const dedupeKey = `task-overdue-escalation:${String(task._id)}:${String(task.assignedBy)}:${dueDateKey}`;
-      let notif = null;
+      let notif;
       try {
         notif = await Notification.create({
           title: 'Overdue task escalation',
