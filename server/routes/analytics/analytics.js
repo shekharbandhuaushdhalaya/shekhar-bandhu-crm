@@ -1,5 +1,12 @@
 const express = require('express');
 const router = express.Router();
+
+const { METRIC_DICTIONARY_VERSION, METRIC_DEFINITIONS } = require('../../services/metricDictionary');
+
+// GET /api/analytics/metric-definitions — versioned calculation and limitation metadata
+router.get('/metric-definitions', authorize('analytics:query'), (_req, res) => {
+  res.json({ version: METRIC_DICTIONARY_VERSION, metrics: METRIC_DEFINITIONS });
+});
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { authorize } = require('../../middleware/authorize');
 
