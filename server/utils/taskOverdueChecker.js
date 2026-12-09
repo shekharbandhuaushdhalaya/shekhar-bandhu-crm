@@ -57,14 +57,22 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
           dedupeKey
         });
       } catch (createError) {
-        // A concurrent worker may have inserted the same event first. Treat only
-        // the unique-key collision as success; all other errors remain retryable.
+        // Recover the durable event after a worker restart or a duplicate race.
+        // Re-emitting is safe: clients treat this as a refresh hint and load the
+        // authoritative notification list from the API.
         if (createError.code !== 11000) throw createError;
+        notif = await Notification.findOne({ dedupeKey }).lean();
+        if (!notif) throw createError;
       }
 
-      // Claim the task only after the durable notification exists (or was already
-      // created). If the process stops between these writes, the next run safely
-      // finds the notification by its unique event key and completes this update.
+      // Emit before consuming the task marker. If the process stops after the
+      // notification write but before this point, the next run recovers the
+      // existing event by dedupeKey and attempts delivery again.
+      if (io && notif) {
+        emitToRecipient(io, task.assignedTo, 'notification_updated', notif);
+        emitToRecipient(io, task.assignedTo, 'task_updated', { type: 'overdue_alert', id: task._id });
+      }
+
       await Task.updateOne(
         { _id: task._id, overdueNotifiedAt: null },
         { $set: {
@@ -73,10 +81,6 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
         } }
       );
 
-      if (io && notif) {
-        emitToRecipient(io, task.assignedTo, 'notification_updated', notif);
-        emitToRecipient(io, task.assignedTo, 'task_updated', { type: 'overdue_alert', id: task._id });
-      }
     }
 
     // Escalate long-overdue tasks to the user who assigned them. This is a
@@ -110,6 +114,15 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
         });
       } catch (createError) {
         if (createError.code !== 11000) throw createError;
+        notif = await Notification.findOne({ dedupeKey }).lean();
+        if (!notif) throw createError;
+      }
+
+      // Keep escalation delivery retryable until the event has at least been
+      // emitted to the authenticated assigning-user room.
+      if (io && notif) {
+        emitToRecipient(io, task.assignedBy, 'notification_updated', notif);
+        emitToRecipient(io, task.assignedBy, 'task_updated', { type: 'overdue_escalated', id: task._id });
       }
 
       await Task.updateOne(
@@ -120,10 +133,6 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
         } }
       );
 
-      if (io && notif) {
-        emitToRecipient(io, task.assignedBy, 'notification_updated', notif);
-        emitToRecipient(io, task.assignedBy, 'task_updated', { type: 'overdue_escalated', id: task._id });
-      }
     }
   } catch (err) {
     console.error('❌ Error checking overdue tasks:', err.message);

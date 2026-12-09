@@ -321,4 +321,39 @@ describe('overdue task reminder idempotency', () => {
     expect(refreshedTask.overdueEscalatedAt).toBeNull();
   });
 
+  test('recovers and re-emits an existing reminder after a prior worker stopped before delivery', async () => {
+    const firm = await Firm.create({ name: 'Reminder Delivery Recovery Firm' });
+    const assignee = new mongoose.Types.ObjectId();
+    const dueDate = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const task = await Task.create({
+      firmId: firm._id,
+      title: 'Recover pending reminder delivery',
+      dueDate,
+      assignedTo: assignee
+    });
+    await activateMembers(firm._id, [assignee]);
+    const dedupeKey = `task-overdue:${String(task._id)}:${String(assignee)}:${dueDate.getTime()}`;
+    const { runWithTenant } = require('../utils/tenantContext');
+    await runWithTenant({ firmId: firm._id }, async () => await Notification.create({
+      title: 'Task overdue',
+      message: 'Previously persisted reminder',
+      type: 'alert',
+      userId: assignee,
+      link: '/tasks',
+      dedupeKey
+    }));
+    const emit = jest.fn();
+    const io = { to: jest.fn(() => ({ emit })) };
+
+    await checkOverdueTasks(io);
+
+    expect(io.to).toHaveBeenCalledWith(`user:${String(assignee)}`);
+    expect(emit).toHaveBeenCalledWith('notification_updated', expect.objectContaining({
+      dedupeKey,
+      userId: assignee
+    }));
+    const refreshed = await Task.findById(task._id).lean();
+    expect(refreshed.overdueNotifiedAt).toBeInstanceOf(Date);
+  });
+
 });
