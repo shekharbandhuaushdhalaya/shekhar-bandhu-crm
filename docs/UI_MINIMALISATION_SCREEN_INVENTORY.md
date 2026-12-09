@@ -75,3 +75,10 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 
 - Contacts: first-load failures now use the shared WorkspaceError; retry on an already populated list uses WorkspaceButton; the zero-results state distinguishes empty data from no search matches. Contact creation remains gated by `contact:create`.
 - Vendors: the empty-state create action now respects `vendor:create`; search-clear remains available independently of create permission. Existing ledger, cash/regular balance, vendor detail, pagination and API flows are unchanged.
+
+
+## Procurement — purchase requisitions
+
+- First-load failures with no requisition data now use the shared `WorkspaceError` recovery state and retry through the existing refresh/load path.
+- When requisitions are already visible, a subsequent load error remains an inline alert so existing data stays on screen.
+- Status filters, paging, create/submit/review permissions, quotation comparison and requisition business actions are unchanged.
