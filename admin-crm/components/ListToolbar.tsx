@@ -113,7 +113,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'transparent',
     paddingHorizontal: 0,
   },
-  clearBtn: { padding: 4 },
+  clearBtn: { minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
   filters: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   toolbarSpacer: { flexGrow: 1 },
   countText: {
