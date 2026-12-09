@@ -738,6 +738,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       }])
     });
     const mockVerifiedDispensingWithPackaging = () => MaterialDispensing.find.mockReturnValue({
+      session: jest.fn().mockReturnThis(),
       lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', batchNo: 'BATCH-RELEASE-1', stageIndex: 0, stageName: 'Mixing',
         status: 'verified', dispensedBy: 'material-operator',
