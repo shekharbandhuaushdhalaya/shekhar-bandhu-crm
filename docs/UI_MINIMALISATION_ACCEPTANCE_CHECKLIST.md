@@ -1,0 +1,52 @@
+# UI Minimalisation Acceptance Checklist
+
+This checklist is the acceptance record for `project/ui-minimalisation`. Check an item only when implementation and evidence exist.
+
+## Governance and baseline
+- [ ] Branch `project/ui-minimalisation` is isolated from the Phase 4 delivery branch.
+- [ ] Existing UI standards and shared components have been audited.
+- [ ] Screen inventory records module, priority, risk and current deviations.
+- [ ] UI-conformance baseline is not expanded to hide new deviations.
+- [ ] `project.md` and this checklist are updated after each implementation batch.
+
+## Shared design system
+- [ ] Theme tokens cover backgrounds, surfaces, borders, text, semantic states and focus.
+- [ ] Typography and spacing scales are consistently used.
+- [ ] Shared buttons, inputs, form fields, tabs, tables, dialogs, status pills and toasts are used.
+- [ ] Loading, empty, error and retry states are consistent.
+- [ ] No new raw React Native TextInput is introduced in screens; use AppTextInput within FormField.
+
+## Navigation and shell
+- [ ] Sidebar groups are clear and duplicate entries are removed only after route verification.
+- [ ] Role-aware visibility remains correct for every role.
+- [ ] Desktop, collapsed and mobile navigation remain usable.
+- [ ] Active state, keyboard operation and accessible names are verified.
+
+## Dashboard and workspaces
+- [ ] Dashboard prioritises actionable information without losing data or drilldowns.
+- [ ] KPI currency, permission and source-of-truth rules remain unchanged.
+- [ ] Search, filters, toolbars, tables, row actions and pagination are consistent.
+- [ ] Exact-record navigation, sorting, exports and refresh behaviour remain intact.
+
+## Forms and critical workflows
+- [ ] Forms use consistent labels, helper text, required markers and validation.
+- [ ] Required fields and approval steps are not removed or silently deferred.
+- [ ] Destructive actions retain confirmation and audit semantics.
+- [ ] Manufacturing, BMR, QC/QA, release, QR, recall, inventory and finance workflows pass regression tests.
+- [ ] Authentication, RBAC, tenant isolation and maker-checker boundaries are unchanged.
+
+## Accessibility, responsive behaviour and performance
+- [ ] Contrast, focus, keyboard navigation and screen-reader semantics are verified.
+- [ ] Desktop, tablet and mobile layouts are checked.
+- [ ] Touch targets and overflow behaviour are checked on supported devices.
+- [ ] No material regression in render performance or request volume is introduced.
+
+## Verification and acceptance
+- [ ] Focused UI tests pass.
+- [ ] UI-conformance test passes and fixed deviations are removed from the baseline.
+- [ ] Frontend typecheck and unit tests pass.
+- [ ] Production web build passes.
+- [ ] Relevant backend tests pass when workflows are affected.
+- [ ] CodeQL and dependency/secret security workflows pass on the exact final head.
+- [ ] Staging and role-based business acceptance are recorded separately from CI.
+- [ ] No merge to `main` occurs without explicit user approval.
