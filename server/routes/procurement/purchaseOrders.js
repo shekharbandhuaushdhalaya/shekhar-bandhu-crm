@@ -960,4 +960,18 @@ router.get('/supplier-scorecards/:vendorId', authorize('vendor:view'), async (re
   }
 });
 
+
+router.get('/:id', authorize('vendor:view'), async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid purchase order identifier' });
+    }
+    const purchaseOrder = await PurchaseOrder.findById(req.params.id).lean();
+    if (!purchaseOrder) return res.status(404).json({ error: 'Purchase order not found' });
+    return res.json(purchaseOrder);
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to load purchase order' });
+  }
+});
+
 module.exports = router;
