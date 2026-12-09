@@ -214,7 +214,7 @@ test('MR My Day separates posted receipts from collection promises and links exa
   assert.match(route, /Payment\.find\(paymentFilter\)/);
   assert.match(route, /hasPermission\(rolePermissions,'payment:view'\)/);
   assert.match(route, /paymentFilter\.mode='regular'/);
-  assert.match(route, /postedCollections,totalPostedCollectionAmount/);
+  assert.match(route, /totalPostedCollectionAmount:money\(postedCollections\.reduce/);
   assert.match(screen, /label="Posted collections"/);
   assert.match(screen, /Posted collection receipt/);
   assert.match(screen, /\/payments\?paymentId=/);
