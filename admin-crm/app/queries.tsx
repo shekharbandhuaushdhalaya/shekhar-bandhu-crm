@@ -223,6 +223,8 @@ export default function QueriesScreen() {
               <TouchableOpacity 
                 style={styles.contactItem}
                 onPress={() => Linking.openURL(`mailto:${q.email}`)}
+                accessibilityRole="link"
+                accessibilityLabel={`Email ${q.name} at ${q.email}`}
               >
                 <Ionicons name="mail-outline" size={14} color={colors.text.secondary} />
                 <Text style={styles.contactText}>{q.email}</Text>
@@ -230,6 +232,8 @@ export default function QueriesScreen() {
               <TouchableOpacity 
                 style={styles.contactItem}
                 onPress={() => Linking.openURL(`tel:${q.phone}`)}
+                accessibilityRole="link"
+                accessibilityLabel={`Call ${q.name} at ${q.phone}`}
               >
                 <Ionicons name="call-outline" size={14} color={colors.text.secondary} />
                 <Text style={styles.contactText}>{q.phone}</Text>
