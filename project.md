@@ -576,3 +576,10 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Refined RBAC user/role cards and role-selection controls, Profile settings surfaces, More navigation spacing, Queries tabs/search, AI analytics configuration surfaces, Pricing header/actions and Sales Pipeline summary/deal cards.
 - No intentional changes to RBAC grants, user activation, profile security, query triage, AI configuration/storage, pricing calculations or pipeline stage transitions.
 - Verification pending: role/permission and settings/security regression, focused tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — cross-module accessibility foundation (2026-12-09)
+
+- Raised shared input and standard control tokens to 44px (small-button token 40px).
+- Set DataTable desktop rows and pagination controls to a 44px minimum and aligned mobile card radii with the shared system.
+- Full route-by-route keyboard/focus, screen-reader, contrast, responsive overflow, UI conformance, typecheck/tests/build and exact-head CI verification remain pending.
