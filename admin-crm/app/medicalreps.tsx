@@ -2067,7 +2067,7 @@ export default function MedicalRepsScreen() {
                 {perm.can('mr:edit') ? <TouchableOpacity style={styles.circleActionBtn} onPress={async () => { try { await api.endMrAssignment(a._id); showToast('Assignment ended', 'success'); loadAssignments(selectedMrId); } catch (e:any) { showToast(e.message || 'Could not end assignment', 'error'); } }}><Ionicons name="close-circle-outline" size={18} color={colors.danger} /></TouchableOpacity> : null}
               </View>)}
             </View>
-          ))}
+          )) : null}
         </> : null}
         <Modal visible={assignmentModal} animationType="fade" transparent onRequestClose={() => setAssignmentModal(false)}>
           <View style={styles.modalOverlay}><View style={styles.modalCard}><View style={styles.modalHeader}><Text style={styles.modalTitleText}>Add portfolio assignment</Text><TouchableOpacity onPress={() => setAssignmentModal(false)}><Ionicons name="close" size={22} color={colors.text.primary}/></TouchableOpacity></View><ScrollView style={{padding: Spacing.lg}}>
