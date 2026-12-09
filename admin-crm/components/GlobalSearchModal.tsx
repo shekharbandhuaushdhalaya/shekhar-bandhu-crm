@@ -47,6 +47,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const canViewPayments = perm.can('payment:view');
   const canViewVendors = perm.can('vendor:view');
   const canViewMedicalReps = perm.can('mr:view');
+  const canViewManufacturing = perm.can('manufacturing:view');
 
   useEffect(() => {
     if (visible) {
@@ -87,14 +88,15 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       });
 
       try {
-        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs] = await Promise.all([
+        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs, batches] = await Promise.all([
           canViewCustomers ? safe(api.getCustomers(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewProducts ? safe(api.getProducts(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewSalesInvoices ? safe(api.getSaleInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewPurchaseInvoices ? safe(api.getPurchaseInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewPayments ? safe(api.getPayments(undefined, undefined, undefined, undefined, debouncedQuery), []) : Promise.resolve([]),
           canViewVendors ? safe(api.getVendors(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewMedicalReps ? safe(api.getMRs(debouncedQuery), []) : Promise.resolve([])
+          canViewMedicalReps ? safe(api.getMRs(debouncedQuery), []) : Promise.resolve([]),
+          canViewManufacturing ? safe(api.getBatchProductions(1, 20, debouncedQuery), { data: [] }) : Promise.resolve({ data: [] })
         ]);
 
         if (!active || requestId !== requestSequence.current) return;
@@ -129,6 +131,9 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
         const mrList = extract(mrs).map((mr: any) => ({ ...mr, _type: 'mr' }));
         if (mrList.length > 0) newSections.push({ title: 'MEDICAL REPRESENTATIVES', data: mrList });
 
+        const batchList = extract(batches).map((batch: any) => ({ ...batch, _type: 'batch' }));
+        if (batchList.length > 0) newSections.push({ title: 'MANUFACTURING BATCHES', data: batchList });
+
         setSections(newSections);
         if (failedRequests > 0) {
           setSearchError('Some search categories could not be loaded. Showing the results that are available.');
@@ -149,7 +154,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       active = false;
       if (requestSequence.current === requestId) requestSequence.current += 1;
     };
-  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, perm.permissions]);
+  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, canViewManufacturing, perm.permissions]);
 
   const handleSelect = (item: any) => {
     onClose();
@@ -161,6 +166,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
     else if (item._type === 'purchase_invoice') router.push({ pathname: '/invoices/purchase', params: { search: item.invoiceNumber || item.invoiceNo } });
     else if (item._type === 'payment') router.push({ pathname: '/payments', params: { search: item.receiptNo || item.receiptNumber } });
     else if (item._type === 'mr') router.push({ pathname: '/medicalreps', params: { search: item.name } });
+    else if (item._type === 'batch') router.push({ pathname: '/manufacturing', params: { tab: 'batches', search: item.batchNo } });
   };
 
   return (
@@ -175,7 +181,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
             <Ionicons name="search" size={20} color={colors.text.muted} />
             <TextInput
               style={{ flex: 1, marginLeft: 10, ...Typography.body, color: colors.text.primary, height: 40, borderWidth: 0, backgroundColor: 'transparent' }}
-              placeholder="Search customers, products..."
+              placeholder="Search customers, products, batches..."
               accessibilityLabel="Search workspace"
               placeholderTextColor={colors.text.muted}
               value={query}
@@ -234,6 +240,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 else if (item._type === 'purchase_invoice') { icon = 'document-text'; label = 'Purchase Invoice'; }
                 else if (item._type === 'payment') { icon = 'cash'; label = 'Payment'; }
                 else if (item._type === 'mr') { icon = 'people-circle'; label = 'Medical Rep'; }
+                else if (item._type === 'batch') { icon = 'hammer'; label = 'Manufacturing Batch'; title = item.batchNo; }
                 
                 return (
                   <TouchableOpacity
