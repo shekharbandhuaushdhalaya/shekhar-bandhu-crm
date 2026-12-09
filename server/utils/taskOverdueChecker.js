@@ -82,7 +82,7 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
       try {
         notif = await Notification.create({
           title: 'Overdue task escalation',
-          message: `Task "${task.title}" has remained overdue for at least ${TASK_OVERDUE_POLICY.escalationAfterHours} hours.`,
+          message: `Task "${task.title}" has remained overdue for at least ${policy.escalationAfterHours} hours.`,
           type: 'alert',
           userId: task.assignedBy,
           link: '/tasks',
