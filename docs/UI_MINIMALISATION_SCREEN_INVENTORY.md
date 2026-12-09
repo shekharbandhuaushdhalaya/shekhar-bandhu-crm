@@ -325,3 +325,12 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - The large add/edit product sheet remains a documented raw full-screen modal exception; it was not converted to a different dialog implementation in this pass.
 - No intentional changes to product SKU/variant creation, pricing/MRP/GST fields, packaging/BOM mappings, stock/reorder data, image handling, delete permissions or inventory-ledger preservation.
 - Product create/edit/variant, pricing, packaging, role and responsive regression remains open.
+
+
+## Batch 16 — Regulated QC and recipe dialog controls
+
+- Finished-product QC dialog now gives specification choices, Pass/Fail decisions, close/footer actions and primary submit controls 44px minimum hit areas.
+- Manufacturing completion/QC sign-off dialog close and split-yield controls use 44px minimum hit areas; shared remove/add-row actions inherit the manufacturing touch-target system.
+- BOM/recipe dialog close, remove-row and active/default toggles use 44px minimum hit areas.
+- No intentional changes to approved-specification selection, test result entry, pass/fail recording, analyst/QA separation, independent market release, yield/split calculations, BOM ingredients/stages or recipe activation.
+- These are regulated workflows: focused regression and QA-owner acceptance are mandatory before release.
