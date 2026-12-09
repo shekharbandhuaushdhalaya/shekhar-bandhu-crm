@@ -42,7 +42,7 @@ describe('overdue task reminder idempotency', () => {
 
     const reminders = await Notification.find({
       firmId: firm._id,
-      dedupeKey: `task-overdue:${String(task._id)}`
+      dedupeKey: { $regex: `^task-overdue:${String(task._id)}:` }
     }).lean();
     const refreshedTask = await Task.findById(task._id).lean();
 
@@ -85,10 +85,13 @@ describe('overdue task reminder idempotency', () => {
       checkOverdueTasks()
     ]);
 
-    const reminders = await Notification.find({ firmId: firm._id, dedupeKey: { $in: [
-      `task-overdue:${String(task._id)}`,
-      `task-overdue-escalation:${String(task._id)}`
-    ] } }).lean();
+    const reminders = await Notification.find({
+      firmId: firm._id,
+      $or: [
+        { dedupeKey: { $regex: `^task-overdue:${String(task._id)}:` } },
+        { dedupeKey: { $regex: `^task-overdue-escalation:${String(task._id)}:` } }
+      ]
+    }).lean();
     const refreshedTask = await Task.findById(task._id).lean();
 
     expect(reminders).toHaveLength(2);
