@@ -21,7 +21,7 @@ describe('purchase order discovery and exact detail', () => {
       req.user = { id: purchaseOrderId, role: 'procurement', firmId: 'firm-a' };
       next();
     });
-    app.use('/api/procurement/purchase-orders', purchaseOrderRouter);
+    app.use('/api/purchase-orders', purchaseOrderRouter);
   });
 
   beforeEach(() => {
@@ -35,8 +35,8 @@ describe('purchase order discovery and exact detail', () => {
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: [], mfaPermissions: [] });
     clearPermissionCache();
 
-    const listResponse = await request(app).get('/api/procurement/purchase-orders?search=PO-1');
-    const detailResponse = await request(app).get(`/api/procurement/purchase-orders/${purchaseOrderId}`);
+    const listResponse = await request(app).get('/api/purchase-orders?search=PO-1');
+    const detailResponse = await request(app).get(`/api/purchase-orders/${purchaseOrderId}`);
 
     expect(listResponse.status).toBe(403);
     expect(detailResponse.status).toBe(403);
@@ -52,7 +52,7 @@ describe('purchase order discovery and exact detail', () => {
     const sort = jest.fn().mockReturnValue({ limit });
     PurchaseOrder.find.mockReturnValue({ sort });
 
-    const response = await request(app).get('/api/procurement/purchase-orders?search=PO%2F2026%2F001');
+    const response = await request(app).get('/api/purchase-orders?search=PO%2F2026%2F001');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual(rows);
@@ -67,7 +67,7 @@ describe('purchase order discovery and exact detail', () => {
 
 
   test('bounds list result fan-out to at most 100 records', async () => {
-    const response = await request(app).get('/api/procurement/purchase-orders?limit=101');
+    const response = await request(app).get('/api/purchase-orders?limit=101');
     expect(response.status).toBe(400);
     expect(PurchaseOrder.find).not.toHaveBeenCalled();
   });
@@ -77,7 +77,7 @@ describe('purchase order discovery and exact detail', () => {
     const row = { _id: purchaseOrderId, poNo: 'PO/2026/001', vendorName: 'Herb Traders', items: [] };
     PurchaseOrder.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(row) });
 
-    const response = await request(app).get(`/api/procurement/purchase-orders/${purchaseOrderId}`);
+    const response = await request(app).get(`/api/purchase-orders/${purchaseOrderId}`);
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual(row);
@@ -85,7 +85,7 @@ describe('purchase order discovery and exact detail', () => {
   });
 
   test('rejects malformed identifiers and does not query the model', async () => {
-    const response = await request(app).get('/api/procurement/purchase-orders/not-an-id');
+    const response = await request(app).get('/api/purchase-orders/not-an-id');
 
     expect(response.status).toBe(400);
     expect(PurchaseOrder.findById).not.toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe('purchase order discovery and exact detail', () => {
   test('does not reveal missing purchase orders', async () => {
     PurchaseOrder.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(null) });
 
-    const response = await request(app).get(`/api/procurement/purchase-orders/${purchaseOrderId}`);
+    const response = await request(app).get(`/api/purchase-orders/${purchaseOrderId}`);
 
     expect(response.status).toBe(404);
   });
