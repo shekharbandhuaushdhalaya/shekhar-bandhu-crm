@@ -2518,6 +2518,11 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
     if (clearanceEvidence.some(item => !item.complete)) blockers.push('LINE_CLEARANCE_INCOMPLETE');
     if (!validRetentionSamples.length) blockers.push('RETENTION_SAMPLE_EVIDENCE_MISSING');
     if ((dispensing || []).some(item => item.status !== 'verified') || !(dispensing || []).length) blockers.push('MATERIAL_DISPENSING_VERIFICATION_INCOMPLETE');
+    const materialGenealogyIssues = getMaterialGenealogyIssues(batch, dispensing || []);
+    if (materialGenealogyIssues.length) blockers.push('MATERIAL_GENEALOGY_RECONCILIATION_INCOMPLETE');
+    const packagingReconciliationIssues = getPackagingReconciliationIssues(batch, dispensing || []);
+    if (packagingReconciliationIssues.length) blockers.push('PACKAGING_RECONCILIATION_INCOMPLETE');
+    if (!batch.expiryDate || !Number.isFinite(new Date(batch.expiryDate).getTime()) || new Date(batch.expiryDate) <= new Date()) blockers.push('BATCH_EXPIRY_MISSING_OR_EXPIRED');
     if (openDeviations.length) blockers.push('OPEN_DEVIATION_OR_CAPA');
     if (activeRecallRecords.length) blockers.push('RECALL_RECORD_EXISTS');
     if (!batch.releasedBy || !batch.releasedAt) blockers.push('MARKET_RELEASE_NOT_RECORDED');
@@ -2556,7 +2561,7 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
         finishedStock: stock,
         dispatchDocuments: (challans || []).map(item => ({ id: item._id, challanNo: item.challanNo, type: item.challanType, status: item.status, inventoryPostingStatus: item.inventoryPostingStatus, date: item.date || null, destination: item.destinationWarehouseName || '', partyName: item.partyName || '' }))
       },
-      releaseReadiness: { ready: blockers.length === 0, blockers }
+      releaseReadiness: { assessment: 'EVIDENCE_SNAPSHOT_ONLY', blockers, authoritativeDecision: 'This read-only snapshot does not authorise release. The controlled market-release endpoint revalidates all evidence transactionally.' }
     });
   } catch (err) {
     return res.status(500).json({ error: 'Unable to load batch lifecycle cockpit', code: 'BATCH_COCKPIT_FAILED' });
