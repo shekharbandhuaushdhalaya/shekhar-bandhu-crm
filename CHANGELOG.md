@@ -1,3 +1,11 @@
+## 2026-12-09 — Phase 4: AI analytics metric governance and access controls
+
+- Reworked AI query and ask handlers to validate prompt size and enforce financial, customer, inventory and manufacturing permissions before data access.
+- Sales analytics now use finalized non-cancelled invoices, separate currencies, and avoid treating invoice amount as profit; unsupported profit, margin, COGS and GST queries return a governed-metric error.
+- Corrected AI insight comparisons to equivalent month-to-date periods, use the Product `minReorder` schema field, exclude each batch from its own yield baseline, and use three completed months for customer order-frequency baselines.
+- Omit unauthorized metric groups and send aggregate-only summaries to the external AI narrative model.
+- Expanded the versioned metric dictionary to six definitions, with limitations and source/permission metadata.
+
 ## 2026-12-09 — Phase 4: sales return discovery
 
 - Added permission-scoped sales return number search to Global Search.
