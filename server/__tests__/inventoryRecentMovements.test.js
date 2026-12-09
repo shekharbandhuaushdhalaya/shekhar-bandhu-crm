@@ -62,7 +62,7 @@ describe('recent inventory movement feed', () => {
       batchNo: 'B-100'
     });
     expect(StockLedger.find).toHaveBeenCalledWith({ warehouseId: { $eq: '507f1f77bcf86cd799439012' } });
-    expect(StockLedger.countDocuments).toHaveBeenCalledWith({ warehouseId: '507f1f77bcf86cd799439012' });
+    expect(StockLedger.countDocuments).toHaveBeenCalledWith({ warehouseId: { $eq: '507f1f77bcf86cd799439012' } });
   });
 
   test('rejects malformed limits before querying the ledger', async () => {
