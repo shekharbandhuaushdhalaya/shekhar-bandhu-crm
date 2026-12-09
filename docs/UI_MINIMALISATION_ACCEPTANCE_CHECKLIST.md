@@ -184,3 +184,10 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Failed refresh preserves last successful list; successful refresh clears list error.
 - [x] Read-only purchase-order behaviour and procurement business rules were not intentionally changed.
 - [ ] Run purchase-order regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Purchase Requisitions — 2026-12-09
+- [x] Existing requisition rows remain visible during refresh when records are already loaded.
+- [x] Failed list requests suppress the misleading empty state and retain retry feedback.
+- [x] Creation, submission, approval/rejection and supplier quotation review rules were not intentionally changed.
+- [ ] Run requisition regression tests, UI conformance, frontend typecheck/build and exact-head CI.
