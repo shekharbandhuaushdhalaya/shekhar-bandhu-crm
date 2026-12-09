@@ -1,7 +1,7 @@
 # Phase 4 — Intelligence and Automation Acceptance Checklist
 
 **Working branch:** `project/production-readiness`  
-**Status:** Started — first demand-forecast correctness increment committed; wider analytics, search and automation work remains.  
+**Status:** In progress — completed-month forecast coverage, permission-scoped GRN/dispatch search, a versioned metric dictionary and retry-safe overdue-task reminders are implemented. Full metric coverage, broader search, escalation policies, forecast backtesting and final CI/owner acceptance remain.  
 **Purpose:** Make management decisions explainable and automate routine follow-up without creating unauthorised financial, inventory, quality or customer actions.
 
 ## Operating rules
@@ -16,18 +16,22 @@
 ## 1. Existing foundation audit
 
 - [x] Existing Global Search modal inspected: it searches navigation, customers, vendors, products, sales/purchase invoices, payments and MRs through permission-gated module APIs; it protects against stale responses and shows a partial-category warning.
-- [ ] Extend search coverage to manufacturing batches, batch/QR traceability, purchase orders/GRNs, dispatches, returns, approvals and relevant audit records without bypassing each source permission.
+- [x] Extend Global Search to manufacturing batch numbers, GRNs and dispatches through their existing permission-gated, tenant-scoped APIs; deep links open the authoritative destination screens.
+- [ ] Extend search coverage to purchase orders, returns, approvals and relevant audit records only after confirming exact destination routes and source permissions.
 - [ ] Review search fan-out latency, server-side pagination, cancellation, result caps and tenant isolation under large firm datasets.
-- [ ] Audit notification delivery, read state, scheduled jobs, duplicate suppression, retries and firm/user targeting before adding new automation.
+- [x] Audited the existing hourly overdue-task checker, six-hour expiry/reorder checker, daily digest scheduler, notification model and job worker; did not create a parallel scheduler.
+- [x] Added a firm-scoped unique notification event key and retry-safe overdue-task reminder creation so overlapping checker runs cannot duplicate the same task alert.
+- [ ] Complete provider delivery/read-state, retry/backoff, dead-letter and recipient permission review across all notification channels.
 - [ ] Audit existing AI analytics prompts and query handlers for metric correctness, source permission, tenant scope, prompt injection and safe failure when the AI provider is unavailable.
 - [ ] Inventory existing scheduled jobs and alert policies; identify duplicate or conflicting triggers before creating new schedulers.
 
 ## 2. Demand and replenishment intelligence
 
-- [x] Replace the undocumented 10% seasonal uplift with an explicit three-calendar-month moving average.
+- [x] Replace the undocumented 10% seasonal uplift with a moving average over the three most recently completed UTC calendar months (the current partial month is excluded).
 - [x] Use finalized, non-cancelled sales only.
 - [x] Calculate demand and replenishment recommendations consistently in boxes; use explicit invoice boxes or derive boxes from units/packing for legacy lines.
-- [x] Return forecast method, unit, historical total, monthly average, projected demand and suggested quantity as separately named fields.
+- [x] Return forecast method, unit, window bounds, historical total, monthly average, projected demand and advisory quantity as separately named fields.
+- [x] Expose months with observed sales and distinguish `no_sales_history`, `limited_history` and `three_month_history` coverage so a zero forecast is not presented as high confidence.
 - [x] Add regression tests for box conversion, finalized/cancelled filtering, no arbitrary growth uplift and incomplete legacy lines.
 - [ ] Validate stockLevel unit semantics against physical stock ledger and product configuration in staging before enabling purchase-order automation.
 - [ ] Add forecast coverage/confidence indicators, sparse-history warnings, seasonality only when supported by sufficient evidence, and stock-out/lead-time context.
@@ -37,7 +41,9 @@
 
 ## 3. Management metrics and drilldowns
 
-- [ ] Define a versioned metric dictionary for order intake, finalized sales, dispatch, returns, collections, receivables, inventory, production yield, QC holds and released stock.
+- [x] Add a versioned metric dictionary API and AI Analytics glossary for finalized sales invoice amount and the demand forecast, including source fields, filters, formula, unit, permission and limitations (`docs/METRIC_DICTIONARY.md`).
+- [ ] Expand the dictionary to order intake, dispatch, returns, collections, receivables, inventory, production yield, QC holds and released stock only after their source calculations are reconciled.
+- [ ] Define governed KPI calculations and drilldowns for the remaining metrics.
 - [ ] Reconcile every KPI to its authoritative source documents and prevent double counting across order/invoice/challan/dispatch/payment lifecycle stages.
 - [ ] Keep accounting profit, gross margin and COGS unavailable until approved cost allocation, returns and expense semantics are reconciled.
 - [ ] Add role-appropriate dashboards and exact source drilldowns; cash, payroll, supplier cost and customer-sensitive fields must remain permission-gated.
@@ -46,7 +52,8 @@
 
 ## 4. Reminders, escalations and policy automation
 
-- [ ] Define reminder policies for overdue follow-ups, receivables, pending approvals, expiring batches, calibration and training.
+- [x] Make the existing overdue-task reminder idempotent across overlapping scheduler runs, with a firm-scoped unique event key and safe recovery when notification creation succeeds but the task marker write is interrupted.
+- [ ] Define versioned reminder policies for overdue follow-ups, receivables, pending approvals, expiring batches, calibration and training.
 - [ ] Store policy owner, version, effective period, recipient scope, escalation ladder, quiet hours and expiry.
 - [ ] Use stable event/policy/recipient idempotency keys to prevent duplicate notifications across retries and overlapping scheduler runs.
 - [ ] Record scheduled, sent, delivered, failed, acknowledged, snoozed and escalated states with actor/provider timestamps.
@@ -84,3 +91,17 @@
 - [ ] Extend search to approval, procurement and dispatch sources only after confirming each source's permission and tenant boundaries.
 
 This is a read-only discovery feature; existing destination-screen controls remain authoritative.
+
+
+## Phase 4 increment — forecasting, metric governance, search and reminder reliability (2026-12-09)
+
+- [x] Demand forecasting now queries only the three completed UTC calendar months, excludes both capitalised and lower-case cancelled statuses, and exposes window bounds plus observed-sales coverage.
+- [x] Added forecast regressions for completed-month boundaries, sparse/no-history coverage, legacy line conversion and advisory reorder semantics.
+- [x] Global Search now adds GRNs (`vendor:view`) and dispatches (`dispatch:view`) alongside manufacturing batches (`manufacturing:view`). Each uses its existing authenticated API and destination screen; dispatch deep links explicitly remove the screen's default date window so historical matches remain visible.
+- [x] Added a versioned metric dictionary API (`analytics:query`) and an expandable glossary in AI Analytics. The initial dictionary intentionally defines only finalized sales invoice amount and demand forecast; it explicitly excludes unsupported profit, cross-currency conversion and automatic replenishment claims.
+- [x] Added firm-scoped unique notification deduplication and retry-safe overdue-task reminder handling; concurrent hourly checker runs create one alert per task.
+- [x] Added regression suites for overdue reminder overlap/completed tasks and governed metric metadata.
+- [ ] Add cross-firm/role integration tests for search and reminder delivery, complete PO/returns/approval/audit search, build versioned escalation policies, expand metric definitions after reconciliation, and backtest forecast error against actuals.
+- [ ] Re-run Project Quality, CodeQL, dependency audit and Gitleaks on the exact final Phase 4 head; complete operational and owner acceptance.
+
+No reminder or forecast action posts money, moves inventory, approves a controlled record, releases a batch or creates a purchase order.
