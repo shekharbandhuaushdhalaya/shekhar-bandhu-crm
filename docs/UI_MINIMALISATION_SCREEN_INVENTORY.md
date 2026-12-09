@@ -282,3 +282,12 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Manufacturing Units and Production Scheduler already use the shared card/button primitives; this batch preserves their existing route and callbacks.
 - No intentional changes to batch creation, stage advancement/skip/failure, production yield/costing, raw-material reservation/consumption, QC sign-off, independent QA release, BMR evidence, QR issuance or batch traceability.
 - This is a shared visual foundation pass, not acceptance of regulated manufacturing workflows. BMR/QC/QA/batch lifecycle and traceability require dedicated quality-owner review and regression evidence.
+
+
+## Batch 11 — Manufacturing production and material controls
+
+- Production batch actions for trace, stage completion, skip/fail, expansion, document open/delete and controlled lifecycle actions now have larger minimum hit areas; the shared visual primitives remain in place.
+- Raw-material unit/status filters, search clear, edit, ledger and delete controls now have consistent 44px minimum targets.
+- Shared manufacturing section and batch action rows wrap at narrow widths.
+- No callbacks, stage state transitions, QC sign-off/QA release, stock consumption, material eligibility or batch lifecycle rules were changed intentionally.
+- This is a touch-target/layout pass only; regulated workflow regression and quality-owner acceptance remain open.
