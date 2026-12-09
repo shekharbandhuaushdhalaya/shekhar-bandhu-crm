@@ -301,3 +301,8 @@ See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level stat
 - Failed deliveries are recorded with bounded error details and can be retried on a later scheduler run; confirmed deliveries are not resent on routine reruns in the same year.
 - Provider success is persisted before the secondary in-app notification write, so an in-app audit-write failure does not trigger another external greeting.
 - This is retryable at-least-once delivery, not a provider-backed exactly-once guarantee: a process crash after provider acceptance but before the sent-state write can still cause a duplicate on lease recovery.
+
+
+## Phase 4 increment — audit search permission regression (2026-12-09)
+
+- Added an integration regression using the real authorization middleware to prove that audit search returns 403 for a firm role without `audit:view`, while the existing tenant-isolation tests continue to verify firm boundaries.
