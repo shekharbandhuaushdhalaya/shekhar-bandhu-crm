@@ -238,10 +238,12 @@ router.put('/:id', authorize('task:edit'), validate(schemas.taskSchema.partial()
     if (!task) return res.status(404).json({ error: 'Task not found' });
     const previousDueDate = task.dueDate ? new Date(task.dueDate).getTime() : null;
     const previousAssignee = task.assignedTo ? String(task.assignedTo) : null;
-    const payload = taskPayload(body, req.user?.id || req.user?._id || null);
+    const currentUserId = req.user?.id || req.user?._id || null;
+    const payload = taskPayload(body, currentUserId);
     Object.assign(task, payload);
     const nextDueDate = task.dueDate ? new Date(task.dueDate).getTime() : null;
     const nextAssignee = task.assignedTo ? String(task.assignedTo) : null;
+    if (previousAssignee !== nextAssignee) task.assignedBy = nextAssignee ? currentUserId : null;
     if (previousDueDate !== nextDueDate || previousAssignee !== nextAssignee) {
       resetOverdueReminderState(task);
     }
