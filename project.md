@@ -473,3 +473,11 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Failed refreshes preserve previously loaded records. Retry reuses the existing loader.
 - No intentional changes to stock adjustments, additions, transfers, ledger operations, costing/valuation or inventory mutation rules.
 - Verification pending: inventory/transfer/dead-stock regression tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI.
+
+
+## UI minimalisation — Dispatches and movement archive (2026-12-09)
+
+- Dispatch load errors now remain visible with existing dispatch rows after refresh or pagination failures; the no-dispatch empty state is suppressed while an error is active.
+- The historical stock movement archive retains previously loaded rows when a refresh fails and shows retry feedback without presenting an empty result.
+- No intentional changes to dispatch status/lifecycle, challan eligibility, shipment details or archive read-only behaviour.
+- Verification pending: dispatch/archive regression tests, UI conformance, frontend typecheck/build and exact-head CI.
