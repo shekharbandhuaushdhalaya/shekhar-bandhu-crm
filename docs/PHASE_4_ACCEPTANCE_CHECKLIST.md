@@ -41,8 +41,9 @@
 
 ## 3. Management metrics and drilldowns
 
-- [x] Add a versioned metric dictionary API and AI Analytics glossary for finalized sales invoice amount and the demand forecast, including source fields, filters, formula, unit, permission and limitations (`docs/METRIC_DICTIONARY.md`).
-- [ ] Expand the dictionary to order intake, dispatch, returns, collections, receivables, inventory, production yield, QC holds and released stock only after their source calculations are reconciled.
+- [x] Add a versioned metric dictionary API and AI Analytics glossary for finalized sales invoice amount, demand forecast, INR month-to-date sales change, low-stock count, manufacturing yield anomalies and customer order-frequency decline, including source fields, filters, formula, unit, permission and limitations (`docs/METRIC_DICTIONARY.md`).
+- [x] Govern the AI `/query`, `/ask` and `/ai-insights` handlers: validate prompts, enforce domain permissions, use finalized sales and currency-separated totals, refuse unsupported profit/GST calculations, compare equivalent month-to-date windows, and send aggregate-only context to the external narrative model.
+- [ ] Expand the dictionary to order intake, dispatch, returns, collections, receivables, inventory valuation, QC holds and released stock only after their source calculations are reconciled.
 - [ ] Define governed KPI calculations and drilldowns for the remaining metrics.
 - [ ] Reconcile every KPI to its authoritative source documents and prevent double counting across order/invoice/challan/dispatch/payment lifecycle stages.
 - [ ] Keep accounting profit, gross margin and COGS unavailable until approved cost allocation, returns and expense semantics are reconciled.
@@ -102,8 +103,19 @@ This is a read-only discovery feature; existing destination-screen controls rema
 - [x] Global Search now adds GRNs (`vendor:view`), dispatches (`dispatch:view`) and sales returns (`salesreturn:view`) alongside manufacturing batches (`manufacturing:view`). Each uses its existing authenticated API and destination screen; sales-return searches are bounded/literal and dispatch deep links explicitly remove the default date window so historical matches remain visible.
 - [x] Added a versioned metric dictionary API (`analytics:query`) and an expandable glossary in AI Analytics. The initial dictionary intentionally defines only finalized sales invoice amount and demand forecast; it explicitly excludes unsupported profit, cross-currency conversion and automatic replenishment claims.
 - [x] Added firm-scoped unique notification deduplication and retry-safe overdue-task reminder handling; concurrent hourly checker runs create one alert per task.
-- [x] Added regression suites for overdue reminder overlap, completed-task suppression, 72-hour escalation, and governed metric metadata.
+- [x] Added regression suites for overdue reminder overlap, completed-task suppression, 72-hour escalation, governed metric metadata, AI query/ask permission checks, currency grouping and unsupported metric rejection.
 - [ ] Add cross-firm/role integration tests for search and reminder delivery, complete PO/approval/audit search, add permission-controlled policy ownership/configuration, expand metric definitions after reconciliation, and backtest forecast error against actuals.
 - [ ] Re-run Project Quality, CodeQL, dependency audit and Gitleaks on the exact final Phase 4 head; complete operational and owner acceptance.
 
 No reminder or forecast action posts money, moves inventory, approves a controlled record, releases a batch or creates a purchase order.
+
+
+## Phase 4 AI analytics governance update — 2026-12-09
+
+- [x] Sales revenue queries use finalized, non-cancelled sale invoices and group by month and currency; no currency is converted or added to another.
+- [x] Profit, margin, COGS and GST liability requests return an explicit `METRIC_NOT_GOVERNED` response instead of silently substituting invoice revenue.
+- [x] AI workspace query and ask endpoints validate user prompts and enforce the relevant financial, customer, inventory or manufacturing permission before querying records.
+- [x] AI insights compare current month-to-date with the same elapsed calendar days in the previous month, report INR scalar change separately from other currency totals, and use the actual Product `minReorder` field.
+- [x] Yield anomaly baselines exclude the batch being evaluated; customer order-frequency baselines use the prior three completed months and stable customer IDs where available.
+- [x] External narrative prompts receive aggregate summaries only; customer names, batch identifiers, product names and warehouse labels remain in the CRM response and are not sent to the AI provider.
+- [ ] Reconcile returns/credit notes, COGS, tax and expense allocations before exposing net sales, profit, margin or GST KPIs.
