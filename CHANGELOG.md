@@ -436,3 +436,10 @@ All notable changes to this project are documented here. This project uses the K
 - Consolidated the Customer 360, Supplier 360, exact financial drilldown, MR posted-receipt attribution, Approval Centre and inventory movement work as the completed engineering scope for Unified Business Workspaces.
 - Updated the Phase 2 acceptance checklist to distinguish repository implementation evidence from live business UAT; desktop/mobile role rehearsals, cross-firm checks and business-owner sign-off remain explicitly open.
 - No dependency manifests or lockfiles were changed. Existing backend dependency advisories remain outside this phase's scope and are documented rather than silently bypassed.
+
+## 2026-12-09 — Phase 3 recall/release concurrency and evidence hardening
+
+- Added a permanent batch-level recall hold written in the same transaction as recall creation and inventory containment.
+- Market release now rejects existing recall records/holds and revalidates current approved specification, line clearance, material dispensing/genealogy, packaging reconciliation, retention sample, calibration and deviation evidence inside the release transaction before stock is marked saleable.
+- Added regression coverage for recall/release concurrency and transaction evidence revalidation.
+- Recorded Phase 3 implementation evidence separately from staging and quality-owner acceptance. Final-head CI is running; backend npm audit currently reports 3 critical and 18 moderate existing dependency advisories. No dependency manifests or lockfiles were changed.
