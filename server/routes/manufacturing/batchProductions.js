@@ -24,6 +24,11 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const MaterialDispensing = require('../../models/MaterialDispensing');
 const Vendor = require('../../models/Vendor');
+const LineClearance = require('../../models/LineClearance');
+const RetentionSample = require('../../models/RetentionSample');
+const DeviationCapa = require('../../models/DeviationCapa');
+const Recall = require('../../models/Recall');
+const Challan = require('../../models/Challan');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
 const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDeviationReleaseGate');
 
@@ -2439,6 +2444,122 @@ router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res
     return res.status(404).json({ error: `No genealogy record found matching batch number "${q}"` });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/batch-productions/:id/cockpit — read-only connected lifecycle and release-evidence view.
+router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid batch ID', code: 'INVALID_BATCH_ID' });
+    }
+    const batch = await BatchProduction.findById(req.params.id)
+      .populate('productId', 'name sku')
+      .lean();
+    if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
+
+    const [spec, clearances, dispensing, retentionSamples, deviations, recalls, stockRows, challans] = await Promise.all([
+      batch.qcSpecificationId ? require('../../models/ProductQualitySpecification').findById(batch.qcSpecificationId).lean() : Promise.resolve(null),
+      LineClearance.find({ batchId: batch._id }).limit(10).lean(),
+      MaterialDispensing.find({ batchId: batch._id }).sort({ stageIndex: 1, dispensedAt: 1 }).limit(100).lean(),
+      RetentionSample.find({ batchId: batch._id }).sort({ retainedAt: -1 }).limit(25).lean(),
+      DeviationCapa.find({ batchId: batch._id, status: { $ne: 'closed' } }).sort({ createdAt: -1 }).limit(50).lean(),
+      Recall.find({ $or: [{ batchId: batch._id }, { batchNo: batch.batchNo }] }).sort({ createdAt: -1 }).limit(10).lean(),
+      InventoryEntry.find({ productionBatchId: batch._id }).select('warehouseId warehouseName qtyBoxes qcStatus marketReleased marketReleasedAt expiryDate batchNo').limit(100).lean(),
+      Challan.find({ $or: [{ productionBatchId: batch._id }, { 'items.batchNo': batch.batchNo }] })
+        .select('challanNo challanType status inventoryPostingStatus date partyName destinationWarehouseName')
+        .sort({ date: -1 }).limit(100).lean()
+    ]);
+
+    const stages = Array.isArray(batch.stages) ? batch.stages : [];
+    const completedStages = stages.filter(stage => stage.status === 'completed').length;
+    const skippedStages = stages.filter(stage => stage.status === 'skipped').length;
+    const mandatoryTests = (spec?.tests || []).filter(test => test.mandatory !== false);
+    const latestTests = new Map();
+    for (const test of (batch.qcTests || [])) latestTests.set(String(test.code || '').trim().toLowerCase(), test);
+    const missingTests = mandatoryTests.filter(test => {
+      const result = latestTests.get(String(test.code || '').trim().toLowerCase());
+      return !result || result.status !== 'pass' ||
+        (!String(result.result || '').trim() && result.numericResult === undefined);
+    }).map(test => ({ code: test.code, name: test.name }));
+    const failedTests = Array.from(latestTests.values()).filter(test => test.status === 'fail').length;
+    const clearancePhases = ['manufacturing', 'filling', 'packing'];
+    const clearanceEvidence = clearancePhases.map(phase => {
+      const row = (clearances || []).find(item => item.phase === phase);
+      const passed = Boolean(row && row.cleared && row.submittedBy && row.verifiedBy &&
+        String(row.submittedBy) !== String(row.verifiedBy) && row.verifiedAt &&
+        row.clearedBy && row.clearedAt &&
+        row.checklist?.equipmentCleaned && row.checklist?.previousMaterialsRemoved &&
+        row.checklist?.previousLabelsDocumentsRemoved && row.checklist?.areaVisuallyInspected);
+      return { phase, complete: passed, submittedAt: row?.submittedAt || null, verifiedAt: row?.verifiedAt || null, clearedAt: row?.clearedAt || null };
+    });
+    const validRetentionSamples = (retentionSamples || []).filter(sample =>
+      sample.status === 'stored' && Number(sample.qtyRetained) > 0 &&
+      sample.retainedBy && sample.retainedAt && String(sample.storageLocation || '').trim() &&
+      sample.retentionUntil && new Date(sample.retentionUntil) > new Date()
+    );
+    const openDeviations = (deviations || []).map(item => ({
+      id: item._id, deviationNo: item.deviationNo, deviationType: item.deviationType,
+      status: item.status, description: item.description || ''
+    }));
+    const activeRecallRecords = (recalls || []).map(item => ({
+      id: item._id, recallNo: item.recallNo, status: item.status,
+      severity: item.severity, initiatedAt: item.createdAt || null
+    }));
+    const blockers = [];
+    if (!batch.bmrApprovedBy || !batch.bmrApprovedAt) blockers.push('PRE_EXECUTION_BMR_APPROVAL_MISSING');
+    if (batch.status !== 'completed') blockers.push('PRODUCTION_NOT_COMPLETED');
+    if (!spec || spec.status !== 'approved' || !spec.approvedBy || !spec.approvedAt) blockers.push('APPROVED_PRODUCT_SPECIFICATION_MISSING');
+    if (mandatoryTests.length === 0) blockers.push('MANDATORY_QC_SPECIFICATION_TESTS_MISSING');
+    if (missingTests.length) blockers.push('MANDATORY_QC_TESTS_INCOMPLETE');
+    if (failedTests) blockers.push('FAILED_QC_TEST_PRESENT');
+    if (batch.qcStatus !== 'approved' || !batch.qcApprovedByUser || !batch.qcApprovedAt) blockers.push('INDEPENDENT_QA_DISPOSITION_MISSING');
+    if (stages.some(stage => !['completed', 'skipped'].includes(stage.status))) blockers.push('MANUFACTURING_STAGES_INCOMPLETE');
+    if (clearanceEvidence.some(item => !item.complete)) blockers.push('LINE_CLEARANCE_INCOMPLETE');
+    if (!validRetentionSamples.length) blockers.push('RETENTION_SAMPLE_EVIDENCE_MISSING');
+    if ((dispensing || []).some(item => item.status !== 'verified') || !(dispensing || []).length) blockers.push('MATERIAL_DISPENSING_VERIFICATION_INCOMPLETE');
+    if (openDeviations.length) blockers.push('OPEN_DEVIATION_OR_CAPA');
+    if (activeRecallRecords.length) blockers.push('RECALL_RECORD_EXISTS');
+    if (!batch.releasedBy || !batch.releasedAt) blockers.push('MARKET_RELEASE_NOT_RECORDED');
+
+    const stock = (stockRows || []).reduce((summary, row) => {
+      summary.entryCount += 1;
+      summary.quantityBoxes += Math.max(0, Number(row.qtyBoxes || 0));
+      if (row.marketReleased !== true || row.qcStatus !== 'approved') summary.blockedEntryCount += 1;
+      return summary;
+    }, { entryCount: 0, quantityBoxes: 0, blockedEntryCount: 0 });
+
+    return res.json({
+      batch: {
+        id: batch._id, batchNo: batch.batchNo, product: batch.productId || null,
+        status: batch.status, plannedQty: batch.plannedQty, actualYieldQty: batch.actualYieldQty,
+        mfgDate: batch.mfgDate || null, expiryDate: batch.expiryDate || null
+      },
+      lifecycle: {
+        bmr: { approved: Boolean(batch.bmrApprovedBy && batch.bmrApprovedAt), approvedBy: batch.bmrApprovedBy || null, approvedAt: batch.bmrApprovedAt || null },
+        production: { totalStages: stages.length, completedStages, skippedStages, pendingStages: stages.length - completedStages - skippedStages },
+        qc: { status: batch.qcStatus || 'pending', specificationVersion: batch.qcSpecificationVersion || '', mandatoryTestCount: mandatoryTests.length, missingTests, failedTestCount: failedTests },
+        qa: { approved: Boolean(batch.qcApprovedByUser && batch.qcApprovedAt), approvedBy: batch.qcApprovedByName || '', approvedAt: batch.qcApprovedAt || null },
+        marketRelease: { released: Boolean(batch.releasedBy && batch.releasedAt), releasedBy: batch.releasedByName || '', releasedAt: batch.releasedAt || null },
+        qr: { issued: Boolean(batch.batchVerification?.issuedAt), issuedAt: batch.batchVerification?.issuedAt || null, revoked: Boolean(batch.batchVerification?.revokedAt), revokedAt: batch.batchVerification?.revokedAt || null }
+      },
+      qualityEvidence: {
+        lineClearances: clearanceEvidence,
+        dispensing: { total: (dispensing || []).length, verified: (dispensing || []).filter(item => item.status === 'verified').length, pending: (dispensing || []).filter(item => item.status === 'pending_verification').length, rejected: (dispensing || []).filter(item => item.status === 'rejected').length },
+        retentionSamples: { total: (retentionSamples || []).length, currentlyValid: validRetentionSamples.length },
+        openDeviations,
+        recalls: activeRecallRecords
+      },
+      traceability: {
+        consumedMaterialLots: (batch.ingredientsConsumed || []).length,
+        reservedMaterialLots: (batch.ingredientsReserved || []).length,
+        finishedStock: stock,
+        dispatchDocuments: (challans || []).map(item => ({ id: item._id, challanNo: item.challanNo, type: item.challanType, status: item.status, inventoryPostingStatus: item.inventoryPostingStatus, date: item.date || null, destination: item.destinationWarehouseName || '', partyName: item.partyName || '' }))
+      },
+      releaseReadiness: { ready: blockers.length === 0, blockers }
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'Unable to load batch lifecycle cockpit', code: 'BATCH_COCKPIT_FAILED' });
   }
 });
 
