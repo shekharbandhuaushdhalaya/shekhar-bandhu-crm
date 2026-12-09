@@ -17,12 +17,14 @@ import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { FormField } from '../components/FormField';
+import { useLocalSearchParams } from 'expo-router';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
   const { showToast } = useToast();
+  const params = useLocalSearchParams<{ viewDispatchId?: string }>();
 
   const [refreshing, setRefreshing] = useState(false);
   const refreshRequestRef = useRef(0);
@@ -72,7 +74,20 @@ export default function InventoryDispatchScreen() {
   const [statusVal, setStatusVal] = useState<Dispatch['status']>('dispatched');
 
   const loadRequestRef = useRef(0);
+  const viewDispatchRequestRef = useRef<string | null>(null);
 
+  useEffect(() => {
+    const dispatchId = String(params.viewDispatchId || '');
+    if (!dispatchId || viewDispatchRequestRef.current === dispatchId) return;
+    viewDispatchRequestRef.current = dispatchId;
+    let active = true;
+    api.requestJson<Dispatch>(`/dispatches/${encodeURIComponent(dispatchId)}`).then(dispatch => {
+      if (active && dispatch?._id) setDispatches(current => [dispatch, ...current.filter(row => String(row._id) !== dispatchId)]);
+    }).catch(() => {
+      if (active) showToast('The linked dispatch could not be loaded. Check your access or refresh the workspace.', 'warning');
+    });
+    return () => { active = false; };
+  }, [params.viewDispatchId, showToast]);
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     setLoadError('');
@@ -315,7 +330,7 @@ export default function InventoryDispatchScreen() {
             {dispatches.length === 0 ? (
               <EmptyState title={<>No dispatch records found.</>}  />
             ) : dispatches.map(disp => (
-              <View key={disp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: dispatchStatusColors[disp.status] || colors.primary }]}>
+              <View key={disp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: dispatchStatusColors[disp.status] || colors.primary }, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primary + '08' } : null]}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
