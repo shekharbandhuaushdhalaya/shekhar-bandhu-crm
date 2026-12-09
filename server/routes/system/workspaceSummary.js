@@ -35,6 +35,8 @@ router.get('/approval-summary', async (req, res) => {
     if (canSee(QUEUE_PERMISSIONS.purchaseRequisitions)) {
       jobs.push(PurchaseRequisition.countDocuments({ status: 'pending_approval' })
         .then(value => { counts.purchaseRequisitions = value; }));
+    }
+    if (canSee(QUEUE_PERMISSIONS.goodsReceipts)) {
       jobs.push(GoodsReceivedNote.countDocuments({ status: 'pending_verification' })
         .then(value => { counts.goodsReceipts = value; }));
     }
