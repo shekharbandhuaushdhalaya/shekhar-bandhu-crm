@@ -74,6 +74,13 @@ export default function MrMyDay() {
 
   const selectedMr = mrs.find((m) => m._id === id);
   const summary = day?.summary || {};
+  const recentActivity = [
+    ...(day?.visits || []).map((item: any) => ({ id: `visit-${item._id}`, date: item.date, title: 'Doctor / account visit', reference: item.doctorName || item.clinicName || 'Visit', detail: item.status || item.outcome || 'Field visit recorded', kind: 'Visit' })),
+    ...(day?.paymentPromises || []).map((item: any) => ({ id: `promise-${item._id}`, date: item.promisedDate || item.createdAt, title: 'Collection commitment', reference: item.customerName || 'Customer', detail: `${money(item.amount)} · ${item.status || 'Pending'}`, kind: 'Commitment' })),
+    ...(day?.orders || []).map((item: any) => ({ id: `order-${item._id}`, date: item.createdAt, title: 'Sales order', reference: item.orderNo || String(item._id || '').slice(-8).toUpperCase(), detail: `${item.status || 'Status unavailable'} · ${money(item.totalAmount)}`, kind: 'Order' })),
+  ].filter((event: any) => event.date && Number.isFinite(new Date(event.date).getTime()))
+    .sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 15);
   const representativeOptions = mrs.map((mr) => ({ value: mr._id, label: mr.name || mr.code || 'Unnamed representative', description: mr.territory || undefined }));
 
   return (
@@ -118,6 +125,19 @@ export default function MrMyDay() {
             </View>
           </Panel>
         ) : null}
+
+        <Panel title="Today's field activity" subtitle="Visits, collection commitments and sales orders from their source records. Commitments are not treated as posted payments.">
+          {recentActivity.length ? recentActivity.map((event: any) => (
+            <View key={event.id} style={styles.line}>
+              <View style={styles.lineIcon}><Ionicons name={event.kind === 'Visit' ? 'medkit-outline' : event.kind === 'Commitment' ? 'wallet-outline' : 'cart-outline'} size={15} color={colors.text.muted} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.lineA}>{event.title} · {event.reference}</Text>
+                <Text style={styles.muted}>{event.detail} · {new Date(event.date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</Text>
+              </View>
+              <StatusPill label={event.kind} tone={event.kind === 'Commitment' ? 'warning' : event.kind === 'Order' ? 'info' : 'success'} />
+            </View>
+          )) : <EmptyState icon="time-outline" title="No field activity recorded today" message="Visits, collection commitments and active orders will appear here when available." />}
+        </Panel>
 
         <View style={styles.twoColumn}>
           <Panel title="Follow-ups due" subtitle="Conversations that need a response today." style={styles.columnPanel}>
