@@ -653,3 +653,10 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Shared AppModal now uses 44px close and footer targets with wrapping footer groups; this also improves dialogs already consuming the shared modal component.
 - Confirmed Manufacturing Units, Product Detail, Batch Lifecycle Cockpit and public QR route files already inherit shared components/styles or delegate to refreshed public verification components.
 - No intentional changes to manufacturing scheduling, batch evidence, stock deletion guard, unit master, product pricing/variants/BOM or QR token verification logic. Responsive and workflow regression remains pending.
+
+
+## UI minimalisation — exact-head automated verification (2026-12-09)
+
+Verified on `project/ui-minimalisation`, commit `8f8af1be7cdc4636a6caf008c937de971888942f`: TypeScript, frontend unit tests, production web build, backend ESLint, all three Jest shards, admin/frontend and backend dependency audits, Gitleaks, and CodeQL with zero-open-alert enforcement all completed successfully. GitHub Actions runs: Project quality checks `48337149161`, Dependency and secret security checks `48337149345`, CodeQL `48337149158`.
+
+Automated CI is green. Manual responsive/device review, keyboard/focus and screen-reader checks, role-based business workflow regression and quality-owner acceptance remain open; CI success is not being represented as completion of those checks.
