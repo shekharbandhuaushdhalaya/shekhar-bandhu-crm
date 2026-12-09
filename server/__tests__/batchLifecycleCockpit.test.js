@@ -2,7 +2,8 @@ const express = require('express');
 const request = require('supertest');
 
 jest.mock('../middleware/authorize', () => ({
-  authorize: () => (req, res, next) => { req.user = { id: 'user-1', role: 'admin' }; next(); }
+  authorize: () => (req, res, next) => { req.user = { id: 'user-1', role: 'admin', firmRole: 'admin', firmId: 'firm-1' }; next(); },
+  getRolePermissions: jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] })
 }));
 jest.mock('../models/BatchProduction');
 jest.mock('../models/ProductQualitySpecification');
