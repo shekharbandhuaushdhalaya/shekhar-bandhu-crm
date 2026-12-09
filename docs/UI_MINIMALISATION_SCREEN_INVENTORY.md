@@ -291,3 +291,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Shared manufacturing section and batch action rows wrap at narrow widths.
 - No callbacks, stage state transitions, QC sign-off/QA release, stock consumption, material eligibility or batch lifecycle rules were changed intentionally.
 - This is a touch-target/layout pass only; regulated workflow regression and quality-owner acceptance remain open.
+
+
+## Batch 12 — Public medicine verification pages
+
+- Public batch verification now uses theme-aware modern cards, typography and status/error surfaces while retaining the complete medicine, batch and manufacturer fields.
+- Public pack verification now uses shared typography, spacing, radii and neutral cards for pack identity, medicine and batch/manufacturer evidence.
+- Token validation, public API endpoints, cache policy, verification status semantics, displayed fields and regulatory disclaimers were preserved.
+- Public verification flows require focused tests for valid/invalid/expired tokens, revoked/non-verified states and responsive device presentation.
