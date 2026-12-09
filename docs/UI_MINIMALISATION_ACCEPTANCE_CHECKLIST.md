@@ -13,6 +13,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Theme tokens cover backgrounds, surfaces, borders, text, semantic states and focus.
 - [ ] Typography and spacing scales are consistently used.
 - [ ] Shared buttons, inputs, form fields, tabs, tables, dialogs, status pills and toasts are used.
+- [x] Product Query status/convert actions use shared WorkspaceButton variants; failure feedback uses the existing toast provider.
 - [x] MetricTile surfaces use a quieter theme surface with no decorative border; content, values, drilldowns and loading state are unchanged.
 - [x] Shared primary actions are adopted in ListToolbar, EmptyState, dashboard recovery actions and Pack Serialisation actions.
 - [ ] Loading, empty, error and retry states are consistent.
@@ -42,6 +43,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 
 ## Accessibility, responsive behaviour and performance
 - [ ] Contrast, focus, keyboard navigation and screen-reader semantics are verified.
+- [x] Product Query image preview trigger, close action and full-size image have accessible labels.
 - [x] Pack Serialisation QR images expose descriptive accessible labels.
 - [ ] Desktop, tablet and mobile layouts are checked.
 - [ ] Touch targets and overflow behaviour are checked on supported devices.
