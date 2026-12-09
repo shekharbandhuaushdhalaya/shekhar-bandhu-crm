@@ -315,3 +315,13 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Pharmacopoeia library close, review tabs, bulk import, filters, search clear, approve/verify, import and monograph-reference controls now use consistent 44px targets and shared radii.
 - No intentional changes to material classification, Schedule E1 flags, botanical/packaging fields, monograph source data, verification state, import logic or material refresh callbacks.
 - QA/quality-owner review remains necessary for Schedule E1, API/AFI verification and master-data workflows.
+
+
+## Batch 15 — Product catalogue and product forms
+
+- Shared product styles now use 44px add/search/filter/action targets and modern shared control radii.
+- Product view, type selection, dropdown, edit and delete controls use 44px minimum hit areas; form inputs retain their existing larger sizing.
+- These shared styles apply to the product catalogue, product detail and add/edit product sheets.
+- The large add/edit product sheet remains a documented raw full-screen modal exception; it was not converted to a different dialog implementation in this pass.
+- No intentional changes to product SKU/variant creation, pricing/MRP/GST fields, packaging/BOM mappings, stock/reorder data, image handling, delete permissions or inventory-ledger preservation.
+- Product create/edit/variant, pricing, packaging, role and responsive regression remains open.
