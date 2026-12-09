@@ -188,3 +188,15 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Successful dataset reloads clear the corresponding error. Failed datasets are made retryable without invalidating unrelated loaded datasets.
 - No intentional changes to BMR generation, batch lifecycle, production planning, QC sign-off, CoA, traceability, stock consumption or GMP controls.
 - Manufacturing regression tests, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
+
+
+---
+
+## Modern UI transformation — foundation and dashboard batch
+
+- Updated shared light/dark theme surfaces to a neutral slate-based palette with a restrained terracotta brand accent and retained semantic status tones.
+- Standardised shared corner-radius tokens; tightened sidebar spacing while retaining all navigation entries and permission-aware visibility.
+- Reduced shared page-header and list-toolbar vertical spacing; aligned workspace navigation and shared panels/metrics to the new surface system.
+- Dashboard now uses a wider responsive desktop content canvas, reduced vertical section spacing, contained quick actions and consistent analytics chart surfaces.
+- Dashboard data, KPI values, financial periods, chart data, navigation destinations, permission checks, manufacturing/MR/marketing tabs and refresh behaviour were not intentionally changed.
+- Theme/device visual review, UI conformance, frontend typecheck/build, dashboard regression tests and exact-head CI remain pending.
