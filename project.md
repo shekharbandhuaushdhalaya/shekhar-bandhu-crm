@@ -277,3 +277,9 @@ See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level stat
 - Digest wording explicitly states that invoice values are not net sales and that sales returns/credit notes have not been deducted.
 - A provider failure for one recipient no longer prevents other administrators in the same firm from receiving the digest; firm-level failures are recorded and do not stop later firms.
 - Added regression coverage for mixed-currency reporting and recipient/firm failure continuation. This increment remains subject to exact-head CI.
+
+
+### Phase 4 security increment — private notification read events (2026-12-09)
+
+- Notification read-state socket updates are now emitted only to the authenticated user's private `user:<id>` room. The event contains only the notification ID and no longer broadcasts to every connected firm member.
+- This narrows realtime metadata exposure; notification API authorization, firm scope and recipient filtering remain the authoritative data boundary. Exact-head backend tests and security workflows are required before validation.
