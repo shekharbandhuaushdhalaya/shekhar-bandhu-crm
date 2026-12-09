@@ -3,8 +3,8 @@
 This checklist is the acceptance record for `project/ui-minimalisation`. Check an item only when implementation and evidence exist.
 
 ## Governance and baseline
-- [ ] Branch `project/ui-minimalisation` is isolated from the Phase 4 delivery branch.
-- [ ] Existing UI standards and shared components have been audited.
+- [x] Branch `project/ui-minimalisation` is isolated from the Phase 4 delivery branch.
+- [x] Initial audit completed for `docs/UI_STANDARDS.md`, `AppTextInput`, `FormField`, `WorkspaceButton` and the UI-conformance rules. Full component/screen inventory remains open.
 - [ ] Screen inventory records module, priority, risk and current deviations.
 - [ ] UI-conformance baseline is not expanded to hide new deviations.
 - [ ] `project.md` and this checklist are updated after each implementation batch.
