@@ -5,19 +5,19 @@ export { getStatusTone } from '../utils/status';
 // Official Brand Design System for Shekhar Bandhu Aushdhalaya
 export const LightColors = {
   bg: {
-    primary: '#F9F6F5',
+    primary: '#F6F7F9',
     secondary: '#FFFFFF',
     card: '#FFFFFF',
-    cardHover: '#F6F2F1',
+    cardHover: '#F1F3F5',
   },
-  border: '#EBE2E0',
+  border: '#E5E8ED',
   text: {
-    primary: '#2B1A18',
-    secondary: '#695552',
-    muted: '#7A6664',
+    primary: '#202631',
+    secondary: '#586273',
+    muted: '#8490A0',
   },
-  primary: '#AB3323', // rgba(171, 51, 35, 1)
-  primaryLight: 'rgba(171, 51, 35, 0.08)',
+  primary: '#A33D2E',
+  primaryLight: 'rgba(163, 61, 46, 0.08)',
   success: '#2B7A4B',
   successLight: 'rgba(43, 122, 75, 0.10)',
   warning: '#8C642C',
@@ -28,30 +28,30 @@ export const LightColors = {
   infoLight: 'rgba(59, 126, 140, 0.10)',
   purple: '#6E5C8C',
   pipeline: {
-    lead: '#AB3323',
+    lead: '#A33D2E',
     contacted: '#367582',
     proposal: '#B58A4A',
     negotiation: '#6E5C8C',
     won: '#2B7A4B',
-    lost: '#AB3323',
+    lost: '#A33D2E',
   },
 };
 
 export const DarkColors = {
   bg: {
-    primary: '#17100F',
-    secondary: '#211715',
-    card: '#2A1D1A',
-    cardHover: '#362622',
+    primary: '#11151B',
+    secondary: '#191F28',
+    card: '#202833',
+    cardHover: '#293342',
   },
-  border: 'rgba(238, 226, 224, 0.10)',
+  border: 'rgba(226, 232, 240, 0.11)',
   text: {
-    primary: '#F4EDED',
-    secondary: '#B8AAA7',
-    muted: '#9E908D',
+    primary: '#F3F5F8',
+    secondary: '#B8C1CE',
+    muted: '#8793A3',
   },
-  primary: '#E46B5A',
-  primaryLight: 'rgba(171, 51, 35, 0.18)',
+  primary: '#E27A68',
+  primaryLight: 'rgba(226, 122, 104, 0.16)',
   success: '#5FB37B',
   successLight: 'rgba(95, 179, 123, 0.12)',
   warning: '#B58A4A',
@@ -62,12 +62,12 @@ export const DarkColors = {
   infoLight: 'rgba(100, 166, 181, 0.12)',
   purple: '#9886B8',
   pipeline: {
-    lead: '#E46B5A',
+    lead: '#E27A68',
     contacted: '#64A6B5',
     proposal: '#D0AA67',
     negotiation: '#9886B8',
     won: '#5FB37B',
-    lost: '#E46B5A',
+    lost: '#E27A68',
   },
 };
 
@@ -75,7 +75,7 @@ export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 
 export const ControlHeight = { input: 40, buttonSm: 36, buttonMd: 40 };
 
-export const Radius = { sm: 6, md: 8, lg: 12, xl: 16 };
+export const Radius = { sm: 8, md: 10, lg: 14, xl: 18 };
 
 export const Shadows = {
   card: { boxShadow: 'none', elevation: 0 },
