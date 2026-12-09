@@ -1,5 +1,5 @@
 import { DataTable, Column } from '../components/DataTable';
-import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -267,31 +267,13 @@ export default function QueriesScreen() {
               ) : (
                 <>
                   {q.status === 'pending' && (
-                    <TouchableOpacity 
-                      style={[styles.actionBtn, { borderColor: colors.warning }]} 
-                      onPress={() => handleUpdateStatus(q._id, 'contacted')}
-                    >
-                      <Ionicons name="chatbubble-ellipses-outline" size={14} color={colors.warning} />
-                      <Text style={[styles.actionBtnText, { color: colors.warning }]}>Mark Contacted</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Mark Contacted" icon="chatbubble-ellipses-outline" variant="secondary" color={colors.warning} onPress={() => handleUpdateStatus(q._id, 'contacted')} />
                   )}
                   {q.status !== 'converted' && q.status !== 'closed' && (
-                    <TouchableOpacity 
-                      style={[styles.actionBtn, { borderColor: colors.text.muted }]} 
-                      onPress={() => handleUpdateStatus(q._id, 'closed')}
-                    >
-                      <Ionicons name="close-circle-outline" size={14} color={colors.text.muted} />
-                      <Text style={[styles.actionBtnText, { color: colors.text.muted }]}>Close Query</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Close Query" icon="close-circle-outline" variant="secondary" color={colors.text.muted} onPress={() => handleUpdateStatus(q._id, 'closed')} />
                   )}
                   {q.status !== 'converted' && (
-                    <TouchableOpacity 
-                      style={[styles.primaryActionBtn, { backgroundColor: colors.primary }]} 
-                      onPress={() => handleConvertToLead(q._id)}
-                    >
-                      <Ionicons name="person-add-outline" size={14} color="#fff" />
-                      <Text style={styles.primaryActionBtnText}>Convert to Lead</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Convert to Lead" icon="person-add-outline" onPress={() => handleConvertToLead(q._id)} />
                   )}
                   {q.status === 'converted' && (
                     <View style={styles.successLabel}>
@@ -367,10 +349,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   zoomOverlay: { position: 'absolute', bottom: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 },
   zoomText: { ...Typography.caption, color: '#fff', fontWeight: '600' },
   cardActions: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
-  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: 'rgba(255,255,255,0.02)' },
-  actionBtnText: { ...Typography.bodySm, fontWeight: '700' },
-  primaryActionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 7, borderRadius: Radius.sm },
-  primaryActionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
   successLabel: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 },
   successLabelText: { ...Typography.bodySm, color: colors.success, fontWeight: '700' },
   emptyContainer: { alignItems: 'center', paddingVertical: 80, gap: 12 },
