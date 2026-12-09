@@ -2183,6 +2183,16 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       }
     }
 
+    const existingRecall = await Recall.findOne({
+      $or: [{ batchId: batch._id }, { batchNo: batch.batchNo }]
+    }).select('_id recallNo status').lean();
+    if (batch.recallHold?.active || existingRecall) {
+      return res.status(409).json({
+        error: 'A recalled batch cannot be released; recall containment remains in force even after recall closure',
+        code: 'BATCH_RECALL_HOLD',
+        recallNo: existingRecall?.recallNo || null
+      });
+    }
     if (batch.releasedBy) return res.status(409).json({ error: 'Batch has already received independent market release' });
     const releasedAt = new Date();
     batch = await withTransaction(async session => {
@@ -2191,6 +2201,52 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
         $or: [{ releasedBy: null }, { releasedBy: { $exists: false } }]
       }).session(session);
       if (!current) throw Object.assign(new Error('Batch was released or changed concurrently; refresh and retry'), { code: 'BATCH_RELEASE_CONFLICT' });
+      if (current.recallHold?.active) {
+        throw Object.assign(new Error('A recalled batch cannot be released; recall containment remains in force'), { code: 'BATCH_RECALL_HOLD' });
+      }
+      const transactionalRecall = await Recall.findOne({
+        $or: [{ batchId: current._id }, { batchNo: current.batchNo }]
+      }).session(session).select('_id recallNo').lean();
+      if (transactionalRecall) {
+        throw Object.assign(new Error('A recall record exists for this batch; market release is permanently blocked'), { code: 'BATCH_RECALL_HOLD' });
+      }
+      // Re-read every mutable quality/release evidence source in the same transaction.
+      // Batch.updatedAt protects embedded BMR/QC results; these reads protect separate
+      // specification, line-clearance, dispensing and retention documents.
+      const transactionalSpec = current.qcSpecificationId
+        ? await ProductQualitySpecification.findById(current.qcSpecificationId).session(session).lean()
+        : null;
+      const currentProductId = current.productId && current.productId._id ? current.productId._id : current.productId;
+      if (!transactionalSpec || transactionalSpec.status !== 'approved' ||
+          String(transactionalSpec.productId) !== String(currentProductId) ||
+          !transactionalSpec.approvedBy || !transactionalSpec.approvedAt ||
+          (transactionalSpec.effectiveDate && new Date(transactionalSpec.effectiveDate) > releasedAt)) {
+        throw Object.assign(new Error('Approved effective product quality specification changed before release'), { code: 'BATCH_RELEASE_EVIDENCE_STALE' });
+      }
+      const transactionalClearances = await LineClearance.find({ batchId: current._id }).session(session).lean();
+      for (const phase of ['manufacturing', 'filling', 'packing']) {
+        const clearance = transactionalClearances.find(row => row.phase === phase);
+        if (!clearance || !clearance.cleared || !clearance.submittedBy || !clearance.verifiedBy ||
+            String(clearance.submittedBy) === String(clearance.verifiedBy) || !clearance.verifiedAt ||
+            !clearance.clearedBy || !clearance.clearedAt ||
+            !clearance.checklist?.equipmentCleaned || !clearance.checklist?.previousMaterialsRemoved ||
+            !clearance.checklist?.previousLabelsDocumentsRemoved || !clearance.checklist?.areaVisuallyInspected) {
+          throw Object.assign(new Error(`Approved ${phase} line clearance changed before release`), { code: 'BATCH_RELEASE_EVIDENCE_STALE' });
+        }
+      }
+      const transactionalDispensing = await MaterialDispensing.find({ batchId: current._id }).session(session).lean();
+      const transactionalGenealogyIssues = getMaterialGenealogyIssues(current, transactionalDispensing);
+      if (transactionalGenealogyIssues.length) {
+        throw Object.assign(new Error('Material genealogy changed before release'), { code: 'BATCH_RELEASE_EVIDENCE_STALE' });
+      }
+      const transactionalPackagingIssues = getPackagingReconciliationIssues(current, transactionalDispensing);
+      if (transactionalPackagingIssues.length) {
+        throw Object.assign(new Error('Packaging reconciliation changed before release'), { code: 'BATCH_RELEASE_EVIDENCE_STALE' });
+      }
+      const transactionalRetention = await RetentionSample.find({ batchId: current._id }).session(session).lean();
+      if (getRetentionSampleIssues(current, transactionalRetention, releasedAt).length) {
+        throw Object.assign(new Error('Retention sample evidence changed before release'), { code: 'BATCH_RELEASE_EVIDENCE_STALE' });
+      }
       // Re-read mutable equipment evidence in the same transaction as release.
       // The preflight check gives a fast, specific response; this second check
       // prevents a calibration update completed before the release transaction
@@ -2240,7 +2296,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
 
     res.json(batch);
   } catch (err) {
-    res.status(['BATCH_RELEASE_CONFLICT', 'BATCH_DEVIATION_OPEN', 'EQUIPMENT_CALIBRATION_STALE'].includes(err.code) ? 409 : 500).json({ error: err.message, code: err.code });
+    res.status(['BATCH_RELEASE_CONFLICT', 'BATCH_DEVIATION_OPEN', 'EQUIPMENT_CALIBRATION_STALE', 'BATCH_RECALL_HOLD', 'BATCH_RELEASE_EVIDENCE_STALE'].includes(err.code) ? 409 : 500).json({ error: err.message, code: err.code });
   }
 });
 
