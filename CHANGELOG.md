@@ -1,3 +1,8 @@
+## 2026-12-09 — Integrated supplier history
+
+- Vendor detail now presents procurement milestones separately from posted supplier financial ledger activity.
+- PO, GRN and supplier-return events are sourced from their authoritative records; receipt/return events are not treated as ledger postings.
+
 ## 2026-12-09 — Supplier procurement timeline
 
 - Added a read-only vendor activity endpoint for purchase orders, goods receipts and supplier returns.
