@@ -415,3 +415,10 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Medical Representative directory load failures now render the shared workspace error and retry state instead of relying only on a toast. When records are already visible, the list is retained with an inline retry action.
 - Empty search results are distinguished from a genuinely empty directory. The clear-search action is always available, while Add Representative remains gated by `mr:create`.
 - Territory transfer, edit/delete permission gates, pagination, attendance, visits, expense, hierarchy and dashboard workflows are unchanged. Verification is still required through frontend typecheck, UI conformance and MR workflow regression tests.
+
+
+## UI minimalisation — Sales CRM recovery states
+
+- Sales CRM now records separate load errors for complaints, samples, targets, users and commission data. Initial failures with no list data show the shared retry state; a successful resource response clears only that resource's error.
+- Previously loaded records remain visible when refreshes fail. Complaint/sample paging and filters, target-period selection, commission calculations and create/resolve/delete/status actions were not intentionally changed.
+- This is a source-level UI recovery migration. Focused tests, role checks, responsive/accessibility review and exact-head CI remain outstanding.
