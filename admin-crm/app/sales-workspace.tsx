@@ -27,7 +27,7 @@ export default function SalesWorkspace() {
   const { showToast } = useToast();
   const { colors } = useTheme();
   const { confirm } = useConfirm();
-  const params = useLocalSearchParams<{ tab?: string; orderId?: string; viewOrderId?: string }>();
+  const params = useLocalSearchParams<{ tab?: string; orderId?: string; viewOrderId?: string; viewChallanId?: string }>();
   const styles = useStyles(createStyles);
   const [tab, setTab] = useState<Tab>('dashboard');
   const [refreshing, setRefreshing] = useState(false);
@@ -44,6 +44,7 @@ export default function SalesWorkspace() {
   const [loadError, setLoadError] = useState('');
   const [busyAction, setBusyAction] = useState('');
   const autoFulfillOrderRef = useRef<string | null>(null);
+  const viewChallanRequestRef = useRef<string | null>(null);
   const loadRequestRef = useRef(0);
   const searchRequestRef = useRef(0);
   const [orderPage, setOrderPage] = useState(1);
@@ -290,6 +291,20 @@ export default function SalesWorkspace() {
   // Deep links from Website Orders land here instead of the retired
   // StockMovement archive. Prepare the draft Challan once the order list is
   // available, then leave finalization as an explicit user action.
+  useEffect(() => {
+    const challanId = String(params.viewChallanId || '');
+    if (!challanId || viewChallanRequestRef.current === challanId) return;
+    viewChallanRequestRef.current = challanId;
+    setTab('challans');
+    if (challans.some(row => String(row._id) === challanId)) return;
+    let active = true;
+    request(`/challans/${encodeURIComponent(challanId)}`).then((challan: any) => {
+      if (active && challan?._id) setChallans(current => [challan, ...current.filter(row => String(row._id) !== challanId)]);
+    }).catch(() => {
+      if (active) showToast('The linked challan could not be loaded. Check your access or refresh the workspace.', 'warning');
+    });
+    return () => { active = false; };
+  }, [params.viewChallanId, challans]);
   useEffect(() => {
     const orderId = String(params.orderId || '');
     if (!orderId || !orders.length || autoFulfillOrderRef.current === orderId) return;
@@ -547,7 +562,7 @@ export default function SalesWorkspace() {
               const posted = ch.status === 'finalized' && ch.inventoryPostingStatus === 'posted';
               const sale = (ch.challanType || 'sale') === 'sale';
               return (
-                <View style={styles.orderCard} key={ch._id}>
+                <View style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]} key={ch._id}>
                   <View style={styles.orderTop}>
                     <View style={{ flex: 1, minWidth: 220 }}>
                       <View style={styles.orderTitleRow}>
