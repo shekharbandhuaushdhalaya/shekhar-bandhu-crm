@@ -58,3 +58,9 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] CodeQL and dependency/secret security workflows pass on the exact final head.
 - [ ] Staging and role-based business acceptance are recorded separately from CI.
 - [ ] No merge to `main` occurs without explicit user approval.
+
+### Leads workspace state migration — 2026-12-09
+- [x] Leads pipeline uses shared loading, first-load error/retry and empty/no-search-results states.
+- [x] Empty-state lead creation remains gated by `contact:create`; populated-list retry uses `WorkspaceButton`.
+- [ ] Verify keyboard/screen-reader behaviour and responsive pipeline layout on desktop, tablet and mobile.
+- [ ] Run exact-head UI-conformance, frontend tests/typecheck/build and required backend/security workflows.
