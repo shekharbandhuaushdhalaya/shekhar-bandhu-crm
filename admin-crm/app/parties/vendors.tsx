@@ -22,12 +22,13 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { FormField } from '../../components/FormField';
 import { PageHeader } from '../../components/PageHeader';
 import { useListState } from '../../utils/useListState';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 
 function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const router = useRouter();
   const { user } = useAuth();
   const perm = usePermission();
   const canAccessCash = user?.canAccessCash ?? false;
@@ -336,15 +337,23 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
               ) : (
                 <View style={{ gap: 9, marginTop: 8 }}>
                   {supplierActivity.slice(0, 15).map((event: any) => (
-                    <View key={`${event.type}-${event.id}`} style={{ flexDirection: 'row', gap: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                    <TouchableOpacity
+                      key={`${event.type}-${event.id}`}
+                      disabled={!event.sourceRoute}
+                      onPress={() => event.sourceRoute && router.push(event.sourceRoute as any)}
+                      accessibilityRole={event.sourceRoute ? 'button' : undefined}
+                      accessibilityLabel={event.sourceRoute ? `Open source record for ${event.reference}` : undefined}
+                      style={{ flexDirection: 'row', gap: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                    >
                       <View style={{ flex: 1 }}>
                         <Text style={styles.infoValue}>{event.type} · {event.reference || 'Reference unavailable'}</Text>
                         <Text style={styles.infoLabel}>{event.detail || 'Status unavailable'} · {event.date ? new Date(event.date).toLocaleDateString('en-IN') : 'Date unavailable'}</Text>
+                        {event.sourceRoute ? <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 3 }}>Open source GRN →</Text> : null}
                       </View>
                       {event.amount != null ? (
                         <Text style={[styles.infoValue, { textAlign: 'right' }]}>₹{Number(event.amount).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text>
                       ) : null}
-                    </View>
+                    </TouchableOpacity>
                   ))}
                 </View>
               )}
