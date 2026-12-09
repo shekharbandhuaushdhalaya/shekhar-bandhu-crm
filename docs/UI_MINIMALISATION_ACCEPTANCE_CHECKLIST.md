@@ -388,3 +388,23 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Verify AppModal and native Product Add/Edit modal on narrow mobile/tablet widths, including footer wrapping and keyboard interaction.
 - [ ] Verify manufacturing unit create/edit, batch lifecycle evidence display, deletion stock guard, scheduler BMR access, product variant/packaging edits and public QR token states.
 - [ ] Run full typecheck/build, backend Jest, UI conformance, CodeQL and security workflows on the latest commit.
+
+
+## Exact-head automated verification — 2026-12-09
+
+Verified against commit `8f8af1be7cdc4636a6caf008c937de971888942f`.
+
+- [x] TypeScript check.
+- [x] Frontend unit tests.
+- [x] Production web export/build.
+- [x] Backend ESLint.
+- [x] Jest shard 1 of 3.
+- [x] Jest shard 2 of 3.
+- [x] Jest shard 3 of 3.
+- [x] Admin frontend and backend dependency audits.
+- [x] Gitleaks secret scan.
+- [x] CodeQL analysis and zero-open-alert enforcement.
+
+All jobs in the three exact-head GitHub Actions workflows completed successfully: Project quality checks (run 48337149161), Dependency and secret security checks (run 48337149345), and CodeQL security analysis (run 48337149158).
+
+**Still pending and not implied by CI:** physical-device/browser responsive review, keyboard/focus and screen-reader verification, role-based workflow regression with representative accounts, and regulated-workflow/quality-owner acceptance. Keep these unchecked until actually performed.
