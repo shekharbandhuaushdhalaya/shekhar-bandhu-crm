@@ -13,7 +13,8 @@ const Product = require('../../models/Product');
 const Warehouse = require('../../models/Warehouse');
 const InventoryEntry = require('../../models/InventoryEntry');
 const StockLedger = require('../../models/StockLedger');
-const { authorize } = require('../../middleware/authorize');
+const { authorize, getRolePermissions } = require('../../middleware/authorize');
+const { hasPermission } = require('../../utils/permissions');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { getSizeInMl, releaseAllReservations, deductPackagingMaterials, calculateAggregateMaterialSufficiency } = require('../../services/batchProductionService');
@@ -2465,6 +2466,13 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       .lean();
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
 
+    // Manufacturing visibility must not implicitly grant access to customer, dispatch,
+    // challan or invoice records. Resolve each additional permission in the active firm.
+    const rolePermissions = await getRolePermissions(req.user.firmRole || req.user.role, req.user.firmId);
+    const canViewChallans = hasPermission(rolePermissions, 'challan:view');
+    const canViewDispatches = hasPermission(rolePermissions, 'dispatch:view');
+    const canViewInvoices = hasPermission(rolePermissions, 'invoice:view');
+
     const [spec, clearances, dispensing, retentionSamples, deviations, recalls, stockRows, challans, dispatches, invoices] = await Promise.all([
       batch.qcSpecificationId ? require('../../models/ProductQualitySpecification').findById(batch.qcSpecificationId).lean() : Promise.resolve(null),
       LineClearance.find({ batchId: batch._id }).limit(10).lean(),
@@ -2473,15 +2481,21 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       DeviationCapa.find({ batchId: batch._id, status: { $ne: 'closed' } }).sort({ createdAt: -1 }).limit(50).lean(),
       Recall.find({ $or: [{ batchId: batch._id }, { batchNo: batch.batchNo }] }).sort({ createdAt: -1 }).limit(10).lean(),
       InventoryEntry.find({ productionBatchId: batch._id }).select('warehouseId warehouseName qtyBoxes qcStatus marketReleased marketReleasedAt expiryDate batchNo').limit(100).lean(),
-      Challan.find({ $or: [{ productionBatchId: batch._id }, { 'items.batchNo': batch.batchNo }] })
-        .select('challanNo challanType status inventoryPostingStatus date partyName destinationWarehouseName')
-        .sort({ date: -1 }).limit(100).lean(),
-      Dispatch.find({ 'items.batchNo': batch.batchNo })
-        .select('dispatchNo invoiceNo challanNo customerName dispatchDate status deliveredAt totalBoxes')
-        .sort({ dispatchDate: -1 }).limit(100).lean(),
-      Invoice.find({ type: 'sale', isFinalized: true, 'items.batchNo': batch.batchNo })
-        .select('invoiceNo date customerName amount status')
-        .sort({ date: -1 }).limit(100).lean()
+      canViewChallans
+        ? Challan.find({ $or: [{ productionBatchId: batch._id }, { 'items.batchNo': batch.batchNo }] })
+          .select('challanNo challanType status inventoryPostingStatus date partyName destinationWarehouseName')
+          .sort({ date: -1 }).limit(100).lean()
+        : Promise.resolve([]),
+      canViewDispatches
+        ? Dispatch.find({ 'items.batchNo': batch.batchNo })
+          .select('dispatchNo invoiceNo challanNo customerName dispatchDate status deliveredAt totalBoxes')
+          .sort({ dispatchDate: -1 }).limit(100).lean()
+        : Promise.resolve([]),
+      canViewInvoices
+        ? Invoice.find({ type: 'sale', isFinalized: true, 'items.batchNo': batch.batchNo })
+          .select('invoiceNo date customerName amount status')
+          .sort({ date: -1 }).limit(100).lean()
+        : Promise.resolve([])
     ]);
 
     const allStages = Array.isArray(batch.stages) ? batch.stages : [];
