@@ -9,6 +9,7 @@ const RolePermission = require('../models/RolePermission');
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['vendor:view'], mfaPermissions: [] });
 
 const purchaseOrderRouter = require('../routes/procurement/purchaseOrders');
+const { clearPermissionCache } = require('../middleware/authorize');
 
 describe('purchase order discovery and exact detail', () => {
   let app;
@@ -24,9 +25,25 @@ describe('purchase order discovery and exact detail', () => {
   });
 
   beforeEach(() => {
+    clearPermissionCache();
     jest.clearAllMocks();
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['vendor:view'], mfaPermissions: [] });
   });
+
+
+  test('denies list and detail access without vendor:view', async () => {
+    RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: [], mfaPermissions: [] });
+    clearPermissionCache();
+
+    const listResponse = await request(app).get('/api/procurement/purchase-orders?search=PO-1');
+    const detailResponse = await request(app).get(`/api/procurement/purchase-orders/${purchaseOrderId}`);
+
+    expect(listResponse.status).toBe(403);
+    expect(detailResponse.status).toBe(403);
+    expect(PurchaseOrder.find).not.toHaveBeenCalled();
+    expect(PurchaseOrder.findById).not.toHaveBeenCalled();
+  });
+
 
   test('searches purchase orders by literal PO number/supplier text within the authorized list route', async () => {
     const rows = [{ _id: purchaseOrderId, poNo: 'PO/2026/001', vendorName: 'Herb Traders' }];
