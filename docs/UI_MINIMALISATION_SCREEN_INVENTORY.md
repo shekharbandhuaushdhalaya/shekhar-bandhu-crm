@@ -299,3 +299,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Public pack verification now uses shared typography, spacing, radii and neutral cards for pack identity, medicine and batch/manufacturer evidence.
 - Token validation, public API endpoints, cache policy, verification status semantics, displayed fields and regulatory disclaimers were preserved.
 - Public verification flows require focused tests for valid/invalid/expired tokens, revoked/non-verified states and responsive device presentation.
+
+
+## Batch 13 — Authentication surface accessibility
+
+- Login password visibility toggle now has an explicit accessible name and a 44px minimum hit area.
+- Forgot-password and return-to-login links now have 44px minimum hit areas.
+- Existing authentication, MFA, password-reset validation, session handling, heritage branding and responsive two-panel layout were not intentionally changed.
+- Authentication/MFA/password-recovery regression and screen-reader/device verification remain required.
