@@ -10,6 +10,10 @@ const { logAction } = require('../../utils/auditLogger');
 
 const router = express.Router();
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\const router = express.Router();');
+}
+
 function actorFrom(req) {
   return { id: req.user?.id || req.user?._id || null, name: req.user?.name || req.user?.email || '' };
 }
@@ -27,6 +31,12 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
   try {
     const filter = {};
     const allowedStatuses = ['draft', 'posted', 'reversed', 'cancelled'];
+    if (req.query.search !== undefined) {
+      if (typeof req.query.search !== 'string' || !req.query.search.trim() || req.query.search.trim().length > 80) {
+        return res.status(400).json({ error: 'Sales return search must be 1–80 characters' });
+      }
+      filter.returnNo = { $regex: escapeRegex(req.query.search.trim()), $options: 'i' };
+    }
     const status = typeof req.query.status === 'string' ? req.query.status : '';
     if (status && status !== 'all') {
       if (!allowedStatuses.includes(status)) {
