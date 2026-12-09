@@ -70,7 +70,7 @@ export default function ManufacturingScreen() {
 
   // The active tab lives in the URL (/manufacturing?tab=batches) so it can be linked, bookmarked,
   // opened from the sidebar, and restored with the browser Back button.
-  const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
+  const { tab: tabParam, search: batchSearchParam } = useLocalSearchParams<{ tab?: string; search?: string }>();
   const activeTab: ManufacturingTab = parseManufacturingTab(tabParam);
   const setActiveTab = useCallback((id: ManufacturingTab) => router.setParams({ tab: id }), [router]);
   const [mrpData, setMrpData] = useState<MrpResponse | null>(null);
@@ -411,7 +411,8 @@ export default function ManufacturingScreen() {
           break;
         }
         case 'batches': {
-          const res = await api.getBatchProductions(1, 50);
+          const batchSearch = typeof batchSearchParam === 'string' ? batchSearchParam.trim() : '';
+          const res = await api.getBatchProductions(1, 50, batchSearch || undefined);
           if (res && res.data) {
             setBatches(res.data);
             setBatchesTotalPages(Math.ceil((res.total || 0) / 50) || 1);
@@ -471,7 +472,7 @@ export default function ManufacturingScreen() {
       loadedRef.current.delete(key); // allow retry on failure
       showToast(err?.message || `Unable to load manufacturing data: ${key}`, 'error');
     }
-  }, [mfgUnitFilter, materialSearch, showToast]);
+  }, [mfgUnitFilter, materialSearch, showToast, batchSearchParam]);
 
   const fetchTabData = useCallback(async (tab: string) => {
     const needs = tabDataRequirements[tab] || [];
