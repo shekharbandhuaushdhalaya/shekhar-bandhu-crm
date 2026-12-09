@@ -375,3 +375,12 @@ The first commit establishes the roadmap and acceptance gates. No UI screen migr
 - Refined the product catalogue empty state with separate search/no-data messaging and a clear-search action.
 - Aligned the empty-state create action with the existing `product:create` permission gate.
 - Product filtering, pagination, pricing, product detail/edit behaviour and API calls are unchanged.
+
+
+## UI minimalisation progress — 2026-12-09
+
+**Working branch:** `project/ui-minimalisation` (kept separate from `project/production-readiness`; no merge or branch deletion).
+
+The focused screen passes now recorded in the UI inventory/checklist cover shared shell primitives, dashboard recovery actions, Pack Serialisation, Product Queries, Leads, Orders, Quotations and the Product catalogue. Recent Orders/Quotations/Products changes preserve existing list, filter, pagination, navigation and permission behaviour; Leads preserves stage movement, summaries, search and pagination. These are targeted consistency migrations, not full redesigns.
+
+The branch compares as 41 commits ahead and 0 behind `project/production-readiness` at the latest comparison. Remaining work is substantial: broader design-token/typography/spacing adoption, full navigation and dashboard review, remaining CRM/procurement/sales/inventory screens, critical workflow screens with focused regression tests, accessibility/responsive device checks, and exact-head CI plus staging/business acceptance. The latest documentation commits have no associated workflow runs returned by the GitHub Actions commit-run lookup; therefore this branch is **not declared CI-green or complete**. No staging, physical-device or business-owner acceptance is claimed.
