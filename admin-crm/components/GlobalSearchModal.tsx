@@ -92,7 +92,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       });
 
       try {
-        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs, batches, grns, dispatches, salesReturns, auditLogs] = await Promise.all([
+        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs, batches, grns, dispatches, salesReturns, auditLogs, purchaseOrders] = await Promise.all([
           canViewCustomers ? safe(api.getCustomers(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewProducts ? safe(api.getProducts(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewSalesInvoices ? safe(api.getSaleInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
@@ -104,7 +104,8 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
           canViewProcurement ? safe(api.getGoodsReceivedNotes({ search: debouncedQuery, status: 'all', page: 1, limit: 20 }), { items: [] }) : Promise.resolve({ items: [] }),
           canViewDispatches ? safe(api.getDispatches('all', debouncedQuery, 1, 20), { items: [] }) : Promise.resolve({ items: [] }),
           canViewSalesReturns ? safe(api.getSalesReturns('all', 1, 20, debouncedQuery), { items: [] }) : Promise.resolve({ items: [] }),
-          canViewAudit ? safe(api.getAuditLogs(debouncedQuery, 1, 10), { logs: [] }) : Promise.resolve({ logs: [] })
+          canViewAudit ? safe(api.getAuditLogs(debouncedQuery, 1, 10), { logs: [] }) : Promise.resolve({ logs: [] }),
+          canViewProcurement ? safe(api.getPurchaseOrders(debouncedQuery), []) : Promise.resolve([])
         ]);
 
         if (!active || requestId !== requestSequence.current) return;
@@ -154,6 +155,9 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
         const auditList = extract(auditLogs).map((log: any) => ({ ...log, _type: 'audit' }));
         if (auditList.length > 0) newSections.push({ title: 'AUDIT RECORDS', data: auditList });
 
+        const purchaseOrderList = extract(purchaseOrders).map((purchaseOrder: any) => ({ ...purchaseOrder, _type: 'purchaseOrder' }));
+        if (purchaseOrderList.length > 0) newSections.push({ title: 'PURCHASE ORDERS', data: purchaseOrderList });
+
         setSections(newSections);
         if (failedRequests > 0) {
           setSearchError('Some search categories could not be loaded. Showing the results that are available.');
@@ -191,6 +195,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
     else if (item._type === 'dispatch') router.push({ pathname: '/inventorydispatch', params: { search: item.dispatchNo, allDates: '1' } });
     else if (item._type === 'salesReturn') router.push({ pathname: '/sales-returns', params: { returnId: item._id } });
     else if (item._type === 'audit') router.push({ pathname: '/audit', params: { search: item.description || item.action } });
+    else if (item._type === 'purchaseOrder') router.push({ pathname: '/purchase-orders', params: { search: item.poNo, poId: item._id } });
   };
 
   return (
@@ -205,7 +210,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
             <Ionicons name="search" size={20} color={colors.text.muted} />
             <TextInput
               style={{ flex: 1, marginLeft: 10, ...Typography.body, color: colors.text.primary, height: 40, borderWidth: 0, backgroundColor: 'transparent' }}
-              placeholder="Search customers, products, invoices, batches, GRNs, dispatches, returns, audit..."
+              placeholder="Search customers, products, invoices, batches, GRNs, dispatches, returns, purchase orders, audit..."
               accessibilityLabel="Search workspace"
               placeholderTextColor={colors.text.muted}
               value={query}
@@ -242,7 +247,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 query.trim() ? (
                   <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
                     <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600' }}>No results found for "{query}"</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, audit event, or page name.</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, purchase order, audit event, or page name.</Text>
                   </View>
                 ) : null
               }
@@ -254,7 +259,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
               renderItem={({ item }) => {
                 let icon = 'cube';
                 let label = 'Result';
-                let title = item.name || item.companyName || item.invoiceNumber || item.invoiceNo || item.receiptNo || item.action;
+                let title = item.name || item.companyName || item.invoiceNumber || item.invoiceNo || item.receiptNo || item.action || item.poNo;
                 
                 if (item._type === 'route') { icon = item.icon; label = 'Navigation'; title = item.name; }
                 else if (item._type === 'customer') { icon = 'people'; label = 'Customer'; }
@@ -269,6 +274,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 else if (item._type === 'dispatch') { icon = 'cube'; label = 'Dispatch'; title = item.dispatchNo; }
                 else if (item._type === 'salesReturn') { icon = 'return-up-back'; label = 'Sales Return'; title = item.returnNo; }
                 else if (item._type === 'audit') { icon = 'shield-checkmark'; label = 'Audit Record'; title = item.action; }
+                else if (item._type === 'purchaseOrder') { icon = 'cart'; label = 'Purchase Order'; title = item.poNo; }
                 
                 return (
                   <TouchableOpacity
