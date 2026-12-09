@@ -319,7 +319,7 @@ CI success verifies code quality and security gates only. It does not waive sour
 - [x] Treat provider responses without an explicit `success: true` as failed; persist the dispatch notification only after confirmed provider success.
 - [x] Isolate firm-level doctor-query failures so later tenants continue processing.
 - [x] Return per-firm sent/failed counts and failure summaries without exposing recipient phone numbers.
-- [ ] Greeting idempotency, durable retry state and provider delivery receipts remain open; this change does not claim exactly-once delivery.
+- [x] Greeting idempotency and durable retry state are implemented with tenant-scoped event keys and expiring claims; provider delivery receipts and exactly-once semantics remain open.
 - [ ] Verify regression tests and all Project Quality, CodeQL and Dependency/Secret Security workflows on the exact resulting head.
 
 
