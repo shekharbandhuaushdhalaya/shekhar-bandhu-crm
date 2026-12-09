@@ -341,3 +341,9 @@ The first commit establishes the roadmap and acceptance gates. No UI screen migr
 - Simplified the sidebar by removing the redundant WORKSPACE caption and slightly increasing separation after Dashboard. Canonical navigation groups, role/permission filtering, routes, active state and expand/collapse behaviour are unchanged.
 - Added `docs/UI_MINIMALISATION_SCREEN_INVENTORY.md`, a route-derived inventory with risk and rollout order. It explicitly distinguishes route inventory from screen-by-screen inspection.
 - Updated the acceptance checklist to reflect completed changes and keep visual inspection, cross-device checks and CI/UAT gates open.
+
+
+### UI Minimalisation — dashboard and shared-surface refinement (2026-12-09)
+
+- Reduced visual weight of shared `MetricTile` cards by moving them to the theme's secondary surface, removing the decorative border and tightening vertical padding. Values, helper text, tone/icon cues, loading skeletons, click targets and drilldown callbacks remain unchanged.
+- This is a shared primitive change, so all adopting workspaces receive the same quieter KPI treatment; visual validation across light/dark themes and narrow screens remains required.
