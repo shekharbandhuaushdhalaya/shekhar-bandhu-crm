@@ -1,3 +1,9 @@
+## 2026-12-09 — Phase 4: sales return discovery
+
+- Added permission-scoped sales return number search to Global Search.
+- Added bounded (1–80 character), regex-literal server matching and exact-record deep links to the sales return workspace.
+- Added regression coverage for literal metacharacters and oversized search terms.
+
 ## 2026-12-09 — Phase 4: versioned overdue-task escalation
 
 - Added a versioned default reminder policy: immediate overdue alert to the assignee and a single escalation after 72 hours to the assigning user.
