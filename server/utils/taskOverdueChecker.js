@@ -28,7 +28,6 @@ function emitToRecipient(io, userId, event, payload) {
 }
 
 async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
-  try {
     const policy = resolveTaskOverduePolicy(firmSettings);
     if (!policy.enabled) return;
     const now = new Date();
@@ -134,11 +133,6 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
       );
 
     }
-  } catch (err) {
-    // Let the firm-level runner record this failure. Swallowing it here made a
-    // partially failed scheduler pass indistinguishable from a successful one.
-    throw err;
-  }
 }
 
 async function checkOverdueTasks(io) {
