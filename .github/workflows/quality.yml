@@ -45,7 +45,7 @@ jobs:
     name: Backend lint and tests
     runs-on: ubuntu-latest
     env:
-      NODE_OPTIONS: --max-old-space-size=5120
+      NODE_OPTIONS: --max-old-space-size=5120 --experimental-vm-modules
     defaults:
       run:
         working-directory: server
