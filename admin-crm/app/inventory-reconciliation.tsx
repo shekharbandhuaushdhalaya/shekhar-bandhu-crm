@@ -23,6 +23,8 @@ export default function InventoryReconciliationScreen() {
   const [report, setReport] = useState<Reconciliation | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [recentMovements, setRecentMovements] = useState<any[]>([]);
+  const [movementError, setMovementError] = useState('');
   const requestIdRef = useRef(0);
 
   const load = useCallback(async () => {
@@ -32,6 +34,15 @@ export default function InventoryReconciliationScreen() {
     try {
       const result = await api.getInventoryReconciliation({ limit: 500 });
       if (requestId === requestIdRef.current) setReport(result);
+      try {
+        const activity = await api.getRecentStockMovements({ limit: 20 });
+        if (requestId === requestIdRef.current) {
+          setRecentMovements(activity.items || []);
+          setMovementError('');
+        }
+      } catch {
+        if (requestId === requestIdRef.current) setMovementError('Recent stock movements could not be loaded.');
+      }
     } catch (e: any) {
       if (requestId === requestIdRef.current) setError(e.message || 'Unable to load reconciliation report');
     } finally {
@@ -64,6 +75,36 @@ export default function InventoryReconciliationScreen() {
             </View>
             <StatusPill label={report?.ok ? 'Healthy' : 'Variance'} tone={report?.ok ? 'success' : 'danger'} />
           </View>
+        </Panel>
+
+        <Panel title="Recent stock movements" subtitle="Latest append-only IN, OUT and adjustment entries. This is activity history, not a balance recalculation.">
+          {movementError ? <Text style={styles.error}>{movementError}</Text> : null}
+          {!movementError && recentMovements.length === 0 ? <EmptyState icon="time-outline" title="No recent stock movements" message="New receipts, dispatches and adjustments will appear here." /> : null}
+          {recentMovements.map((movement: any) => {
+            const product = movement.productId && typeof movement.productId === 'object' ? movement.productId : null;
+            const productLabel = product
+              ? [product.productType, product.size, product.colour, product.shape].filter(Boolean).join(' ') || 'Product'
+              : 'Product record unavailable';
+            const quantity = Number(movement.qtyBoxes || 0);
+            const tone = movement.type === 'IN' ? colors.success : movement.type === 'OUT' ? colors.warning : colors.info;
+            return (
+              <View key={String(movement._id)} style={styles.row}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.rowTitle}>{productLabel} · {movement.type || 'Movement'}</Text>
+                  <Text style={styles.rowMeta}>
+                    {movement.reference || movement.note || 'No reference'} · {movement.warehouseName || 'Warehouse unavailable'}
+                  </Text>
+                  <Text style={styles.rowMeta}>
+                    {movement.batchNo ? `Batch ${movement.batchNo} · ` : ''}{movement.createdAt ? new Date(movement.createdAt).toLocaleString('en-IN') : 'Date unavailable'}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', minWidth: 86 }}>
+                  <Text style={[styles.rowTitle, { color: tone }]}>{quantity > 0 ? '+' : ''}{quantity} boxes</Text>
+                  <Text style={styles.rowMeta}>Balance {Number(movement.balanceBoxes || 0)}</Text>
+                </View>
+              </View>
+            );
+          })}
         </Panel>
 
         <Panel title="Quantity variances" subtitle="InventoryEntry quantity compared with net StockLedger movement.">
