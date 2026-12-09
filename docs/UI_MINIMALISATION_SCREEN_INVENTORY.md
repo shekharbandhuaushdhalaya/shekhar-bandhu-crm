@@ -255,3 +255,10 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Pricing header/action spacing and Sales Pipeline summary/deal card surfaces refined.
 - No intentional changes to RBAC grants, user activation, profile security, query triage, AI configuration/storage, pricing calculations or pipeline stage transitions.
 - Role/permission regression, settings/security review, tests, UI conformance, typecheck/build and exact-head CI remain pending.
+
+
+## Cross-module accessibility foundation
+
+- Shared input and standard control-height tokens now target 44px; the small-button token is 40px.
+- DataTable desktop rows and pagination controls enforce a 44px minimum height; mobile card surfaces use the modern shared radius.
+- Full keyboard/focus, screen-reader, contrast, responsive overflow and route-by-route visual regression audits remain pending.
