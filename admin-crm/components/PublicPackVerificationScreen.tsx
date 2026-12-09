@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { getApiBaseUrl } from '../utils/api';
 import { useTheme } from '../utils/themeContext';
+import { Typography, Spacing, Radius } from '../constants/theme';
 
 export default function PublicPackVerificationScreen({ token }: { token: string }) {
   const { colors } = useTheme();
@@ -23,21 +24,21 @@ export default function PublicPackVerificationScreen({ token }: { token: string 
   }, [token]);
   const verified = data?.verificationStatus === 'VERIFIED';
   const statusColor = verified ? colors.success : colors.danger;
-  const line = (label: string, value: any) => value ? <View style={{ marginBottom: 10 }}><Text style={{ color: colors.text.secondary, fontSize: 12 }}>{label}</Text><Text style={{ color: colors.text.primary, fontSize: 15, fontWeight: '600' }}>{String(value)}</Text></View> : null;
+  const line = (label: string, value: any) => value ? <View style={{ marginBottom: Spacing.sm, gap: 3 }}><Text style={{ ...Typography.caption, color: colors.text.secondary }}>{label}</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{String(value)}</Text></View> : null;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg.primary }} contentContainerStyle={{ padding: 20, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
-      <Text style={{ color: colors.text.primary, fontSize: 23, fontWeight: '800', marginBottom: 4 }}>Medicine Pack Verification</Text>
-      <Text style={{ color: colors.text.secondary, marginBottom: 18 }}>Public manufacturer verification record</Text>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg.primary }} contentContainerStyle={{ flexGrow: 1, padding: Spacing.md, maxWidth: 760, width: '100%', alignSelf: 'center', gap: Spacing.md }}>
+      <Text style={{ color: colors.text.primary, ...Typography.h1, fontWeight: '800', marginBottom: 4 }}>Medicine Pack Verification</Text>
+      <Text style={{ color: colors.text.secondary, marginBottom: 4 }}>Public manufacturer verification record</Text>
       {loading ? <ActivityIndicator color={colors.primary} size="large" /> : null}
       {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
       {data ? <>
-        <View style={{ borderWidth: 1, borderColor: statusColor, borderRadius: 12, padding: 16, marginBottom: 16 }}>
-          <Text style={{ color: statusColor, fontSize: 18, fontWeight: '800' }}>{data.verificationStatus}</Text>
+        <View style={{ borderWidth: 1, borderColor: statusColor, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: 4, backgroundColor: statusColor + '10' }}>
+          <Text style={{ color: statusColor, ...Typography.h3, fontWeight: '800' }}>{data.verificationStatus}</Text>
           <Text style={{ color: colors.text.primary, marginTop: 6, lineHeight: 21 }}>{data.message}</Text>
           {data.scanNotice ? <Text style={{ color: colors.warning, marginTop: 8, lineHeight: 20 }}>{data.scanNotice}</Text> : null}
         </View>
-        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, marginBottom: 12 }}>
-          <Text style={{ color: colors.text.primary, fontSize: 18, fontWeight: '800', marginBottom: 12 }}>Pack identity</Text>
+        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: 4, backgroundColor: colors.bg.card, borderColor: colors.border }}>
+          <Text style={{ color: colors.text.primary, ...Typography.body, fontWeight: '800', marginBottom: 12 }}>Pack identity</Text>
           {line('Unique pack serial', data.pack?.serial)}
           {line('Batch number', data.pack?.batchNo)}
           {line('Recorded scans', data.pack?.scanCount)}
@@ -62,7 +63,7 @@ export default function PublicPackVerificationScreen({ token }: { token: string 
           {line('Manufacturing licence', data.manufacturer?.manufacturingLicenseNo)}
         </View>
       </> : null}
-      <Text style={{ color: colors.text.secondary, fontSize: 12, lineHeight: 18, marginTop: 8 }}>This page confirms a registered pack serial and its batch release record. It does not replace medical advice or official regulatory documentation. If the status is not VERIFIED, do not rely on this label and contact the manufacturer.</Text>
+      <Text style={{ color: colors.text.secondary, ...Typography.caption, lineHeight: 18, marginTop: 4 }}>This page confirms a registered pack serial and its batch release record. It does not replace medical advice or official regulatory documentation. If the status is not VERIFIED, do not rely on this label and contact the manufacturer.</Text>
     </ScrollView>
   );
 }
