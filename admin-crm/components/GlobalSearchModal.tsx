@@ -51,6 +51,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const canViewProcurement = perm.can('vendor:view');
   const canViewDispatches = perm.can('dispatch:view');
   const canViewSalesReturns = perm.can('salesreturn:view');
+  const canViewAudit = perm.can('audit:view');
 
   useEffect(() => {
     if (visible) {
@@ -91,7 +92,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       });
 
       try {
-        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs, batches, grns, dispatches, salesReturns] = await Promise.all([
+        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs, batches, grns, dispatches, salesReturns, auditLogs] = await Promise.all([
           canViewCustomers ? safe(api.getCustomers(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewProducts ? safe(api.getProducts(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewSalesInvoices ? safe(api.getSaleInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
@@ -102,12 +103,13 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
           canViewManufacturing ? safe(api.getBatchProductions(1, 20, debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewProcurement ? safe(api.getGoodsReceivedNotes({ search: debouncedQuery, status: 'all', page: 1, limit: 20 }), { items: [] }) : Promise.resolve({ items: [] }),
           canViewDispatches ? safe(api.getDispatches('all', debouncedQuery, 1, 20), { items: [] }) : Promise.resolve({ items: [] }),
-          canViewSalesReturns ? safe(api.getSalesReturns('all', 1, 20, debouncedQuery), { items: [] }) : Promise.resolve({ items: [] })
+          canViewSalesReturns ? safe(api.getSalesReturns('all', 1, 20, debouncedQuery), { items: [] }) : Promise.resolve({ items: [] }),
+          canViewAudit ? safe(api.getAuditLogs(debouncedQuery, 1, 10), { logs: [] }) : Promise.resolve({ logs: [] })
         ]);
 
         if (!active || requestId !== requestSequence.current) return;
 
-        const extract = (res: any) => (Array.isArray(res) ? res : res?.data || res?.items || []);
+        const extract = (res: any) => (Array.isArray(res) ? res : res?.data || res?.items || res?.logs || []);
         const routes = APP_ROUTES.filter(r =>
           r.title.toLowerCase().includes(debouncedQuery.toLowerCase()) &&
           (!r.permission || perm.can(r.permission))
@@ -149,6 +151,9 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
         const salesReturnList = extract(salesReturns).map((salesReturn: any) => ({ ...salesReturn, _type: 'salesReturn' }));
         if (salesReturnList.length > 0) newSections.push({ title: 'SALES RETURNS', data: salesReturnList });
 
+        const auditList = extract(auditLogs).map((log: any) => ({ ...log, _type: 'audit' }));
+        if (auditList.length > 0) newSections.push({ title: 'AUDIT RECORDS', data: auditList });
+
         setSections(newSections);
         if (failedRequests > 0) {
           setSearchError('Some search categories could not be loaded. Showing the results that are available.');
@@ -169,7 +174,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       active = false;
       if (requestSequence.current === requestId) requestSequence.current += 1;
     };
-  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, canViewManufacturing, canViewProcurement, canViewDispatches, canViewSalesReturns, perm.permissions]);
+  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, canViewManufacturing, canViewProcurement, canViewDispatches, canViewSalesReturns, canViewAudit, perm.permissions]);
 
   const handleSelect = (item: any) => {
     onClose();
@@ -185,6 +190,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
     else if (item._type === 'grn') router.push({ pathname: '/grn', params: { search: item.grnNo, status: 'all' } });
     else if (item._type === 'dispatch') router.push({ pathname: '/inventorydispatch', params: { search: item.dispatchNo, allDates: '1' } });
     else if (item._type === 'salesReturn') router.push({ pathname: '/sales-returns', params: { returnId: item._id } });
+    else if (item._type === 'audit') router.push({ pathname: '/audit', params: { search: item.description || item.action } });
   };
 
   return (
@@ -199,7 +205,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
             <Ionicons name="search" size={20} color={colors.text.muted} />
             <TextInput
               style={{ flex: 1, marginLeft: 10, ...Typography.body, color: colors.text.primary, height: 40, borderWidth: 0, backgroundColor: 'transparent' }}
-              placeholder="Search customers, products, invoices, batches, GRNs, dispatches, returns..."
+              placeholder="Search customers, products, invoices, batches, GRNs, dispatches, returns, audit..."
               accessibilityLabel="Search workspace"
               placeholderTextColor={colors.text.muted}
               value={query}
@@ -236,7 +242,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 query.trim() ? (
                   <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
                     <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600' }}>No results found for "{query}"</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, or page name.</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, audit event, or page name.</Text>
                   </View>
                 ) : null
               }
@@ -248,7 +254,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
               renderItem={({ item }) => {
                 let icon = 'cube';
                 let label = 'Result';
-                let title = item.name || item.companyName || item.invoiceNumber || item.invoiceNo || item.receiptNo;
+                let title = item.name || item.companyName || item.invoiceNumber || item.invoiceNo || item.receiptNo || item.action;
                 
                 if (item._type === 'route') { icon = item.icon; label = 'Navigation'; title = item.name; }
                 else if (item._type === 'customer') { icon = 'people'; label = 'Customer'; }
@@ -262,6 +268,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 else if (item._type === 'grn') { icon = 'receipt'; label = 'Goods Received Note'; title = item.grnNo; }
                 else if (item._type === 'dispatch') { icon = 'cube'; label = 'Dispatch'; title = item.dispatchNo; }
                 else if (item._type === 'salesReturn') { icon = 'return-up-back'; label = 'Sales Return'; title = item.returnNo; }
+                else if (item._type === 'audit') { icon = 'shield-checkmark'; label = 'Audit Record'; title = item.action; }
                 
                 return (
                   <TouchableOpacity
