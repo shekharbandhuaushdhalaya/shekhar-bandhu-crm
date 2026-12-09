@@ -447,3 +447,12 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Successful requests clear the corresponding resource error; retry callbacks reuse the existing data loaders.
 - Existing GPS attendance/visit requirements, sample inventory behaviour, expense approval and reversal controls, auditable territory transfer, reporting hierarchy validation and permission gates were not intentionally changed.
 - Verification remains pending: MR workflow regression tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI.
+
+
+## UI minimalisation — procurement and inventory integrity (2026-12-09)
+
+- Standardized Purchase Orders list failure feedback with shared WorkspaceError retry; failed list loads no longer render the empty-result state.
+- Standardized Inventory Reconciliation and recent stock-movement failure feedback with shared retry controls.
+- During a failed reconciliation refresh, previously loaded report data remains available for context, while variance empty states are suppressed so stale data is not presented as a fresh clean result.
+- This is a read-only UI recovery pass. No inventory repair, stock ledger mutation, purchase-order status transition or procurement business logic was introduced.
+- Verification remains pending: purchase-order detail retry review, inventory reconciliation regression tests, UI conformance, frontend typecheck/build and exact-head CI.
