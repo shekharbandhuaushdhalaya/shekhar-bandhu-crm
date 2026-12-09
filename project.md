@@ -269,3 +269,11 @@ See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level stat
 - Hardened the scheduler entry point to log top-level failures (such as inability to enumerate active firms) rather than silently swallowing rejected checks.
 - The scheduler remains firm-isolated and continues to expose a per-run `checkedFirms` / `failedFirms` summary for operational monitoring.
 - This change does not expand the reminder domains or claim delivery-provider observability; those remain open Phase 4 acceptance items.
+
+
+## Phase 4 digest integrity increment (2026-12-09)
+
+- Daily executive digest reports finalized invoice values separately by invoice currency; it no longer adds INR/USD/EUR/AED/GBP amounts into a misleading rupee total.
+- Digest wording explicitly states that invoice values are not net sales and that sales returns/credit notes have not been deducted.
+- A provider failure for one recipient no longer prevents other administrators in the same firm from receiving the digest; firm-level failures are recorded and do not stop later firms.
+- Added regression coverage for mixed-currency reporting and recipient/firm failure continuation. This increment remains subject to exact-head CI.

@@ -14,18 +14,22 @@ async function sendDailyDigestForCurrentFirm(firmId) {
     const recipients = await User.find({ _id: { $in: memberships.map(m => m.userId) }, phone: { $exists: true, $ne: '' } }).lean();
 
     const digest = await generateDailyDigestData();
-    const sentResults = [];
+    const deliveryResults = [];
 
     for (const recipient of recipients) {
-      if (recipient.phone) {
+      if (!recipient.phone) continue;
+      try {
         const res = await sendWhatsAppNotification(recipient.phone, digest.digestText);
-        sentResults.push({ userId: recipient._id, phone: recipient.phone, res });
+        deliveryResults.push({ userId: recipient._id, phone: recipient.phone, status: res?.success === false ? 'failed' : 'sent', res });
+      } catch (error) {
+        deliveryResults.push({ userId: recipient._id, phone: recipient.phone, status: 'failed', error: error.message });
       }
     }
 
     return {
-      sentCount: sentResults.length,
-      recipients: sentResults,
+      sentCount: deliveryResults.filter(item => item.status === 'sent').length,
+      failedCount: deliveryResults.filter(item => item.status === 'failed').length,
+      recipients: deliveryResults,
       digestText: digest.digestText
     };
   } catch (err) {
@@ -107,7 +111,14 @@ async function sendDoctorGreetingsForCurrentFirm() {
 async function sendDailyDigest() {
   const firms = await Firm.find({ active: { $ne: false } }).select('_id').lean();
   const results = [];
-  for (const firm of firms) results.push(await runWithTenant({ firmId: firm._id }, () => sendDailyDigestForCurrentFirm(firm._id)));
+  for (const firm of firms) {
+    try {
+      results.push(await runWithTenant({ firmId: firm._id }, () => sendDailyDigestForCurrentFirm(firm._id)));
+    } catch (error) {
+      console.error('Daily digest failed for firm:', String(firm._id), error.message);
+      results.push({ firmId: firm._id, sentCount: 0, failedCount: 0, failed: true, error: error.message });
+    }
+  }
   return results;
 }
 

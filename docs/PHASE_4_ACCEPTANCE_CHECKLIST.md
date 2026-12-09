@@ -296,3 +296,12 @@ CI success verifies code quality and security gates only. It does not waive sour
 - [x] Added a two-firm regression proving that a task-query failure in one firm is reported while the next firm still receives its overdue reminder.
 - [x] Existing one-firm failure reporting test now restores its mock in a `finally` block, including when an assertion fails.
 - [ ] Verify all Project Quality, CodeQL and Dependency/Secret Security workflows on exact head `f7e8f76d2ba363b6a68e825b803f8233d032bade` before treating this increment as validated.
+
+
+## Phase 4 increment — executive digest integrity and failure isolation (2026-12-09)
+
+- [x] Separate finalized invoice values by currency in the daily digest; do not add currencies together or label gross invoice value as net sales.
+- [x] Explicitly disclose that returns and credit notes are not deducted from digest invoice values.
+- [x] Isolate provider failures per recipient and firm so one failed send does not stop later recipients or tenants.
+- [ ] Validate this increment with Project Quality, CodeQL and Dependency/Secret Security on the exact resulting head.
+- [ ] Operationally verify delivery-provider outcomes and finance-approved KPI definitions before relying on the digest for decisions.
