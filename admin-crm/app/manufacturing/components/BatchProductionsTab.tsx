@@ -387,7 +387,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               {/* Left Side: Report & Genealogy Actions */}
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <TouchableOpacity
-                  style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12, borderColor: colors.info || colors.primary }]}
+                  style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12, borderColor: colors.primary }]}
                   onPress={() => onOpenCockpit(batch._id)}
                   accessibilityRole="button"
                   accessibilityLabel={`Open lifecycle evidence for batch ${batch.batchNo}`}
