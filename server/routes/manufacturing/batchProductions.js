@@ -408,6 +408,12 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       return res.status(400).json({ error: 'Invalid production batch status filter' });
     }
     const search = req.query.search;
+    // Express 5's default simple query parser leaves bracket syntax as a
+    // literal key (for example "search[$ne]") rather than a nested object.
+    // Reject it explicitly so object/operator-shaped input is never ignored.
+    if (Object.keys(req.query || {}).some(key => /^search\\[/.test(key))) {
+      return res.status(400).json({ error: 'Batch search must be a plain text value', code: 'INVALID_BATCH_SEARCH' });
+    }
     if (search !== undefined && (typeof search !== 'string' || !search.trim() || search.trim().length > 80)) {
       return res.status(400).json({ error: 'Batch search must be 1–80 characters', code: 'INVALID_BATCH_SEARCH' });
     }
