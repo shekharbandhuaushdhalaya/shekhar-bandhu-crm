@@ -626,3 +626,10 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Enlarged Raw Material form close, option chips, presets and material category/unit controls to 44px minimum touch targets.
 - Enlarged Pharmacopoeia review tabs, bulk import, filters, search-clear, verify/import and monograph-reference controls; adopted shared radius tokens.
 - No intentional changes to material classification, Schedule E1, API/AFI verification, import or master-data refresh logic. QA/procurement workflow regression remains pending.
+
+
+## Modern UI transformation — product catalogue/forms (2026-12-09)
+
+- Updated shared product styles for 44px search/add/filter/action targets and modernised view/type/dropdown/edit/delete controls; retained existing larger form input sizing.
+- Product add/edit full-screen sheet remains a documented exception.
+- No intentional changes to SKU/variant, pricing/MRP/GST, packaging/BOM, stock/reorder, image, delete-permission or inventory-ledger behaviour. Focused product regression and responsive review remain open.
