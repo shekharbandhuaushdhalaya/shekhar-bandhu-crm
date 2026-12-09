@@ -1,3 +1,9 @@
+## 2026-12-09 — MR and inventory activity timelines
+
+- Added an MR My Day timeline for visits, collection commitments and active sales orders, with explicit distinction between commitments and posted payments.
+- Added a read-only, permission-scoped recent StockLedger feed to inventory reconciliation.
+- Added query validation and regression coverage for recent movement filters and results.
+
 ## 2026-12-09 — Customer 360 partial-load recovery
 
 - Added an accessible retry action for Customer 360 activity-load failures.
