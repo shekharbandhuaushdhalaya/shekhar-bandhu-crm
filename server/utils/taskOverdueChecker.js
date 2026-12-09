@@ -19,18 +19,32 @@ async function checkOverdueTasksForCurrentFirm(io, firmId) {
 
     for (const task of overdueTasks) {
       const dateStr = new Date(task.dueDate).toLocaleDateString('en-IN');
-      const notif = await Notification.create({
-        title: 'Task overdue',
-        message: `Task "${task.title}" was due on ${dateStr}`,
-        type: 'alert',
-        userId: task.assignedTo,
-        link: '/tasks'
-      });
+      const dedupeKey = `task-overdue:${String(task._id)}`;
+      let notif = null;
+      try {
+        notif = await Notification.create({
+          title: 'Task overdue',
+          message: `Task "${task.title}" was due on ${dateStr}`,
+          type: 'alert',
+          userId: task.assignedTo,
+          link: '/tasks',
+          dedupeKey
+        });
+      } catch (createError) {
+        // A concurrent worker may have inserted the same event first. Treat only
+        // the unique-key collision as success; all other errors remain retryable.
+        if (createError.code !== 11000) throw createError;
+      }
 
-      task.overdueNotifiedAt = now;
-      await task.save();
+      // Claim the task only after the durable notification exists (or was already
+      // created). If the process stops between these writes, the next run safely
+      // finds the notification by its unique event key and completes this update.
+      await Task.updateOne(
+        { _id: task._id, overdueNotifiedAt: null },
+        { $set: { overdueNotifiedAt: now } }
+      );
 
-      if (io) {
+      if (io && notif) {
         const room = firmId ? io.to(`firm:${firmId}`) : null;
         if (room) {
           room.emit('notification_updated', notif);
