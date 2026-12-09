@@ -327,10 +327,47 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
           expect.objectContaining({
             productId: 'prod_1',
             productName: 'Brahmi Vati',
-            plannedQty: 100
+            plannedQty: 100,
+            bomId: 'bom_1',
+            bomSnapshot: expect.objectContaining({
+              recipeName: 'Brahmi Vati Standard',
+              formulationBasis: 100,
+              ingredients: [expect.objectContaining({ rawMaterialId: 'rm_1', qtyRequired: 5 })]
+            })
           })
         ]
       }));
     });
+    test('2b. Refuses to create plans when an active BOM is missing', async () => {
+      Product.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([
+            { _id: 'prod_1', name: 'Brahmi Vati', stockLevel: 0 }
+          ])
+        })
+      });
+      Invoice.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([
+            { date: new Date('2026-11-15T00:00:00.000Z'), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] }
+          ])
+        })
+      });
+      Warehouse.findOne.mockReturnValue({
+        lean: jest.fn().mockResolvedValue({ _id: 'wh_main', name: 'Varanasi Main Factory' })
+      });
+      BillOfMaterials.findOne.mockReturnValue({
+        lean: jest.fn().mockResolvedValue(null)
+      });
+
+      const res = await request(app)
+        .post('/api/analytics/material-requirements-plan/create-production-plans')
+        .send({ productIds: ['prod_1'] });
+
+      expect(res.status).toBe(422);
+      expect(res.body.code).toBe('MRP_BOM_REQUIRED');
+      expect(ProductionPlan.create).not.toHaveBeenCalled();
+    });
+
   });
 });
