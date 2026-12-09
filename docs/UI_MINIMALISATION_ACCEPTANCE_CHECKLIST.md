@@ -343,3 +343,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Login, MFA, password-reset validation, session handling and responsive layout were not intentionally changed.
 - [ ] Verify keyboard/screen-reader operation and desktop/mobile login layout.
 - [ ] Run authentication, MFA and password-reset regression tests on the final head.
+
+
+### Batch 14 — GMP material master and pharmacopoeia controls — 2026-12-09
+- [x] Raw Material form option chips, presets, category/unit choices and close action aligned to 44px minimum targets.
+- [x] Pharmacopoeia close, tabs, bulk import, filters, search clear, verify/import and monograph-reference controls aligned to 44px targets.
+- [x] No intentional changes to material master data, Schedule E1, monograph verification or import business logic.
+- [ ] Verify material create/edit, packaging/ingredient presets, Schedule E1, pharmacopoeia approval/import and master-data refresh with QA/procurement roles.
+- [ ] Run focused GMP/master-data tests, frontend typecheck/build, UI conformance and final-head security/CI checks.
