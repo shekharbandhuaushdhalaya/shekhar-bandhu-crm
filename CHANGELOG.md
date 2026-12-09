@@ -1,3 +1,10 @@
+## 2026-12-09 — Phase 3 manufacturing lifecycle cockpit kickoff
+
+- Added a tenant-scoped, read-only batch lifecycle cockpit joining BMR approval, production stages, QC specification/test evidence, independent QA disposition, market release, QR issue/revocation, line clearance, dispensing, retention samples, open deviations/CAPA, recall records, finished stock and linked challans.
+- The cockpit returns bounded source evidence and explicit snapshot blockers. It cannot approve, release, post stock or alter source records; the transactional market-release workflow remains authoritative.
+- Added a Lifecycle Cockpit action and evidence modal to the manufacturing workspace, with responsive scrolling and explicit read-only messaging.
+- Added route regression coverage and a Phase 3 acceptance checklist. No package manifests, lockfiles or dependencies were changed.
+
 ## 2026-12-09 — MR posted collection visibility
 
 - MR My Day now includes actual active customer receipt records for currently assigned, approved Doctor accounts with explicit Doctor-to-Customer links and directly assigned chemist, stockist, institution and distributor IDs that resolve to Customer records.
