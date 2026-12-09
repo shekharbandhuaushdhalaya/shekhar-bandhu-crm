@@ -231,3 +231,15 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - MRP planning cards and controls aligned to the same surface and touch-target rules.
 - No intentional changes to batch lifecycle, production scheduling, MRP calculations, material consumption, BMR, CoA, QC sign-off, genealogy, QR traceability or GMP controls.
 - Manufacturing/QC workflow regression, BMR/CoA print review, UI conformance, typecheck/build and exact-head CI remain pending.
+
+
+## Finance and compliance visual pass
+
+- Payments search/filter/stat surfaces and action controls aligned with shared modern surfaces and touch targets.
+- Ageing summary cards and refresh action aligned with the modern surface system.
+- GST Returns tabs and summary metric cards aligned with shared surface/radius tokens.
+- Credit Notes summary/record cards and action controls standardised.
+- Compliance cards, actions and detail surfaces aligned with shared tokens; Approval Centre queue cards and content spacing tightened.
+- Audit and Reports page header spacing tightened.
+- No intentional changes to financial calculations, payment allocation/reconciliation, GST filing/evidence, credit-note approval, compliance lifecycle, approval sequencing or audit records.
+- Finance/compliance workflow tests, role/device review, UI conformance, frontend typecheck/build and exact-head CI remain pending.
