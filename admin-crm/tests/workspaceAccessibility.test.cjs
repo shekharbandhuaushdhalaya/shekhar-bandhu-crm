@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
+const buttonSource = fs.readFileSync(path.join(__dirname, '../components/WorkspaceButton.tsx'), 'utf8');
 
 test('workspace tabs expose tab semantics, readable labels and selected state', () => {
   assert.match(source, /accessibilityRole="tablist"/);
@@ -12,7 +13,8 @@ test('workspace tabs expose tab semantics, readable labels and selected state', 
 
 test('workspace breadcrumbs and empty-state actions expose accessible names and roles', () => {
   assert.match(source, /accessibilityRole={item\.onPress \? 'link' : 'text'} accessibilityLabel={item\.label}/);
-  assert.match(source, /accessibilityRole="button" accessibilityLabel={actionLabel}/);
+  assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction}/);
+  assert.match(buttonSource, /accessibilityRole="button" accessibilityLabel={label}/);
 });
 
 test('workspace loading state exposes a labelled busy progress indicator', () => {
@@ -105,7 +107,8 @@ test('global header dashboard and profile actions expose accessible names', () =
 
 test('workspace tabs, breadcrumbs and empty-state actions provide 44-point touch targets', () => {
   assert.match(source, /tab: \{ minHeight: 44, minWidth: 44,/);
-  assert.match(source, /minHeight: 44, justifyContent: 'center', backgroundColor: colors\.primary/);
+  assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction} style=\{\{ marginTop: Spacing\.md, minHeight: 44 \}\}/);
+  assert.match(buttonSource, /minHeight: 44/);
   assert.match(source, /style=\{\{ minHeight: 44, justifyContent: 'center' \}\} onPress=\{item\.onPress\}/);
 });
 
