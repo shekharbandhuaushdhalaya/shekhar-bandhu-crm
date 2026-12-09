@@ -88,6 +88,7 @@ export default function InventoryDispatchScreen() {
       const dispatchResult = await api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize, from, to, dispatchDateEvent);
       if (requestId !== loadRequestRef.current) return;
       const paginated = dispatchResult as { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> };
+      setLoadError('');
       setDispatches(paginated.items || []);
       setDispatchPage(1);
       setDispatchHasMore((paginated.page || 1) < (paginated.totalPages || 1));
@@ -111,6 +112,7 @@ export default function InventoryDispatchScreen() {
         items: Dispatch[]; total: number; page: number; limit: number; totalPages: number;
       };
       if (requestId !== loadRequestRef.current) return;
+      setLoadError('');
       setDispatches(prev => {
         const ids = new Set(prev.map(item => item._id));
         return [...prev, ...(result.items || []).filter(item => !ids.has(item._id))];
@@ -245,8 +247,8 @@ export default function InventoryDispatchScreen() {
     <View style={styles.screen}>
 
       {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans and logistics records." /> : null}
-      {!loading && loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
-      {!loading && !loadError ? <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
+      {!loading && loadError && dispatches.length === 0 ? <WorkspaceError message={loadError} onRetry={load} /> : null}
+      {!loading && (dispatches.length > 0 || !loadError) ? <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -255,6 +257,7 @@ export default function InventoryDispatchScreen() {
         scrollEventThrottle={300}>
 
           <View>
+            {loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
             {/* Stats Row */}
             <View style={styles.statsRow}>
               {[
@@ -317,7 +320,7 @@ export default function InventoryDispatchScreen() {
             />
 
             {/* List */}
-            {dispatches.length === 0 ? (
+            {!loadError && dispatches.length === 0 ? (
               <EmptyState title={<>No dispatch records found.</>}  />
             ) : dispatches.map(disp => (
               <View key={disp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: dispatchStatusColors[disp.status] || colors.primary }, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primary + '08' } : null]}>
