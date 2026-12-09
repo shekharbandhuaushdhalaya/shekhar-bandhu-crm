@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const Firm = require('../models/Firm');
 const Doctor = require('../models/Doctor');
+require('../models/MedicalRepresentative');
 const Notification = require('../models/Notification');
 const { runWithTenant } = require('../utils/tenantContext');
 const { sendDoctorGreetings } = require('../utils/digestScheduler');
