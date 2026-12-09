@@ -499,3 +499,11 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Failed refreshes preserve the last successful list; successful refresh clears the list error.
 - No intentional changes to read-only purchase-order behaviour, approvals, receipts, supplier or pricing rules.
 - Verification pending: purchase-order regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Purchase Requisitions refresh resilience (2026-12-09)
+
+- Existing requisition rows remain visible while status/refresh requests are loading.
+- Failed list requests suppress the no-requisitions empty state and retain retry feedback.
+- No intentional changes to requisition creation, submission, approval/rejection, supplier quotation comparison or independent-review rules.
+- Verification pending: requisition regression tests, UI conformance, frontend typecheck/build and exact-head CI.
