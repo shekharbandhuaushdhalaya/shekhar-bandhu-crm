@@ -583,3 +583,12 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Raised shared input and standard control tokens to 44px (small-button token 40px).
 - Set DataTable desktop rows and pagination controls to a 44px minimum and aligned mobile card radii with the shared system.
 - Full route-by-route keyboard/focus, screen-reader, contrast, responsive overflow, UI conformance, typecheck/tests/build and exact-head CI verification remain pending.
+
+
+## Modern UI transformation — Sales and invoice control batch (2026-12-09)
+
+- Sales Returns: tightened spacing and aligned modal choice/action controls with the 44px minimum touch target.
+- MR My Day and Sales Intelligence: tightened content spacing and aligned interactive selectors, rows and inputs with shared sizing.
+- Sales and Purchase Invoices: enlarged add/row-action targets and standardised filter, status, mode and item-entry controls to 44px minimum sizing.
+- No intentional changes to invoice calculations, GST, payment status, invoice lifecycle, returns processing, field-day assignment or intelligence calculations.
+- Regression and device review remain open; final-head CI must be rerun after the complete programme.
