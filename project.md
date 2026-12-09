@@ -633,3 +633,9 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Updated shared product styles for 44px search/add/filter/action targets and modernised view/type/dropdown/edit/delete controls; retained existing larger form input sizing.
 - Product add/edit full-screen sheet remains a documented exception.
 - No intentional changes to SKU/variant, pricing/MRP/GST, packaging/BOM, stock/reorder, image, delete-permission or inventory-ledger behaviour. Focused product regression and responsive review remain open.
+
+
+## Modern UI transformation — QC and BOM dialog controls (2026-12-09)
+
+- Aligned Finished Product QC, Manufacturing Completion/QC Sign-off and BOM dialog close, choice, Pass/Fail, split-yield, add/remove-row and footer controls to 44px minimum hit areas.
+- No intentional changes to approved QC specification, test-result, independent QA/release, yield/split, BOM ingredient/stage or recipe activation logic. QA-owner and focused workflow regression remain mandatory.
