@@ -53,7 +53,7 @@ export default function WorkspaceNavigation() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: {
-    backgroundColor: colors.bg.secondary,
+    backgroundColor: colors.bg.primary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     paddingTop: 0,
