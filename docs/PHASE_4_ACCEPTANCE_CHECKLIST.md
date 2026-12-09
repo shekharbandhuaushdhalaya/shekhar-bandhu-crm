@@ -160,7 +160,8 @@ No reminder or forecast action posts money, moves inventory, approves a controll
 - [x] Purchase-order search now opens a dedicated read-only `/purchase-orders` workspace and loads the exact selected PO by validated ID; list/search fan-out is capped at 100 (20 in Global Search).
 - [ ] Approval Centre remains a navigation hub rather than an individual approval-record API; a unified approval-record search is deferred until a canonical source API exists.
 - [x] Add API-level tenant-isolation regression tests for audit search query matching and cross-firm non-disclosure (`server/__tests__/auditSearchTenantIsolation.test.js`).
-- [ ] Add UI/API integration tests for audit search permission isolation and deep-link behavior.
+- [x] Add API integration coverage using the real authorization middleware to prove roles without `audit:view` are denied audit search.
+- [ ] Add UI integration coverage for audit search deep-link behavior.
 
 
 ## Phase 4 increment — purchase order search and exact read-only details (2026-12-09)
@@ -331,3 +332,9 @@ CI success verifies code quality and security gates only. It does not waive sour
 - [x] Add regression coverage for failed-send retry, successful-send deduplication and firm isolation.
 - [ ] Confirm this change in backend Jest and all exact-head Project Quality, CodeQL and Dependency/Secret Security workflows.
 - [ ] Exactly-once delivery remains unavailable until the messaging provider supports idempotency keys or delivery-status reconciliation; current semantics are retryable at-least-once.
+
+
+## Phase 4 increment — audit search permission regression (2026-12-09)
+
+- [x] Add a real-middleware API regression proving a role without `audit:view` receives 403 from audit search; existing tests continue to prove firm-scoped results.
+- [ ] UI deep-link behavior remains to be verified with frontend integration coverage.
