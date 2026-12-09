@@ -247,6 +247,8 @@ const authLimiter = rateLimit({
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/auth/mfa', authLimiter, mfaRoutes);
 app.use('/api/system', systemRoutes);
+const workspaceSummaryRoutes = require('./routes/system/workspaceSummary');
+app.use('/api/workspace', authenticateJWT, workspaceSummaryRoutes);
 app.use('/api/system/idempotency-reconciliation', authenticateJWT, idempotencyReconciliationRoutes);
 
 app.use('/api/contacts', authenticateJWT, contactRoutes);
