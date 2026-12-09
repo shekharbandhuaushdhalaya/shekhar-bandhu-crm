@@ -262,3 +262,15 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] No intentional changes to batch lifecycle, production scheduling, MRP calculations, material consumption, BMR, CoA, QC sign-off, genealogy, QR traceability or GMP controls.
 - [ ] Verify BMR/CoA print output, batch transitions, production plan creation, material reconciliation, QC sign-off and genealogy on representative roles/devices.
 - [ ] Run focused manufacturing/QC tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Batch 6 — Finance and compliance visual pass
+- [x] Payments search/filter/stat surfaces use the modern shared radius and bordered surfaces; action targets retain a usable touch height.
+- [x] Receivables/payables ageing cards and refresh action aligned with the modern surface/touch-target system.
+- [x] GST returns tabs and summary metric cards aligned with shared surfaces and minimum touch height.
+- [x] Credit-note summary and record cards use consistent modern surfaces; actions retain minimum touch height.
+- [x] Compliance workspace cards/actions/detail surfaces and approval queue spacing aligned with the shared design system.
+- [x] Audit and Reports page header spacing tightened.
+- [x] No intentional changes to financial calculations, payment allocation/reconciliation, GST filing/evidence, credit-note approval, compliance lifecycle, approval sequencing or audit records.
+- [ ] Verify financial totals, payment matching, GST returns/evidence, credit-note approval, compliance workflows, audit visibility and role variants.
+- [ ] Run finance/compliance regression tests, UI conformance, frontend typecheck/build and exact-head CI.
