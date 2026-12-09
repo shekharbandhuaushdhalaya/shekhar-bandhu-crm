@@ -4,6 +4,8 @@ const Task = require('../../models/Task');
 const Contact = require('../../models/Contact');
 const Lead = require('../../models/Lead');
 const Notification = require('../../models/Notification');
+const Firm = require('../../models/Firm');
+const { resolveTaskOverduePolicy } = require('../../services/taskOverduePolicy');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
@@ -55,6 +57,67 @@ function taskPayload(body, currentUserId, isCreate = false) {
   }
   return payload;
 }
+
+// Firm-owned reminder policy. Only RBAC managers can change the policy for their active firm.
+router.get('/reminder-policy', authorize('task:view'), async (req, res) => {
+  try {
+    if (!req.user?.firmId) return res.status(403).json({ error: 'Firm context is required' });
+    const firm = await Firm.findById(req.user.firmId).select('settings').lean();
+    if (!firm) return res.status(404).json({ error: 'Firm not found' });
+    const policy = resolveTaskOverduePolicy(firm.settings || {});
+    res.json({
+      enabled: policy.enabled,
+      escalationAfterHours: policy.escalationAfterHours,
+      escalationRecipient: policy.escalationRecipient,
+      version: policy.version
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Unable to retrieve reminder policy' });
+  }
+});
+
+router.put('/reminder-policy', authorize('rbac:manage'), idempotency, async (req, res) => {
+  try {
+    if (!req.user?.firmId) return res.status(403).json({ error: 'Firm context is required' });
+    const body = req.body || {};
+    if (Object.keys(body).some(key => !['enabled', 'escalationAfterHours'].includes(key)) ||
+        typeof body.enabled !== 'boolean' ||
+        !Number.isSafeInteger(body.escalationAfterHours) ||
+        body.escalationAfterHours < 24 || body.escalationAfterHours > 720) {
+      return res.status(400).json({
+        error: 'enabled must be boolean and escalationAfterHours must be an integer from 24 to 720'
+      });
+    }
+    const firm = await Firm.findById(req.user.firmId);
+    if (!firm) return res.status(404).json({ error: 'Firm not found' });
+    const settings = firm.settings && typeof firm.settings === 'object' ? { ...firm.settings } : {};
+    const current = settings.taskOverduePolicy && typeof settings.taskOverduePolicy === 'object'
+      ? settings.taskOverduePolicy : {};
+    settings.taskOverduePolicy = {
+      enabled: body.enabled,
+      escalationAfterHours: body.escalationAfterHours,
+      revision: (Number.isSafeInteger(current.revision) && current.revision > 0 ? current.revision : 0) + 1
+    };
+    firm.settings = settings;
+    firm.markModified('settings');
+    await firm.save();
+    const policy = resolveTaskOverduePolicy(settings);
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      action: 'UPDATE_TASK_REMINDER_POLICY',
+      description: `Updated task reminder policy (enabled: ${policy.enabled}, escalation: ${policy.escalationAfterHours} hours)`,
+      req
+    });
+    res.json({
+      enabled: policy.enabled,
+      escalationAfterHours: policy.escalationAfterHours,
+      escalationRecipient: policy.escalationRecipient,
+      version: policy.version
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Unable to update reminder policy' });
+  }
+});
 
 // GET /api/tasks — bounded task list with legacy filters and lead/contact context.
 router.get('/', authorize('task:view'), async (req, res) => {
