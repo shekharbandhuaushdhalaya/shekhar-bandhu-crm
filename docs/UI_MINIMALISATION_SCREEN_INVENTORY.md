@@ -153,3 +153,12 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - The read-only historical stock movement archive now retains its table when a refresh fails and displays retry feedback; its empty state is suppressed during a failed request.
 - Dispatch lifecycle/status updates, challan eligibility, shipment details and the read-only nature of the movement archive were not intentionally changed.
 - Dispatch and archive regression tests, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
+
+
+## Incoming QC — list and pagination recovery
+
+- Incoming QC initial-load failures now use shared retry feedback instead of an unstructured inline error.
+- Quarantine-lot and eligible raw-material-entry pagination failures have separate persistent error states and section-level retry actions.
+- Existing loaded records remain visible after pagination failures; successful page loads clear only the corresponding error.
+- Empty states are suppressed when the initial list request failed. QC specification authoring/approval, inspection recording, independent disposition, quarantine eligibility and permission checks were not intentionally changed.
+- Incoming QC regression coverage, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
