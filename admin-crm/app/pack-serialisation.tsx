@@ -163,7 +163,7 @@ export default function PackSerialisationScreen() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {(data?.items || []).map((item: any) => (
           <View key={item.id} style={{ ...card, width: Platform.OS === 'web' ? '31%' as any : '47%' as any, alignItems: 'center' }}>
-            {safeQrDataUrl(item.qrImageDataUrl) ? <Image source={{ uri: safeQrDataUrl(item.qrImageDataUrl) }} style={{ width: 150, height: 150 }} resizeMode="contain" /> : <Text style={{ color: colors.danger }}>QR unavailable</Text>}
+            {safeQrDataUrl(item.qrImageDataUrl) ? <Image source={{ uri: safeQrDataUrl(item.qrImageDataUrl) }} accessibilityLabel={`QR code for pack serial ${item.serial}, batch ${item.batchNo}`} style={{ width: 150, height: 150 }} resizeMode="contain" /> : <Text style={{ color: colors.danger }}>QR unavailable</Text>}
             <Text style={{ color: colors.text.primary, fontWeight: '800', marginTop: 6 }}>{item.serial}</Text>
             <Text style={{ color: colors.text.secondary, fontSize: 12 }}>Batch {item.batchNo}</Text>
             <Text style={{ color: item.status === 'active' ? colors.success : colors.danger, fontWeight: '700', marginTop: 4 }}>{item.status.toUpperCase()}</Text>
