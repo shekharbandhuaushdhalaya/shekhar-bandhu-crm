@@ -7,7 +7,7 @@ import { AppModal } from '../components/AppModal';
 import { ListToolbar } from '../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { AppText as Text } from '../components/AppText';
-import { EmptyState, StatusPill } from '../components/WorkspacePrimitives';
+import { EmptyState, StatusPill, WorkspaceError } from '../components/WorkspacePrimitives';
 import UnauthorizedScreen from '../components/UnauthorizedScreen';
 import { api } from '../utils/api';
 import { usePermission } from '../utils/permissions';
@@ -84,10 +84,10 @@ export default function PurchaseOrdersScreen() {
       <PageHeader title="Purchase Orders" showTitle subtitle="Read-only procurement search and record details." />
       <ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />
       {items.length === 100 ? <Text style={styles.meta}>Showing the first 100 matching records. Refine the search to narrow the result set.</Text> : null}
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+      {error ? <WorkspaceError message={error} onRetry={refresh} /> : null}
       {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
         <ScrollView contentContainerStyle={styles.list} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
-          {items.length === 0 ? <EmptyState title="No purchase orders found" message={search.trim() ? 'Try another PO number or supplier name.' : 'Purchase orders will appear here when available.'} /> :
+          {!error && items.length === 0 ? <EmptyState title="No purchase orders found" message={search.trim() ? 'Try another PO number or supplier name.' : 'Purchase orders will appear here when available.'} /> :
             items.map(item => (
               <TouchableOpacity key={item._id} style={styles.card} onPress={() => openDetail(item)} accessibilityRole="button" accessibilityLabel={`Open purchase order ${item.poNo}`}>
                 <View style={styles.cardTop}>
