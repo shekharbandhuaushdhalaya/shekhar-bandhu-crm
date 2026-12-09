@@ -613,3 +613,9 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Refreshed public batch and pack verification pages with theme-aware cards, shared typography, spacing and clearer verification status/error surfaces.
 - Preserved token validation, public endpoints, cache behaviour, verification semantics, displayed medicine/batch/manufacturer fields and regulatory disclaimers.
 - Valid/invalid/expired/revoked token regression, privacy checks and QR scan responsive review remain pending.
+
+
+## Modern UI transformation — authentication accessibility (2026-12-09)
+
+- Login password visibility control now has an explicit accessible name and 44px minimum hit area; password-recovery and return-to-login links also use 44px minimum targets.
+- No intentional changes to authentication, MFA, password-reset validation or session behaviour. Focused regression and assistive-technology review remain open.
