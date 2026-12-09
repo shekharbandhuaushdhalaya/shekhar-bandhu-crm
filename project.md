@@ -553,3 +553,11 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Aligned GRN cards/toolbars and Purchase Orders/Requisitions list surfaces with shared modern design tokens.
 - No intentional changes to stock mutations, lot lineage, warehouse filters, transfers, dispatch lifecycle, GRN verification/returns, PO approvals/receipts or requisition approval rules.
 - Verification pending: inventory/procurement workflow regression, role/device review, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## Modern UI transformation — Manufacturing and GMP visual foundation (2026-12-09)
+
+- Standardised manufacturing shared cards, spacing and surfaces; increased primary/outline and batch lifecycle action targets to at least 44px.
+- Standardised manufacturing modal input/select/action minimum heights and MRP plan card/control surfaces.
+- No intentional changes to batch lifecycle, production scheduling, MRP calculations, material consumption, BMR, CoA, QC sign-off, genealogy, QR traceability or GMP controls.
+- Verification pending: manufacturing/QC regression, BMR/CoA print review, UI conformance, frontend typecheck/build and exact-head CI.
