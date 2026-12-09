@@ -6,7 +6,7 @@ Source of route names and role gates: `admin-crm/constants/routes.ts` (`APP_ROUT
 |---|---|---:|---:|---|
 | Approval Centre | `/approval-centre` | Critical | Later, after approval API/role review | Not yet migrated |
 | Sales & Orders | Sales workspace, quotations, orders, sales invoices, returns, sales intelligence | High | High | Orders and quotations: focused retry/empty-state pass; other screens not yet migrated |
-| CRM & Field Operations | Customers, leads, contacts, doctors, medical representatives, MR My Day, campaigns, web queries, Sales CRM, pipeline | Medium | Medium | Customers, Leads, Contacts, Campaigns and Product Queries: focused loading/error/empty-state and action consistency passes; remaining screens not yet migrated |
+| CRM & Field Operations | Customers, leads, contacts, doctors, medical representatives, MR My Day, campaigns, web queries, Sales CRM, pipeline | Medium | Medium | Customers, Leads, Contacts, Medical Representatives, Campaigns and Product Queries: focused loading/error/empty-state and action consistency passes; remaining screens not yet migrated |
 | Inventory Operations | Inventories, products, reconciliation, dispatch, incoming QC, stock movements, manufacturing/BMR | Critical | Later for QC/manufacturing; inventory overview first | Product catalogue: focused empty-state pass; other screens not yet migrated |
 | Procurement | Vendors, requisitions, purchase orders, GRN, purchase invoices | High | Medium | Not yet migrated |
 | Finance & GST | Payments, credit/debit notes, GST returns, receivable ageing | Critical | Later, after finance KPI and permission review | Not yet migrated |
