@@ -332,3 +332,12 @@ The first commit establishes the roadmap and acceptance gates. No UI screen migr
 - Replaced the hand-built primary action inside the shared `ListToolbar` with `WorkspaceButton`. All list screens that use `ListToolbar.primaryAction` now inherit the same button styling, icon spacing, disabled/loading support and accessible button label from the shared primitive.
 - Search, filter rendering, item counts, action callbacks and list data behaviour are unchanged.
 - Together with the Pack Serialisation action migration, this establishes the first cross-screen component standardisation batch. Exact-head typecheck, UI conformance, unit tests and production build are still pending.
+
+
+### UI Minimalisation — second implementation batch (2026-12-09)
+
+- Standardised the shared `EmptyState` call-to-action on `WorkspaceButton`.
+- Standardised both dashboard recovery actions on `WorkspaceButton`; dashboard data loading and retry callbacks are unchanged.
+- Simplified the sidebar by removing the redundant WORKSPACE caption and slightly increasing separation after Dashboard. Canonical navigation groups, role/permission filtering, routes, active state and expand/collapse behaviour are unchanged.
+- Added `docs/UI_MINIMALISATION_SCREEN_INVENTORY.md`, a route-derived inventory with risk and rollout order. It explicitly distinguishes route inventory from screen-by-screen inspection.
+- Updated the acceptance checklist to reflect completed changes and keep visual inspection, cross-device checks and CI/UAT gates open.
