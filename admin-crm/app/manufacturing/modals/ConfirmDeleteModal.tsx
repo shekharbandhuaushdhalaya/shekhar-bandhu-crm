@@ -182,6 +182,4 @@ const styles = StyleSheet.create({
   footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
   btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6, borderWidth: 1 },
   btnDelete: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 },
-  btnCancel: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6, borderWidth: 1 },
-  btnDelete: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 },
 });
