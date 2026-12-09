@@ -481,3 +481,12 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - The historical stock movement archive retains previously loaded rows when a refresh fails and shows retry feedback without presenting an empty result.
 - No intentional changes to dispatch status/lifecycle, challan eligibility, shipment details or archive read-only behaviour.
 - Verification pending: dispatch/archive regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+## UI minimalisation — Incoming QC recovery (2026-12-09)
+
+- Initial incoming-QC list errors now use shared retry feedback.
+- Quarantine-lot and eligible-entry pagination errors are independently visible and retryable without discarding previously loaded records.
+- False empty states are suppressed when the initial load fails.
+- No intentional changes to QC specification approval, inspection results, independent QA disposition, quarantine eligibility or permission checks.
+- Verification pending: incoming-QC regression tests, UI conformance, frontend typecheck/build and exact-head CI.
