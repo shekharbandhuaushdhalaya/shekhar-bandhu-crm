@@ -12,7 +12,7 @@ import { useToast } from '../utils/ToastContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { api, MedicalRepresentative, MrDailyLog, MrVisit, MrAssignment, Doctor, MrExpense, MrDashboardSummary, Product } from '../utils/api';
 import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
-import { WorkspaceTabs, WorkspaceLoading, StatusPill, EmptyState, WorkspaceTransition } from './../components/WorkspacePrimitives';
+import { WorkspaceTabs, WorkspaceLoading, WorkspaceError, StatusPill, EmptyState, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { ResponsiveSelect } from './../components/ResponsiveSelect';
 import { FormField } from './../components/FormField';
@@ -38,6 +38,7 @@ export default function MedicalRepsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const refreshRequestRef = useRef(0);
   const [loading, setLoading] = useState(true);
+  const [mrLoadError, setMrLoadError] = useState('');
 
   // MR Master
   const [mrs, setMrs] = useState<MedicalRepresentative[]>([]);
@@ -249,6 +250,7 @@ export default function MedicalRepsScreen() {
     const requestId = ++mrRequestRef.current;
     setMrPage(1);
     setMrHasMore(true);
+    setMrLoadError('');
     try {
       const response = await api.getMRs(mrSearch, undefined, 1, mrPageSize) as {
         items: MedicalRepresentative[]; page: number; totalPages: number;
@@ -264,7 +266,7 @@ export default function MedicalRepsScreen() {
         setSelectedMrId(prev => prev || defaultMrId);
       }
     } catch (err: any) {
-      if (mountedRef.current && requestId === mrRequestRef.current) showToast(err?.message || 'Unable to load medical representatives', 'error');
+      if (mountedRef.current && requestId === mrRequestRef.current) setMrLoadError(err?.message || 'Unable to load medical representatives');
     } finally {
       if (mountedRef.current && requestId === mrRequestRef.current) setLoading(false);
     }
@@ -1187,6 +1189,9 @@ export default function MedicalRepsScreen() {
           } : undefined}
         />
       </View>
+      {mrLoadError && mrs.length === 0 && !loading ? (
+        <WorkspaceError message={mrLoadError} onRetry={loadMrs} />
+      ) : (
       <FlatList
         data={mrs}
         keyExtractor={(m) => m._id}
@@ -1262,8 +1267,15 @@ export default function MedicalRepsScreen() {
               ) : null}
             </View>
         )}
-        ListEmptyComponent={loading ? <WorkspaceLoading /> : <EmptyState title={<>No Medical Representatives Found</>} message={<>Add your first representative to start tracking visits, targets and field activity.</>} actionLabel="Add Representative" onAction={handleOpenNewMrModal} />}
+        ListHeaderComponent={mrLoadError && mrs.length > 0 ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xs }}>
+            <Text style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{mrLoadError}</Text>
+            <WorkspaceButton label="Retry" variant="secondary" onPress={loadMrs} />
+          </View>
+        ) : null}
+        ListEmptyComponent={loading ? <WorkspaceLoading /> : <EmptyState title={mrSearch.trim() ? "No matching representatives" : "No Medical Representatives Found"} message={mrSearch.trim() ? "Try another search or clear the current query." : "Add your first representative to start tracking visits, targets and field activity."} actionLabel={mrSearch.trim() ? "Clear Search" : perm.can('mr:create') ? "Add Representative" : undefined} onAction={mrSearch.trim() ? () => setMrSearch('') : perm.can('mr:create') ? handleOpenNewMrModal : undefined} />}
       />
+      )}
 
       <AppModal
         visible={transferModal}
