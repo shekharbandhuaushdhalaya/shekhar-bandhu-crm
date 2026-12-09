@@ -34,6 +34,10 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
   const [scorecard, setScorecard] = useState<any>(null);
   const [scorecardLoading, setScorecardLoading] = useState(false);
   const [scorecardError, setScorecardError] = useState('');
+  const [supplierLedger, setSupplierLedger] = useState<any>(null);
+  const [supplierLedgerLoading, setSupplierLedgerLoading] = useState(false);
+  const [supplierLedgerError, setSupplierLedgerError] = useState('');
+  const canViewSupplierLedger = perm.can('payment:view');
 
   useEffect(() => {
     if (!visible || !vendor?._id) return;
@@ -49,6 +53,23 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
     });
     return () => { active = false; };
   }, [visible, vendor?._id]);
+
+  useEffect(() => {
+    if (!visible || !vendor?._id || !canViewSupplierLedger) {
+      setSupplierLedger(null);
+      setSupplierLedgerError('');
+      setSupplierLedgerLoading(false);
+      return;
+    }
+    let active = true;
+    setSupplierLedgerLoading(true);
+    setSupplierLedgerError('');
+    api.requestJson(`/payments/ledger/Vendor/${encodeURIComponent(vendor._id)}?page=1&limit=20`)
+      .then((result: any) => { if (active) setSupplierLedger(result); })
+      .catch(() => { if (active) setSupplierLedgerError('Supplier financial activity could not be loaded.'); })
+      .finally(() => { if (active) setSupplierLedgerLoading(false); });
+    return () => { active = false; };
+  }, [visible, vendor?._id, canViewSupplierLedger]);
 
   if (!vendor) return null;
 
@@ -268,6 +289,35 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
           ) : (
             <Text style={styles.infoLabel}>Supplier performance data is not available.</Text>
           )}
+
+          {canViewSupplierLedger ? (
+            <View style={{ marginTop: 20 }}>
+              <View style={styles.infoSectionHeader}>
+                <Text style={styles.infoSectionTitle}>Recent Financial Activity</Text>
+              </View>
+              {supplierLedgerLoading ? (
+                <ActivityIndicator color={colors.primary} style={{ marginVertical: 12 }} />
+              ) : supplierLedgerError ? (
+                <Text style={styles.infoValue}>{supplierLedgerError}</Text>
+              ) : (supplierLedger?.entries || []).length === 0 ? (
+                <Text style={styles.infoLabel}>No posted supplier ledger activity is available.</Text>
+              ) : (
+                <View style={{ gap: 9, marginTop: 8 }}>
+                  {(supplierLedger.entries || []).slice(0, 10).map((entry: any) => (
+                    <View key={entry.id} style={{ flexDirection: 'row', gap: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.infoValue}>{entry.documentType || 'Ledger entry'} · {entry.documentNo || 'Reference unavailable'}</Text>
+                        <Text style={styles.infoLabel}>{entry.date ? new Date(entry.date).toLocaleDateString('en-IN') : 'Date unavailable'}</Text>
+                      </View>
+                      <Text style={[styles.infoValue, { textAlign: 'right' }]}>
+                        {entry.debit > 0 ? `Debit ₹${Number(entry.debit).toLocaleString('en-IN')}` : `Credit ₹${Number(entry.credit || 0).toLocaleString('en-IN')}`}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          ) : null}
 
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: 16 }}>
             <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
