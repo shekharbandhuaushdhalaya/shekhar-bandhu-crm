@@ -34,7 +34,7 @@ describe('workspace approval summary', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     getRolePermissions.mockResolvedValue([
-      'mr:view', 'vendor:view', 'salesreturn:view', 'payment:view'
+      'mr:approveDoctors', 'vendor:edit', 'manufacturing:qcApprove', 'quality:approve', 'payment:create'
     ]);
     DoctorApprovalRequest.countDocuments.mockResolvedValue(2);
     PurchaseRequisition.countDocuments.mockResolvedValue(3);
@@ -63,7 +63,7 @@ describe('workspace approval summary', () => {
   });
 
   test('does not query queues outside the caller permissions', async () => {
-    getRolePermissions.mockResolvedValue(['salesreturn:view']);
+    getRolePermissions.mockResolvedValue(['quality:approve']);
     const response = await request(app).get('/api/workspace/approval-summary');
 
     expect(response.status).toBe(200);
