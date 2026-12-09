@@ -56,6 +56,43 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+router.get('/vendor-activity/:vendorId', authorize('vendor:view'), async (req, res) => {
+  try {
+    const { vendorId } = req.params;
+    if (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId)) {
+      return res.status(400).json({ error: 'Invalid vendor identifier' });
+    }
+    const vendorFilter = { vendorId: { $eq: vendorId } };
+    const [purchaseOrders, goodsReceipts, supplierReturns] = await Promise.all([
+      PurchaseOrder.find(vendorFilter).select('_id poNo status orderDate totalAmount createdAt').sort({ orderDate: -1, createdAt: -1 }).limit(20).lean(),
+      GoodsReceivedNote.find(vendorFilter).select('_id grnNo poNo status receivedDate items createdAt').sort({ receivedDate: -1, createdAt: -1 }).limit(20).lean(),
+      SupplierReturn.find(vendorFilter).select('_id returnNo grnNo poNo itemName batchNo qty unit status createdAt dispatchedAt resolvedAt').sort({ createdAt: -1 }).limit(20).lean(),
+    ]);
+    const events = [
+      ...purchaseOrders.map(row => ({
+        id: String(row._id), type: 'Purchase order', date: row.orderDate || row.createdAt,
+        reference: row.poNo || '', detail: row.status || 'Status unavailable',
+        amount: Number.isFinite(Number(row.totalAmount)) ? Number(row.totalAmount) : null
+      })),
+      ...goodsReceipts.map(row => ({
+        id: String(row._id), type: 'Goods receipt', date: row.receivedDate || row.createdAt,
+        reference: row.grnNo || '', detail: `${row.status || 'Status unavailable'} · ${(row.items || []).length} line items`,
+        amount: null
+      })),
+      ...supplierReturns.map(row => ({
+        id: String(row._id), type: 'Supplier return', date: row.resolvedAt || row.dispatchedAt || row.createdAt,
+        reference: row.returnNo || '', detail: `${row.status || 'Status unavailable'} · ${row.itemName || 'Item'} · Batch ${row.batchNo || 'unavailable'} · Qty ${Number(row.qty || 0)} ${row.unit || ''}`.trim(),
+        amount: null
+      }))
+    ].filter(event => event.date && Number.isFinite(new Date(event.date).getTime()))
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .slice(0, 40);
+    return res.json({ events, counts: { purchaseOrders: purchaseOrders.length, goodsReceipts: goodsReceipts.length, supplierReturns: supplierReturns.length } });
+  } catch (error) {
+    return res.status(500).json({ error: 'Unable to load supplier activity history' });
+  }
+});
+
 router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchema), idempotency, async (req, res) => {
   try {
     const { vendorId, vendorName, items, notes, requisitionId } = req.body;
