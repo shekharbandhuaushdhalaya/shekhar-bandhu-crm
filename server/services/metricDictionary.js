@@ -45,7 +45,7 @@ const METRIC_DEFINITIONS = Object.freeze([
       'Product.stockLevel is compared as boxes; physical stock-ledger unit validation remains a staging gate.',
       'Recommendation is advisory and does not create a purchase order or stock reservation.'
     ]
-  })
+  }),
   Object.freeze({
     id: 'inr_sales_month_to_date_change_pct',
     label: 'INR finalized sales amount change',
