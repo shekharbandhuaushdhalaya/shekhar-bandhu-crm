@@ -599,3 +599,10 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Shared manufacturing styles now wrap section/action rows, use a modern bordered consumed-material surface and enforce 44px minimum targets for void/delete/remove/add-row actions.
 - Raw Materials Ledger and Delete actions now use 44px minimum touch targets.
 - No intentional changes to production, raw-material, QC/QA, BMR, QR, batch lifecycle or traceability logic. Dedicated regulated-workflow regression and quality-owner review remain required.
+
+
+## Modern UI transformation — manufacturing production/material controls (2026-12-09)
+
+- Enlarged production batch trace, stage completion/skip/fail, expansion, document and lifecycle action hit areas; enlarged raw-material filter, search-clear, edit, ledger and delete controls.
+- Manufacturing section/action rows wrap on narrow layouts.
+- No intentional changes to callbacks, production stages, batch lifecycle, material eligibility/consumption, QC sign-off or independent QA release. Focused workflow regression and quality-owner acceptance remain pending.
