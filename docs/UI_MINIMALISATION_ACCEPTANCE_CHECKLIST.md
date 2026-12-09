@@ -191,3 +191,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Failed list requests suppress the misleading empty state and retain retry feedback.
 - [x] Creation, submission, approval/rejection and supplier quotation review rules were not intentionally changed.
 - [ ] Run requisition regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Manufacturing workspace — 2026-12-09
+- [x] Dataset load errors are independently tracked and retryable within the active manufacturing tab.
+- [x] Batch and raw-material pagination failures remain visible with retry actions and preserve loaded rows.
+- [x] Successful dataset reloads clear their own error without invalidating unrelated datasets.
+- [x] No intentional changes to BMR, batch lifecycle, production planning, QC sign-off, CoA, traceability, stock consumption or GMP controls.
+- [ ] Run manufacturing regression tests, UI conformance, frontend typecheck/build and exact-head CI.
