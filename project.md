@@ -173,3 +173,8 @@ Background MR GPS collection now validates coordinate/speed/accuracy inputs, acc
 ## Phase 1 — bounded bank reconciliation scan (2026-12-08)
 
 The bank reconciliation suggestion endpoint now reads at most 2,000 unmatched/flagged bank lines and 2,000 active ledger payments per request, with deterministic ordering and a one-record lookahead. If either source exceeds the cap, the response sets complete=false, identifies which source has more rows and warns that the results are partial. Suggestions remain read-only and do not post or confirm ledger matches. This protects the finance review endpoint from unbounded collection scans and prevents a capped result from being presented as a complete reconciliation. Pagination/date-window workflow and production-scale query-plan validation remain follow-ups.
+
+
+## Phase 2 progress — 2026-12-09
+
+Customer 360's recent activity timeline now includes the linked sales order → posted challan → invoice → dispatch chain, alongside read-only posted ledger entries (including payments and credit notes) and sales returns. The backend order enrichment now selects the date/amount fields required for an accurate timeline, and a focused regression test covers the linked source records. The Approval Centre's read-only summary endpoint currently exposes five permission-scoped queue counts. Phase 2 remains in progress: supplier/MR/inventory timelines, broader queue counts where action scope is safely modelled, and role-specific responsive/mobile UAT are outstanding.
