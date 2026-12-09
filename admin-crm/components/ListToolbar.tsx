@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppTextInput as TextInput } from './AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
+import { WorkspaceButton } from './WorkspaceButton';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { Radius, Spacing, Typography, LightColors } from '../constants/theme';
 
@@ -70,13 +71,7 @@ export function ListToolbar({
         ) : null}
 
         {renderActions ? renderActions() : primaryAction ? (
-          <TouchableOpacity
-            style={[styles.primaryActionBtn, { backgroundColor: colors.primary }]}
-            onPress={primaryAction.onPress}
-          >
-            {primaryAction.icon && <Ionicons name={primaryAction.icon} size={14} color="#fff" />}
-            <Text style={styles.primaryActionText}>{primaryAction.label}</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label={primaryAction.label} icon={primaryAction.icon} onPress={primaryAction.onPress} />
         ) : null}
       </View>
     </View>
@@ -121,19 +116,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   clearBtn: { padding: 4 },
   filters: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   toolbarSpacer: { flexGrow: 1 },
-  primaryActionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    minHeight: 36,
-    borderRadius: Radius.sm,
-  },
-  primaryActionText: {
-    ...Typography.bodySm,
-    color: '#fff',
-    fontWeight: '700',
-  },
   countText: {
     ...Typography.caption,
     color: colors.text.secondary,
