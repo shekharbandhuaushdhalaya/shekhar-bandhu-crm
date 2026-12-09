@@ -44,17 +44,20 @@ async function sendDailyDigestForCurrentFirm(firmId) {
 async function sendDoctorGreetingsForCurrentFirm() {
   const Doctor = require('../models/Doctor');
   const Notification = require('../models/Notification');
+  const DoctorGreetingDelivery = require('../models/DoctorGreetingDelivery');
   const { sendMultiChannelNotification } = require('../services/smsFallbackService');
 
   const today = new Date();
   const targetMonth = today.getMonth() + 1;
   const targetDay = today.getDate();
+  const eventYear = today.getFullYear();
   const doctors = await Doctor.find({
     $or: [{ birthday: { $ne: null } }, { anniversary: { $ne: null } }]
   }).populate('assignedMrId', 'name phone').lean();
 
   const greetings = [];
   const failures = [];
+  let skippedCount = 0;
 
   for (const doc of doctors) {
     if (!doc.phone) continue;
@@ -79,18 +82,84 @@ async function sendDoctorGreetingsForCurrentFirm() {
       const eventDate = new Date(event.date);
       if (Number.isNaN(eventDate.getTime()) || eventDate.getMonth() + 1 !== targetMonth || eventDate.getDate() !== targetDay) continue;
 
+      let claim;
       try {
+        const claimTime = new Date();
+        try {
+          claim = await DoctorGreetingDelivery.findOneAndUpdate(
+            {
+              doctorId: doc._id,
+              eventType: event.type,
+              eventYear,
+              status: { $ne: 'sent' },
+              $or: [
+                { status: { $ne: 'sending' } },
+                { leaseExpiresAt: null },
+                { leaseExpiresAt: { $lte: claimTime } }
+              ]
+            },
+            {
+              $set: {
+                status: 'sending',
+                leaseExpiresAt: new Date(claimTime.getTime() + 5 * 60 * 1000),
+                lastError: ''
+              },
+              $inc: { attempts: 1 }
+            },
+            { new: true, upsert: true, setDefaultsOnInsert: true }
+          );
+        } catch (claimError) {
+          if (claimError.code !== 11000) throw claimError;
+          // Another worker owns an active lease, or this year's greeting was
+          // already sent. The unique tenant/event key makes this race safe.
+          claim = null;
+        }
+
+        if (!claim) {
+          skippedCount += 1;
+          continue;
+        }
+
         const delivery = await sendMultiChannelNotification(doc.phone, event.message);
         if (!delivery || delivery.success !== true) {
           throw new Error(delivery?.reason || delivery?.error || 'Greeting provider did not confirm delivery');
         }
-        await Notification.create({
-          title: event.title,
-          message: event.message,
-          type: 'info'
-        });
+
+        await DoctorGreetingDelivery.updateOne(
+          { _id: claim._id, status: 'sending' },
+          {
+            $set: {
+              status: 'sent',
+              sentAt: new Date(),
+              channel: delivery.channel || null,
+              leaseExpiresAt: null,
+              lastError: ''
+            }
+          }
+        );
         greetings.push({ doctorId: doc._id, type: event.type, status: 'sent', channel: delivery.channel || null });
+
+        // The durable delivery record is authoritative. Notification creation
+        // is an in-app audit convenience and must not trigger a second greeting
+        // if that secondary write fails after the provider has confirmed send.
+        try {
+          await Notification.create({ title: event.title, message: event.message, type: 'info' });
+        } catch (notificationError) {
+          console.error('Greeting sent but in-app notification could not be recorded:', notificationError.message);
+        }
       } catch (error) {
+        if (claim?._id) {
+          await DoctorGreetingDelivery.updateOne(
+            { _id: claim._id, status: 'sending' },
+            {
+              $set: {
+                status: 'failed',
+                leaseExpiresAt: null,
+                lastError: String(error.message || 'Greeting delivery failed').slice(0, 500)
+              }
+            }
+          );
+        }
         failures.push({ doctorId: doc._id, type: event.type, error: error.message || 'Greeting delivery failed' });
         console.error(`Failed to send ${event.type.toLowerCase()} greeting for doctor ${String(doc._id)}:`, error.message);
       }
@@ -100,6 +169,7 @@ async function sendDoctorGreetingsForCurrentFirm() {
   return {
     sentCount: greetings.length,
     failedCount: failures.length,
+    skippedCount,
     greetings,
     failures
   };
