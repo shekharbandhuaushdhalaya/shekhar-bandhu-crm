@@ -2,6 +2,7 @@ const Task = require('../models/Task');
 const Notification = require('../models/Notification');
 const Firm = require('../models/Firm');
 const { runWithTenant } = require('./tenantContext');
+const { TASK_OVERDUE_POLICY } = require('../services/taskOverduePolicy');
 
 /**
  * Checks for overdue uncompleted tasks that have an assignee and haven't been notified yet.
@@ -41,7 +42,10 @@ async function checkOverdueTasksForCurrentFirm(io, firmId) {
       // finds the notification by its unique event key and completes this update.
       await Task.updateOne(
         { _id: task._id, overdueNotifiedAt: null },
-        { $set: { overdueNotifiedAt: now } }
+        { $set: {
+          overdueNotifiedAt: now,
+          overdueReminderPolicyVersion: TASK_OVERDUE_POLICY.version
+        } }
       );
 
       if (io && notif) {
@@ -49,6 +53,54 @@ async function checkOverdueTasksForCurrentFirm(io, firmId) {
         if (room) {
           room.emit('notification_updated', notif);
           room.emit('task_updated', { type: 'overdue_alert', id: task._id });
+        }
+      }
+    }
+
+    // Escalate long-overdue tasks to the user who assigned them. This is a
+    // notification-only escalation; it never reassigns or changes task status.
+    const escalationCutoff = new Date(now.getTime() - TASK_OVERDUE_POLICY.escalationAfterHours * 60 * 60 * 1000);
+    const escalationCandidates = await Task.find({
+      completed: false,
+      dueDate: { $lt: escalationCutoff },
+      overdueNotifiedAt: { $ne: null },
+      overdueEscalatedAt: null,
+      assignedTo: { $ne: null },
+      assignedBy: { $ne: null }
+    });
+
+    for (const task of escalationCandidates) {
+      if (TASK_OVERDUE_POLICY.escalationRequiresDifferentRecipient &&
+          String(task.assignedBy) === String(task.assignedTo)) continue;
+
+      const dedupeKey = `task-overdue-escalation:${String(task._id)}`;
+      let notif = null;
+      try {
+        notif = await Notification.create({
+          title: 'Overdue task escalation',
+          message: `Task "${task.title}" has remained overdue for at least ${TASK_OVERDUE_POLICY.escalationAfterHours} hours.`,
+          type: 'alert',
+          userId: task.assignedBy,
+          link: '/tasks',
+          dedupeKey
+        });
+      } catch (createError) {
+        if (createError.code !== 11000) throw createError;
+      }
+
+      await Task.updateOne(
+        { _id: task._id, overdueEscalatedAt: null },
+        { $set: {
+          overdueEscalatedAt: now,
+          overdueEscalationPolicyVersion: TASK_OVERDUE_POLICY.version
+        } }
+      );
+
+      if (io && notif) {
+        const room = firmId ? io.to(`firm:${firmId}`) : null;
+        if (room) {
+          room.emit('notification_updated', notif);
+          room.emit('task_updated', { type: 'overdue_escalated', id: task._id });
         }
       }
     }
