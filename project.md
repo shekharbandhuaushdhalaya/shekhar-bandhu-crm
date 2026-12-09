@@ -306,3 +306,12 @@ See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level stat
 ## Phase 4 increment — audit search permission regression (2026-12-09)
 
 - Added an integration regression using the real authorization middleware to prove that audit search returns 403 for a firm role without `audit:view`, while the existing tenant-isolation tests continue to verify firm boundaries.
+
+
+## UI Minimalisation workstream — 2026-12-09
+
+A separate UI enhancement branch, `project/ui-minimalisation`, has been created from the current `project/production-readiness` head so the visual redesign can proceed independently without changing or merging the Phase 4 branch. This is a stacked development baseline: the UI branch includes the current production-readiness code as its parent; it is not a release to `main`.
+
+The work is governed by `docs/UI_MINIMALISATION_ROADMAP.md` and `docs/UI_MINIMALISATION_ACCEPTANCE_CHECKLIST.md`. The objective is to reduce visual clutter and standardise navigation, dashboards, data workspaces, forms, accessibility and responsive behaviour while preserving every API, workflow, permission boundary, audit rule and manufacturing/quality/finance control.
+
+The first commit establishes the roadmap and acceptance gates. No UI screen migration is yet claimed complete. Next engineering steps are to inventory the shared design-system primitives and conformance findings, then select a low-risk, high-visibility screen batch for actual component migration. Phase 4 remains separately in progress on `project/production-readiness`; this UI branch does not change its acceptance status.
