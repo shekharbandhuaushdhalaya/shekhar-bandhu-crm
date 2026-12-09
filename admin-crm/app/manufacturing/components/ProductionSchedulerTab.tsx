@@ -121,7 +121,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
 
                 {run.status === 'completed' && (
                   <TouchableOpacity
-                    style={[styles.outlineBtn, { marginTop: 12, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12 }]}
+                    style={[styles.outlineBtn, { minHeight: 44, justifyContent: 'center', marginTop: 12, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12 }]}
                     onPress={() => onOpenBMR(run.id)}
                   >
                     <Ionicons name="document-text-outline" size={14} color={colors.primary} />
