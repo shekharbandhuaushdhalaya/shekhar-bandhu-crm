@@ -88,3 +88,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 
 - First-load failures with no campaign records use the shared `WorkspaceError` and existing campaign reload callback; errors after records are loaded remain inline so the current list is preserved.
 - Existing campaign filters, pagination, social promotion feed, publishing, campaign lifecycle actions and permission-gated creation remain unchanged.
+
+
+## Sales CRM — complaints, samples and targets
+
+- Complaints, sample records, sales targets, users and commission report now retain resource-specific load errors instead of showing only transient toasts.
+- When a tab has no records because its initial request failed, it presents the shared `WorkspaceError` with retry; successful resource loads clear only their own error.
+- Existing data is retained when a refresh fails, and complaint/sample lists, pagination, filters, target periods, commission calculations and record actions remain unchanged.
+- This is a focused load-recovery migration; role-specific, responsive, accessibility and exact-head CI verification remain outstanding.
