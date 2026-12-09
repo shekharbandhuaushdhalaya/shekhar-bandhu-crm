@@ -126,3 +126,12 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Approval decisions, duplicate resolution, nomination resubmission and permission gates remain unchanged.
 - [ ] Run doctor workspace regression tests, UI conformance, frontend typecheck/build and exact-head CI.
 - [ ] Verify admin/MR role visibility, responsive layouts and keyboard/screen-reader behaviour.
+
+
+### Medical Representatives — field operations — 2026-12-09
+- [x] Attendance, visits, expenses and portfolio assignments expose persistent resource-specific error and retry states.
+- [x] Failed refreshes retain already loaded field activity and portfolio records.
+- [x] Dashboard and administrator hierarchy initial-load failures provide retry feedback.
+- [x] GPS, visit/sample, expense approval/reversal, transfer audit and hierarchy business rules remain unchanged.
+- [ ] Run MR attendance/visit/expense/portfolio/dashboard/hierarchy regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+- [ ] Verify MR/admin permission variants, responsive layouts and keyboard/screen-reader behaviour.
