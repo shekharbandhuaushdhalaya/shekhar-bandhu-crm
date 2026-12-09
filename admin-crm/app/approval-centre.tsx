@@ -98,12 +98,12 @@ export default function ApprovalCentreScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.lg },
+  content: { padding: Spacing.md, gap: Spacing.md },
   notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 14, borderRadius: Radius.md, backgroundColor: colors.primary + '10', borderWidth: 1, borderColor: colors.primary + '30' },
   noticeText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1, lineHeight: 20 },
   group: { gap: 9 },
   groupTitle: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '800', letterSpacing: 0.7 },
-  queueCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, minHeight: 76 },
+  queueCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, minHeight: 76 },
   queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '12' },
   queueCopy: { flex: 1, gap: 3 },
   countBadge: { minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '12' },
