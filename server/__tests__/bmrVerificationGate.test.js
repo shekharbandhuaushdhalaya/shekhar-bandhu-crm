@@ -12,6 +12,7 @@ jest.mock('../models/RetentionSample');
 jest.mock('../models/MaterialDispensing');
 jest.mock('../models/DeviationCapa');
 jest.mock('../models/InventoryEntry');
+jest.mock('../models/Recall');
 jest.mock('../models/Warehouse');
 jest.mock('../models/Challan');
 jest.mock('../utils/withTransaction', () => ({
@@ -51,6 +52,7 @@ const RetentionSample = require('../models/RetentionSample');
 const MaterialDispensing = require('../models/MaterialDispensing');
 const DeviationCapa = require('../models/DeviationCapa');
 const InventoryEntry = require('../models/InventoryEntry');
+const Recall = require('../models/Recall');
 const Warehouse = require('../models/Warehouse');
 const Challan = require('../models/Challan');
 const Product = require('../models/Product');
@@ -81,6 +83,11 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     DeviationCapa.find.mockReturnValue({
       lean: jest.fn().mockResolvedValue([]),
       session: jest.fn().mockReturnThis()
+    });
+    Recall.findOne.mockReturnValue({
+      select: jest.fn().mockReturnThis(),
+      session: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(null)
     });
   });
 
@@ -706,7 +713,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       save: jest.fn().mockResolvedValue(true)
     });
     const mockVerifiedDispensing = () => {
-      MaterialDispensing.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{
+      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', batchNo: 'BATCH-RELEASE-1', stageIndex: 0, stageName: 'Mixing',
         status: 'verified', dispensedBy: 'material-operator',
         verifiedBy: 'material-reviewer', verifiedAt: new Date(),
@@ -718,6 +725,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       checklist: { equipmentCleaned: true, previousMaterialsRemoved: true, previousLabelsDocumentsRemoved: true, areaVisuallyInspected: true }
     }));
     const mockRetentionSample = () => RetentionSample.find.mockReturnValue({
+      session: jest.fn().mockReturnThis(),
       lean: jest.fn().mockResolvedValue([{
         batchNo: 'BATCH-RELEASE-1',
         productId: 'product-release-1',
@@ -774,8 +782,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     test('blocks the QC analyst from releasing their own batch', async () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockVerifiedDispensing();
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qc-analyst-1').send({});
@@ -788,8 +796,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     test('allows a distinct QA releaser only after complete QC and line-clearance evidence', async () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockVerifiedDispensing();
       mockRetentionSample();
       BatchProduction.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(batch) });
@@ -806,8 +814,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     test('blocks market release while a QC failure Deviation/CAPA remains open', async () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockVerifiedDispensing();
       mockRetentionSample();
       DeviationCapa.find.mockReturnValue({
@@ -828,8 +836,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     test('blocks market release when no current stored retention sample exists', async () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockVerifiedDispensing();
       RetentionSample.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
 
@@ -852,8 +860,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         qtyWasted: 0, batchNo: 'PACK-LOT-1', stageIndex: 0, dispensingNo: 'DSP-1'
       });
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockVerifiedDispensingWithPackaging();
       mockRetentionSample();
 
@@ -869,9 +877,9 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       batch.ingredientsConsumed = [];
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
-      MaterialDispensing.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([]) });
     DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
       expect(res.status).toBe(400);
@@ -884,8 +892,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       batch.ingredientsConsumed[0].qtyConsumed = 11;
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockVerifiedDispensing();
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
@@ -901,8 +909,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       batch.ingredientsConsumed[0].qtyWasted = 1;
       batch.ingredientsConsumed[0].wastageReason = 'Unmatched spillage note';
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockVerifiedDispensing();
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
@@ -916,9 +924,9 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     test('blocks release while material dispensing awaits independent verification', async () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
-      MaterialDispensing.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', status: 'pending_verification', dispensedBy: 'material-operator',
         verifiedBy: null, verifiedAt: null,
         items: [{ rawMaterialEntryId: 'entry-1', rawMaterialId: 'rm-1', qtyDispensed: 10 }]
@@ -936,7 +944,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       batch.qcTests[0].testedByName = '';
       batch.qcTests[0].testedAt = null;
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').send({});
 
@@ -948,11 +956,11 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     test('blocks market release when a verified dispensing record belongs to a different batch', async () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockRetentionSample();
       DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
-      MaterialDispensing.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{
+      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', batchNo: 'ANOTHER-BATCH', stageIndex: 0, stageName: 'Mixing',
         status: 'verified', dispensedBy: 'material-operator',
         verifiedBy: 'material-reviewer', verifiedAt: new Date(),
@@ -971,8 +979,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     test('blocks market release when the same dispensing record identifier is repeated', async () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockRetentionSample();
       DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
       const record = {
@@ -981,7 +989,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         verifiedBy: 'material-reviewer', verifiedAt: new Date(),
         items: [{ rawMaterialEntryId: 'entry-1', rawMaterialId: 'rm-1', lotNo: 'LOT-1', qtyDispensed: 10, qtyWasted: 0 }]
       };
-      MaterialDispensing.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([record, { ...record, _id: 'duplicate-record-id' }]) });
+      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([record, { ...record, _id: 'duplicate-record-id' }]) });
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release')
         .set('x-test-user', 'qa-reviewer-1').send({});
@@ -996,8 +1004,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       batch.ingredientsConsumed.push({ ...batch.ingredientsConsumed[0] });
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockVerifiedDispensing();
       mockRetentionSample();
       DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
@@ -1014,11 +1022,11 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     test('blocks market release when one verified dispensing record repeats the same stock-lot line', async () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
-      ProductQualitySpecification.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue(makeClearances()) });
+      ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
+      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
       mockRetentionSample();
       DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
-      MaterialDispensing.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{
+      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', batchNo: 'BATCH-RELEASE-1', stageIndex: 0, stageName: 'Mixing',
         status: 'verified', dispensedBy: 'material-operator',
         verifiedBy: 'material-reviewer', verifiedAt: new Date(),
