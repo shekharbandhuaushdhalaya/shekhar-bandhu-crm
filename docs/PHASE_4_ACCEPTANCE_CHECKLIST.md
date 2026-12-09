@@ -65,7 +65,7 @@
 - [ ] Add effective periods, recipient scope, escalation ladder, quiet hours and expiry before expanding reminder domains.
 - [ ] Use stable event/policy/recipient idempotency keys to prevent duplicate notifications across retries and overlapping scheduler runs.
 - [ ] Record scheduled, sent, delivered, failed, acknowledged, snoozed and escalated states with actor/provider timestamps.
-- [ ] Enforce firm membership and recipient permissions at both scheduling and delivery time.
+- [x] Re-check active firm membership and the current firm role's `task:view` permission immediately before sending both assignee reminders and assigning-user escalations; recipients without current access are skipped without consuming the event marker, so delivery can be retried if access is restored.
 - [ ] Add bounded retry/backoff, dead-letter visibility and operator recovery for ambiguous provider outcomes.
 - [ ] Require maker-checker approval for policies that affect money, inventory, batch status, credit limits or controlled quality decisions.
 - [ ] Test scheduler overlap, worker restart, provider outage, firm deactivation, recipient role change and duplicate webhook delivery.
@@ -232,3 +232,13 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [x] Keep a client-side 20-record category cap as a defensive limit for legacy endpoints that return arrays rather than paginated payloads.
 - [ ] Validate search fan-out latency, cancellation behavior and query plans against representative large-firm datasets.
 - [ ] Run exact-head Project Quality, CodeQL and Dependency/Secret Security checks for the implementation commit before closing this increment.
+
+
+## Phase 4 increment — reminder recipient authorization at delivery (2026-12-09)
+
+- [x] Overdue-task reminders require an active UserFirm membership for the assignee at delivery time.
+- [x] Escalations independently require an active UserFirm membership for the assigning user at delivery time.
+- [x] Read the current firm-scoped role permission record without the HTTP authorization cache; users whose current role lacks `task:view` receive no task content.
+- [x] Do not set reminder/escalation markers when the intended recipient lacks active membership or permission, allowing safe retry if access is restored.
+- [x] Add regressions for inactive/missing membership, an active role without task permission, and an assigning user whose current role cannot view tasks.
+- [ ] Verify the implementation and regression tests with all CI/security workflows on the final exact Phase 4 head.
