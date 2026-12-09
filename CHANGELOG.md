@@ -1,3 +1,10 @@
+## 2026-12-09 — Phase 2 source navigation and validation
+
+- Added Customer 360 activity links to the selected Sales Workspace order and relevant invoice, challan, dispatch, return and payment workspaces.
+- Added supplier GRN/return links to the associated GRN workspace, with search and status deep-link support.
+- Added regression coverage for supplier source routes and GRN deep-link filters.
+- Validation on `024dcae5b319afa3a5ce3ebab5057101e1cc838b`: backend ESLint/Jest, frontend typecheck/unit tests/web export and CodeQL passed; Gitleaks and frontend npm audit passed. Backend npm audit remains failing on 3 critical and 18 moderate dependency advisories.
+
 ## 2026-12-09 — Phase 2 workspace integration
 
 - Extended Customer 360, supplier, MR and inventory activity histories with read-only source-record timelines.
