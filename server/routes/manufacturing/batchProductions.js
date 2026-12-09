@@ -2494,6 +2494,7 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
     const batchProductId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
     const specificationIsEffective = Boolean(spec && spec.status === 'approved' && spec.approvedBy && spec.approvedAt &&
       String(spec.productId) === String(batchProductId) &&
+      String(spec.specificationVersion || '') === String(batch.qcSpecificationVersion || '') &&
       (!spec.effectiveDate || new Date(spec.effectiveDate) <= new Date()));
     const mandatoryTests = (spec?.tests || []).filter(test => test.mandatory !== false);
     const latestTests = new Map();
@@ -2531,7 +2532,7 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       severity: item.severity, initiatedAt: item.createdAt || null
     }));
     const blockers = [];
-    if (!batch.bmrApprovedBy || !batch.bmrApprovedAt) blockers.push('PRE_EXECUTION_BMR_APPROVAL_MISSING');
+    if (!batch.bmrApprovedBy || !batch.bmrApprovedByName || !batch.bmrApprovedAt) blockers.push('PRE_EXECUTION_BMR_APPROVAL_MISSING');
     if (batch.status !== 'completed') blockers.push('PRODUCTION_NOT_COMPLETED');
     if (!specificationIsEffective) blockers.push('APPROVED_PRODUCT_SPECIFICATION_MISSING');
     if (mandatoryTests.length === 0) blockers.push('MANDATORY_QC_SPECIFICATION_TESTS_MISSING');
@@ -2568,10 +2569,10 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
         mfgDate: batch.mfgDate || null, expiryDate: batch.expiryDate || null
       },
       lifecycle: {
-        bmr: { approved: Boolean(batch.bmrApprovedBy && batch.bmrApprovedAt), approvedBy: batch.bmrApprovedBy || null, approvedAt: batch.bmrApprovedAt || null },
+        bmr: { approved: Boolean(batch.bmrApprovedBy && batch.bmrApprovedByName && batch.bmrApprovedAt), approvedBy: batch.bmrApprovedBy || null, approvedAt: batch.bmrApprovedAt || null },
         production: { totalStages: stages.length, completedStages, skippedStages, pendingStages, failedStages, qcStageStatus: qcStage?.status || 'not_recorded' },
         qc: { status: batch.qcStatus || 'pending', specificationVersion: batch.qcSpecificationVersion || '', mandatoryTestCount: mandatoryTests.length, missingTests, failedTestCount: failedTests },
-        qa: { approved: Boolean(batch.qcApprovedByUser && batch.qcApprovedAt), approvedBy: batch.qcApprovedByName || '', approvedAt: batch.qcApprovedAt || null },
+        qa: { approved: Boolean(batch.qcApprovedByUser && batch.qcApprovedAt && batch.qcPassedByUser && String(batch.qcApprovedByUser) !== String(batch.qcPassedByUser)), approvedBy: batch.qcApprovedByName || '', approvedAt: batch.qcApprovedAt || null },
         marketRelease: { released: Boolean(batch.releasedBy && batch.releasedAt), releasedBy: batch.releasedByName || '', releasedAt: batch.releasedAt || null },
         qr: { issued: Boolean(batch.batchVerification?.issuedAt), issuedAt: batch.batchVerification?.issuedAt || null, revoked: Boolean(batch.batchVerification?.revokedAt), revokedAt: batch.batchVerification?.revokedAt || null }
       },
