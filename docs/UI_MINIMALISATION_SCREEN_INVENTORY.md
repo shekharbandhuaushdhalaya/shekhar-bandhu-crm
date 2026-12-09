@@ -179,3 +179,12 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Failed list requests suppress the no-requisitions empty state; the existing retry feedback remains available.
 - Requisition creation, submission, approval/rejection, supplier quotation comparison and independent-review rules were not intentionally changed.
 - Requisition regression tests, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
+
+
+## Manufacturing workspace — dataset and pagination recovery
+
+- Manufacturing tab datasets now retain independent persistent load errors with retry actions scoped to the active tab; transient toasts no longer serve as the only feedback for failed dataset loads.
+- Batch and raw-material pagination failures now remain visible with section-level retry actions; successfully loaded rows are retained.
+- Successful dataset reloads clear the corresponding error. Failed datasets are made retryable without invalidating unrelated loaded datasets.
+- No intentional changes to BMR generation, batch lifecycle, production planning, QC sign-off, CoA, traceability, stock consumption or GMP controls.
+- Manufacturing regression tests, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
