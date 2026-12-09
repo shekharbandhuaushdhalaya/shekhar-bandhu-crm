@@ -516,3 +516,23 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Successful dataset reloads clear the corresponding error; unrelated dataset state is preserved.
 - No intentional changes to BMR generation, batch lifecycle, production planning, QC sign-off, CoA, traceability, stock consumption or GMP controls.
 - Verification pending: manufacturing regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+---
+
+## Modern UI transformation programme — 2026-12-09
+
+User-approved scope: all CRM modules. Visual direction: modern enterprise SaaS. Work proceeds in large sequential batches on `project/ui-minimalisation`, with no merge to the production-readiness branch or main without explicit approval.
+
+### Batch 1 — Foundation and global shell
+- Updated shared light/dark theme palettes to neutral slate surfaces with a restrained terracotta brand accent; semantic status colours retained.
+- Standardised shared radius tokens and tightened sidebar spacing without changing route coverage or permission filtering.
+- Reduced shared page-header and list-toolbar spacing and aligned workspace navigation/shared surfaces to the new design language.
+
+### Batch 2 — Dashboard and overview
+- Expanded the responsive desktop dashboard canvas and reduced excess vertical spacing.
+- Contained quick actions in a consistent surface and standardised analytics chart cards.
+- No intentional changes to dashboard data sources, financial calculations, date ranges, KPI values, role visibility, drilldowns or refresh behaviour.
+
+### Remaining work
+CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, administration/support and cross-module accessibility/responsive/performance regression remain. Theme/device visual review, UI conformance, frontend typecheck/build, relevant tests and exact-head CI have not yet been verified for these batches.
