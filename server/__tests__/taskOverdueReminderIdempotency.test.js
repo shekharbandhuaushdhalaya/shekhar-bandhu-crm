@@ -66,4 +66,37 @@ describe('overdue task reminder idempotency', () => {
 
     expect(await Notification.countDocuments({ firmId: firm._id })).toBe(0);
   });
+
+  test('escalates a task after 72 hours to its assigning user exactly once', async () => {
+    const firm = await Firm.create({ name: 'Task Escalation Firm' });
+    const assignee = new mongoose.Types.ObjectId();
+    const assigner = new mongoose.Types.ObjectId();
+    const task = await Task.create({
+      firmId: firm._id,
+      title: 'Urgent distributor follow-up',
+      dueDate: new Date(Date.now() - 96 * 60 * 60 * 1000),
+      completed: false,
+      assignedTo: assignee,
+      assignedBy: assigner
+    });
+
+    await Promise.all([
+      checkOverdueTasks(),
+      checkOverdueTasks()
+    ]);
+
+    const reminders = await Notification.find({ firmId: firm._id, dedupeKey: { $in: [
+      `task-overdue:${String(task._id)}`,
+      `task-overdue-escalation:${String(task._id)}`
+    ] } }).lean();
+    const refreshedTask = await Task.findById(task._id).lean();
+
+    expect(reminders).toHaveLength(2);
+    expect(reminders.find(item => item.dedupeKey.startsWith('task-overdue-escalation:')).userId.toString())
+      .toBe(assigner.toString());
+    expect(refreshedTask.overdueEscalatedAt).toBeInstanceOf(Date);
+    expect(refreshedTask.overdueReminderPolicyVersion).toBe('1.0.0');
+    expect(refreshedTask.overdueEscalationPolicyVersion).toBe('1.0.0');
+  });
+
 });
