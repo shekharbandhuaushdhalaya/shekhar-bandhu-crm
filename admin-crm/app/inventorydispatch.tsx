@@ -24,7 +24,7 @@ export default function InventoryDispatchScreen() {
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
   const { showToast } = useToast();
-  const params = useLocalSearchParams<{ viewDispatchId?: string }>();
+  const params = useLocalSearchParams<{ search?: string; viewDispatchId?: string }>();
 
   const [refreshing, setRefreshing] = useState(false);
   const refreshRequestRef = useRef(0);
@@ -74,20 +74,10 @@ export default function InventoryDispatchScreen() {
   const [statusVal, setStatusVal] = useState<Dispatch['status']>('dispatched');
 
   const loadRequestRef = useRef(0);
-  const viewDispatchRequestRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const dispatchId = String(params.viewDispatchId || '');
-    if (!dispatchId || viewDispatchRequestRef.current === dispatchId) return;
-    viewDispatchRequestRef.current = dispatchId;
-    let active = true;
-    api.requestJson<Dispatch>(`/dispatches/${encodeURIComponent(dispatchId)}`).then(dispatch => {
-      if (active && dispatch?._id) setDispatches(current => [dispatch, ...current.filter(row => String(row._id) !== dispatchId)]);
-    }).catch(() => {
-      if (active) showToast('The linked dispatch could not be loaded. Check your access or refresh the workspace.', 'warning');
-    });
-    return () => { active = false; };
-  }, [params.viewDispatchId, showToast]);
+    if (params.search && params.search !== dispSearch) setDispSearch(params.search);
+  }, [params.search]);
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     setLoadError('');
