@@ -1,3 +1,9 @@
+## 2026-12-09 — Supplier financial timeline
+
+- Added a permission-aware recent supplier-ledger activity section to vendor details using the existing read-only Vendor ledger API.
+- Preserved server-side firm scoping and cash-access filtering; no financial records are created or changed.
+- Added explicit loading, empty and error states.
+
 ## 2026-12-09 — Phase 2 Customer 360 fulfillment timeline
 
 - Extended Customer 360 activity history with linked sales challans, invoices and dispatches from the existing read-only order enrichment response.
