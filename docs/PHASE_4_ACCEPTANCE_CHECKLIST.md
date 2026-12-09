@@ -71,3 +71,16 @@
 - Reminder/escalation policies are versioned, permission-safe, idempotent, observable and recoverable.
 - Cross-firm, role, failure, retry and concurrency regression suites pass.
 - Required CI/security workflows pass on the exact phase commit and business owners accept the operational rehearsal.
+
+
+## Phase 4 increment — permission-scoped manufacturing batch search
+
+- [x] Global Search includes batch-number matches only when the signed-in user has `manufacturing:view`.
+- [x] Batch search accepts a bounded 1–80 character query and escapes regular-expression metacharacters before matching.
+- [x] Existing authenticated route authorization, firm scoping, status filtering and pagination remain in force; total counts use the same filtered query.
+- [x] Search results deep-link to the BMR Production Runs tab, which reloads the matching server-side page and retains the search during pagination.
+- [ ] Add route-level regression tests for regex literals, invalid/oversized queries, pagination totals and cross-firm isolation.
+- [ ] Run Project Quality, CodeQL and Dependency/Secret Security on this feature head before accepting the increment.
+- [ ] Extend search to approval, procurement and dispatch sources only after confirming each source's permission and tenant boundaries.
+
+This is a read-only discovery feature; existing destination-screen controls remain authoritative.
