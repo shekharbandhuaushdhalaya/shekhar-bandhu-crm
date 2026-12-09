@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
-import { StatusPill, EmptyState } from '../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceError } from '../components/WorkspacePrimitives';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
@@ -125,7 +125,7 @@ export default function PurchaseRequisitionsScreen() {
       {STATUSES.map(option => <Pressable key={option.value} onPress={() => { setStatus(option.value); setPage(1); }} style={[styles.chip, status === option.value && styles.chipActive]}><Text style={[styles.chipText, status === option.value && styles.chipTextActive]}>{option.label}</Text></Pressable>)}
     </ScrollView>
     <Text style={styles.count}>{items.length} requisition{items.length === 1 ? '' : 's'} shown</Text>
-    {error ? <Text style={styles.error}>{error}</Text> : null}
+    {error && items.length === 0 && !loading ? <WorkspaceError message={error} onRetry={() => load(true)} /> : error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
     {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> :
       <InfiniteScrollList
         data={items}
