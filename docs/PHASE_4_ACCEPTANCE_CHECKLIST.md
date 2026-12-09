@@ -1,7 +1,7 @@
 # Phase 4 — Intelligence and Automation Acceptance Checklist
 
 **Working branch:** `project/production-readiness`  
-**Status:** In progress — completed-month box forecasting and rolling-origin backtesting, seven governed metric definitions, permission-scoped search for batches/GRNs/dispatches/returns/purchase orders/audit events, governed AI analytics and idempotent overdue-task reminder/escalation are implemented. Remaining work is reconciled returns/collections/receivables/valuation/QC/released-stock KPIs, approval-record search pending a canonical source API, configurable policy ownership and reminder domains, cross-firm/role integration coverage, exact-head CI and operational owner acceptance.  
+**Status:** In progress — completed-month box forecasting and rolling-origin backtesting, seven governed metric definitions, permission-scoped search for batches/GRNs/dispatches/returns/purchase orders/audit events, governed AI analytics and idempotent overdue-task reminder/escalation are implemented. Remaining work is reconciled returns/collections/receivables/valuation/QC/released-stock KPIs, approval-record search pending a canonical source API, configurable policy ownership for overdue-task reminders and additional reminder domains, cross-firm/role integration coverage, exact-head CI and operational owner acceptance.  
 **Purpose:** Make management decisions explainable and automate routine follow-up without creating unauthorised financial, inventory, quality or customer actions.
 
 ## Operating rules
@@ -58,8 +58,10 @@
 - [x] Make the existing overdue-task reminder idempotent across overlapping scheduler runs, with a firm-scoped unique event key and safe recovery when notification creation succeeds but the task marker write is interrupted.
 - [x] Add a versioned default overdue-task policy: immediate assignee reminder and a 72-hour notification-only escalation to the assigning user, with policy version and escalation timestamp stored on the task.
 - [x] Reset reminder/escalation markers when a task is rescheduled, reassigned or reopened; include assignment and due-date generation in the deduplication key.
-- [ ] Add a permission-controlled policy owner/configuration workflow and versioned reminder policies for receivables, pending approvals, expiring batches, calibration and training.
-- [ ] Store policy owner, version, effective period, recipient scope, escalation ladder, quiet hours and expiry.
+- [x] Add a firm-scoped, rbac:manage-controlled overdue-task policy endpoint; only the active firm can configure enablement and a bounded 24–720 hour escalation window, with an incrementing policy revision and audit event. The escalation recipient remains fixed to the assigning user.
+- [ ] Extend versioned reminder policies to receivables, pending approvals, expiring batches, calibration and training.
+- [x] Store firm ownership and policy revision for overdue-task reminder settings; task records retain the exact policy version used.
+- [ ] Add effective periods, recipient scope, escalation ladder, quiet hours and expiry before expanding reminder domains.
 - [ ] Use stable event/policy/recipient idempotency keys to prevent duplicate notifications across retries and overlapping scheduler runs.
 - [ ] Record scheduled, sent, delivered, failed, acknowledged, snoozed and escalated states with actor/provider timestamps.
 - [ ] Enforce firm membership and recipient permissions at both scheduling and delivery time.
@@ -106,7 +108,7 @@ This is a read-only discovery feature; existing destination-screen controls rema
 - [x] Added a versioned metric dictionary API (`analytics:query`) and an expandable glossary in AI Analytics. The dictionary now defines seven governed metrics, including forecast backtest error; it explicitly excludes unsupported profit, cross-currency conversion and automatic replenishment claims.
 - [x] Added firm-scoped unique notification deduplication and retry-safe overdue-task reminder handling; concurrent hourly checker runs create one alert per task.
 - [x] Added regression suites for overdue reminder overlap, completed-task suppression, 72-hour escalation, governed metric metadata, AI query/ask permission checks, currency grouping and unsupported metric rejection.
-- [ ] Add cross-firm/role integration tests for search and reminder delivery, complete PO/approval/audit search, add permission-controlled policy ownership/configuration, expand metric definitions after reconciliation, and backtest forecast error against actuals.
+- [ ] Add broader cross-firm/role integration tests for search and reminder delivery, complete approval search only when a canonical record API exists, expand metric definitions after reconciliation, and backtest forecast error against actuals.
 - [ ] Re-run Project Quality, CodeQL, dependency audit and Gitleaks on the exact final Phase 4 head; complete operational and owner acceptance.
 
 No reminder or forecast action posts money, moves inventory, approves a controlled record, releases a batch or creates a purchase order.
@@ -191,3 +193,13 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [ ] Add representative fixtures for returns/credit-note lifecycle, allocation/reversal, cash permission, unknown purchase-rate basis, QC holds and market release; include firm-isolation and role-gating integration tests before exposing the measures.
 
 **Decision:** keep net sales, collections, unified receivables, inventory valuation and saleable/QC stock measures out of the governed metric dictionary until the above reconciliation and owner sign-off gates pass. Existing payment/credit-note/party reconciliation endpoints are supporting controls, not evidence that these analytics KPIs have already been reconciled.
+
+## Phase 4 increment — firm-scoped overdue-task reminder policy controls (2026-12-09)
+
+- [x] Added a read endpoint for the active firm's effective overdue-task policy.
+- [x] Added an rbac:manage-protected update endpoint that writes only to the authenticated firm's settings; unknown fields and invalid escalation windows are rejected.
+- [x] Added a firm-level enable/disable switch and a bounded escalation window (24–720 hours); escalation remains notification-only and targets the assigning user, never reassigning tasks or changing status.
+- [x] Increment the policy revision on each update, stamp the resolved version onto reminder/escalation task markers, and audit policy changes.
+- [x] Scheduler resolves policy independently inside each firm's tenant context; disabled policy produces no overdue notifications.
+- [x] Added route and scheduler regression coverage for firm-scoped settings, validation, disabled reminders and custom escalation timing.
+- [ ] Additional reminder domains, effective dates, quiet hours, richer delivery/acknowledgement state and maker-checker governance remain open.
