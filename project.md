@@ -213,3 +213,8 @@ Regression coverage for this boundary is in server/__tests__/batchRecallReleaseR
 
 
 - Added Global Search purchase-order results for `vendor:view` users and a dedicated read-only Purchase Orders workspace. The procurement API caps list/search responses, validates exact PO identifiers and returns details under the existing tenant/permission boundary. Audit event search is also permission-gated and deep-links into the audit workspace. A unified approval-record search remains deferred until the Approval Centre has a canonical record-level API.
+
+
+## Phase 4 KPI source-of-truth audit — 2026-12-09
+
+Reviewed the existing payment-allocation, credit/debit-note, party-balance, receivables-ageing and sales-return controls against the underlying models and services. These controls are read-only and useful for reconciliation, but they do not yet justify publishing net-sales-after-returns, currency-specific collections, consolidated receivables, inventory valuation or saleable/QC-stock KPIs. In particular, Payment has no explicit currency field, sales returns are controlled by linked credit notes (so both must not be counted), and inventory valuation requires lot-level rate-basis and stock-ledger reconciliation. The Phase 4 checklist now records the exact inclusion rules and acceptance tests required before these measures can enter the governed metric dictionary. Existing controls are not being misrepresented as completed analytics KPIs.
