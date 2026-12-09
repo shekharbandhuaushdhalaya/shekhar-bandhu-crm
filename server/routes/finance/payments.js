@@ -385,9 +385,6 @@ router.post('/allocate', authorize('payment:create'), validate(schemas.paymentAl
     res.status(status).json({ error: err.message, code: err.code || 'PAYMENT_ALLOCATION_FAILED' });
   }
 });
-
-module.exports = router;
-
 // GET /api/payments/:id — exact, read-only payment drilldown for source-ledger navigation.
 router.get('/:id', authorize('payment:view'), async (req, res) => {
   try {
@@ -405,3 +402,4 @@ router.get('/:id', authorize('payment:view'), async (req, res) => {
   }
 });
 
+module.exports = router;
