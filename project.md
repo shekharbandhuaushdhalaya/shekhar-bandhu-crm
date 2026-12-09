@@ -178,3 +178,8 @@ The bank reconciliation suggestion endpoint now reads at most 2,000 unmatched/fl
 ## Phase 2 progress — 2026-12-09
 
 Customer 360's recent activity timeline now includes the linked sales order → posted challan → invoice → dispatch chain, alongside read-only posted ledger entries (including payments and credit notes) and sales returns. The backend order enrichment now selects the date/amount fields required for an accurate timeline, and a focused regression test covers the linked source records. The Approval Centre's read-only summary endpoint currently exposes five permission-scoped queue counts. Phase 2 remains in progress: supplier/MR/inventory timelines, broader queue counts where action scope is safely modelled, and role-specific responsive/mobile UAT are outstanding.
+
+
+### Phase 2 — supplier financial activity (2026-12-09)
+
+Vendor details now include a recent financial activity timeline backed by the existing read-only supplier party-ledger endpoint. The timeline is hidden without `payment:view`, relies on server-side cash visibility filtering, and has loading, empty and failure states. This provides supplier invoice/payment/credit-note visibility without duplicating or mutating financial records. Supplier PO/GRN/return drilldowns and MR/inventory timelines remain open.
