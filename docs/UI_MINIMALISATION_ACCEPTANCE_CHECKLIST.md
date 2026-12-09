@@ -102,3 +102,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] First-load failures with no campaign data use shared WorkspaceError and retry; errors with existing campaign data remain inline.
 - [x] Existing filters, pagination, social feed, publishing and campaign lifecycle actions are retained.
 - [ ] Verify campaign role permissions, responsive layouts and assistive-technology behaviour; run focused tests and exact-head CI.
+
+
+### Sales CRM — complaints, samples and targets — 2026-12-09
+- [x] Replaced toast-only resource load failures with persistent, resource-specific error state.
+- [x] Empty first-load failures expose shared WorkspaceError retry; successful resource loads clear their own errors.
+- [x] Existing list data is retained on failed refresh; complaint/sample pagination, filters, target and commission business logic are unchanged.
+- [ ] Verify permissions and responsive/accessibility behaviour across the three tabs.
+- [ ] Run focused Sales CRM tests, UI-conformance, frontend typecheck/build and exact-head CI.
