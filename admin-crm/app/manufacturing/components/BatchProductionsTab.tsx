@@ -77,7 +77,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Text style={styles.batchSubNo}>Batch No: {batch.batchNo} {batch.manufacturingUnitName ? `· Unit: ${batch.manufacturingUnitName}` : ''}</Text>
-                  <TouchableOpacity style={{ padding: 2 }} onPress={() => onTraceBatch(batch.batchNo)}>
+                  <TouchableOpacity style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }} onPress={() => onTraceBatch(batch.batchNo)}>
                     <Ionicons name="git-network-outline" size={13} color={colors.primary} />
                   </TouchableOpacity>
                 </View>
@@ -193,7 +193,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                       return (
                         <TouchableOpacity
                           key={sIdx}
-                          style={{ flex: 1, alignItems: 'center', minWidth: 40 }}
+                          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44 }}
                           disabled={!isInProgress}
                           onPress={() => onAdvanceStage(batch._id, sIdx)}
                         >
@@ -238,7 +238,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                   return (
                     <View style={{ marginTop: 10, flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
                       <TouchableOpacity
-                        style={{ flex: 2, minWidth: 140, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, backgroundColor: colors.success }}
+                        style={{ flex: 2, minWidth: 140, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, backgroundColor: colors.success }}
                         onPress={() => onAdvanceStage(batch._id, activeIdx)}
                       >
                         <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
@@ -247,7 +247,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
-                        style={{ flex: 1, minWidth: 70, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 10, borderRadius: 8, backgroundColor: colors.warning + '20', borderWidth: 1, borderColor: colors.warning }}
+                        style={{ flex: 1, minWidth: 70, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 10, borderRadius: 8, backgroundColor: colors.warning + '20', borderWidth: 1, borderColor: colors.warning }}
                         onPress={() => onSkipStage(batch._id, activeIdx)}
                       >
                         <Ionicons name="play-forward-outline" size={14} color={colors.warning} />
@@ -268,7 +268,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
             {/* Collapsible Details Toggle (Consumed Raw Materials & Stage Logs) */}
             <TouchableOpacity
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.border, marginTop: 6 }}
+              style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.border, marginTop: 6 }}
               onPress={() => toggleBatchExpanded(batch._id)}
             >
               <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>
@@ -349,11 +349,11 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     <View style={{ gap: 4, marginTop: 2 }}>
                       {batch.supportingDocuments.map((doc: any, docIdx: number) => (
                         <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 6, borderWidth: 1, borderColor: colors.border }}>
-                          <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the batch document.', 'error'))} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: 8 }}>
+                          <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the batch document.', 'error'))} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: 8 }}>
                             <Ionicons name="document-attach-outline" size={13} color={colors.primary} />
                             <Text style={{ ...Typography.eyebrow, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
                           </TouchableOpacity>
-                          <TouchableOpacity onPress={() => onDeleteBatchDoc(batch._id, doc.url)} style={{ padding: 2 }}>
+                          <TouchableOpacity onPress={() => onDeleteBatchDoc(batch._id, doc.url)} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
                             <Ionicons name="trash-outline" size={12} color={colors.danger} />
                           </TouchableOpacity>
                         </View>
