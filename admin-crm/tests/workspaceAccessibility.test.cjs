@@ -238,4 +238,7 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
   assert.match(route, /EVIDENCE_SNAPSHOT_ONLY/);
   assert.match(route, /does not authorise release/);
   assert.match(modal, /This is a read-only evidence snapshot/);
+  const bmrModal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BMRReportModal.tsx'), 'utf8');
+  assert.match(bmrModal, /generated after independent QC disposition approval/);
+  assert.match(bmrModal, /scans remain NOT_RELEASED/);
 });
