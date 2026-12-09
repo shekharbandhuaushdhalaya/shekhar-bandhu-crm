@@ -3,7 +3,7 @@ import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { StatusPill, EmptyState, WorkspaceTabs } from './../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceTabs, WorkspaceError } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -1295,8 +1295,11 @@ export default function InventoriesScreen() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<'stock' | 'transfers' | 'warehouses' | 'ledger' | 'raw_material_ledger' | 'packing_material_ledger' | 'stock_movements'>('inventory_tab', 'stock');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [deadStockError, setDeadStockError] = useState('');
+  const [transferError, setTransferError] = useState('');
   
-  const [page, setPage] = useListState('inventory_page', 1);
+  const [page, setPage = useListState('inventory_page', 1);
   const [inventoryHasMore, setInventoryHasMore] = useState(false);
   const [inventoryLoadingMore, setInventoryLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -1349,6 +1352,9 @@ export default function InventoriesScreen() {
     setDeadStockLoadingMore(false);
     const requestId = ++loadRequestRef.current;
     setLoading(true);
+    setLoadError('');
+    setDeadStockError('');
+    setTransferError('');
     try {
       // 1. Fetch Warehouses, Products, Vendors, Dead Stock, and Transfers
       const [ws, prods, vends, dead, trs] = await Promise.all([
@@ -1356,24 +1362,28 @@ export default function InventoriesScreen() {
         api.getProducts(),
         api.getVendors(),
         api.getDeadStock(1, 50).catch((err: any) => {
-          showToast(err?.message || 'Unable to load dead-stock report.', 'error');
-          return { items: [], page: 1, totalPages: 1 };
+          if (requestId === loadRequestRef.current) setDeadStockError(err?.message || 'Unable to load dead-stock report.');
+          return null;
         }),
         api.getStockTransfers(1, 50).catch((err: any) => {
-          showToast(err?.message || 'Unable to load stock transfers.', 'error');
-          return { items: [], page: 1, totalPages: 1 };
+          if (requestId === loadRequestRef.current) setTransferError(err?.message || 'Unable to load stock transfers.');
+          return null;
         })
       ]);
       if (requestId !== loadRequestRef.current) return;
       setWarehouses(ws);
       setProducts(prods);
       setVendors(vends);
-      setDeadStockItems(dead.items || []);
-      setDeadStockPage(dead.page || 1);
-      setDeadStockHasMore((dead.page || 1) < (dead.totalPages || 1));
-      setTransfers(trs.items || []);
-      setTransferPage(trs.page || 1);
-      setTransferHasMore((trs.page || 1) < (trs.totalPages || 1));
+      if (dead) {
+        setDeadStockItems(dead.items || []);
+        setDeadStockPage(dead.page || 1);
+        setDeadStockHasMore((dead.page || 1) < (dead.totalPages || 1));
+      }
+      if (trs) {
+        setTransfers(trs.items || []);
+        setTransferPage(trs.page || 1);
+        setTransferHasMore((trs.page || 1) < (trs.totalPages || 1));
+      }
 
       // 2. Fetch inventory based on selected godown and current search.
       if (selectedWarehouseId === 'all') {
@@ -1394,7 +1404,7 @@ export default function InventoriesScreen() {
     } catch (err: any) {
       if (requestId === loadRequestRef.current) {
         console.error('Error fetching inventories details:', err);
-        showToast(err?.message || 'Unable to load inventory. Please retry.', 'error');
+        setLoadError(err?.message || 'Unable to load inventory. Please retry.');
       }
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
@@ -1427,7 +1437,7 @@ export default function InventoriesScreen() {
       }
       setPage(nextPage);
     } catch (err: any) {
-      showToast(err?.message || 'Unable to load more inventory records.', 'error');
+      if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load more inventory records.');
     } finally {
       if (requestId === loadRequestRef.current) setInventoryLoadingMore(false);
     }
@@ -1449,7 +1459,7 @@ export default function InventoriesScreen() {
       setTransferPage(nextPage);
       setTransferHasMore(nextPage < (result.totalPages || nextPage));
     } catch (err: any) {
-      if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more stock transfers.', 'error');
+      if (requestId === loadRequestRef.current) setTransferError(err?.message || 'Unable to load more stock transfers.');
     } finally {
       if (requestId === loadRequestRef.current) setTransferLoadingMore(false);
     }
@@ -1471,7 +1481,7 @@ export default function InventoriesScreen() {
       setDeadStockPage(nextPage);
       setDeadStockHasMore(nextPage < (result.totalPages || nextPage));
     } catch (err: any) {
-      if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more dead-stock records.', 'error');
+      if (requestId === loadRequestRef.current) setDeadStockError(err?.message || 'Unable to load more dead-stock records.');
     } finally {
       if (requestId === loadRequestRef.current) setDeadStockLoadingMore(false);
     }
