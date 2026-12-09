@@ -73,7 +73,7 @@ export const DarkColors = {
 
 export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 
-export const ControlHeight = { input: 40, buttonSm: 36, buttonMd: 40 };
+export const ControlHeight = { input: 44, buttonSm: 40, buttonMd: 44 };
 
 export const Radius = { sm: 8, md: 10, lg: 14, xl: 18 };
 
