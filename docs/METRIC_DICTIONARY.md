@@ -1,6 +1,6 @@
 # Analytics Metric Dictionary
 
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **API:** `GET /api/analytics/metric-definitions`  
 **Permission:** `analytics:query`
 
@@ -24,6 +24,16 @@ This dictionary records the current implemented definitions and their known limi
 - **Unit:** Boxes.
 - **Limitations:** A zero forecast with no sales history is not evidence of guaranteed zero future demand. Product `stockLevel` is compared as boxes, which still requires staging validation against physical stock-ledger semantics. Reorder quantity is advisory only; it does not create a purchase order or stock reservation.
 - **Drilldown:** Reports / inventory planning, subject to `report:view`.
+
+## Demand forecast backtest error
+
+- **Source:** Finalized, non-cancelled sale invoice item lines.
+- **Evaluation:** Rolling-origin evaluation across the three most recently completed UTC months. Each evaluation month uses only the three completed months immediately before it; the evaluation month itself is never included in its forecast.
+- **Calculation:** Each historical forecast is the prior three-month box average rounded up to a whole box. MAE is mean absolute error in boxes. WAPE is total absolute error divided by total actual boxes. MAPE is the mean absolute percentage error for product-months with positive actual demand.
+- **Coverage:** Returns evaluated product-month count and zero-actual product-month count. Zero-actual rows are excluded from MAPE; MAPE is null when no positive actual rows exist. WAPE is null when aggregate actual boxes are zero.
+- **Unit:** Boxes for MAE; percent for WAPE and MAPE.
+- **Limitations:** This is a rolling historical evaluation, not a guarantee of future accuracy. Only products with observed training demand or actual sales are included. Physical stock/box unit semantics still require staging validation.
+- **Drilldown:** AI Analytics demand forecast backtest, subject to `report:view`.
 
 ## Measures deliberately not published as governed KPIs yet
 
