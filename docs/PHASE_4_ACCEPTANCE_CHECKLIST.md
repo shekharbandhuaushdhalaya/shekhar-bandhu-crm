@@ -17,7 +17,8 @@
 
 - [x] Existing Global Search modal inspected: it searches navigation, customers, vendors, products, sales/purchase invoices, payments and MRs through permission-gated module APIs; it protects against stale responses and shows a partial-category warning.
 - [x] Extend Global Search to manufacturing batch numbers, GRNs, dispatches and sales returns through their existing permission-gated, tenant-scoped APIs; deep links open the authoritative destination screens. Sales-return number matching is bounded and regex-escaped.
-- [ ] Extend search coverage to purchase orders, approvals and relevant audit records only after confirming exact destination routes and source permissions.
+- [x] Extend Global Search to audit events for users with `audit:view`; the result deep-links into the audit workspace with the selected event's action/description as the server-side search.
+- [ ] Extend search coverage to purchase orders and approval records only after confirming exact destination routes and source permissions.
 - [ ] Review search fan-out latency, server-side pagination, cancellation, result caps and tenant isolation under large firm datasets.
 - [x] Audited the existing hourly overdue-task checker, six-hour expiry/reorder checker, daily digest scheduler, notification model and job worker; did not create a parallel scheduler.
 - [x] Added a firm-scoped unique notification event key and retry-safe overdue-task reminder creation so overlapping checker runs cannot duplicate the same task alert.
@@ -143,3 +144,12 @@ No reminder or forecast action posts money, moves inventory, approves a controll
 - [x] Persist each selected BOM's ID and a complete recipe snapshot in the planned batch, satisfying the current ProductionPlan schema and preserving the recipe used for planning.
 - [ ] Confirm the MRP/backtest regression tests, backend Jest, frontend build, CodeQL, dependency audits and Gitleaks pass on the exact final branch head.
 - [ ] Validate forecast error interpretation, product box/stock units and MRP ingredient scaling with procurement/manufacturing owners in staging.
+
+
+## Phase 4 increment — permission-gated audit search (2026-12-09)
+
+- [x] Global Search now queries the existing audit-log API only when the caller has `audit:view`; the API's existing permission and firm scope remain authoritative.
+- [x] Audit results show action labels and deep-link to the audit workspace using the event description/action as the search query.
+- [x] Audit workspace accepts the deep-link search parameter and preserves the existing date filters, pagination and server-side search behavior.
+- [ ] Purchase-order search remains open until an exact purchase-order detail destination and permission contract are available; Approval Centre is currently a navigation hub rather than an individual approval-record API.
+- [ ] Add UI/API integration tests for audit search permission isolation, query matching and deep-link behavior.
