@@ -83,6 +83,7 @@ export default function PurchaseOrdersScreen() {
     <View style={styles.screen}>
       <PageHeader title="Purchase Orders" showTitle subtitle="Read-only procurement search and record details." />
       <ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />
+      {items.length === 100 ? <Text style={styles.meta}>Showing the first 100 matching records. Refine the search to narrow the result set.</Text> : null}
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
         <ScrollView contentContainerStyle={styles.list} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
