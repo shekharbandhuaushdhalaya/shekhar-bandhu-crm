@@ -66,7 +66,7 @@ export const createStyles = (colors: typeof LightColors) =>
     modalError: { ...Typography.bodySm, backgroundColor: colors.danger + '10', borderColor: colors.danger + '35', borderWidth: 1, color: colors.danger, fontWeight: '600', padding: 10, marginHorizontal: Spacing.lg, marginTop: Spacing.md, borderRadius: Radius.sm },
     modalForm: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 },
     inputLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
-    input: { ...Typography.bodySm, minHeight: 44, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 13, paddingVertical: 11, color: colors.text.primary, marginBottom: 14, minHeight: 42 },
+    input: { ...Typography.bodySm, minHeight: 44, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 13, paddingVertical: 11, color: colors.text.primary, marginBottom: 14 },
     pickerWrapper: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, backgroundColor: colors.bg.primary, marginBottom: 16, minHeight: 44, justifyContent: 'center' },
     formIngredientsTitle: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginTop: 8, marginBottom: 12 },
     bomIngredientInputRow: { flexDirection: 'row', gap: 10, marginBottom: 10, alignItems: 'center' },
