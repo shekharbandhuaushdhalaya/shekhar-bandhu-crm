@@ -138,3 +138,11 @@ test('workspace tab overflow exposes accessible previous and next controls', () 
   assert.match(source, /onContentSizeChange=\{\(width\) => setContentWidth\(width\)\}/);
   assert.match(source, /scrollRef\.current\?\.scrollTo\(\{ x: nextOffset, animated: true \}\)/);
 });
+
+
+test('supplier GRN workspace accepts bounded deep-link search and status filters', () => {
+  const grn = fs.readFileSync(path.join(__dirname, '../app/grn.tsx'), 'utf8');
+  assert.match(grn, /useLocalSearchParams<{ search\?: string; status\?: string }>/);
+  assert.match(grn, /params\.search !== search/);
+  assert.match(grn, /STATUS_OPTIONS\.some\(option => option\.value === params\.status\)/);
+});
