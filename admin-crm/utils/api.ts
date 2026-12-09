@@ -964,8 +964,8 @@ class ApiClient {
 
 
   // --- Purchase orders ---
-  async getPurchaseOrders(search: string = ''): Promise<any[]> {
-    const query = new URLSearchParams();
+  async getPurchaseOrders(search: string = '', limit: number = 100): Promise<any[]> {
+    const query = new URLSearchParams({ limit: String(limit) });
     if (search.trim()) query.set('search', search.trim());
     return this.requestJson(`/procurement/purchase-orders${query.toString() ? `?${query.toString()}` : ''}`);
   }
