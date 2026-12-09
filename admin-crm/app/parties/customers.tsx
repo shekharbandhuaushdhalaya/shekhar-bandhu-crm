@@ -176,12 +176,18 @@ function CustomerDetailModal({
   const billing = customer.billingAddress || { street: '', city: '', pin: '', state: '' };
   const shipping = customer.shippingAddress || { street: '', city: '', pin: '', state: '' };
   const customerTimeline = [
-    ...customerOrders.map((row: any) => ({ id: `order-${row._id}`, date: row.createdAt, title: 'Sales order', reference: row.orderNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0) })),
+    ...customerOrders.flatMap((row: any) => [
+      { id: `order-${row._id}`, date: row.createdAt, title: 'Sales order', reference: row.orderNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0) },
+      ...(row.challans || []).map((challan: any) => ({ id: `challan-${challan._id}`, date: challan.date || challan.createdAt, title: 'Sale challan', reference: challan.challanNo || String(challan._id || '').slice(-8).toUpperCase(), detail: challan.inventoryPostingStatus || challan.status || 'Status unavailable', amount: Number(challan.totalAmount || 0) })),
+      ...(row.invoices || []).map((invoice: any) => ({ id: `invoice-${invoice._id}`, date: invoice.date || invoice.createdAt, title: 'Sales invoice', reference: invoice.invoiceNo || String(invoice._id || '').slice(-8).toUpperCase(), detail: invoice.isFinalized ? (invoice.status || 'Finalized') : 'Draft', amount: Number(invoice.nettTotal || invoice.amount || 0) })),
+      ...(row.dispatches || []).map((dispatch: any) => ({ id: `dispatch-${dispatch._id}`, date: dispatch.deliveredAt || dispatch.createdAt, title: 'Dispatch', reference: dispatch.dispatchNo || String(dispatch._id || '').slice(-8).toUpperCase(), detail: dispatch.status || 'Status unavailable', amount: 0 })),
+    ]),
     ...(customerLedger?.entries || []).map((row: any) => ({ id: `ledger-${row.id}`, date: row.date, title: row.documentType || 'Ledger entry', reference: row.documentNo || '', detail: row.debit > 0 ? 'Debit' : 'Credit', amount: Number(row.debit || row.credit || 0) })),
     ...customerReturns.map((row: any) => ({ id: `return-${row._id}`, date: row.createdAt, title: 'Sales return', reference: row.returnNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0) })),
   ].filter((event: any) => event.date && Number.isFinite(new Date(event.date).getTime()))
+    .filter((event: any, index: number, events: any[]) => events.findIndex(candidate => candidate.id === event.id) === index)
     .sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 12);
+    .slice(0, 20);
 
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
