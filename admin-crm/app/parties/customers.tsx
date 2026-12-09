@@ -83,6 +83,7 @@ function CustomerDetailModal({
   const [customerReturns, setCustomerReturns] = React.useState<any[]>([]);
   const [loadingCustomer360, setLoadingCustomer360] = React.useState(false);
   const [customer360Error, setCustomer360Error] = React.useState('');
+  const [customer360RefreshKey, setCustomer360RefreshKey] = React.useState(0);
   const customer360Request = React.useRef(0);
 
   React.useEffect(() => {
@@ -146,7 +147,7 @@ function CustomerDetailModal({
       active = false;
       customer360Request.current += 1;
     };
-  }, [visible, customer?._id, canViewCustomerLedger, canViewCustomerReturns]);
+  }, [visible, customer?._id, canViewCustomerLedger, canViewCustomerReturns, customer360RefreshKey]);
 
   const getOrderStatusColor = (status: string) => {
     switch (status) {
@@ -405,7 +406,17 @@ function CustomerDetailModal({
           </View>
 
           {customer360Error ? (
-            <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, marginTop: 12 }}>{customer360Error}</Text>
+            <View style={{ marginTop: 12, gap: 8 }}>
+              <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger }}>{customer360Error}</Text>
+              <TouchableOpacity
+                onPress={() => setCustomer360RefreshKey(value => value + 1)}
+                accessibilityRole="button"
+                accessibilityLabel="Retry loading customer activity"
+                style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
+              >
+                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry customer activity</Text>
+              </TouchableOpacity>
+            </View>
           ) : null}
 
           {canViewCustomerLedger ? (
