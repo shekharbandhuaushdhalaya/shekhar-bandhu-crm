@@ -1,6 +1,7 @@
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useRef, useState } from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -77,6 +78,7 @@ export default function MrMyDay() {
   const recentActivity = [
     ...(day?.visits || []).map((item: any) => ({ id: `visit-${item._id}`, date: item.date, title: 'Doctor / account visit', reference: item.doctorName || item.clinicName || 'Visit', detail: item.status || item.outcome || 'Field visit recorded', kind: 'Visit' })),
     ...(day?.paymentPromises || []).map((item: any) => ({ id: `promise-${item._id}`, date: item.promisedDate || item.createdAt, title: 'Collection commitment', reference: item.customerName || 'Customer', detail: `${money(item.amount)} · ${item.status || 'Pending'}`, kind: 'Commitment' })),
+    ...(day?.postedCollections || []).map((item: any) => ({ id: `collection-${item._id}`, date: item.date, title: 'Posted collection receipt', reference: item.partyName || 'Customer', detail: `${money(item.amount)} · ${item.paymentMethod || 'Payment'} · ${item.referenceNo || 'No reference'}`, kind: 'Collection', route: `/payments?paymentId=${encodeURIComponent(item._id)}` })),
     ...(day?.orders || []).map((item: any) => ({ id: `order-${item._id}`, date: item.createdAt, title: 'Sales order', reference: item.orderNo || String(item._id || '').slice(-8).toUpperCase(), detail: `${item.status || 'Status unavailable'} · ${money(item.totalAmount)}`, kind: 'Order' })),
   ].filter((event: any) => event.date && Number.isFinite(new Date(event.date).getTime()))
     .sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -109,7 +111,7 @@ export default function MrMyDay() {
         <View style={styles.metrics}>
           <MetricTile label="Visits today" value={String(summary.visits || summary.calls || 0)} icon="medkit-outline" tone="info" />
           <MetricTile label="Follow-ups" value={String(summary.followups || summary.followUps || 0)} icon="repeat-outline" tone={Number(summary.followups || summary.followUps || 0) ? 'warning' : 'success'} />
-          <MetricTile label="Collections" value={String(summary.collections || summary.paymentPromises || 0)} icon="wallet-outline" tone="success" />
+          <MetricTile label="Posted collections" value={String(summary.postedCollections || 0)} icon="wallet-outline" tone="success" />
           <MetricTile label="Orders" value={String(summary.pendingOrders || summary.orders || 0)} icon="cart-outline" tone="primary" />
         </View>
 
@@ -128,14 +130,14 @@ export default function MrMyDay() {
 
         <Panel title="Today's field activity" subtitle="Visits, collection commitments and sales orders from their source records. Commitments are not treated as posted payments.">
           {recentActivity.length ? recentActivity.map((event: any) => (
-            <View key={event.id} style={styles.line}>
-              <View style={styles.lineIcon}><Ionicons name={event.kind === 'Visit' ? 'medkit-outline' : event.kind === 'Commitment' ? 'wallet-outline' : 'cart-outline'} size={15} color={colors.text.muted} /></View>
+            <Pressable key={event.id} accessibilityRole={event.route ? 'button' : undefined} accessibilityLabel={event.route ? `Open ${event.title} for ${event.reference}` : undefined} onPress={event.route ? () => router.push(event.route as any) : undefined} style={styles.line}>
+              <View style={styles.lineIcon}><Ionicons name={event.kind === 'Visit' ? 'medkit-outline' : event.kind === 'Commitment' || event.kind === 'Collection' ? 'wallet-outline' : 'cart-outline'} size={15} color={colors.text.muted} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.lineA}>{event.title} · {event.reference}</Text>
                 <Text style={styles.muted}>{event.detail} · {new Date(event.date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</Text>
               </View>
               <StatusPill label={event.kind} tone={event.kind === 'Commitment' ? 'warning' : event.kind === 'Order' ? 'info' : 'success'} />
-            </View>
+            </Pressable>
           )) : <EmptyState icon="time-outline" title="No field activity recorded today" message="Visits, collection commitments and active orders will appear here when available." />}
         </Panel>
 
@@ -143,8 +145,9 @@ export default function MrMyDay() {
           <Panel title="Follow-ups due" subtitle="Conversations that need a response today." style={styles.columnPanel}>
             {(day?.followups || []).length ? (day.followups || []).map((x: any) => <Line key={x._id} a={x.doctorName} b={x.outcome || x.purpose || 'Follow-up due'} icon="repeat-outline" />) : <EmptyState icon="checkmark-circle-outline" title="No follow-ups due" />}
           </Panel>
-          <Panel title="Collections" subtitle="Payment promises and collection commitments." style={styles.columnPanel}>
+          <Panel title="Collection commitments" subtitle="Promises and due follow-ups; these are not posted receipts." style={styles.columnPanel}>
             {(day?.paymentPromises || []).length ? (day.paymentPromises || []).map((x: any) => <Line key={x._id} a={x.customerName} b={`${money(x.amount)} • ${x.status}`} icon="wallet-outline" />) : <EmptyState icon="checkmark-circle-outline" title="No collections due" />}
+            <Text style={styles.muted}>Posted receipts today: {money(summary.totalPostedCollectionAmount || 0)} ({summary.postedCollections || 0} entries)</Text>
           </Panel>
         </View>
 
