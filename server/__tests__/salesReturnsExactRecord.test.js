@@ -42,6 +42,19 @@ describe('sales return exact-record query', () => {
     expect(response.body.items).toHaveLength(1);
   });
 
+  test('searches return numbers literally and rejects oversized search terms', async () => {
+    const response = await request(app).get('/api/sales-returns?search=SR.*&page=1&limit=25');
+    expect(response.status).toBe(200);
+    expect(SalesReturn.find).toHaveBeenCalledWith({
+      returnNo: { $regex: 'SR\\.\\*', $options: 'i' }
+    });
+
+    jest.clearAllMocks();
+    const oversized = await request(app).get('/api/sales-returns?search=' + 'x'.repeat(81) + '&page=1&limit=25');
+    expect(oversized.status).toBe(400);
+    expect(SalesReturn.find).not.toHaveBeenCalled();
+  });
+
   test('rejects malformed return identifiers before querying', async () => {
     const response = await request(app).get('/api/sales-returns?returnId=not-an-object-id&page=1&limit=25');
     expect(response.status).toBe(400);
