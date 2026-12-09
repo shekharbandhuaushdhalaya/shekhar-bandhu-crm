@@ -40,6 +40,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
   const [supplierActivity, setSupplierActivity] = useState<any[]>([]);
   const [supplierActivityLoading, setSupplierActivityLoading] = useState(false);
   const [supplierActivityError, setSupplierActivityError] = useState('');
+  const [supplierActivityRetry, setSupplierActivityRetry] = useState(0);
   const canViewSupplierLedger = perm.can('payment:view');
   const canViewSupplierActivity = perm.can('vendor:view');
 
@@ -90,7 +91,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
       .catch(() => { if (active) setSupplierActivityError('Supplier procurement history could not be loaded.'); })
       .finally(() => { if (active) setSupplierActivityLoading(false); });
     return () => { active = false; };
-  }, [visible, vendor?._id, canViewSupplierActivity]);
+  }, [visible, vendor?._id, canViewSupplierActivity, supplierActivityRetry]);
 
   if (!vendor) return null;
 
@@ -319,7 +320,17 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
               {supplierActivityLoading ? (
                 <ActivityIndicator color={colors.primary} style={{ marginVertical: 12 }} />
               ) : supplierActivityError ? (
-                <Text style={styles.infoValue}>{supplierActivityError}</Text>
+                <View style={{ gap: 8 }}>
+                  <Text style={styles.infoValue}>{supplierActivityError}</Text>
+                  <TouchableOpacity
+                    onPress={() => setSupplierActivityRetry(value => value + 1)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Retry supplier procurement history"
+                    style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
+                  >
+                    <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry procurement history</Text>
+                  </TouchableOpacity>
+                </View>
               ) : supplierActivity.length === 0 ? (
                 <Text style={styles.infoLabel}>No purchase orders, goods receipts or supplier returns are recorded for this vendor.</Text>
               ) : (
