@@ -135,3 +135,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] GPS, visit/sample, expense approval/reversal, transfer audit and hierarchy business rules remain unchanged.
 - [ ] Run MR attendance/visit/expense/portfolio/dashboard/hierarchy regression tests, UI conformance, frontend typecheck/build and exact-head CI.
 - [ ] Verify MR/admin permission variants, responsive layouts and keyboard/screen-reader behaviour.
+
+
+### Procurement and inventory integrity — 2026-12-09
+- [x] Purchase Orders list failures use shared retry UI; a failed request is not shown as an empty result.
+- [x] Inventory reconciliation and recent-movement failures expose shared retry feedback.
+- [x] A failed reconciliation refresh does not misrepresent stale variance data as a successful clean report.
+- [x] No stock repair, ledger mutation, PO status change or procurement business rule was added.
+- [ ] Verify purchase-order detail error/retry, inventory reconciliation tests, UI conformance, frontend typecheck/build and exact-head CI.
