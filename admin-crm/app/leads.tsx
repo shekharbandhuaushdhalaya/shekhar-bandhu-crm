@@ -1,5 +1,5 @@
-import { WorkspaceLoading } from './../components/WorkspacePrimitives';
-import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
+import { EmptyState, WorkspaceError, WorkspaceLoading } from './../components/WorkspacePrimitives';
+import { WorkspaceButton } from './../components/WorkspaceButton';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
@@ -113,7 +113,7 @@ export default function LeadsScreen() {
   return (
     <View style={styles.screen}>
 
-      {loadError ? <View style={{ paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={load}><Text style={{ color: colors.primary, fontWeight: '700', marginTop: 4 }}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError && contacts.length > 0 ? <View style={{ paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, gap: Spacing.xs }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><WorkspaceButton label="Retry" onPress={load} variant="ghost" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} /></View> : null}
       {/* Summary Bar */}
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
@@ -148,7 +148,17 @@ export default function LeadsScreen() {
 
       {/* Horizontal scrollable columns */}
       {loading && contacts.length === 0 ? (
-        <WorkspaceLoading />
+        <WorkspaceLoading title="Loading leads…" message="Fetching the current sales pipeline." />
+      ) : loadError && contacts.length === 0 ? (
+        <WorkspaceError message={loadError} onRetry={load} />
+      ) : contacts.length === 0 ? (
+        <EmptyState
+          icon="people-outline"
+          title={debouncedSearch ? 'No leads match your search' : 'No leads yet'}
+          message={debouncedSearch ? 'Try a different name, company or email.' : 'Add a lead to start building your sales pipeline.'}
+          actionLabel={!debouncedSearch && perm.can('contact:create') ? 'Add first lead' : undefined}
+          onAction={!debouncedSearch && perm.can('contact:create') ? () => setAddVisible(true) : undefined}
+        />
       ) : (
         <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           {STAGES.map(stage => (
