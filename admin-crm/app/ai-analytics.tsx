@@ -20,6 +20,8 @@ export default function AiAnalyticsPage() {
   
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
+  const [metricDictionary, setMetricDictionary] = useState<{ version: string; metrics: any[] } | null>(null);
+  const [showMetricDictionary, setShowMetricDictionary] = useState(false);
   const mountedRef = useRef(false);
   const requestIdRef = useRef(0);
   const [messages, setMessages] = useState<Array<{ sender: 'user' | 'ai'; text: string; data?: any }>>([
@@ -44,6 +46,16 @@ export default function AiAnalyticsPage() {
       }
     };
     loadSettings();
+    const loadMetricDictionary = async () => {
+      try {
+        const result = await api.requestJson<{ version: string; metrics: any[] }>('/analytics/metric-definitions');
+        if (active) setMetricDictionary(result);
+      } catch (err) {
+        // The assistant remains usable if metric metadata is temporarily unavailable.
+        if (active) setMetricDictionary(null);
+      }
+    };
+    loadMetricDictionary();
     return () => {
       active = false;
       mountedRef.current = false;
@@ -110,6 +122,37 @@ export default function AiAnalyticsPage() {
 
   return (
     <View style={styles.container}>
+      {/* Governed definitions keep business terms and assumptions visible beside AI answers. */}
+      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md }}>
+        <TouchableOpacity
+          style={styles.metricDictionaryToggle}
+          onPress={() => setShowMetricDictionary(value => !value)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showMetricDictionary }}
+        >
+          <Ionicons name="book-outline" size={16} color={colors.primary} />
+          <Text style={styles.metricDictionaryToggleText}>
+            {showMetricDictionary ? 'Hide metric definitions' : 'View metric definitions'}
+          </Text>
+          <Ionicons name={showMetricDictionary ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />
+        </TouchableOpacity>
+        {showMetricDictionary && metricDictionary ? (
+          <View style={styles.metricDictionaryCard}>
+            <Text style={styles.metricDictionaryVersion}>Definitions v{metricDictionary.version}</Text>
+            {metricDictionary.metrics.map(metric => (
+              <View key={metric.id} style={styles.metricDefinition}>
+                <Text style={styles.metricDefinitionTitle}>{metric.label}</Text>
+                <Text style={styles.metricDefinitionText}>{metric.calculation}</Text>
+                <Text style={styles.metricDefinitionText}>Unit: {metric.unit}</Text>
+                {(metric.limitations || []).map((limitation: string, index: number) => (
+                  <Text key={index} style={styles.metricDefinitionNote}>• {limitation}</Text>
+                ))}
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </View>
+
       {/* Suggested Quick Prompt Chips */}
       <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, marginBottom: Spacing.xs }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8 }}>
@@ -221,6 +264,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   keySaveBtn: { paddingHorizontal: 16, height: 40, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
   keySaveBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
 
+  metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  metricDictionaryToggleText: { ...Typography.caption, color: colors.primary, fontWeight: '700' },
+  metricDictionaryCard: { marginTop: 8, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: 10 },
+  metricDictionaryVersion: { ...Typography.caption, color: colors.text.muted, fontWeight: '700' },
+  metricDefinition: { paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border, gap: 4 },
+  metricDefinitionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' },
+  metricDefinitionText: { ...Typography.caption, color: colors.text.secondary },
+  metricDefinitionNote: { ...Typography.caption, color: colors.text.muted },
   promptChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   promptChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
