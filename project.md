@@ -283,3 +283,5 @@ See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level stat
 
 - Notification read-state socket updates are now emitted only to the authenticated user's private `user:<id>` room. The event contains only the notification ID and no longer broadcasts to every connected firm member.
 - This narrows realtime metadata exposure; notification API authorization, firm scope and recipient filtering remain the authoritative data boundary. Exact-head backend tests and security workflows are required before validation.
+
+- Added `server/__tests__/notificationSocketPrivacy.test.js` to verify read-state events are delivered only to the authenticated recipient room; exact-head CI validation is pending.
