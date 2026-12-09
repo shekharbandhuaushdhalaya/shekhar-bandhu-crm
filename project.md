@@ -347,3 +347,11 @@ The first commit establishes the roadmap and acceptance gates. No UI screen migr
 
 - Reduced visual weight of shared `MetricTile` cards by moving them to the theme's secondary surface, removing the decorative border and tightening vertical padding. Values, helper text, tone/icon cues, loading skeletons, click targets and drilldown callbacks remain unchanged.
 - This is a shared primitive change, so all adopting workspaces receive the same quieter KPI treatment; visual validation across light/dark themes and narrow screens remains required.
+
+
+### UI Minimalisation — Product Queries batch (2026-12-09)
+
+- Migrated Product Queries status-transition and lead-conversion actions to the shared `WorkspaceButton` variants. Existing action callbacks, conditional visibility and API calls remain unchanged.
+- Replaced blocking error alerts in Product Queries loading, pagination, status update and lead conversion flows with the existing toast provider; success feedback remains a toast.
+- Added accessible labels to the image-preview trigger, close control and full-size image. The full-screen image lightbox remains a raw modal by design; it is not a form/dialog migration.
+- Updated the screen inventory and checklist. Query list loading, pagination, filtering, status counts, record data and conversion behaviour were not otherwise changed.
