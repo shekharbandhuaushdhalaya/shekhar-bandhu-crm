@@ -205,3 +205,17 @@ test('customer and supplier ledger entries navigate to exact payment and credit/
   assert.match(paymentRoute, /router\.get\('\/:id', authorize\('payment:view'\)/);
   assert.match(paymentRoute, /payment\.mode === 'cash' && \(!req\.user \|\| !req\.user\.canAccessCash\)/);
 });
+
+test('MR My Day separates posted receipts from collection promises and links exact receipts', () => {
+  const route = fs.readFileSync(path.join(__dirname, '../../server/routes/crm/mrFieldIntelligence.js'), 'utf8');
+  const screen = fs.readFileSync(path.join(__dirname, '../app/mr-my-day.tsx'), 'utf8');
+  assert.match(route, /MrAssignment\.find/);
+  assert.match(route, /Doctor\.find\(\{_id:\{\$in:assignedDoctorIds\},isActive:true,approvalStatus:'approved'\}\)/);
+  assert.match(route, /Payment\.find\(paymentFilter\)/);
+  assert.match(route, /paymentFilter\.mode='regular'/);
+  assert.match(route, /postedCollections,totalPostedCollectionAmount/);
+  assert.match(screen, /label="Posted collections"/);
+  assert.match(screen, /Posted collection receipt/);
+  assert.match(screen, /\/payments\?paymentId=/);
+  assert.match(screen, /Promises and due follow-ups; these are not posted receipts/);
+});
