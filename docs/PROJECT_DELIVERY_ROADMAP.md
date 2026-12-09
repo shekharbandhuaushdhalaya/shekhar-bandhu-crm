@@ -376,3 +376,8 @@ Exact-head backend Jest, frontend, CodeQL, dependency and secret checks remain r
 ### Phase 4 increment — audit event search (2026-12-09)
 
 Global Search now includes audit events only for users with `audit:view`, using the existing firm-scoped audit API. Selecting an event deep-links to the audit workspace with the event action/description as its search query; the audit screen retains its existing server-side filtering and pagination. Purchase-order search remains deferred until a record-level destination route is available, and Approval Centre currently exposes queues rather than a unified approval-record API.
+
+
+### Phase 4 increment — purchase order search and exact record workspace (2026-12-09)
+
+Global Search now includes purchase orders for users with `vendor:view`. A dedicated read-only Purchase Orders workspace supports PO-number/supplier search and opens the exact selected record. The procurement list endpoint caps responses at 100 records (Global Search requests 20); the exact detail endpoint validates the identifier and retains existing authorization and tenant context. Approval Centre still has queue navigation rather than a canonical approval-record search API, so approval-record search remains deferred pending source/API design.
