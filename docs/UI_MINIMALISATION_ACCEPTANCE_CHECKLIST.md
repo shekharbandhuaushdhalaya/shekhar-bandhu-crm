@@ -143,3 +143,11 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] A failed reconciliation refresh does not misrepresent stale variance data as a successful clean report.
 - [x] No stock repair, ledger mutation, PO status change or procurement business rule was added.
 - [ ] Verify purchase-order detail error/retry, inventory reconciliation tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Goods Received Notes — 2026-12-09
+- [x] Dedicated shared retry UI for GRN list/pagination load failures.
+- [x] Failed list loads do not display a misleading no-GRNs empty state.
+- [x] List-load errors are separate from detail, verification and supplier-return action errors.
+- [x] Existing GRN verification, rejection, supplier-return and COA review logic remains unchanged.
+- [ ] Verify GRN detail retry semantics, workflow regression tests, UI conformance, typecheck/build and exact-head CI.
