@@ -1306,6 +1306,15 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/inventory-entries`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('inventory-entry') }, body: JSON.stringify(data) });
     return res.json();
   }
+  async getRecentStockMovements(filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<{ items: StockLedger[]; total: number; limit: number }> {
+    const params = new URLSearchParams();
+    if (filters.warehouseId) params.set('warehouseId', filters.warehouseId);
+    if (filters.productId) params.set('productId', filters.productId);
+    if (filters.limit) params.set('limit', String(filters.limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/inventory-entries/recent-movements${query}`);
+    return res.json();
+  }
   async getStockLedger(productId: string, warehouseId?: string, packing?: number, vendorId?: string, startDate?: string, endDate?: string): Promise<StockLedger[]> {
     let url = `${API_BASE}/inventory-entries/ledger/${productId}?`;
     const params = new URLSearchParams();
