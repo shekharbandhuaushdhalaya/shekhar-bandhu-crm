@@ -325,3 +325,10 @@ The first commit establishes the roadmap and acceptance gates. No UI screen migr
 - Migrated the Pack Serialisation screen's Back, Generate, Print, Revoke and Previous/Next actions to the shared `WorkspaceButton`. Existing callbacks, request flow, validation, loading and disabled states are retained.
 - The Pack Serialisation screen already used `AppTextInput` within `FormField`; this migration introduces no raw React Native `TextInput` and does not alter QR, batch, QC or revocation business logic.
 - This is the first focused UI migration, not completion of the broader UI programme. The screen inventory, dashboard/navigation review, wider module migrations, accessibility/device checks and exact-head validation remain open.
+
+
+### UI Minimalisation — shared list-toolbar migration (2026-12-09)
+
+- Replaced the hand-built primary action inside the shared `ListToolbar` with `WorkspaceButton`. All list screens that use `ListToolbar.primaryAction` now inherit the same button styling, icon spacing, disabled/loading support and accessible button label from the shared primitive.
+- Search, filter rendering, item counts, action callbacks and list data behaviour are unchanged.
+- Together with the Pack Serialisation action migration, this establishes the first cross-screen component standardisation batch. Exact-head typecheck, UI conformance, unit tests and production build are still pending.
