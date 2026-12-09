@@ -16,6 +16,7 @@ jest.mock('../middleware/authorize', () => ({
 jest.mock('../middleware/idempotency', () => (_req, _res, next) => next());
 
 const toUser = jest.fn();
+const emit = jest.fn();
 
 const Task = require('../models/Task');
 const Notification = require('../models/Notification');
@@ -32,7 +33,7 @@ describe('CRM task and lead follow-up workflow', () => {
   beforeAll(() => {
     app = express();
     app.use(express.json());
-    app.use((req, _res, next) => { req.io = { toUser }; next(); });
+    app.use((req, _res, next) => { req.io = { toUser, emit }; next(); });
     app.use('/api/tasks', router);
   });
 
