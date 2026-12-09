@@ -7,6 +7,7 @@ const MrExpense=require('../../models/MrExpense');
 const Order=require('../../models/Order');
 const PaymentPromise=require('../../models/PaymentPromise');
 const Doctor=require('../../models/Doctor');
+const Customer=require('../../models/Customer');
 const Payment=require('../../models/Payment');
 const FocusProduct=require('../../models/FocusProduct');
 const CompetitorObservation=require('../../models/CompetitorObservation');
@@ -38,7 +39,17 @@ router.get('/:mrId/my-day', authorize('mr:view'), async(req,res)=>{
   const linkedDoctors=assignedDoctorIds.length
    ? await Doctor.find({_id:{$in:assignedDoctorIds},isActive:true,approvalStatus:'approved'}).select('linkedCustomerId').lean()
    : [];
-  const assignedCustomerIds=[...new Set(linkedDoctors.map(d=>d.linkedCustomerId).filter(Boolean).map(String))];
+  const directCustomerIds=assignments
+   .filter(a=>['chemist','stockist','institution','distributor'].includes(a.entityType)&&a.entityId)
+   .map(a=>String(a.entityId));
+  const customerLinks=assignedDoctorIds.length||directCustomerIds.length
+   ? await Customer.find({$or:[
+      ...(directCustomerIds.length?[{_id:{$in:directCustomerIds}}]:[]),
+      ...(assignedDoctorIds.length?[{linkedDoctorId:{$in:assignedDoctorIds}}]:[]),
+      ...(linkedDoctors.some(d=>d.linkedCustomerId)?[{_id:{$in:linkedDoctors.map(d=>d.linkedCustomerId).filter(Boolean)}}]:[])
+     ]}).select('_id').lean()
+   : [];
+  const assignedCustomerIds=[...new Set(customerLinks.map(c=>String(c._id)))];
   const paymentFilter={partyType:'Customer',partyId:{$in:assignedCustomerIds},type:'receive',status:'active',date:{$gte:today,$lte:end}};
   if(!req.user||!req.user.canAccessCash) paymentFilter.mode='regular';
   const rolePermissions=await getRolePermissions(req.user?.firmRole||req.user?.role,req.user?.firmId);
