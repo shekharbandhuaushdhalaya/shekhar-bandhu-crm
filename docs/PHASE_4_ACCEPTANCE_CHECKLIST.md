@@ -213,3 +213,12 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [x] CodeQL workflow `48261374586` completed successfully on the same exact head.
 - [x] Dependency and secret security workflow `48261374706` completed successfully on the same exact head.
 - [ ] Re-run all workflows after the next code or documentation commit; this verification applies only to the recorded SHA.
+
+## Phase 4 increment — Global Search tenant isolation hardening (2026-12-09)
+
+- [x] Added Dispatch search validation for plain-text search terms and bounded input length; added firm-isolation coverage for shared tracking IDs and direct cross-firm dispatch lookup in `server/__tests__/dispatchSearchTenantIsolation.test.js`.
+- [x] Added GRN search and exact-record tenant-isolation regression coverage in `server/__tests__/goodsReceivedNoteSearchTenantIsolation.test.js`.
+- [x] GRN search rejects operator-shaped query parameter keys, including bracket, dot and dollar syntax, before constructing database filters.
+- [ ] Confirm Dispatch and GRN regression tests pass in backend Jest on the exact final branch head; rerun the complete CI suite after the latest procurement route correction.
+- [ ] Extend the same tenant/role matrix to remaining Global Search categories and validate permission-gated UI deep-links.
+
