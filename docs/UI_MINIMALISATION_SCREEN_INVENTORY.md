@@ -96,3 +96,10 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - When a tab has no records because its initial request failed, it presents the shared `WorkspaceError` with retry; successful resource loads clear only their own error.
 - Existing data is retained when a refresh fails, and complaint/sample lists, pagination, filters, target periods, commission calculations and record actions remain unchanged.
 - This is a focused load-recovery migration; role-specific, responsive, accessibility and exact-head CI verification remain outstanding.
+
+
+## Doctor directory — recovery and empty states
+
+- The doctor directory now uses the shared workspace error/retry state for failed directory loads, including later-page failures; already loaded doctor records remain visible.
+- Empty results distinguish an empty directory from search/category filters with no matches, with a clear-filters action for the latter.
+- Existing doctor records, search/category filters, pagination, classification, events, nomination approvals and permission gates are unchanged. The other doctor workspace tabs still require focused recovery-state review.
