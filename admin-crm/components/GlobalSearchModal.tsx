@@ -105,7 +105,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
           canViewDispatches ? safe(api.getDispatches('all', debouncedQuery, 1, 20), { items: [] }) : Promise.resolve({ items: [] }),
           canViewSalesReturns ? safe(api.getSalesReturns('all', 1, 20, debouncedQuery), { items: [] }) : Promise.resolve({ items: [] }),
           canViewAudit ? safe(api.getAuditLogs(debouncedQuery, 1, 10), { logs: [] }) : Promise.resolve({ logs: [] }),
-          canViewProcurement ? safe(api.getPurchaseOrders(debouncedQuery), []) : Promise.resolve([])
+          canViewProcurement ? safe(api.getPurchaseOrders(debouncedQuery, 20), []) : Promise.resolve([])
         ]);
 
         if (!active || requestId !== requestSequence.current) return;
