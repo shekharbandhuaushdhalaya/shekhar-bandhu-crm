@@ -210,3 +210,6 @@ Regression coverage for this boundary is in server/__tests__/batchRecallReleaseR
 - Corrected the MRP integration to consume the canonical box-based forecast quantity. Production plans now require a configured manufacturing warehouse and an active BOM, and retain the exact BOM ID/recipe snapshot used for planning. All selected product prerequisites are resolved before any plan writes, preventing partial plan creation when a recipe is missing.
 - Added MRP regression assertions for box-based requirements, recipe snapshots and missing-BOM rejection. Exact-head CI/security and staging validation of physical box/stock units and recipe scaling remain outstanding.
 - Phase 4 remains in progress. Purchase-order/approval/audit search, reconciled returns/collections/receivables/valuation/QC/released-stock metrics, configurable reminder policy ownership and cross-firm/role automation tests remain open.
+
+
+- Added Global Search purchase-order results for `vendor:view` users and a dedicated read-only Purchase Orders workspace. The procurement API caps list/search responses, validates exact PO identifiers and returns details under the existing tenant/permission boundary. Audit event search is also permission-gated and deep-links into the audit workspace. A unified approval-record search remains deferred until the Approval Centre has a canonical record-level API.
