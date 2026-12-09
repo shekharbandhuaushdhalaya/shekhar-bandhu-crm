@@ -159,9 +159,7 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
       <Text style={styles.emptyTitle}>{title}</Text>
       {message ? <Text style={styles.emptyMessage}>{message}</Text> : null}
       {actionLabel && onAction ? (
-        <TouchableOpacity style={{ marginTop: 16, minHeight: 44, justifyContent: 'center', backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 }} onPress={onAction} accessibilityRole="button" accessibilityLabel={actionLabel}>
-          <Text style={{ ...Typography.bodySm, color: '#FFFFFF', fontWeight: '600' }}>{actionLabel}</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label={actionLabel} onPress={onAction} style={{ marginTop: Spacing.md, minHeight: 44 }} />
       ) : null}
     </View>
   );
