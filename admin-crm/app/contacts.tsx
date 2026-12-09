@@ -1,6 +1,6 @@
 import { DataTable } from '../components/DataTable';
 import { PageHeader } from './../components/PageHeader';
-import { StatusPill } from './../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceError } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from './../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -401,12 +401,12 @@ export default function ContactsScreen() {
     <View style={styles.screen}>
 
       <View style={styles.innerContainer}>
-        {loadError ? (
+        {loadError && contacts.length === 0 ? (
+          <WorkspaceError message={loadError} onRetry={() => load(true)} />
+        ) : loadError ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, marginBottom: 10, borderRadius: 10, backgroundColor: colors.dangerLight }}>
             <Text style={{ color: colors.danger, flex: 1 }}>{loadError}</Text>
-            <TouchableOpacity onPress={() => load(true)} style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
-              <Text style={{ color: colors.danger, fontWeight: '700' }}>Retry</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Retry" variant="secondary" onPress={() => load(true)} />
           </View>
         ) : null}
         <View style={{ zIndex: 1100, position: 'relative' }}>
@@ -469,6 +469,15 @@ export default function ContactsScreen() {
           />
         </View>
 
+        {!loading && !loadError && contacts.length === 0 ? (
+          <EmptyState
+            icon="people-outline"
+            title={search.trim() ? 'No contacts match your search' : 'No contacts yet'}
+            message={search.trim() ? 'Clear your search to see all contacts.' : 'Add a contact to start tracking relationships and activity.'}
+            actionLabel={search.trim() ? 'Clear search' : perm.can('contact:create') ? 'Add contact' : undefined}
+            onAction={search.trim() ? () => setSearch('') : perm.can('contact:create') ? () => setAddVisible(true) : undefined}
+          />
+        ) : null}
         <DataTable
             data={contacts || []}
             columns={[
