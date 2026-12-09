@@ -3,7 +3,8 @@
 - Customer timeline sales-order events now link with a dedicated `viewOrderId` parameter. Sales Workspace selects the Orders tab and visually highlights that exact order.
 - The customer-history link no longer uses the existing `orderId` website-order fulfilment deep link, which prepares a draft challan. Viewing historical activity is therefore read-only and does not initiate fulfilment.
 - Added a source-level regression test for the distinct read-only route and retained the website fulfilment route separately.
-- Remaining Phase 2 work includes exact drilldowns for challans, invoices, dispatches, ledger entries, returns and supplier events; server-side approval-summary tenant/permission verification; and role-based mobile/web acceptance.
+- The Approval Centre's `/workspace/approval-summary` route counts only queues allowed by the caller's role permissions. Authenticated request middleware establishes the active firm AsyncLocalStorage context; the tenant plugin scopes each model count query to that firm. Regression coverage now checks the firm context and permission-based queue inclusion.
+- Remaining Phase 2 work includes exact drilldowns for challans, invoices, dispatches, ledger entries, returns and supplier events; broader collection/procurement timeline coverage; and role-based mobile/web acceptance.
 
 ## 2026-12-08 — Phase 2 Unified Business Workspaces
 
