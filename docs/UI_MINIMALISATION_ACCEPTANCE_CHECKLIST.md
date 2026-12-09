@@ -286,3 +286,12 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] No intentional changes to RBAC grants, user activation, profile security, query triage, AI configuration/storage, pricing calculations or sales pipeline stages.
 - [ ] Verify permission matrices, user role variants, profile security settings, query handling, AI settings, pricing and pipeline transitions.
 - [ ] Run admin/support regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Batch 8 — Cross-module accessibility foundation
+- [x] Shared input and standard control token heights raised to 44px; small-button token adjusted to 40px.
+- [x] DataTable desktop rows and pagination controls now retain a 44px minimum target.
+- [x] DataTable mobile cards and container use the modern shared radius.
+- [ ] Complete keyboard/focus and screen-reader audit across all routes.
+- [ ] Complete desktop/tablet/mobile visual regression, contrast review and overflow checks.
+- [ ] Run UI conformance, frontend typecheck, frontend tests, production web build and exact-head CI.
