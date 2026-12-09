@@ -252,3 +252,13 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] No intentional changes to inventory mutations, stock transfers, dispatch lifecycle, GRN verification/returns, PO approvals/receipts or requisition approval logic.
 - [ ] Verify stock adjustments, lot/warehouse filters, transfer/dispatch workflows, GRN QC/COA, PO/PR approvals and role variants.
 - [ ] Run inventory/procurement regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+
+
+### Batch 5 — Manufacturing and GMP visual foundation
+- [x] Manufacturing shared workspace cards use consistent bordered modern surfaces and compact spacing.
+- [x] Manufacturing primary/outline controls and batch lifecycle actions retain accessible minimum touch height.
+- [x] Manufacturing modal inputs/select wrappers retain a minimum 44px control height.
+- [x] MRP plan cards and action controls aligned with the shared surface/touch-target system.
+- [x] No intentional changes to batch lifecycle, production scheduling, MRP calculations, material consumption, BMR, CoA, QC sign-off, genealogy, QR traceability or GMP controls.
+- [ ] Verify BMR/CoA print output, batch transitions, production plan creation, material reconciliation, QC sign-off and genealogy on representative roles/devices.
+- [ ] Run focused manufacturing/QC tests, UI conformance, frontend typecheck/build and exact-head CI.
