@@ -2,6 +2,8 @@
 
 This checklist is an execution record template, not evidence that a live UAT or physical manufacturing run has occurred. Mark each item PASS only after capturing the named evidence in the deployed target environment.
 
+**Automated CI record (2026-12-09):** All six Project Quality, CodeQL and Dependency/Secret Security push/pull-request workflows passed on consolidated commit `0d7a53f9e0ab7d6ea75612a7bdb97ea2e99d5c1f` (run IDs: `48356652576`, `48356651187`, `48356652491`, `48356650834`, `48356652596`, `48356650867`). This is automated code verification only. Live UAT and manufacturing rehearsal have not been evidenced in the deployed target environment; sections 1–4 remain unaccepted until their evidence is attached.
+
 ## 1. Finance and tenant-isolation verification
 - [ ] Run `npm run migrate:idempotency-index` once against the production database during a controlled maintenance window; confirm the old global unique index is gone and the tenant-scoped index exists.
 - [ ] Run `npm run verify:indexes`; archive output.
