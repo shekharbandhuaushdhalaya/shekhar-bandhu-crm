@@ -424,3 +424,9 @@ All notable changes to this project are documented here. This project uses the K
 - Return explicit completeness and truncation metadata; partial suggestions are visibly marked and cannot be mistaken for a complete reconciliation.
 - Keep suggestions read-only: no ledger posting or automatic match confirmation is performed.
 - Add API regression tests for capped and complete scans.
+
+## 2026-12-09 — Phase 3 cockpit permission isolation
+
+- Hardened the read-only batch lifecycle cockpit so linked challan, dispatch and invoice records are queried only when the signed-in firm role also has the corresponding `challan:view`, `dispatch:view` or `invoice:view` permission.
+- Manufacturing visibility alone no longer exposes customer names, commercial dispatch details or invoice amounts through the batch cockpit. The underlying source workflows remain authoritative.
+- No dependencies or lockfiles were changed. Regression/CI verification for this commit remains pending.
