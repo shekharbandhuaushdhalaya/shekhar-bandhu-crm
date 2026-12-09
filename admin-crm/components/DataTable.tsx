@@ -121,7 +121,7 @@ function DataTableInner<T>({
         const cardStyles = [
           { 
             backgroundColor: colors.bg.card, 
-            borderRadius: Radius.md, 
+            borderRadius: Radius.lg, 
             borderWidth: 1, 
             borderColor: colors.border,
             marginHorizontal: Spacing.md, 
@@ -165,7 +165,7 @@ function DataTableInner<T>({
       const cardStyles = [
         { 
           backgroundColor: colors.bg.card, 
-          borderRadius: Radius.md, 
+          borderRadius: Radius.lg, 
           borderWidth: 1, 
           borderColor: colors.border,
           marginHorizontal: Spacing.md, 
@@ -292,7 +292,7 @@ export const DataTable = memo(DataTableInner) as typeof DataTableInner;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    borderRadius: Radius.md,
+    borderRadius: Radius.lg,
     borderWidth: 1,
     borderColor: 'transparent',
     overflow: 'hidden' as const,
@@ -306,6 +306,7 @@ const styles = StyleSheet.create({
   headerText: { ...Typography.caption, fontWeight: '700' },
   row: {
     flexDirection: 'row',
+    minHeight: 44,
     paddingVertical: 10,
     paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
@@ -323,6 +324,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   pageBtn: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
