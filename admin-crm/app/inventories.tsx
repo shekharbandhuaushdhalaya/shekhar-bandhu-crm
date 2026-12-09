@@ -1299,7 +1299,7 @@ export default function InventoriesScreen() {
   const [deadStockError, setDeadStockError] = useState('');
   const [transferError, setTransferError] = useState('');
   
-  const [page, setPage = useListState('inventory_page', 1);
+  const [page, setPage] = useListState('inventory_page', 1);
   const [inventoryHasMore, setInventoryHasMore] = useState(false);
   const [inventoryLoadingMore, setInventoryLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
