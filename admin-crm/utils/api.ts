@@ -1199,9 +1199,10 @@ class ApiClient {
   }
 
   // --- Sales Returns ---
-  async getSalesReturns(status = 'all', page = 1, limit = 25): Promise<any> {
+  async getSalesReturns(status = 'all', page = 1, limit = 25, search?: string): Promise<any> {
     const params = new URLSearchParams();
     if (status !== 'all') params.set('status', status);
+    if (search?.trim()) params.set('search', search.trim());
     params.set('page', String(page));
     params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/sales-returns?${params.toString()}`);
