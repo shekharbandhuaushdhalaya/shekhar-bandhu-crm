@@ -14,7 +14,7 @@ import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
 import { sumPartyBalances } from '../utils/dashboardFinancials';
-import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
+import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 import DashboardPulseMetric from './../components/dashboard/DashboardPulseMetric';
 import { PipelineChart, ActivityFeed, LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
@@ -1030,16 +1030,12 @@ export default function DashboardScreen() {
             ) : null}
             {dashboardLoadError ? (
               <Panel title="Dashboard data unavailable" subtitle={dashboardLoadError}>
-                <TouchableOpacity onPress={() => { void load(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
-                  <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry loading dashboard</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Retry loading dashboard" variant="secondary" onPress={() => { void load(); }} style={{ alignSelf: 'flex-start' }} />
               </Panel>
             ) : null}
             {workspaceSetupError ? (
               <Panel title="Some dashboard summaries are unavailable" subtitle={workspaceSetupError}>
-                <TouchableOpacity onPress={() => { void load(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
-                  <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry summaries</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void load(); }} style={{ alignSelf: 'flex-start' }} />
               </Panel>
             ) : null}
             {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
