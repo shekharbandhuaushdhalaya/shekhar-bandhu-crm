@@ -446,7 +446,7 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
 // PATCH /api/purchase-orders/grn/:id/verify — independent GRN document/receipt review.
 router.get('/grn', authorize('vendor:view'), async (req, res) => {
   try {
-    if (Object.keys(req.query).some(key => key.includes('[') || key.includes(']') || key.includes('.') || key.includes(') {
+    if (Object.keys(req.query).some(key => ['[', ']', '.'].some(char => key.includes(char)) || key.charCodeAt(0) === 36)) {
       return res.status(400).json({ error: 'Unsupported query parameter syntax' });
     }
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
