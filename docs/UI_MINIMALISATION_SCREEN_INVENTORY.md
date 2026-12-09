@@ -49,3 +49,9 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - The empty state distinguishes an empty pipeline from a search with no matches; the first-lead action remains permission-gated by `contact:create`.
 - Retry on an already populated pipeline uses `WorkspaceButton`; existing lead stages, summary calculations, search, pagination, drag/move callbacks and record detail flows are unchanged.
 - This is a focused state-consistency pass, not a claim of full screen visual or device acceptance.
+
+## Sales documents — orders and quotations
+
+- Orders: replaced the bespoke retry action in the list error banner with `WorkspaceButton`; retained the existing DataTable loading, refresh, pagination, status filtering, row selection and empty-state behaviour.
+- Quotations: replaced the bespoke retry action with `WorkspaceButton`; differentiated empty search results from a genuinely empty quotation list and added a clear-search action. The create-quotation empty-state action remains gated by `quotation:create`.
+- No quotation calculations, GST/printing logic, API contracts, order status transitions or permission rules were changed.
