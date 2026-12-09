@@ -223,3 +223,19 @@ test('MR My Day separates posted receipts from collection promises and links exa
   assert.match(screen, /\/payments\?paymentId=/);
   assert.match(screen, /Promises and due follow-ups; these are not posted receipts/);
 });
+
+
+test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () => {
+  const screen = fs.readFileSync(path.join(__dirname, '../app/manufacturing.tsx'), 'utf8');
+  const tab = fs.readFileSync(path.join(__dirname, '../app/manufacturing/components/BatchProductionsTab.tsx'), 'utf8');
+  const modal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BatchLifecycleCockpitModal.tsx'), 'utf8');
+  const route = fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8');
+  const api = fs.readFileSync(path.join(__dirname, '../utils/api.ts'), 'utf8');
+  assert.match(tab, /onOpenCockpit\(batch\._id\)/);
+  assert.match(screen, /api\.getBatchLifecycleCockpit\(batchId\)/);
+  assert.match(api, /batch-productions\/\$\{encodeURIComponent\(id\)\}\/cockpit/);
+  assert.match(route, /router\.get\('\/:id\/cockpit', authorize\('manufacturing:view'\)/);
+  assert.match(route, /EVIDENCE_SNAPSHOT_ONLY/);
+  assert.match(route, /does not authorise release/);
+  assert.match(modal, /This is a read-only evidence snapshot/);
+});
