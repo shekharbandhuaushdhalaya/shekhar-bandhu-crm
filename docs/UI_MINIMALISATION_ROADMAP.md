@@ -65,3 +65,33 @@ Apply the shared patterns in controlled batches across Admin CRM, Manufacturing,
 2. Re-audit current shared primitives and the current conformance baseline.
 3. Select the first low-risk, high-visibility screen batch based on actual source findings.
 4. Migrate screens without expanding the baseline, then repeat by module.
+
+
+---
+
+# Modern UI transformation programme — 2026-12-09
+
+The user approved an all-module modern redesign. Execute as coordinated, sequential batches on `project/ui-minimalisation`; do not wait for per-screen approval or merge to another branch without explicit approval.
+
+## Programme batches
+
+1. **Foundation and global shell** — modern neutral light/dark palettes, shared surface/radius tokens, sidebar density, page-header spacing, list toolbar and workspace navigation.
+2. **Dashboard and overview** — actionable KPI hierarchy, compact analytics surfaces, clear attention states and responsive dashboard composition.
+3. **CRM and commercial workspaces** — leads, contacts, doctors, representatives, campaigns, quotations, orders, customers, vendors and sales workspaces.
+4. **Inventory, warehouse and procurement** — stock, movements, transfers, GRN, purchase orders/requisitions, dispatch and reconciliation.
+5. **Manufacturing and GMP** — raw materials, batches, production planning, BMR/CoA, genealogy, QC and manufacturing reports; visual-only changes unless focused tests explicitly cover workflow changes.
+6. **Finance and compliance** — invoices, payments, GST, returns, approvals, compliance and audit-facing reports.
+7. **Administration and support** — users, roles, settings, tasks, notifications, help and remaining routes.
+8. **Cross-module finish and verification** — accessibility, keyboard/focus, responsive layouts, table overflow, touch targets, performance, visual conformance and regression.
+
+## Visual direction
+
+- Modern enterprise SaaS: neutral slate surfaces, clear brand accent, restrained borders, consistent rounded surfaces and compact but readable spacing.
+- Keep data hierarchy clear; do not hide important metrics or workflow actions merely to reduce visual density.
+- Prefer one clear primary action per workspace; secondary actions remain discoverable and permission-gated.
+- Use the shared theme tokens and primitives rather than per-screen palette overrides.
+- Keep all user-visible content, routes, deep links, role visibility, keyboard semantics and mobile navigation intact.
+
+## Batch completion rule
+
+A batch is complete only when its implementation and documentation are committed, changed files are reviewed, relevant tests/typecheck/build are run where available, UI conformance does not gain deviations, and exact-head CI is checked. If execution tooling is unavailable, record that explicitly as pending rather than claiming verification.
