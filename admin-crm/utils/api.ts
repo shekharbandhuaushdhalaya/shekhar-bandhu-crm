@@ -2428,6 +2428,11 @@ class ApiClient {
     await this.request(`${API_BASE}/campaigns/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`campaign-delete-${id}`) } });
   }
 
+  async getWorkspaceApprovalSummary(): Promise<{ counts: Record<string, number>; generatedAt: string; partial: boolean }> {
+    const res = await this.request(`${API_BASE}/workspace/approval-summary`);
+    return res.json();
+  }
+
   // ─── Stock Transfers ───
   async getStockTransfers(): Promise<StockTransfer[]>;
   async getStockTransfers(page: number, limit: number): Promise<{ items: StockTransfer[]; total: number; page: number; limit: number; totalPages: number }>;
