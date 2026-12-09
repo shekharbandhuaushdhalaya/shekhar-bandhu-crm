@@ -85,34 +85,44 @@ async function sendDoctorGreetingsForCurrentFirm() {
       let claim;
       try {
         const claimTime = new Date();
-        try {
-          claim = await DoctorGreetingDelivery.findOneAndUpdate(
-            {
+        claim = await DoctorGreetingDelivery.findOneAndUpdate(
+          {
+            doctorId: doc._id,
+            eventType: event.type,
+            eventYear,
+            status: { $ne: 'sent' },
+            $or: [
+              { status: { $ne: 'sending' } },
+              { leaseExpiresAt: null },
+              { leaseExpiresAt: { $lte: claimTime } }
+            ]
+          },
+          {
+            $set: {
+              status: 'sending',
+              leaseExpiresAt: new Date(claimTime.getTime() + 15 * 60 * 1000),
+              lastError: ''
+            },
+            $inc: { attempts: 1 }
+          },
+          { new: true }
+        );
+
+        if (!claim) {
+          try {
+            claim = await DoctorGreetingDelivery.create({
               doctorId: doc._id,
               eventType: event.type,
               eventYear,
-              status: { $ne: 'sent' },
-              $or: [
-                { status: { $ne: 'sending' } },
-                { leaseExpiresAt: null },
-                { leaseExpiresAt: { $lte: claimTime } }
-              ]
-            },
-            {
-              $set: {
-                status: 'sending',
-                leaseExpiresAt: new Date(claimTime.getTime() + 5 * 60 * 1000),
-                lastError: ''
-              },
-              $inc: { attempts: 1 }
-            },
-            { new: true, upsert: true, setDefaultsOnInsert: true }
-          );
-        } catch (claimError) {
-          if (claimError.code !== 11000) throw claimError;
-          // Another worker owns an active lease, or this year's greeting was
-          // already sent. The unique tenant/event key makes this race safe.
-          claim = null;
+              status: 'sending',
+              attempts: 1,
+              leaseExpiresAt: new Date(claimTime.getTime() + 15 * 60 * 1000)
+            });
+          } catch (claimError) {
+            if (claimError.code !== 11000) throw claimError;
+            // Another worker created or owns this tenant/event delivery.
+            claim = null;
+          }
         }
 
         if (!claim) {
@@ -149,16 +159,20 @@ async function sendDoctorGreetingsForCurrentFirm() {
         }
       } catch (error) {
         if (claim?._id) {
-          await DoctorGreetingDelivery.updateOne(
-            { _id: claim._id, status: 'sending' },
-            {
-              $set: {
-                status: 'failed',
-                leaseExpiresAt: null,
-                lastError: String(error.message || 'Greeting delivery failed').slice(0, 500)
+          try {
+            await DoctorGreetingDelivery.updateOne(
+              { _id: claim._id, status: 'sending' },
+              {
+                $set: {
+                  status: 'failed',
+                  leaseExpiresAt: null,
+                  lastError: String(error.message || 'Greeting delivery failed').slice(0, 500)
+                }
               }
-            }
-          );
+            );
+          } catch (stateError) {
+            console.error('Could not persist doctor greeting failure state:', stateError.message);
+          }
         }
         failures.push({ doctorId: doc._id, type: event.type, error: error.message || 'Greeting delivery failed' });
         console.error(`Failed to send ${event.type.toLowerCase()} greeting for doctor ${String(doc._id)}:`, error.message);
