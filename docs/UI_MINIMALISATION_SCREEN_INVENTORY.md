@@ -135,3 +135,12 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Failed list or pagination requests no longer render the “No GRNs found” empty state; already loaded GRNs remain available for context.
 - Retry reloads the first page. GRN verification, rejection, supplier-return workflows, COA review, traceability fields and permission checks were not changed.
 - Detail/action failure retry semantics and GRN workflow regression tests remain to be verified.
+
+
+## Main Inventory workspace — loading recovery
+
+- Main stock-list and pagination failures now use persistent shared retry feedback rather than transient toasts alone.
+- Dead-stock and stock-transfer requests retain independent error states; failed requests no longer overwrite previously loaded records with empty arrays or display misleading empty-result messages.
+- Refresh failures preserve existing stock, dead-stock and transfer records for context. Retry reuses the existing loader.
+- Stock adjustments, additions, transfers, ledger operations, costing/valuation and inventory mutation rules were not intentionally changed.
+- Inventory regression tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI remain outstanding.
