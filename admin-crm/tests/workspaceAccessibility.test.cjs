@@ -173,7 +173,8 @@ test('customer timeline dispatch links search for and highlight the exact read-o
   const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
   const dispatch = fs.readFileSync(path.join(__dirname, '../app/inventorydispatch.tsx'), 'utf8');
   assert.match(customers, /search=\$\{encodeURIComponent\(dispatch\.dispatchNo \|\| ''\)\}&viewDispatchId=/);
-  assert.match(dispatch, /useLocalSearchParams<{ search\?: string; viewDispatchId\?: string }>/);
+  assert.match(dispatch, /useLocalSearchParams<{ search\?: string; viewDispatchId\?: string; allDates\?: string }>/);
+  assert.match(dispatch, /params\.allDates === '1' \? \{\} : getDashboardDateBounds\(dispatchDateRange\)/);
   assert.match(dispatch, /if \(params\.search && params\.search !== dispSearch\) setDispSearch\(params\.search\)/);
   assert.match(dispatch, /String\(params\.viewDispatchId \|\| ''\) === String\(disp\._id\)/);
 });
