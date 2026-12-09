@@ -132,7 +132,7 @@ router.get('/recent-movements', authorize('inventory:view'), async (req, res) =>
       }
     }
     const limitValue = req.query.limit === undefined ? '20' : req.query.limit;
-    if (typeof limitValue !== 'string' || !/^[1-9]\\d*$/.test(limitValue)) {
+    if (typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue)) {
       return res.status(400).json({ error: 'limit must be a positive integer' });
     }
     const limit = Math.min(50, Number(limitValue));
