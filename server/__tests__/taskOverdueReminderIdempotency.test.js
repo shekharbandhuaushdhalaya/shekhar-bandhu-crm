@@ -143,4 +143,26 @@ describe('overdue task reminder idempotency', () => {
     expect(refreshedB.overdueEscalatedAt).toBeInstanceOf(Date);
   });
 
+
+  test('does not escalate when the assignee is also the assigning user', async () => {
+    const firm = await Firm.create({ name: 'Self Assigned Task Firm' });
+    const userId = new mongoose.Types.ObjectId();
+    const task = await Task.create({
+      firmId: firm._id,
+      title: 'Self-assigned overdue follow-up',
+      dueDate: new Date(Date.now() - 96 * 60 * 60 * 1000),
+      assignedTo: userId,
+      assignedBy: userId
+    });
+
+    await checkOverdueTasks();
+
+    const refreshedTask = await Task.findById(task._id).lean();
+    const notifications = await Notification.find({ firmId: firm._id }).lean();
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0].dedupeKey).toMatch(/^task-overdue:/);
+    expect(refreshedTask.overdueNotifiedAt).toBeInstanceOf(Date);
+    expect(refreshedTask.overdueEscalatedAt).toBeNull();
+  });
+
 });
