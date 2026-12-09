@@ -252,7 +252,6 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   iconBadge: {
     width: 28,
