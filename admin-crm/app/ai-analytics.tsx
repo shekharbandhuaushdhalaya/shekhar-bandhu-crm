@@ -8,10 +8,13 @@ import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
+import { usePermission } from '../utils/permissions';
 
 export default function AiAnalyticsPage() {
   const { showToast } = useToast();
   const { colors } = useTheme();
+  const permission = usePermission();
+  const canViewForecastBacktest = permission.can('report:view');
   const styles = useStyles(createStyles);
 
   const [apiKey, setApiKey] = useState('');
@@ -22,6 +25,9 @@ export default function AiAnalyticsPage() {
   const [loading, setLoading] = useState(false);
   const [metricDictionary, setMetricDictionary] = useState<{ version: string; metrics: any[] } | null>(null);
   const [showMetricDictionary, setShowMetricDictionary] = useState(false);
+  const [forecastBacktest, setForecastBacktest] = useState<any>(null);
+  const [forecastBacktestLoading, setForecastBacktestLoading] = useState(false);
+  const [forecastBacktestError, setForecastBacktestError] = useState('');
   const mountedRef = useRef(false);
   const requestIdRef = useRef(0);
   const [messages, setMessages] = useState<Array<{ sender: 'user' | 'ai'; text: string; data?: any }>>([
@@ -62,6 +68,17 @@ export default function AiAnalyticsPage() {
       requestIdRef.current += 1;
     };
   }, [showToast]);
+
+  useEffect(() => {
+    if (!canViewForecastBacktest) return;
+    let active = true;
+    setForecastBacktestLoading(true);
+    api.requestJson<any>('/analytics/demand-forecasting/backtest')
+      .then(result => { if (active) { setForecastBacktest(result); setForecastBacktestError(''); } })
+      .catch((err: any) => { if (active) setForecastBacktestError(err?.message || 'Forecast backtest is unavailable.'); })
+      .finally(() => { if (active) setForecastBacktestLoading(false); });
+    return () => { active = false; };
+  }, [canViewForecastBacktest]);
 
   const handleSaveKey = async () => {
     if (savingKey) return;
@@ -152,6 +169,28 @@ export default function AiAnalyticsPage() {
           </View>
         ) : null}
       </View>
+
+      {canViewForecastBacktest ? (
+        <View style={{ marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, backgroundColor: colors.bg.card }}>
+          <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>Demand forecast backtest</Text>
+          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 3 }}>Three rolling, held-out completed months; historical forecasts are compared with actual sales in boxes.</Text>
+          {forecastBacktestLoading ? (
+            <ActivityIndicator style={{ marginTop: Spacing.sm, alignSelf: 'flex-start' }} color={colors.primary} />
+          ) : forecastBacktestError ? (
+            <Text style={{ ...Typography.caption, color: colors.warning, marginTop: Spacing.sm }}>{forecastBacktestError}</Text>
+          ) : forecastBacktest?.metrics ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm }}>
+              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MAE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
+              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>WAPE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
+              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MAPE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
+              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Samples</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
+            </View>
+          ) : (
+            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm }}>No eligible historical product-months are available yet.</Text>
+          )}
+          {forecastBacktest?.evaluationMonths?.length ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>Evaluation months: {forecastBacktest.evaluationMonths.join(', ')}. Zero-actual months are excluded from MAPE.</Text> : null}
+        </View>
+      ) : null}
 
       {/* Suggested Quick Prompt Chips */}
       <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, marginBottom: Spacing.xs }}>
