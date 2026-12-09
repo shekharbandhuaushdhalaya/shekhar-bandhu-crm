@@ -18,7 +18,8 @@
 - [x] Existing Global Search modal inspected: it searches navigation, customers, vendors, products, sales/purchase invoices, payments and MRs through permission-gated module APIs; it protects against stale responses and shows a partial-category warning.
 - [x] Extend Global Search to manufacturing batch numbers, GRNs, dispatches and sales returns through their existing permission-gated, tenant-scoped APIs; deep links open the authoritative destination screens. Sales-return number matching is bounded and regex-escaped.
 - [x] Extend Global Search to audit events for users with `audit:view`; the result deep-links into the audit workspace with the selected event's action/description as the server-side search.
-- [ ] Extend search coverage to purchase orders and approval records only after confirming exact destination routes and source permissions.
+- [x] Extend Global Search to purchase orders for users with `vendor:view`; add a bounded search result set and an exact, validated PO detail endpoint/workspace.
+- [ ] Extend search coverage to approval records only after confirming a record-level source API and permission contract.
 - [ ] Review search fan-out latency, server-side pagination, cancellation, result caps and tenant isolation under large firm datasets.
 - [x] Audited the existing hourly overdue-task checker, six-hour expiry/reorder checker, daily digest scheduler, notification model and job worker; did not create a parallel scheduler.
 - [x] Added a firm-scoped unique notification event key and retry-safe overdue-task reminder creation so overlapping checker runs cannot duplicate the same task alert.
@@ -151,5 +152,17 @@ No reminder or forecast action posts money, moves inventory, approves a controll
 - [x] Global Search now queries the existing audit-log API only when the caller has `audit:view`; the API's existing permission and firm scope remain authoritative.
 - [x] Audit results show action labels and deep-link to the audit workspace using the event description/action as the search query.
 - [x] Audit workspace accepts the deep-link search parameter and preserves the existing date filters, pagination and server-side search behavior.
-- [ ] Purchase-order search remains open until an exact purchase-order detail destination and permission contract are available; Approval Centre is currently a navigation hub rather than an individual approval-record API.
+- [x] Purchase-order search now opens a dedicated read-only `/purchase-orders` workspace and loads the exact selected PO by validated ID; list/search fan-out is capped at 100 (20 in Global Search).
+- [ ] Approval Centre remains a navigation hub rather than an individual approval-record API; a unified approval-record search is deferred until a canonical source API exists.
 - [ ] Add UI/API integration tests for audit search permission isolation, query matching and deep-link behavior.
+
+
+## Phase 4 increment — purchase order search and exact read-only details (2026-12-09)
+
+- [x] Added the canonical Purchase Orders workspace and navigation entry, with `vendor:view` gating.
+- [x] Added Global Search purchase-order results using the existing firm-scoped procurement list route; the global result set is capped at 20.
+- [x] Added bounded list query fan-out (maximum 100 records) and a validated `GET /:id` detail endpoint under the existing `vendor:view` authorization and tenant context.
+- [x] Added a read-only detail screen showing supplier, status, order/expected dates, totals, approval metadata and ordered/received line quantities.
+- [x] Added route regression tests for literal PO search, exact detail lookup, invalid/missing identifiers and maximum result limits.
+- [ ] Verify the procurement API/UI changes with exact-head backend Jest, frontend typecheck/build, CodeQL, dependency audit and Gitleaks.
+- [ ] Approval record search remains open pending a canonical record-level API and source permission design.
