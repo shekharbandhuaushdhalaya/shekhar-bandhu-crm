@@ -315,3 +315,13 @@ A separate UI enhancement branch, `project/ui-minimalisation`, has been created 
 The work is governed by `docs/UI_MINIMALISATION_ROADMAP.md` and `docs/UI_MINIMALISATION_ACCEPTANCE_CHECKLIST.md`. The objective is to reduce visual clutter and standardise navigation, dashboards, data workspaces, forms, accessibility and responsive behaviour while preserving every API, workflow, permission boundary, audit rule and manufacturing/quality/finance control.
 
 The first commit establishes the roadmap and acceptance gates. No UI screen migration is yet claimed complete. Next engineering steps are to inventory the shared design-system primitives and conformance findings, then select a low-risk, high-visibility screen batch for actual component migration. Phase 4 remains separately in progress on `project/production-readiness`; this UI branch does not change its acceptance status.
+
+
+### UI Minimalisation — first implementation batch (2026-12-09)
+
+- Created the isolated branch `project/ui-minimalisation` from the current `project/production-readiness` head. This is a stacked development branch and is not merged into `main`.
+- Added the UI minimalisation roadmap and acceptance checklist.
+- Audited the current UI standards, conformance rules and shared `AppTextInput`, `FormField` and `WorkspaceButton` primitives.
+- Migrated the Pack Serialisation screen's Back, Generate, Print, Revoke and Previous/Next actions to the shared `WorkspaceButton`. Existing callbacks, request flow, validation, loading and disabled states are retained.
+- The Pack Serialisation screen already used `AppTextInput` within `FormField`; this migration introduces no raw React Native `TextInput` and does not alter QR, batch, QC or revocation business logic.
+- This is the first focused UI migration, not completion of the broader UI programme. The screen inventory, dashboard/navigation review, wider module migrations, accessibility/device checks and exact-head validation remain open.
