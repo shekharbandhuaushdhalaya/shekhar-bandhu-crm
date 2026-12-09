@@ -151,3 +151,12 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] List-load errors are separate from detail, verification and supplier-return action errors.
 - [x] Existing GRN verification, rejection, supplier-return and COA review logic remains unchanged.
 - [ ] Verify GRN detail retry semantics, workflow regression tests, UI conformance, typecheck/build and exact-head CI.
+
+
+### Main Inventory workspace — 2026-12-09
+- [x] Main stock-list and inventory pagination failures expose persistent shared retry feedback.
+- [x] Dead-stock and stock-transfer load/pagination errors are tracked separately from the main stock list.
+- [x] Failed dead-stock/transfer loads preserve prior records and suppress misleading empty-result states.
+- [x] Existing stock adjustment, transfer, ledger, costing/valuation and mutation workflows were not intentionally changed.
+- [ ] Run inventory/transfer/dead-stock regression tests, UI conformance, frontend typecheck/build and exact-head CI.
+- [ ] Verify role variants, responsive layouts and keyboard/screen-reader behaviour.
