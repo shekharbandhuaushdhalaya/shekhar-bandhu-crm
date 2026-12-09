@@ -187,3 +187,21 @@ test('customer timeline sales-return links open and highlight the exact return r
   assert.match(returns, /sales-returns\?returnId=\$\{encodeURIComponent\(params\.returnId\)\}/);
   assert.match(returns, /String\(params\.returnId \|\| ''\) === String\(row\._id\)/);
 });
+
+test('customer and supplier ledger entries navigate to exact payment and credit/debit-note sources', () => {
+  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const vendors = fs.readFileSync(path.join(__dirname, '../app/parties/vendors.tsx'), 'utf8');
+  const payments = fs.readFileSync(path.join(__dirname, '../app/payments.tsx'), 'utf8');
+  const creditNotes = fs.readFileSync(path.join(__dirname, '../app/credit-notes.tsx'), 'utf8');
+  const paymentRoute = fs.readFileSync(path.join(__dirname, '../../server/routes/finance/payments.js'), 'utf8');
+  assert.match(customers, /sourceType === 'payment'.*paymentId=/);
+  assert.match(customers, /sourceType === 'credit-note' \|\| row\.sourceType === 'debit-note'/);
+  assert.match(vendors, /sourceType === 'payment'.*paymentId=/);
+  assert.match(vendors, /sourceType === 'credit-note' \|\| entry\.sourceType === 'debit-note'/);
+  assert.match(payments, /paymentId\?: string/);
+  assert.match(payments, /api\.requestJson/);
+  assert.match(creditNotes, /noteId\?: string/);
+  assert.match(creditNotes, /api\.requestJson/);
+  assert.match(paymentRoute, /router\.get\('\/:id', authorize\('payment:view'\)/);
+  assert.match(paymentRoute, /payment\.mode === 'cash' && \(!req\.user \|\| !req\.user\.canAccessCash\)/);
+});
