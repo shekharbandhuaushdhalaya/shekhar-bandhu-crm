@@ -82,3 +82,9 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - First-load failures with no requisition data now use the shared `WorkspaceError` recovery state and retry through the existing refresh/load path.
 - When requisitions are already visible, a subsequent load error remains an inline alert so existing data stays on screen.
 - Status filters, paging, create/submit/review permissions, quotation comparison and requisition business actions are unchanged.
+
+
+## CRM marketing — campaigns recovery state
+
+- First-load failures with no campaign records use the shared `WorkspaceError` and existing campaign reload callback; errors after records are loaded remain inline so the current list is preserved.
+- Existing campaign filters, pagination, social promotion feed, publishing, campaign lifecycle actions and permission-gated creation remain unchanged.
