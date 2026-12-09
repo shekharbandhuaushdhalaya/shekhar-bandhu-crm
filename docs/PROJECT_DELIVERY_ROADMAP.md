@@ -357,3 +357,8 @@ The existing hourly overdue-task checker now applies policy `task-overdue-remind
 ### Phase 4 search coverage update — 2026-12-09
 
 Global Search now includes sales returns for users with `salesreturn:view`. The server validates a 1–80 character search term, escapes regular-expression metacharacters and matches the return number within the existing authenticated, firm-scoped route. Selecting a result opens the exact return record by its validated ObjectId. Purchase orders, approvals and audit events remain future search sources until their destination and access contracts are verified.
+
+
+### Phase 4 AI analytics governance update — 2026-12-09
+
+The AI `/query` and `/ask` routes now validate prompt size, enforce domain permissions before data access, use finalized non-cancelled sales, and group amounts by month and currency. Profit, margin, COGS and GST liability are explicitly not governed and return a clear error instead of a misleading revenue proxy. The AI insights route now compares equivalent month-to-date windows, uses the schema's `minReorder` field, excludes each batch from its own yield baseline, uses three completed months for customer order-frequency baseline, and omits unauthorized signal groups. External narrative prompts receive aggregate counts only, not customer or batch identifiers. Six current metrics are now documented in the versioned dictionary; profit/net sales after credits and tax metrics remain blocked pending accounting reconciliation.
