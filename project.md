@@ -21,7 +21,7 @@ The finance reconciliation API now provides bounded suggestion-only matching (2,
 # Shekhar Bandhu CRM — Project Status
 
 **Working branch:** `project/production-readiness`  
-**Status date:** 2026-12-08  
+**Status date:** 2026-12-09  
 **Current milestone:** Production-readiness consolidation PR #145 has been merged to `main` at `a93cf564adc50487d884540478669467efab321e`. The long-lived `project/production-readiness` branch has been recreated from that merged baseline for the next improvement cycle. Future implementation belongs on this branch; `main` remains the release baseline. The post-merge commit passed Project Quality, CodeQL and Dependency/Secret Security workflows. Staging, field, finance, physical-label and production-operations acceptance gates remain distinct from CI and are not claimed complete.
 
 ## Project objective
@@ -35,13 +35,13 @@ The complete remaining improvement programme is now organised into five sequenti
 | Master phase | Focus | Current status |
 |---|---|---|
 | 1 — Business Operations Foundation | CRM, MR field operations, sales, procurement, inventory, dispatch, finance and operational controls | **Engineering implementation substantially complete; operational sign-off pending** — MR hierarchy/doctor approvals, explicit quota authority, sample COGS and exact-lot return controls, supplier returns, bank statement authority verification, payment approver audit, operator idempotency recovery, sales-fulfillment reconciliation and currency-safe KPIs are integrated; owner policy, legacy-data, finance settlement, staging, quality and field acceptance gates remain |
-| 2 — Unified Business Workspaces | Customer 360, MR My Day, approval centre, inventory control centre and transaction timelines | **In progress** — Customer 360, MR My Day, inventory movement feed and Approval Centre live-summary client are present. Customer order and challan links now use read-only exact-record highlights; challans are fetched by their tenant-authorised ID when they are outside the initial list page. Remaining: exact drilldowns for ledger entries and supplier events; broaden transaction-event coverage; role-based web/mobile UAT. |
-| 3 — Manufacturing and Quality Excellence | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Partially implemented** — BMR QR label is generated after independent QC signoff; public verification remains `NOT_RELEASED` until separate market release and now fails closed when expiry is missing; end-to-end lifecycle validation remains |
+| 2 — Unified Business Workspaces | Customer 360, MR My Day, approval centre, inventory control centre and transaction timelines | **Engineering substantially implemented; verification and operational acceptance pending** — exact customer/supplier source drilldowns, permission-scoped approval counts, inventory movements and MR posted-receipt separation are implemented. Final CI/security validation and role-specific web/mobile UAT remain; see `docs/PHASE_2_ACCEPTANCE_CHECKLIST.md`. |
+| 3 — Manufacturing and Quality Excellence | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Started** — existing controlled BOM/reservation, BMR, QC/QA, release, QR, genealogy and recall workflows are being connected through a bounded read-only Batch Lifecycle Cockpit. Backend route, responsive UI entry point and initial regression tests are added; full lifecycle gap audit and staging acceptance remain. |
 | 4 — Intelligence and Automation | Management analytics, forecasting, automation and actionable insights | **Later phase** — existing analytics and security foundations will be audited after Phase 3 |
 | 5 — Enterprise Readiness and Acceptance | Multi-company, mobile/offline, scale, security, backup/restore, monitoring, deployment and UAT | **Later phase** — real environment and owner acceptance evidence required |
-| 3 — Intelligence, Automation and Production Readiness | Management analytics, forecasting, automation, performance, security, backup/restore, monitoring, deployment and UAT | **Later phase** — engineering foundations exist; complete operational evidence remains |
 
-The earlier three-domain roadmap and historical engineering milestones remain useful as domain inventories and verification history; they do not override the new five-phase execution order.
+
+The earlier three-domain roadmap and historical engineering milestones remain useful as domain inventories and verification history; they do not override the new five-phase execution order. Phase 2 exit evidence and Phase 3 manufacturing acceptance scenarios are tracked separately in `docs/PHASE_2_ACCEPTANCE_CHECKLIST.md` and `docs/PHASE_3_ACCEPTANCE_CHECKLIST.md`.
 
 
 ## Real-world operating scenario pass
