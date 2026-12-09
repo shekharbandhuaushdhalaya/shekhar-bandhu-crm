@@ -254,3 +254,10 @@ See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level stat
 - Authenticated Socket.IO staff connections join both their firm room and private user room. Overdue reminders/escalations now emit notification payloads only to the intended user's room; task creation and reassignment notifications use the new request-scoped `toUser` emitter rather than firm-wide broadcasts.
 - Added regression coverage for private overdue-reminder socket delivery and task assignment/reassignment notification routing.
 - Latest implementation head before this documentation update: `9ad67bbee00b864db1046f42a757b629a4523a46`. Exact-head Project Quality, CodeQL and Dependency/Secret Security verification is required after this documentation update; Phase 4 remains in progress pending CI, staging and business-owner acceptance.
+
+
+### Phase 4 exact-head verification — 2026-12-09
+- Project Quality passed on exact head `cfff22c6f22a4c05b6143fce71ab59391849fb4a` for both push and pull-request events (backend lint/Jest and frontend typecheck/web build). Backend Jest reported 82 suites and 415 tests passed.
+- CodeQL passed for both events on the same exact head.
+- Dependency and secret security passed for both events on the same exact head, including backend/frontend dependency audits and Gitleaks.
+- PR #146 remains open and unmerged. Phase 4 remains in progress: code CI is green, but financial/inventory KPI reconciliation, approval-record source API design, broader reminder delivery lifecycle, large-firm search performance evidence, staging and owner acceptance remain outstanding.

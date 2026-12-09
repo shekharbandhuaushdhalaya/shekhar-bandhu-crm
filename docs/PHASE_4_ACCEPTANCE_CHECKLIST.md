@@ -277,3 +277,14 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 
 
 - [x] Add task-route regressions confirming both initial assignment and reassignment notification payloads are sent through the recipient-only socket emitter.
+
+
+## Phase 4 exact-head CI verification — 2026-12-09
+
+- [x] Project Quality push run `48275805998` and pull-request run `48275815694` completed successfully on exact head `cfff22c6f22a4c05b6143fce71ab59391849fb4a` (backend lint/Jest and frontend typecheck/web build).
+- [x] CodeQL push run `48275806088` and pull-request run `48275815589` completed successfully on the same exact head.
+- [x] Dependency and secret security push run `48275805900` and pull-request run `48275815805` completed successfully on the same exact head (backend/frontend dependency audits and Gitleaks).
+- [x] Backend Jest reported 82 suites passed and 415 tests passed in the push run.
+- [ ] Operational acceptance remains open: finance/operations reconciliation and owner sign-off for the withheld KPIs; canonical approval-record source API and permission contract; broader reminder-domain/delivery lifecycle controls; large-firm search performance evidence; and staging/UAT.
+
+CI success verifies code quality and security gates only. It does not waive source-of-truth, staging, or business-owner acceptance requirements.
