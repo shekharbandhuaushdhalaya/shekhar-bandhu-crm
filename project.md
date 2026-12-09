@@ -438,3 +438,12 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Empty classification/event/approval/nomination states are shown only after a successful request, avoiding false “no data” messages during service failures.
 - Approval decisions, duplicate review, hierarchy routing, nomination resubmission, permissions and API contracts were not intentionally changed.
 - Verification remains pending: focused doctor workflow tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI.
+
+
+## UI minimalisation — Medical Representatives field operations (2026-12-09)
+
+- Added persistent load-error and retry feedback for attendance, visits, expenses and portfolio assignments. Failed refreshes no longer rely only on transient toasts or clear previously loaded records.
+- Added persistent initial-load recovery to the MR performance dashboard and administrator reporting-hierarchy view.
+- Successful requests clear the corresponding resource error; retry callbacks reuse the existing data loaders.
+- Existing GPS attendance/visit requirements, sample inventory behaviour, expense approval and reversal controls, auditable territory transfer, reporting hierarchy validation and permission gates were not intentionally changed.
+- Verification remains pending: MR workflow regression tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI.
