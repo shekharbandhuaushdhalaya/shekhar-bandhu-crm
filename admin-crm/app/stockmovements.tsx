@@ -110,7 +110,8 @@ export default function StockMovementsArchive() {
           <Text style={styles.noticeText}>Archive is read-only</Text>
         </View>
       </WorkspaceTransition>
-      {error ? <View style={styles.errorWrap}><WorkspaceError message={error} onRetry={() => load(false)} /></View> : (
+      {error ? <View style={styles.errorWrap}><WorkspaceError message={error} onRetry={() => load(false)} /></View> : null}
+      {(!error || rows.length > 0) ? (
         <View style={styles.tableWrap}>
           <DataTable
             data={rows}
@@ -122,10 +123,10 @@ export default function StockMovementsArchive() {
             hasMore={hasMore}
             isRefreshing={refreshing}
             onRefresh={() => load(true, 1)}
-            ListEmptyComponent={<EmptyState icon="archive-outline" title="No historical stock movements" message="New physical transactions are recorded in their authoritative modules instead." />}
+            ListEmptyComponent={!error ? <EmptyState icon="archive-outline" title="No historical stock movements" message="New physical transactions are recorded in their authoritative modules instead." /> : null}
           />
         </View>
-      )}
+      ) : null}
     </View>
   );
 }
