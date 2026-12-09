@@ -982,43 +982,6 @@ router.get('/:id', authorize('vendor:view'), async (req, res) => {
 });
 
 module.exports = router;
-))) {
-      return res.status(400).json({ error: 'Unsupported query parameter syntax' });
-    }
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
-    const { status, poId, vendorId, search } = req.query;
-    if (status !== undefined && (typeof status !== 'string' || !['all', 'draft', 'pending_verification', 'verified', 'rejected'].includes(status))) {
-      return res.status(400).json({ error: 'Invalid GRN status filter' });
-    }
-    if (poId !== undefined && (typeof poId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(poId))) {
-      return res.status(400).json({ error: 'Invalid purchase order identifier' });
-    }
-    if (vendorId !== undefined && (typeof vendorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(vendorId))) {
-      return res.status(400).json({ error: 'Invalid vendor identifier' });
-    }
-    if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
-      return res.status(400).json({ error: 'Search must be plain text of at most 100 characters' });
-    }
-    const filter = {};
-    if (status && status !== 'all') filter.status = { $eq: status };
-    if (poId) filter.poId = { $eq: poId };
-    if (vendorId) filter.vendorId = { $eq: vendorId };
-    if (search) {
-      const escapedSearch = escapeRegex(search);
-      if (escapedSearch) filter.$or = [
-        { grnNo: { $regex: escapedSearch, $options: 'i' } },
-        { poNo: { $regex: escapedSearch, $options: 'i' } },
-        { vendorName: { $regex: escapedSearch, $options: 'i' } }
-      ];
-    }
-    const [items, total] = await Promise.all([
-      GoodsReceivedNote.find(filter).sort({ receivedDate: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
-      GoodsReceivedNote.countDocuments(filter)
-    ]);
-    res.json({ items, page, limit, total, totalPages: Math.ceil(total / limit) });
-  } catch (err) { res.status(500).json({ error: err.message }); }
-});
 
 router.get('/grn/:id', authorize('vendor:view'), async (req, res) => {
   try {
