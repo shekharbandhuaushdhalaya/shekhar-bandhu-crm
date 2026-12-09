@@ -9,11 +9,11 @@ const BankStatement = require('../../models/BankStatement');
 
 const router = express.Router();
 const QUEUE_PERMISSIONS = {
-  doctorOnboarding: 'mr:view',
-  purchaseRequisitions: 'vendor:view',
-  goodsReceipts: 'vendor:view',
-  salesReturns: 'salesreturn:view',
-  bankVerification: 'payment:view'
+  doctorOnboarding: 'mr:approveDoctors',
+  purchaseRequisitions: 'vendor:edit',
+  goodsReceipts: 'manufacturing:qcApprove',
+  salesReturns: 'quality:approve',
+  bankVerification: 'payment:create'
 };
 
 router.get('/approval-summary', async (req, res) => {
@@ -29,7 +29,7 @@ router.get('/approval-summary', async (req, res) => {
     if (canSee(QUEUE_PERMISSIONS.doctorOnboarding)) {
       jobs.push(DoctorApprovalRequest.countDocuments({
         status: 'pending',
-        approvalChain: { $elemMatch: { approverUserId: userId, status: 'pending' } }
+        approvalChain: { $elemMatch: { $or: [{ approverUserId: userId }, { delegatedToUserId: userId }], status: 'pending' } }
       }).then(value => { counts.doctorOnboarding = value; }));
     }
     if (canSee(QUEUE_PERMISSIONS.purchaseRequisitions)) {
