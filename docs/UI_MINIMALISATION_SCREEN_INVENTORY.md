@@ -23,6 +23,7 @@ Source of route names and role gates: `admin-crm/constants/routes.ts` (`APP_ROUT
 | WorkspacePrimitives | Shared `MetricTile`, `Panel`, `EmptyState`, `WorkspaceError`, `WorkspaceTabs` are available. | Empty-state action now delegates to `WorkspaceButton` |
 | Dashboard | Permission-gated overview and deferred analytics tabs already exist. | Retry actions use shared `WorkspaceButton`; no KPI formulas, date windows, currency assumptions or permission gates changed |
 | Pack Serialisation | Existing form fields already use `AppTextInput` in `FormField`. | Screen actions use `WorkspaceButton`; QR images have descriptive accessibility labels |
+| Product Queries | ListToolbar and StatusPill were already in use; image lightbox is intentionally full-screen. | Status transitions and lead conversion use shared WorkspaceButton; failures use toast feedback; image preview controls are labelled |
 
 ## Migration order and acceptance notes
 
