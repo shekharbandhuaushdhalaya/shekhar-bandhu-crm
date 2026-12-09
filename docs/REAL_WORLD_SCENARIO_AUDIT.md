@@ -5,7 +5,7 @@
 - The customer-history link no longer uses the existing `orderId` website-order fulfilment deep link, which prepares a draft challan. Viewing historical activity is therefore read-only and does not initiate fulfilment.
 - Added a source-level regression test for the distinct read-only route and retained the website fulfilment route separately.
 - The Approval Centre's `/workspace/approval-summary` route counts only queues allowed by the caller's role permissions. Authenticated request middleware establishes the active firm AsyncLocalStorage context; the tenant plugin scopes each model count query to that firm. Regression coverage now checks the firm context and permission-based queue inclusion.
-- Remaining Phase 2 work includes exact drilldowns for challans, invoices, dispatches, ledger entries, returns and supplier events; broader collection/procurement timeline coverage; and role-based mobile/web acceptance.
+- Exact customer/vendor ledger navigation now carries source type and source ID: payments open their exact payment details, credit/debit notes open the exact note record, and invoice entries open the corresponding invoice list search. Cash visibility remains enforced by the server-side exact payment lookup. Remaining Phase 2 work includes validating collection attribution across MR/customer workflows, focused route/UI regression coverage, and role-based mobile/web acceptance.
 
 ## 2026-12-08 — Phase 2 Unified Business Workspaces
 
@@ -13,7 +13,7 @@
 - Added a permission-filtered Approval Centre that routes users to existing doctor, MR, procurement, GRN/QC, manufacturing, sales-return, bank-verification and compliance review modules. Source modules retain all decision authority and audit controls; live aggregate queue counts are not yet implemented.
 - Replaced the web-only MR My Day selector with the shared responsive selector so manager users can select representatives on mobile as well as web.
 - Kept the existing inventory control workspace and reconciliation view; no duplicate stock-control screen was introduced.
-- Phase 2 remains in progress. The Approval Centre summary API is permission-scoped and runs inside the authenticated firm tenant context; Customer 360 has exact read-only order, challan, dispatch and sales-return drilldowns; supplier procurement events link to their source records; MR My Day and inventory movement timelines are implemented. Remaining engineering work is exact ledger-entry drilldowns and broader collection-event coverage, followed by role-specific mobile/web acceptance.
+- Phase 2 remains in progress. The Approval Centre summary API is permission-scoped and runs inside the authenticated firm tenant context; Customer 360 has exact read-only order, challan, dispatch and sales-return drilldowns; supplier procurement events link to their source records; MR My Day and inventory movement timelines are implemented. Exact customer/vendor ledger source navigation is now implemented. Remaining engineering work is validating collection attribution across MR/customer workflows and focused regression coverage, followed by role-specific mobile/web acceptance.
 
 ## Phase 1 verification update — 2026-12-08
 
