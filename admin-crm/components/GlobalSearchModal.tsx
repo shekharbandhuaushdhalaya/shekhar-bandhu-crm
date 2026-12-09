@@ -39,6 +39,8 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const [sections, setSections] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState('');
+  const MAX_SEARCH_LENGTH = 100;
+  const MAX_RESULTS_PER_CATEGORY = 20;
   const requestSequence = useRef(0);
   const canViewCustomers = perm.can('customer:view');
   const canViewProducts = perm.can('product:view');
@@ -110,7 +112,9 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
 
         if (!active || requestId !== requestSequence.current) return;
 
-        const extract = (res: any) => (Array.isArray(res) ? res : res?.data || res?.items || res?.logs || []);
+        // Keep the rendered result set bounded even when a legacy endpoint returns
+        // more rows than the newer paginated search endpoints.
+        const extract = (res: any) => (Array.isArray(res) ? res : res?.data || res?.items || res?.logs || []).slice(0, MAX_RESULTS_PER_CATEGORY);
         const routes = APP_ROUTES.filter(r =>
           r.title.toLowerCase().includes(debouncedQuery.toLowerCase()) &&
           (!r.permission || perm.can(r.permission))
@@ -214,7 +218,11 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
               accessibilityLabel="Search workspace"
               placeholderTextColor={colors.text.muted}
               value={query}
-              onChangeText={setQuery}
+              onChangeText={(value: string) => {
+                if (value.length <= MAX_SEARCH_LENGTH) setQuery(value);
+                else setSearchError(`Search is limited to ${MAX_SEARCH_LENGTH} characters.`);
+              }}
+              maxLength={MAX_SEARCH_LENGTH}
               autoFocus
             />
             {query.length > 0 && (
