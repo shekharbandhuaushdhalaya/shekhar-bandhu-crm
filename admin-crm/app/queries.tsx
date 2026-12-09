@@ -51,7 +51,7 @@ export default function QueriesScreen() {
     } catch (err: any) {
       if (requestId === loadRequestSequence.current) {
         console.error(err);
-        alert('Failed to load queries: ' + err.message);
+        showToast('Failed to load queries: ' + err.message, 'error');
       }
     } finally {
       if (requestId === loadRequestSequence.current) setLoading(false);
@@ -79,7 +79,7 @@ export default function QueriesScreen() {
       setTotalQueries(result.total || totalQueries);
       if (result.statusCounts) setStatusCounts(result.statusCounts);
     } catch (err: any) {
-      if (requestId === loadRequestSequence.current) alert('Failed to load more queries: ' + err.message);
+      if (requestId === loadRequestSequence.current) showToast('Failed to load more queries: ' + err.message, 'error');
     } finally {
       if (requestId === loadRequestSequence.current) setLoadingMore(false);
     }
@@ -104,7 +104,7 @@ export default function QueriesScreen() {
       await api.updateQueryStatus(id, newStatus);
       await load();
     } catch (err: any) {
-      alert('Failed to update status: ' + err.message);
+      showToast('Failed to update status: ' + err.message, 'error');
     } finally {
       setActionLoading(null);
     }
@@ -117,7 +117,7 @@ export default function QueriesScreen() {
       showToast(`Success: Converted successfully!\nLead created for ${res.lead.name} with product interest: ${res.lead.productInterest?.join(', ')}.`, 'success');
       await load();
     } catch (err: any) {
-      alert('Failed to convert to lead: ' + err.message);
+      showToast('Failed to convert to lead: ' + err.message, 'error');
     } finally {
       setActionLoading(null);
     }
@@ -246,7 +246,7 @@ export default function QueriesScreen() {
             {q.image ? (
               <View style={styles.attachmentBox}>
                 <Text style={styles.attachmentLabel}>Attached Photo:</Text>
-                <TouchableOpacity onPress={() => setSelectedImage(getImageUrl(q.image))}>
+                <TouchableOpacity onPress={() => setSelectedImage(getImageUrl(q.image))} accessibilityRole="button" accessibilityLabel={`View attached photo from ${q.name}`}>
                   <Image 
                     source={{ uri: getImageUrl(q.image) }} 
                     style={styles.attachmentThumb} 
@@ -301,13 +301,14 @@ export default function QueriesScreen() {
       {/* Image Overlay Modal */}
       <Modal visible={!!selectedImage} transparent animationType="fade" onRequestClose={() => setSelectedImage(null)}>
         <View style={styles.overlayContainer}>
-          <TouchableOpacity style={styles.overlayCloseBtn} onPress={() => setSelectedImage(null)}>
+          <TouchableOpacity style={styles.overlayCloseBtn} onPress={() => setSelectedImage(null)} accessibilityRole="button" accessibilityLabel="Close image preview">
             <Ionicons name="close" size={32} color="#fff" />
           </TouchableOpacity>
           {selectedImage && (
             <Image 
               source={{ uri: selectedImage }} 
               style={styles.overlayImage} 
+              accessibilityLabel="Full-size customer inquiry photo"
               resizeMode="contain" 
             />
           )}
