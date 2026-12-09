@@ -55,6 +55,9 @@ describe('vendor procurement activity timeline', () => {
     expect(response.status).toBe(200);
     expect(response.body.events.map((event) => event.type)).toEqual(['Supplier return', 'Goods receipt', 'Purchase order']);
     expect(response.body.events[0]).toMatchObject({ reference: 'SR-100', detail: expect.stringContaining('Batch B-100') });
+    expect(response.body.events[0].sourceRoute).toBe('/grn?search=GRN-100&status=all');
+    expect(response.body.events[1].sourceRoute).toBe('/grn?search=GRN-100&status=all');
+    expect(response.body.events[2].sourceRoute).toBeNull();
     expect(response.body.events[2]).toMatchObject({ reference: 'PO-100', amount: 2500 });
     expect(PurchaseOrder.find).toHaveBeenCalledWith({ vendorId: { $eq: vendorId } });
     expect(GoodsReceivedNote.find).toHaveBeenCalledWith({ vendorId: { $eq: vendorId } });
