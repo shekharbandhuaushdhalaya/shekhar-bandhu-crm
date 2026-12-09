@@ -126,7 +126,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300 }] } // 100-box shortfall
+            { items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
           ])
         })
       });
@@ -229,7 +229,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       expect(res.status).toBe(200);
       const sug = res.body.suggestions[0];
       // Total required = 2 + 8 = 10 kg
-      expect(sug.requiredForProduction).toBe(11);
+      expect(sug.requiredForProduction).toBe(10);
       expect(sug.drivenByProducts).toHaveLength(2);
     });
 
@@ -287,7 +287,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300 }] } // 110 shortfall
+            { items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
           ])
         })
       });
