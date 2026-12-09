@@ -370,3 +370,10 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] QA-owner verifies analyst/independent reviewer separation, failed-test retest, QC completion and market-release guards.
 - [ ] Manufacturing regression verifies batch yield/split, BOM ingredient/stage edits, stock transfer and downstream inventory postings.
 - [ ] Run focused QC/BOM tests, typecheck/build, UI conformance and final-head CI.
+
+
+### Batch 17 — Manufacturing modal close controls — 2026-12-09
+- [x] BMR Report, CoA, Launch Batch and Stock Trace close controls use 44px minimum hit areas.
+- [x] Existing accessible close labels and callbacks retained.
+- [x] No intentional changes to BMR generation/printing, CoA evidence, batch launch validation or stock genealogy.
+- [ ] Verify all four dialogs on desktop/mobile and with keyboard/screen reader; run their focused workflow tests and final-head CI.
