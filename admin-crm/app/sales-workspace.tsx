@@ -27,7 +27,7 @@ export default function SalesWorkspace() {
   const { showToast } = useToast();
   const { colors } = useTheme();
   const { confirm } = useConfirm();
-  const params = useLocalSearchParams<{ tab?: string; orderId?: string }>();
+  const params = useLocalSearchParams<{ tab?: string; orderId?: string; viewOrderId?: string }>();
   const styles = useStyles(createStyles);
   const [tab, setTab] = useState<Tab>('dashboard');
   const [refreshing, setRefreshing] = useState(false);
@@ -173,7 +173,8 @@ export default function SalesWorkspace() {
   useEffect(() => {
     const requested = String(params.tab || '');
     if (['dashboard','orders','challans','schemes','returns','commissions'].includes(requested)) setTab(requested as Tab);
-  }, [params.tab]);
+    if (params.viewOrderId) setTab('orders');
+  }, [params.tab, params.viewOrderId]);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -303,7 +304,7 @@ export default function SalesWorkspace() {
     const ordered = (order.items || []).reduce((sum: number, item: any) => sum + Number(item.qty || 0) + Number(item.freeQty || 0), 0);
     const pendingApproval = order.approvalStatus === 'pending_approval';
     return (
-      <View style={styles.orderCard}>
+      <View style={[styles.orderCard, String(params.viewOrderId || '') === String(order._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
         <View style={styles.orderTop}>
           <View style={{ flex: 1, minWidth: 220 }}>
             <View style={styles.orderTitleRow}>
