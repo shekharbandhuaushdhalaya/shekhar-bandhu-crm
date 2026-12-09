@@ -1,4 +1,5 @@
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -1708,7 +1709,7 @@ export default function QuotationsScreen() {
           {loadError ? (
             <View style={{ padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-              <TouchableOpacity onPress={load}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text></TouchableOpacity>
+              <WorkspaceButton label="Retry" onPress={load} variant="ghost" style={{ minHeight: 40, paddingHorizontal: 0 }} />
             </View>
           ) : null}
           <DataTable
@@ -1723,7 +1724,13 @@ export default function QuotationsScreen() {
             isLoadingMore={loadingMore}
             onRowPress={(item) => { setSelectedInv(item); setDetailVisible(true); }}
             ListEmptyComponent={
-              <EmptyState title={<>No quotations found</>}  />
+              <EmptyState
+                 icon="document-text-outline"
+                 title={debouncedSearch ? 'No quotations match your search' : 'No quotations found'}
+                 message={debouncedSearch ? 'Try another quotation number or customer name.' : 'Create a quotation to get started.'}
+                 actionLabel={debouncedSearch ? 'Clear Search' : perm.can('quotation:create') ? 'New Quotation' : undefined}
+                 onAction={debouncedSearch ? () => setSearch('') : perm.can('quotation:create') ? () => { setQuotationToEdit(null); setAddVisible(true); } : undefined}
+               />
             }
           />
         </View>
