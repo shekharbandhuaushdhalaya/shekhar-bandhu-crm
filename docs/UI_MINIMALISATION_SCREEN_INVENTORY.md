@@ -171,3 +171,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Failed refreshes preserve the last successful list. Successful list refresh clears its error.
 - Purchase orders remain read-only; approval, receipt, supplier, pricing and procurement business logic were not intentionally changed.
 - Purchase-order regression tests, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
+
+
+## Purchase Requisitions — refresh resilience
+
+- Previously loaded requisition rows remain visible while status changes and refresh requests load.
+- Failed list requests suppress the no-requisitions empty state; the existing retry feedback remains available.
+- Requisition creation, submission, approval/rejection, supplier quotation comparison and independent-review rules were not intentionally changed.
+- Requisition regression tests, UI conformance, frontend typecheck/build and exact-head CI remain outstanding.
