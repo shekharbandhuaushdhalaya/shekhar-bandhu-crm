@@ -384,3 +384,9 @@ The first commit establishes the roadmap and acceptance gates. No UI screen migr
 The focused screen passes now recorded in the UI inventory/checklist cover shared shell primitives, dashboard recovery actions, Pack Serialisation, Product Queries, Leads, Orders, Quotations and the Product catalogue. Recent Orders/Quotations/Products changes preserve existing list, filter, pagination, navigation and permission behaviour; Leads preserves stage movement, summaries, search and pagination. These are targeted consistency migrations, not full redesigns.
 
 The branch compares as 41 commits ahead and 0 behind `project/production-readiness` at the latest comparison. Remaining work is substantial: broader design-token/typography/spacing adoption, full navigation and dashboard review, remaining CRM/procurement/sales/inventory screens, critical workflow screens with focused regression tests, accessibility/responsive device checks, and exact-head CI plus staging/business acceptance. The latest documentation commits have no associated workflow runs returned by the GitHub Actions commit-run lookup; therefore this branch is **not declared CI-green or complete**. No staging, physical-device or business-owner acceptance is claimed.
+
+
+### Additional CRM UI minimalisation pass — 2026-12-09
+- Contacts now use shared WorkspaceError/WorkspaceButton for load recovery and EmptyState for empty/no-search-match feedback. Contact creation stays permission-gated.
+- Vendor empty-state create action now matches the toolbar's `vendor:create` permission gate; search clearing remains available to all users who can view vendors.
+- These changes do not alter contact/vendor APIs, pagination, ledger calculations, balances or record workflows. Device/role verification and CI remain required.
