@@ -276,3 +276,10 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 - Inventory reconciliation now includes a recent movement feed from the append-only StockLedger, with movement type, quantity, running balance, warehouse, reference, batch and timestamp. The feed is read-only and uses the existing `inventory:view` permission and tenant-scoped ledger model.
 - Added strict query allowlisting, identifier validation and a capped result limit to the recent movement endpoint, with regression tests for malformed filters.
 - Phase 2 remains open for role-specific UAT, mobile acceptance, supplier PO/GRN/return source drilldowns, and any additional approval queue counts whose actual authority and delegation scope is verified.
+
+
+### Phase 2 — supplier source-document timeline (2026-12-09)
+
+- Vendor details now show a chronological procurement history containing purchase orders, goods-received notes and supplier returns.
+- The read-only endpoint scopes all three source collections to the selected vendor and current tenant, validates the vendor identifier, selects only timeline fields and caps each source query at 20 records.
+- Added regression coverage for vendor scoping, event chronology, key source details and invalid identifiers.
