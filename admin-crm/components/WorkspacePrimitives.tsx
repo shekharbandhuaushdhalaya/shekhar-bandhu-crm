@@ -256,7 +256,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBadgeActive: { backgroundColor: colors.primaryLight },
   tabBadgeText: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   tabBadgeTextActive: { color: colors.primary },
-  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: 14, paddingHorizontal: 14 },
+  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 0, paddingVertical: 12, paddingHorizontal: 14 },
   metricTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   metricLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   metricIcon: { width: 24, height: 24, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
