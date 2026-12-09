@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { PageHeader } from '../components/PageHeader';
+import { AppModal } from '../components/AppModal';
 import { ListToolbar } from '../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { AppText as Text } from '../components/AppText';
@@ -105,13 +106,7 @@ export default function PurchaseOrdersScreen() {
           }
         </ScrollView>
       )}
-      <Modal visible={Boolean(selected)} transparent animationType="fade" onRequestClose={() => setSelected(null)}>
-        <View style={styles.overlay}>
-          <View style={styles.detailCard}>
-            <View style={styles.detailHeader}>
-              <View style={{ flex: 1 }}><Text style={styles.detailTitle}>{selected?.poNo || 'Purchase order'}</Text><Text style={styles.vendor}>{selected?.vendorName}</Text></View>
-              <TouchableOpacity onPress={() => setSelected(null)} accessibilityRole="button" accessibilityLabel="Close purchase order details"><Ionicons name="close" size={22} color={colors.text.muted} /></TouchableOpacity>
-            </View>
+      <AppModal visible={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.poNo || 'Purchase order'} subtitle={selected?.vendorName || 'Supplier not recorded'} size="lg" scrollable={false}>
             {detailLoading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.lg }} /> : (
               <ScrollView contentContainerStyle={styles.detailBody}>
                 <View style={styles.detailMeta}>
@@ -131,9 +126,7 @@ export default function PurchaseOrdersScreen() {
                 {selected?.notes ? <View><Text style={styles.sectionTitle}>Notes</Text><Text style={styles.metaValue}>{selected.notes}</Text></View> : null}
               </ScrollView>
             )}
-          </View>
-        </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }
@@ -151,9 +144,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.xs },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   error: { ...Typography.bodySm, color: colors.danger, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', padding: Spacing.lg, justifyContent: 'center', alignItems: 'center' },
-  detailCard: { width: '100%', maxWidth: 720, maxHeight: '85%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg },
-  detailHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   detailTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '800' },
   detailBody: { paddingTop: Spacing.md, gap: Spacing.md },
   detailMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg },
