@@ -90,3 +90,9 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Vendor empty-state creation is gated by `vendor:create`; clearing search does not require create permission.
 - [ ] Verify vendor/contacts screens with role-specific accounts and desktop/tablet/mobile layouts.
 - [ ] Run UI-conformance, frontend typecheck/unit tests/web build and exact-head CI.
+
+
+### Purchase requisitions — 2026-12-09
+- [x] First-load errors with no data use shared WorkspaceError and retry; populated lists retain visible data with an inline alert.
+- [x] Existing status filters, pagination, create/submit/review permissions and quotation comparison flows are preserved.
+- [ ] Verify role-specific access and responsive/accessibility behaviour; run focused tests and exact-head CI.
