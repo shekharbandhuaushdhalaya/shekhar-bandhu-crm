@@ -429,3 +429,12 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 - Doctor directory fetch failures now use the shared workspace error/retry state. If a later page or refresh fails, loaded records remain visible alongside the error.
 - Empty results distinguish a genuinely empty directory from search/category filters with no matches and provide a clear-filters action.
 - Classification, birthday/event, doctor nomination and approval flows were left unchanged. This pass does not complete the other doctor workspace tabs; tests, role checks, responsive/accessibility review and exact-head CI remain outstanding.
+
+
+## UI minimalisation — doctor workspace tabs (2026-12-09)
+
+- Added persistent, tab-specific load errors and shared retry states to the Doctor Classification Matrix, Birthdays & Reminders, Approval Inbox and My Nominations tabs.
+- A successful reload clears only its own tab error. Failed refreshes preserve previously loaded matrix, event, approval and nomination records.
+- Empty classification/event/approval/nomination states are shown only after a successful request, avoiding false “no data” messages during service failures.
+- Approval decisions, duplicate review, hierarchy routing, nomination resubmission, permissions and API contracts were not intentionally changed.
+- Verification remains pending: focused doctor workflow tests, UI conformance, frontend typecheck/build, role/device/accessibility review and exact-head CI.
