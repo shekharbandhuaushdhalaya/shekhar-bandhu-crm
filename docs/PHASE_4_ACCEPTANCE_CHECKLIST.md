@@ -16,8 +16,8 @@
 ## 1. Existing foundation audit
 
 - [x] Existing Global Search modal inspected: it searches navigation, customers, vendors, products, sales/purchase invoices, payments and MRs through permission-gated module APIs; it protects against stale responses and shows a partial-category warning.
-- [x] Extend Global Search to manufacturing batch numbers, GRNs and dispatches through their existing permission-gated, tenant-scoped APIs; deep links open the authoritative destination screens.
-- [ ] Extend search coverage to purchase orders, returns, approvals and relevant audit records only after confirming exact destination routes and source permissions.
+- [x] Extend Global Search to manufacturing batch numbers, GRNs, dispatches and sales returns through their existing permission-gated, tenant-scoped APIs; deep links open the authoritative destination screens. Sales-return number matching is bounded and regex-escaped.
+- [ ] Extend search coverage to purchase orders, approvals and relevant audit records only after confirming exact destination routes and source permissions.
 - [ ] Review search fan-out latency, server-side pagination, cancellation, result caps and tenant isolation under large firm datasets.
 - [x] Audited the existing hourly overdue-task checker, six-hour expiry/reorder checker, daily digest scheduler, notification model and job worker; did not create a parallel scheduler.
 - [x] Added a firm-scoped unique notification event key and retry-safe overdue-task reminder creation so overlapping checker runs cannot duplicate the same task alert.
@@ -99,11 +99,11 @@ This is a read-only discovery feature; existing destination-screen controls rema
 
 - [x] Demand forecasting now queries only the three completed UTC calendar months, excludes both capitalised and lower-case cancelled statuses, and exposes window bounds plus observed-sales coverage.
 - [x] Added forecast regressions for completed-month boundaries, sparse/no-history coverage, legacy line conversion and advisory reorder semantics.
-- [x] Global Search now adds GRNs (`vendor:view`) and dispatches (`dispatch:view`) alongside manufacturing batches (`manufacturing:view`). Each uses its existing authenticated API and destination screen; dispatch deep links explicitly remove the screen's default date window so historical matches remain visible.
+- [x] Global Search now adds GRNs (`vendor:view`), dispatches (`dispatch:view`) and sales returns (`salesreturn:view`) alongside manufacturing batches (`manufacturing:view`). Each uses its existing authenticated API and destination screen; sales-return searches are bounded/literal and dispatch deep links explicitly remove the default date window so historical matches remain visible.
 - [x] Added a versioned metric dictionary API (`analytics:query`) and an expandable glossary in AI Analytics. The initial dictionary intentionally defines only finalized sales invoice amount and demand forecast; it explicitly excludes unsupported profit, cross-currency conversion and automatic replenishment claims.
 - [x] Added firm-scoped unique notification deduplication and retry-safe overdue-task reminder handling; concurrent hourly checker runs create one alert per task.
 - [x] Added regression suites for overdue reminder overlap, completed-task suppression, 72-hour escalation, and governed metric metadata.
-- [ ] Add cross-firm/role integration tests for search and reminder delivery, complete PO/returns/approval/audit search, add permission-controlled policy ownership/configuration, expand metric definitions after reconciliation, and backtest forecast error against actuals.
+- [ ] Add cross-firm/role integration tests for search and reminder delivery, complete PO/approval/audit search, add permission-controlled policy ownership/configuration, expand metric definitions after reconciliation, and backtest forecast error against actuals.
 - [ ] Re-run Project Quality, CodeQL, dependency audit and Gitleaks on the exact final Phase 4 head; complete operational and owner acceptance.
 
 No reminder or forecast action posts money, moves inventory, approves a controlled record, releases a batch or creates a purchase order.
