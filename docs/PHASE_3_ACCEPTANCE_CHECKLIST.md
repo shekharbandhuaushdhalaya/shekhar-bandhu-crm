@@ -1,6 +1,6 @@
 # Phase 3 — Manufacturing and Quality Acceptance Checklist
 
-Status: Phase 3 engineering has started on `project/production-readiness`. The connected batch lifecycle cockpit is a read-only evidence view; it does not authorise production, QC approval or market release. Complete this checklist with controlled test data before operational sign-off.
+Status: Phase 3 engineering is substantially implemented on `project/production-readiness`. The connected batch lifecycle cockpit is a read-only evidence view; it does not authorise production, QC approval or market release. The repository evidence below records implemented controls and automated regression coverage. The operational checklist remains open until controlled staging, physical BMR/QR inspection and quality-owner sign-off are recorded.
 
 ## 1. Product formula and production planning
 
@@ -69,3 +69,29 @@ Status: Phase 3 engineering has started on `project/production-readiness`. The c
 ## Exit evidence
 
 Record tester, role, firm/test dataset, device/browser, date, pass/fail and defect link for each item. Phase 3 can be declared operationally complete only after the full batch lifecycle is rehearsed in staging, required CI/security workflows pass on the final branch head, manufacturing/quality owners approve the SOP and physical BMR/QR labels are inspected. Software tests do not certify AYUSH/GMP/regulatory compliance.
+## 8. Repository implementation and regression evidence (2026-12-09)
+
+The following safeguards are implemented in the current branch. These entries describe code and test coverage; they are not claims that production UAT or statutory compliance has been completed.
+
+- [x] Batch creation pins a formula/BOM snapshot and planned ingredient requirements; reservation logic includes tenant-scoped FEFO, stock-quality and reservation controls.
+- [x] BMR pre-execution approval, ordered stage progression, documented skip reasons, independent operator/verifier identities and Chemist/QA dual signatures are enforced.
+- [x] Stage completion records independently verified operator training and equipment calibration evidence; release rechecks current calibration evidence.
+- [x] Material dispensing and finished-batch genealogy reconcile formula lines to exact stock-entry IDs, lots, quantities, stages and independent verification.
+- [x] Product-specific effective QC specifications, mandatory tests, analyst identity, independent QA disposition and open-deviation/CAPA release gates are enforced.
+- [x] Retention sample, packaging reconciliation and manufacturing/filling/packing line-clearance evidence are required before market release.
+- [x] BMR QR issuance is tied to independent QC sign-off; public verification remains NOT_RELEASED until separate market release. Token hashes, tenant-scoped lookup, revocation, expiry and recall states are implemented.
+- [x] The read-only lifecycle cockpit joins batch, BMR, QC/QA, dispensing, clearance, retention, deviation, recall, stock and permission-gated commercial evidence.
+- [x] Challan, dispatch and invoice cockpit drilldowns each require their own view permission; manufacturing visibility alone does not expose customer or financial data.
+- [x] Recall initiation now persists a permanent batch recall hold in the same transaction as inventory containment. Market release refuses any recall record/hold and rechecks recall, approved specification, line clearance, dispensing genealogy, packaging reconciliation, retention samples, equipment calibration and deviations inside its release transaction.
+- [x] Regression coverage added for the recall/release concurrency boundary in server/__tests__/batchRecallReleaseRace.test.js; existing qualification, calibration, lifecycle cockpit, QR, genealogy and recall suites remain part of backend CI.
+
+## 9. Operational exit evidence still required
+
+- [ ] Execute the complete BOM-to-release lifecycle using controlled staging data and independently reconcile formula scaling, consumed lots, actual yield, waste and finished stock.
+- [ ] Exercise a simultaneous recall and market-release attempt against a transactional staging database; prove the batch remains held regardless of commit order.
+- [ ] Scan the same physical BMR QR from a second device before and after separate market release; capture the NOT_RELEASED and VERIFIED outcomes.
+- [ ] Run expired, revoked, recalled, unknown-token and cross-firm public verification tests against the deployed staging URL.
+- [ ] Rehearse mock recall customer notifications, physical dispatch recovery, held stock, returned quantity and outstanding quantity with a signed reconciliation.
+- [ ] Complete role/tenant isolation and responsive desktop/mobile tests with named manufacturing, QC and QA testers.
+- [ ] Record required CI/security run IDs and final conclusions on the exact final branch head. The backend dependency audit currently fails on 3 critical and 18 moderate advisories in the existing dependency tree; no breaking dependency upgrade has been attempted as part of Phase 3.
+- [ ] Obtain manufacturing/quality-owner SOP approval and record physical BMR/QR label inspection.
