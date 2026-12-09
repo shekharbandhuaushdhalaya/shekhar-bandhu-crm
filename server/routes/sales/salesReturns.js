@@ -11,7 +11,7 @@ const { logAction } = require('../../utils/auditLogger');
 const router = express.Router();
 
 function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\const router = express.Router();');
+  return value.split('').map(character => '.^$*+?()[]{}|\\'.includes(character) ? '\\' + character : character).join('');
 }
 
 function actorFrom(req) {
