@@ -180,6 +180,7 @@ export default function CreditNotesPage() {
   const [filterType, setFilterType] = useState('all');
   const [showModal, setShowModal] = useState(false);
   const [focusedNoteId, setFocusedNoteId] = useState('');
+  const focusedNoteRef = useRef<CreditNote | null>(null);
 
   const fetchNotes = useCallback(async (requestedPage = 1) => {
     const requestId = ++fetchRequestRef.current;
@@ -191,10 +192,14 @@ export default function CreditNotesPage() {
       const result = Array.isArray(response)
         ? { items: response, total: response.length, totalPages: 1 }
         : response;
-      setNotes(current => requestedPage === 1 ? result.items : [
-        ...current,
-        ...result.items.filter(item => !current.some(existing => existing._id === item._id)),
-      ]);
+      setNotes(current => {
+        const rows = requestedPage === 1 ? result.items : [
+          ...current,
+          ...result.items.filter(item => !current.some(existing => existing._id === item._id)),
+        ];
+        const focused = focusedNoteRef.current;
+        return focused && !rows.some(item => String(item._id) === String(focused._id)) ? [focused, ...rows] : rows;
+      });
       setPage(requestedPage);
       setHasMore(requestedPage < result.totalPages);
       setLoadError('');
@@ -218,6 +223,7 @@ export default function CreditNotesPage() {
     api.requestJson(`/credit-notes/${encodeURIComponent(noteId)}`)
       .then((note: CreditNote) => {
         if (!active) return;
+        focusedNoteRef.current = note;
         setFocusedNoteId(String(note._id));
         setNotes(current => current.some(item => String(item._id) === String(note._id)) ? current : [note, ...current]);
         setSearch('');
