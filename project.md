@@ -355,3 +355,10 @@ The first commit establishes the roadmap and acceptance gates. No UI screen migr
 - Replaced blocking error alerts in Product Queries loading, pagination, status update and lead conversion flows with the existing toast provider; success feedback remains a toast.
 - Added accessible labels to the image-preview trigger, close control and full-size image. The full-screen image lightbox remains a raw modal by design; it is not a form/dialog migration.
 - Updated the screen inventory and checklist. Query list loading, pagination, filtering, status counts, record data and conversion behaviour were not otherwise changed.
+
+### UI Minimalisation — Leads workspace state migration (2026-12-09)
+
+- Standardised the Leads pipeline's initial loading, first-load failure/retry and zero-results presentation using the shared `WorkspaceLoading`, `WorkspaceError` and `EmptyState` primitives.
+- The empty state distinguishes an empty pipeline from a search with no matches. The create-first-lead action remains permission-gated by `contact:create`; the populated pipeline retains its retry action through `WorkspaceButton`.
+- Existing pipeline stages, summary calculations, search, pagination, lead movement, detail navigation and API behaviour are unchanged.
+- Responsive/device and assistive-technology acceptance remains open. The current branch's backend CI has a separate failing doctor-greeting scheduler test and is not green.
