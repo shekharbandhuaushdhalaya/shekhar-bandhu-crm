@@ -61,7 +61,7 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
     // Express 5's simple query parser preserves bracket/operator syntax in the key
     // (for example, `search[$ne]`) instead of producing an object-valued `search`.
     // Reject those keys explicitly so malformed search input cannot be ignored.
-    if (Object.keys(req.query || {}).some(key => ['.', '
+    if (Object.keys(req.query || {}).some(key => [46, 36, 91, 93].some(code => key.includes(String.fromCharCode(code))))) {
       return res.status(400).json({ error: 'Unsupported query parameter syntax', code: 'INVALID_DISPATCH_QUERY' });
     }
     const { status, search, from, to } = req.query;
