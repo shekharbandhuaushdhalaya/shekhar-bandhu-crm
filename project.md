@@ -401,3 +401,10 @@ The branch compares as 41 commits ahead and 0 behind `project/production-readine
 ### UI minimalisation — campaigns recovery state (2026-12-09)
 - Campaigns now use the shared WorkspaceError for an initial load failure when there are no records, with retry through the existing campaign fetch function. If records are already visible, a later load error remains inline to avoid hiding the existing list.
 - Existing campaign filtering, pagination, social promotion feed, publish workflow, lifecycle actions and permission-gated creation were not changed. Responsive/accessibility verification and exact-head CI remain outstanding.
+
+
+## UI minimalisation — customer workspace
+
+- Customer list loading failures now use the shared workspace error state with retry instead of a blocking alert. If a refresh or later-page request fails after customers are already visible, the existing list remains on screen with an inline retry action.
+- Empty customer results now distinguish an empty segment from a search with no matches and provide a clear-search action. Customer creation remains gated by `customer:create`; customer ledger, GST/cash filtering, segment selection, pagination and detail actions are unchanged.
+- Verification: source-level migration only; run the frontend typecheck, UI conformance suite and customer/ledger regression tests before treating this screen as accepted.
