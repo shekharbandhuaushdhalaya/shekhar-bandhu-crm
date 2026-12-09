@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,6 +7,11 @@ import { PressableOpacity as TouchableOpacity } from '../components/PressableOpa
 import { PageHeader } from '../components/PageHeader';
 import { usePermission } from '../utils/permissions';
 import { api } from '../utils/api';
+import { AppModal } from '../components/AppModal';
+import { AppTextInput } from '../components/AppTextInput';
+import { FormField } from '../components/FormField';
+import { reasonProblem } from '../utils/approvalDecision';
+import type { ApprovalAction, ApprovalQueue, ApprovalQueueItem } from '../utils/approvalDecision';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 
@@ -53,6 +58,47 @@ export default function ApprovalCentreScreen() {
     return () => { active = false; };
   }, []);
   const styles = useStyles(createStyles);
+  const [queue, setQueue] = useState<ApprovalQueue | null>(null);
+  const [queueError, setQueueError] = useState('');
+  const [pending, setPending] = useState<{ item: ApprovalQueueItem; action: ApprovalAction } | null>(null);
+  const [reason, setReason] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [decisionError, setDecisionError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const loadQueue = useCallback(async () => {
+    try {
+      setQueue(await api.getWorkspaceApprovals({ limit: 10 }));
+      setQueueError('');
+    } catch (error: any) {
+      setQueueError(error?.message || 'Pending records could not be loaded.');
+    }
+  }, []);
+  useEffect(() => { loadQueue(); }, [loadQueue]);
+
+  const startDecision = (item: ApprovalQueueItem, action: ApprovalAction) => {
+    setPending({ item, action });
+    setReason('');
+    setDecisionError('');
+  };
+  const submitDecision = async () => {
+    if (!pending || submitting) return;
+    const problem = reasonProblem(pending.action, reason);
+    if (problem) { setDecisionError(problem); return; }
+    setSubmitting(true);
+    setDecisionError('');
+    try {
+      await api.decideApproval(pending.item, pending.action, reason);
+      setNotice(`${pending.item.reference || pending.item.title}: ${pending.action.label.toLowerCase()} recorded.`);
+      setPending(null);
+    } catch (error: any) {
+      // A conflict means another reviewer or the maker changed the record; the list is re-read below.
+      setDecisionError(error?.message || 'The decision could not be recorded.');
+    } finally {
+      setSubmitting(false);
+      loadQueue();
+    }
+  };
   const visibleQueues = QUEUES.filter(queue => can(queue.permission));
   const groups = Array.from(new Set(visibleQueues.map(queue => queue.group)));
 
@@ -62,8 +108,38 @@ export default function ApprovalCentreScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.notice}>
           <Ionicons name="information-circle-outline" size={19} color={colors.primary} />
-          <Text style={styles.noticeText}>Open the relevant source queue to review and decide. Each module remains responsible for its own authority checks, maker-checker rules and audit trail; this page does not approve or post transactions.</Text>
+          <Text style={styles.noticeText}>Pending records can be approved or rejected here or opened in their source workspace. Every decision is sent to the owning module, which enforces its own authority checks, maker-checker rules and audit trail; this page never posts transactions itself.</Text>
         </View>
+        {queue && queue.items.length > 0 ? (
+          <View style={styles.group}>
+            <Text style={styles.groupTitle}>Pending records</Text>
+            {queue.items.map(item => (
+              <View key={`${item.sourceType}-${item.id}`} style={styles.recordCard}>
+                <View style={styles.queueCopy}>
+                  <Text style={styles.queueTitle}>{item.reference ? `${item.reference} · ` : ''}{item.title}</Text>
+                  <Text style={styles.queueDescription}>
+                    {[item.sourceLabel, item.subtitle, item.requestedBy ? `Requested by ${item.requestedBy}` : '', item.amount != null ? `Amount ${item.amount}` : ''].filter(Boolean).join(' · ')}
+                  </Text>
+                  {!item.canDecide ? <Text style={styles.blocked}>You requested this record, so another approver must decide it.</Text> : null}
+                </View>
+                <View style={styles.recordActions}>
+                  <TouchableOpacity style={styles.linkButton} onPress={() => router.push(item.route as any)} accessibilityRole="button" accessibilityLabel={`Open ${item.title}`}>
+                    <Text style={styles.linkText}>Open</Text>
+                  </TouchableOpacity>
+                  {item.actions.map(action => (
+                    <TouchableOpacity key={action.key} style={[styles.actionButton, action.key === 'reject' && styles.rejectButton]} onPress={() => startDecision(item, action)} accessibilityRole="button" accessibilityLabel={`${action.label} ${item.title}`}>
+                      <Text style={[styles.actionText, action.key === 'reject' && styles.rejectText]}>{action.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            ))}
+            {queue.sources.some(source => source.truncated) ? <Text style={styles.footer}>Showing the most recent records. Open a source workspace to see the full queue.</Text> : null}
+            {queue.partial ? <Text style={styles.footer}>Some sources could not be loaded. Counts and records shown may be incomplete.</Text> : null}
+          </View>
+        ) : null}
+        {queueError ? <Text style={styles.footer}>{queueError}</Text> : null}
+        {notice ? <Text style={styles.footer}>{notice}</Text> : null}
         {visibleQueues.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="lock-closed-outline" size={28} color={colors.text.muted} />
@@ -92,6 +168,26 @@ export default function ApprovalCentreScreen() {
         ))}
         <Text style={styles.footer}>{summaryUnavailable ? 'Live queue counts are temporarily unavailable. Open a source workspace to view its current records.' : 'Counts are live, read-only summaries of pending source records. Each source workspace enforces its own authority checks, maker-checker rules and audit trail.'}</Text>
       </ScrollView>
+      <AppModal
+        visible={!!pending}
+        onClose={() => { if (!submitting) setPending(null); }}
+        title={pending ? `${pending.action.label}: ${pending.item.reference || pending.item.title}` : ''}
+        size="sm"
+        dismissOnBackdrop={!submitting}
+        loading={submitting}
+        footer={[
+          { label: 'Cancel', onPress: () => setPending(null), variant: 'secondary', disabled: submitting },
+          { label: pending?.action.label || 'Confirm', onPress: submitDecision, primary: true, variant: pending?.action.key === 'reject' ? 'danger' : 'primary', loading: submitting, disabled: submitting },
+        ]}
+      >
+        {pending?.action.reasonField ? (
+          <FormField label={pending.action.key === 'reject' ? 'Reason for rejection' : 'Review notes'} required error={decisionError || undefined}>
+            <AppTextInput value={reason} onChangeText={setReason} multiline numberOfLines={3} placeholder="Explain the decision" editable={!submitting} accessibilityLabel="Decision reason" />
+          </FormField>
+        ) : (
+          <Text style={styles.queueDescription}>This is recorded in the audit trail under your name. {decisionError}</Text>
+        )}
+      </AppModal>
     </View>
   );
 }
@@ -110,6 +206,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   countText: { ...Typography.bodySm, color: colors.primary, fontWeight: '800' },
   queueTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' },
   queueDescription: { ...Typography.caption, color: colors.text.secondary, lineHeight: 18 },
+  recordCard: { gap: 10, padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  recordActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  actionButton: { minHeight: 36, paddingHorizontal: 14, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  actionText: { ...Typography.bodySm, color: '#FFFFFF', fontWeight: '800' },
+  rejectButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
+  rejectText: { color: colors.text.primary },
+  linkButton: { minHeight: 36, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
+  linkText: { ...Typography.bodySm, color: colors.primary, fontWeight: '800' },
+  blocked: { ...Typography.caption, color: colors.text.muted, lineHeight: 18 },
   empty: { alignItems: 'center', gap: 8, padding: 28, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   emptyTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' },
   emptyText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },

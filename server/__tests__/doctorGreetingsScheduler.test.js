@@ -104,9 +104,12 @@ describe('Doctor greeting scheduler reliability', () => {
     try {
       const results = await sendDoctorGreetings();
       expect(results).toHaveLength(2);
-      expect(results[0]).toMatchObject({ failed: true, error: 'simulated doctor query failure' });
-      expect(results[1]).toMatchObject({ sentCount: 0, failedCount: 0 });
-      expect(results[1].failed).toBeUndefined();
+      // Firm iteration order is not guaranteed, so match results by firm.
+      const failing = results.find(result => String(result.firmId) === failingFirmId);
+      const healthy = results.find(result => String(result.firmId) === String(firms[1]._id));
+      expect(failing).toMatchObject({ failed: true, error: 'simulated doctor query failure' });
+      expect(healthy).toMatchObject({ sentCount: 0, failedCount: 0 });
+      expect(healthy.failed).toBeUndefined();
     } finally {
       findSpy.mockRestore();
     }
