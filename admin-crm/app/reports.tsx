@@ -1404,7 +1404,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   pageHeader: {
     paddingHorizontal: Spacing.lg,
-    paddingVertical: 16,
+    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
