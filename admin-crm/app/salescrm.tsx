@@ -306,7 +306,7 @@ export default function SalesCRMScreen() {
         {/* ===== TAB 1: COMPLAINTS ===== */}
         {activeTab === 'complaints' && (
           <View>
-            {loadErrors.complaints && complaints.length === 0 ? <WorkspaceError message={loadErrors.complaints} onRetry={load} /> : null}
+            {loadErrors.complaints ? <WorkspaceError message={loadErrors.complaints} onRetry={load} /> : null}
             {/* Stats */}
             <View style={styles.statsRow}>
               {[
@@ -380,7 +380,7 @@ export default function SalesCRMScreen() {
         {/* ===== TAB 2: SAMPLES ===== */}
         {activeTab === 'samples' && (
           <View>
-            {loadErrors.samples && samples.length === 0 ? <WorkspaceError message={loadErrors.samples} onRetry={load} /> : null}
+            {loadErrors.samples ? <WorkspaceError message={loadErrors.samples} onRetry={load} /> : null}
             {/* KPI */}
             <View style={styles.statsRow}>
               {[
@@ -466,7 +466,7 @@ export default function SalesCRMScreen() {
         {/* ===== TAB 3: TARGETS & Commission ===== */}
         {activeTab === 'targets' && (
           <View>
-            {(loadErrors.targets || loadErrors.commission) && targets.length === 0 && !commission ? <WorkspaceError message={[loadErrors.targets, loadErrors.commission].filter(Boolean).join(' ')} onRetry={load} /> : null}
+            {Object.keys(loadErrors).length > 0 ? <WorkspaceError message={Object.values(loadErrors).join(' ')} onRetry={load} /> : null}
             {/* Month/Year selector */}
             <View style={styles.card}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
