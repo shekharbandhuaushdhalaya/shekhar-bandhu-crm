@@ -30,7 +30,8 @@ describe('governed analytics metric dictionary', () => {
       'inr_sales_month_to_date_change_pct',
       'low_stock_product_count',
       'manufacturing_yield_anomaly_count',
-      'customer_order_frequency_drop_count'
+      'customer_order_frequency_drop_count',
+      'demand_forecast_backtest_error'
     ]);
     expect(response.body.metrics.every(metric =>
       metric.source.length > 0 &&
