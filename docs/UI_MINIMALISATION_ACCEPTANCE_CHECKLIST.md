@@ -5,7 +5,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 ## Governance and baseline
 - [x] Branch `project/ui-minimalisation` is isolated from the Phase 4 delivery branch.
 - [x] Initial audit completed for `docs/UI_STANDARDS.md`, `AppTextInput`, `FormField`, `WorkspaceButton` and the UI-conformance rules. Full component/screen inventory remains open.
-- [ ] Screen inventory records module, priority, risk and current deviations.
+- [x] Route-level screen inventory records navigation area, risk, rollout priority and migration status in `docs/UI_MINIMALISATION_SCREEN_INVENTORY.md` (screen-by-screen visual inspection remains open).
 - [ ] UI-conformance baseline is not expanded to hide new deviations.
 - [ ] `project.md` and this checklist are updated after each implementation batch.
 
@@ -13,11 +13,14 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Theme tokens cover backgrounds, surfaces, borders, text, semantic states and focus.
 - [ ] Typography and spacing scales are consistently used.
 - [ ] Shared buttons, inputs, form fields, tabs, tables, dialogs, status pills and toasts are used.
+- [x] Shared primary actions are adopted in ListToolbar, EmptyState, dashboard recovery actions and Pack Serialisation actions.
 - [ ] Loading, empty, error and retry states are consistent.
+- [x] EmptyState actions use the shared WorkspaceButton.
 - [ ] No new raw React Native TextInput is introduced in screens; use AppTextInput within FormField.
 
 ## Navigation and shell
-- [ ] Sidebar groups are clear and duplicate entries are removed only after route verification.
+- [x] Sidebar groups continue to use the canonical route registry; redundant WORKSPACE caption removed without changing destinations.
+- [ ] Duplicate entries are removed only after route verification.
 - [ ] Role-aware visibility remains correct for every role.
 - [ ] Desktop, collapsed and mobile navigation remain usable.
 - [ ] Active state, keyboard operation and accessible names are verified.
@@ -37,6 +40,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 
 ## Accessibility, responsive behaviour and performance
 - [ ] Contrast, focus, keyboard navigation and screen-reader semantics are verified.
+- [x] Pack Serialisation QR images expose descriptive accessible labels.
 - [ ] Desktop, tablet and mobile layouts are checked.
 - [ ] Touch targets and overflow behaviour are checked on supported devices.
 - [ ] No material regression in render performance or request volume is introduced.
