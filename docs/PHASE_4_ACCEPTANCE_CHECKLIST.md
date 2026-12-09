@@ -35,7 +35,7 @@
 - [x] Add regression tests for box conversion, finalized/cancelled filtering, no arbitrary growth uplift and incomplete legacy lines.
 - [ ] Validate stockLevel unit semantics against physical stock ledger and product configuration in staging before enabling purchase-order automation.
 - [ ] Add forecast coverage/confidence indicators, sparse-history warnings, seasonality only when supported by sufficient evidence, and stock-out/lead-time context.
-- [ ] Compare forecasts with actual demand over held-out periods and record forecast error by product/category.
+- [ ] Compare forecasts with actual demand over held-out periods and record forecast error by product/category. (Implementation added: three rolling-origin held-out completed months with MAE, WAPE and MAPE; exact-head CI and data-owner acceptance remain.)
 - [ ] Add expiry-risk and FEFO-aware replenishment recommendations without counting quarantined, recalled or unavailable lots as saleable stock.
 - [ ] Keep recommendations advisory; require authorised review before procurement documents or stock reservations are created.
 
@@ -129,3 +129,17 @@ No reminder or forecast action posts money, moves inventory, approves a controll
 - [x] Treat malformed or negative explicit box quantities as invalid evidence; only absent/zero legacy box values may fall back to units/packing conversion.
 - [x] Align overdue-task reminder tests with the idempotent notification + conditional task-marker write contract.
 - [ ] Re-run the full backend suite and confirm remaining failures are resolved on the exact branch head.
+
+
+
+## Phase 4 increment — forecast backtesting and MRP production-plan integrity (2026-12-09)
+
+- [x] Add a rolling-origin backtest endpoint for the three-month moving-average forecast. Each held-out month is predicted only from its preceding three completed months; no same-month or future sales leak into the prediction.
+- [x] Report MAE in boxes, WAPE and MAPE percentages, evaluated product-month count, zero-actual count and explicit evaluation/history windows. MAPE excludes zero-actual months; percentage metrics are null when mathematically undefined.
+- [x] Add a permission-gated backtest summary to AI Analytics for users with `report:view`.
+- [x] Add the backtest calculation and limitations to metric dictionary version 1.1.0.
+- [x] Align MRP raw-material demand and production-plan quantities with the governed `recommendedReorderQtyBoxes` forecast field (not retired legacy quantity fields).
+- [x] Require a configured manufacturing warehouse and active BOM for every generated production plan; resolve all prerequisites before writing any plan to prevent partial creation.
+- [x] Persist each selected BOM's ID and a complete recipe snapshot in the planned batch, satisfying the current ProductionPlan schema and preserving the recipe used for planning.
+- [ ] Confirm the MRP/backtest regression tests, backend Jest, frontend build, CodeQL, dependency audits and Gitleaks pass on the exact final branch head.
+- [ ] Validate forecast error interpretation, product box/stock units and MRP ingredient scaling with procurement/manufacturing owners in staging.
