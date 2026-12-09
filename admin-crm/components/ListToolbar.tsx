@@ -81,13 +81,13 @@ export function ListToolbar({
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: {
     paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.md,
+    paddingTop: Spacing.xs,
+    paddingBottom: Spacing.sm,
   },
   toolbarInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 40,
+    minHeight: 44,
     gap: Spacing.sm,
     flexWrap: 'wrap',
   },
