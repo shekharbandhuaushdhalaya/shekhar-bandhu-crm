@@ -159,6 +159,8 @@ app.use((req, res, next) => {
 
 io.on('connection', (socket) => {
   socket.join(`firm:${socket.firmId}`);
+  // User rooms allow private notifications without exposing recipient content to the whole firm.
+  socket.join(`user:${String(socket.user.id)}`);
   if (config.isDevelopment) {
     console.log('⚡ Authenticated client connected via WebSocket:', socket.id, `(Firm: ${socket.firmId})`);
     socket.on('disconnect', () => console.log('🔌 Client disconnected:', socket.id));

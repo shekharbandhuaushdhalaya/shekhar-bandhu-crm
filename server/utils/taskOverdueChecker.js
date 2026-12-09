@@ -22,6 +22,11 @@ async function hasActiveFirmMembership(userId, firmId) {
   return hasPermission(effective.permissions || [], 'task:view');
 }
 
+function emitToRecipient(io, userId, event, payload) {
+  if (!io || !userId || typeof io.to !== 'function') return;
+  io.to(`user:${String(userId)}`).emit(event, payload);
+}
+
 async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
   try {
     const policy = resolveTaskOverduePolicy(firmSettings);
@@ -69,11 +74,8 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
       );
 
       if (io && notif) {
-        const room = firmId ? io.to(`firm:${firmId}`) : null;
-        if (room) {
-          room.emit('notification_updated', notif);
-          room.emit('task_updated', { type: 'overdue_alert', id: task._id });
-        }
+        emitToRecipient(io, task.assignedTo, 'notification_updated', notif);
+        emitToRecipient(io, task.assignedTo, 'task_updated', { type: 'overdue_alert', id: task._id });
       }
     }
 
@@ -119,11 +121,8 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
       );
 
       if (io && notif) {
-        const room = firmId ? io.to(`firm:${firmId}`) : null;
-        if (room) {
-          room.emit('notification_updated', notif);
-          room.emit('task_updated', { type: 'overdue_escalated', id: task._id });
-        }
+        emitToRecipient(io, task.assignedBy, 'notification_updated', notif);
+        emitToRecipient(io, task.assignedBy, 'task_updated', { type: 'overdue_escalated', id: task._id });
       }
     }
   } catch (err) {

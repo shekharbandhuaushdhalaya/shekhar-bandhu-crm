@@ -259,3 +259,11 @@ This audit distinguishes existing reconciliation controls from metrics that are 
 - [x] Verify a firm's search results and total count exclude another firm's matching batch.
 - [x] Verify exact foreign batch-number searches return no records under the active firm's tenant context.
 - [ ] Verify the new integration suite and all other required workflows on the final exact Phase 4 head.
+
+
+## Phase 4 security increment — private reminder socket delivery (2026-12-09)
+
+- [x] Authenticated staff sockets join both their firm room and their own user room.
+- [x] Overdue reminder and escalation payloads, including task-specific notification text, are emitted only to the intended recipient's user room rather than broadcast to every member of the firm.
+- [x] Add a regression proving reminder and task-update events target the assignee room and never the firm-wide room.
+- [ ] Verify socket delivery and reminder regression suites in exact-head CI; perform role-based multi-user staging verification.

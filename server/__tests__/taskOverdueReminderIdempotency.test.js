@@ -130,6 +130,35 @@ describe('overdue task reminder idempotency', () => {
     expect(refreshed.overdueNotifiedAt).toBeInstanceOf(Date);
     expect(refreshed.overdueEscalatedAt).toBeNull();
   });
+  test('emits task reminders only to the authenticated recipient socket room', async () => {
+    const firm = await Firm.create({ name: 'Private Reminder Socket Firm' });
+    const assignee = new mongoose.Types.ObjectId();
+    await activateMembers(firm._id, [assignee]);
+    await Task.create({
+      firmId: firm._id,
+      title: 'Private overdue task',
+      dueDate: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      assignedTo: assignee
+    });
+    const emit = jest.fn();
+    const io = { to: jest.fn(() => ({ emit })) };
+
+    await checkOverdueTasks(io);
+
+    expect(io.to.mock.calls.map(([room]) => room)).toEqual([
+      `user:${String(assignee)}`,
+      `user:${String(assignee)}`
+    ]);
+    expect(io.to).not.toHaveBeenCalledWith(`firm:${String(firm._id)}`);
+    expect(emit).toHaveBeenCalledWith('notification_updated', expect.objectContaining({
+      userId: assignee,
+      title: 'Task overdue'
+    }));
+    expect(emit).toHaveBeenCalledWith('task_updated', expect.objectContaining({
+      type: 'overdue_alert'
+    }));
+  });
+
   test('does not create reminders for completed tasks', async () => {
     const firm = await Firm.create({ name: 'Completed Task Firm' });
     await Task.create({
