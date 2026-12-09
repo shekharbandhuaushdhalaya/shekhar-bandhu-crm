@@ -109,7 +109,7 @@ export default function AuditLogsScreen() {
       setSearchVal(params.search);
       setPage(1);
     }
-  }, [params.search]);
+  }, [params.search, searchVal, setSearchText, setSearchVal, setPage]);
 
   const activeSearch = debouncedSearchText || searchVal;
 
