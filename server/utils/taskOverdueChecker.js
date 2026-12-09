@@ -2,14 +2,16 @@ const Task = require('../models/Task');
 const Notification = require('../models/Notification');
 const Firm = require('../models/Firm');
 const { runWithTenant } = require('./tenantContext');
-const { TASK_OVERDUE_POLICY } = require('../services/taskOverduePolicy');
+const { resolveTaskOverduePolicy } = require('../services/taskOverduePolicy');
 
 /**
  * Checks for overdue uncompleted tasks that have an assignee and haven't been notified yet.
  * Creates an alert Notification for assignedTo user and sets overdueNotifiedAt.
  */
-async function checkOverdueTasksForCurrentFirm(io, firmId) {
+async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
   try {
+    const policy = resolveTaskOverduePolicy(firmSettings);
+    if (!policy.enabled) return;
     const now = new Date();
     const overdueTasks = await Task.find({
       completed: false,
@@ -45,7 +47,7 @@ async function checkOverdueTasksForCurrentFirm(io, firmId) {
         { _id: task._id, overdueNotifiedAt: null },
         { $set: {
           overdueNotifiedAt: now,
-          overdueReminderPolicyVersion: TASK_OVERDUE_POLICY.version
+          overdueReminderPolicyVersion: policy.version
         } }
       );
 
@@ -60,7 +62,7 @@ async function checkOverdueTasksForCurrentFirm(io, firmId) {
 
     // Escalate long-overdue tasks to the user who assigned them. This is a
     // notification-only escalation; it never reassigns or changes task status.
-    const escalationCutoff = new Date(now.getTime() - TASK_OVERDUE_POLICY.escalationAfterHours * 60 * 60 * 1000);
+    const escalationCutoff = new Date(now.getTime() - policy.escalationAfterHours * 60 * 60 * 1000);
     const escalationCandidates = await Task.find({
       completed: false,
       dueDate: { $lt: escalationCutoff },
@@ -71,7 +73,7 @@ async function checkOverdueTasksForCurrentFirm(io, firmId) {
     });
 
     for (const task of escalationCandidates) {
-      if (TASK_OVERDUE_POLICY.escalationRequiresDifferentRecipient &&
+      if (policy.escalationRequiresDifferentRecipient &&
           String(task.assignedBy) === String(task.assignedTo)) continue;
 
       const dueDateKey = new Date(task.dueDate).getTime();
@@ -94,7 +96,7 @@ async function checkOverdueTasksForCurrentFirm(io, firmId) {
         { _id: task._id, overdueEscalatedAt: null },
         { $set: {
           overdueEscalatedAt: now,
-          overdueEscalationPolicyVersion: TASK_OVERDUE_POLICY.version
+          overdueEscalationPolicyVersion: policy.version
         } }
       );
 
@@ -112,9 +114,9 @@ async function checkOverdueTasksForCurrentFirm(io, firmId) {
 }
 
 async function checkOverdueTasks(io) {
-  const firms = await Firm.find({ active: { $ne: false } }).select('_id').lean();
+  const firms = await Firm.find({ active: { $ne: false } }).select('_id settings').lean();
   for (const firm of firms) {
-    await runWithTenant({ firmId: firm._id }, () => checkOverdueTasksForCurrentFirm(io, String(firm._id)));
+    await runWithTenant({ firmId: firm._id }, () => checkOverdueTasksForCurrentFirm(io, String(firm._id), firm.settings || {}));
   }
 }
 
