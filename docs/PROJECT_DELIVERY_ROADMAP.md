@@ -220,20 +220,29 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 - Latest known MR issues and the visit-declared sales/profitability attribution risk are tracked in the scenario audit and must be addressed in Master Phase 1.
 - Do not call a master phase complete based only on prior CI green status; run the complete current phase suite against its final commit.
 
-## Immediate execution order
+## Immediate execution order — 2026-12-09
 
-- Provide a bounded read-only invoice-to-dispatch/return/collection exception report and require controlled operator corrections.
-- Resolve interrupted idempotent mutations through the firm-scoped operator queue; never replay uncertain financial or stock mutations.
+### Phase 1 — Business Process Integrity: close remaining engineering and acceptance gaps
+1. Keep the completed controls intact: exact-lot inventory and return lineage, supplier-return posting, bank statement authority verification, payment approver audit, MR hierarchy/quota safeguards, sample return/re-entry, idempotency exception handling and invoice-to-dispatch/collection reconciliation.
+2. Complete the remaining safe engineering work only where the source records, permissions and accounting semantics are explicit; do not infer missing legacy lot/cost data or financial policy.
+3. Obtain finance-owner decisions for effective-dated commission/quota policy and the refund/chargeback settlement process. Do not activate rates or mark refunds settled without those decisions and a verified settlement workflow.
+4. Reconcile legacy field-bag/sample lineage and purchase-cost records through controlled migration evidence.
+5. Run staging rehearsals for procurement/GRN, partial and damaged receipts, accepted-stock supplier returns, sales dispatch/returns, sample re-entry, bank verification, payment gateway/webhooks and recovery/restore.
+6. Close field/mobile privacy, anti-spoofing and operational UAT; record quality/finance/operations owner acceptance separately from CI.
 
-- Phase 1 MR enterprise lifecycle extension: configurable reporting hierarchy, multi-level doctor onboarding approvals, peer delegation, duplicate review, 48-hour approval SLA, territory/doctor-book transfers with history, and B2C/B2B/HCP customer directory segmentation. Staging must validate actual reporting seats and territory scopes before production use.
+### Phase 2 — Unified Business Workspaces: complete the connected daily-work experience
+1. Implement a read-only, tenant-scoped approval aggregation API. Each queue must be permission-filtered server-side, bounded, source-attributed and explicit about partial results; the API must never approve, post or mutate source records.
+2. Connect the Approval Centre to live pending counts and deep links for doctor/MR governance, procurement/GRN, incoming QC, manufacturing sign-offs, sales-return disposition, bank verification and compliance. Preserve each source module's authority and maker-checker rules.
+3. Complete Customer 360 transaction coverage across orders, challans, invoices, dispatches, posted ledger entries, payments/allocations and returns/credit notes, with each category hidden unless the caller has its corresponding permission. Keep cash visibility server-enforced.
+4. Add consistent transaction timelines and cross-links from customer, supplier, MR and inventory workspaces to their authoritative source records. Do not duplicate mutable financial or stock state in summary views.
+5. Complete responsive web/mobile UAT for MR My Day, Approval Centre, Customer 360 and inventory control centre; verify loading, empty, partial-failure, retry and large-list states.
 
+### Sequencing after Phase 2
+- Phase 3 is Manufacturing and Quality Excellence: BOM/planning, BMR, QC/QA, independent market release, QR label/scan, genealogy, recall and quality-system validation. Manufacturing lifecycle work is not a substitute for Phase 2 workspace delivery.
+- Phase 4 is Intelligence and Automation.
+- Phase 5 is Enterprise Readiness and Acceptance.
 
-1. Finish the active Phase 1 real-world operations pass, starting with MR route scope, sample quota/ledger lifecycle, and posted-order sales attribution.
-2. Complete the remaining sales, procurement, inventory, dispatch and finance scenario tests.
-3. Close Phase 1 exit criteria and obtain fresh full CI evidence.
-4. Begin Phase 2 with a full manufacturing/BMR/QC/release/recall lifecycle audit, preserving and testing the existing QR path.
-5. Complete Phase 2 staging manufacturing rehearsal and quality-owner review.
-6. Begin Phase 3 with metric definitions and ledger-backed analytics, then finish automation, performance, recovery and deployment evidence.
-
-**Current master phase:** Phase 1 — Business Process Integrity. Engineering CI is green on `60710bc328fb4e4c208dc46037d0132ec89654f0` (backend lint/Jest, frontend typecheck/unit tests/web export, CodeQL, dependency audits and Gitleaks).  
-**Current status:** Engineering implementation is substantially complete; Phase 1 is not operationally signed off until the remaining finance-owner decisions, legacy-data reconciliation, field/mobile and staging rehearsals, integration settlement tests, and recovery/restore evidence are recorded. Existing module availability or green CI alone is not treated as proof of end-to-end completion.
+**Current verified branch:** `project/production-readiness` at `2a6a3246ee6ea559cfdd92d6c92ff4a476ffe750`.
+**Current CI:** Project Quality, CodeQL and Dependency/Secret Security all completed successfully on that exact SHA.
+**Phase 1 status:** Engineering implementation is substantially complete, but operational sign-off remains blocked by finance-owner decisions, legacy-data reconciliation, staging/field rehearsals and recovery/restore evidence. A green CI run does not waive these gates.
+**Phase 2 status:** In progress. Customer 360, a permission-filtered Approval Centre entry point, cross-platform MR My Day selection and the existing inventory workspace are present. Live permission-scoped queue aggregation, broader customer transaction coverage and role-specific workspace UAT remain.
