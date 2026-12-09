@@ -167,7 +167,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
 
             <div class="qr-label">
               ${qrImageDataUrl ? '<img src="' + escapePrintHtml(qrImageDataUrl) + '" alt="Batch verification QR" />' : ''}
-              <div><div class="qr-title">BATCH MEDICINE VERIFICATION</div><div><strong>Batch No:</strong> ${escapePrintHtml(bmrReport.batchNo)}</div><div class="qr-caption">${escapePrintHtml(bmrReport.batchVerificationQr?.verifyUrl ? 'Scan to verify medicine identity, batch dates and current release status. Recorded scans: ' + (bmrReport.batchVerificationQr.scanCount || 0) : 'QR label is issued only after independent QC approval and market release.')}</div></div>
+              <div><div class="qr-title">BATCH MEDICINE VERIFICATION</div><div><strong>Batch No:</strong> ${escapePrintHtml(bmrReport.batchNo)}</div><div class="qr-caption">${escapePrintHtml(bmrReport.batchVerificationQr?.verifyUrl ? 'Scan to verify medicine identity, batch dates and current release status. Recorded scans: ' + (bmrReport.batchVerificationQr.scanCount || 0) : 'QR label is generated after independent QC disposition approval; public verification remains NOT_RELEASED until separate market release.')}</div></div>
             </div>
             <div class="sig-grid">
               <div class="sig-box">
@@ -304,7 +304,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     </View>
                   </>
                 ) : (
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Batch QR label is generated only after independent QC approval and market release. It will appear here on the released BMR.</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Batch QR label is generated after independent QC disposition approval. Before separate market release, scans remain NOT_RELEASED; the same label becomes verifiable after independent release.</Text>
                 )}
               </View>
 
