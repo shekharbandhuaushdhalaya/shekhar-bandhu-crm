@@ -5,14 +5,14 @@ Source of route names and role gates: `admin-crm/constants/routes.ts` (`APP_ROUT
 | Navigation area | Screens / route families | Risk | Rollout priority | Status |
 |---|---|---:|---:|---|
 | Approval Centre | `/approval-centre` | Critical | Later, after approval API/role review | Not yet migrated |
-| Sales & Orders | Sales workspace, quotations, orders, sales invoices, returns, sales intelligence | High | High | Orders and quotations: focused retry/empty-state pass; other screens not yet migrated |
-| CRM & Field Operations | Customers, leads, contacts, doctors, medical representatives, MR My Day, campaigns, web queries, Sales CRM, pipeline | Medium | Medium | Customers, Leads, Contacts, Medical Representatives, Campaigns and Product Queries: focused loading/error/empty-state and action consistency passes; remaining screens not yet migrated |
-| Inventory Operations | Inventories, products, reconciliation, dispatch, incoming QC, stock movements, manufacturing/BMR | Critical | Later for QC/manufacturing; inventory overview first | Product catalogue: focused empty-state pass; other screens not yet migrated |
-| Procurement | Vendors, requisitions, purchase orders, GRN, purchase invoices | High | Medium | Not yet migrated |
-| Finance & GST | Payments, credit/debit notes, GST returns, receivable ageing | Critical | Later, after finance KPI and permission review | Not yet migrated |
-| GMP & Compliance | Compliance workspace | Critical | Later, quality-owner review required | Not yet migrated |
-| Reports & Analytics | Reports, AI Business Assistant | High | Medium | Not yet migrated |
-| Settings & Users | Profile, access control, audit logs, pricing | High | Medium | Not yet migrated |
+| Sales & Orders | Sales workspace, quotations, orders, sales invoices, returns, sales intelligence | High | High | Sales workspace, orders, quotations, invoices, returns and sales intelligence have focused visual/state passes; full route-level visual acceptance remains open |
+| CRM & Field Operations | Customers, leads, contacts, doctors, medical representatives, MR My Day, campaigns, web queries, Sales CRM, pipeline | Medium | Medium | Customers, Leads, Contacts, Doctors, Medical Representatives, MR My Day, Campaigns, Product Queries, Sales CRM and Pipeline have focused visual/state passes; full responsive/accessibility acceptance remains open |
+| Inventory Operations | Inventories, products, reconciliation, dispatch, incoming QC, stock movements, manufacturing/BMR | Critical | Later for QC/manufacturing; inventory overview first | Inventory, Products, Reconciliation, Dispatch, Incoming QC, Stock Movements and Manufacturing overview have focused passes; manufacturing sub-tabs and regulatory modals require dedicated review |
+| Procurement | Vendors, requisitions, purchase orders, GRN, purchase invoices | High | Medium | Vendors, requisitions, purchase orders and GRN have focused passes; purchase invoice screen has touch-target pass; full visual and workflow acceptance remains open |
+| Finance & GST | Payments, credit/debit notes, GST returns, receivable ageing | Critical | Later, after finance KPI and permission review | Payments, credit/debit notes, GST returns, ageing and sales/purchase invoice controls have focused visual passes; finance workflow acceptance remains open |
+| GMP & Compliance | Compliance workspace | Critical | Later, quality-owner review required | Compliance and manufacturing overview have focused styling/recovery passes; BMR, QC sign-off, batch lifecycle and traceability modals require dedicated quality-owner review |
+| Reports & Analytics | Reports, AI Business Assistant | High | Medium | Reports, AI analytics and Sales Intelligence have focused visual passes; full responsive/data validation remains open |
+| Settings & Users | Profile, access control, audit logs, pricing | High | Medium | Profile, RBAC, audit logs and pricing have focused visual passes; role-specific acceptance remains open |
 
 ## Shared-shell and cross-screen components
 
@@ -262,3 +262,14 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Shared input and standard control-height tokens now target 44px; the small-button token is 40px.
 - DataTable desktop rows and pagination controls enforce a 44px minimum height; mobile card surfaces use the modern shared radius.
 - Full keyboard/focus, screen-reader, contrast, responsive overflow and route-by-route visual regression audits remain pending.
+
+
+## Batch 9 — Sales, field-day, intelligence and invoice controls
+
+- Sales Returns: standardised page/card spacing and brought modal choice chips and secondary/action/danger controls to 44px minimum height.
+- MR My Day: tightened page spacing and set the day selector row to a 44px minimum while retaining the responsive two-column panels.
+- Sales Intelligence: tightened workspace padding, set list rows to a 44px minimum and aligned the input to 44px.
+- Sales Invoices: enlarged add and row-action hit areas to 44px, aligned filter/status/mode controls and item-entry/remove controls with the shared target size.
+- Purchase Invoices: enlarged add/row-action controls, standardised form inputs, status/mode/filter controls and item table inputs/actions to 44px.
+- No intentional changes to invoice calculations, GST, payment status, invoice lifecycle, returns processing, field-day assignment or intelligence data calculations.
+- Device-level overflow checks, role-based workflow regression and final-head CI remain open.
