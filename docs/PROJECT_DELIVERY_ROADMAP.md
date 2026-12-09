@@ -289,3 +289,20 @@ The Phase 1 finance work now includes a bounded bank reconciliation review API a
 
 - Vendor detail now combines a procurement timeline (PO, GRN, supplier return) with its separate posted financial ledger timeline.
 - This keeps operational procurement milestones distinct from posted financial activity and avoids treating receipt or return events as ledger postings.
+
+
+### Phase 2 — workspace timelines and approval queue coverage (2026-12-09)
+
+- Customer 360 activity includes linked sales orders, challans, invoices, dispatches, posted ledger activity and sales returns, with retry handling for partial source failures.
+- Vendor details expose separate read-only procurement (PO, GRN, supplier return) and posted financial ledger histories. Procurement history is available under `vendor:view`; financial history requires `payment:view`.
+- MR My Day combines visits, collection commitments and active orders; collection promises are explicitly not treated as posted receipts.
+- Inventory reconciliation shows recent append-only stock movements with batch, warehouse, reference, quantity and running balance. Its feed uses `inventory:view`, tenant-scoped StockLedger records, validated filters and a bounded result size.
+- Approval Centre live counts now include doctor onboarding, MR expenses (organisation admins/owners only, matching the source queue scope), purchase requisitions, GRN verification, supplier return approvals, sales-return QC and bank statement verification.
+- Added backend regression coverage for customer fulfillment enrichment, supplier timeline scoping/chronology, recent stock movement filters, MR-expense reviewer scope and supplier-return queue counts.
+
+### Phase 2 — remaining completion gates
+
+- Supplier operational drilldowns are visible as a consolidated timeline; direct navigation from each timeline event to its source record remains a usability enhancement.
+- Additional incoming QC, BMR and compliance queue counts are intentionally not fabricated until their exact actionable record scopes and reviewer authority can be modelled safely.
+- Role-specific web/mobile UAT, small-screen acceptance, large-list/performance checks and real operator workflow sign-off remain required before Phase 2 is declared complete.
+- The latest CodeQL, backend lint/Jest and frontend typecheck/unit-test/web-build jobs passed. Backend dependency audit still fails on existing critical/moderate transitive vulnerabilities; major-version dependency upgrades require a separate compatibility-tested change.
