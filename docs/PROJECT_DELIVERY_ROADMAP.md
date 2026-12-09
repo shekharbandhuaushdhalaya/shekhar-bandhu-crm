@@ -362,3 +362,12 @@ Global Search now includes sales returns for users with `salesreturn:view`. The 
 ### Phase 4 AI analytics governance update — 2026-12-09
 
 The AI `/query` and `/ask` routes now validate prompt size, enforce domain permissions before data access, use finalized non-cancelled sales, and group amounts by month and currency. Profit, margin, COGS and GST liability are explicitly not governed and return a clear error instead of a misleading revenue proxy. The AI insights route now compares equivalent month-to-date windows, uses the schema's `minReorder` field, excludes each batch from its own yield baseline, uses three completed months for customer order-frequency baseline, and omits unauthorized signal groups. External narrative prompts receive aggregate counts only, not customer or batch identifiers. Six current metrics are now documented in the versioned dictionary; profit/net sales after credits and tax metrics remain blocked pending accounting reconciliation.
+
+
+### Phase 4 increment — forecast backtesting and MRP integrity (2026-12-09)
+
+The demand forecast now has a rolling-origin backtest endpoint that evaluates the three most recent completed UTC months. Each held-out month's forecast uses only its three preceding completed months, and returns MAE (boxes), WAPE, MAPE, evaluated/zero-actual sample counts and explicit history/evaluation windows. Zero-actual periods are excluded from MAPE, and undefined percentage metrics remain null. AI Analytics displays the summary only to users with `report:view`; the metric dictionary is version 1.1.0.
+
+The MRP integration was aligned with the forecast's canonical box-based recommendation field. Draft production-plan creation now prevalidates a configured manufacturing warehouse and an active BOM for every selected product, refuses partial creation when prerequisites are missing, and snapshots the selected BOM into each planned batch. The current Product/ProductionPlan schema is therefore respected rather than generating an incomplete plan.
+
+Exact-head backend Jest, frontend, CodeQL, dependency and secret checks remain required after this increment. Forecast interpretation, box/stock unit semantics and recipe scaling still require staging review with procurement/manufacturing owners.
