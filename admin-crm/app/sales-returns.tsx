@@ -12,12 +12,14 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { useToast } from '../utils/ToastContext';
+import { useLocalSearchParams } from 'expo-router';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
 
 export default function SalesReturnsPage() {
   const { showToast } = useToast();
+  const params = useLocalSearchParams<{ returnId?: string }>();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [returns, setReturns] = useState<any[]>([]);
@@ -45,7 +47,7 @@ export default function SalesReturnsPage() {
     try {
       if (page === 1) setLoading(true); else setLoadingMore(true);
       setError('');
-      const [result, challanRows] = await Promise.all([api.getSalesReturns('all', page, 25), api.getChallans()]);
+      const [result, challanRows] = await Promise.all([params.returnId ? api.requestJson(`/sales-returns?returnId=${encodeURIComponent(params.returnId)}&page=${page}&limit=25`) : api.getSalesReturns('all', page, 25), api.getChallans()]);
       if (requestId !== loadRequestSequence.current) return;
       // Accept both the paginated shape and a plain array (older API deployments).
       const rows = Array.isArray(result) ? result : (result?.items || []);
@@ -59,7 +61,7 @@ export default function SalesReturnsPage() {
     } finally {
       if (requestId === loadRequestSequence.current) { setLoading(false); setLoadingMore(false); }
     }
-  }, [page]);
+  }, [page, params.returnId]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -171,7 +173,7 @@ export default function SalesReturnsPage() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {!loading && returns.length === 0 ? <Text style={styles.empty}>No sales returns recorded yet.</Text> : null}
         {returns.map(row => (
-          <View key={row._id} style={styles.card}>
+          <View key={row._id} style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardTitle}>{row.returnNo}</Text>
