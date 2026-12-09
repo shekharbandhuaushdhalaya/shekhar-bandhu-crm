@@ -31,3 +31,32 @@ This dictionary records the current implemented definitions and their known limi
 - Net sales after returns/credit notes: requires a reconciled, currency-aware linkage from returns and credits to finalized source invoices.
 - Unified receivables across currencies: must remain grouped by currency and reconciled to authoritative payment allocations.
 - Automated replenishment: blocked until stock-unit semantics, lead times, expiry/FEFO treatment and procurement-owner approval are validated.
+
+
+## INR month-to-date sales change
+
+- **Source:** Finalized sale invoices, grouped by `Invoice.currency`.
+- **Comparison:** Current UTC month-to-date against the same elapsed calendar days of the previous UTC month.
+- **Calculation:** `(current INR invoice amount - comparable previous INR invoice amount) / previous INR invoice amount × 100`.
+- **Limitations:** The scalar percentage is INR-only. Other currencies remain separate. This is finalized invoice amount, not profit; returns and credit notes are not netted.
+
+## Products at or below minimum reorder
+
+- **Source:** `Product.stockLevel` and `Product.minReorder`.
+- **Calculation:** Count products where `stockLevel <= minReorder`; legacy missing thresholds use the schema fallback of 5.
+- **Unit:** Products (count only).
+- **Limitations:** Product schema does not define a common stock unit. Validate physical stock-ledger semantics before using this count to automate replenishment.
+
+## Completed batch yield anomaly
+
+- **Source:** Completed `BatchProduction` records in the trailing 90 days.
+- **Calculation:** For each batch with a positive planned quantity, compare its actual/planned yield percentage with the weighted yield of the other completed batches for the same product. Flag a drop greater than 15 percentage points.
+- **Limitations:** A batch without another valid product baseline is not flagged. This is an operational signal, not a QC disposition or market-release decision.
+
+## Customer order-frequency decline
+
+- **Source:** `Order.customerId`, `Order.createdAt`, and `Order.status`.
+- **Comparison:** Current UTC month-to-date against the previous three completed UTC calendar months.
+- **Calculation:** Count customers with at least 1.5 average orders per prior month whose current order count is below 50% of that average; exclude cancelled orders.
+- **Identity:** Prefer stable `customerId`; legacy records fall back to normalized email, phone or name.
+- **Limitations:** This is an activity signal, not a churn prediction.
