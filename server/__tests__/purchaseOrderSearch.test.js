@@ -73,7 +73,7 @@ describe('purchase order discovery and exact detail', () => {
   });
 
 
-  test('returns an exact tenant-scoped purchase order by validated identifier', async () => {
+  test('returns an exact purchase order by validated identifier', async () => {
     const row = { _id: purchaseOrderId, poNo: 'PO/2026/001', vendorName: 'Herb Traders', items: [] };
     PurchaseOrder.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue(row) });
 
