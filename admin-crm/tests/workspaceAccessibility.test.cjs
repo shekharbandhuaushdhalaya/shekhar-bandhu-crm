@@ -177,3 +177,13 @@ test('customer timeline dispatch links search for and highlight the exact read-o
   assert.match(dispatch, /if \(params\.search && params\.search !== dispSearch\) setDispSearch\(params\.search\)/);
   assert.match(dispatch, /String\(params\.viewDispatchId \|\| ''\) === String\(disp\._id\)/);
 });
+
+
+test('customer timeline sales-return links open and highlight the exact return record', () => {
+  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const returns = fs.readFileSync(path.join(__dirname, '../app/sales-returns.tsx'), 'utf8');
+  assert.match(customers, /returnId=\$\{encodeURIComponent\(row\._id\)\}/);
+  assert.match(returns, /useLocalSearchParams<{ returnId\?: string }>/);
+  assert.match(returns, /sales-returns\?returnId=\$\{encodeURIComponent\(params\.returnId\)\}/);
+  assert.match(returns, /String\(params\.returnId \|\| ''\) === String\(row\._id\)/);
+});
