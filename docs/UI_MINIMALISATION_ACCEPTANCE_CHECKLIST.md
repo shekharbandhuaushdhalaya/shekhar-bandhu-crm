@@ -229,3 +229,14 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [ ] Finance and compliance.
 - [ ] Administration and support.
 - [ ] Cross-module accessibility, responsive, performance and final regression.
+
+
+### Batch 3 — CRM and commercial workspaces
+- [x] Sales workspace desktop content width and content spacing aligned with the modern shared canvas.
+- [x] Leads board cards and summary spacing refined without changing pipeline stage transitions.
+- [x] Contacts workspace canvas/search spacing aligned with the shared design system.
+- [x] Doctor workspace header/control spacing tightened.
+- [x] Campaign statistics and campaign cards use consistent modern surfaces.
+- [x] Orders and quotations retain their existing table, search, detail and action behaviour; shared theme/radius changes apply consistently.
+- [ ] Verify role-specific actions, filters, pagination, search, sales calculations, campaign lifecycle and doctor/lead workflows.
+- [ ] Run focused CRM regression tests, UI conformance, frontend typecheck/build and exact-head CI.
