@@ -241,14 +241,14 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => onTraceMaterial(rm)}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4, paddingHorizontal: 8, borderRadius: 4, backgroundColor: colors.success + '10', borderWidth: 0.5, borderColor: colors.success + '30' }}
+                      style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.success + '10', borderWidth: 0.5, borderColor: colors.success + '30' }}
                     >
                       <Ionicons name="list-outline" size={13} color={colors.success} />
                       <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.success }}>Ledger</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => onDeleteMaterial(rm)}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4, paddingHorizontal: 8, borderRadius: 4, backgroundColor: hasStock ? colors.border + '30' : colors.danger + '10', borderWidth: 0.5, borderColor: hasStock ? colors.border : colors.danger + '30' }}
+                      style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, backgroundColor: hasStock ? colors.border + '30' : colors.danger + '10', borderWidth: 0.5, borderColor: hasStock ? colors.border : colors.danger + '30' }}
                     >
                       <Ionicons name="trash-outline" size={13} color={hasStock ? colors.text.muted : colors.danger} />
                       <Text style={{ ...Typography.caption, fontWeight: '700', color: hasStock ? colors.text.muted : colors.danger }}>Delete</Text>
