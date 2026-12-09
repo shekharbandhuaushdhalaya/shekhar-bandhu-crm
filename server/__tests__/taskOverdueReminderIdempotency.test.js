@@ -102,4 +102,45 @@ describe('overdue task reminder idempotency', () => {
     expect(refreshedTask.overdueEscalationPolicyVersion).toBe('1.0.0');
   });
 
+
+  test('keeps reminders and escalations isolated across active firms', async () => {
+    const firmA = await Firm.create({ name: 'Reminder Tenant A' });
+    const firmB = await Firm.create({ name: 'Reminder Tenant B' });
+    const assigneeA = new mongoose.Types.ObjectId();
+    const assignerA = new mongoose.Types.ObjectId();
+    const assigneeB = new mongoose.Types.ObjectId();
+    const assignerB = new mongoose.Types.ObjectId();
+    const dueDate = new Date(Date.now() - 96 * 60 * 60 * 1000);
+    const taskA = await Task.create({
+      firmId: firmA._id, title: 'Firm A overdue task', dueDate,
+      assignedTo: assigneeA, assignedBy: assignerA
+    });
+    const taskB = await Task.create({
+      firmId: firmB._id, title: 'Firm B overdue task', dueDate,
+      assignedTo: assigneeB, assignedBy: assignerB
+    });
+
+    await checkOverdueTasks();
+
+    const { runWithTenant } = require('../utils/tenantContext');
+    const [firmANotifications, firmBNotifications] = await Promise.all([
+      runWithTenant({ firmId: firmA._id }, () => Notification.find({}).lean()),
+      runWithTenant({ firmId: firmB._id }, () => Notification.find({}).lean())
+    ]);
+
+    expect(firmANotifications).toHaveLength(2);
+    expect(firmBNotifications).toHaveLength(2);
+    expect(firmANotifications.every(item => String(item.firmId) === String(firmA._id))).toBe(true);
+    expect(firmBNotifications.every(item => String(item.firmId) === String(firmB._id))).toBe(true);
+    expect(firmANotifications.some(item => String(item.userId) === String(assigneeB) || String(item.userId) === String(assignerB))).toBe(false);
+    expect(firmBNotifications.some(item => String(item.userId) === String(assigneeA) || String(item.userId) === String(assignerA))).toBe(false);
+
+    const [refreshedA, refreshedB] = await Promise.all([
+      runWithTenant({ firmId: firmA._id }, () => Task.findById(taskA._id).lean()),
+      runWithTenant({ firmId: firmB._id }, () => Task.findById(taskB._id).lean())
+    ]);
+    expect(refreshedA.overdueEscalatedAt).toBeInstanceOf(Date);
+    expect(refreshedB.overdueEscalatedAt).toBeInstanceOf(Date);
+  });
+
 });
