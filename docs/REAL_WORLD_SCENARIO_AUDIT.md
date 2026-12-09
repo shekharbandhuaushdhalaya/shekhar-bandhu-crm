@@ -1,3 +1,10 @@
+## 2026-12-09 — Phase 2 customer timeline deep-link safety
+
+- Customer timeline sales-order events now link with a dedicated `viewOrderId` parameter. Sales Workspace selects the Orders tab and visually highlights that exact order.
+- The customer-history link no longer uses the existing `orderId` website-order fulfilment deep link, which prepares a draft challan. Viewing historical activity is therefore read-only and does not initiate fulfilment.
+- Added a source-level regression test for the distinct read-only route and retained the website fulfilment route separately.
+- Remaining Phase 2 work includes exact drilldowns for challans, invoices, dispatches, ledger entries, returns and supplier events; server-side approval-summary tenant/permission verification; and role-based mobile/web acceptance.
+
 ## 2026-12-08 — Phase 2 Unified Business Workspaces
 
 - Expanded customer details into a permission-aware 360 view with orders, the existing posted party ledger, customer-filtered sales returns and a recent activity timeline. Ledger access remains read-only and honours server-side cash visibility.
