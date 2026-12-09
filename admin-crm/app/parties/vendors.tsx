@@ -37,7 +37,11 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
   const [supplierLedger, setSupplierLedger] = useState<any>(null);
   const [supplierLedgerLoading, setSupplierLedgerLoading] = useState(false);
   const [supplierLedgerError, setSupplierLedgerError] = useState('');
+  const [supplierActivity, setSupplierActivity] = useState<any[]>([]);
+  const [supplierActivityLoading, setSupplierActivityLoading] = useState(false);
+  const [supplierActivityError, setSupplierActivityError] = useState('');
   const canViewSupplierLedger = perm.can('payment:view');
+  const canViewSupplierActivity = perm.can('vendor:view');
 
   useEffect(() => {
     if (!visible || !vendor?._id) return;
@@ -70,6 +74,23 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
       .finally(() => { if (active) setSupplierLedgerLoading(false); });
     return () => { active = false; };
   }, [visible, vendor?._id, canViewSupplierLedger]);
+
+  useEffect(() => {
+    if (!visible || !vendor?._id || !canViewSupplierActivity) {
+      setSupplierActivity([]);
+      setSupplierActivityError('');
+      setSupplierActivityLoading(false);
+      return;
+    }
+    let active = true;
+    setSupplierActivityLoading(true);
+    setSupplierActivityError('');
+    api.getVendorActivityTimeline(vendor._id)
+      .then((result: any) => { if (active) setSupplierActivity(result?.events || []); })
+      .catch(() => { if (active) setSupplierActivityError('Supplier procurement history could not be loaded.'); })
+      .finally(() => { if (active) setSupplierActivityLoading(false); });
+    return () => { active = false; };
+  }, [visible, vendor?._id, canViewSupplierActivity]);
 
   if (!vendor) return null;
 
@@ -289,6 +310,35 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
           ) : (
             <Text style={styles.infoLabel}>Supplier performance data is not available.</Text>
           )}
+
+          {canViewSupplierActivity ? (
+            <View style={{ marginTop: 20 }}>
+              <View style={styles.infoSectionHeader}>
+                <Text style={styles.infoSectionTitle}>Procurement & Receipt Timeline</Text>
+              </View>
+              {supplierActivityLoading ? (
+                <ActivityIndicator color={colors.primary} style={{ marginVertical: 12 }} />
+              ) : supplierActivityError ? (
+                <Text style={styles.infoValue}>{supplierActivityError}</Text>
+              ) : supplierActivity.length === 0 ? (
+                <Text style={styles.infoLabel}>No purchase orders, goods receipts or supplier returns are recorded for this vendor.</Text>
+              ) : (
+                <View style={{ gap: 9, marginTop: 8 }}>
+                  {supplierActivity.slice(0, 15).map((event: any) => (
+                    <View key={`${event.type}-${event.id}`} style={{ flexDirection: 'row', gap: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.infoValue}>{event.type} · {event.reference || 'Reference unavailable'}</Text>
+                        <Text style={styles.infoLabel}>{event.detail || 'Status unavailable'} · {event.date ? new Date(event.date).toLocaleDateString('en-IN') : 'Date unavailable'}</Text>
+                      </View>
+                      {event.amount != null ? (
+                        <Text style={[styles.infoValue, { textAlign: 'right' }]}>₹{Number(event.amount).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text>
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          ) : null}
 
           {canViewSupplierLedger ? (
             <View style={{ marginTop: 20 }}>
