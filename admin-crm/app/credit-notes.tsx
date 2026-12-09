@@ -19,6 +19,7 @@ import { AppModal } from '../components/AppModal';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { FormField } from '../components/FormField';
 import { escapePrintHtml, getSafePrintImageUrl } from '../utils/printHtmlSecurity';
+import { useLocalSearchParams } from 'expo-router';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote) => {
@@ -165,6 +166,7 @@ export default function CreditNotesPage() {
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
   const perm = usePermission();
+  const params = useLocalSearchParams<{ noteId?: string }>();
 
   const [notes, setNotes] = useState<CreditNote[]>([]);
   const [loading, setLoading] = useState(true);
@@ -177,6 +179,7 @@ export default function CreditNotesPage() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const [filterType, setFilterType] = useState('all');
   const [showModal, setShowModal] = useState(false);
+  const [focusedNoteId, setFocusedNoteId] = useState('');
 
   const fetchNotes = useCallback(async (requestedPage = 1) => {
     const requestId = ++fetchRequestRef.current;
@@ -207,6 +210,24 @@ export default function CreditNotesPage() {
       }
     }
   }, [debouncedSearch, filterType]);
+
+  useEffect(() => {
+    const noteId = typeof params.noteId === 'string' ? params.noteId : '';
+    if (!noteId) return;
+    let active = true;
+    api.requestJson(`/credit-notes/${encodeURIComponent(noteId)}`)
+      .then((note: CreditNote) => {
+        if (!active) return;
+        setFocusedNoteId(String(note._id));
+        setNotes(current => current.some(item => String(item._id) === String(note._id)) ? current : [note, ...current]);
+        setSearch('');
+        setFilterType('all');
+      })
+      .catch((error: any) => {
+        if (active) setLoadError(error?.message || 'Unable to open the selected credit/debit note.');
+      });
+    return () => { active = false; };
+  }, [params.noteId]);
 
   const loadMoreNotes = useCallback(() => {
     if (!loadingMore && hasMore && !loading) fetchNotes(page + 1);
@@ -318,7 +339,7 @@ export default function CreditNotesPage() {
           renderItem={({ item: note }) => {
             const isCredit = note.type === 'credit_note';
             return (
-              <View style={[styles.card, { borderLeftColor: isCredit ? colors.success : colors.danger }]}>
+              <View style={[styles.card, { borderLeftColor: isCredit ? colors.success : colors.danger, ...(String(note._id) === focusedNoteId ? { borderWidth: 2, borderColor: colors.primary } : {}) }]}>
                 <View style={styles.cardHeader}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Text style={styles.cardTitle}>{note.noteNo}</Text>
