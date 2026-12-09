@@ -53,7 +53,9 @@
 ## 4. Reminders, escalations and policy automation
 
 - [x] Make the existing overdue-task reminder idempotent across overlapping scheduler runs, with a firm-scoped unique event key and safe recovery when notification creation succeeds but the task marker write is interrupted.
-- [ ] Define versioned reminder policies for overdue follow-ups, receivables, pending approvals, expiring batches, calibration and training.
+- [x] Add a versioned default overdue-task policy: immediate assignee reminder and a 72-hour notification-only escalation to the assigning user, with policy version and escalation timestamp stored on the task.
+- [x] Reset reminder/escalation markers when a task is rescheduled, reassigned or reopened; include assignment and due-date generation in the deduplication key.
+- [ ] Add a permission-controlled policy owner/configuration workflow and versioned reminder policies for receivables, pending approvals, expiring batches, calibration and training.
 - [ ] Store policy owner, version, effective period, recipient scope, escalation ladder, quiet hours and expiry.
 - [ ] Use stable event/policy/recipient idempotency keys to prevent duplicate notifications across retries and overlapping scheduler runs.
 - [ ] Record scheduled, sent, delivered, failed, acknowledged, snoozed and escalated states with actor/provider timestamps.
@@ -100,8 +102,8 @@ This is a read-only discovery feature; existing destination-screen controls rema
 - [x] Global Search now adds GRNs (`vendor:view`) and dispatches (`dispatch:view`) alongside manufacturing batches (`manufacturing:view`). Each uses its existing authenticated API and destination screen; dispatch deep links explicitly remove the screen's default date window so historical matches remain visible.
 - [x] Added a versioned metric dictionary API (`analytics:query`) and an expandable glossary in AI Analytics. The initial dictionary intentionally defines only finalized sales invoice amount and demand forecast; it explicitly excludes unsupported profit, cross-currency conversion and automatic replenishment claims.
 - [x] Added firm-scoped unique notification deduplication and retry-safe overdue-task reminder handling; concurrent hourly checker runs create one alert per task.
-- [x] Added regression suites for overdue reminder overlap/completed tasks and governed metric metadata.
-- [ ] Add cross-firm/role integration tests for search and reminder delivery, complete PO/returns/approval/audit search, build versioned escalation policies, expand metric definitions after reconciliation, and backtest forecast error against actuals.
+- [x] Added regression suites for overdue reminder overlap, completed-task suppression, 72-hour escalation, and governed metric metadata.
+- [ ] Add cross-firm/role integration tests for search and reminder delivery, complete PO/returns/approval/audit search, add permission-controlled policy ownership/configuration, expand metric definitions after reconciliation, and backtest forecast error against actuals.
 - [ ] Re-run Project Quality, CodeQL, dependency audit and Gitleaks on the exact final Phase 4 head; complete operational and owner acceptance.
 
 No reminder or forecast action posts money, moves inventory, approves a controlled record, releases a batch or creates a purchase order.
