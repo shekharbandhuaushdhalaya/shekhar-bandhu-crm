@@ -83,3 +83,10 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Product catalogue distinguishes no search matches from an empty catalogue; create action remains permission-gated.
 - [ ] Run focused screen tests, UI-conformance, frontend typecheck/unit tests and production web build on the final branch head.
 - [ ] Complete desktop/tablet/mobile and keyboard/screen-reader review.
+
+
+### Contacts and vendor empty-state permission review — 2026-12-09
+- [x] Contacts use shared error/retry and empty/no-match states; create remains gated by `contact:create`.
+- [x] Vendor empty-state creation is gated by `vendor:create`; clearing search does not require create permission.
+- [ ] Verify vendor/contacts screens with role-specific accounts and desktop/tablet/mobile layouts.
+- [ ] Run UI-conformance, frontend typecheck/unit tests/web build and exact-head CI.
