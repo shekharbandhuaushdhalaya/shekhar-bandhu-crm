@@ -592,3 +592,10 @@ CRM/commercial, inventory/procurement, manufacturing/GMP, finance/compliance, ad
 - Sales and Purchase Invoices: enlarged add/row-action targets and standardised filter, status, mode and item-entry controls to 44px minimum sizing.
 - No intentional changes to invoice calculations, GST, payment status, invoice lifecycle, returns processing, field-day assignment or intelligence calculations.
 - Regression and device review remain open; final-head CI must be rerun after the complete programme.
+
+
+## Modern UI transformation — manufacturing sub-workspace foundation (2026-12-09)
+
+- Shared manufacturing styles now wrap section/action rows, use a modern bordered consumed-material surface and enforce 44px minimum targets for void/delete/remove/add-row actions.
+- Raw Materials Ledger and Delete actions now use 44px minimum touch targets.
+- No intentional changes to production, raw-material, QC/QA, BMR, QR, batch lifecycle or traceability logic. Dedicated regulated-workflow regression and quality-owner review remain required.
