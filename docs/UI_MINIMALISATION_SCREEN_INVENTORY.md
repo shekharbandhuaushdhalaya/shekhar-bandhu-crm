@@ -334,3 +334,10 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - BOM/recipe dialog close, remove-row and active/default toggles use 44px minimum hit areas.
 - No intentional changes to approved-specification selection, test result entry, pass/fail recording, analyst/QA separation, independent market release, yield/split calculations, BOM ingredients/stages or recipe activation.
 - These are regulated workflows: focused regression and QA-owner acceptance are mandatory before release.
+
+
+## Batch 17 — Manufacturing modal close controls
+
+- BMR Report, CoA, Launch Batch and Stock Trace modal close controls now expose 44px minimum hit areas with existing accessible names.
+- No changes to BMR generation/printing, CoA evidence, batch launch validation, stock genealogy calculations or traceability content.
+- Batch launch, BMR/CoA and stock trace workflows remain subject to focused regression and role/quality-owner review.
