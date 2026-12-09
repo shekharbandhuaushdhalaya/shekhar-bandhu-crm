@@ -16,7 +16,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 - [x] Product Query status/convert actions use shared WorkspaceButton variants; failure feedback uses the existing toast provider.
 - [x] MetricTile surfaces use a quieter theme surface with no decorative border; content, values, drilldowns and loading state are unchanged.
 - [x] Shared primary actions are adopted in ListToolbar, EmptyState, dashboard recovery actions and Pack Serialisation actions.
-- [ ] Loading, empty, error and retry states are consistent across all routes (focused passes completed for Customers, Leads, Contacts, Campaigns, Purchase Requisitions, Orders, Quotations and Products).
+- [ ] Loading, empty, error and retry states are consistent across all routes (focused passes completed for Customers, Leads, Contacts, Medical Representatives, Campaigns, Purchase Requisitions, Orders, Quotations and Products).
 - [x] EmptyState actions use the shared WorkspaceButton.
 - [ ] No new raw React Native TextInput is introduced in screens; use AppTextInput within FormField.
 
