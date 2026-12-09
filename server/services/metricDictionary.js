@@ -3,7 +3,7 @@
  * Keep these definitions aligned with the query implementation and do not
  * describe unavailable accounting measures as if they were calculated.
  */
-const METRIC_DICTIONARY_VERSION = '1.0.0';
+const METRIC_DICTIONARY_VERSION = '1.1.0';
 
 const METRIC_DEFINITIONS = Object.freeze([
   Object.freeze({
@@ -110,7 +110,25 @@ const METRIC_DEFINITIONS = Object.freeze([
       'This is an activity signal, not a churn prediction.',
       'Legacy orders without customerId use normalized email, phone or name as a fallback identity.'
     ]
-  }),
+  }),,
+  Object.freeze({
+    id: 'demand_forecast_backtest_error',
+    label: 'Demand forecast backtest error',
+    category: 'inventory',
+    source: ['Invoice.items.boxes', 'Invoice.items.qty', 'Invoice.items.packing', 'Invoice.date'],
+    filters: ['Sale invoices only', 'Finalized invoices only', 'Cancelled invoices excluded', 'Three rolling held-out completed UTC months; each forecast uses only its prior three completed months'],
+    calculation: 'MAE is mean absolute error in boxes; WAPE is total absolute error divided by total actual boxes; MAPE is mean absolute percentage error for product-months with positive actual demand. Zero-actual months are excluded from MAPE and counted separately.',
+    unit: 'boxes (MAE); percent (WAPE and MAPE)',
+    dateField: 'Invoice.date',
+    requiredPermission: 'report:view',
+    drilldownPath: '/reports',
+    limitations: [
+      'This is a rolling-origin historical evaluation, not a guarantee of future accuracy.',
+      'MAPE is undefined when actual demand is zero; WAPE is undefined when aggregate actual demand is zero.',
+      'Only product-months with historical demand or an actual sale are evaluated.',
+      'Forecasts are measured in boxes and do not independently validate physical stock unit semantics.'
+    ]
+  })
 ]);
 
 module.exports = { METRIC_DICTIONARY_VERSION, METRIC_DEFINITIONS };
