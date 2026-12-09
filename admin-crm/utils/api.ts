@@ -963,6 +963,17 @@ class ApiClient {
   }
 
 
+  // --- Purchase orders ---
+  async getPurchaseOrders(search: string = ''): Promise<any[]> {
+    const query = new URLSearchParams();
+    if (search.trim()) query.set('search', search.trim());
+    return this.requestJson(`/procurement/purchase-orders${query.toString() ? `?${query.toString()}` : ''}`);
+  }
+
+  async getPurchaseOrder(id: string): Promise<any> {
+    return this.requestJson(`/procurement/purchase-orders/${encodeURIComponent(id)}`);
+  }
+
   // --- Procurement requisitions and supplier quotations ---
   async getPurchaseRequisitions(params: { status?: string; department?: string; mine?: boolean; page?: number; limit?: number } = {}): Promise<any> {
     const query = new URLSearchParams();
