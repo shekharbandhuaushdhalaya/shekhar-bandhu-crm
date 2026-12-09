@@ -38,7 +38,7 @@ import BatchLifecycleCockpitModal from './manufacturing/modals/BatchLifecycleCoc
 import PharmacopoeiaModal from './manufacturing/modals/PharmacopoeiaModal';
 import ManufacturingUnitModal from './manufacturing/modals/ManufacturingUnitModal';
 import { createStyles } from './manufacturing/manufacturingStyles';
-import { WorkspaceTabs } from '../components/WorkspacePrimitives';
+import { WorkspaceTabs, WorkspaceError } from '../components/WorkspacePrimitives';
 import { MANUFACTURING_TABS, parseManufacturingTab, type ManufacturingTab } from '../constants/manufacturingTabs';
 
 import RawMaterialsTab from './manufacturing/components/RawMaterialsTab';
@@ -78,6 +78,9 @@ export default function ManufacturingScreen() {
   const [mrpCreatingPlan, setMrpCreatingPlan] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [datasetErrors, setDatasetErrors] = useState<Record<string, string>>({});
+  const [batchPageError, setBatchPageError] = useState('');
+  const [materialPageError, setMaterialPageError] = useState('');
 
   // Core Data Lists
   const [materials, setMaterials] = useState<RawMaterial[]>([]);
@@ -378,6 +381,7 @@ export default function ManufacturingScreen() {
   const fetchDataset = useCallback(async (key: string) => {
     if (loadedRef.current.has(key)) return;
     loadedRef.current.add(key);
+    setDatasetErrors(previous => { const next = { ...previous }; delete next[key]; return next; });
     let materialsRequestId = 0;
     try {
       switch (key) {
@@ -470,7 +474,7 @@ export default function ManufacturingScreen() {
     } catch (err: any) {
       if (key === 'materials' && materialsRequestId !== materialsRequestRef.current) return;
       loadedRef.current.delete(key); // allow retry on failure
-      showToast(err?.message || `Unable to load manufacturing data: ${key}`, 'error');
+      setDatasetErrors(previous => ({ ...previous, [key]: err?.message || `Unable to load manufacturing data: ${key}. Please retry.` }));
     }
   }, [mfgUnitFilter, materialSearch, showToast, batchSearchParam]);
 
@@ -495,9 +499,10 @@ export default function ManufacturingScreen() {
           return [...prev, ...newBatches];
         });
         setBatchesPage(nextPage);
+        setBatchPageError('');
       }
     } catch (err: any) {
-      showToast(err?.message || 'Unable to load more production batches.', 'error');
+      setBatchPageError(err?.message || 'Unable to load more production batches. Please retry.');
     } finally {
       loadingBatchesRef.current = false;
     }
@@ -528,6 +533,9 @@ export default function ManufacturingScreen() {
       setMaterialsPage(nextPage);
       setMaterialsTotalPages(totalP);
       setHasMoreMaterials(nextPage < totalP || list.length === 50);
+      setMaterialPageError('');
+    } catch (err: any) {
+      if (requestId === materialsRequestRef.current) setMaterialPageError(err?.message || 'Unable to load more raw materials. Please retry.');
     } finally {
       loadingMoreMaterialsRef.current = false;
       setLoadingMoreMaterials(false);
@@ -1988,6 +1996,7 @@ export default function ManufacturingScreen() {
   return (
     <View style={styles.screen}>
 
+      {((tabDataRequirements[activeTab] || []).filter((key: string) => datasetErrors[key])).map((key: string) => <WorkspaceError key={key} message={datasetErrors[key]} onRetry={() => { loadedRef.current.delete(key); fetchDataset(key); }} />)}
       <WorkspaceTabs
         tabs={MANUFACTURING_TABS.map(tab => ({ id: tab.id, label: tab.label, icon: tab.icon as any }))}
         value={activeTab}
@@ -2043,6 +2052,7 @@ export default function ManufacturingScreen() {
         }}
       >
         {/* ======================================================== */}
+        {activeTab === 'materials' && materialPageError ? <WorkspaceError message={materialPageError} onRetry={handleLoadMoreMaterials} /> : null}
         {activeTab === 'materials' && (
           <RawMaterialsTab
             expiryAlerts={expiryAlerts}
@@ -2136,6 +2146,7 @@ export default function ManufacturingScreen() {
           />
         )}
 
+        {activeTab === 'batches' && batchPageError ? <WorkspaceError message={batchPageError} onRetry={loadMoreBatches} /> : null}
         {activeTab === 'batches' && batchesPage < batchesTotalPages && (
           <View style={{ padding: 20, alignItems: 'center' }}>
             <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Loading more batches...</Text>
