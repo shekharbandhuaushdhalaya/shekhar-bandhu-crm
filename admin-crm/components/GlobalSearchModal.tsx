@@ -95,13 +95,13 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
 
       try {
         const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs, batches, grns, dispatches, salesReturns, auditLogs, purchaseOrders] = await Promise.all([
-          canViewCustomers ? safe(api.getCustomers(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewProducts ? safe(api.getProducts(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewSalesInvoices ? safe(api.getSaleInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewPurchaseInvoices ? safe(api.getPurchaseInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewPayments ? safe(api.getPayments(undefined, undefined, undefined, undefined, debouncedQuery), []) : Promise.resolve([]),
-          canViewVendors ? safe(api.getVendors(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewMedicalReps ? safe(api.getMRs(debouncedQuery), []) : Promise.resolve([]),
+          canViewCustomers ? safe(api.getCustomers(debouncedQuery, 'all', 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewProducts ? safe(api.getProducts(debouncedQuery, 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewSalesInvoices ? safe(api.getSaleInvoices(debouncedQuery, 'all', 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewPurchaseInvoices ? safe(api.getPurchaseInvoices(debouncedQuery, 'all', 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewPayments ? safe(api.getPayments(undefined, undefined, undefined, undefined, debouncedQuery, 1, MAX_RESULTS_PER_CATEGORY), []) : Promise.resolve([]),
+          canViewVendors ? safe(api.getVendors(debouncedQuery, 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewMedicalReps ? safe(api.getMRs(debouncedQuery, undefined, 1, MAX_RESULTS_PER_CATEGORY), []) : Promise.resolve([]),
           canViewManufacturing ? safe(api.getBatchProductions(1, 20, debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
           canViewProcurement ? safe(api.getGoodsReceivedNotes({ search: debouncedQuery, status: 'all', page: 1, limit: 20 }), { items: [] }) : Promise.resolve({ items: [] }),
           canViewDispatches ? safe(api.getDispatches('all', debouncedQuery, 1, 20), { items: [] }) : Promise.resolve({ items: [] }),
