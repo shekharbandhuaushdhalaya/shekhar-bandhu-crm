@@ -157,7 +157,7 @@ describe('demand forecasting', () => {
       { _id: 'product-1', name: 'New Product', sku: 'NEW-1' }
     ]));
     Invoice.find.mockReturnValue(queryResult([
-      { date: new Date('2026-08-15T00:00:00.000Z'), items: [{ productId: 'product-1', boxes: 30 }] }
+      { date: new Date('2026-06-15T00:00:00.000Z'), items: [{ productId: 'product-1', boxes: 30 }] }
     ]));
 
     const result = await computeDemandForecastBacktest({ now: new Date('2026-12-09T12:00:00.000Z') });
