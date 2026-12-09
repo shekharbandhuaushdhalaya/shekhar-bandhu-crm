@@ -189,7 +189,7 @@ export default function PurchaseRequisitionsScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.lg },
+  container: { flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.md },
   filters: { gap: 8, paddingVertical: Spacing.sm },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
