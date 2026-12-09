@@ -5,9 +5,9 @@ Source of route names and role gates: `admin-crm/constants/routes.ts` (`APP_ROUT
 | Navigation area | Screens / route families | Risk | Rollout priority | Status |
 |---|---|---:|---:|---|
 | Approval Centre | `/approval-centre` | Critical | Later, after approval API/role review | Not yet migrated |
-| Sales & Orders | Sales workspace, quotations, orders, sales invoices, returns, sales intelligence | High | High | Not yet migrated |
-| CRM & Field Operations | Customers, leads, contacts, doctors, medical representatives, MR My Day, campaigns, web queries, Sales CRM, pipeline | Medium | Medium | Not yet migrated |
-| Inventory Operations | Inventories, products, reconciliation, dispatch, incoming QC, stock movements, manufacturing/BMR | Critical | Later for QC/manufacturing; inventory overview first | Not yet migrated |
+| Sales & Orders | Sales workspace, quotations, orders, sales invoices, returns, sales intelligence | High | High | Orders and quotations: focused retry/empty-state pass; other screens not yet migrated |
+| CRM & Field Operations | Customers, leads, contacts, doctors, medical representatives, MR My Day, campaigns, web queries, Sales CRM, pipeline | Medium | Medium | Leads and Product Queries: focused state/action consistency pass; remaining screens not yet migrated |
+| Inventory Operations | Inventories, products, reconciliation, dispatch, incoming QC, stock movements, manufacturing/BMR | Critical | Later for QC/manufacturing; inventory overview first | Product catalogue: focused empty-state pass; other screens not yet migrated |
 | Procurement | Vendors, requisitions, purchase orders, GRN, purchase invoices | High | Medium | Not yet migrated |
 | Finance & GST | Payments, credit/debit notes, GST returns, receivable ageing | Critical | Later, after finance KPI and permission review | Not yet migrated |
 | GMP & Compliance | Compliance workspace | Critical | Later, quality-owner review required | Not yet migrated |
@@ -61,3 +61,11 @@ Every screen migration must preserve route/deep-link behaviour, server-side auth
 - Product catalogue empty state now distinguishes a search with no matches from an empty catalogue and provides a clear-search action.
 - The empty-catalogue create action is permission-gated by `product:create`, matching the existing toolbar action.
 - Existing product filtering, pagination, pricing tab, data loading, detail and edit flows are unchanged.
+
+
+## Additional focused migrations — 2026-12-09
+
+- **Orders:** list error retry now uses the shared WorkspaceButton; existing DataTable loading, refresh, pagination, status filtering, selection and empty-state behaviour are retained.
+- **Quotations:** list retry uses WorkspaceButton; empty search results are distinguished from a genuinely empty list and can be cleared. Create action remains permission-gated by quotation:create.
+- **Products:** empty catalogue distinguishes no search matches from an empty catalogue and offers a clear-search action. Create action remains permission-gated by product:create.
+- These are targeted consistency changes, not full visual redesigns or responsive/device acceptance.
