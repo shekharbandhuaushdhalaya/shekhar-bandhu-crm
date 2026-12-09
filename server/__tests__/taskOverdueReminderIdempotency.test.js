@@ -78,6 +78,26 @@ describe('overdue task reminder idempotency', () => {
     expect(refreshed.overdueNotifiedAt).toBeNull();
   });
 
+
+  test('does not notify an active member whose current firm role lacks task:view', async () => {
+    const RolePermission = require('../models/RolePermission');
+    const firm = await Firm.create({ name: 'Restricted Reminder Firm' });
+    const restrictedUser = new mongoose.Types.ObjectId();
+    await UserFirm.create({ userId: restrictedUser, firmId: firm._id, role: 'restricted-task-role', active: true });
+    await RolePermission.create({ firmId: firm._id, role: 'restricted-task-role', permissions: ['customer:view'], isCustom: true });
+    const task = await Task.create({
+      firmId: firm._id,
+      title: 'Restricted task follow-up',
+      dueDate: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      assignedTo: restrictedUser
+    });
+
+    await checkOverdueTasks();
+
+    expect(await Notification.countDocuments({ firmId: firm._id })).toBe(0);
+    const refreshed = await Task.findById(task._id).lean();
+    expect(refreshed.overdueNotifiedAt).toBeNull();
+  });
   test('does not create reminders for completed tasks', async () => {
     const firm = await Firm.create({ name: 'Completed Task Firm' });
     await Task.create({

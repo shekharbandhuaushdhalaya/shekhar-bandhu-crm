@@ -2,6 +2,8 @@ const Task = require('../models/Task');
 const Notification = require('../models/Notification');
 const Firm = require('../models/Firm');
 const UserFirm = require('../models/UserFirm');
+const { getRolePermissions } = require('../middleware/authorize');
+const { hasPermission } = require('./permissions');
 const { runWithTenant } = require('./tenantContext');
 const { resolveTaskOverduePolicy } = require('../services/taskOverduePolicy');
 
@@ -11,7 +13,10 @@ const { resolveTaskOverduePolicy } = require('../services/taskOverduePolicy');
  */
 async function hasActiveFirmMembership(userId, firmId) {
   if (!userId || !firmId) return false;
-  return Boolean(await UserFirm.exists({ userId, firmId, active: true }));
+  const membership = await UserFirm.findOne({ userId, firmId, active: true }).select('role').lean();
+  if (!membership?.role) return false;
+  const permissions = await getRolePermissions(membership.role, firmId);
+  return hasPermission(permissions, 'task:view');
 }
 
 async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
