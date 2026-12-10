@@ -6,6 +6,7 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { memo, useState } from 'react';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
+import { useAuth } from '../utils/auth';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
 import { APP_NAV_GROUPS } from '../constants/routes';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
@@ -35,6 +36,28 @@ const NAV_GROUPS = APP_NAV_GROUPS.map(group => ({
     params: route.params,
   })),
 }));
+
+// Section headings rather than more pages: the rail stays one row per workspace,
+// and the headings give the column a rhythm instead of a long run of identical rows.
+const NAV_SECTIONS: { label: string; keys: string[] }[] = [
+  { label: 'Operations', keys: ['approvals', 'sales', 'inventory', 'purchasing'] },
+  { label: 'Analysis', keys: ['finance', 'insights'] },
+  { label: 'Account', keys: ['settings'] },
+];
+
+const initialsOf = (name?: string) =>
+  (name || '?')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+
+const QUICK_ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; route: string; permissions: string[] }[] = [
+  { label: 'New sale', icon: 'add-circle-outline', route: 'sales-workspace', permissions: ['invoice:create', 'order:create'] },
+  { label: 'Add customer', icon: 'person-add-outline', route: 'parties/customers', permissions: ['customer:create'] },
+  { label: 'Add product', icon: 'cube-outline', route: 'products', permissions: ['product:create'] },
+];
 
 function DashboardItem({
   isActive,
@@ -164,7 +187,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     dashboardText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 10 },
     dashboardTextActive: {
       color: colors.text.primary,
-      fontWeight: '700',
+      fontWeight: '600',
     },
     // Hover effect style
     itemHovered: {
@@ -191,7 +214,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     navItemText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },
     navItemTextActive: {
       color: colors.text.primary,
-      fontWeight: '700',
+      fontWeight: '600',
     },
     // ── Footer Controls ──
     footer: {
@@ -234,7 +257,50 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderRadius: 3,
     },
     badgeText: { ...Typography.caption, fontWeight: '600', marginLeft: 6 },
-    quickAccessLabel: { marginBottom: 6, marginLeft: 12 },
+    section: { marginTop: 6 },
+    sectionLabel: {
+      ...Typography.caption,
+      color: colors.text.muted,
+      textTransform: 'uppercase',
+      letterSpacing: 0.7,
+      marginTop: 14,
+      marginBottom: 4,
+      marginLeft: 14,
+    },
+    quickBlock: { marginTop: 'auto', paddingTop: 10 },
+    quickRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      minHeight: 36,
+      paddingHorizontal: 12,
+      marginHorizontal: Spacing.xs,
+      borderRadius: Radius.md,
+    },
+    quickRowText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary },
+    userRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingHorizontal: 2,
+      paddingBottom: 12,
+      marginBottom: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    userAvatar: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primaryLight,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    userInitials: { ...Typography.caption, fontWeight: '600', color: colors.primary },
+    userName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+    userRole: { ...Typography.caption, fontWeight: '500', color: colors.text.muted, letterSpacing: 0.6, marginTop: 1 },
   });
 
 function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; isOnline?: boolean; logout?: () => void }) {
@@ -243,6 +309,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   const searchParams = useGlobalSearchParams<{ tab?: string }>();
   const { colors, themeMode, toggleTheme } = useTheme();
   const perm = usePermission();
+  const { user } = useAuth();
   const styles = useStyles(createSidebarStyles);
   const isActive = (route: string, params?: Record<string, string>) => {
     if (route === 'index') return pathname === '/';
@@ -274,41 +341,94 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           styles={styles}
         />
 
-        {/* Nav Groups: one row per workspace. Pages inside a workspace are
+        {/* Nav Sections: one row per workspace. Pages inside a workspace are
             reached from the workspace switcher in the header. */}
-        {NAV_GROUPS.map((group) => {
-          const visibleItems = group.items.filter(
-            (item) => !item.permission || perm.can(item.permission)
-          );
-          if (visibleItems.length === 0) return null;
+        {NAV_SECTIONS.map((section) => {
+          const groups = NAV_GROUPS.filter((group) => section.keys.includes(group.key))
+            .map((group) => {
+              const visibleItems = group.items.filter(
+                (item) => !item.permission || perm.can(item.permission)
+              );
+              if (visibleItems.length === 0) return null;
+              const preferredDestination = group.defaultPath.slice(1);
+              const destination = visibleItems.some((item) => item.route === preferredDestination)
+                ? preferredDestination
+                : visibleItems[0].route;
+              return {
+                key: group.key,
+                group,
+                visibleItems,
+                destination,
+                active: group.items.some((item) => isActive(item.route, item.params)),
+              };
+            })
+            .filter(Boolean) as {
+              key: string;
+              group: (typeof NAV_GROUPS)[number];
+              visibleItems: NavItem[];
+              destination: string;
+              active: boolean;
+            }[];
 
-          const preferredDestination = group.defaultPath.slice(1);
-          const destination = visibleItems.some((item) => item.route === preferredDestination)
-            ? preferredDestination
-            : visibleItems[0].route;
-          const workspaceItem: NavItem = {
-            label: group.label,
-            route: destination,
-            icon: group.icon,
-            activeIcon: group.icon.replace(/-outline$/, '') as keyof typeof Ionicons.glyphMap,
-          };
-          const active = group.items.some((item) => isActive(item.route, item.params));
+          if (groups.length === 0) return null;
 
           return (
-            <NavItemRow
-              key={group.key}
-              item={workspaceItem}
-              isActive={active}
-              onPress={() => navigate(destination)}
-              colors={colors}
-              styles={styles}
-            />
+            <View key={section.label} style={styles.section}>
+              <Text style={styles.sectionLabel}>{section.label}</Text>
+              {groups.map(({ key, group, destination, active }) => {
+                const workspaceItem: NavItem = {
+                  label: group.label,
+                  route: destination,
+                  icon: group.icon,
+                  activeIcon: group.icon.replace(/-outline$/, '') as keyof typeof Ionicons.glyphMap,
+                };
+                return (
+                  <NavItemRow
+                    key={key}
+                    item={workspaceItem}
+                    isActive={active}
+                    onPress={() => navigate(destination)}
+                    colors={colors}
+                    styles={styles}
+                  />
+                );
+              })}
+            </View>
           );
         })}
+
+        {/* Quick actions: the rail's lower half does work instead of standing empty. */}
+        <View style={styles.quickBlock}>
+          <Text style={styles.sectionLabel}>Quick actions</Text>
+          {QUICK_ACTIONS.filter((action) => action.permissions.some((p) => perm.can(p))).map((action) => (
+            <TouchableOpacity
+              key={action.label}
+              style={styles.quickRow}
+              onPress={() => navigate(action.route)}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel={action.label}
+            >
+              <Ionicons name={action.icon} size={16} color={colors.primary} />
+              <Text style={styles.quickRowText} numberOfLines={1}>{action.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </ScrollView>
 
       {/* Footer Controls */}
       <View style={styles.footer}>
+        {user ? (
+          <View style={styles.userRow}>
+            <View style={styles.userAvatar}>
+              <Text style={styles.userInitials}>{initialsOf(user.name)}</Text>
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.userName} numberOfLines={1}>{user.name}</Text>
+              <Text style={styles.userRole} numberOfLines={1}>{(user.firmRole || user.role || '').toUpperCase()}</Text>
+            </View>
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%' }}>
           {/* 1. Connection status */}
           <View style={[styles.statusBadge, { backgroundColor: isOnline ? colors.successLight : colors.warningLight, borderColor: isOnline ? colors.success : colors.warning }]}>

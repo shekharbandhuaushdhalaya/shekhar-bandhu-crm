@@ -60,13 +60,13 @@ test('campaign list and social-account requests are invalidated when their effec
   assert.match(source, /return \(\) => \{ requestSequence\.current \+= 1; \}/);
 });
 
-test('mobile and desktop workspace navigation exposes expandable, permission-filtered child routes', () => {
+test('desktop sidebar keeps one row per workspace and filters by permission', () => {
   const source = read('components/Sidebar.tsx');
-  assert.match(source, /Expand.*navigation/);
-  assert.match(source, /accessibilityState=\{\{ expanded \}\}/);
-  assert.match(source, /visibleItems\.map\(item =>/);
+  // One navigation surface: workspaces only, no child rows and no expand chevron.
   assert.match(source, /!item\.permission \|\| perm\.can\(item\.permission\)/);
-  assert.match(source, /accessibilityState=\{\{ selected: itemActive \}\}/);
+  assert.match(source, /accessibilityState=\{\{ selected: isActive \}\}/);
+  assert.doesNotMatch(source, /accessibilityState=\{\{ expanded \}\}/);
+  assert.doesNotMatch(source, /visibleItems\.map\(item =>/);
 });
 
 test('GRN and incoming-QC pending list/detail requests are invalidated on unmount', () => {
