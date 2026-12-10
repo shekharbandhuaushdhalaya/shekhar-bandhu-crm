@@ -10,7 +10,7 @@ import { PressableOpacity } from './PressableOpacity';
 import { LightColors, Radius, Shadows, Spacing, Typography } from '../constants/theme';
 import { useStyles, useTheme } from '../utils/themeContext';
 
-export type AppModalSize = 'sm' | 'md' | 'lg' | 'full';
+export type AppModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 export interface AppModalAction {
   key?: string;
@@ -29,13 +29,16 @@ export interface AppModalProps {
   subtitle?: string;
   size?: AppModalSize;
   footer?: ReactNode | AppModalAction[];
+  bodyStyle?: ViewStyle;
+  /** Fixed strip between the header and the scrolling body: tabs, filters, step indicators. */
+  toolbar?: ReactNode;
   scrollable?: boolean;
   dismissOnBackdrop?: boolean;
   loading?: boolean;
   children: ReactNode;
 }
 
-const MAX_WIDTH: Record<AppModalSize, number | '100%'> = { sm: 440, md: 600, lg: 840, full: '100%' };
+const MAX_WIDTH: Record<AppModalSize, number | '100%'> = { sm: 440, md: 600, lg: 840, xl: 1120, full: '100%' };
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overlay: {
@@ -66,6 +69,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     width: 44, height: 44, minWidth: 44, minHeight: 44,
     alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md,
   },
+  toolbar: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   body: { flexShrink: 1 },
   bodyContent: { flexGrow: 1 },
   footer: {
@@ -87,7 +91,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 });
 
 export function AppModal({
-  visible, onClose, title, subtitle, size = 'md', footer, scrollable = true,
+  visible, onClose, title, subtitle, size = 'md', footer, bodyStyle, toolbar, scrollable = true,
   dismissOnBackdrop = true, loading = false, children,
 }: AppModalProps) {
   const { colors } = useTheme();
@@ -171,9 +175,10 @@ export function AppModal({
               <Ionicons name="close" size={22} color={colors.text.secondary} />
             </PressableOpacity>
           </View>
+          {toolbar ? <View style={styles.toolbar}>{toolbar}</View> : null}
           {scrollable
-            ? <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} keyboardShouldPersistTaps="handled">{children}</ScrollView>
-            : <View style={styles.body}>{children}</View>}
+            ? <ScrollView style={styles.body} contentContainerStyle={[styles.bodyContent, bodyStyle]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+            : <View style={[styles.body, bodyStyle]}>{children}</View>}
           {renderFooter()}
         </View>
       </View>

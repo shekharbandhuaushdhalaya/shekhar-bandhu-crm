@@ -1,3 +1,4 @@
+import { AppModal } from './../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
@@ -113,18 +114,19 @@ export default function LaunchBatchModal({
   });
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.modalBackdrop} onPress={onClose} />
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Launch Production Batch</Text>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close" size={20} color={colors.text.primary} />
-            </TouchableOpacity>
-          </View>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Launch Production Batch"
+      size="md"
+      bodyStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 }}
+      footer={[
+        { label: 'Cancel', onPress: onClose },
+        { label: 'Launch Batch', onPress: onLaunch, primary: true, disabled: Boolean(formulaConversionError) },
+      ]}
+    >
           {prodError ? <Text style={styles.modalError}>{prodError}</Text> : null}
-          <ScrollView style={styles.modalForm} keyboardShouldPersistTaps="handled">
+            <>
             <Text style={styles.inputLabel}>Select Finished Goods Product *</Text>
             <ResponsiveSelect
               value={prodProductId}
@@ -449,17 +451,7 @@ export default function LaunchBatchModal({
                 })}
               </View>
             )}
-          </ScrollView>
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.submitBtn} onPress={onLaunch} disabled={Boolean(formulaConversionError)}>
-              <Text style={styles.submitBtnText}>Launch Batch</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+            </>
+    </AppModal>
   );
 }

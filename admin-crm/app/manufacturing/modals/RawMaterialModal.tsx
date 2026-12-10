@@ -1,3 +1,4 @@
+import { AppModal } from './../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
@@ -262,29 +263,18 @@ export default function RawMaterialModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.modalBackdrop} onPress={onClose} />
-        <View style={[styles.modalContainer, { maxWidth: 640 }]}>
-          {/* Header */}
-          <View style={styles.modalHeader}>
-            <View style={{ flex: 1, minWidth: 0, paddingRight: Spacing.sm }}>
-              <Text style={styles.modalTitle}>
-                {editingMaterialId ? 'Edit Material / Item' : 'Define New Material / Item'}
-              </Text>
-              <Text numberOfLines={2} ellipsizeMode="tail" style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
-                Raw Materials Master • Supports Herbs, Packaging (Boxes/Bottles/Labels), Excipients (Sugar/Salt), Oils & Minerals
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Close material form"
-              style={{ width: 44, height: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md }}
-            >
-              <Ionicons name="close" size={22} color={colors.text.primary} />
-            </TouchableOpacity>
-          </View>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title={editingMaterialId ? 'Edit Material / Item' : 'Define New Material / Item'}
+      subtitle="Raw Materials Master • Supports Herbs, Packaging (Boxes/Bottles/Labels), Excipients (Sugar/Salt), Oils & Minerals"
+      size="md"
+      bodyStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 18 }}
+      footer={[
+        { label: 'Cancel', onPress: onClose },
+        { label: editingMaterialId ? 'Save Material Changes' : 'Define Material', onPress: onSave, primary: true },
+      ]}
+    >
 
           {rmError ? (
             <View style={{ backgroundColor: colors.danger + '15', borderRadius: Radius.sm, padding: 10, marginBottom: 10, borderLeftWidth: 4, borderLeftColor: colors.danger }}>
@@ -292,7 +282,7 @@ export default function RawMaterialModal({
             </View>
           ) : null}
 
-          <ScrollView style={styles.modalForm} contentContainerStyle={{ paddingBottom: 18 }} showsVerticalScrollIndicator={false}>
+            <>
             {/* 1. CORE DETAILS */}
             <View style={{ marginBottom: 14, backgroundColor: 'transparent', paddingVertical: 10, borderRadius: Radius.md, borderWidth: 0 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
@@ -465,21 +455,7 @@ export default function RawMaterialModal({
                 {setRmStockLevel && parseFloat(rmStockLevel) !== rmOriginalStockLevel && <View style={{ marginTop: 2 }}><Text style={[styles.inputLabel, { color: colors.warning }]}>Reason for stock adjustment *</Text><TextInput style={styles.input} placeholder="e.g. Sorting loss, moisture, spillage" placeholderTextColor={colors.text.muted} value={rmAdjustmentReason} onChangeText={setRmAdjustmentReason} /></View>}
               </View>
             )}
-          </ScrollView>
-
-          {/* Footer */}
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.submitBtn} onPress={onSave}>
-              <Text style={styles.submitBtnText}>
-                {editingMaterialId ? 'Save Material Changes' : 'Define Material'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+            </>
+    </AppModal>
   );
 }

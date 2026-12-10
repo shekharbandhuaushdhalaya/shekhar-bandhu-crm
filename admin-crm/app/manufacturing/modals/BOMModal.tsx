@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { RawMaterial, Vendor } from '../../../utils/api';
+import { AppModal } from '../../../components/AppModal';
 import { FormField } from '../../../components/FormField';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Radius, Spacing } from '../../../constants/theme';
@@ -63,18 +64,18 @@ export default function BOMModal({
   const styles = useStyles(createStyles);
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.modalBackdrop} onPress={onClose} />
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{editingBomId ? 'Edit Recipe / BOM' : 'Configure Recipe / BOM'}</Text>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close" size={20} color={colors.text.primary} />
-            </TouchableOpacity>
-          </View>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title={editingBomId ? 'Edit Recipe / BOM' : 'Configure Recipe / BOM'}
+      bodyStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 }}
+      footer={[
+        { label: 'Cancel', onPress: onClose },
+        { label: editingBomId ? 'Save Changes' : 'Save Recipe', onPress: onSave, primary: true },
+      ]}
+    >
           {bomError ? <Text style={styles.modalError}>{bomError}</Text> : null}
-          <ScrollView style={styles.modalForm} keyboardShouldPersistTaps="handled">
+          <>
 
             <Text style={styles.inputLabel}>Finished Goods Product *</Text>
             <View style={styles.pickerWrapper}>
@@ -313,17 +314,7 @@ export default function BOMModal({
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsDefault ? '#fff' : colors.text.secondary }}>{bomIsDefault ? 'Default' : 'Not Default'}</Text>
               </TouchableOpacity>
             </View>
-          </ScrollView>
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.submitBtn} onPress={onSave}>
-              <Text style={styles.submitBtnText}>{editingBomId ? 'Save Changes' : 'Save Recipe'}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+      </>
+    </AppModal>
   );
 }

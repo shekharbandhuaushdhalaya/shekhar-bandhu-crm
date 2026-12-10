@@ -4,6 +4,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
+const appModalSource = fs.readFileSync(path.join(__dirname, '../components/AppModal.tsx'), 'utf8');
+
+// A dialog satisfies the back-dismissal contract either by wiring a raw Modal
+// itself or by delegating to AppModal, which owns onRequestClose and the
+// labelled close control. The primitive is asserted once, here.
+function assertDialogContract(modalSource, relativePath) {
+  if (/<AppModal\b/.test(modalSource)) {
+    assert.match(appModalSource, /onRequestClose=\{handleClose\}/, 'components/AppModal.tsx');
+    assert.match(appModalSource, /accessibilityRole="button" accessibilityLabel="Close dialog"/, 'components/AppModal.tsx');
+    return;
+  }
+  assert.match(modalSource, /<Modal[^>]*onRequestClose=\{onClose\}/, relativePath);
+  assert.match(modalSource, /accessibilityRole="button" accessibilityLabel="Close dialog"/, relativePath);
+}
 const buttonSource = fs.readFileSync(path.join(__dirname, '../components/WorkspaceButton.tsx'), 'utf8');
 
 test('workspace tabs expose tab semantics, readable labels and selected state', () => {
@@ -37,9 +51,7 @@ test('manufacturing dialogs support native back dismissal and accessible close c
   ];
 
   for (const relativePath of modalPaths) {
-    const modal = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
-    assert.match(modal, /<Modal[^>]*onRequestClose=\{onClose\}/, relativePath);
-    assert.match(modal, /accessibilityRole="button" accessibilityLabel="Close dialog"/, relativePath);
+    assertDialogContract(fs.readFileSync(path.join(__dirname, relativePath), 'utf8'), relativePath);
   }
 });
 
@@ -54,7 +66,6 @@ test('remaining route-level dialogs handle native back dismissal', () => {
   const cases = [
     ['../app/campaigns.tsx', /<Modal[^>]*onRequestClose=\{\(\) => \{ if \(!modalSubmitting\)/],
     ['../app/manufacturing.tsx', /<Modal[^>]*onRequestClose=\{\(\) => \{ setStageModalVisible\(false\)/],
-    ['../app/manufacturing/modals/RawMaterialModal.tsx', /<Modal[^>]*onRequestClose=\{onClose\}/],
     ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
     ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
     ['../app/_layout.tsx', /<Modal transparent visible=\{globalLoading\} animationType="none" onRequestClose=\{\(\) => undefined\}/],
@@ -64,6 +75,8 @@ test('remaining route-level dialogs handle native back dismissal', () => {
     const route = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
     assert.match(route, pattern, relativePath);
   }
+
+  assertDialogContract(fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/RawMaterialModal.tsx'), 'utf8'), '../app/manufacturing/modals/RawMaterialModal.tsx');
 });
 
 test('sales, pipeline and quotation load errors are announced', () => {

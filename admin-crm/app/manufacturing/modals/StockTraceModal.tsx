@@ -1,3 +1,4 @@
+import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading, StatusPill } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
@@ -38,21 +39,15 @@ export default function StockTraceModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.modalBackdrop} onPress={onClose} />
-        <View style={[styles.modalContainer, { maxWidth: 1200, width: '98%', height: '90%' }]}>
-          <View style={styles.modalHeader}>
-            <View>
-              <Text style={styles.modalTitle}>End-to-End Batch Trace</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>
-                {traceResult ? `Batch: ${traceResult.batchNo}` : 'Enter a batch number to trace'}
-              </Text>
-            </View>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close" size={20} color={colors.text.primary} />
-            </TouchableOpacity>
-          </View>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="End-to-End Batch Trace"
+      subtitle={traceResult ? `Batch: ${traceResult.batchNo}` : 'Enter a batch number to trace'}
+      size="xl"
+      bodyStyle={{ padding: Spacing.md, gap: Spacing.md }}
+      footer={[{ label: 'Close', onPress: onClose }]}
+    >
 
           {traceLoading ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -60,7 +55,7 @@ export default function StockTraceModal({
               <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 12, fontWeight: '600' }}>Fetching raw material stock ledger...</Text>
             </View>
           ) : (
-            <ScrollView style={{ flex: 1, padding: Spacing.md }} contentContainerStyle={{ gap: Spacing.md }}>
+            <>
               {/* Raw Material Stock Ledger (IN/OUT) */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card }}>
                 {/* Header */}
@@ -390,16 +385,8 @@ export default function StockTraceModal({
                     </Text>
                   </View>
                 )}
-            </ScrollView>
+            </>
           )}
-
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }

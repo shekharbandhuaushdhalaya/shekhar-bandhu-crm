@@ -1,3 +1,4 @@
+import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
@@ -174,23 +175,16 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.modalBackdrop} onPress={onClose} />
-        <View style={[styles.modalContainer, { maxWidth: 880, width: '94%', height: '90%' }]}>
-          {/* Header */}
-          <View style={styles.modalHeader}>
-            <View>
-              <Text style={styles.modalTitle}> Ayurvedic Pharmacopoeia Library (API / AFI)</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>
-                Official Ayurvedic Ingredients Master Monograph Database & Verification Review
-              </Text>
-            </View>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close" size={22} color={colors.text.primary} />
-            </TouchableOpacity>
-          </View>
-
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Ayurvedic Pharmacopoeia Library (API / AFI)"
+      subtitle="Official Ayurvedic Ingredients Master Monograph Database & Verification Review"
+      size="lg"
+      bodyStyle={{ padding: Spacing.md, gap: 12 }}
+      footer={[{ label: 'Close Library', onPress: onClose }]}
+      toolbar={(
+        <>
           {/* Verification Tab Selector */}
           <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.secondary }}>
             <TouchableOpacity
@@ -204,7 +198,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                  All Monograph Database
               </Text>
             </TouchableOpacity>
-
+          
             <TouchableOpacity
               onPress={() => setViewTab('unverified')}
               style={{
@@ -223,7 +217,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               </View>
             </TouchableOpacity>
           </View>
-
+          
           {/* Quick Bulk Seed Action Bar */}
           {viewTab === 'all' && (
             <View style={{
@@ -258,7 +252,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               </TouchableOpacity>
             </View>
           )}
-
+          
           {/* Search & Filter Toolbar */}
           <View style={{ paddingHorizontal: Spacing.md, paddingTop: 12, paddingBottom: 6, flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
             <View style={{ flex: 2, minWidth: 200, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 10, paddingVertical: 6, minHeight: 44 }}>
@@ -279,7 +273,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 </TouchableOpacity>
               )}
             </View>
-
+          
             {viewTab === 'all' && (
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 {['all', 'API', 'AFI'].map(std => {
@@ -303,6 +297,10 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               </View>
             )}
           </View>
+          
+        </>
+      )}
+    >
 
           {/* List Content */}
           {loading ? (
@@ -311,7 +309,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.sm }}>Loading Ayurvedic Pharmacopoeia database...</Text>
             </View>
           ) : (
-            <ScrollView style={{ flex: 1, padding: Spacing.md }} contentContainerStyle={{ gap: 12 }}>
+            <>
               {monographs.length === 0 ? (
                 <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
                   <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>
@@ -495,17 +493,8 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                   )}
                 </TouchableOpacity>
               )}
-            </ScrollView>
+            </>
           )}
-
-          {/* Footer */}
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Close Library</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }

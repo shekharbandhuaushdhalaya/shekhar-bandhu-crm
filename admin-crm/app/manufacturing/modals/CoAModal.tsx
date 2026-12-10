@@ -1,3 +1,4 @@
+import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
@@ -138,28 +139,25 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
   const mb = coaData?.microbialTests || {};
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.modalBackdrop} onPress={onClose} />
-        <View style={[styles.modalContainer, { maxWidth: 840, width: '92%', height: '88%' }]}>
-          <View style={styles.modalHeader}>
-            <View>
-              <Text style={styles.modalTitle}>Certificate of Analysis (CoA)</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>
-                AYUSH & Pharmacopoeial (API) Quality Control Laboratory Certificate
-              </Text>
-            </View>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close" size={20} color={colors.text.primary} />
-            </TouchableOpacity>
-          </View>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Certificate of Analysis (CoA)"
+      subtitle="AYUSH & Pharmacopoeial (API) Quality Control Laboratory Certificate"
+      size="lg"
+      bodyStyle={{ padding: Spacing.md, gap: Spacing.md }}
+      footer={[
+        { label: 'Close', onPress: onClose },
+        { label: 'Print Official CoA PDF', onPress: handlePrintPdf, primary: true, disabled: !coaData },
+      ]}
+    >
 
           {loadingCoa ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <WorkspaceLoading />
             </View>
           ) : coaData ? (
-            <ScrollView style={[styles.modalForm, { padding: Spacing.md }]} contentContainerStyle={{ gap: Spacing.md }}>
+            <>
               {/* Header Branding */}
               <View style={{ alignItems: 'center', borderBottomWidth: 2, borderBottomColor: colors.primary, paddingBottom: 12 }}>
                 <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.primary }}>
@@ -326,27 +324,12 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                   </View>
                 </View>
               </View>
-            </ScrollView>
+            </>
           ) : (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <Text style={{ color: colors.text.secondary }}>Failed to display Certificate of Analysis details.</Text>
             </View>
           )}
-
-          {/* Footer */}
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Close</Text>
-            </TouchableOpacity>
-            {coaData && (
-              <TouchableOpacity style={styles.submitBtn} onPress={handlePrintPdf}>
-                <Ionicons name="print-outline" size={16} color="#fff" style={{ marginRight: 6 }} />
-                <Text style={styles.submitBtnText}>Print Official CoA PDF</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }
