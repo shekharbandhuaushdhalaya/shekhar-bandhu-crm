@@ -2,7 +2,7 @@ import { AppText as Text } from './AppText';
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Animated } from 'react-native';
 import { useTheme } from '../utils/themeContext';
-import { LightColors, Radius, Shadows, Typography, Motion, Spacing } from '../constants/theme';
+import { Radius, Shadows, Typography, Motion, Spacing } from '../constants/theme';
 
 const AYURVEDIC_PHRASES = [
   { text: 'सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः', subtext: 'सभी जीव स्वस्थ एवं रोगमुक्त रहें...', icon: '•' },

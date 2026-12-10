@@ -3,7 +3,7 @@ import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, Modal, ScrollView, Pressable, Platform } from 'react-native';
+import { View, ScrollView, Pressable, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';

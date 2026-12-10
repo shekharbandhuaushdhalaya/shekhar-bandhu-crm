@@ -6,7 +6,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppText as Text } from './../components/AppText';
 import { FormField } from './../components/FormField';
 import { useEffect, useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, Switch, Modal, ActivityIndicator, useWindowDimensions, RefreshControl } from 'react-native';
+import { View, StyleSheet, ScrollView, Switch, ActivityIndicator, useWindowDimensions, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { api, RolePermissionConfig } from '../utils/api';

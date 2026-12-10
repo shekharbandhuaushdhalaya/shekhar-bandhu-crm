@@ -8,7 +8,7 @@ import { View, ScrollView, StyleSheet, RefreshControl, Platform, FlatList } from
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { api } from '../utils/api';
-import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone } from '../constants/theme';
+import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { ListToolbar } from '../components/ListToolbar';
@@ -675,7 +675,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 11, paddingVertical: 9, width: 170 },
   searchChipType: { ...Typography.eyebrow, color: colors.primary },
   searchChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 },
-  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: 48, gap: Spacing.md, maxWidth: 1440, width: '100%', alignSelf: 'center' },
+  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: 48, gap: Spacing.md, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
   orderListHeader: { paddingBottom: Spacing.sm },
   panelListTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   panelListSubtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 3 },

@@ -78,6 +78,9 @@ export const Spacing = { xs: 4, sm: 8, md: 16, lg: 28, xl: 40 };
 export const ControlHeight = { input: 44, buttonSm: 40, buttonMd: 44 };
 
 // Smaller than xs is a stray value, not a decision.
+// One canvas width for page content. The dashboard is the only full-bleed screen.
+export const Layout = { contentMaxWidth: 1440 };
+
 export const Radius = { xs: 4, sm: 8, md: 10, lg: 14, xl: 20, pill: 999 };
 
 // One motion vocabulary: 160ms for state changes, 240ms for surfaces entering.

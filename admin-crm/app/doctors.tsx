@@ -16,7 +16,7 @@ import { api, Doctor, MedicalRepresentative } from '../utils/api';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
-import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
+import { LightColors, Spacing, Radius, Typography } from '../constants/theme';
 import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import { WorkspaceTabs } from '../components/WorkspacePrimitives';

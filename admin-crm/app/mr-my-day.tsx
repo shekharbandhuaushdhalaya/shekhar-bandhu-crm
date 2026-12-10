@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Layout } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceLoading, WorkspaceError } from '../components/WorkspacePrimitives';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 
@@ -193,7 +193,7 @@ const createStyles = (c: typeof LightColors) => StyleSheet.create({
   selectorRow: { minHeight: 44, marginHorizontal: Spacing.md, marginBottom: Spacing.sm, padding: 10, paddingLeft: 13, borderRadius: Radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.bg.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   selectorLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   selectorLabel: { ...Typography.bodySm, fontWeight: '600', color: c.text.secondary },
-  content: { padding: Spacing.md, paddingTop: Spacing.sm, gap: Spacing.md, paddingBottom: 64, maxWidth: 1240, width: '100%', alignSelf: 'center' },
+  content: { padding: Spacing.md, paddingTop: Spacing.sm, gap: Spacing.md, paddingBottom: 64, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
   metrics: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },

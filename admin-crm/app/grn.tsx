@@ -4,7 +4,7 @@ import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';

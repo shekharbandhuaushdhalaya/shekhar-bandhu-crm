@@ -24,7 +24,7 @@ import {
   ManufacturingUnit,
   MrpResponse
 } from '../utils/api';
-import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
+import { Spacing, Radius, Typography } from '../constants/theme';
 import { FIRM_DETAILS } from '../constants/firm';
 
 // ── Extracted Modal Components ─────────────────────────────────────────────

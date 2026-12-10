@@ -4,9 +4,9 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, useWindowDimensions, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout } from '../constants/theme';
 import { api, Complaint, Sample, SampleItem, SalesTarget, CommissionReport, Product } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
@@ -762,7 +762,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabPillTextActive: { color: colors.onPrimary, fontWeight: '600' },
-  content: { padding: Spacing.lg, maxWidth: 1200, alignSelf: 'center', width: '100%' },
+  content: { padding: Spacing.lg, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0, marginBottom: 12 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: 12, borderWidth: 0, alignItems: 'center' },

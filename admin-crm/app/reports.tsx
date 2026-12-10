@@ -7,7 +7,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Spacing, Radius, LightColors, Typography , Shadows} from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, Layout } from '../constants/theme';
 import { api, Invoice, ManufacturingAnalytics, RawMaterial, RawMaterialEntry } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
@@ -1453,7 +1453,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Content
   content: {
     padding: Spacing.lg,
-    maxWidth: 1200,
+    maxWidth: Layout.contentMaxWidth,
     alignSelf: 'center',
     width: '100%',
   },

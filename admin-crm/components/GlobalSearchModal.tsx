@@ -6,7 +6,7 @@ import { AppText as Text } from './AppText';
 import { AppTextInput as TextInput } from './AppTextInput';
 import { useTheme } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
-import { LightColors, Typography, Spacing, Radius, Shadows } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows } from '../constants/theme';
 import { APP_ROUTES } from '../constants/routes';
 import { api } from '../utils/api';
 

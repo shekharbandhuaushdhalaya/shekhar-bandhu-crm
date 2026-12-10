@@ -12,7 +12,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { api, MedicalRepresentative, MrDailyLog, MrVisit, MrAssignment, Doctor, MrExpense, MrDashboardSummary, Product } from '../utils/api';
-import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
+import { LightColors, Spacing, Radius, Shadows, Typography, Layout } from '../constants/theme';
 import { WorkspaceTabs, WorkspaceLoading, WorkspaceError, StatusPill, EmptyState, WorkspaceTransition } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { ResponsiveSelect } from './../components/ResponsiveSelect';
@@ -2398,7 +2398,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mainScreenContainer: {
     flex: 1,
     width: '100%',
-    maxWidth: 1240,
+    maxWidth: Layout.contentMaxWidth,
     alignSelf: 'center',
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.sm,

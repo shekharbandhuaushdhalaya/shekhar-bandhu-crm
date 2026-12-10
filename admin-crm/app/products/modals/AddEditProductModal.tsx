@@ -810,7 +810,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       onClose={handleCloseAttempt}
       title={product ? 'Edit Product Specification' : 'New Product Specification'}
       subtitle={product ? product.name : undefined}
-      size="full"
+      size="lg"
       keyboardAvoiding
       scrollable={false}
       bodyStyle={{ flex: 1 }}

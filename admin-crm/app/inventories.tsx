@@ -9,9 +9,9 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, DeviceEventEmitter, useWindowDimensions } from 'react-native';
+import { View, ScrollView, StyleSheet, KeyboardAvoidingView, Platform, Pressable, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, Layout } from '../constants/theme';
 import { useToast } from '../utils/ToastContext';
 import { isCompletePincode, lookupPincode } from '../utils/lookup';
 import { useConfirm } from '../utils/ConfirmContext';
@@ -23,7 +23,6 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { FormField } from '../components/FormField';
-
 
 // Helper to format strings to Upper Camel Case (Title Case)
 const toTitleCase = (str?: string) => {
@@ -126,7 +125,6 @@ const formatVendorDisplay = (vName?: string) => {
   return toTitleCase(vName);
 };
 
-
 // Helper to format stock in boxes & pieces
 const formatStock = (qtyBoxes: number, packing: number = 1, showSign: boolean = false, compact: boolean = false) => {
   const totalPcs = Math.round(Math.abs(qtyBoxes) * packing);
@@ -151,7 +149,6 @@ const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle = {} 
     </Text>
   );
 };
-
 
 // 1. Add Warehouse Modal Component
 function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouse?: Warehouse | null }) {
@@ -3147,7 +3144,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
 // Styling creator
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  innerContainer: { flex: 1, width: '100%', maxWidth: 1440, alignSelf: 'center' },
+  innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   
   topHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingTop: Spacing.md },
   topHeaderTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },

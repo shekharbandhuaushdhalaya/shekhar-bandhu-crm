@@ -7,7 +7,7 @@ import { View, ScrollView, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Layout } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError, WorkspaceBreadcrumbs } from '../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { useToast } from '../utils/ToastContext';
@@ -210,7 +210,7 @@ export default function SalesIntelligence() {
 
 const makeStyles = (c: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.bg.primary },
-  content: { padding: Spacing.md, paddingTop: Spacing.md, gap: Spacing.md, paddingBottom: 64, maxWidth: 1240, width: '100%', alignSelf: 'center' },
+  content: { padding: Spacing.md, paddingTop: Spacing.md, gap: Spacing.md, paddingBottom: 64, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
   metrics: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'flex-start' },
   listPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },

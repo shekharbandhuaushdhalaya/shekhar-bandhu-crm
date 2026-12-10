@@ -1,7 +1,7 @@
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../components/WorkspacePrimitives';
 import { formatDate, formatNumber } from '../utils/format';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';

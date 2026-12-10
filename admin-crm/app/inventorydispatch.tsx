@@ -5,7 +5,7 @@ import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout } from '../constants/theme';
 import { api, Dispatch, Challan } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useConfirm } from '../utils/ConfirmContext';
@@ -526,7 +526,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabPillTextActive: { color: colors.onPrimary, fontWeight: '600' },
-  content: { padding: Spacing.md, maxWidth: 1440, alignSelf: 'center', width: '100%' },
+  content: { padding: Spacing.md, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: 12 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: 12, borderWidth: 0, alignItems: 'center' },

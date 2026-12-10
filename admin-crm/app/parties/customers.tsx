@@ -6,7 +6,7 @@ import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Pressable, StyleSheet, RefreshControl, Platform, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Shadows, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, Layout } from '../../constants/theme';
 import { api, Customer, Invoice } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -1949,7 +1949,7 @@ export default function CustomersScreen() {
             onSearchChange={setSearch}
             itemCount={customers ? customers.length : 0}
             searchPlaceholder={isDesktop ? "Search customers..." : "Search..."}
-            primaryAction={perm.can('customer:create') ? {
+            primaryAction={perm.can('customer:create') && customerSegmentFilter !== 'doctor' ? {
               label: 'New Customer',
               icon: 'add',
               onPress: () => { setSelectedCust(null); setIsEditing(false); setAddVisible(true); }
@@ -2029,7 +2029,13 @@ export default function CustomersScreen() {
                 ListEmptyComponent={
                   <EmptyState title={<>
                     {search.trim() ? 'No matching customers found' : `No ${customerSegmentFilter === 'b2c' ? 'B2C' : customerSegmentFilter === 'doctor' ? 'Doctor / HCP' : 'B2B'} records registered`}
-                  </>} message={search.trim() ? 'Try another search or clear the current query.' : undefined} actionLabel={search.trim() ? 'Clear Search' : undefined} onAction={search.trim() ? () => setSearch('') : undefined} />
+                  </>} message={
+                    search.trim()
+                      ? 'Try another search or clear the current query.'
+                      : customerSegmentFilter === 'doctor'
+                        ? 'HCP profiles are created by medical representatives and appear here once onboarding is approved.'
+                        : undefined
+                  } actionLabel={search.trim() ? 'Clear Search' : undefined} onAction={search.trim() ? () => setSearch('') : undefined} />
                 }
               />
             </>
@@ -2067,7 +2073,7 @@ export default function CustomersScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  innerContainer: { flex: 1, width: '100%', maxWidth: 1200, alignSelf: 'center' },
+  innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.lg, paddingHorizontal: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: 10 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   addBtn: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },

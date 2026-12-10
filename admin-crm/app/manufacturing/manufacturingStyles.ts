@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography , Shadows} from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) =>
   StyleSheet.create({

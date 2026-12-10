@@ -4,9 +4,9 @@ import { WorkspaceLoading, WorkspaceError, StatusPill } from './../components/Wo
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Modal, useWindowDimensions } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Shadows, Typography } from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api } from '../utils/api';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';

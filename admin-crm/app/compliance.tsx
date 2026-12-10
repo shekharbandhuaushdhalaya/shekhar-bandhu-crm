@@ -3,7 +3,7 @@ import { StatusPill, WorkspaceLoading } from './../components/WorkspacePrimitive
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { Typography, Spacing, Shadows, Radius, LightColors } from '../constants/theme';
+import { Typography, Spacing, Radius, LightColors } from '../constants/theme';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';

@@ -10,7 +10,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, Modal, DeviceEventEmitter, Platform, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
+import { View, ScrollView, StyleSheet, ActivityIndicator, DeviceEventEmitter, Platform, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone } from '../constants/theme';
@@ -223,7 +223,6 @@ export default function OrdersScreen() {
       o._id.toLowerCase().includes(lower)
     );
   });
-
 
   const columns: Column<Order>[] = [
     {
