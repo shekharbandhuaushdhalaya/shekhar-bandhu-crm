@@ -248,3 +248,13 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
   assert.match(bmrModal, /generated after independent QC disposition approval/);
   assert.match(bmrModal, /scans remain NOT_RELEASED/);
 });
+
+
+test('mobile workspace switcher is not nested inside the dashboard press target', () => {
+  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  const dashboardLabelAt = header.indexOf('accessibilityLabel="Go to dashboard"');
+  const dashboardPressStart = header.lastIndexOf('<TouchableOpacity', dashboardLabelAt);
+  const dashboardPressEnd = header.indexOf('</TouchableOpacity>', dashboardLabelAt);
+  assert.ok(dashboardPressStart >= 0 && dashboardPressEnd > dashboardPressStart);
+  assert.doesNotMatch(header.slice(dashboardPressStart, dashboardPressEnd), /<WorkspaceSwitcher/);
+});
