@@ -84,7 +84,8 @@ const runTsc = () => {
   }
 };
 
-const escapeRegExpForPattern = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\const componentRel = path.relative(path.join(__dirname, '..'), path.resolve(componentFile)).split(path.sep).join('/');');
+const REGEX_META_CHARACTERS = new Set(['.', '^', '$', '*', '+', '?', '(', ')', '[', ']', '{', '}', '|', '\\']);
+const escapeRegExpForPattern = value => Array.from(String(value), character => REGEX_META_CHARACTERS.has(character) ? `\\${character}` : character).join('');
 
 const componentRel = path.relative(path.join(__dirname, '..'), path.resolve(componentFile)).split(path.sep).join('/');
 const missing = new Set();
