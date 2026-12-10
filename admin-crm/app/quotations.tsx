@@ -24,6 +24,7 @@ import { DataTable, Column } from '../components/DataTable';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { useToast } from '../utils/ToastContext';
+import { InlineAlert } from '../components/InlineAlert'
 
 // ── Print Quotation ──────────────────────────────────────────────────────────────
 const numberToWords = (num: number): string => {
@@ -1686,12 +1687,7 @@ export default function QuotationsScreen() {
         />
 
         <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
-          {loadError ? (
-            <View style={{ padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-              <WorkspaceButton label="Retry" onPress={load} variant="ghost" style={{ minHeight: 40, paddingHorizontal: 0 }} />
-            </View>
-          ) : null}
+          {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
           <DataTable
             data={invoices}
             columns={columns}

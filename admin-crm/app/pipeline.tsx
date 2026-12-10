@@ -7,6 +7,7 @@ import { api, Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LeadPipelineColumn } from '../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
+import { InlineAlert } from '../components/InlineAlert';
 
 export default function PipelineScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -111,7 +112,7 @@ export default function PipelineScreen() {
         </View>
       </View>
 
-      {loadError ? <Text accessibilityRole="alert" style={{ color: colors.danger, paddingHorizontal: Spacing.lg }}>{loadError}</Text> : null}
+      {loadError ? <InlineAlert message={loadError} style={{ marginHorizontal: Spacing.lg }} /> : null}
       {/* Horizontal scrollable columns */}
       {loading && contacts.length === 0 ? <WorkspaceLoading /> : null}
       <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>

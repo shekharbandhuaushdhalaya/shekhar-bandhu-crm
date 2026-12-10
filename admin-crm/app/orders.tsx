@@ -6,7 +6,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { DataTable, Column } from '../components/DataTable';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
-import { WorkspaceButton } from '../components/WorkspaceButton';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -20,6 +19,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { FormField } from '../components/FormField';
+import { InlineAlert } from '../components/InlineAlert'
 
 export default function OrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -374,12 +374,7 @@ export default function OrdersScreen() {
       />
 
       <View style={{ flex: 1, padding: Spacing.lg, paddingBottom: Spacing.xl }}>
-        {loadError ? (
-          <View style={{ padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-            <WorkspaceButton label="Retry" onPress={load} variant="ghost" style={{ minHeight: 40, paddingHorizontal: 0 }} />
-          </View>
-        ) : null}
+        {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
         <DataTable
           data={filteredOrders || []}
           columns={columns}

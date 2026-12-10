@@ -22,6 +22,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
+import { InlineAlert } from '../components/InlineAlert'
 
 export const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
@@ -985,12 +986,7 @@ export default function PaymentsScreen() {
 
         {/* DataTable */}
         <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
-          {loadError ? (
-            <View style={{ padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-              <TouchableOpacity onPress={load}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text></TouchableOpacity>
-            </View>
-          ) : null}
+          {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
           <DataTable
             data={sortedPayments}
             columns={columns}

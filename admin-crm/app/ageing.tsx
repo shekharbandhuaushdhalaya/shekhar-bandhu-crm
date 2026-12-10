@@ -14,6 +14,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { AppModal } from '../components/AppModal';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
+import { InlineAlert } from '../components/InlineAlert'
 
 export default function AgeingScreen() {
   const { colors } = useTheme();
@@ -228,7 +229,7 @@ export default function AgeingScreen() {
       onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) handleLoadMore(); }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
     >
-      {loadError ? <View accessibilityRole="alert" style={{ padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.danger + '10' }}><Text style={{ ...Typography.bodySm, color: colors.danger }}>{loadError}</Text></View> : null}
+      {loadError ? <InlineAlert message={loadError} /> : null}
       <View style={{ gap: Spacing.xs, marginBottom: Spacing.md }}>
         <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Invoice date window (ageing is calculated as of today)</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm }}>

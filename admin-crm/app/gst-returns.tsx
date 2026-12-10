@@ -12,6 +12,7 @@ import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api, getApiBaseUrl } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
+import { InlineAlert } from '../components/InlineAlert'
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -144,12 +145,7 @@ function GstReturnsPage() {
           </TouchableOpacity>
         </View>
 
-        {loadError ? (
-          <View style={{ padding: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-            <TouchableOpacity onPress={fetchData}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text></TouchableOpacity>
-          </View>
-        ) : null}
+        {loadError ? <InlineAlert message={loadError} onRetry={fetchData} /> : null}
 
         {/* Filing status card */}
         <View style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, marginBottom: Spacing.lg, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>

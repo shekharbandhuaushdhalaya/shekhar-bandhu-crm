@@ -22,6 +22,7 @@ import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { FormField } from '../components/FormField';
 import { escapePrintHtml, getSafePrintImageUrl } from '../utils/printHtmlSecurity';
 import { useLocalSearchParams } from 'expo-router';
+import { InlineAlert } from '../components/InlineAlert'
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -335,10 +336,7 @@ export default function CreditNotesPage() {
         </View>
 
         {loadError ? (
-          <View style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-            <TouchableOpacity onPress={() => fetchNotes(1)}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text></TouchableOpacity>
-          </View>
+          <InlineAlert message={loadError} onRetry={() => fetchNotes(1)} style={{ marginHorizontal: Spacing.lg }} />
         ) : null}
 
         {/* Notes List */}

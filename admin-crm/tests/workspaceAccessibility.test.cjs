@@ -59,7 +59,12 @@ test('manufacturing and GST workspace load errors are announced to assistive tec
   const qc = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/FinishedProductQcModal.tsx'), 'utf8');
   const gst = fs.readFileSync(path.join(__dirname, '../app/gst-returns.tsx'), 'utf8');
   assert.match(qc, /<Text accessibilityRole="alert" style=\{styles\.error\}>\{loadError\}<\/Text>/);
-  assert.match(gst, /<Text accessibilityRole="alert" style=\{\{[^}]*color: colors\.danger/);
+  assert.match(gst, /<InlineAlert message=\{loadError\}/);
+  assert.match(
+    fs.readFileSync(path.join(__dirname, '../components/InlineAlert.tsx'), 'utf8'),
+    /accessibilityRole="alert"/,
+    'InlineAlert must announce itself as an alert'
+  );
 });
 
 test('remaining route-level dialogs handle native back dismissal', () => {
@@ -85,8 +90,12 @@ test('remaining route-level dialogs handle native back dismissal', () => {
 test('sales, pipeline and quotation load errors are announced', () => {
   for (const relativePath of ['../app/orders.tsx', '../app/payments.tsx', '../app/quotations.tsx', '../app/pipeline.tsx']) {
     const route = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
-    assert.match(route, /<Text accessibilityRole="alert"[^>]*>\{loadError\}<\/Text>/, relativePath);
+    assert.match(route, /<InlineAlert message=\{loadError\}/, relativePath);
   }
+
+  const inlineAlert = fs.readFileSync(path.join(__dirname, '../components/InlineAlert.tsx'), 'utf8');
+  assert.match(inlineAlert, /accessibilityRole="alert"/);
+  assert.match(inlineAlert, /accessibilityRole="button"/, 'the retry affordance must be exposed as a button');
 });
 
 test('every raw native Modal in app screens defines an Android back-dismiss handler', () => {
