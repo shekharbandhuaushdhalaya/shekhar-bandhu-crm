@@ -418,6 +418,8 @@ function MainLayout() {
 
       <GlobalSearchModal visible={isSearchVisible} onClose={() => setIsSearchVisible(false)} />
 
+      {/* The offline banner is a full-width bar above the shell, so the shell (sidebar + content) lives in its own row. */}
+      <View style={[styles.shell, isDesktop && styles.shellDesktop]}>
       {/* Desktop: the sidebar is a fixed, full-height column carrying the brand; only the content column scrolls. */}
       {isDesktop && (
         <View style={styles.fixedSidebar}>
@@ -553,6 +555,7 @@ function MainLayout() {
         </View>
         </View>
       </View>
+      </View>
     </View>
   );
 }
@@ -617,9 +620,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minHeight: 0,
   },
   wrapperDesktop: {
-    flexDirection: 'row',
     // Web: lock the shell to the viewport so the page itself never scrolls; only the content column does.
     ...(Platform.OS === 'web' ? ({ height: '100vh', overflow: 'hidden' } as any) : {}),
+  },
+  shell: {
+    flex: 1,
+    minHeight: 0,
+  },
+  shellDesktop: {
+    flexDirection: 'row',
   },
   fixedSidebar: {
     width: SIDEBAR_WIDTH,

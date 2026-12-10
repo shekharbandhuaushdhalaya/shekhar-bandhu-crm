@@ -37,6 +37,15 @@ test('the sidebar lists one row per workspace and no child pages', () => {
 });
 
 test('on desktop the page is locked to the viewport so only the content column scrolls', () => {
-  assert.match(layout, /wrapperDesktop:[\s\S]*?flexDirection: 'row'[\s\S]*?100vh[\s\S]*?overflow: 'hidden'/);
+  assert.match(layout, /wrapperDesktop:[\s\S]*?100vh[\s\S]*?overflow: 'hidden'/);
   assert.match(layout, /fixedSidebar:[\s\S]*?height: '100%'/);
+});
+
+test('the offline banner is a full-width bar above the sidebar, not a column beside it', () => {
+  const bannerAt = layout.indexOf('styles.offlineBanner}');
+  const shellAt = layout.indexOf('styles.shell,');
+  const sidebarAt = layout.indexOf('styles.fixedSidebar');
+  assert.ok(bannerAt > 0 && shellAt > bannerAt && sidebarAt > shellAt, 'banner, then the shell row, then the sidebar');
+  assert.match(layout, /shellDesktop:[\s\S]*?flexDirection: 'row'/);
+  assert.equal(/wrapperDesktop:[\s\S]{0,80}flexDirection: 'row'/.test(layout), false, 'the wrapper itself must stay a column');
 });
