@@ -575,7 +575,7 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
           setState(postOffice.State || 'Maharashtra');
         }
       } catch (err) {
-        console.log('PIN fetch error:', err);
+        showToast('Could not look up the city and state for this PIN. Enter them manually.', 'warning');
       } finally {
         setLoadingPin(false);
       }
@@ -596,7 +596,7 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
           setBankBranch(data.BRANCH || '');
         }
       } catch (err) {
-        console.log('IFSC fetch error:', err);
+        showToast('Could not look up this IFSC. Enter the bank details manually.', 'warning');
       } finally {
         setLoadingIfsc(false);
       }

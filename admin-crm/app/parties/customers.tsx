@@ -746,7 +746,7 @@ function AddEditCustomerModal({
           }
         }
       } catch (err) {
-        console.log('PIN lookup error:', err);
+        showToast('Could not look up the city and state for this PIN. Enter them manually.', 'warning');
       } finally {
         setLoadingBillingPin(false);
       }
@@ -767,7 +767,7 @@ function AddEditCustomerModal({
           setShippingState(postOffice.State || 'Maharashtra');
         }
       } catch (err) {
-        console.log('PIN lookup error:', err);
+        showToast('Could not look up the city and state for this PIN. Enter them manually.', 'warning');
       } finally {
         setLoadingShippingPin(false);
       }

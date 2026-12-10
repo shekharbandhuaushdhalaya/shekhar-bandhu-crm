@@ -2089,7 +2089,7 @@ export default function ManufacturingScreen() {
                   if (data && !data.materialSku && rm.sku) data.materialSku = rm.sku;
                   setTraceResult(data);
                 } catch (e) {
-                  console.log('Trace fetch error', e);
+                  showToast('Unable to trace this batch. Try again.', 'error');
                 }
               } finally {
                 setTraceLoading(false);

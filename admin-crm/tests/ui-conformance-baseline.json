@@ -37,6 +37,7 @@
     "app/reports.tsx": 1
   },
   "unlabelled-icon-control": {},
+  "stray-console-log": {},
   "hand-tabs": {},
   "own-status-badge": {},
   "hand-built-add-button": {},

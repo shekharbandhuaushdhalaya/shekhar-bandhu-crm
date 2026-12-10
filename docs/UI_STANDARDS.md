@@ -86,7 +86,12 @@ behind it.
 `tests/uiConformance.test.cjs` compares each screen with `tests/ui-conformance-baseline.json`.
 Rules: `raw-modal`, `raw-textinput`, `hand-label`, `bare-alert`, `alert-alert`, `inline-locale-format`,
 `hand-tabs`, `own-status-badge`, `hand-built-add-button`, `hard-coded-colour`, `screen-too-long`,
-`unlabelled-icon-control`.
+`unlabelled-icon-control`, `stray-console-log`.
+
+## Failure reporting
+A failed lookup that the user can work around (PIN to city/state, IFSC to bank branch) still reports through
+`useToast` at `warning`, because a silent `console.log` leaves the user staring at an empty field. Failures the
+user cannot work around use `error`.
 - A **new** deviation fails the test with a message saying which shared component to use.
 - Fixing a deviation lowers the count: run `node scripts/ui-conformance.cjs --update` to shrink the baseline
   (the test also fails if a fixed item is left in the baseline, so it can only ever go down).

@@ -256,7 +256,7 @@ export default function ProfileScreen() {
           }
         }
       } catch (err) {
-        console.log('IFSC fetch error:', err);
+        showToast('Could not look up this IFSC. Enter the bank details manually.', 'warning');
       } finally {
         setLoadingIfsc(false);
       }
