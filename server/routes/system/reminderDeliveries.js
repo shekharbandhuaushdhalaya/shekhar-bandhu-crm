@@ -14,15 +14,17 @@ router.get('/', authorize('mr:approveDoctors'), async (req, res) => {
   try {
     const unsupported = Object.keys(req.query).find(key => !['status', 'limit'].includes(key));
     if (unsupported) return res.status(400).json({ error: `Unsupported filter: ${unsupported}`, code: 'INVALID_DELIVERY_FILTER' });
-    const status = req.query.status;
-    if (status !== undefined && !NEEDS_REVIEW.includes(status)) {
+    const requested = req.query.status;
+    // Select the filter value from our own constants so request input never enters the query object.
+    const selectedStatus = typeof requested === 'string' ? NEEDS_REVIEW.find(item => item === requested) : undefined;
+    if (requested !== undefined && selectedStatus === undefined) {
       return res.status(400).json({ error: 'status must be failed or dead_letter', code: 'INVALID_DELIVERY_STATUS' });
     }
     const limitValue = req.query.limit === undefined ? '50' : req.query.limit;
     if (typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue) || Number(limitValue) > MAX_LIMIT) {
       return res.status(400).json({ error: `limit must be a positive integer no greater than ${MAX_LIMIT}`, code: 'INVALID_DELIVERY_LIMIT' });
     }
-    const filter = { status: status ? status : { $in: NEEDS_REVIEW } };
+    const filter = { status: selectedStatus === undefined ? { $in: NEEDS_REVIEW } : selectedStatus };
     const [items, total] = await Promise.all([
       DoctorGreetingDelivery.find(filter)
         .select('doctorId eventType eventYear status attempts nextAttemptAt lastAttemptAt lastError deadLetteredAt requeueCount')
@@ -50,7 +52,7 @@ router.patch('/:id/requeue', authorize('mr:approveDoctors'), idempotency, async 
     if (reason.length < 10) return res.status(400).json({ error: 'A reason of at least 10 characters is required', code: 'REQUEUE_REASON_REQUIRED' });
 
     const previous = await DoctorGreetingDelivery.findOneAndUpdate(
-      { _id: req.params.id, status: { $in: NEEDS_REVIEW } },
+      { _id: new mongoose.Types.ObjectId(req.params.id), status: { $in: NEEDS_REVIEW } },
       {
         $set: { status: 'failed', attempts: 0, nextAttemptAt: null, leaseExpiresAt: null, deadLetteredAt: null, lastRequeuedAt: new Date(), lastRequeuedBy: actorId },
         $inc: { requeueCount: 1 }
