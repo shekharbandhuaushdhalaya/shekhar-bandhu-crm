@@ -84,6 +84,66 @@ const runTsc = () => {
   }
 };
 
+const componentRel = path.relative(path.join(__dirname, '..'), path.resolve(componentFile)).split(path.sep).join('/');
+const missing = new Set();
+for (const line of runTsc()) {
+  if (!line.startsWith(componentRel)) continue;
+  const match = line.match(/Cannot find name '([A-Za-z_$][\w$]*)'/);
+  if (match) missing.add(match[1]);
+}
+
+if (!missing.size) {
+  console.log('nothing missing');
+  process.exit(0);
+}
+
+const prefix = '../'.repeat(path.dirname(componentFile).split(path.sep).length - path.dirname(screenFile).split(path.sep).length);
+const newImports = [];
+const props = [];
+for (const name of [...missing].sort()) {
+  const imported = importSpecifiers.get(name);
+  if (imported) {
+    const rebased = imported.line.replace(/(['"])(\.\.?\/[^'"]*)\1/, (_, q, p) => `${q}${path.posix.normalize(prefix + p)}${q}`);
+    newImports.push(rebased);
+  } else {
+    const decl = declarations.get(name);
+    props.push({ name, type: decl ? decl.type : 'any' });
+  }
+}
+
+let component = fs.readFileSync(componentFile, 'utf8');
+// merge each needed binding into an existing import from the same module, or append a new line
+for (const line of newImports) {
+  const parsed = line.match(/^import\s+(.+?)\s+from\s+(['"][^'"]+['"]);$/);
+  if (!parsed) continue;
+  const [, clause, mod] = parsed;
+  const namedMatch = clause.match(/\{([^}]*)\}/);
+  const named = namedMatch ? namedMatch[1].split(',').map(n => n.trim()).filter(Boolean) : [];
+  const defaultName = clause.replace(namedMatch ? namedMatch[0] : '', '').trim().replace(/,$/, '').trim();
+  const existing = new RegExp(`^import\\s+(.+?)\\s+from\\s+${mod.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')};$`, 'm');
+  const match = component.match(existing);
+  if (!match) {
+    component = component.replace(/(import[^\n]*\n)(?!import)/, `$1${line}\n`);
+    continue;
+  }
+  const existingNamedMatch = match[1].match(/\{([^}]*)\}/);
+  const existingNamed = existingNamedMatch ? existingNamedMatch[1].split(',').map(n => n.trim()).filter(Boolean) : [];
+  const merged = [...new Set([...existingNamed, ...named])];
+  const existingDefault = match[1].replace(existingNamedMatch ? existingNamedMatch[0] : '', '').trim().replace(/,$/, '').trim() || defaultName;
+  const rebuilt = `import ${[existingDefault, merged.length ? `{ ${merged.join(', ')} }` : ''].filter(Boolean).join(', ')} from ${mod};`;
+  component = component.replace(match[0], rebuilt);
+}
+
+const ifaceStart = component.indexOf('interface Props {');
+const ifaceEnd = component.indexOf('\n}\n\nexport default function', ifaceStart) >= 0 ? component.indexOf('\n}\n\nexport default function', ifaceStart) : component.indexOf('}\n\nexport default function', ifaceStart);
+const existingBody = ifaceStart >= 0 && ifaceEnd > ifaceStart ? component.slice(ifaceStart + 'interface Props {'.length, ifaceEnd) : '';
+const existingNames = new Set([...existingBody.matchAll(/^\s{2}([A-Za-z_$][\w$]*):/gm)].map(m => m[1]));
+const interfaceBody = props.filter(p => !existingNames.has(p.name)).map(p => `  ${p.name}: ${p.type};`).join('\n');
+component = component.slice(0, ifaceEnd) + '\n' + interfaceBody + component.slice(ifaceEnd);
+component = component.replace(/export default function \w+\([^)]*\)/, `export default function ${componentName}({\n${props.map(p => p.name).join(', ')}\n}: Props)`);
+fs.writeFileSync(componentFile, component);
+
+let screen = fs.readFileSync(screenFile, 'utf8');
 const componentTag = '<' + componentName;
 const componentTagStart = screen.indexOf(componentTag);
 if (componentTagStart >= 0) {
@@ -96,8 +156,8 @@ if (componentTagStart >= 0) {
     if (attributeTokens.every(attribute => attribute === 'canEdit={canEdit}')) {
       const propLines = props.map(p => '        ' + p.name + '={' + p.name + '}').join('\n');
       const canEditLine = hasCanEdit ? '        canEdit={canEdit}\n' : '';
-      const replacement = '<' + componentName + '\n' + canEditLine + propLines + '\n      />';
-      screen = screen.slice(0, componentTagStart) + replacement + screen.slice(componentTagEnd + 2);
+      const updatedTag = '<' + componentName + '\n' + canEditLine + propLines + '\n      />';
+      screen = screen.slice(0, componentTagStart) + updatedTag + screen.slice(componentTagEnd + 2);
     }
   }
 }
