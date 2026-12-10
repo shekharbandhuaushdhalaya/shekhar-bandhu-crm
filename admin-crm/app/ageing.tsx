@@ -247,7 +247,7 @@ export default function AgeingScreen() {
               accessibilityState={{ selected: dateRange === option.id }}
               style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderRadius: Radius.md }}
             >
-              <Text style={{ ...Typography.caption, color: dateRange === option.id ? '#fff' : colors.text.primary, fontWeight: '600' }}>{option.label}</Text>
+              <Text style={{ ...Typography.caption, color: dateRange === option.id ? colors.onPrimary : colors.text.primary, fontWeight: '600' }}>{option.label}</Text>
             </TouchableOpacity>
           ))}
           <View style={{ flex: 1 }} />
@@ -315,7 +315,7 @@ export default function AgeingScreen() {
               <Text style={styles.customerOutstanding}>DR. {Math.round(cust.totalOutstanding).toLocaleString('en-IN')}</Text>
               <TouchableOpacity style={styles.allocateBtn} onPress={() => openAllocationModal(cust)}>
                 <Ionicons name="link-outline" size={12} color="#fff" />
-                <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '600' }}>Match Bill</Text>
+                <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Match Bill</Text>
               </TouchableOpacity>
             </View>
           </View>

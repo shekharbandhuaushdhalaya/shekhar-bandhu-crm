@@ -501,7 +501,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     SECTION VII: QC LABORATORY PHYSICOCHEMICAL TESTING & LIMITS
                   </Text>
                   <View style={{ backgroundColor: bmrReport.qcStatus === 'rejected' ? colors.danger : (bmrReport.qcStatus === 'approved' ? colors.success : colors.warning), paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.xs }}>
-                    <Text style={{ ...Typography.eyebrow, color: '#fff' }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>
                       {bmrReport.qcStatus === 'rejected' ? 'REJECTED' : (bmrReport.qcStatus === 'approved' ? 'APPROVED — REVIEW EVIDENCE' : 'PENDING / NOT RELEASED')}
                     </Text>
                   </View>

@@ -217,7 +217,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                             ) : isFailed ? (
                               <Ionicons name="close" size={12} color="#fff" />
                             ) : isActive ? (
-                              <View style={{ width: 8, height: 8, borderRadius: Radius.xs, backgroundColor: '#fff' }} />
+                              <View style={{ width: 8, height: 8, borderRadius: Radius.xs, backgroundColor: colors.onPrimary }} />
                             ) : null}
                           </View>
 
@@ -243,7 +243,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                         onPress={() => onAdvanceStage(batch._id, activeIdx)}
                       >
                         <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
-                        <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }} numberOfLines={1}>
+                        <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }} numberOfLines={1}>
                           Complete: {activeStageName}
                         </Text>
                       </TouchableOpacity>

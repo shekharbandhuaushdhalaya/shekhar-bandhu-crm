@@ -510,7 +510,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
   fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: 2 },
   primaryButton: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  buttonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   secondaryButton: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, justifyContent: 'center' },
   secondaryText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: Spacing.md },

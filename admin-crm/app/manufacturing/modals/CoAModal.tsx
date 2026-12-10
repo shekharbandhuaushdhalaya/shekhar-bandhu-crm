@@ -248,7 +248,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                     III. Heavy Metals Safety Limits (AYUSH Statutory Limits)
                   </Text>
                   <View style={{ backgroundColor: (hm.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
-                    <Text style={{ ...Typography.eyebrow, color: '#fff' }}>{(hm.passed !== false) ? 'PASS' : 'FAIL'}</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>{(hm.passed !== false) ? 'PASS' : 'FAIL'}</Text>
                   </View>
                 </View>
                 <View style={{ padding: 10, gap: 6 }}>
@@ -274,7 +274,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                     IV & V. Microbial Limit Test (MLT) & Safety Parameters
                   </Text>
                   <View style={{ backgroundColor: (mb.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
-                    <Text style={{ ...Typography.eyebrow, color: '#fff' }}>{(mb.passed !== false) ? 'PASS' : 'FAIL'}</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>{(mb.passed !== false) ? 'PASS' : 'FAIL'}</Text>
                   </View>
                 </View>
                 <View style={{ padding: 10, gap: 6 }}>

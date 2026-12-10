@@ -75,7 +75,7 @@ export default function ConfirmDeleteModal({
               ) : (
                 <>
                   <Ionicons name="trash" size={14} color="#fff" style={{ marginRight: Spacing.xs }} />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: '#fff' }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary }}>
                     Yes, Delete Material
                   </Text>
                 </>

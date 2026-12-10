@@ -272,7 +272,7 @@ export default function ComplianceScreen() {
                       style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 12 }]}
                       onPress={() => setAddEquipmentModal(true)}
                     >
-                      <Text style={{ color: '#fff', fontWeight: '600' }}>Register First Machine</Text>
+                      <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Register First Machine</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -318,7 +318,7 @@ export default function ComplianceScreen() {
                             }}
                           >
                             <Ionicons name="checkmark-done-circle-outline" size={14} color="#fff" />
-                            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>Log Calibration</Text>
+                            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Log Calibration</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -347,7 +347,7 @@ export default function ComplianceScreen() {
                             onPress={() => openDeviationAction(item, item.status === 'resolved' ? 'close' : 'resolve')}
                           >
                             <Ionicons name={item.status === 'resolved' ? 'shield-checkmark-outline' : 'clipboard-outline'} size={14} color="#fff" />
-                            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>
+                            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>
                               {item.status === 'resolved' ? 'Verify effectiveness & close' : 'Record CAPA resolution'}
                             </Text>
                           </TouchableOpacity>
@@ -374,7 +374,7 @@ export default function ComplianceScreen() {
             </ScrollView>
 
             <TouchableOpacity style={styles.closeBtn} onPress={() => setActiveCategory(null)}>
-              <Text style={{ color: '#fff', fontWeight: '600' }}>Close Panel</Text>
+              <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Close Panel</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -496,7 +496,7 @@ export default function ComplianceScreen() {
                       style={[styles.chip, eqForm.category === cat && { backgroundColor: colors.primary }]}
                       onPress={() => setEqForm({ ...eqForm, category: cat })}
                     >
-                      <Text style={[styles.chipText, eqForm.category === cat && { color: '#fff' }]}>{cat.toUpperCase()}</Text>
+                      <Text style={[styles.chipText, eqForm.category === cat && { color: colors.onPrimary }]}>{cat.toUpperCase()}</Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
@@ -532,7 +532,7 @@ export default function ComplianceScreen() {
                 <Text style={{ color: colors.text.secondary, fontWeight: '600' }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handleCreateEquipment} disabled={savingEquipment}>
-                <Text style={{ color: '#fff', fontWeight: '600' }}>{savingEquipment ? 'Registering…' : 'Register Machine'}</Text>
+                <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{savingEquipment ? 'Registering…' : 'Register Machine'}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -597,7 +597,7 @@ export default function ComplianceScreen() {
                 <Text style={{ color: colors.text.secondary, fontWeight: '600' }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handleCalibrateSubmit} disabled={savingCalibration}>
-                <Text style={{ color: '#fff', fontWeight: '600' }}>{savingCalibration ? 'Saving…' : 'Save Calibration Log'}</Text>
+                <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{savingCalibration ? 'Saving…' : 'Save Calibration Log'}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -651,7 +651,7 @@ export default function ComplianceScreen() {
                 <Text style={{ color: colors.text.secondary, fontWeight: '600' }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={saveDeviationAction} disabled={savingDeviation}>
-                <Text style={{ color: '#fff', fontWeight: '600' }}>{savingDeviation ? 'Saving…' : deviationAction?.mode === 'close' ? 'Verify & Close' : 'Submit Resolution'}</Text>
+                <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{savingDeviation ? 'Saving…' : deviationAction?.mode === 'close' ? 'Verify & Close' : 'Submit Resolution'}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -693,7 +693,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemDetailText: { ...Typography.bodySm },
   statusBadge: { paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.xs },
   miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
-  smallAddBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  smallAddBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   closeBtn: { minHeight: 44, padding: 14, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, alignItems: 'center', marginTop: 10 },
   field: { marginBottom: 12 },
   fieldLabel: { ...Typography.bodySm, fontWeight: '600', marginBottom: Spacing.xs },

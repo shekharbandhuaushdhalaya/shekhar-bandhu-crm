@@ -73,5 +73,5 @@ const styles = StyleSheet.create({
     backgroundColor: LightColors.primary, paddingHorizontal: 20, paddingVertical: 10,
     borderRadius: Radius.sm, marginTop: Spacing.sm
   },
-  buttonText: { ...Typography.body, color: '#fff', fontWeight: '600' }
+  buttonText: { ...Typography.body, color: LightColors.onPrimary, fontWeight: '600' }
 });

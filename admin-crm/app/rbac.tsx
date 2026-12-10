@@ -691,7 +691,7 @@ export default function RbacScreen() {
                 ) : (
                   <>
                     <Ionicons name="cloud-upload-outline" size={16} color="#fff" />
-                    <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>Save Permissions for {selectedRole.toUpperCase()}</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Save Permissions for {selectedRole.toUpperCase()}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -806,7 +806,7 @@ const createStyles = (colors: typeof LightColors) =>
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: 12, color: colors.text.secondary, fontWeight: '600' },
     addButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: 12, minHeight: 44, paddingVertical: Spacing.sm, borderRadius: Radius.md, gap: Spacing.xs },
-    addButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+    addButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
     scrollContent: { padding: Spacing.md },
     card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md },
     cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 10 },

@@ -727,7 +727,7 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
                 <Text style={{ color: colors.text.secondary }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: '#fff', fontWeight: '600' }}>{loading ? 'Adding...' : 'Add Stock'}</Text>
+                <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{loading ? 'Adding...' : 'Add Stock'}</Text>
               </TouchableOpacity>
             </View>
           </Pressable>
@@ -936,7 +936,7 @@ function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visi
                 <Text style={{ color: colors.text.secondary }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: '#fff', fontWeight: '600' }}>{loading ? 'Updating...' : 'Apply'}</Text>
+                <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{loading ? 'Updating...' : 'Apply'}</Text>
               </TouchableOpacity>
             </View>
           </Pressable>
@@ -1009,7 +1009,7 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
             <Text style={styles.actionBtnSecondaryText}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.dialogSave, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
-            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
+            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
           </TouchableOpacity>
         </View>
       }
@@ -2162,7 +2162,7 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.primary }]}
                             onPress={() => handleShipTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Ship</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Ship</Text>
                           </TouchableOpacity>
                         )}
                         {item.status === 'in_transit' && perm.can('inventory:edit') && (
@@ -2170,7 +2170,7 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.success }]}
                             onPress={() => handleReceiveTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Receive</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Receive</Text>
                           </TouchableOpacity>
                         )}
                         {(item.status === 'in_transit' || item.status === 'completed') && Platform.OS === 'web' && (
@@ -2249,7 +2249,7 @@ export default function InventoriesScreen() {
                               printTransferChallan(item);
                             }}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Print Challan</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Print Challan</Text>
                           </TouchableOpacity>
                         )}
                         {['pending', 'in_transit'].includes(item.status) && perm.can('inventory:edit') && (
@@ -2257,7 +2257,7 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.danger }]}
                             onPress={() => handleCancelTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Cancel</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Cancel</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -2292,7 +2292,7 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.primary }]}
                             onPress={() => handleShipTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Dispatch</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Dispatch</Text>
                           </TouchableOpacity>
                         )}
                         {item.status === 'in_transit' && (
@@ -2300,14 +2300,14 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.success }]}
                             onPress={() => handleReceiveTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Receive</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Receive</Text>
                           </TouchableOpacity>
                         )}
                         <TouchableOpacity
                           style={[styles.btnSmall, { backgroundColor: colors.danger }]}
                           onPress={() => handleCancelTransfer(item._id)}
                         >
-                          <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Cancel</Text>
+                          <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Cancel</Text>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -2657,7 +2657,7 @@ export default function InventoriesScreen() {
                 style={[styles.btnCenter, { marginTop: Spacing.lg }]}
                 onPress={() => setActiveTab('stock')}
               >
-                <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>Go to Stock Tab</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Go to Stock Tab</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -2897,7 +2897,7 @@ function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: {
                 <Text style={{ color: colors.text.secondary }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: '#fff', fontWeight: '600' }}>{loading ? 'Submitting...' : 'Initiate'}</Text>
+                <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{loading ? 'Submitting...' : 'Initiate'}</Text>
               </TouchableOpacity>
             </View>
           </Pressable>
@@ -2973,7 +2973,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 <View style={{ flexDirection: 'row', gap: 6, marginTop: Spacing.sm }}>
                   <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.primary, flex: 1 }]} onPress={() => onAdjustStock(vd)}>
                     <Ionicons name="create-outline" size={14} color="#fff" />
-                    <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600', textAlign: 'center' }}>Adjust</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600', textAlign: 'center' }}>Adjust</Text>
                   </TouchableOpacity>
                   {perm.can('inventory:edit') && vd._id && (
                     <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]} onPress={() => onEditCost(vd)}>
@@ -3225,7 +3225,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   topHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingTop: Spacing.md },
   topHeaderTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   headerBtnPrimary: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 40, gap: Spacing.sm, borderWidth: 1, borderColor: colors.primary },
-  headerBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  headerBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
   sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: Spacing.md },

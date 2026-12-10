@@ -199,7 +199,7 @@ function GstReturnsPage() {
               }}
             >
               <Ionicons name="checkmark-done" size={13} color="#fff" />
-              <Text style={{ ...Typography.caption, color: '#fff' }}>Record ARN</Text>
+              <Text style={{ ...Typography.caption, color: colors.onPrimary }}>Record ARN</Text>
             </TouchableOpacity>
           )}
         </View>

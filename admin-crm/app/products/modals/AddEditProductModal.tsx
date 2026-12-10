@@ -897,7 +897,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                   <View key={stepKey} style={{ flexDirection: 'row', alignItems: 'flex-start', flex: i < 3 ? 1 : 0, height: 28 }}>
                     <View style={{ alignItems: 'center' }}>
                       <View style={{ width: 28, height: 28, borderRadius: Radius.lg, backgroundColor: isActive || isPast ? colors.primary : colors.bg.secondary, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: isActive || isPast ? colors.primary : colors.border }}>
-                        {isPast ? <Ionicons name="checkmark" size={16} color="#fff" /> : <Text style={{ color: isActive ? '#fff' : colors.text.muted, fontSize: 12, fontWeight: 'bold' }}>{i + 1}</Text>}
+                        {isPast ? <Ionicons name="checkmark" size={16} color="#fff" /> : <Text style={{ color: isActive ? colors.onPrimary : colors.text.muted, fontSize: 12, fontWeight: 'bold' }}>{i + 1}</Text>}
                       </View>
                       <Text style={{ position: 'absolute', top: 32, ...Typography.caption, color: isActive ? colors.primary : isPast ? colors.text.primary : colors.text.muted, fontWeight: isActive || isPast ? '700' : '500', width: 120, textAlign: 'center', marginLeft: -46 }}>{labels[i]}</Text>
                     </View>
@@ -1169,7 +1169,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                         setShowTypeInput(false);
                       }}
                     >
-                      <Text style={[styles.typeBtnText, productType.toLowerCase() === t.toLowerCase() && { color: '#fff' }]}>{t}</Text>
+                      <Text style={[styles.typeBtnText, productType.toLowerCase() === t.toLowerCase() && { color: colors.onPrimary }]}>{t}</Text>
                     </TouchableOpacity>
                   ))}
                   <TouchableOpacity
@@ -1210,7 +1210,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                           ]}
                           onPress={() => { setShape(s); setShowShapeInput(false); }}
                         >
-                          <Text style={[styles.typeBtnText, shape === s && { color: '#fff' }]}>{s.toUpperCase()}</Text>
+                          <Text style={[styles.typeBtnText, shape === s && { color: colors.onPrimary }]}>{s.toUpperCase()}</Text>
                         </TouchableOpacity>
                       ))}
                       <TouchableOpacity
@@ -1294,13 +1294,13 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                     onPress={() => setBomIsActive(true)}
                     style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderWidth: 1, borderColor: bomIsActive ? colors.success : colors.border }}
                   >
-                    <Text style={{ ...Typography.caption, color: bomIsActive ? '#fff' : colors.text.secondary }}>Active</Text>
+                    <Text style={{ ...Typography.caption, color: bomIsActive ? colors.onPrimary : colors.text.secondary }}>Active</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => setBomIsActive(false)}
                     style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderWidth: 1, borderColor: !bomIsActive ? colors.danger : colors.border }}
                   >
-                    <Text style={{ ...Typography.caption, color: !bomIsActive ? '#fff' : colors.text.secondary }}>Inactive</Text>
+                    <Text style={{ ...Typography.caption, color: !bomIsActive ? colors.onPrimary : colors.text.secondary }}>Inactive</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1740,7 +1740,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
             {isSaving ? (
               <ActivityIndicator size="small" color="#fff" />
             ) : (
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: '#fff' }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary }}>
                 {activeStep === 'step4' ? 'Save Product' : 'Next Step'}
               </Text>
             )}

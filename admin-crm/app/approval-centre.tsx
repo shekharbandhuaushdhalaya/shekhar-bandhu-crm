@@ -209,7 +209,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   recordCard: { gap: 10, padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   recordActions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   actionButton: { minHeight: 36, paddingHorizontal: 14, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
-  actionText: { ...Typography.bodySm, color: '#FFFFFF', fontWeight: '600' },
+  actionText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   rejectButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
   rejectText: { color: colors.text.primary },
   linkButton: { minHeight: 36, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },

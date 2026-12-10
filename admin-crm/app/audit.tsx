@@ -430,7 +430,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  searchBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  searchBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   dateInput: { ...Typography.bodySm, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 10 },
   loadingContainer: {
     flex: 1,

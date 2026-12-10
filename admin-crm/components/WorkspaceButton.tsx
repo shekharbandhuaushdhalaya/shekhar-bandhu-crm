@@ -11,7 +11,7 @@ export function WorkspaceButton({ label, icon, onPress, variant = 'primary', dis
   variant?: 'primary' | 'secondary' | 'ghost'; disabled?: boolean; loading?: boolean; color?: string; style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
-  const foreground = variant === 'primary' ? '#fff' : color || colors.text.secondary;
+  const foreground = variant === 'primary' ? colors.onPrimary : color || colors.text.secondary;
   return <PressableOpacity onPress={onPress} disabled={disabled || loading} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: disabled || loading, busy: loading }}
     style={[{ minHeight: 44, borderRadius: Radius.md, paddingHorizontal: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm,
       borderWidth: variant === 'primary' ? 1 : 0, borderColor: variant === 'primary' ? color || colors.primary : 'transparent',

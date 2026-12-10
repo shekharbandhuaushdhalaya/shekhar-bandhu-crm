@@ -2134,9 +2134,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoValue: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
 
   editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 12, flex: 1 },
-  editBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  editBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: 12, width: 120 },
-  deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 
   formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 6, marginTop: 20, marginBottom: 12 },
   formSectionTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },

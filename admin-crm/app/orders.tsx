@@ -741,7 +741,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   totalValue: { ...Typography.body, fontWeight: '600', color: colors.primary },
   
   primaryActionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
-  primaryActionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  primaryActionBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
   emptyContainer: { alignItems: 'center', paddingVertical: 60, gap: 10 },
   emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
@@ -762,5 +762,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cancelBtn: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
   saveBtn: { backgroundColor: colors.primary },
-  saveBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  saveBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 });

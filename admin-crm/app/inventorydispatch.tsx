@@ -283,7 +283,7 @@ export default function InventoryDispatchScreen() {
                   <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }}>
                     {(['all', 'dispatched', 'in_transit', 'delivered', 'returned'] as const).map(s => (
                       <TouchableOpacity key={s} accessibilityRole="button" accessibilityLabel={`Filter dispatch status: ${s.replace('_', ' ')}`} accessibilityState={{ selected: dispStatusFilter === s }} style={[styles.filterChip, { minHeight: 44, justifyContent: 'center' }, dispStatusFilter === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispStatusFilter(s)}>
-                        <Text style={[styles.filterChipText, dispStatusFilter === s && { color: '#fff' }]}>{s.replace('_',' ').toUpperCase()}</Text>
+                        <Text style={[styles.filterChipText, dispStatusFilter === s && { color: colors.onPrimary }]}>{s.replace('_',' ').toUpperCase()}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -294,7 +294,7 @@ export default function InventoryDispatchScreen() {
                       { id: 'thisQuarter', label: 'This Quarter' },
                     ] as { id: DashboardDateRange; label: string }[]).map(option => (
                       <TouchableOpacity key={option.id} accessibilityRole="button" accessibilityLabel={`Dispatch period: ${option.label}`} accessibilityState={{ selected: dispatchDateRange === option.id }} style={[styles.filterChip, { minHeight: 44, justifyContent: 'center' }, dispatchDateRange === option.id && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispatchDateRange(option.id)}>
-                        <Text style={[styles.filterChipText, dispatchDateRange === option.id && { color: '#fff' }]}>{option.label}</Text>
+                        <Text style={[styles.filterChipText, dispatchDateRange === option.id && { color: colors.onPrimary }]}>{option.label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -305,7 +305,7 @@ export default function InventoryDispatchScreen() {
                       { id: 'recorded', label: 'Record created' },
                     ] as { id: 'dispatch' | 'delivery' | 'recorded'; label: string }[]).map(option => (
                       <TouchableOpacity key={option.id} accessibilityRole="button" accessibilityLabel={`Dispatch date basis: ${option.label}`} accessibilityState={{ selected: dispatchDateEvent === option.id }} style={[styles.filterChip, { minHeight: 44, justifyContent: 'center' }, dispatchDateEvent === option.id && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispatchDateEvent(option.id)}>
-                        <Text style={[styles.filterChipText, dispatchDateEvent === option.id && { color: '#fff' }]}>{option.label}</Text>
+                        <Text style={[styles.filterChipText, dispatchDateEvent === option.id && { color: colors.onPrimary }]}>{option.label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -524,7 +524,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabPillTextActive: { color: '#fff', fontWeight: '600' },
+  tabPillTextActive: { color: colors.onPrimary, fontWeight: '600' },
   content: { padding: Spacing.md, maxWidth: 1440, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: 12 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
@@ -532,7 +532,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statValue: { ...Typography.h1, fontWeight: '600' },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.md },
-  addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  addBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },

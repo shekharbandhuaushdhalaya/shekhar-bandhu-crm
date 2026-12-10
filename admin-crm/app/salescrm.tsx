@@ -328,7 +328,7 @@ export default function SalesCRMScreen() {
                 <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }}>
                   {(['all','open','in_progress','resolved','closed'] as const).map(s => (
                     <TouchableOpacity key={s} style={[styles.filterChip, cmpStatusFilter === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setCmpStatusFilter(s)}>
-                      <Text style={[styles.filterChipText, cmpStatusFilter === s && { color: '#fff' }]}>{s === 'all' ? 'All' : s.replace('_',' ')}</Text>
+                      <Text style={[styles.filterChipText, cmpStatusFilter === s && { color: colors.onPrimary }]}>{s === 'all' ? 'All' : s.replace('_',' ')}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -454,7 +454,7 @@ export default function SalesCRMScreen() {
                   {(['given','follow_up_done','converted','no_response'] as const).map(s => (
                     <TouchableOpacity key={s} style={[styles.filterChip, smp.status === s && { backgroundColor: sampleStatusColors[s], borderColor: sampleStatusColors[s] }]}
                       onPress={() => { api.updateSample(smp._id, { status: s }).then(() => load()); }}>
-                      <Text style={[styles.filterChipText, smp.status === s && { color: '#fff' }]}>{s.replace('_',' ')}</Text>
+                      <Text style={[styles.filterChipText, smp.status === s && { color: colors.onPrimary }]}>{s.replace('_',' ')}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -580,7 +580,7 @@ export default function SalesCRMScreen() {
           <View style={{ flexDirection: 'row', gap: Spacing.sm, marginBottom: 12 }}>
             {(['complaint','return','exchange'] as const).map(t => (
               <TouchableOpacity key={t} style={[styles.filterChip, cmpType === t && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setCmpType(t)}>
-                <Text style={[styles.filterChipText, cmpType === t && { color: '#fff' }]}>{t}</Text>
+                <Text style={[styles.filterChipText, cmpType === t && { color: colors.onPrimary }]}>{t}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -600,7 +600,7 @@ export default function SalesCRMScreen() {
           <View style={{ flexDirection: 'row', gap: Spacing.sm, marginBottom: 12 }}>
             {(['low','medium','high'] as const).map(p => (
               <TouchableOpacity key={p} style={[styles.filterChip, cmpPriority === p && { backgroundColor: priorityColors[p], borderColor: priorityColors[p] }]} onPress={() => setCmpPriority(p)}>
-                <Text style={[styles.filterChipText, cmpPriority === p && { color: '#fff' }]}>{p}</Text>
+                <Text style={[styles.filterChipText, cmpPriority === p && { color: colors.onPrimary }]}>{p}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -760,14 +760,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabPillTextActive: { color: '#fff', fontWeight: '600' },
+  tabPillTextActive: { color: colors.onPrimary, fontWeight: '600' },
   content: { padding: Spacing.lg, maxWidth: 1200, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0, marginBottom: 12 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: 12, borderWidth: 0, alignItems: 'center' },
   statValue: { ...Typography.h1, fontWeight: '600' },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
-  addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  addBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },

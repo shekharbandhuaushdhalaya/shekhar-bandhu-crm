@@ -246,7 +246,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 ) : (
                   <Ionicons name="cloud-download-outline" size={16} color="#fff" />
                 )}
-                <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>
+                <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>
                   {importingAll ? 'Importing All...' : 'Import All Monograph Ingredients'}
                 </Text>
               </TouchableOpacity>
@@ -288,7 +288,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                         borderColor: active ? colors.primary : colors.border
                       }}
                     >
-                      <Text style={{ ...Typography.caption, color: active ? '#fff' : colors.text.secondary }}>
+                      <Text style={{ ...Typography.caption, color: active ? colors.onPrimary : colors.text.secondary }}>
                         {std === 'all' ? 'All Standards' : std}
                       </Text>
                     </TouchableOpacity>
@@ -376,7 +376,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                             ) : (
                               <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
                             )}
-                            <Text style={{ ...Typography.caption, color: '#fff' }}>
+                            <Text style={{ ...Typography.caption, color: colors.onPrimary }}>
                               Approve & Verify
                             </Text>
                           </TouchableOpacity>
@@ -417,7 +417,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                             onChangeText={setRefText}
                           />
                           <TouchableOpacity onPress={() => handleVerify(m)} style={{ minHeight: 44, justifyContent: 'center', backgroundColor: colors.success, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.md }}>
-                            <Text style={{ ...Typography.eyebrow, color: '#fff' }}>Save</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>Save</Text>
                           </TouchableOpacity>
                         </View>
                       ) : (

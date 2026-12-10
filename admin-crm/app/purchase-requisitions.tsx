@@ -205,7 +205,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modal: { flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.lg }, modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   modalTitle: { ...Typography.h2, color: colors.text.primary, fontWeight: '600' }, detail: { paddingVertical: Spacing.md, gap: 10 },
   section: { ...Typography.caption, color: colors.text.muted, fontWeight: '600', textTransform: 'uppercase' }, line: { padding: 10, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
-  primary: { backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center' }, primaryText: { ...Typography.caption, color: '#fff', fontWeight: '600' },
+  primary: { backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center' }, primaryText: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 20 }, dialog: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, gap: 12 },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 10, minHeight: 44, color: colors.text.primary, backgroundColor: colors.bg.primary, textAlignVertical: 'top' },
 });

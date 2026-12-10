@@ -578,7 +578,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                 ]}
                 onPress={() => setType('credit_note')}
               >
-                <Text style={[styles.toggleText, type === 'credit_note' && { color: '#fff' }]}>Credit Note (Return/Discount)</Text>
+                <Text style={[styles.toggleText, type === 'credit_note' && { color: colors.onPrimary }]}>Credit Note (Return/Discount)</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[
@@ -587,7 +587,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                 ]}
                 onPress={() => setType('debit_note')}
               >
-                <Text style={[styles.toggleText, type === 'debit_note' && { color: '#fff' }]}>Debit Note (Price Adjustment)</Text>
+                <Text style={[styles.toggleText, type === 'debit_note' && { color: colors.onPrimary }]}>Debit Note (Price Adjustment)</Text>
               </TouchableOpacity>
             </View>
 
@@ -601,7 +601,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                 ]}
                 onPress={() => { invoiceRequestRef.current += 1; setLoadingInvoices(false); setCustomerInvoices([]); setInvoiceNo(''); setTotalAmount(''); setPartyType('Customer'); setPartyId(''); setPartyName(''); }}
               >
-                <Text style={[styles.toggleText, partyType === 'Customer' && { color: '#fff' }]}>Customer</Text>
+                <Text style={[styles.toggleText, partyType === 'Customer' && { color: colors.onPrimary }]}>Customer</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[
@@ -610,7 +610,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                 ]}
                 onPress={() => { invoiceRequestRef.current += 1; setLoadingInvoices(false); setCustomerInvoices([]); setInvoiceNo(''); setTotalAmount(''); setPartyType('Vendor'); setPartyId(''); setPartyName(''); }}
               >
-                <Text style={[styles.toggleText, partyType === 'Vendor' && { color: '#fff' }]}>Vendor</Text>
+                <Text style={[styles.toggleText, partyType === 'Vendor' && { color: colors.onPrimary }]}>Vendor</Text>
               </TouchableOpacity>
             </View>
 
@@ -802,7 +802,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: 6 },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6, paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.sm },
-  actionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  actionBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   badge: { paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.md },
   badgeText: { ...Typography.eyebrow },
   emptyContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
@@ -823,5 +823,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 
-  saveBtnText: { ...Typography.body, fontWeight: '600', color: '#fff' }
+  saveBtnText: { ...Typography.body, fontWeight: '600', color: colors.onPrimary }
 });

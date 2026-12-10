@@ -1465,14 +1465,14 @@ export default function MedicalRepsScreen() {
                     onPress={handleOpenCheckInModal}
                   >
                     <Ionicons name="enter-outline" size={15} color="#fff" />
-                    <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>Check-In</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Check-In</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: 10, backgroundColor: colors.warning }]}
                     onPress={handleOpenCheckOutModal}
                   >
                     <Ionicons name="exit-outline" size={15} color="#fff" />
-                    <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>Check-Out</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Check-Out</Text>
                   </TouchableOpacity>
                 </>
               )}
@@ -1860,7 +1860,7 @@ export default function MedicalRepsScreen() {
                 size={18}
                 color="#fff"
               />
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: '#fff' }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary }}>
                 {(visitForm.latitude && visitForm.longitude)
                   ? `GPS logged: ${visitForm.latitude.toFixed(4)}, ${visitForm.longitude.toFixed(4)}`
                   : 'Log GPS clinic location *'}
@@ -2010,7 +2010,7 @@ export default function MedicalRepsScreen() {
           <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: 10, borderRadius: Radius.md }]}>
             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Was an order booked during this call?</Text>
             <TouchableOpacity style={[styles.chipPill, visitForm.orderTaken && { backgroundColor: colors.success }]} onPress={() => setVisitForm({ ...visitForm, orderTaken: !visitForm.orderTaken })}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: visitForm.orderTaken ? '#fff' : colors.text.primary }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: visitForm.orderTaken ? colors.onPrimary : colors.text.primary }}>
                 {visitForm.orderTaken ? ' YES, ORDER BOOKED' : 'NO ORDER'}
               </Text>
             </TouchableOpacity>
@@ -2183,18 +2183,18 @@ export default function MedicalRepsScreen() {
                         }}
                       >
                         <Ionicons name="repeat" size={14} color="#fff" />
-                        <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '600' }}>Reverse</Text>
+                        <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Reverse</Text>
                       </TouchableOpacity>
                     )}
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
                       <View style={{ flexDirection: 'row', gap: 6 }}>
                         <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.success }]} onPress={() => handleApproveExpense(e._id, 'approved')}>
                           <Ionicons name="checkmark" size={14} color="#fff" />
-                          <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '600' }}>Approve</Text>
+                          <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Approve</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.danger }]} onPress={() => handleApproveExpense(e._id, 'rejected')}>
                           <Ionicons name="close" size={14} color="#fff" />
-                          <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '600' }}>Reject</Text>
+                          <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Reject</Text>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -2389,7 +2389,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  primaryCtaBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  primaryCtaBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
   mainScreenContainer: {
     flex: 1,
@@ -2470,7 +2470,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mrSelectorAvatarText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
   mrSelectorChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   mrSelectorChipTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
   },
   mrSelectorChipSub: { ...Typography.eyebrow, color: colors.text.muted },
 
@@ -2506,7 +2506,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   segmentedBtnText: { ...Typography.caption, color: colors.text.secondary },
   segmentedBtnTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
   },
 
   // KPI Grid
@@ -2740,7 +2740,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   filterChipItemText: { ...Typography.caption, color: colors.text.secondary },
   filterChipItemTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
   },
   expenseCard: {
     backgroundColor: colors.bg.card,
@@ -2838,7 +2838,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   chipPillText: { ...Typography.eyebrow, color: colors.text.secondary },
   chipPillTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
   },
   infoBanner: {
     flexDirection: 'row',
@@ -2899,7 +2899,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   choicePillText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
   choicePillTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
   },
   modalFooterRow: {
     flexDirection: 'row',
@@ -2925,5 +2925,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     backgroundColor: colors.primary,
   },
-  modalSubmitBtnText: { ...Typography.bodySm, fontWeight: '600', color: '#fff' },
+  modalSubmitBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
 });

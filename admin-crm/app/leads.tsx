@@ -204,5 +204,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, marginRight: Spacing.md },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 40, color: colors.text.primary, marginLeft: Spacing.sm },
   addBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.md, height: 40, borderRadius: Radius.md },
-  addBtnText: { ...Typography.body, color: '#fff', fontWeight: '600', marginLeft: 6 }
+  addBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600', marginLeft: 6 }
 });

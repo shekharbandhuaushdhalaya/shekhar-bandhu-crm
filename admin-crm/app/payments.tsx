@@ -281,13 +281,13 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                       style={[styles.toggleBtn, mode === 'regular' && { backgroundColor: colors.primary, borderColor: colors.primary }]}
                       onPress={() => setMode('regular')}
                     >
-                      <Text style={[styles.toggleText, mode === 'regular' && { color: '#fff' }]}>GST (Regular)</Text>
+                      <Text style={[styles.toggleText, mode === 'regular' && { color: colors.onPrimary }]}>GST (Regular)</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={[styles.toggleBtn, mode === 'cash' && { backgroundColor: colors.primary, borderColor: colors.primary }]}
                       onPress={() => setMode('cash')}
                     >
-                      <Text style={[styles.toggleText, mode === 'cash' && { color: '#fff' }]}>Cash</Text>
+                      <Text style={[styles.toggleText, mode === 'cash' && { color: colors.onPrimary }]}>Cash</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -307,7 +307,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                       ]}
                       onPress={() => setMethod(m as any)}
                     >
-                      <Text style={[styles.toggleText, method === m && { color: '#fff' }]}>{m}</Text>
+                      <Text style={[styles.toggleText, method === m && { color: colors.onPrimary }]}>{m}</Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
@@ -1103,5 +1103,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cancelBtn: { paddingVertical: 10, paddingHorizontal: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.bg.secondary },
   cancelBtnText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   saveBtn: { paddingVertical: 10, paddingHorizontal: 20, borderRadius: Radius.md, backgroundColor: colors.primary },
-  saveBtnText: { ...Typography.body, fontWeight: '600', color: '#fff' }
+  saveBtnText: { ...Typography.body, fontWeight: '600', color: colors.onPrimary }
 });

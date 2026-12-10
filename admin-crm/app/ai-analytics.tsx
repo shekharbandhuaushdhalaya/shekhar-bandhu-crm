@@ -217,14 +217,14 @@ export default function AiAnalyticsPage() {
               <Ionicons
                 name={msg.sender === 'user' ? 'person-circle-outline' : 'sparkles'}
                 size={16}
-                color={msg.sender === 'user' ? '#fff' : colors.primary}
+                color={msg.sender === 'user' ? colors.onPrimary : colors.primary}
               />
-              <Text style={[styles.msgSender, { color: msg.sender === 'user' ? '#fff' : colors.primary }]}>
+              <Text style={[styles.msgSender, { color: msg.sender === 'user' ? colors.onPrimary : colors.primary }]}>
                 {msg.sender === 'user' ? 'You' : 'Shekhar Bandhu Business AI'}
               </Text>
             </View>
 
-            <Text style={[styles.msgText, { color: msg.sender === 'user' ? '#fff' : colors.text.primary }]}>
+            <Text style={[styles.msgText, { color: msg.sender === 'user' ? colors.onPrimary : colors.text.primary }]}>
               {msg.text}
             </Text>
 
@@ -301,7 +301,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   keyCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   keyInput: { ...Typography.bodySm, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
   keySaveBtn: { paddingHorizontal: Spacing.md, minHeight: 44, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
-  keySaveBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  keySaveBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
   metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, paddingHorizontal: 12, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   metricDictionaryToggleText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },

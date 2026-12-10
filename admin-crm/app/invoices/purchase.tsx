@@ -1629,7 +1629,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
           <View style={styles.statusSelector}>
             {['pending', 'paid'].map(s => (
               <TouchableOpacity key={s} style={[styles.statusBtn, status === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setStatus(s)}>
-                <Text style={[styles.statusBtnText, status === s && { color: '#fff' }]}>{s.toUpperCase()}</Text>
+                <Text style={[styles.statusBtnText, status === s && { color: colors.onPrimary }]}>{s.toUpperCase()}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -1840,7 +1840,7 @@ export default function PurchaseInvoicesScreen() {
           style={{ backgroundColor: colors.primary, paddingHorizontal: Spacing.md, paddingVertical: 6, borderRadius: Radius.xs }} 
           onPress={() => { setSelectedInv(item); setDetailVisible(true); }}
         >
-          <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: 'bold' }}>View</Text>
+          <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>View</Text>
         </TouchableOpacity>
       )
     }
@@ -2023,7 +2023,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
   infoValue: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: 12, marginTop: 24, marginBottom: Spacing.md },
-  deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 
   formGroup: { marginBottom: Spacing.md },
   formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
@@ -2085,5 +2085,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '50', paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' },
   detailTableCell: { ...Typography.bodySm, color: colors.text.primary },
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: Spacing.sm },
-  printBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' }
+  printBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' }
 });

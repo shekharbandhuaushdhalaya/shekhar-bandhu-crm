@@ -115,7 +115,7 @@ function FullMrAnalyticsTab() {
           activeOpacity={0.8}
         >
           <Ionicons name="footsteps-outline" size={16} color="#fff" />
-          <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>View GPS Attendance</Text>
+          <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>View GPS Attendance</Text>
         </TouchableOpacity>
       </View>
 
@@ -144,7 +144,7 @@ function FullMrAnalyticsTab() {
               accessibilityLabel={`${d.label} performance window`}
               accessibilityState={{ selected: dateRange === d.id }}
             >
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: dateRange === d.id ? '#fff' : colors.text.secondary }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: dateRange === d.id ? colors.onPrimary : colors.text.secondary }}>
                 {d.label}
               </Text>
             </Pressable>
@@ -302,18 +302,18 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
             accessibilityState={{ selected: dateRange === option.id }}
             style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border }}
           >
-            <Text style={{ ...Typography.caption, color: dateRange === option.id ? '#fff' : colors.text.secondary, fontWeight: '600' }}>{option.label}</Text>
+            <Text style={{ ...Typography.caption, color: dateRange === option.id ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>{option.label}</Text>
           </Pressable>
         ))}
       </View>
       <Panel title="Stock valuation history" subtitle="Choose a recorded daily snapshot. Historical values exist only for days when manufacturing analytics captured a snapshot; no historical stock is backfilled.">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Show current stock valuation" accessibilityState={{ selected: snapshotDate === null }} onPress={() => onSnapshotDateChange(null)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: snapshotDate === null ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === null ? colors.primary : colors.border }}>
-            <Text style={{ ...Typography.caption, color: snapshotDate === null ? '#fff' : colors.text.secondary, fontWeight: '600' }}>Current</Text>
+            <Text style={{ ...Typography.caption, color: snapshotDate === null ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>Current</Text>
           </Pressable>
           {(mfgAnalytics?.stockSnapshots || []).map((snapshot: any) => (
             <Pressable key={snapshot.dateString} accessibilityRole="button" accessibilityLabel={"Show stock valuation snapshot for " + snapshot.dateString} accessibilityState={{ selected: snapshotDate === snapshot.dateString }} onPress={() => onSnapshotDateChange(snapshot.dateString)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: snapshotDate === snapshot.dateString ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === snapshot.dateString ? colors.primary : colors.border }}>
-              <Text style={{ ...Typography.caption, color: snapshotDate === snapshot.dateString ? '#fff' : colors.text.secondary, fontWeight: '600' }}>{snapshot.dateString}</Text>
+              <Text style={{ ...Typography.caption, color: snapshotDate === snapshot.dateString ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>{snapshot.dateString}</Text>
             </Pressable>
           ))}
         </View>
@@ -1070,7 +1070,7 @@ export default function DashboardScreen() {
                     accessibilityState={{ selected: salesDateRange === option.id }}
                     style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
                   >
-                    <Text style={{ ...Typography.caption, color: salesDateRange === option.id ? '#fff' : colors.text.secondary, fontWeight: '600' }}>{option.label}</Text>
+                    <Text style={{ ...Typography.caption, color: salesDateRange === option.id ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>{option.label}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -1145,7 +1145,7 @@ export default function DashboardScreen() {
                               accessibilityState={{ selected: expiryAlertDays === days }}
                               style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
                             >
-                              <Text style={{ ...Typography.caption, color: expiryAlertDays === days ? '#fff' : colors.text.secondary }}>{days} days</Text>
+                              <Text style={{ ...Typography.caption, color: expiryAlertDays === days ? colors.onPrimary : colors.text.secondary }}>{days} days</Text>
                             </TouchableOpacity>
                           ))}
                         </View>

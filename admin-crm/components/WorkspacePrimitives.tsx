@@ -239,7 +239,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   actionPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
   actionSecondary: { backgroundColor: colors.bg.card, borderColor: colors.border },
   actionText: { ...Typography.bodySm, fontWeight: '600' },
-  actionTextPrimary: { color: '#fff' },
+  actionTextPrimary: { color: colors.onPrimary },
   actionTextSecondary: { color: colors.primary },
   // ScrollView defaults to flexGrow:1 on web when no `style` is given, which lets
   // this tab strip stretch to fill the container's remaining height (with its
@@ -274,7 +274,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stateTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginTop: 10, textAlign: 'center' },
   stateMessage: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center', maxWidth: 420 },
   retryButton: { marginTop: 14, minHeight: 44, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  retryText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  retryText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   statusPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: Radius.md, alignSelf: 'flex-start' },
   statusText: { ...Typography.caption },
 });

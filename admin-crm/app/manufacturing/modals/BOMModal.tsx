@@ -299,8 +299,8 @@ export default function BOMModal({
                 onPress={() => setBomIsActive(!bomIsActive)}
                 style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderColor: bomIsActive ? colors.success : colors.border }}
               >
-                <Ionicons name={bomIsActive ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={bomIsActive ? '#fff' : colors.text.muted} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsActive ? '#fff' : colors.text.secondary }}>{bomIsActive ? 'Active' : 'Inactive'}</Text>
+                <Ionicons name={bomIsActive ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={bomIsActive ? colors.onPrimary : colors.text.muted} />
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsActive ? colors.onPrimary : colors.text.secondary }}>{bomIsActive ? 'Active' : 'Inactive'}</Text>
               </TouchableOpacity>
             </View>
 
@@ -310,8 +310,8 @@ export default function BOMModal({
                 onPress={() => setBomIsDefault(!bomIsDefault)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsDefault ? colors.primary : colors.bg.secondary, borderColor: bomIsDefault ? colors.primary : colors.border }}
               >
-                <Ionicons name={bomIsDefault ? 'star' : 'star-outline'} size={16} color={bomIsDefault ? '#fff' : colors.text.muted} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsDefault ? '#fff' : colors.text.secondary }}>{bomIsDefault ? 'Default' : 'Not Default'}</Text>
+                <Ionicons name={bomIsDefault ? 'star' : 'star-outline'} size={16} color={bomIsDefault ? colors.onPrimary : colors.text.muted} />
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsDefault ? colors.onPrimary : colors.text.secondary }}>{bomIsDefault ? 'Default' : 'Not Default'}</Text>
               </TouchableOpacity>
             </View>
       </>

@@ -2688,7 +2688,7 @@ export default function ManufacturingScreen() {
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{(record.items || []).map((item: any) => item.materialName + ' ' + item.qtyDispensed + ' ' + item.unit + (item.lotNo ? ' · ' + item.lotNo : '')).join(', ')}</Text>
                       {record.status === 'pending_verification' && (
                         <TouchableOpacity style={{ marginTop: 6, alignSelf: 'flex-start', backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: Spacing.sm, borderRadius: Radius.sm }} onPress={() => handleVerifyMaterialDispensing(record._id)}>
-                          <Text style={{ ...Typography.caption, color: '#FFFFFF', fontWeight: '600' }}>Verify as independent reviewer</Text>
+                          <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Verify as independent reviewer</Text>
                         </TouchableOpacity>
                       )}
                       {record.status === 'verified' && <Text style={{ ...Typography.caption, color: colors.success, marginTop: Spacing.xs }}>Verified by {record.verifiedByName || 'recorded reviewer'}</Text>}

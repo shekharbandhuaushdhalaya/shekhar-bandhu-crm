@@ -1014,12 +1014,12 @@ const createStyles = (colors: typeof LightColors) =>
     actionBtnLaunch: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.success, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm },
     actionBtnPause: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.warning, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm },
     actionBtnComplete: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.info, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm },
-    actionBtnText: { ...Typography.caption, color: '#fff', fontWeight: '600' },
+    actionBtnText: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
     rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.lg },
     emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
     emptyText: { ...Typography.body, color: colors.text.muted, fontWeight: '600' },
     emptyBtn: { backgroundColor: colors.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: Radius.md },
-    emptyBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+    emptyBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
     // Modal
     modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center' },
@@ -1038,7 +1038,7 @@ const createStyles = (colors: typeof LightColors) =>
     cancelBtn: { paddingHorizontal: Spacing.md, paddingVertical: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
     cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
     submitBtn: { backgroundColor: colors.primary, paddingHorizontal: Spacing.md, paddingVertical: 10, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center', minWidth: 100 },
-    submitBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+    submitBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
     errorAlert: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: 10 },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
 

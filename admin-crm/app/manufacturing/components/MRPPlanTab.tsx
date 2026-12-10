@@ -205,7 +205,7 @@ export default function MRPPlanTab({
                             onPress={() => onCreateProductionPlans(productIds)}
                             disabled={creatingPlan}
                           >
-                            <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '600' }}>Plan Production</Text>
+                            <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Plan Production</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     borderRadius: Radius.sm,
   },
-  btnPrimaryText: { ...Typography.bodySm, fontWeight: '600', color: '#fff' },
+  btnPrimaryText: { ...Typography.bodySm, fontWeight: '600', color: LightColors.onPrimary },
   metricCard: {
     padding: Spacing.md,
     borderRadius: Radius.md,

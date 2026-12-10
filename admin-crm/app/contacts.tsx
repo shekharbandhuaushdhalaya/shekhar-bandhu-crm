@@ -181,7 +181,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
               <View style={styles.logTypes}>
                 {['Call', 'Email', 'Meeting', 'Note'].map(t => (
                   <TouchableOpacity key={t} onPress={() => setLogType(t)} style={[styles.logTypeBtn, logType === t && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
-                    <Text style={[styles.logTypeBtnText, logType === t && { color: '#fff' }]}>{t}</Text>
+                    <Text style={[styles.logTypeBtnText, logType === t && { color: colors.onPrimary }]}>{t}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -191,7 +191,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
                   <Text style={{ color: colors.text.secondary }}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.logSave} onPress={handleLog}>
-                  <Text style={{ color: '#fff', fontWeight: '600' }}>Save</Text>
+                  <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Save</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -646,5 +646,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: 24,
     marginBottom: Spacing.md,
   },
-  deleteContactBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  deleteContactBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 });

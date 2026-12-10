@@ -1379,7 +1379,7 @@ export default function ProfileScreen() {
                     style={[styles.toggleBtn, paymentGatewayEnabled && { backgroundColor: colors.success }]}
                     onPress={() => setPaymentGatewayEnabled(!paymentGatewayEnabled)}
                   >
-                    <Text style={{ ...Typography.caption, color: paymentGatewayEnabled ? '#fff' : colors.text.secondary, fontWeight: '600' }}>
+                    <Text style={{ ...Typography.caption, color: paymentGatewayEnabled ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>
                       {paymentGatewayEnabled ? 'ENABLED' : 'DISABLED'}
                     </Text>
                   </TouchableOpacity>
@@ -1891,7 +1891,7 @@ export default function ProfileScreen() {
                   2. Scan the QR code below.
                 </Text>
                 {mfaQrCode ? (
-                  <View style={{ padding: 10, backgroundColor: '#fff', borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
+                  <View style={{ padding: 10, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
                     <img src={mfaQrCode} style={{ width: 180, height: 180 }} alt="QR Code" />
                   </View>
                 ) : (
@@ -2061,7 +2061,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: 12,
     marginTop: Spacing.sm,
   },
-  btnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  btnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   btnTextSecondary: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   switchRow: {
     flexDirection: 'row',

@@ -408,7 +408,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     ...Shadows.header,
   },
-  saveAllBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  saveAllBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
   statsStrip: {
     flexDirection: 'row',

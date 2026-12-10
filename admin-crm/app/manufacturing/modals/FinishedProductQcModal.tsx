@@ -211,7 +211,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   testTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600', flex: 1 },
   input: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
   primaryButton: { minHeight: 44, paddingHorizontal: Spacing.md, paddingVertical: 10, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  primaryText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   secondaryButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md },
   secondaryText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   historyText: { ...Typography.caption, color: colors.text.primary, paddingVertical: Spacing.xs },

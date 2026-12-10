@@ -909,7 +909,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
   },
-  primaryBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  primaryBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   controlsBar: {
     flexDirection: 'row',
     alignItems: 'center',

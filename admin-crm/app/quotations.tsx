@@ -1801,7 +1801,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
   infoValue: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: 12, marginTop: 24, marginBottom: Spacing.md },
-  deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 
   formGroup: { marginBottom: Spacing.md },
   formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
@@ -1847,7 +1847,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemNameText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' },
   itemQtyText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: Spacing.sm },
-  printBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  printBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '40', backgroundColor: colors.primary + '10' },
   actionBtnText: { ...Typography.caption },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, height: 40, color: colors.text.primary },

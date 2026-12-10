@@ -319,7 +319,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   statusPosted: { color: colors.success || colors.primary },
   itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
   itemTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  primaryButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: 6 },
   secondaryButtonText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   smallButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, paddingHorizontal: 10, paddingVertical: 7, borderRadius: Radius.sm },

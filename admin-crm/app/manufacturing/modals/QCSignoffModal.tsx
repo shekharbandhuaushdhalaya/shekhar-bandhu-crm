@@ -116,7 +116,7 @@ export default function QCSignoffModal({
                           borderColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.border
                         }}
                       >
-                        <Text style={{ ...Typography.caption, color: qcEnableSplit === val ? '#fff' : colors.text.secondary }}>{label}</Text>
+                        <Text style={{ ...Typography.caption, color: qcEnableSplit === val ? colors.onPrimary : colors.text.secondary }}>{label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>

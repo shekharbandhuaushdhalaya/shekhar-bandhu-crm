@@ -1196,7 +1196,7 @@ export default function ReportsScreen() {
                         <Ionicons
                           name={mode === 'summary' ? 'list-outline' : 'layers-outline'}
                           size={14}
-                          color={rmViewMode === mode ? '#fff' : colors.text.secondary}
+                          color={rmViewMode === mode ? colors.onPrimary : colors.text.secondary}
                         />
                         <Text style={[styles.toggleBtnText, rmViewMode === mode && styles.toggleBtnTextActive]}>
                           {mode === 'summary' ? 'Stock Summary' : 'Batch Register'}
@@ -1445,7 +1445,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabPillTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
     fontWeight: '600',
   },
 
@@ -1534,7 +1534,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 40,
     borderRadius: Radius.md,
   },
-  generateBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  generateBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   previewGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1724,7 +1724,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   toggleBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   toggleBtnTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
     fontWeight: '600',
   },
   rmSearchBox: {

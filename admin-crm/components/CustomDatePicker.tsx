@@ -239,7 +239,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                     }, isSelected && { backgroundColor: colors.primary }, isToday && !isSelected && { borderWidth: 1, borderColor: colors.primary }]}
                     onPress={() => handleSelectDay(dayNum)}
                   >
-                    <Text style={[{ ...Typography.bodySm, fontWeight: isSelected || isToday ? '800' : '500', color: isSelected ? '#fff' : colors.text.primary }]}>
+                    <Text style={[{ ...Typography.bodySm, fontWeight: isSelected || isToday ? '800' : '500', color: isSelected ? colors.onPrimary : colors.text.primary }]}>
                       {dayNum}
                     </Text>
                   </TouchableOpacity>

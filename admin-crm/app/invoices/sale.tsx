@@ -1036,7 +1036,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
             </Text>
             <TouchableOpacity style={[styles.addBtn, { width: 'auto', height: 44, paddingHorizontal: Spacing.md, flexDirection: 'row', gap: Spacing.sm }]} onPress={() => { onClose(); router.push('/sales-workspace?tab=challans'); }}>
               <Ionicons name="arrow-forward-circle-outline" size={18} color="#fff" />
-              <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '600' }}>Open Sales Workspace</Text>
+              <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Open Sales Workspace</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1883,7 +1883,7 @@ export default function SaleInvoicesScreen() {
             onPress={(e) => { e.stopPropagation?.(); printInvoice(item); }}
           >
             <Ionicons name="print-outline" size={13} color="#fff" />
-            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: 'bold' }}>Print</Text>
+            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>Print</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={{
@@ -1898,7 +1898,7 @@ export default function SaleInvoicesScreen() {
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers); }}
           >
             <Ionicons name="logo-whatsapp" size={13} color="#fff" />
-            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: 'bold' }}>Share</Text>
+            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>Share</Text>
           </TouchableOpacity>
         </View>
       )
@@ -2066,7 +2066,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
   infoValue: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: 12, marginTop: 24, marginBottom: Spacing.md },
-  deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 
   formGroup: { marginBottom: Spacing.md },
   formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
@@ -2112,7 +2112,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemNameText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' },
   itemQtyText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: Spacing.sm },
-  printBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  printBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
   actionBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '40', backgroundColor: colors.primary + '10' },
   actionBtnText: { ...Typography.caption },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, minHeight: 44, color: colors.text.primary },

@@ -120,7 +120,7 @@ export function AppModal({
     const isDanger = action.variant === 'danger';
     const disabled = loading || Boolean(action.disabled) || Boolean(action.loading);
     const backgroundColor = isDanger ? colors.danger : isPrimary ? colors.primary : 'transparent';
-    const textColor = isPrimary ? '#FFFFFF' : colors.text.primary;
+    const textColor = isPrimary ? colors.onPrimary : colors.text.primary;
     return (
       <PressableOpacity
         key={action.key || action.label + '-' + index}
