@@ -54,8 +54,6 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
     });
     app.use('/api/doctors', doctorsRouter);
     app.use('/api/medical-reps', mrRouter);
-    app.use('/api/mr-sample-stock', mrRouter);
-    app.use('/api/mr-tour-plans', mrRouter);
   });
 
   beforeEach(() => {
@@ -115,7 +113,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
     // a direct MrSampleStock.findOneAndUpdate, and MrSampleIssuance/
     // SampleConversion are both created with the transaction session. See
     // routes/crm/medicalReps.js.
-    test('POST /api/mr-sample-stock/issue-to-doctor blocks handover when no approved doctor quota is configured', async () => {
+    test('POST /api/medical-reps/sample-stock/issue-to-doctor blocks handover when no approved doctor quota is configured', async () => {
       Doctor.findOne.mockReturnValue({
         session: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue({
@@ -128,7 +126,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       });
 
       const res = await request(app)
-        .post('/api/mr-sample-stock/issue-to-doctor')
+        .post('/api/medical-reps/sample-stock/issue-to-doctor')
         .set('Idempotency-Key', 'mr-doctor-issuance-no-policy')
         .send({
           mrId: '507f1f77bcf86cd799439033',
@@ -144,7 +142,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       expect(recordMrSampleIssuances).not.toHaveBeenCalled();
     });
 
-    test('POST /api/mr-sample-stock/issue-to-doctor decrements stock and creates MrSampleIssuance and SampleConversion records', async () => {
+    test('POST /api/medical-reps/sample-stock/issue-to-doctor decrements stock and creates MrSampleIssuance and SampleConversion records', async () => {
       consumeSamplesFromMr.mockResolvedValue({ mrId: '507f1f77bcf86cd799439033', allocations: [{ productId: '507f1f77bcf86cd799439035', batchNo: 'BATCH-2026-001', qty: 5 }] });
       reserveDoctorMonthlySampleQuota.mockResolvedValue({ usedQty: 5, monthlyQuota: 10 });
       Doctor.findOne.mockReturnValue({
@@ -174,7 +172,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       }]);
 
       const res = await request(app)
-        .post('/api/mr-sample-stock/issue-to-doctor')
+        .post('/api/medical-reps/sample-stock/issue-to-doctor')
         .set('Idempotency-Key', 'mr-doctor-issuance-0001')
         .send({
           mrId: '507f1f77bcf86cd799439033',
@@ -213,9 +211,9 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
   });
 
   describe('3b. Doctor ROI & MR Rollup Reports', () => {
-    test('POST /api/mr-sample-stock/issue-to-doctor rejects zero or fractional sample quantities', async () => {
+    test('POST /api/medical-reps/sample-stock/issue-to-doctor rejects zero or fractional sample quantities', async () => {
       const res = await request(app)
-        .post('/api/mr-sample-stock/issue-to-doctor')
+        .post('/api/medical-reps/sample-stock/issue-to-doctor')
         .send({
           mrId: '507f1f77bcf86cd799439033',
           doctorId: '507f1f77bcf86cd799439034',
@@ -225,7 +223,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       expect(res.status).toBe(400);
       expect(res.body.error).toMatch(/positive whole number/i);
       const fractionalRes = await request(app)
-        .post('/api/mr-sample-stock/issue-to-doctor')
+        .post('/api/medical-reps/sample-stock/issue-to-doctor')
         .send({
           mrId: '507f1f77bcf86cd799439033',
           doctorId: '507f1f77bcf86cd799439034',
@@ -345,7 +343,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
   });
 
   describe('3c. Doctor-Linked Tour Plan Suggestions', () => {
-    test('GET /api/mr-tour-plans/suggest filters doctors by preferred visit day for specified date', async () => {
+    test('GET /api/medical-reps/tour-plans/suggest filters doctors by preferred visit day for specified date', async () => {
       Doctor.find.mockReturnValue({
         lean: jest.fn().mockResolvedValue([
           { _id: 'doc_1', name: 'Dr. Monday Doc', preferredVisitDay: 'Monday', latitude: 25.31, longitude: 82.97 }
@@ -353,7 +351,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       });
 
       // 2026-09-07 is a Monday
-      const res = await request(app).get('/api/mr-tour-plans/suggest?mrId=507f1f77bcf86cd799439033&date=2026-09-07&lat=25.30&lng=82.96');
+      const res = await request(app).get('/api/medical-reps/tour-plans/suggest?mrId=507f1f77bcf86cd799439033&date=2026-09-07&lat=25.30&lng=82.96');
       if (res.status !== 200) console.log('SUGGEST ERROR PAYLOAD:', res.body);
       expect(res.status).toBe(200);
       expect(res.body.dayOfWeek).toBe('Monday');

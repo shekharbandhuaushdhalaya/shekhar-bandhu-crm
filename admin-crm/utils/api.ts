@@ -1800,7 +1800,7 @@ class ApiClient {
     return res.json();
   }
   async issueSampleToDoctor(data: { mrId: string; doctorId: string; productId: string; qty: number; unitCost?: number; date?: string }): Promise<any> {
-    const res = await this.request(`${API_BASE}/mr-sample-stock/issue-to-doctor`, {
+    const res = await this.request(`${API_BASE}/medical-reps/sample-stock/issue-to-doctor`, {
       method: 'POST', headers: { 'Idempotency-Key': createMutationKey('sample-doctor') }, body: JSON.stringify(data)
     });
     return res.json();
@@ -1817,7 +1817,7 @@ class ApiClient {
     const params = new URLSearchParams({ mrId, date });
     if (lat !== undefined) params.set('lat', lat.toString());
     if (lng !== undefined) params.set('lng', lng.toString());
-    const res = await this.request(`${API_BASE}/mr-tour-plans/suggest?${params}`);
+    const res = await this.request(`${API_BASE}/medical-reps/tour-plans/suggest?${params}`);
     return res.json();
   }
   async getManufacturingAnalytics(from?: string, to?: string, snapshotDate?: string): Promise<ManufacturingAnalytics> {

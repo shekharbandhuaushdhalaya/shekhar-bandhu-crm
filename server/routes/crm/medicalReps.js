@@ -1016,7 +1016,7 @@ router.get('/tour-plans/compliance', authorize('mr:view'), requireMrQueryScope('
 });
 
 // GET /api/medical-reps/tour-plans/suggest — Suggest doctors for beat/tour plan for a given day
-router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), requireMrQueryScope('mrId'), async (req, res) => {
+router.get('/tour-plans/suggest', authorize('mr:view'), requireMrQueryScope('mrId'), async (req, res) => {
   try {
 
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
@@ -1370,7 +1370,7 @@ router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, r
 });
 
 // POST /api/medical-reps/sample-stock/issue-to-doctor — backwards-compatible direct issuance using the same MR bag
-router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, async (req, res) => {
+router.post('/sample-stock/issue-to-doctor', authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, async (req, res) => {
   try {
 
     if (typeof req.body?.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.mrId) ||
