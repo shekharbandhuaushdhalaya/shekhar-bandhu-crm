@@ -271,13 +271,16 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     quickRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
-      minHeight: 36,
-      paddingHorizontal: 12,
+      // PressableOpacity centres its children for buttons; these rows are lists.
+      justifyContent: 'flex-start',
+      alignSelf: 'stretch',
+      width: '100%',
+      minHeight: 40,
+      paddingHorizontal: 10,
       marginHorizontal: Spacing.xs,
       borderRadius: Radius.md,
     },
-    quickRowText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary },
+    quickRowText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary, marginLeft: 10 },
     userRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -409,7 +412,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
               accessibilityRole="button"
               accessibilityLabel={action.label}
             >
-              <Ionicons name={action.icon} size={16} color={colors.primary} />
+              <Ionicons name={action.icon} size={17} color={colors.primary} />
               <Text style={styles.quickRowText} numberOfLines={1}>{action.label}</Text>
             </TouchableOpacity>
           ))}

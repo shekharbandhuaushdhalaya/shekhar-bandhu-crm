@@ -1191,7 +1191,7 @@ export default function DashboardScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.lg, width: '100%', maxWidth: 1440, alignSelf: 'center' },
+  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.lg, width: '100%' },
   heading: { ...Typography.display, fontWeight: '600', color: colors.text.primary, marginBottom: 4 },
   subheading: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.lg },
   chartLegend: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: Spacing.md },
