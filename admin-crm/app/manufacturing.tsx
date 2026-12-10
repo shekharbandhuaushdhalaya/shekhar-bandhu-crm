@@ -1,52 +1,29 @@
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, useWindowDimensions, RefreshControl, Pressable, Platform, Alert, DeviceEventEmitter } from 'react-native';
+import { useEffect, useCallback } from 'react';
+import { View, ScrollView, RefreshControl, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AppModal } from '../components/AppModal';
-import { useTheme, useStyles } from '../utils/themeContext';
+
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import AyurvedicLoader from '../components/AyurvedicLoader';
-import { useToast } from '../utils/ToastContext';
-import { useConfirm } from '../utils/ConfirmContext';
+
 import { useDebouncedValue } from '../utils/useDebouncedValue';
-import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
-import {
-  api,
-  RawMaterial,
-  RawMaterialEntry,
-  BillOfMaterials,
-  BatchProduction,
-  Product,
-  Vendor,
-  Warehouse,
-  ManufacturingUnit,
-  MrpResponse
-} from '../utils/api';
+
+import { api } from '../utils/api';
 import { Spacing, Radius, Typography } from '../constants/theme';
-import { FIRM_DETAILS } from '../constants/firm';
+
 import { useBatchStageActions } from './manufacturing/hooks/useBatchStageActions';
 import { useMaterialEditor } from './manufacturing/hooks/useMaterialEditor';
 import { useProductionRunActions } from './manufacturing/hooks/useProductionRunActions';
 import { useTraceAndReports } from './manufacturing/hooks/useTraceAndReports';
 import { useManufacturingData } from './manufacturing/hooks/useManufacturingData';
 import { useManufacturingDerived } from './manufacturing/hooks/useManufacturingDerived';
+import { useManufacturingState } from './manufacturing/hooks/useManufacturingState';
 
 // ── Extracted Modal Components ─────────────────────────────────────────────
-import RawMaterialModal from './manufacturing/modals/RawMaterialModal';
-import BOMModal from './manufacturing/modals/BOMModal';
-import LaunchBatchModal from './manufacturing/modals/LaunchBatchModal';
-import QCSignoffModal from './manufacturing/modals/QCSignoffModal';
-import FinishedProductQcModal from './manufacturing/modals/FinishedProductQcModal';
-import BMRReportModal from './manufacturing/modals/BMRReportModal';
-import CoAModal from './manufacturing/modals/CoAModal';
-import BatchLifecycleCockpitModal from './manufacturing/modals/BatchLifecycleCockpitModal';
-import PharmacopoeiaModal from './manufacturing/modals/PharmacopoeiaModal';
-import ManufacturingUnitModal from './manufacturing/modals/ManufacturingUnitModal';
-import type { StageIngredient } from './manufacturing/manufacturingTypes';
+
 import ManufacturingModals from './manufacturing/components/ManufacturingModals';
-import { createStyles } from './manufacturing/manufacturingStyles';
+
 import { WorkspaceTabs, WorkspaceError } from '../components/WorkspacePrimitives';
 import { MANUFACTURING_TABS, parseManufacturingTab, type ManufacturingTab } from '../constants/manufacturingTabs';
 
@@ -55,72 +32,70 @@ import BatchProductionsTab from './manufacturing/components/BatchProductionsTab'
 import ProductionSchedulerTab from './manufacturing/components/ProductionSchedulerTab';
 import ManufacturingUnitsTab from './manufacturing/components/ManufacturingUnitsTab';
 import MRPPlanTab from './manufacturing/components/MRPPlanTab';
-import { FormField } from '../components/FormField';
-import { HelpTooltip } from '../components/HelpTooltip';
-import StockTraceModal from './manufacturing/modals/StockTraceModal';
-import ConfirmDeleteModal from './manufacturing/modals/ConfirmDeleteModal';
+
 import { WorkspaceButton } from '../components/WorkspaceButton';
 
-import { isIntegerQty, isPackagingMaterial } from './manufacturing/manufacturingHelpers';
+import { isIntegerQty } from './manufacturing/manufacturingHelpers';
 export default function ManufacturingScreen() {
   const router = useRouter();
-  const { colors } = useTheme();
-  const styles = useStyles(createStyles);
-  const { confirm } = useConfirm();
-  const { width: winWidth } = useWindowDimensions();
-  const isDesktop = winWidth > 768;
-  const { showToast } = useToast();
-
-  // The active tab lives in the URL (/manufacturing?tab=batches) so it can be linked, bookmarked,
-  // opened from the sidebar, and restored with the browser Back button.
   const { tab: tabParam, search: batchSearchParam } = useLocalSearchParams<{ tab?: string; search?: string }>();
   const activeTab: ManufacturingTab = parseManufacturingTab(tabParam);
   const setActiveTab = useCallback((id: ManufacturingTab) => router.setParams({ tab: id }), [router]);
-  const [mrpData, setMrpData] = useState<MrpResponse | null>(null);
-  const [mrpLoading, setMrpLoading] = useState(false);
-  const [mrpCreatingPlan, setMrpCreatingPlan] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [datasetErrors, setDatasetErrors] = useState<Record<string, string>>({});
-  const [batchPageError, setBatchPageError] = useState('');
-  const [materialPageError, setMaterialPageError] = useState('');
+
+  const state = useManufacturingState({ activeTab, batchSearchParam });
+  const { colors, styles, confirm, winWidth, showToast, mrpData, setMrpData, mrpLoading, setMrpLoading, mrpCreatingPlan, setMrpCreatingPlan, loading, setLoading, refreshing, setRefreshing, datasetErrors, setDatasetErrors, batchPageError, setBatchPageError, materialPageError, setMaterialPageError, materials, setMaterials, materialsPage, setMaterialsPage, materialsTotalPages, setMaterialsTotalPages, loadingMoreMaterials, setLoadingMoreMaterials, hasMoreMaterials, setHasMoreMaterials, loadingMoreMaterialsRef, materialsRequestRef, entries, setEntries, boms, setBoms, batches, setBatches, batchesPage, setBatchesPage, batchesTotalPages, setBatchesTotalPages, loadingBatchesRef, products, setProducts, vendors, setVendors, warehouses, setWarehouses, qcWarehouseId, setQcWarehouseId, manufacturingUnits, setManufacturingUnits, prodManufacturingUnitId, setProdManufacturingUnitId, expiryAlerts, setExpiryAlerts, mfgAnalytics, setMfgAnalytics, bmrReport, setBmrReport, bmrModalVisible, setBmrModalVisible, loadingBmr, setLoadingBmr, coaData, setCoaData, coaModalVisible, setCoaModalVisible, loadingCoa, setLoadingCoa, batchCockpitData, setBatchCockpitData, batchCockpitVisible, setBatchCockpitVisible, batchCockpitLoading, setBatchCockpitLoading, materialModalVisible, setMaterialModalVisible, deleteConfirmModalVisible, setDeleteConfirmModalVisible, materialToDelete, setMaterialToDelete, pharmacopoeiaModalVisible, setPharmacopoeiaModalVisible, bomModalVisible, setBomModalVisible, productionModalVisible, setProductionModalVisible, qcModalVisible, setQcModalVisible, qcWorkflowBatch, setQcWorkflowBatch, qcWorkflowVisible, setQcWorkflowVisible, setGenealogyModalVisible, setGenealogyData, setGenealogyLoading, setGenealogyType, genealogySearchQuery, setGenealogySearchQuery, setGenealogySearchError, traceModalVisible, setTraceModalVisible, traceBatchNo, setTraceBatchNo, traceResult, setTraceResult, traceLoading, setTraceLoading, traceSubTab, setTraceSubTab, traceSearch, setTraceSearch, setCurrentInProgressStage, stageAction, setStageAction, stageBatchId, setStageBatchId, stageIndex, setStageIndex, stageOperator, setStageOperator, mfgUnitFilter, setMfgUnitFilter, stageNotes, setStageNotes, stageModalVisible, setStageModalVisible, stageError, setStageError, stageIngredients, setStageIngredients, stageDispensings, setStageDispensings, stageLossReason, setStageLossReason, stageOutputYield, setStageOutputYield, stageYields, setStageYields, productsForYield, setProductsForYield, showYieldProductPicker, setShowYieldProductPicker, materialSearch, setMaterialSearch, stockFilter, setStockFilter, rmName, setRmName, rmMaterialType, setRmMaterialType, rmPackagingType, setRmPackagingType, rmMaterialGrade, setRmMaterialGrade, rmSpecification, setRmSpecification, rmBotanicalName, setRmBotanicalName, rmAcceptedScientificName, setRmAcceptedScientificName, rmFamily, setRmFamily, rmGenus, setRmGenus, rmSpecies, setRmSpecies, rmBotanicalAuthority, setRmBotanicalAuthority, rmTaxonomicRank, setRmTaxonomicRank, rmTaxonomicStatus, setRmTaxonomicStatus, rmBotanicalSynonyms, setRmBotanicalSynonyms, rmCommonNames, setRmCommonNames, rmTaxonomySource, setRmTaxonomySource, rmTherapeuticUses, setRmTherapeuticUses, rmRasa, setRmRasa, rmVirya, setRmVirya, rmVipaka, setRmVipaka, rmGuna, setRmGuna, rmDosage, setRmDosage, rmBotanicalDescription, setRmBotanicalDescription, rmPartUsed, setRmPartUsed, rmSku, setRmSku, rmUnit, setRmUnit, rmCategory, setRmCategory, rmPharmacopoeialStandard, setRmPharmacopoeialStandard, rmMonographRef, setRmMonographRef, rmIsScheduleE1, setRmIsScheduleE1, rmMinReorder, setRmMinReorder, rmCleaningLossPercent, setRmCleaningLossPercent, rmError, setRmError, editingMaterialId, setEditingMaterialId, rmStockLevel, setRmStockLevel, rmOriginalStockLevel, setRmOriginalStockLevel, rmAdjustmentReason, setRmAdjustmentReason, selectedProdId, setSelectedProdId, bomYield, setBomYield, bomIngredients, setBomIngredients, bomError, setBomError, bomIsActive, setBomIsActive, bomIsDefault, setBomIsDefault, bomRecipeName, setBomRecipeName, bomNotes, setBomNotes, bomOverhead, setBomOverhead, bomDefaultProductionType, setBomDefaultProductionType, bomDefaultJobWorkMode, setBomDefaultJobWorkMode, bomDefaultPackagingMode, setBomDefaultPackagingMode, bomDefaultJobWorkerId, setBomDefaultJobWorkerId, editingBomId, setEditingBomId, bomStages, setBomStages, prodProductId, setProdProductId, prodBomId, setProdBomId, prodPlannedQty, setProdPlannedQty, prodBatchNo, setProdBatchNo, prodExpiryMonths, setProdExpiryMonths, prodProductionType, setProdProductionType, prodJobWorkMode, setProdJobWorkMode, prodPackagingMode, setProdPackagingMode, prodJobWorkerId, setProdJobWorkerId, prodJobWorkerName, setProdJobWorkerName, prodJobWorkerChallanRef, setProdJobWorkerChallanRef, prodError, setProdError, prodPlannedYields, setProdPlannedYields, unitModalVisible, setUnitModalVisible, unitName, setUnitName, unitCode, setUnitCode, unitAddress, setUnitAddress, unitCity, setUnitCity, unitState, setUnitState, unitPincode, setUnitPincode, unitContact, setUnitContact, unitPhone, setUnitPhone, unitError, setUnitError, selectedBatchRun, setSelectedBatchRun, qcYieldQty, setQcYieldQty, qcPacking, setQcPacking, qcWasteQty, setQcWasteQty, qcWasteReason, setQcWasteReason, qcNotes, setQcNotes, qcJobWorkerCertificateRef, setQcJobWorkerCertificateRef, qcCoaDocumentRef, setQcCoaDocumentRef, qcJobWorkCharges, setQcJobWorkCharges, qcError, setQcError, qcYields, setQcYields, qcEnableSplit, setQcEnableSplit, expandedBatchIds, setExpandedBatchIds, loadedRef, prevTabRef, prevBatchSearchRef, inventoryDebounceRef } = state;
+  
+  
+  
+  
+  const isDesktop = winWidth > 768;
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
 
   // Core Data Lists
-  const [materials, setMaterials] = useState<RawMaterial[]>([]);
-  const [materialsPage, setMaterialsPage] = useState(1);
-  const [materialsTotalPages, setMaterialsTotalPages] = useState(1);
-  const [loadingMoreMaterials, setLoadingMoreMaterials] = useState(false);
-  const [hasMoreMaterials, setHasMoreMaterials] = useState(false);
-  const loadingMoreMaterialsRef = useRef(false);
-  const materialsRequestRef = useRef(0);
-  const [entries, setEntries] = useState<RawMaterialEntry[]>([]);
-  const [boms, setBoms] = useState<BillOfMaterials[]>([]);
-  const [batches, setBatches] = useState<BatchProduction[]>([]);
-  const [batchesPage, setBatchesPage] = useState(1);
-  const [batchesTotalPages, setBatchesTotalPages] = useState(1);
-  const loadingBatchesRef = useRef(false);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
-  const [qcWarehouseId, setQcWarehouseId] = useState('');
-  const [manufacturingUnits, setManufacturingUnits] = useState<ManufacturingUnit[]>([]);
-  const [prodManufacturingUnitId, setProdManufacturingUnitId] = useState('');
-  const [expiryAlerts, setExpiryAlerts] = useState<RawMaterialEntry[]>([]);
-  const [mfgAnalytics, setMfgAnalytics] = useState<any>(null);
-  const [bmrReport, setBmrReport] = useState<any>(null);
-  const [bmrModalVisible, setBmrModalVisible] = useState(false);
-  const [loadingBmr, setLoadingBmr] = useState(false);
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
-  const [coaData, setCoaData] = useState<any>(null);
-  const [coaModalVisible, setCoaModalVisible] = useState(false);
-  const [loadingCoa, setLoadingCoa] = useState(false);
-  const [batchCockpitData, setBatchCockpitData] = useState<any>(null);
-  const [batchCockpitVisible, setBatchCockpitVisible] = useState(false);
-  const [batchCockpitLoading, setBatchCockpitLoading] = useState(false);
+  
+  
+  
+  
+  
+  
 
-  const [materialModalVisible, setMaterialModalVisible] = useState(false);
-  const [deleteConfirmModalVisible, setDeleteConfirmModalVisible] = useState(false);
-  const [materialToDelete, setMaterialToDelete] = useState<any>(null);
+  
+  
+  
 
   const handleOpenDeleteMaterial = (rm: any) => {
     setMaterialToDelete(rm);
@@ -131,123 +106,117 @@ export default function ManufacturingScreen() {
     await api.deleteRawMaterial(rm._id);
     setMaterials(prev => prev.filter(m => m._id !== rm._id));
   };
-  const [pharmacopoeiaModalVisible, setPharmacopoeiaModalVisible] = useState(false);
-  const [bomModalVisible, setBomModalVisible] = useState(false);
-  const [productionModalVisible, setProductionModalVisible] = useState(false);
-  const [qcModalVisible, setQcModalVisible] = useState(false);
-  const [qcWorkflowBatch, setQcWorkflowBatch] = useState<any>(null);
-  const [qcWorkflowVisible, setQcWorkflowVisible] = useState(false);
-  const [genealogyModalVisible, setGenealogyModalVisible] = useState(false);
-  const [genealogyData, setGenealogyData] = useState<any>(null);
-  const [genealogyLoading, setGenealogyLoading] = useState(false);
-  const [genealogyType, setGenealogyType] = useState<'batch' | 'material'>('batch');
-  const [genealogySearchQuery, setGenealogySearchQuery] = useState('');
-  const [genealogySearchError, setGenealogySearchError] = useState('');
-  const [traceModalVisible, setTraceModalVisible] = useState(false);
-  const [traceBatchNo, setTraceBatchNo] = useState('');
-  const [traceResult, setTraceResult] = useState<any>(null);
-  const [traceLoading, setTraceLoading] = useState(false);
-  const [traceSubTab, setTraceSubTab] = useState<'in' | 'out'>('in');
-  const [traceSearch, setTraceSearch] = useState('');
-  const [expandedMaterials, setExpandedMaterials] = useState<Record<string, boolean>>({});
-  const [currentInProgressStage, setCurrentInProgressStage] = useState<{ batchId: string; stageIndex: number } | null>(null);
-  const [stageAction, setStageAction] = useState<'advance' | 'skip' | 'fail' | null>(null);
-  const [stageBatchId, setStageBatchId] = useState<string | null>(null);
-  const [stageIndex, setStageIndex] = useState<number | null>(null);
-  const [stageOperator, setStageOperator] = useState('Operator');
-  const [mfgUnitFilter, setMfgUnitFilter] = useState('all');
-  const [stageNotes, setStageNotes] = useState('');
-  const [stageModalVisible, setStageModalVisible] = useState(false);
-  const [stageError, setStageError] = useState('');
-  const [stageIngredients, setStageIngredients] = useState<StageIngredient[]>([]);
-  const [stageDispensings, setStageDispensings] = useState<any[]>([]);
-  const [stageLossReason, setStageLossReason] = useState('');
-  const [stageOutputYield, setStageOutputYield] = useState('');
-  const [stageYields, setStageYields] = useState<{ productId: string; actualYieldQty: number; packing: number; size: string; productName?: string }[]>([]);
-  const [productsForYield, setProductsForYield] = useState<any[]>([]);
-  const [showYieldProductPicker, setShowYieldProductPicker] = useState(false);
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   // Search & Filter States — Raw Materials tab
-  const [materialSearch, setMaterialSearch] = useState('');
-  const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'in_stock'>('all');
+  
+  
 
   // Form States — Raw Material
-  const [rmName, setRmName] = useState('');
-  const [rmMaterialType, setRmMaterialType] = useState<'raw_material' | 'packaging' | 'consumable' | 'excipient' | 'semi_finished' | 'other'>('raw_material');
-  const [rmPackagingType, setRmPackagingType] = useState('');
-  const [rmMaterialGrade, setRmMaterialGrade] = useState('');
-  const [rmSpecification, setRmSpecification] = useState('');
-  const [rmBotanicalName, setRmBotanicalName] = useState('');
-  const [rmAcceptedScientificName, setRmAcceptedScientificName] = useState('');
-  const [rmFamily, setRmFamily] = useState('');
-  const [rmGenus, setRmGenus] = useState('');
-  const [rmSpecies, setRmSpecies] = useState('');
-  const [rmBotanicalAuthority, setRmBotanicalAuthority] = useState('');
-  const [rmTaxonomicRank, setRmTaxonomicRank] = useState('');
-  const [rmTaxonomicStatus, setRmTaxonomicStatus] = useState('');
-  const [rmBotanicalSynonyms, setRmBotanicalSynonyms] = useState<string[]>([]);
-  const [rmCommonNames, setRmCommonNames] = useState<string[]>([]);
-  const [rmTaxonomySource, setRmTaxonomySource] = useState('');
-  const [rmTherapeuticUses, setRmTherapeuticUses] = useState<string[]>([]);
-  const [rmRasa, setRmRasa] = useState<string[]>([]);
-  const [rmVirya, setRmVirya] = useState('');
-  const [rmVipaka, setRmVipaka] = useState('');
-  const [rmGuna, setRmGuna] = useState<string[]>([]);
-  const [rmDosage, setRmDosage] = useState('');
-  const [rmBotanicalDescription, setRmBotanicalDescription] = useState('');
-  const [rmPartUsed, setRmPartUsed] = useState('');
-  const [rmSku, setRmSku] = useState('');
-  const [rmUnit, setRmUnit] = useState('kg');
-  const [rmCategory, setRmCategory] = useState<string>('Dry Herb');
-  const [rmPharmacopoeialStandard, setRmPharmacopoeialStandard] = useState('API');
-  const [rmMonographRef, setRmMonographRef] = useState('');
-  const [rmIsScheduleE1, setRmIsScheduleE1] = useState(false);
-  const [rmMinReorder, setRmMinReorder] = useState('10');
-  const [rmCleaningLossPercent, setRmCleaningLossPercent] = useState('0');
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
-  const [rmError, setRmError] = useState('');
-  const [editingMaterialId, setEditingMaterialId] = useState<string | null>(null);
-  const [rmStockLevel, setRmStockLevel] = useState('');
-  const [rmOriginalStockLevel, setRmOriginalStockLevel] = useState(0);
-  const [rmAdjustmentReason, setRmAdjustmentReason] = useState('');
-
-
+  
+  
+  
+  
+  
 
   // Form States — BOM Recipe
-  const [selectedProdId, setSelectedProdId] = useState('');
-  const [bomYield, setBomYield] = useState('100');
-  const [bomIngredients, setBomIngredients] = useState<{ rawMaterialId: string; qtyRequired: string; stageName?: string; itemType?: 'formulation' | 'packaging' }[]>([
-    { rawMaterialId: '', qtyRequired: '', itemType: 'formulation' }
-  ]);
-  const [bomError, setBomError] = useState('');
-  const [bomIsActive, setBomIsActive] = useState(true);
-  const [bomIsDefault, setBomIsDefault] = useState(true);
-  const [bomRecipeName, setBomRecipeName] = useState('Standard Recipe');
-  const [bomNotes, setBomNotes] = useState('');
-  const [bomOverhead, setBomOverhead] = useState('0');
-  const [bomDefaultProductionType, setBomDefaultProductionType] = useState<'in_house' | 'job_work'>('in_house');
-  const [bomDefaultJobWorkMode, setBomDefaultJobWorkMode] = useState<'raw_materials_supplied' | 'direct_purchase' | 'none'>('none');
-  const [bomDefaultPackagingMode, setBomDefaultPackagingMode] = useState<'packed_by_vendor' | 'self_packed'>('self_packed');
-  const [bomDefaultJobWorkerId, setBomDefaultJobWorkerId] = useState('');
-  const [editingBomId, setEditingBomId] = useState<string | null>(null);
-  const [bomStages, setBomStages] = useState<{ name: string; targetDurationDays: string }[]>([
-    { name: 'Packaging & Labeling', targetDurationDays: '1' }
-  ]);
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   // Form States — Production Launch
-  const [prodProductId, setProdProductId] = useState('');
-  const [prodBomId, setProdBomId] = useState('');
-  const [prodPlannedQty, setProdPlannedQty] = useState('');
-  const [prodBatchNo, setProdBatchNo] = useState('');
-  const [prodExpiryMonths, setProdExpiryMonths] = useState('');
-  const [prodProductionType, setProdProductionType] = useState<'in_house' | 'job_work'>('in_house');
-  const [prodJobWorkMode, setProdJobWorkMode] = useState<'raw_materials_supplied' | 'direct_purchase' | 'none'>('none');
-  const [prodPackagingMode, setProdPackagingMode] = useState<'packed_by_vendor' | 'self_packed'>('packed_by_vendor');
-  const [prodJobWorkerId, setProdJobWorkerId] = useState('');
-  const [prodJobWorkerName, setProdJobWorkerName] = useState('');
-  const [prodJobWorkerChallanRef, setProdJobWorkerChallanRef] = useState('');
-  const [prodError, setProdError] = useState('');
-  const [prodPlannedYields, setProdPlannedYields] = useState<{ productId: string; plannedQty: string; size: string; enabled: boolean }[]>([]);
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   // When product changes, populate size variants for multi-size batch planning
   useEffect(() => {
@@ -290,32 +259,30 @@ export default function ManufacturingScreen() {
   }, [prodPlannedYields]);
 
   // Form States — Manufacturing Unit Definition
-  const [unitModalVisible, setUnitModalVisible] = useState(false);
-  const [unitName, setUnitName] = useState('');
-  const [unitCode, setUnitCode] = useState('');
-  const [unitAddress, setUnitAddress] = useState('');
-  const [unitCity, setUnitCity] = useState('');
-  const [unitState, setUnitState] = useState('');
-  const [unitPincode, setUnitPincode] = useState('');
-  const [unitContact, setUnitContact] = useState('');
-  const [unitPhone, setUnitPhone] = useState('');
-  const [unitError, setUnitError] = useState('');
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   // Form States — QC Signoff
-  const [selectedBatchRun, setSelectedBatchRun] = useState<BatchProduction | null>(null);
-  const [qcYieldQty, setQcYieldQty] = useState('');
-  const [qcPacking, setQcPacking] = useState('');
-  const [qcWasteQty, setQcWasteQty] = useState('');
-  const [qcWasteReason, setQcWasteReason] = useState('');
-  const [qcNotes, setQcNotes] = useState('');
-  const [qcJobWorkerCertificateRef, setQcJobWorkerCertificateRef] = useState('');
-  const [qcCoaDocumentRef, setQcCoaDocumentRef] = useState('');
-  const [qcJobWorkCharges, setQcJobWorkCharges] = useState('');
-  const [qcError, setQcError] = useState('');
-  const [qcYields, setQcYields] = useState<{ productId: string; actualYieldQty: string; packing: string }[]>([
-    { productId: '', actualYieldQty: '', packing: '' }
-  ]);
-  const [qcEnableSplit, setQcEnableSplit] = useState(false);
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   // When QC modal opens with a selected batch, pre-populate split yields from plannedYields or actual yields
   useEffect(() => {
@@ -364,7 +331,7 @@ export default function ManufacturingScreen() {
     }
   }, [selectedBatchRun, qcModalVisible]);
 
-  const [expandedBatchIds, setExpandedBatchIds] = useState<Record<string, boolean>>({});
+  
   const toggleBatchExpanded = (id: string) => setExpandedBatchIds(prev => ({ ...prev, [id]: !prev[id] }));
 
   // ── Per-tab data loading ─────────────────────────────────────────
@@ -378,63 +345,21 @@ export default function ManufacturingScreen() {
   };
 
   // Track which datasets have been loaded (to avoid redundant fetches)
-  const loadedRef = useRef<Set<string>>(new Set());
+  
 
-  const { fetchDataset, fetchTabData, loadMoreBatches, handleLoadMoreMaterials, handleLoadMoreBatches, triggerLoadMoreMaterials, fetchTabDataBackground } = useManufacturingData({
+  const data = useManufacturingData({
+    ...state,
     batchSearchParam,
-    batches,
-    batchesPage,
-    batchesTotalPages,
-    boms,
-    entries,
-    hasMoreMaterials,
-    loadedRef,
-    loading,
-    loadingBatchesRef,
-    loadingMoreMaterials,
-    loadingMoreMaterialsRef,
-    materialSearch,
-    materials,
-    materialsPage,
-    materialsRequestRef,
-    mfgUnitFilter,
-    products,
-    setBatchPageError,
-    setBatches,
-    setBatchesPage,
-    setBatchesTotalPages,
-    setBoms,
-    setDatasetErrors,
-    setEntries,
-    setExpiryAlerts,
-    setHasMoreMaterials,
-    setLoading,
-    setLoadingMoreMaterials,
-    setManufacturingUnits,
-    setMaterialPageError,
-    setMaterials,
-    setMaterialsPage,
-    setMaterialsTotalPages,
-    setMfgAnalytics,
-    setMrpData,
-    setMrpLoading,
-    setProdManufacturingUnitId,
-    setProducts,
-    setRefreshing,
-    setVendors,
-    setWarehouses,
-    showToast,
-    tabDataRequirements,
-    vendors,
-    warehouses
+    tabDataRequirements
   });
+  const { fetchDataset, fetchTabData, loadMoreBatches, handleLoadMoreMaterials, handleLoadMoreBatches, triggerLoadMoreMaterials, fetchTabDataBackground } = data;
 
   useEffect(() => {
     fetchTabData(activeTab);
   }, []); // only on mount
 
   // On tab change: fetch data for the new tab if missing
-  const prevTabRef = useRef(activeTab);
+  
   useEffect(() => {
     if (prevTabRef.current !== activeTab) {
       fetchTabData(activeTab);
@@ -444,7 +369,7 @@ export default function ManufacturingScreen() {
 
   // Global search can deep-link directly to a batch number. Reload only the
   // batch dataset when that URL parameter changes, preserving other tab data.
-  const prevBatchSearchRef = useRef(batchSearchParam);
+  
   useEffect(() => {
     if (prevBatchSearchRef.current !== batchSearchParam && activeTab === 'batches') {
       loadedRef.current.delete('batches');
@@ -470,7 +395,7 @@ export default function ManufacturingScreen() {
   }, [debouncedMaterialSearch, fetchDataset, activeTab]);
 
   // Socket handlers — selective state updates
-  const inventoryDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  
 
   useEffect(() => {
     const sub1 = DeviceEventEmitter.addListener('mfg_stage_updated_event', (data) => {
@@ -527,496 +452,48 @@ export default function ManufacturingScreen() {
     return <View style={styles.screen} />;
   }
 
-  const { previewIngredients, formulaConversionError, getStatusColor, matchingBom, plannedVal, isDirectPurchaseJobWork, showFormulationPreview, showPackagingPreview, enabledYields, isMultiSize, parseSizeMl, normalizeFormulaUnit, parseFormulaSize, formulaConversionValid, materialQuery, filteredMaterials, filteredEntries, handleCreateProductionPlansFromMRP } = useManufacturingDerived({
-    batches,
-    bomDefaultJobWorkMode,
-    bomDefaultJobWorkerId,
-    bomDefaultPackagingMode,
-    bomDefaultProductionType,
-    bomIngredients,
-    bomIsActive,
-    bomIsDefault,
-    bomNotes,
-    bomOverhead,
-    bomRecipeName,
-    bomStages,
-    bomYield,
-    boms,
-    colors,
+  const derived = useManufacturingDerived({
+    ...state,
+    ...data,
     computedTotalQty,
-    confirm,
-    editingMaterialId,
-    entries,
-    genealogySearchQuery,
-    loadData,
-    loadedRef,
-    loading,
-    materialSearch,
-    materials,
-    prodBatchNo,
-    prodBomId,
-    prodExpiryMonths,
-    prodJobWorkMode,
-    prodJobWorkerChallanRef,
-    prodJobWorkerId,
-    prodJobWorkerName,
-    prodManufacturingUnitId,
-    prodPackagingMode,
-    prodPlannedQty,
-    prodPlannedYields,
-    prodProductId,
-    prodProductionType,
-    products,
-    productsForYield,
-    qcCoaDocumentRef,
-    qcEnableSplit,
-    qcJobWorkCharges,
-    qcJobWorkerCertificateRef,
-    qcNotes,
-    qcPacking,
-    qcWarehouseId,
-    qcWasteQty,
-    qcWasteReason,
-    qcYieldQty,
-    qcYields,
-    rmAcceptedScientificName,
-    rmAdjustmentReason,
-    rmBotanicalAuthority,
-    rmBotanicalDescription,
-    rmBotanicalName,
-    rmBotanicalSynonyms,
-    rmCategory,
-    rmCleaningLossPercent,
-    rmCommonNames,
-    rmDosage,
-    rmFamily,
-    rmGenus,
-    rmGuna,
-    rmIsScheduleE1,
-    rmMaterialGrade,
-    rmMaterialType,
-    rmMinReorder,
-    rmMonographRef,
-    rmName,
-    rmOriginalStockLevel,
-    rmPackagingType,
-    rmPartUsed,
-    rmPharmacopoeialStandard,
-    rmRasa,
-    rmSku,
-    rmSpecies,
-    rmSpecification,
-    rmStockLevel,
-    rmTaxonomicRank,
-    rmTaxonomicStatus,
-    rmTaxonomySource,
-    rmTherapeuticUses,
-    rmUnit,
-    rmVipaka,
-    rmVirya,
-    selectedBatchRun,
-    selectedProdId,
-    setBatchCockpitData,
-    setBatchCockpitLoading,
-    setBatchCockpitVisible,
-    setBmrModalVisible,
-    setBmrReport,
-    setBomDefaultJobWorkMode,
-    setBomDefaultJobWorkerId,
-    setBomDefaultPackagingMode,
-    setBomDefaultProductionType,
-    setBomError,
-    setBomIngredients,
-    setBomIsActive,
-    setBomIsDefault,
-    setBomModalVisible,
-    setBomNotes,
-    setBomOverhead,
-    setBomRecipeName,
-    setBomStages,
-    setBomYield,
-    setCoaData,
-    setCoaModalVisible,
-    setCurrentInProgressStage,
-    setEditingBomId,
-    setEditingMaterialId,
-    setGenealogyData,
-    setGenealogyLoading,
-    setGenealogyModalVisible,
-    setGenealogySearchError,
-    setGenealogySearchQuery,
-    setGenealogyType,
-    setLoadingBmr,
-    setLoadingCoa,
-    setMaterialModalVisible,
-    setMrpCreatingPlan,
-    setProdBatchNo,
-    setProdBomId,
-    setProdError,
-    setProdExpiryMonths,
-    setProdJobWorkMode,
-    setProdJobWorkerChallanRef,
-    setProdJobWorkerId,
-    setProdJobWorkerName,
-    setProdManufacturingUnitId,
-    setProdPackagingMode,
-    setProdPlannedQty,
-    setProdPlannedYields,
-    setProdProductId,
-    setProdProductionType,
-    setProductionModalVisible,
-    setProductsForYield,
-    setQcCoaDocumentRef,
-    setQcEnableSplit,
-    setQcError,
-    setQcJobWorkCharges,
-    setQcJobWorkerCertificateRef,
-    setQcModalVisible,
-    setQcNotes,
-    setQcPacking,
-    setQcWarehouseId,
-    setQcWasteQty,
-    setQcWasteReason,
-    setQcYieldQty,
-    setQcYields,
-    setRmAcceptedScientificName,
-    setRmAdjustmentReason,
-    setRmBotanicalAuthority,
-    setRmBotanicalDescription,
-    setRmBotanicalName,
-    setRmBotanicalSynonyms,
-    setRmCategory,
-    setRmCleaningLossPercent,
-    setRmCommonNames,
-    setRmDosage,
-    setRmError,
-    setRmFamily,
-    setRmGenus,
-    setRmGuna,
-    setRmIsScheduleE1,
-    setRmMaterialGrade,
-    setRmMaterialType,
-    setRmMinReorder,
-    setRmMonographRef,
-    setRmName,
-    setRmOriginalStockLevel,
-    setRmPackagingType,
-    setRmPartUsed,
-    setRmPharmacopoeialStandard,
-    setRmRasa,
-    setRmSku,
-    setRmSpecies,
-    setRmSpecification,
-    setRmStockLevel,
-    setRmTaxonomicRank,
-    setRmTaxonomicStatus,
-    setRmTaxonomySource,
-    setRmTherapeuticUses,
-    setRmUnit,
-    setRmVipaka,
-    setRmVirya,
-    setSelectedBatchRun,
-    setSelectedProdId,
-    setShowYieldProductPicker,
-    setStageAction,
-    setStageBatchId,
-    setStageDispensings,
-    setStageError,
-    setStageIndex,
-    setStageIngredients,
-    setStageLossReason,
-    setStageModalVisible,
-    setStageNotes,
-    setStageOperator,
-    setStageOutputYield,
-    setStageYields,
-    setTraceLoading,
-    setTraceModalVisible,
-    setTraceResult,
-    setUnitAddress,
-    setUnitCity,
-    setUnitCode,
-    setUnitContact,
-    setUnitError,
-    setUnitModalVisible,
-    setUnitName,
-    setUnitPhone,
-    setUnitPincode,
-    setUnitState,
-    showToast,
-    stageAction,
-    stageBatchId,
-    stageIndex,
-    stageIngredients,
-    stageLossReason,
-    stageNotes,
-    stageOperator,
-    stageOutputYield,
-    stageYields,
-    stockFilter,
-    styles,
-    traceBatchNo,
-    unitAddress,
-    unitCity,
-    unitCode,
-    unitContact,
-    unitName,
-    unitPhone,
-    unitPincode,
-    unitState
+    loadData
   });
+  const { previewIngredients, formulaConversionError, getStatusColor, parseSizeMl, filteredMaterials, handleCreateProductionPlansFromMRP } = derived;
 
-  const { handleAdvanceStage, closeStageModal, handleVerifyMaterialDispensing, handleSkipStage, handleFailStage, handleSaveStageAction, handleStageIngredientChange, recalcPkgFromYields, handleYieldQtyChange, addYieldRow, selectYieldProduct, removeYieldRow, handleOutputYieldChange } = useBatchStageActions({
-    batches,
-    boms,
-    entries,
-    loadData,
-    materials,
-    parseSizeMl,
-    products,
-    productsForYield,
-    setCurrentInProgressStage,
-    setProductsForYield,
-    setShowYieldProductPicker,
-    setStageAction,
-    setStageBatchId,
-    setStageDispensings,
-    setStageError,
-    setStageIndex,
-    setStageIngredients,
-    setStageLossReason,
-    setStageModalVisible,
-    setStageNotes,
-    setStageOperator,
-    setStageOutputYield,
-    setStageYields,
-    showToast,
-    stageAction,
-    stageBatchId,
-    stageIndex,
-    stageIngredients,
-    stageLossReason,
-    stageNotes,
-    stageOperator,
-    stageOutputYield,
-    stageYields
+  const stageActions = useBatchStageActions({
+    ...state,
+    ...data,
+    ...derived,
+    loadData
   });
-  const { handleSaveMaterial, handleEditMaterial, handleCloseMaterialModal, handleVoidInward, handleAddIngredientRow, handleRemoveIngredientRow, handleIngredientChange, handleStageChange, handleAddStageRow, handleRemoveStageRow } = useMaterialEditor({
-    bomIngredients,
-    bomStages,
-    confirm,
-    editingMaterialId,
-    loadData,
-    rmAcceptedScientificName,
-    rmAdjustmentReason,
-    rmBotanicalAuthority,
-    rmBotanicalDescription,
-    rmBotanicalName,
-    rmBotanicalSynonyms,
-    rmCategory,
-    rmCleaningLossPercent,
-    rmCommonNames,
-    rmDosage,
-    rmFamily,
-    rmGenus,
-    rmGuna,
-    rmIsScheduleE1,
-    rmMaterialGrade,
-    rmMaterialType,
-    rmMinReorder,
-    rmMonographRef,
-    rmName,
-    rmOriginalStockLevel,
-    rmPackagingType,
-    rmPartUsed,
-    rmPharmacopoeialStandard,
-    rmRasa,
-    rmSku,
-    rmSpecies,
-    rmSpecification,
-    rmStockLevel,
-    rmTaxonomicRank,
-    rmTaxonomicStatus,
-    rmTaxonomySource,
-    rmTherapeuticUses,
-    rmUnit,
-    rmVipaka,
-    rmVirya,
-    setBomIngredients,
-    setBomStages,
-    setEditingMaterialId,
-    setMaterialModalVisible,
-    setRmAcceptedScientificName,
-    setRmAdjustmentReason,
-    setRmBotanicalAuthority,
-    setRmBotanicalDescription,
-    setRmBotanicalName,
-    setRmBotanicalSynonyms,
-    setRmCategory,
-    setRmCleaningLossPercent,
-    setRmCommonNames,
-    setRmDosage,
-    setRmError,
-    setRmFamily,
-    setRmGenus,
-    setRmGuna,
-    setRmIsScheduleE1,
-    setRmMaterialGrade,
-    setRmMaterialType,
-    setRmMinReorder,
-    setRmMonographRef,
-    setRmName,
-    setRmOriginalStockLevel,
-    setRmPackagingType,
-    setRmPartUsed,
-    setRmPharmacopoeialStandard,
-    setRmRasa,
-    setRmSku,
-    setRmSpecies,
-    setRmSpecification,
-    setRmStockLevel,
-    setRmTaxonomicRank,
-    setRmTaxonomicStatus,
-    setRmTaxonomySource,
-    setRmTherapeuticUses,
-    setRmUnit,
-    setRmVipaka,
-    setRmVirya,
-    showToast
+  const { handleAdvanceStage, closeStageModal, handleVerifyMaterialDispensing, handleSkipStage, handleFailStage, handleSaveStageAction, handleStageIngredientChange, handleYieldQtyChange, addYieldRow, selectYieldProduct, removeYieldRow } = stageActions;
+  const materialEditor = useMaterialEditor({
+    ...state,
+    ...data,
+    ...derived,
+    ...stageActions,
+    loadData
   });
-  const { handleSaveBOM, handleStartProduction, handleSaveUnit, handleAddQcYieldRow, handleRemoveQcYieldRow, handleQcYieldChange, handleQcYieldQtyChange, handleCompleteProduction, handleCancelProduction } = useProductionRunActions({
-    bomDefaultJobWorkMode,
-    bomDefaultJobWorkerId,
-    bomDefaultPackagingMode,
-    bomDefaultProductionType,
-    bomIngredients,
-    bomIsActive,
-    bomIsDefault,
-    bomNotes,
-    bomOverhead,
-    bomRecipeName,
-    bomStages,
-    bomYield,
-    confirm,
-    enabledYields,
-    loadData,
-    materials,
-    prodBatchNo,
-    prodBomId,
-    prodExpiryMonths,
-    prodJobWorkMode,
-    prodJobWorkerChallanRef,
-    prodJobWorkerId,
-    prodJobWorkerName,
-    prodManufacturingUnitId,
-    prodPackagingMode,
-    prodPlannedQty,
-    prodPlannedYields,
-    prodProductId,
-    prodProductionType,
-    qcCoaDocumentRef,
-    qcEnableSplit,
-    qcJobWorkCharges,
-    qcJobWorkerCertificateRef,
-    qcNotes,
-    qcPacking,
-    qcWarehouseId,
-    qcWasteQty,
-    qcWasteReason,
-    qcYieldQty,
-    qcYields,
-    selectedBatchRun,
-    selectedProdId,
-    setBomDefaultJobWorkMode,
-    setBomDefaultJobWorkerId,
-    setBomDefaultPackagingMode,
-    setBomDefaultProductionType,
-    setBomError,
-    setBomIngredients,
-    setBomIsActive,
-    setBomIsDefault,
-    setBomModalVisible,
-    setBomNotes,
-    setBomOverhead,
-    setBomRecipeName,
-    setBomStages,
-    setBomYield,
-    setEditingBomId,
-    setProdBatchNo,
-    setProdBomId,
-    setProdError,
-    setProdExpiryMonths,
-    setProdJobWorkMode,
-    setProdJobWorkerChallanRef,
-    setProdJobWorkerId,
-    setProdJobWorkerName,
-    setProdManufacturingUnitId,
-    setProdPackagingMode,
-    setProdPlannedQty,
-    setProdPlannedYields,
-    setProdProductId,
-    setProdProductionType,
-    setProductionModalVisible,
-    setQcCoaDocumentRef,
-    setQcEnableSplit,
-    setQcError,
-    setQcJobWorkCharges,
-    setQcJobWorkerCertificateRef,
-    setQcModalVisible,
-    setQcNotes,
-    setQcPacking,
-    setQcWarehouseId,
-    setQcWasteQty,
-    setQcWasteReason,
-    setQcYieldQty,
-    setQcYields,
-    setSelectedBatchRun,
-    setSelectedProdId,
-    setUnitAddress,
-    setUnitCity,
-    setUnitCode,
-    setUnitContact,
-    setUnitError,
-    setUnitModalVisible,
-    setUnitName,
-    setUnitPhone,
-    setUnitPincode,
-    setUnitState,
-    showToast,
-    unitAddress,
-    unitCity,
-    unitCode,
-    unitContact,
-    unitName,
-    unitPhone,
-    unitPincode,
-    unitState
+  const { handleSaveMaterial, handleEditMaterial, handleCloseMaterialModal, handleAddIngredientRow, handleRemoveIngredientRow, handleIngredientChange, handleStageChange, handleAddStageRow, handleRemoveStageRow } = materialEditor;
+  const productionRun = useProductionRunActions({
+    ...state,
+    ...data,
+    ...derived,
+    ...stageActions,
+    ...materialEditor,
+    loadData
   });
-  const { handleOpenGenealogy, handleExecuteGenealogySearch, handleUploadBatchDoc, handleDeleteBatchDoc, handleTrace, handleOpenBMR, handleOpenBatchCockpit, handleOpenCoA, handlePrintBMR } = useTraceAndReports({
-    confirm,
-    genealogySearchQuery,
-    loadData,
-    setBatchCockpitData,
-    setBatchCockpitLoading,
-    setBatchCockpitVisible,
-    setBmrModalVisible,
-    setBmrReport,
-    setCoaData,
-    setCoaModalVisible,
-    setGenealogyData,
-    setGenealogyLoading,
-    setGenealogyModalVisible,
-    setGenealogySearchError,
-    setGenealogySearchQuery,
-    setGenealogyType,
-    setLoadingBmr,
-    setLoadingCoa,
-    setTraceLoading,
-    setTraceModalVisible,
-    setTraceResult,
-    showToast,
-    traceBatchNo
+  const { handleSaveBOM, handleStartProduction, handleSaveUnit, handleAddQcYieldRow, handleRemoveQcYieldRow, handleQcYieldChange, handleQcYieldQtyChange, handleCompleteProduction, handleCancelProduction } = productionRun;
+  const traceReports = useTraceAndReports({
+    ...state,
+    ...data,
+    ...derived,
+    ...stageActions,
+    ...materialEditor,
+    ...productionRun,
+    loadData
   });
+  const { handleUploadBatchDoc, handleDeleteBatchDoc, handleTrace, handleOpenBMR, handleOpenBatchCockpit, handleOpenCoA, handlePrintBMR } = traceReports;
 
   return (
     <View style={styles.screen}>
@@ -1209,267 +686,17 @@ export default function ManufacturingScreen() {
       </ScrollView>
 
       <ManufacturingModals
-        addYieldRow={addYieldRow}
-        batchCockpitData={batchCockpitData}
-        batchCockpitLoading={batchCockpitLoading}
-        batchCockpitVisible={batchCockpitVisible}
-        batches={batches}
-        bmrModalVisible={bmrModalVisible}
-        bmrReport={bmrReport}
-        bomDefaultJobWorkMode={bomDefaultJobWorkMode}
-        bomDefaultJobWorkerId={bomDefaultJobWorkerId}
-        bomDefaultPackagingMode={bomDefaultPackagingMode}
-        bomDefaultProductionType={bomDefaultProductionType}
-        bomError={bomError}
-        bomIngredients={bomIngredients}
-        bomIsActive={bomIsActive}
-        bomIsDefault={bomIsDefault}
-        bomModalVisible={bomModalVisible}
-        bomNotes={bomNotes}
-        bomOverhead={bomOverhead}
-        bomRecipeName={bomRecipeName}
-        bomStages={bomStages}
-        bomYield={bomYield}
-        boms={boms}
-        closeStageModal={closeStageModal}
-        coaData={coaData}
-        coaModalVisible={coaModalVisible}
-        computedTotalQty={computedTotalQty}
-        deleteConfirmModalVisible={deleteConfirmModalVisible}
-        editingBomId={editingBomId}
-        editingMaterialId={editingMaterialId}
-        fetchDataset={fetchDataset}
-        formulaConversionError={formulaConversionError}
-        handleAddIngredientRow={handleAddIngredientRow}
-        handleAddQcYieldRow={handleAddQcYieldRow}
-        handleAddStageRow={handleAddStageRow}
-        handleCloseMaterialModal={handleCloseMaterialModal}
-        handleCompleteProduction={handleCompleteProduction}
-        handleConfirmDeleteMaterial={handleConfirmDeleteMaterial}
-        handleIngredientChange={handleIngredientChange}
-        handlePrintBMR={handlePrintBMR}
-        handleQcYieldChange={handleQcYieldChange}
-        handleQcYieldQtyChange={handleQcYieldQtyChange}
-        handleRemoveIngredientRow={handleRemoveIngredientRow}
-        handleRemoveQcYieldRow={handleRemoveQcYieldRow}
-        handleRemoveStageRow={handleRemoveStageRow}
-        handleSaveBOM={handleSaveBOM}
-        handleSaveMaterial={handleSaveMaterial}
-        handleSaveStageAction={handleSaveStageAction}
-        handleSaveUnit={handleSaveUnit}
-        handleStageChange={handleStageChange}
-        handleStageIngredientChange={handleStageIngredientChange}
-        handleStartProduction={handleStartProduction}
-        handleVerifyMaterialDispensing={handleVerifyMaterialDispensing}
-        handleYieldQtyChange={handleYieldQtyChange}
-        isDesktop={isDesktop}
+        {...state}
+        {...data}
+        {...derived}
+        {...stageActions}
+        {...materialEditor}
+        {...productionRun}
+        {...traceReports}
         isIntegerQty={isIntegerQty}
-        loadedRef={loadedRef}
-        loadingBmr={loadingBmr}
-        loadingCoa={loadingCoa}
-        manufacturingUnits={manufacturingUnits}
-        materialModalVisible={materialModalVisible}
-        materialToDelete={materialToDelete}
-        materials={materials}
-        parseSizeMl={parseSizeMl}
-        pharmacopoeiaModalVisible={pharmacopoeiaModalVisible}
-        previewIngredients={previewIngredients}
-        prodBatchNo={prodBatchNo}
-        prodBomId={prodBomId}
-        prodError={prodError}
-        prodExpiryMonths={prodExpiryMonths}
-        prodJobWorkMode={prodJobWorkMode}
-        prodJobWorkerChallanRef={prodJobWorkerChallanRef}
-        prodJobWorkerId={prodJobWorkerId}
-        prodJobWorkerName={prodJobWorkerName}
-        prodManufacturingUnitId={prodManufacturingUnitId}
-        prodPackagingMode={prodPackagingMode}
-        prodPlannedQty={prodPlannedQty}
-        prodPlannedYields={prodPlannedYields}
-        prodProductId={prodProductId}
-        prodProductionType={prodProductionType}
-        productionModalVisible={productionModalVisible}
-        products={products}
-        productsForYield={productsForYield}
-        qcCoaDocumentRef={qcCoaDocumentRef}
-        qcEnableSplit={qcEnableSplit}
-        qcError={qcError}
-        qcJobWorkCharges={qcJobWorkCharges}
-        qcJobWorkerCertificateRef={qcJobWorkerCertificateRef}
-        qcModalVisible={qcModalVisible}
-        qcNotes={qcNotes}
-        qcPacking={qcPacking}
-        qcWarehouseId={qcWarehouseId}
-        qcWasteQty={qcWasteQty}
-        qcWasteReason={qcWasteReason}
-        qcWorkflowBatch={qcWorkflowBatch}
-        qcWorkflowVisible={qcWorkflowVisible}
-        qcYieldQty={qcYieldQty}
-        qcYields={qcYields}
-        removeYieldRow={removeYieldRow}
-        rmAcceptedScientificName={rmAcceptedScientificName}
-        rmAdjustmentReason={rmAdjustmentReason}
-        rmBotanicalAuthority={rmBotanicalAuthority}
-        rmBotanicalDescription={rmBotanicalDescription}
-        rmBotanicalName={rmBotanicalName}
-        rmBotanicalSynonyms={rmBotanicalSynonyms}
-        rmCategory={rmCategory}
-        rmCleaningLossPercent={rmCleaningLossPercent}
-        rmCommonNames={rmCommonNames}
-        rmDosage={rmDosage}
-        rmError={rmError}
-        rmFamily={rmFamily}
-        rmGenus={rmGenus}
-        rmGuna={rmGuna}
-        rmIsScheduleE1={rmIsScheduleE1}
-        rmMaterialGrade={rmMaterialGrade}
-        rmMaterialType={rmMaterialType}
-        rmMinReorder={rmMinReorder}
-        rmMonographRef={rmMonographRef}
-        rmName={rmName}
-        rmOriginalStockLevel={rmOriginalStockLevel}
-        rmPackagingType={rmPackagingType}
-        rmPartUsed={rmPartUsed}
-        rmPharmacopoeialStandard={rmPharmacopoeialStandard}
-        rmRasa={rmRasa}
-        rmSku={rmSku}
-        rmSpecies={rmSpecies}
-        rmSpecification={rmSpecification}
-        rmStockLevel={rmStockLevel}
-        rmTaxonomicRank={rmTaxonomicRank}
-        rmTaxonomicStatus={rmTaxonomicStatus}
-        rmTaxonomySource={rmTaxonomySource}
-        rmTherapeuticUses={rmTherapeuticUses}
-        rmUnit={rmUnit}
-        rmVipaka={rmVipaka}
-        rmVirya={rmVirya}
-        selectYieldProduct={selectYieldProduct}
-        selectedBatchRun={selectedBatchRun}
-        selectedProdId={selectedProdId}
-        setBatchCockpitVisible={setBatchCockpitVisible}
-        setBmrModalVisible={setBmrModalVisible}
-        setBomDefaultJobWorkMode={setBomDefaultJobWorkMode}
-        setBomDefaultJobWorkerId={setBomDefaultJobWorkerId}
-        setBomDefaultPackagingMode={setBomDefaultPackagingMode}
-        setBomDefaultProductionType={setBomDefaultProductionType}
-        setBomIsActive={setBomIsActive}
-        setBomIsDefault={setBomIsDefault}
-        setBomModalVisible={setBomModalVisible}
-        setBomNotes={setBomNotes}
-        setBomOverhead={setBomOverhead}
-        setBomRecipeName={setBomRecipeName}
-        setBomYield={setBomYield}
-        setCoaModalVisible={setCoaModalVisible}
-        setDeleteConfirmModalVisible={setDeleteConfirmModalVisible}
-        setMaterialToDelete={setMaterialToDelete}
-        setPharmacopoeiaModalVisible={setPharmacopoeiaModalVisible}
-        setProdBatchNo={setProdBatchNo}
-        setProdBomId={setProdBomId}
-        setProdExpiryMonths={setProdExpiryMonths}
-        setProdJobWorkMode={setProdJobWorkMode}
-        setProdJobWorkerChallanRef={setProdJobWorkerChallanRef}
-        setProdJobWorkerId={setProdJobWorkerId}
-        setProdJobWorkerName={setProdJobWorkerName}
-        setProdManufacturingUnitId={setProdManufacturingUnitId}
-        setProdPackagingMode={setProdPackagingMode}
-        setProdPlannedQty={setProdPlannedQty}
-        setProdPlannedYields={setProdPlannedYields}
-        setProdProductId={setProdProductId}
-        setProdProductionType={setProdProductionType}
-        setProductionModalVisible={setProductionModalVisible}
-        setQcCoaDocumentRef={setQcCoaDocumentRef}
-        setQcEnableSplit={setQcEnableSplit}
-        setQcJobWorkCharges={setQcJobWorkCharges}
-        setQcJobWorkerCertificateRef={setQcJobWorkerCertificateRef}
-        setQcModalVisible={setQcModalVisible}
-        setQcNotes={setQcNotes}
-        setQcPacking={setQcPacking}
-        setQcWarehouseId={setQcWarehouseId}
-        setQcWasteQty={setQcWasteQty}
-        setQcWasteReason={setQcWasteReason}
-        setQcWorkflowBatch={setQcWorkflowBatch}
-        setQcWorkflowVisible={setQcWorkflowVisible}
-        setRmAcceptedScientificName={setRmAcceptedScientificName}
-        setRmAdjustmentReason={setRmAdjustmentReason}
-        setRmBotanicalAuthority={setRmBotanicalAuthority}
-        setRmBotanicalDescription={setRmBotanicalDescription}
-        setRmBotanicalName={setRmBotanicalName}
-        setRmBotanicalSynonyms={setRmBotanicalSynonyms}
-        setRmCategory={setRmCategory}
-        setRmCleaningLossPercent={setRmCleaningLossPercent}
-        setRmCommonNames={setRmCommonNames}
-        setRmDosage={setRmDosage}
-        setRmFamily={setRmFamily}
-        setRmGenus={setRmGenus}
-        setRmGuna={setRmGuna}
-        setRmIsScheduleE1={setRmIsScheduleE1}
-        setRmMaterialGrade={setRmMaterialGrade}
-        setRmMaterialType={setRmMaterialType}
-        setRmMinReorder={setRmMinReorder}
-        setRmMonographRef={setRmMonographRef}
-        setRmName={setRmName}
-        setRmPackagingType={setRmPackagingType}
-        setRmPartUsed={setRmPartUsed}
-        setRmPharmacopoeialStandard={setRmPharmacopoeialStandard}
-        setRmRasa={setRmRasa}
-        setRmSpecies={setRmSpecies}
-        setRmSpecification={setRmSpecification}
-        setRmStockLevel={setRmStockLevel}
-        setRmTaxonomicRank={setRmTaxonomicRank}
-        setRmTaxonomicStatus={setRmTaxonomicStatus}
-        setRmTaxonomySource={setRmTaxonomySource}
-        setRmTherapeuticUses={setRmTherapeuticUses}
-        setRmUnit={setRmUnit}
-        setRmVipaka={setRmVipaka}
-        setRmVirya={setRmVirya}
-        setSelectedProdId={setSelectedProdId}
-        setShowYieldProductPicker={setShowYieldProductPicker}
-        setStageLossReason={setStageLossReason}
-        setStageNotes={setStageNotes}
-        setStageOperator={setStageOperator}
-        setTraceModalVisible={setTraceModalVisible}
-        setTraceSearch={setTraceSearch}
-        setTraceSubTab={setTraceSubTab}
-        setUnitAddress={setUnitAddress}
-        setUnitCity={setUnitCity}
-        setUnitCode={setUnitCode}
-        setUnitContact={setUnitContact}
-        setUnitModalVisible={setUnitModalVisible}
-        setUnitName={setUnitName}
-        setUnitPhone={setUnitPhone}
-        setUnitPincode={setUnitPincode}
-        setUnitState={setUnitState}
-        showToast={showToast}
-        showYieldProductPicker={showYieldProductPicker}
-        stageAction={stageAction}
-        stageBatchId={stageBatchId}
-        stageDispensings={stageDispensings}
-        stageError={stageError}
-        stageIndex={stageIndex}
-        stageIngredients={stageIngredients}
-        stageLossReason={stageLossReason}
-        stageModalVisible={stageModalVisible}
-        stageNotes={stageNotes}
-        stageOperator={stageOperator}
-        stageYields={stageYields}
-        traceBatchNo={traceBatchNo}
-        traceLoading={traceLoading}
-        traceModalVisible={traceModalVisible}
-        traceResult={traceResult}
-        traceSearch={traceSearch}
-        traceSubTab={traceSubTab}
-        unitAddress={unitAddress}
-        unitCity={unitCity}
-        unitCode={unitCode}
-        unitContact={unitContact}
-        unitError={unitError}
-        unitModalVisible={unitModalVisible}
-        unitName={unitName}
-        unitPhone={unitPhone}
-        unitPincode={unitPincode}
-        unitState={unitState}
-        vendors={vendors}
-        warehouses={warehouses}
+        isDesktop={isDesktop}
+        computedTotalQty={computedTotalQty}
+        handleConfirmDeleteMaterial={handleConfirmDeleteMaterial}
       />
 
     </View>

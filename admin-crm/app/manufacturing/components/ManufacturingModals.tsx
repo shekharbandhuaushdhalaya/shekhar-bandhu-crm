@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, ScrollView, useWindowDimensions, RefreshControl, Pressable, Platform, Alert, DeviceEventEmitter } from 'react-native';
+
+import { View, ScrollView } from 'react-native';
 import { AppModal } from '../../../components/AppModal';
 import { AppText as Text } from '../../../components/AppText';
 import { useTheme, useStyles } from '../../../utils/themeContext';

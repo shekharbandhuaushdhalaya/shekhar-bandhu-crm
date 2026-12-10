@@ -28,15 +28,29 @@ for (const stmt of componentBody.statements) {
   });
   if (!allHookState) continue;
   for (const d of stmt.declarationList.declarations) {
-    (d.name.getText(sf).match(/[A-Za-z_$][\w$]*/g) || []).forEach(n => names.add(n));
+    if (ts.isArrayBindingPattern(d.name) || ts.isObjectBindingPattern(d.name)) {
+      d.name.elements.forEach(el => {
+        if (ts.isBindingElement(el)) names.add(el.name.getText(sf));
+      });
+    } else {
+      names.add(d.name.getText(sf));
+    }
   }
   statements.push(stmt);
 }
 
-const imports = sf.statements
-  .filter(s => ts.isImportDeclaration(s))
-  .map(s => s.getText(sf))
-  .filter(t => !/from '\.\/manufacturing\//.test(t));
+const screenDir = path.dirname(path.resolve(screenFile));
+const outDir = path.dirname(path.resolve(outFile));
+const depth = path.relative(screenDir, outDir).split(path.sep).filter(Boolean).length;
+const rebase = (spec) => (spec.startsWith('.') ? path.posix.normalize('../'.repeat(depth) + spec) : spec);
+const imports = [];
+for (const stmt of sf.statements) {
+  if (!ts.isImportDeclaration(stmt)) continue;
+  const spec = stmt.moduleSpecifier.text;
+  // keep every import; unused ones are harmless
+  const clause = stmt.importClause ? stmt.importClause.getText(sf) : '';
+  imports.push(`import ${clause} from '${rebase(spec)}';`.replace(/\s+/g, ' '));
+}
 
 const hook = `${imports.join('\n')}
 
