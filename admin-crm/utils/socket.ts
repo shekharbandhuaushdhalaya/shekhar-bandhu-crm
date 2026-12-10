@@ -17,9 +17,11 @@ export const getSocketUrl = (): string | null => {
     const parsed = new URL(baseUrl || pageOrigin!, pageOrigin);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
 
-    const basePath = parsed.pathname
-      .replace(/\\/api\\/?$/i, '')
-      .replace(/\\/+$/, '');
+    let basePath = parsed.pathname;
+    while (basePath.endsWith('/')) basePath = basePath.slice(0, -1);
+    if (basePath.toLowerCase().endsWith('/api')) {
+      basePath = basePath.slice(0, -4);
+    }
     return `${parsed.origin}${basePath}`;
   } catch {
     // An unset or malformed endpoint must not take down the application shell.
