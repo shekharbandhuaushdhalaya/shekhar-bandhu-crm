@@ -2,7 +2,6 @@
   "raw-modal": {
     "app/_layout.tsx": 2,
     "app/campaigns.tsx": 1,
-    "app/compliance.tsx": 4,
     "app/contacts.tsx": 1,
     "app/inventories.tsx": 4,
     "app/manufacturing/modals/BMRReportModal.tsx": 1,

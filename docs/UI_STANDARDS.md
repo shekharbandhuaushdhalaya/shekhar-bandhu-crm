@@ -62,10 +62,11 @@ Never invent a fifth style, and never show several toasts for one action.
 
 ## Known exceptions (tracked, not hidden)
 - Large full-screen sheets (products, customers, vendors) and the BMR print preview still use a raw `Modal`.
-  34 raw-dialog deviations remain in `tests/ui-conformance-baseline.json` and may only go down; the
+  30 raw-dialog deviations remain in `tests/ui-conformance-baseline.json` and may only go down; the
   manufacturing dialogs (BOM, CoA, LaunchBatch, Pharmacopoeia, QC sign-off, Raw material, Stock trace), the
   orders detail/edit dialogs, the quality-approval dialogs (`grn` four, `incoming-qc` three), the
-  purchase-requisition dialogs and both invoice screens (sale: detail, challan notice, edit; purchase: detail,
+  purchase-requisition dialogs, the compliance dialogs (category panel, machine registration, calibration
+  certificate, deviation CAPA) and both invoice screens (sale: detail, challan notice, edit; purchase: detail,
   edit) are converted.
 - Twelve screens are over 1200 lines; `screen-too-long` records them so the number cannot grow. Split one screen
   per change, starting with the largest (`inventories`, `medicalreps`, `manufacturing`), rather than editing the
