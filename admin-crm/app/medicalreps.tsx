@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, StyleSheet, ScrollView, Modal, RefreshControl, useWindowDimensions, Platform, FlatList } from 'react-native';
+import { View, StyleSheet, ScrollView, RefreshControl, useWindowDimensions, Platform, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -323,6 +323,21 @@ export default function MedicalRepsScreen() {
       }
     }
   }, [showToast]);
+
+  const saveAssignment = async () => {
+    if (!selectedMrId || !assignmentForm.entityName?.trim()) {
+      showToast('Enter an account name', 'error');
+      return;
+    }
+    try {
+      await api.createMrAssignment(selectedMrId, assignmentForm);
+      showToast('Assignment added', 'success');
+      setAssignmentModal(false);
+      loadAssignments(selectedMrId);
+    } catch (e: any) {
+      showToast(e?.message || 'Could not add assignment', 'error');
+    }
+  };
 
   const loadAttendance = useCallback(async (mrId: string) => {
     if (!mrId) return;
@@ -1601,130 +1616,110 @@ export default function MedicalRepsScreen() {
       )}
 
       {/* Modal: Field Check-In */}
-      <Modal visible={checkInModal} animationType="fade" transparent onRequestClose={() => setCheckInModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitleText}>Record Field Check-In</Text>
-              <TouchableOpacity onPress={() => setCheckInModal(false)}>
-                <Ionicons name="close" size={22} color={colors.text.primary} />
-              </TouchableOpacity>
+      <AppModal
+        visible={checkInModal}
+        onClose={() => setCheckInModal(false)}
+        title="Record Field Check-In"
+        size="md"
+        bodyStyle={{ padding: Spacing.lg }}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setCheckInModal(false) },
+          { label: 'Check in', primary: true, onPress: handleCheckInSubmit },
+        ]}
+      >
+          {/* Auto GPS Status Badge */}
+          <View style={{ backgroundColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '15' : colors.primary + '15', padding: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="location" size={16} color={(checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary} />
+              <Text style={{ ...Typography.caption, color: (checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary }}>
+                {(checkInForm.latitude && checkInForm.longitude)
+                  ? `GPS acquired: ${checkInForm.latitude.toFixed(4)}, ${checkInForm.longitude.toFixed(4)}`
+                  : 'Acquiring device GPS location...'}
+              </Text>
             </View>
-            <View style={{ padding: Spacing.lg }}>
-              {/* Auto GPS Status Badge */}
-              <View style={{ backgroundColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '15' : colors.primary + '15', padding: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Ionicons name="location" size={16} color={(checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary} />
-                  <Text style={{ ...Typography.caption, color: (checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary }}>
-                    {(checkInForm.latitude && checkInForm.longitude)
-                      ? `GPS acquired: ${checkInForm.latitude.toFixed(4)}, ${checkInForm.longitude.toFixed(4)}`
-                      : 'Acquiring device GPS location...'}
-                  </Text>
-                </View>
-                <TouchableOpacity onPress={async () => {
-                  const coords = await fetchGpsLocation();
-                  if (coords.latitude && coords.longitude) {
-                    setCheckInForm(prev => ({ ...prev, latitude: coords.latitude, longitude: coords.longitude }));
-                    showToast('GPS re-acquired!', 'success');
-                  }
-                }}>
-                  <Ionicons name="refresh" size={14} color={colors.primary} />
-                </TouchableOpacity>
-              </View>
-
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>Start Location / HQ Area</Text>
-                <TextInput style={styles.fieldInput} value={checkInForm.location} onChangeText={v => setCheckInForm({ ...checkInForm, location: v })} placeholder="e.g. Varanasi HQ" placeholderTextColor={colors.text.muted} />
-              </View>
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>Start Odometer Reading (KM)</Text>
-                <TextInput style={styles.fieldInput} value={checkInForm.startKmReading ? checkInForm.startKmReading.toString() : ''} onChangeText={v => setCheckInForm({ ...checkInForm, startKmReading: Number(v) || 0 })} keyboardType="numeric" placeholder="e.g. 14200" placeholderTextColor={colors.text.muted} />
-              </View>
-            </View>
-            <View style={styles.modalFooterRow}>
-              <TouchableOpacity style={styles.modalCancelBtn} onPress={() => setCheckInModal(false)}>
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.success }]} onPress={handleCheckInSubmit}>
-                <Text style={styles.modalSubmitBtnText}>Check In</Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity onPress={async () => {
+              const coords = await fetchGpsLocation();
+              if (coords.latitude && coords.longitude) {
+                setCheckInForm(prev => ({ ...prev, latitude: coords.latitude, longitude: coords.longitude }));
+                showToast('GPS re-acquired!', 'success');
+              }
+            }}>
+              <Ionicons name="refresh" size={14} color={colors.primary} />
+            </TouchableOpacity>
           </View>
-        </View>
-      </Modal>
+
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>Start Location / HQ Area</Text>
+            <TextInput style={styles.fieldInput} value={checkInForm.location} onChangeText={v => setCheckInForm({ ...checkInForm, location: v })} placeholder="e.g. Varanasi HQ" placeholderTextColor={colors.text.muted} />
+          </View>
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>Start Odometer Reading (KM)</Text>
+            <TextInput style={styles.fieldInput} value={checkInForm.startKmReading ? checkInForm.startKmReading.toString() : ''} onChangeText={v => setCheckInForm({ ...checkInForm, startKmReading: Number(v) || 0 })} keyboardType="numeric" placeholder="e.g. 14200" placeholderTextColor={colors.text.muted} />
+          </View>
+      </AppModal>
 
       {/* Modal: Field Check-Out */}
-      <Modal visible={checkOutModal} animationType="fade" transparent onRequestClose={() => setCheckOutModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitleText}>Record Field Check-Out</Text>
-              <TouchableOpacity onPress={() => setCheckOutModal(false)}>
-                <Ionicons name="close" size={22} color={colors.text.primary} />
-              </TouchableOpacity>
+      <AppModal
+        visible={checkOutModal}
+        onClose={() => setCheckOutModal(false)}
+        title="Record Field Check-Out"
+        size="md"
+        bodyStyle={{ padding: Spacing.lg }}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setCheckOutModal(false) },
+          { label: 'Check out', primary: true, onPress: handleCheckOutSubmit },
+        ]}
+      >
+          {/* Auto GPS Status Badge */}
+          <View style={{ backgroundColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '15' : colors.warning + '15', padding: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '30' : colors.warning + '30', marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="location" size={16} color={(checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning} />
+              <Text style={{ ...Typography.caption, color: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning }}>
+                {(checkOutForm.latitude && checkOutForm.longitude)
+                  ? `GPS acquired: ${checkOutForm.latitude.toFixed(4)}, ${checkOutForm.longitude.toFixed(4)}`
+                  : 'Acquiring device GPS location...'}
+              </Text>
             </View>
-            <View style={{ padding: Spacing.lg }}>
-              {/* Auto GPS Status Badge */}
-              <View style={{ backgroundColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '15' : colors.warning + '15', padding: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '30' : colors.warning + '30', marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Ionicons name="location" size={16} color={(checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning} />
-                  <Text style={{ ...Typography.caption, color: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning }}>
-                    {(checkOutForm.latitude && checkOutForm.longitude)
-                      ? `GPS acquired: ${checkOutForm.latitude.toFixed(4)}, ${checkOutForm.longitude.toFixed(4)}`
-                      : 'Acquiring device GPS location...'}
-                  </Text>
-                </View>
-                <TouchableOpacity onPress={async () => {
-                  const coords = await fetchGpsLocation();
-                  if (coords.latitude && coords.longitude) {
-                    setCheckOutForm(prev => ({ ...prev, latitude: coords.latitude, longitude: coords.longitude }));
-                    showToast('GPS re-acquired!', 'success');
-                  }
-                }}>
-                  <Ionicons name="refresh" size={14} color={colors.primary} />
-                </TouchableOpacity>
-              </View>
-
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>End Location</Text>
-                <TextInput style={styles.fieldInput} value={checkOutForm.location} onChangeText={v => setCheckOutForm({ ...checkOutForm, location: v })} placeholder="e.g. Home Base" placeholderTextColor={colors.text.muted} />
-              </View>
-              <View style={styles.formField}>
-                <Text style={styles.fieldLabelText}>End Odometer Reading (KM)</Text>
-                <TextInput style={styles.fieldInput} value={checkOutForm.endKmReading ? checkOutForm.endKmReading.toString() : ''} onChangeText={v => setCheckOutForm({ ...checkOutForm, endKmReading: Number(v) || 0 })} keyboardType="numeric" placeholder="e.g. 14265" placeholderTextColor={colors.text.muted} />
-                {/* GPS distance hint: estimate end KM from today's check-in GPS */}
-                {(() => {
-                  const todayLog = attendanceLogs.find(l => l.status === 'checked_in');
-                  if (todayLog?.startKmReading && todayLog.startKmReading > 0 && checkOutForm.latitude && checkOutForm.longitude && todayLog.checkIn?.latitude && todayLog.checkIn?.longitude) {
-                    const R = 6371;
-                    const dLat = ((checkOutForm.latitude - todayLog.checkIn.latitude) * Math.PI) / 180;
-                    const dLon = ((checkOutForm.longitude - todayLog.checkIn.longitude) * Math.PI) / 180;
-                    const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos((todayLog.checkIn.latitude * Math.PI)/180) * Math.cos((checkOutForm.latitude * Math.PI)/180) * Math.sin(dLon/2) * Math.sin(dLon/2);
-                    const gpsDist = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
-                    if (gpsDist > 0) {
-                      const suggestedEnd = todayLog.startKmReading + gpsDist;
-                      return (
-                        <Text style={{ ...Typography.eyebrow, color: colors.info, marginTop: Spacing.xs }}>
-                           GPS suggests ~{gpsDist} km travelled. Estimated end: {suggestedEnd} km
-                        </Text>
-                      );
-                    }
-                  }
-                  return null;
-                })()}
-              </View>
-            </View>
-            <View style={styles.modalFooterRow}>
-              <TouchableOpacity style={styles.modalCancelBtn} onPress={() => setCheckOutModal(false)}>
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.warning }]} onPress={handleCheckOutSubmit}>
-                <Text style={styles.modalSubmitBtnText}>Check Out</Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity onPress={async () => {
+              const coords = await fetchGpsLocation();
+              if (coords.latitude && coords.longitude) {
+                setCheckOutForm(prev => ({ ...prev, latitude: coords.latitude, longitude: coords.longitude }));
+                showToast('GPS re-acquired!', 'success');
+              }
+            }}>
+              <Ionicons name="refresh" size={14} color={colors.primary} />
+            </TouchableOpacity>
           </View>
-        </View>
-      </Modal>
+
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>End Location</Text>
+            <TextInput style={styles.fieldInput} value={checkOutForm.location} onChangeText={v => setCheckOutForm({ ...checkOutForm, location: v })} placeholder="e.g. Home Base" placeholderTextColor={colors.text.muted} />
+          </View>
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>End Odometer Reading (KM)</Text>
+            <TextInput style={styles.fieldInput} value={checkOutForm.endKmReading ? checkOutForm.endKmReading.toString() : ''} onChangeText={v => setCheckOutForm({ ...checkOutForm, endKmReading: Number(v) || 0 })} keyboardType="numeric" placeholder="e.g. 14265" placeholderTextColor={colors.text.muted} />
+            {/* GPS distance hint: estimate end KM from today's check-in GPS */}
+            {(() => {
+              const todayLog = attendanceLogs.find(l => l.status === 'checked_in');
+              if (todayLog?.startKmReading && todayLog.startKmReading > 0 && checkOutForm.latitude && checkOutForm.longitude && todayLog.checkIn?.latitude && todayLog.checkIn?.longitude) {
+                const R = 6371;
+                const dLat = ((checkOutForm.latitude - todayLog.checkIn.latitude) * Math.PI) / 180;
+                const dLon = ((checkOutForm.longitude - todayLog.checkIn.longitude) * Math.PI) / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos((todayLog.checkIn.latitude * Math.PI)/180) * Math.cos((checkOutForm.latitude * Math.PI)/180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+                const gpsDist = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+                if (gpsDist > 0) {
+                  const suggestedEnd = todayLog.startKmReading + gpsDist;
+                  return (
+                    <Text style={{ ...Typography.eyebrow, color: colors.info, marginTop: Spacing.xs }}>
+                       GPS suggests ~{gpsDist} km travelled. Estimated end: {suggestedEnd} km
+                    </Text>
+                  );
+                }
+              }
+              return null;
+            })()}
+          </View>
+      </AppModal>
     </View>
   );
 
@@ -2070,15 +2065,23 @@ export default function MedicalRepsScreen() {
             </View>
           )) : null}
         </> : null}
-        <Modal visible={assignmentModal} animationType="fade" transparent onRequestClose={() => setAssignmentModal(false)}>
-          <View style={styles.modalOverlay}><View style={styles.modalCard}><View style={styles.modalHeader}><Text style={styles.modalTitleText}>Add portfolio assignment</Text><TouchableOpacity onPress={() => setAssignmentModal(false)}><Ionicons name="close" size={22} color={colors.text.primary}/></TouchableOpacity></View><ScrollView style={{padding: Spacing.lg}}>
-            <Text style={styles.fieldLabelText}>Type</Text><View style={styles.choiceRow}>{['doctor','chemist','stockist','institution','distributor','other'].map(t => <TouchableOpacity key={t} style={[styles.choicePill, assignmentForm.entityType===t && styles.choicePillActive]} onPress={()=>setAssignmentForm({...assignmentForm, entityType:t as any})}><Text style={[styles.choicePillText, assignmentForm.entityType===t && styles.choicePillTextActive]}>{t}</Text></TouchableOpacity>)}</View>
-            {([['entityName','Name *','Doctor / chemist / institution name'],['entityId','Linked ID','Optional record ID'],['area','Area','e.g. Civil Lines'],['territory','Territory','e.g. Prayagraj North'],['preferredVisitTime','Preferred time','e.g. 11:00 AM'],['notes','Notes','Optional notes']] as const).map(([k,label,ph]) => <View key={k} style={styles.formField}><Text style={styles.fieldLabelText}>{label}</Text><TextInput style={styles.fieldInput} value={(assignmentForm as any)[k] || ''} onChangeText={v=>setAssignmentForm({...assignmentForm,[k]:v})} placeholder={ph} placeholderTextColor={colors.text.muted}/></View>)}
-            <Text style={styles.fieldLabelText}>Assignment role</Text><View style={styles.choiceRow}>{['primary','secondary','temporary'].map(t=><TouchableOpacity key={t} style={[styles.choicePill,assignmentForm.role===t&&styles.choicePillActive]} onPress={()=>setAssignmentForm({...assignmentForm,role:t as any})}><Text style={[styles.choicePillText,assignmentForm.role===t&&styles.choicePillTextActive]}>{t}</Text></TouchableOpacity>)}</View>
-            <Text style={styles.fieldLabelText}>Priority</Text><View style={styles.choiceRow}>{['A','B','C','normal'].map(t=><TouchableOpacity key={t} style={[styles.choicePill,assignmentForm.priority===t&&styles.choicePillActive]} onPress={()=>setAssignmentForm({...assignmentForm,priority:t as any})}><Text style={[styles.choicePillText,assignmentForm.priority===t&&styles.choicePillTextActive]}>{t}</Text></TouchableOpacity>)}</View>
-            <TouchableOpacity style={styles.modalSubmitBtn} onPress={async()=>{if(!selectedMrId || !assignmentForm.entityName?.trim()){showToast('Enter an account name','error');return;} try{await api.createMrAssignment(selectedMrId,assignmentForm);showToast('Assignment added','success');setAssignmentModal(false);loadAssignments(selectedMrId);}catch(e:any){showToast(e.message||'Could not add assignment','error');}}}><Text style={styles.modalSubmitBtnText}>Save Assignment</Text></TouchableOpacity>
-          </ScrollView></View></View>
-        </Modal>
+        <AppModal
+          visible={assignmentModal}
+          onClose={() => setAssignmentModal(false)}
+          title="Add portfolio assignment"
+          size="md"
+          keyboardAvoiding
+          bodyStyle={{ padding: Spacing.lg }}
+          footer={[
+            { label: 'Cancel', variant: 'secondary', onPress: () => setAssignmentModal(false) },
+            { label: 'Save assignment', primary: true, onPress: saveAssignment },
+          ]}
+        >
+          <Text style={styles.fieldLabelText}>Type</Text><View style={styles.choiceRow}>{['doctor','chemist','stockist','institution','distributor','other'].map(t => <TouchableOpacity key={t} style={[styles.choicePill, assignmentForm.entityType===t && styles.choicePillActive]} onPress={()=>setAssignmentForm({...assignmentForm, entityType:t as any})}><Text style={[styles.choicePillText, assignmentForm.entityType===t && styles.choicePillTextActive]}>{t}</Text></TouchableOpacity>)}</View>
+          {([['entityName','Name *','Doctor / chemist / institution name'],['entityId','Linked ID','Optional record ID'],['area','Area','e.g. Civil Lines'],['territory','Territory','e.g. Prayagraj North'],['preferredVisitTime','Preferred time','e.g. 11:00 AM'],['notes','Notes','Optional notes']] as const).map(([k,label,ph]) => <View key={k} style={styles.formField}><Text style={styles.fieldLabelText}>{label}</Text><TextInput style={styles.fieldInput} value={(assignmentForm as any)[k] || ''} onChangeText={v=>setAssignmentForm({...assignmentForm,[k]:v})} placeholder={ph} placeholderTextColor={colors.text.muted}/></View>)}
+          <Text style={styles.fieldLabelText}>Assignment role</Text><View style={styles.choiceRow}>{['primary','secondary','temporary'].map(t=><TouchableOpacity key={t} style={[styles.choicePill,assignmentForm.role===t&&styles.choicePillActive]} onPress={()=>setAssignmentForm({...assignmentForm,role:t as any})}><Text style={[styles.choicePillText,assignmentForm.role===t&&styles.choicePillTextActive]}>{t}</Text></TouchableOpacity>)}</View>
+          <Text style={styles.fieldLabelText}>Priority</Text><View style={styles.choiceRow}>{['A','B','C','normal'].map(t=><TouchableOpacity key={t} style={[styles.choicePill,assignmentForm.priority===t&&styles.choicePillActive]} onPress={()=>setAssignmentForm({...assignmentForm,priority:t as any})}><Text style={[styles.choicePillText,assignmentForm.priority===t&&styles.choicePillTextActive]}>{t}</Text></TouchableOpacity>)}</View>
+        </AppModal>
         {activityLoadingMore ? <WorkspaceLoading title="Loading more assignments…" /> : null}
       </ScrollView>
     );
@@ -2798,28 +2801,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   emptyInlineText: { ...Typography.bodySm, color: colors.text.muted },
-
-  // Modal Styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.lg,
-  },
-  modalCard: {
-    backgroundColor: colors.bg.card,
-    width: '100%',
-    maxWidth: 600,
-    maxHeight: '90%',
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-    ...Shadows.hover,
-  },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitleText: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   formField: {
     marginBottom: 12,
   },
@@ -2902,29 +2883,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   choicePillTextActive: {
     color: colors.onPrimary,
   },
-  modalFooterRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.bg.card,
-  },
-  modalCancelBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radius.sm,
-    backgroundColor: colors.bg.cardHover,
-    borderWidth: 0,
-  },
-  modalCancelBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  modalSubmitBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: Radius.sm,
-    backgroundColor: colors.primary,
-  },
-  modalSubmitBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
 });
