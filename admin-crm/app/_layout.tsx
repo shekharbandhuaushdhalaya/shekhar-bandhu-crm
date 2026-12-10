@@ -307,31 +307,34 @@ function MainLayout() {
 
     const socketHandlers: Record<string, (data: unknown) => void> = {};
     const cacheInvalidationTimers: Record<string, ReturnType<typeof setTimeout>> = {};
+    let activeSocket: ReturnType<typeof getSocket> = null;
     const attachSocketHandlers = () => {
-      const activeSocket = getSocket();
-      if (!activeSocket) return;
+      const nextSocket = getSocket();
+      if (!nextSocket) return;
+      activeSocket = nextSocket;
       socketEvents.forEach(eventName => {
-      const handler = (data: unknown) => {
-        const pattern = socketEventCachePatterns[eventName];
-        const cacheKey = pattern || '__all__';
-        if (cacheInvalidationTimers[cacheKey]) clearTimeout(cacheInvalidationTimers[cacheKey]);
-        cacheInvalidationTimers[cacheKey] = setTimeout(() => {
-          api.clearCache(pattern);
-          delete cacheInvalidationTimers[cacheKey];
-        }, 500);
-        DeviceEventEmitter.emit(`${eventName}_event`, data);
-      };
-      socketHandlers[eventName] = handler;
-      activeSocket.on(eventName, handler);
+        const handler = (data: unknown) => {
+          const pattern = socketEventCachePatterns[eventName];
+          const cacheKey = pattern || '__all__';
+          if (cacheInvalidationTimers[cacheKey]) clearTimeout(cacheInvalidationTimers[cacheKey]);
+          cacheInvalidationTimers[cacheKey] = setTimeout(() => {
+            api.clearCache(pattern);
+            delete cacheInvalidationTimers[cacheKey];
+          }, 500);
+          DeviceEventEmitter.emit(`${eventName}_event`, data);
+        };
+        socketHandlers[eventName] = handler;
+        nextSocket.on(eventName, handler);
       });
     };
     const detachSocketHandlers = () => {
+      const currentSocket = activeSocket;
+      if (!currentSocket) return;
       socketEvents.forEach(eventName => {
         const handler = socketHandlers[eventName];
-        if (handler) {
-          // resetSocket removes all listeners from the previous socket after this cleanup.
-        }
+        if (handler) currentSocket.off(eventName, handler);
       });
+      activeSocket = null;
     };
     attachSocketHandlers();
     const apiUrlSub = DeviceEventEmitter.addListener('api_base_url_changed', () => {
