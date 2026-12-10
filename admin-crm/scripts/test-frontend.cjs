@@ -75,7 +75,8 @@ try {
       'tests/deploymentSecurityHeaders.test.cjs',
       'tests/bmrPrintSecurity.test.cjs',
       'tests/pageHeader.test.cjs',
-      'tests/apiCache.test.cjs'
+      'tests/apiCache.test.cjs',
+      'tests/apiErrors.test.cjs'
     ]);
   }
 } finally {

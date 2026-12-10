@@ -15,8 +15,7 @@ function sendInternalError(err, req, res, extra = {}) {
     error: err?.message || String(err),
     stack: config.isProduction ? undefined : err?.stack,
   }));
-  const body = { error: 'Internal server error', requestId: req.requestId };
-  if (extra.code) body.code = extra.code;
+  const body = { error: 'Internal server error', requestId: req.requestId, code: extra.code || 'INTERNAL_ERROR' };
   return res.status(500).json(body);
 }
 

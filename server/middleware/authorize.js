@@ -36,7 +36,7 @@ function authorize(...requiredPermissions) {
   return async (req, res, next) => {
     try {
       if (!req.user || !(req.user.firmRole || req.user.role)) {
-        return res.status(401).json({ error: 'Unauthorized' });
+        return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
       }
 
       const role = req.user.firmRole || req.user.role;
@@ -57,6 +57,7 @@ function authorize(...requiredPermissions) {
 
       if (missing.length > 0) {
         return res.status(403).json({
+          code: 'FORBIDDEN',
           error: `Access denied. Required permission(s): ${missing.join(', ')}`,
           missing,
         });

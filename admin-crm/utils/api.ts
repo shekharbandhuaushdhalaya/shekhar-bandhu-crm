@@ -74,6 +74,28 @@ const getBaseUrl = () => {
   throw new Error('EXPO_PUBLIC_API_URL is required when the backend URL cannot be inferred');
 };
 
+export class ApiError extends Error {
+  status: number;
+  /** Stable domain code from the server (e.g. INVENTORY_INSUFFICIENT_STOCK). */
+  code?: string;
+  /** Correlates the user-facing failure with a server log line. */
+  requestId?: string;
+  issues?: { path?: string; message?: string }[];
+
+  constructor(message: string, init: { status: number; code?: string; requestId?: string; issues?: { path?: string; message?: string }[] }) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = init.status;
+    this.code = init.code;
+    this.requestId = init.requestId;
+    this.issues = init.issues;
+  }
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError;
+}
+
 export let API_BASE = getBaseUrl();
 
 export function getApiBaseUrl(): string {
@@ -319,9 +341,15 @@ class ApiClient {
         }
         if (!res.ok) {
           let errMsg = 'API Error';
+          let errCode: string | undefined;
+          let errRequestId: string | undefined;
+          let errIssues: { path?: string; message?: string }[] | undefined;
           try {
             const errData = await res.json();
             errMsg = errData.error || errData.message || res.statusText;
+            if (typeof errData.code === 'string') errCode = errData.code;
+            if (typeof errData.requestId === 'string') errRequestId = errData.requestId;
+            if (Array.isArray(errData.issues)) errIssues = errData.issues;
             if (res.status === 429) errMsg = 'Too many requests. Please wait a moment and try again.';
             if (errData.issues && Array.isArray(errData.issues) && errData.issues.length > 0) {
               const details = errData.issues.map((i: any) => `${i.path || 'field'}: ${i.message}`).join(', ');
@@ -333,7 +361,8 @@ class ApiClient {
           } catch {
             errMsg = res.statusText;
           }
-          throw new Error(errMsg);
+          if (errRequestId) console.error(`API error ${res.status} (${errCode || 'no code'}) requestId=${errRequestId}`);
+          throw new ApiError(errMsg, { status: res.status, code: errCode, requestId: errRequestId, issues: errIssues });
         }
 
         // Populate memory cache on successful GET responses
