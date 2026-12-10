@@ -1,3 +1,4 @@
+import { formatDate, formatMoneyAuto } from '../utils/format';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -6,7 +7,7 @@ import { View, ScrollView, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Layout } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError, WorkspaceBreadcrumbs } from '../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { useToast } from '../utils/ToastContext';
@@ -14,7 +15,7 @@ import { useToast } from '../utils/ToastContext';
 const req = <T = any,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
 
 type Tab = 'actions' | 'customer' | 'collections' | 'lost' | 'margin';
-const money = (v: unknown) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
+const money = (v: unknown) => formatMoneyAuto(Number(v || 0));
 
 export default function SalesIntelligence() {
   const { showToast } = useToast();
@@ -96,7 +97,7 @@ export default function SalesIntelligence() {
   ], [actions]);
 
   const counts = actions?.counts || {};
-  const customerSelectStyle = { ...Typography.bodySm, minHeight: 42, padding: '0 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, minWidth: 280, maxWidth: 440, outline: 'none' } as any;
+  const customerSelectStyle = { ...Typography.bodySm, minHeight: 42, padding: '0 12px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, minWidth: 280, maxWidth: 440, outline: 'none' } as any;
 
   return (
     <View style={styles.screen}>
@@ -169,7 +170,7 @@ export default function SalesIntelligence() {
                 <MetricTile key={key} label={key} value={money(value)} icon="hourglass-outline" tone={index > 1 ? 'warning' : 'info'} />
               ))}
             </View>
-            <ListPanel title="Promises to pay" icon="calendar-outline" empty="No payment promises" rows={(collections?.promises || []).map((x: any) => ({ a: x.customerName, b: `${money(x.amount)} • ${new Date(x.promisedDate).toLocaleDateString('en-IN')} • ${x.status}`, tone: x.status === 'missed' ? 'danger' : 'info' }))} />
+            <ListPanel title="Promises to pay" icon="calendar-outline" empty="No payment promises" rows={(collections?.promises || []).map((x: any) => ({ a: x.customerName, b: `${money(x.amount)} • ${formatDate(x.promisedDate)} • ${x.status}`, tone: x.status === 'missed' ? 'danger' : 'info' }))} />
           </>
         ) : null}
 
@@ -209,12 +210,12 @@ export default function SalesIntelligence() {
 
 const makeStyles = (c: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.bg.primary },
-  content: { padding: Spacing.md, paddingTop: Spacing.md, gap: Spacing.md, paddingBottom: 64, maxWidth: 1240, width: '100%', alignSelf: 'center' },
+  content: { padding: Spacing.md, paddingTop: Spacing.md, gap: Spacing.md, paddingBottom: 64, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
   metrics: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'flex-start' },
   listPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },
   row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
-  rowA: { ...Typography.bodySm, fontWeight: '700', color: c.text.primary },
+  rowA: { ...Typography.bodySm, fontWeight: '600', color: c.text.primary },
   rowB: { ...Typography.caption, color: c.text.secondary, marginTop: 3 },
   input: { minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: c.border, borderRadius: Radius.md, color: c.text.primary, backgroundColor: c.bg.card, maxWidth: 440 },
 });

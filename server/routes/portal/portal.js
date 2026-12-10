@@ -10,6 +10,7 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { resolvePrice, resolveScheme, money } = require('../../services/salesPricingService');
 const { createSalesOrder } = require('../../services/salesOrderService');
 const idempotency = require('../../middleware/idempotency');
+const { escapeRegex } = require('../../utils/escapeRegex');
 
 const router = express.Router();
 router.use(authenticatePortalCustomer);
@@ -18,6 +19,8 @@ const sellableInventoryFilter = (productId) => ({
   productId,
   qtyBoxes: { $gt: 0 },
   qcStatus: 'approved',
+  // Same gate the order service applies when allocating stock: unreleased lots are not available.
+  marketReleased: { $ne: false },
   $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gt: new Date() } }],
 });
 
@@ -110,11 +113,15 @@ router.get('/catalog', async (req, res) => {
   try {
     const page = Math.max(1, Number(req.query.page || 1));
     const limit = Math.min(100, Math.max(1, Number(req.query.limit || 24)));
+    if (req.query.q !== undefined && (typeof req.query.q !== 'string' || req.query.q.length > 100)) {
+      return res.status(400).json({ error: 'Catalog search must be text of at most 100 characters', code: 'INVALID_CATALOG_SEARCH' });
+    }
     const q = String(req.query.q || '').trim();
-    const filter = q ? { $or: [{ name: { $regex: q, $options: 'i' } }, { sku: { $regex: q, $options: 'i' } }, { description: { $regex: q, $options: 'i' } }] } : {};
+    const pattern = q ? escapeRegex(q) : '';
+    const filter = q ? { $or: [{ name: { $regex: pattern, $options: 'i' } }, { sku: { $regex: pattern, $options: 'i' } }, { description: { $regex: pattern, $options: 'i' } }] } : {};
     const [products, total] = await Promise.all([Product.find(filter).sort({ name: 1 }).skip((page - 1) * limit).limit(limit).lean(), Product.countDocuments(filter)]);
     const ids = products.map(p => p._id);
-    const entries = ids.length ? await InventoryEntry.find({ productId: { $in: ids }, qtyBoxes: { $gt: 0 }, qcStatus: 'approved', $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gt: new Date() } }] }).select('productId qtyBoxes').lean() : [];
+    const entries = ids.length ? await InventoryEntry.find({ productId: { $in: ids }, qtyBoxes: { $gt: 0 }, qcStatus: 'approved', marketReleased: { $ne: false }, $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gt: new Date() } }] }).select('productId qtyBoxes').lean() : [];
     const availability = {};
     for (const entry of entries) availability[String(entry.productId)] = Number(availability[String(entry.productId)] || 0) + Number(entry.qtyBoxes || 0);
     const data = [];

@@ -42,6 +42,7 @@ const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDev
 
 const router = express.Router();
 const { createBatchVerificationQr } = require('../../services/batchVerificationQr');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
   const productId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
@@ -376,7 +377,7 @@ router.get('/reconciliation/material-consumption', authorize('manufacturing:view
       discrepancies
     });
   } catch (err) {
-    res.status(500).json({ error: err.message, code: 'MATERIAL_CONSUMPTION_RECONCILIATION_FAILED' });
+    sendInternalError(err, req, res, { code: 'MATERIAL_CONSUMPTION_RECONCILIATION_FAILED' });
   }
 });
 
@@ -391,7 +392,7 @@ router.post('/planning/aggregate-sufficiency', authorize('manufacturing:view'), 
     const report = await calculateAggregateMaterialSufficiency(batchIds);
     res.json(report);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -445,7 +446,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       res.json(batches);
     }
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -542,7 +543,7 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
       ingredients: projectedConsumption
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1327,7 +1328,7 @@ router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate
     }
     res.json(batch);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -1369,7 +1370,7 @@ router.patch('/:id/stage/:stageIndex/verify', authorize('manufacturing:verify'),
     }
     res.json(batch);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -2334,15 +2335,18 @@ router.patch('/:id/correct', authorize('manufacturing:correctReleased'), idempot
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
 
     const AuditLog = require('../../models/AuditLog');
+    // The audit record is written first and must succeed: a correction without evidence must not be applied.
     await AuditLog.create({
       action: 'CORRECT_RELEASED_BATCH',
+      description: `Controlled correction of released batch ${batch.batchNo}: ${reason.trim()}`,
       resource: 'BatchProduction',
-      resourceId: batch._id,
-      userId: req.user ? req.user.id : null,
-      userName: req.user ? req.user.name : 'Admin',
+      resourceId: String(batch._id),
+      userId: req.user?.id || null,
+      userName: req.user?.name || '',
+      userEmail: req.user?.email || '',
+      reason: reason.trim(),
       details: {
         batchNo: batch.batchNo,
-        reason,
         previousState: {
           qcNotes: batch.qcNotes,
           notes: batch.notes
@@ -2359,7 +2363,7 @@ router.patch('/:id/correct', authorize('manufacturing:correctReleased'), idempot
     await batch.save();
     res.json({ message: 'Controlled audit correction applied successfully', batch });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -2529,7 +2533,7 @@ router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res
 
     return res.status(404).json({ error: `No genealogy record found matching batch number "${q}"` });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -2734,7 +2738,7 @@ router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) =
       ingredients: enrichedIngredients
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -2986,7 +2990,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       retentionSamples: retentionSamples || []
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -3100,7 +3104,7 @@ router.get('/:id/coa', authorize('manufacturing:view'), async (req, res) => {
       generatedAt: new Date().toISOString()
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -3119,7 +3123,7 @@ router.patch('/:id/documents', authorize('manufacturing:edit'), validate(schemas
 
     res.json(updatedBatch);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -3134,7 +3138,7 @@ router.delete('/:id/documents', authorize('manufacturing:edit'), validate(schema
 
     res.json(updatedBatch);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -3179,7 +3183,7 @@ router.get('/analytics/yield-variance', authorize('manufacturing:view'), async (
       batchMetrics
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -3261,7 +3265,7 @@ router.post('/:id/label-reconciliation', authorize('manufacturing:edit'), idempo
       reconciledItems: batch.labelReconciliation
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -3323,7 +3327,7 @@ router.patch('/:id/label-reconciliation/:itemId/verify', authorize('manufacturin
       verifiedAt: item.verifiedAt
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -3359,7 +3363,7 @@ router.get('/:id/label-reconciliation-report', authorize('manufacturing:view'), 
       reconciliationItems: items
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -3405,7 +3409,7 @@ router.get('/job-work-summary', authorize('manufacturing:view'), async (req, res
       orders: summaryList
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -3557,6 +3561,16 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
 
     const batch = await BatchProduction.findById(req.params.id);
     if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
+    if (['cancelled', 'rejected'].includes(batch.status) || batch.releasedBy) {
+      return res.status(409).json({ error: 'A cancelled, rejected or released batch cannot be signed', code: 'BMR_BATCH_NOT_SIGNABLE' });
+    }
+    if (role === 'qa') {
+      // The signer role comes from the request, so the QA signature must be backed by the QA verification permission.
+      const signerPermissions = await getRolePermissions(req.user.firmRole || req.user.role, req.user.firmId);
+      if (!signerPermissions.includes('*') && !hasPermission(signerPermissions, 'manufacturing:verify')) {
+        return res.status(403).json({ error: 'The QA signature requires the manufacturing verification permission', code: 'BMR_QA_SIGNATURE_FORBIDDEN' });
+      }
+    }
     if (idx >= batch.stages.length) return res.status(400).json({ error: 'Invalid BMR stage index' });
     if (!batch.updatedAt) return res.status(409).json({ error: 'Batch must have a persisted version before signing', code: 'BMR_SIGNATURE_VERSION_REQUIRED' });
 
@@ -3594,9 +3608,25 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
       return res.status(409).json({ error: 'BMR stage changed concurrently; reload the stage before signing', code: 'BMR_SIGNATURE_CONCURRENT_UPDATE' });
     }
     const signedStage = signedBatch.stages[idx];
-    await AuditLog.create({ action: `BMR_STAGE_${role.toUpperCase()}_ESIGN`, module: 'manufacturing', user: userId, userName, details: `${role} electronic signature recorded for Batch ${signedBatch.batchNo}, Stage '${signedStage.name}'. Hash: ${hash}`, entityId: signedBatch._id, entityType: 'BatchProduction' }).catch(() => { });
-    res.json({ success: true, stage: signedStage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${signedStage.name}' is now dual-signed.` });
-  } catch (e) { res.status(500).json({ error: e.message, code: e.code || 'BMR_SIGNATURE_FAILED' }); }
+    let auditRecorded = true;
+    try {
+      await AuditLog.create({
+        action: `BMR_STAGE_${role.toUpperCase()}_ESIGN`,
+        description: `${role} electronic signature recorded for batch ${signedBatch.batchNo}, stage '${signedStage.name}'`,
+        resource: 'BatchProduction',
+        resourceId: String(signedBatch._id),
+        userId,
+        userName,
+        userEmail: req.user.email || '',
+        details: { stageIndex: idx, stageName: signedStage.name, role, signatureHash: hash, signedAt: now.toISOString() }
+      });
+    } catch (auditError) {
+      // The signature and its hash are already stored on the stage; surface the audit failure instead of hiding it.
+      auditRecorded = false;
+      console.error('BMR e-signature audit record failed:', auditError);
+    }
+    res.json({ success: true, auditRecorded, stage: signedStage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${signedStage.name}' is now dual-signed.` });
+  } catch (e) { sendInternalError(e, req, res, { code: e.code || 'BMR_SIGNATURE_FAILED' }); }
 });
 
 

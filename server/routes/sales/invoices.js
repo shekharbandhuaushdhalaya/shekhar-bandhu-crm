@@ -350,7 +350,7 @@ router.delete('/sales/:id', authorize('invoice:delete'), idempotency, async (req
     if (req.io) req.io.emit('invoice_updated', { type: 'sale_cancelled', id: invoice._id });
     res.json({ message: 'Draft sale invoice cancelled', invoice });
   } catch (err) {
-    res.status(500).json({ error: err.message, code: 'SALE_INVOICE_CANCEL_FAILED' });
+    sendInternalError(err, req, res, { code: 'SALE_INVOICE_CANCEL_FAILED' });
   }
 });
 
@@ -365,7 +365,7 @@ router.delete('/purchases/:id', authorize('invoice:delete'), idempotency, async 
     if (req.io) req.io.emit('invoice_updated', { type: 'purchase_cancelled', id: invoice._id });
     res.json({ message: 'Draft purchase invoice cancelled', invoice });
   } catch (err) {
-    res.status(500).json({ error: err.message, code: 'PURCHASE_INVOICE_CANCEL_FAILED' });
+    sendInternalError(err, req, res, { code: 'PURCHASE_INVOICE_CANCEL_FAILED' });
   }
 });
 

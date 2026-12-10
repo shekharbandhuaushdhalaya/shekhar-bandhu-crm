@@ -1,6 +1,8 @@
+import { formatDate } from '../utils/format';
+import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
@@ -75,6 +77,9 @@ export default function IncomingQcScreen() {
   const [inspectionLot, setInspectionLot] = useState<QuarantineLot | null>(null);
   const [inspection, setInspection] = useState<Record<string, InspectionValue>>({});
   const [dispositionLot, setDispositionLot] = useState<QuarantineLot | null>(null);
+  const dispositionTitle = (dispositionLot?.inspectionResults || []).some(result => result.outcome === 'fail')
+    ? 'Reject incoming lot'
+    : 'Approve incoming lot';
   const loadRequestRef = useRef(0);
   const [reportNo, setReportNo] = useState('');
   const [remarks, setRemarks] = useState('');
@@ -327,7 +332,7 @@ export default function IncomingQcScreen() {
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardTitle}>{spec.materialName} · v{spec.specificationVersion}</Text>
-                <Text style={styles.muted}>{spec.pharmacopoeialStandard} · {spec.tests?.length || 0} configured tests · Effective {spec.effectiveDate ? new Date(spec.effectiveDate).toLocaleDateString('en-IN') : '—'}</Text>
+                <Text style={styles.muted}>{spec.pharmacopoeialStandard} · {spec.tests?.length || 0} configured tests · Effective {spec.effectiveDate ? formatDate(spec.effectiveDate) : '—'}</Text>
                 <Text style={styles.muted}>Author: {spec.createdByName || '—'}{spec.approvedByName ? ' · Approved by ' + spec.approvedByName : ''}</Text>
                 <View style={{ marginTop: 6 }}>
                   <StatusPill label={spec.status} status={spec.status} />
@@ -356,10 +361,10 @@ export default function IncomingQcScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.cardTitle}>{material?.name || 'Raw material'}</Text>
                   <Text style={styles.muted}>Batch {entry.batchNo} · {entry.vendorName}</Text>
-                  <Text style={styles.muted}>{entry.qty} {material?.unit || ''} · Expires {new Date(entry.expiryDate!).toLocaleDateString('en-IN')}</Text>
+                  <Text style={styles.muted}>{entry.qty} {material?.unit || ''} · Expires {formatDate(entry.expiryDate!)}</Text>
                 </View>
                 {canRegister ? <TouchableOpacity disabled={busy} onPress={() => registerEntry(entry)} style={styles.primaryButton}>
-                  {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Register QC</Text>}
+                  {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Register QC</Text>}
                 </TouchableOpacity> : null}
               </View>
             </View>
@@ -382,7 +387,7 @@ export default function IncomingQcScreen() {
                   <Text style={styles.cardTitle}>{lot.herbName} · {lot.quarantineLotNo}</Text>
                   <Text style={styles.muted}>Batch {lot.batchNo} · {lot.supplierName}</Text>
                   <Text style={styles.muted}>{lot.qty} {lot.unit} · Spec {lot.qcSpecificationVersion || '—'}</Text>
-                  <Text style={styles.muted}>Expiry {lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString('en-IN') : '—'}</Text>
+                  <Text style={styles.muted}>Expiry {lot.expiryDate ? formatDate(lot.expiryDate) : '—'}</Text>
                   <View style={{ marginTop: 6 }}>
                     <StatusPill label={lot.quarantineStatus.replace('_', ' ')} status={lot.quarantineStatus} />
                   </View>
@@ -404,96 +409,107 @@ export default function IncomingQcScreen() {
         {entriesLoadingMore || lotsLoadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><Text style={styles.muted}>Loading more QC records…</Text></View> : null}
       </ScrollView>
 
-      <Modal visible={specModal} transparent animationType="slide" onRequestClose={() => setSpecModal(false)}>
-        <View style={styles.modalBackdrop}><View style={styles.modalCard}>
-          <Text style={styles.modalTitle}>Create incoming QC specification</Text>
-          <Text style={styles.muted}>Define tests for this material only. Do not copy a generic panel across formulations or herbs.</Text>
-          <ScrollView style={{ maxHeight: 520 }}>
-            <Text style={styles.fieldLabel}>Raw material</Text>
-            <View style={styles.row}>
-              {materials.map((material: any) => <TouchableOpacity key={material._id} onPress={() => setSpecMaterialId(String(material._id))} style={[styles.choiceButton, specMaterialId === String(material._id) && styles.choiceSelected]}>
-                <Text style={styles.choiceText}>{material.name}</Text>
-              </TouchableOpacity>)}
-            </View>
-            <FormField label="Specification version">
-              <TextInput value={specForm.specificationVersion} onChangeText={value => setSpecForm(prev => ({ ...prev, specificationVersion: value }))} placeholder="e.g. 1.0" placeholderTextColor={colors.text.muted} style={styles.input} />
-            </FormField>
-            <FormField label="Pharmacopoeial / approved standard">
-              <TextInput value={specForm.pharmacopoeialStandard} onChangeText={value => setSpecForm(prev => ({ ...prev, pharmacopoeialStandard: value }))} placeholder="API / AFI / IP / approved in-house standard" placeholderTextColor={colors.text.muted} style={styles.input} />
-            </FormField>
-            <FormField label="Monograph reference">
-              <TextInput value={specForm.monographReference} onChangeText={value => setSpecForm(prev => ({ ...prev, monographReference: value }))} placeholder="Exact volume / part / page / reference" placeholderTextColor={colors.text.muted} style={styles.input} />
-            </FormField>
-            <FormField label="Effective date (YYYY-MM-DD)">
-              <TextInput value={specForm.effectiveDate} onChangeText={value => setSpecForm(prev => ({ ...prev, effectiveDate: value }))} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} style={styles.input} />
-            </FormField>
-            <FormField label="Source note">
-              <TextInput value={specForm.sourceNote} onChangeText={value => setSpecForm(prev => ({ ...prev, sourceNote: value }))} placeholder="Controlled source / internal approval reference" placeholderTextColor={colors.text.muted} style={styles.input} />
-            </FormField>
-            {specTests.map((test, index) => <View key={index} style={styles.testCard}>
-              <View style={styles.row}>
-                <Text style={styles.cardTitle}>Test {index + 1}</Text>
-                {specTests.length > 1 ? <TouchableOpacity onPress={() => setSpecTests(prev => prev.filter((_, i) => i !== index))}><Text style={styles.warning}>Remove</Text></TouchableOpacity> : null}
-              </View>
-              <TextInput value={test.code} onChangeText={value => updateSpecTest(index, 'code', value)} placeholder="Unique test code" placeholderTextColor={colors.text.muted} style={styles.input} />
-              <TextInput value={test.name} onChangeText={value => updateSpecTest(index, 'name', value)} placeholder="Test name" placeholderTextColor={colors.text.muted} style={styles.input} />
-              <TextInput value={test.specification} onChangeText={value => updateSpecTest(index, 'specification', value)} placeholder="Acceptance specification / limit" placeholderTextColor={colors.text.muted} style={styles.input} />
-              <TextInput value={test.methodReference} onChangeText={value => updateSpecTest(index, 'methodReference', value)} placeholder="Approved test method reference" placeholderTextColor={colors.text.muted} style={styles.input} />
-              <TextInput value={test.unit} onChangeText={value => updateSpecTest(index, 'unit', value)} placeholder="Unit (if applicable)" placeholderTextColor={colors.text.muted} style={styles.input} />
-              <TouchableOpacity onPress={() => updateSpecTest(index, 'mandatory', !test.mandatory)} style={styles.row}>
-                <Text style={styles.muted}>Mandatory test</Text>
-                <StatusPill label={test.mandatory ? 'Required' : 'Optional'} tone={test.mandatory ? 'primary' : 'neutral'} />
-              </TouchableOpacity>
-            </View>)}
-            <TouchableOpacity onPress={() => setSpecTests(prev => [...prev, { code: '', name: '', specification: '', methodReference: '', unit: '', mandatory: true }])} style={styles.secondaryButton}>
-              <Text style={styles.secondaryText}>+ Add test</Text>
-            </TouchableOpacity>
-          </ScrollView>
-          <View style={styles.row}>
+      <AppModal
+        visible={specModal}
+        onClose={() => setSpecModal(false)}
+        title="Create incoming QC specification"
+        subtitle="Define tests for this material only. Do not copy a generic panel across formulations or herbs."
+        size="lg"
+        footer={
+          <>
             <TouchableOpacity onPress={() => setSpecModal(false)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy || !materials.length} onPress={createSpecification} style={styles.primaryButton}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Save draft</Text>}</TouchableOpacity>
-          </View>
-        </View></View>
-      </Modal>
-
-      <Modal visible={Boolean(inspectionLot)} transparent animationType="slide" onRequestClose={() => setInspectionLot(null)}>
-        <View style={styles.modalBackdrop}><View style={styles.modalCard}>
-          <Text style={styles.modalTitle}>Record incoming inspection</Text>
-          <Text style={styles.muted}>{inspectionLot?.herbName} · {inspectionLot?.batchNo} · Spec {inspectionLot?.qcSpecificationVersion}</Text>
-          <ScrollView style={{ maxHeight: 480 }}>
-            {(inspectionLot?.qcSpecificationTests || []).map(test => {
-              const value = inspection[test.code] || { result: '', outcome: 'pass' as const, evidenceRef: '' };
-              return <View key={test.code} style={styles.testCard}>
-                <Text style={styles.cardTitle}>{test.name} ({test.code}){test.mandatory === false ? ' · Optional' : ' · Mandatory'}</Text>
-                <Text style={styles.muted}>Specification: {test.specification} · Method: {test.methodReference}</Text>
-                <FormField label="Observed result"><TextInput value={value.result} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, result: next } }))} placeholder="Actual observed result" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
-                <FormField label="Lab report / evidence reference (optional)"><TextInput value={value.evidenceRef} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, evidenceRef: next } }))} placeholder="Lab report / evidence reference (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
-                <View style={styles.row}>
-                  <TouchableOpacity onPress={() => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: 'pass' } }))} style={[styles.choiceButton, value.outcome === 'pass' && styles.choiceSelected]}><Text style={styles.choiceText}>Pass</Text></TouchableOpacity>
-                  <TouchableOpacity onPress={() => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: 'fail' } }))} style={[styles.choiceButton, value.outcome === 'fail' && styles.choiceFailed]}><Text style={styles.choiceText}>Fail</Text></TouchableOpacity>
-                </View>
-              </View>;
-            })}
-          </ScrollView>
+            <TouchableOpacity disabled={busy || !materials.length} onPress={createSpecification} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Save draft</Text>}</TouchableOpacity>
+          </>
+        }
+        bodyStyle={{ gap: Spacing.md }}
+      >
+        <Text style={styles.fieldLabel}>Raw material</Text>
+        <View style={styles.row}>
+          {materials.map((material: any) => <TouchableOpacity key={material._id} onPress={() => setSpecMaterialId(String(material._id))} style={[styles.choiceButton, specMaterialId === String(material._id) && styles.choiceSelected]}>
+            <Text style={styles.choiceText}>{material.name}</Text>
+          </TouchableOpacity>)}
+        </View>
+        <FormField label="Specification version">
+          <TextInput value={specForm.specificationVersion} onChangeText={value => setSpecForm(prev => ({ ...prev, specificationVersion: value }))} placeholder="e.g. 1.0" placeholderTextColor={colors.text.muted} style={styles.input} />
+        </FormField>
+        <FormField label="Pharmacopoeial / approved standard">
+          <TextInput value={specForm.pharmacopoeialStandard} onChangeText={value => setSpecForm(prev => ({ ...prev, pharmacopoeialStandard: value }))} placeholder="API / AFI / IP / approved in-house standard" placeholderTextColor={colors.text.muted} style={styles.input} />
+        </FormField>
+        <FormField label="Monograph reference">
+          <TextInput value={specForm.monographReference} onChangeText={value => setSpecForm(prev => ({ ...prev, monographReference: value }))} placeholder="Exact volume / part / page / reference" placeholderTextColor={colors.text.muted} style={styles.input} />
+        </FormField>
+        <FormField label="Effective date (YYYY-MM-DD)">
+          <TextInput value={specForm.effectiveDate} onChangeText={value => setSpecForm(prev => ({ ...prev, effectiveDate: value }))} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} style={styles.input} />
+        </FormField>
+        <FormField label="Source note">
+          <TextInput value={specForm.sourceNote} onChangeText={value => setSpecForm(prev => ({ ...prev, sourceNote: value }))} placeholder="Controlled source / internal approval reference" placeholderTextColor={colors.text.muted} style={styles.input} />
+        </FormField>
+        {specTests.map((test, index) => <View key={index} style={styles.testCard}>
           <View style={styles.row}>
+            <Text style={styles.cardTitle}>Test {index + 1}</Text>
+            {specTests.length > 1 ? <TouchableOpacity onPress={() => setSpecTests(prev => prev.filter((_, i) => i !== index))}><Text style={styles.warning}>Remove</Text></TouchableOpacity> : null}
+          </View>
+          <TextInput value={test.code} onChangeText={value => updateSpecTest(index, 'code', value)} placeholder="Unique test code" placeholderTextColor={colors.text.muted} style={styles.input} />
+          <TextInput value={test.name} onChangeText={value => updateSpecTest(index, 'name', value)} placeholder="Test name" placeholderTextColor={colors.text.muted} style={styles.input} />
+          <TextInput value={test.specification} onChangeText={value => updateSpecTest(index, 'specification', value)} placeholder="Acceptance specification / limit" placeholderTextColor={colors.text.muted} style={styles.input} />
+          <TextInput value={test.methodReference} onChangeText={value => updateSpecTest(index, 'methodReference', value)} placeholder="Approved test method reference" placeholderTextColor={colors.text.muted} style={styles.input} />
+          <TextInput value={test.unit} onChangeText={value => updateSpecTest(index, 'unit', value)} placeholder="Unit (if applicable)" placeholderTextColor={colors.text.muted} style={styles.input} />
+          <TouchableOpacity onPress={() => updateSpecTest(index, 'mandatory', !test.mandatory)} style={styles.row}>
+            <Text style={styles.muted}>Mandatory test</Text>
+            <StatusPill label={test.mandatory ? 'Required' : 'Optional'} tone={test.mandatory ? 'primary' : 'neutral'} />
+          </TouchableOpacity>
+        </View>)}
+        <TouchableOpacity onPress={() => setSpecTests(prev => [...prev, { code: '', name: '', specification: '', methodReference: '', unit: '', mandatory: true }])} style={styles.secondaryButton}>
+          <Text style={styles.secondaryText}>+ Add test</Text>
+        </TouchableOpacity>
+      </AppModal>
+
+      <AppModal
+        visible={Boolean(inspectionLot)}
+        onClose={() => setInspectionLot(null)}
+        title="Record incoming inspection"
+        subtitle={`${inspectionLot?.herbName || ''} · ${inspectionLot?.batchNo || ''} · spec ${inspectionLot?.qcSpecificationVersion || '—'}`}
+        size="lg"
+        footer={
+          <>
             <TouchableOpacity onPress={() => setInspectionLot(null)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy} onPress={submitInspection} style={styles.primaryButton}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Save results</Text>}</TouchableOpacity>
-          </View>
-        </View></View>
-      </Modal>
+            <TouchableOpacity disabled={busy} onPress={submitInspection} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Save results</Text>}</TouchableOpacity>
+          </>
+        }
+        bodyStyle={{ gap: Spacing.md }}
+      >
+        {(inspectionLot?.qcSpecificationTests || []).map(test => {
+          const value = inspection[test.code] || { result: '', outcome: 'pass' as const, evidenceRef: '' };
+          return <View key={test.code} style={styles.testCard}>
+            <Text style={styles.cardTitle}>{test.name} ({test.code}){test.mandatory === false ? ' · Optional' : ' · Mandatory'}</Text>
+            <Text style={styles.muted}>Specification: {test.specification} · Method: {test.methodReference}</Text>
+            <FormField label="Observed result"><TextInput value={value.result} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, result: next } }))} placeholder="Actual observed result" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
+            <FormField label="Lab report / evidence reference (optional)"><TextInput value={value.evidenceRef} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, evidenceRef: next } }))} placeholder="Lab report / evidence reference (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
+            <View style={styles.row}>
+            <TouchableOpacity onPress={() => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: 'pass' } }))} style={[styles.choiceButton, value.outcome === 'pass' && styles.choiceSelected]}><Text style={styles.choiceText}>Pass</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: 'fail' } }))} style={[styles.choiceButton, value.outcome === 'fail' && styles.choiceFailed]}><Text style={styles.choiceText}>Fail</Text></TouchableOpacity>
+            </View>
+          </View>;
+        })}
+      </AppModal>
 
-      <Modal visible={Boolean(dispositionLot)} transparent animationType="slide" onRequestClose={() => setDispositionLot(null)}>
-        <View style={styles.modalBackdrop}><View style={styles.modalCard}>
-          <Text style={styles.modalTitle}>{(dispositionLot?.inspectionResults || []).some(result => result.outcome === 'fail') ? 'Reject incoming lot' : 'Approve incoming lot'}</Text>
-          <Text style={styles.muted}>Independent QA review for {dispositionLot?.quarantineLotNo}. A real laboratory report reference and review remarks are required.</Text>
-          <FormField label="Laboratory test report number *"><TextInput value={reportNo} onChangeText={setReportNo} placeholder="Laboratory test report number" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
-          <FormField label="QA review remarks *"><TextInput value={remarks} onChangeText={setRemarks} placeholder="QA review remarks" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline /></FormField>
-          <View style={styles.row}>
+      <AppModal
+        visible={Boolean(dispositionLot)}
+        onClose={() => setDispositionLot(null)}
+        title={dispositionTitle}
+        subtitle={`Independent QA review for ${dispositionLot?.quarantineLotNo || 'the lot'}. A laboratory report reference and review remarks are required.`}
+        size="md"
+        footer={
+          <>
             <TouchableOpacity onPress={() => setDispositionLot(null)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy || !reportNo.trim() || !remarks.trim()} onPress={submitDisposition} style={styles.primaryButton}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Confirm disposition</Text>}</TouchableOpacity>
-          </View>
-        </View></View>
-      </Modal>
+            <TouchableOpacity disabled={busy || !reportNo.trim() || !remarks.trim()} onPress={submitDisposition} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Confirm disposition</Text>}</TouchableOpacity>
+          </>
+        }
+        bodyStyle={{ gap: Spacing.md }}
+      >
+        <FormField label="Laboratory test report number *"><TextInput value={reportNo} onChangeText={setReportNo} placeholder="Laboratory test report number" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
+        <FormField label="QA review remarks *"><TextInput value={remarks} onChangeText={setRemarks} placeholder="QA review remarks" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline /></FormField>
+      </AppModal>
     </View>
   );
 }
@@ -501,25 +517,22 @@ export default function IncomingQcScreen() {
 const createStyles = (colors: any) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.lg, gap: Spacing.sm, paddingBottom: 48 },
-  sectionHeader: { gap: 4, marginBottom: Spacing.sm },
+  sectionHeader: { gap: Spacing.xs, marginBottom: Spacing.sm },
   sectionTitle: { ...Typography.h3, color: colors.text.primary },
   card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, flexWrap: 'wrap' },
-  cardTitle: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
-  warning: { ...Typography.caption, color: colors.warning, marginTop: 8 },
-  fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: 8, marginBottom: 2 },
+  warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
+  fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: 2 },
   primaryButton: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  buttonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   secondaryButton: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, justifyContent: 'center' },
   secondaryText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: Spacing.md },
-  modalCard: { maxHeight: '92%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md },
-  modalTitle: { ...Typography.h2, color: colors.text.primary },
-  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginVertical: 6, gap: 8 },
+  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginVertical: 6, gap: Spacing.sm },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
-  choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 16, paddingVertical: 8 },
+  choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   choiceSelected: { borderColor: colors.success, backgroundColor: colors.success + '18' },
   choiceFailed: { borderColor: colors.danger, backgroundColor: colors.danger + '18' },
-  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }
+  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }
 });

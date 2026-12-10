@@ -59,6 +59,14 @@ const { buildMrSampleStockExceptionReport, REPORT_LIMIT } = require('../../servi
 router.get('/', authorize('mr:view'), async (req, res) => {
   try {
     const { search, active } = req.query;
+    // The simple query parser exposes "search[$ne]" as a literal key rather than a nested object.
+    const nestedSearch = Object.keys(req.query || {}).some(key => key.startsWith('search['));
+    if (nestedSearch || (search !== undefined && (typeof search !== 'string' || search.length > 100))) {
+      return res.status(400).json({ error: 'Medical representative search must be text of at most 100 characters', code: 'INVALID_MR_SEARCH' });
+    }
+    if (active !== undefined && (typeof active !== 'string' || !['true', 'false'].includes(active))) {
+      return res.status(400).json({ error: 'active must be true or false', code: 'INVALID_MR_ACTIVE_FILTER' });
+    }
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
@@ -189,16 +197,19 @@ router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.parti
     if (!(await verifyMrAccess(req, req.params.id, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied' });
     }
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsedUpdate = schemas.medicalRepSchema.partial().safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid medical representative update' });
+    const suppliedKeys = new Set(Object.keys(req.body || {}));
+    const updateData = Object.fromEntries(Object.entries(parsedUpdate.data).filter(([key]) => suppliedKeys.has(key)));
     const mr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!mr) return res.status(404).json({ error: 'MR not found' });
-    Object.assign(mr, parsedUpdate.data);
+    Object.assign(mr, updateData);
     await mr.save();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     // Revoke system user access if deactivated
-    if (parsedUpdate.data.isActive === false) {
+    if (updateData.isActive === false) {
       const User = require('../../models/User');
       if (mr.email) {
         await User.updateMany({ email: mr.email.toLowerCase() }, { canAccessCash: false, role: 'disabled' });
@@ -644,24 +655,27 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
 router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
   try {
     if (typeof req.params.visitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsedUpdate = schemas.mrVisitSchema.partial().safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid visit update' });
+    const suppliedKeys = new Set(Object.keys(req.body || {}));
+    const updateData = Object.fromEntries(Object.entries(parsedUpdate.data).filter(([key]) => suppliedKeys.has(key)));
     const visit = await MrVisit.findById(new mongoose.Types.ObjectId(req.params.visitId));
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
-    if (Object.prototype.hasOwnProperty.call(parsedUpdate.data, 'sampleDetails')) {
+    if (Object.prototype.hasOwnProperty.call(updateData, 'sampleDetails')) {
       const normalizeSamples = rows => (rows || []).map(row => ({
         productId: String(row.productId || ''),
         batchNo: String(row.batchNo || ''),
         qty: Number(row.qty || 0)
       })).sort((a, b) => a.productId.localeCompare(b.productId) || a.batchNo.localeCompare(b.batchNo));
-      if (JSON.stringify(normalizeSamples(visit.sampleDetails)) !== JSON.stringify(normalizeSamples(parsedUpdate.data.sampleDetails))) {
+      if (JSON.stringify(normalizeSamples(visit.sampleDetails)) !== JSON.stringify(normalizeSamples(updateData.sampleDetails))) {
         return res.status(409).json({
           error: 'Sample handovers are immutable after visit posting; record a controlled sample return or adjustment instead.',
           code: 'SAMPLE_LEDGER_ADJUSTMENT_REQUIRED'
         });
       }
     }
-    Object.assign(visit, parsedUpdate.data);
+    Object.assign(visit, updateData);
     await visit.save();
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
     if (req.io) {
@@ -1016,7 +1030,7 @@ router.get('/tour-plans/compliance', authorize('mr:view'), requireMrQueryScope('
 });
 
 // GET /api/medical-reps/tour-plans/suggest — Suggest doctors for beat/tour plan for a given day
-router.get(['/tour-plans/suggest', '/suggest'], authorize('mr:view'), requireMrQueryScope('mrId'), async (req, res) => {
+router.get('/tour-plans/suggest', authorize('mr:view'), requireMrQueryScope('mrId'), async (req, res) => {
   try {
 
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
@@ -1370,7 +1384,7 @@ router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, r
 });
 
 // POST /api/medical-reps/sample-stock/issue-to-doctor — backwards-compatible direct issuance using the same MR bag
-router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, async (req, res) => {
+router.post('/sample-stock/issue-to-doctor', authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, async (req, res) => {
   try {
 
     if (typeof req.body?.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.mrId) ||

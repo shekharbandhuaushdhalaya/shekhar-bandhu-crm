@@ -11,6 +11,7 @@ const { withTransaction } = require('../../utils/withTransaction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -30,7 +31,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     const recalls = await Recall.find(filter).sort({ createdAt: -1 }).lean();
     res.json(recalls);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -252,7 +253,7 @@ router.patch('/:id/notify-customer', authorize('manufacturing:edit'), idempotenc
     if (!updated) return res.status(409).json({ error: 'Recall changed concurrently or notification was already recorded', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 
 });
@@ -303,7 +304,7 @@ router.patch('/:id/record-invoice-recovery', authorize('manufacturing:edit'), id
     } }, { new: true, runValidators: true });
     if (!updated) return res.status(409).json({ error: 'Recall changed during invoice recovery recording; reload and retry', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
  // PATCH /api/recalls/:id/notify-dispatch — Record notification for a physical dispatch.
@@ -337,7 +338,7 @@ router.patch('/:id/notify-dispatch', authorize('manufacturing:edit'), idempotenc
     } }, { new: true, runValidators: true });
     if (!updated) return res.status(409).json({ error: 'Recall changed concurrently or notification was already recorded', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // PATCH /api/recalls/:id/reconcile-recovery — Recalculate recovery from posted Sales Returns.
@@ -390,7 +391,7 @@ router.patch('/:id/reconcile-recovery', authorize('manufacturing:edit'), idempot
     );
     if (!updated) return res.status(409).json({ error: 'Recall changed during recovery reconciliation; reload and retry', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // PATCH /api/recalls/:id/status — Update recall status
@@ -472,7 +473,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
     if (!updated) return res.status(409).json({ error: 'Recall status or evidence changed concurrently; reload before retrying', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -542,7 +543,7 @@ router.get('/:id/audit-report', authorize('manufacturing:view'), async (req, res
       affectedDispatchList: dispatches
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

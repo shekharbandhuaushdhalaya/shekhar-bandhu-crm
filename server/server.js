@@ -256,6 +256,8 @@ app.use('/api/auth/mfa', authLimiter, mfaRoutes);
 app.use('/api/system', systemRoutes);
 const workspaceSummaryRoutes = require('./routes/system/workspaceSummary');
 app.use('/api/workspace', authenticateJWT, workspaceSummaryRoutes);
+const reminderDeliveryRoutes = require('./routes/system/reminderDeliveries');
+app.use('/api/workspace/reminder-deliveries', authenticateJWT, reminderDeliveryRoutes);
 app.use('/api/system/idempotency-reconciliation', authenticateJWT, idempotencyReconciliationRoutes);
 
 app.use('/api/contacts', authenticateJWT, contactRoutes);
@@ -304,8 +306,6 @@ app.use('/api/rbac', authenticateJWT, rbacRoutes);
 app.use('/api/medical-reps', authenticateJWT, medicalRepRoutes);
 app.use('/api/mr-governance', authenticateJWT, mrGovernanceRoutes);
 app.use('/api/mr-field', authenticateJWT, mrFieldIntelligenceRoutes);
-app.use('/api/mr-sample-stock', authenticateJWT, medicalRepRoutes);
-app.use('/api/mr-tour-plans', authenticateJWT, medicalRepRoutes);
 app.use('/api/campaigns', authenticateJWT, campaignRoutes);
 app.use('/api/social', (req, res, next) => {
   if (req.path === '/callback') {

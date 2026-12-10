@@ -3,19 +3,19 @@ const request = require('supertest');
 
 jest.mock('../middleware/authorize', () => ({
   authorize: () => (req, res, next) => {
-    req.user = { id: '507f1f77bcf86cd799439011', role: 'analyst' };
+    req.user = { id: '507f1f77bcf86cd799439011', role: 'analyst', firmId: 'firm-1' };
     next();
-  }
+  },
+  getRolePermissions: jest.fn()
 }));
 jest.mock('../models/Invoice', () => ({ find: jest.fn() }));
 jest.mock('../models/InventoryEntry', () => ({ aggregate: jest.fn() }));
 jest.mock('../models/Customer', () => ({ aggregate: jest.fn() }));
 jest.mock('../models/InventorySnapshot', () => ({}));
-jest.mock('../models/RolePermission', () => ({ findOne: jest.fn() }));
 jest.mock('@google/generative-ai', () => ({ GoogleGenerativeAI: jest.fn() }));
 
 const Invoice = require('../models/Invoice');
-const RolePermission = require('../models/RolePermission');
+const { getRolePermissions } = require('../middleware/authorize');
 const router = require('../routes/analytics/analytics');
 
 describe('AI analytics query governance', () => {
@@ -28,9 +28,7 @@ describe('AI analytics query governance', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    RolePermission.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ permissions: ['report:view'] })
-    });
+    getRolePermissions.mockResolvedValue(['report:view']);
   });
 
   test('returns finalized sales by month without combining currencies', async () => {
@@ -69,9 +67,7 @@ describe('AI analytics query governance', () => {
   });
 
   test('requires financial reporting permission before reading invoices', async () => {
-    RolePermission.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ permissions: ['product:view'] })
-    });
+    getRolePermissions.mockResolvedValue(['product:view']);
 
     const response = await request(app).get('/api/analytics/query?q=sales');
 

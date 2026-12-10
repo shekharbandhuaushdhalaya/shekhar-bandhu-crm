@@ -4,6 +4,7 @@ const Lead = require('../../models/Lead');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const LEAD_STAGES = ['lead', 'qualification', 'proposal', 'negotiation', 'won', 'lost'];
@@ -72,7 +73,7 @@ router.get('/', authorize('contact:view'), async (req, res) => {
 
     res.json(leads);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

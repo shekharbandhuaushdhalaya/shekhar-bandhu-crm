@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -15,7 +16,7 @@ import { api, Doctor, MedicalRepresentative } from '../utils/api';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
-import { LightColors, Spacing, Radius, Shadows, Typography } from '../constants/theme';
+import { LightColors, Spacing, Radius, Typography } from '../constants/theme';
 import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import { WorkspaceTabs } from '../components/WorkspacePrimitives';
@@ -477,7 +478,7 @@ export default function DoctorsScreen() {
                           ) : null}
                         </View>
 
-                        <View style={{ flexDirection: 'row', gap: 4 }}>
+                        <View style={{ flexDirection: 'row', gap: Spacing.xs }}>
                           {perm.can('mr:edit') && (
                             <TouchableOpacity style={styles.iconBtn} onPress={() => handleOpenEditModal(doc)}>
                               <Ionicons name="pencil-outline" size={15} color={colors.primary} />
@@ -526,18 +527,18 @@ export default function DoctorsScreen() {
                         ) : null}
                         <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                           <TouchableOpacity
-                            style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                            style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
                             onPress={async () => {
                               try {
                                 const roi = await api.getDoctorSampleROI(doc._id);
-                                showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ₹${roi.totalRxRevenue.toLocaleString()} | Sample Cost: ₹${roi.totalSampleCost.toLocaleString()})`, 'info');
+                                showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ₹${formatNumber(roi.totalRxRevenue)} | Sample Cost: ₹${formatNumber(roi.totalSampleCost)})`, 'info');
                               } catch (err: any) {
                                 showToast(err.message || 'Failed to fetch ROI metrics', 'error');
                               }
                             }}
                           >
                             <Ionicons name="trending-up-outline" size={13} color={colors.primary} />
-                            <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Sample ROI</Text>
+                            <Text style={{ ...Typography.caption, color: colors.primary }}>Sample ROI</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -594,7 +595,7 @@ export default function DoctorsScreen() {
             <Text style={styles.sectionTitle}>Upcoming Birthdays & Anniversaries</Text>
             {tabErrors.events ? <WorkspaceError message={tabErrors.events} onRetry={loadEvents} /> : null}
             {!tabErrors.events && eventsList.length === 0 ? (
-              <Text style={{ marginTop: 8, color: colors.text.muted }}>No upcoming events recorded for doctors.</Text>
+              <Text style={{ marginTop: Spacing.sm, color: colors.text.muted }}>No upcoming events recorded for doctors.</Text>
             ) : (
               eventsList.map((evt, idx) => (
                 <View key={idx} style={styles.eventRow}>
@@ -605,8 +606,8 @@ export default function DoctorsScreen() {
                     <Text style={styles.doctorName}>{evt.doctorName}</Text>
                     <Text style={styles.specText}>{evt.clinic || 'Clinic'} | {evt.eventType}</Text>
                   </View>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>
-                    {new Date(evt.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
+                    {formatDate(evt.date, 'shortDay')}
                   </Text>
                 </View>
               ))
@@ -626,8 +627,8 @@ export default function DoctorsScreen() {
               const step = request.approvalChain?.[request.currentApprovalIndex];
               const doctor = request.doctorId || {};
               return (
-                <View key={request._id} style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: 8 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <View key={request._id} style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.sm }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm }}>
                     <Text style={styles.doctorName}>{doctor.name || request.doctorSnapshot?.name || 'Doctor nomination'}</Text>
                     <StatusPill tone={request.isOverdue ? 'danger' : 'warning'} label={request.isOverdue ? 'SLA overdue' : 'Pending'} />
                   </View>
@@ -635,18 +636,18 @@ export default function DoctorsScreen() {
                   <Text style={styles.specText}>Request {request.requestNo} · MR {request.mrId?.name || 'Unknown'} · Current approver: {step?.roleTitle || 'Administrator'}</Text>
                   {request.duplicateCheckStatus === 'possible_match' ? (
                     <View style={{ padding: 10, borderRadius: Radius.sm, backgroundColor: colors.warning + '12' }}>
-                      <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '700' }}>Possible duplicate: {request.duplicateCandidates?.length || 0} matching record(s). Resolve before approval.</Text>
+                      <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>Possible duplicate: {request.duplicateCandidates?.length || 0} matching record(s). Resolve before approval.</Text>
                       {(request.duplicateCandidates || []).map((candidate: any) => <Text key={candidate._id} style={styles.specText}>{candidate.name} · {candidate.clinicName || 'Clinic unknown'} · {candidate.phone || 'No phone'}</Text>)}
                     </View>
                   ) : null}
                   <TextInput value={approvalComments[request._id] || ''} onChangeText={value => setApprovalComments(prev => ({ ...prev, [request._id]: value }))} placeholder="Approval / return / duplicate review comments" placeholderTextColor={colors.text.muted} />
                   {request.duplicateCheckStatus === 'possible_match' ? (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
                       <WorkspaceButton label="Confirmed distinct" icon="checkmark-circle-outline" onPress={() => handleDuplicateReview(request._id, 'distinct')} />
                       <WorkspaceButton label="Confirmed duplicate" icon="alert-circle-outline" variant="secondary" onPress={() => handleDuplicateReview(request._id, 'duplicate')} />
                     </View>
                   ) : (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
                       <WorkspaceButton label="Approve" icon="checkmark-circle-outline" onPress={() => handleApprovalDecision(request._id, 'approve')} />
                       <WorkspaceButton label="Return for correction" icon="return-up-back-outline" variant="secondary" onPress={() => handleApprovalDecision(request._id, 'return')} />
                       <WorkspaceButton label="Reject" icon="close-circle-outline" variant="secondary" onPress={() => handleApprovalDecision(request._id, 'reject')} />
@@ -731,7 +732,7 @@ export default function DoctorsScreen() {
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Tier Category</Text>
-                  <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
+                  <View style={{ flexDirection: 'row', gap: 6, marginTop: Spacing.xs }}>
                     {(['A', 'B', 'C'] as const).map(cat => (
                       <TouchableOpacity
                         key={cat}
@@ -799,7 +800,7 @@ export default function DoctorsScreen() {
                 {isOrgAdmin && (
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 6, marginTop: 4 }}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 6, marginTop: Spacing.xs }}>
                     <TouchableOpacity
                       style={[styles.mrChip, !doctorForm.assignedMrId && styles.mrChipActive]}
                       onPress={() => setDoctorForm({ ...doctorForm, assignedMrId: '' })}
@@ -869,7 +870,7 @@ export default function DoctorsScreen() {
               <View style={styles.formGroup}>
                 <FormField label="Notes & Special Instructions">
                   <TextInput
-                    style={{ height: 60, textAlignVertical: 'top', paddingTop: 8 }}                  placeholder="Notes..."
+                    style={{ height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }}                  placeholder="Notes..."
                     placeholderTextColor={colors.text.muted}
                     multiline
                     value={doctorForm.notes}
@@ -898,7 +899,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  screenTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  screenTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   screenSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   primaryBtn: {
     flexDirection: 'row',
@@ -906,10 +907,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: 6,
     backgroundColor: colors.primary,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
   },
-  primaryBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  primaryBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   controlsBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -950,7 +951,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
   chipTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   centerLoading: {
     flex: 1,
@@ -963,8 +964,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.xl,
   },
-  emptyTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginTop: 10 },
-  emptySub: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: 4, maxWidth: 320 },
+  emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: 10 },
+  emptySub: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xs, maxWidth: 320 },
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -988,33 +989,33 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarCircle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: Radius.xl,
     backgroundColor: colors.primary + '15',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { ...Typography.h3, fontWeight: '800', color: colors.primary },
-  doctorName: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  avatarText: { ...Typography.h3, fontWeight: '600', color: colors.primary },
+  doctorName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   catBadge: {
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 4,
+    borderRadius: Radius.xs,
   },
-  catBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  catBadgeText: { ...Typography.eyebrow },
   specText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   iconBtn: {
     width: 28,
     height: 28,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
   },
   cardDetails: {
-    gap: 4,
+    gap: Spacing.xs,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    paddingTop: 8,
+    paddingTop: Spacing.sm,
   },
   detailRow: {
     flexDirection: 'row',
@@ -1031,7 +1032,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     marginTop: Spacing.md,
   },
-  loadMoreText: { ...Typography.bodySm, fontWeight: '700', color: colors.primary },
+  loadMoreText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
   sectionCard: {
     backgroundColor: 'transparent',
     borderRadius: Radius.md,
@@ -1039,40 +1040,40 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: Spacing.md,
     gap: Spacing.md,
   },
-  sectionTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
+  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   sectionSub: { ...Typography.bodySm, color: colors.text.muted },
   matrixRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  complianceText: { ...Typography.caption, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
+  complianceText: { ...Typography.caption, color: colors.text.primary, marginBottom: Spacing.xs },
   progressBarTrack: {
     width: '100%',
     height: 6,
-    borderRadius: 3,
+    borderRadius: Radius.xs,
     backgroundColor: colors.border,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: Radius.xs,
   },
   eventRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   eventBadge: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: Radius.xl,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1083,7 +1084,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  label: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
+  label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
   catSelectBtn: {
     flex: 1,
     height: 34,
@@ -1098,7 +1099,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.primary + '15',
     borderColor: colors.primary,
   },
-  catSelectText: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
+  catSelectText: { ...Typography.caption, color: colors.text.muted },
   catSelectTextActive: {
     color: colors.primary,
   },
@@ -1114,9 +1115,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.primary + '15',
     borderColor: colors.primary,
   },
-  mrChipText: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  mrChipText: { ...Typography.caption, color: colors.text.muted },
   mrChipTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 });

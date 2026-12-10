@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
+const { tradeCategoryForPartySubType } = require('../utils/partyTaxonomy');
 
 const customerSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
@@ -42,6 +43,7 @@ const customerSchema = new mongoose.Schema({
   customerLifecycleStatus: { type: String, enum: ['lead', 'prospect', 'active', 'dormant', 'blocked'], default: 'active' },
   creditRiskStatus: { type: String, enum: ['not_assessed', 'low', 'medium', 'high', 'on_hold'], default: 'not_assessed' },
   tradeCategory: {
+    // Derived from partySubType on every validate; the enum keeps legacy values readable.
     type: String,
     enum: ['super_stockist', 'distributor', 'wholesaler', 'retailer', 'hospital', 'clinic', 'institution', 'pharmacy', 'direct', 'other'],
     default: 'distributor'
@@ -57,6 +59,11 @@ const customerSchema = new mongoose.Schema({
 
 customerSchema.index({ name: 'text', company: 'text', email: 'text', contactPerson: 'text', gstin: 'text' });
 customerSchema.index({ createdAt: -1 });
+customerSchema.index({ firmId: 1, customerSegment: 1, customerType: 1, createdAt: -1 });
+
+customerSchema.pre('validate', function deriveTradeCategory() {
+  this.tradeCategory = tradeCategoryForPartySubType(this.partySubType);
+});
 
 customerSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Customer', customerSchema);

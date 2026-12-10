@@ -25,6 +25,7 @@ const { z } = require('zod');
 const { logAction } = require('../../utils/auditLogger');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, cb) => cb(null, ALLOWED_IMAGE_MIME_TYPES.includes(file.mimetype)) });
@@ -80,7 +81,7 @@ router.get('/', authorize('product:view'), async (req, res) => {
 
     res.json(products);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -300,7 +301,7 @@ router.delete('/:id', authorize('product:delete'), idempotency, async (req, res)
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -319,7 +320,7 @@ router.post('/:id/image', authorize('product:edit'), upload.single('image'), asy
     );
     res.json(updatedProduct);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -344,7 +345,7 @@ router.post('/:id/image/append', authorize('product:edit'), upload.single('image
     }
     res.json(product);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -364,7 +365,7 @@ router.post('/:id/image/delete', authorize('product:edit'), idempotency, async (
 
     res.json(product);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -432,7 +433,7 @@ router.post('/:id/generate-spc', authorize('product:edit'), idempotency, async (
     await product.save();
     res.json(product);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

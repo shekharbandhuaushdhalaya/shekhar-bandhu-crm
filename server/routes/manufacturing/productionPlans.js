@@ -12,6 +12,7 @@ const { calculateFormulationOutput, calculateBatchIngredientRequirement } = requ
 const { getPlannedBatchIngredientRequirements, sortStockLotsFEFO } = require('../../services/productionPlanReservationService');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -56,7 +57,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

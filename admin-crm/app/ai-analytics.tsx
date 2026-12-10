@@ -172,7 +172,7 @@ export default function AiAnalyticsPage() {
 
       {canViewForecastBacktest ? (
         <View style={{ marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, backgroundColor: colors.bg.card }}>
-          <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>Demand forecast backtest</Text>
+          <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Demand forecast backtest</Text>
           <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 3 }}>Three rolling, held-out completed months; historical forecasts are compared with actual sales in boxes.</Text>
           {forecastBacktestLoading ? (
             <ActivityIndicator style={{ marginTop: Spacing.sm, alignSelf: 'flex-start' }} color={colors.primary} />
@@ -180,10 +180,10 @@ export default function AiAnalyticsPage() {
             <Text style={{ ...Typography.caption, color: colors.warning, marginTop: Spacing.sm }}>{forecastBacktestError}</Text>
           ) : forecastBacktest?.metrics ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm }}>
-              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MAE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
-              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>WAPE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
-              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MAPE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
-              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Samples</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
+              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MAE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
+              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>WAPE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
+              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MAPE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
+              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Samples</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
             </View>
           ) : (
             <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm }}>No eligible historical product-months are available yet.</Text>
@@ -194,7 +194,7 @@ export default function AiAnalyticsPage() {
 
       {/* Suggested Quick Prompt Chips */}
       <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, marginBottom: Spacing.xs }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm }}>
           {SUGGESTED_PROMPTS.map((sp, idx) => (
             <TouchableOpacity key={idx} style={styles.promptChip} onPress={() => handleAsk(sp)} disabled={loading}>
               <Text style={styles.promptChipText}>{sp}</Text>
@@ -204,7 +204,7 @@ export default function AiAnalyticsPage() {
       </View>
 
       {/* Conversational Message Feed */}
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: Spacing.lg, gap: 16 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md }}>
         {messages.map((msg, idx) => (
           <View
             key={idx}
@@ -213,18 +213,18 @@ export default function AiAnalyticsPage() {
               msg.sender === 'user' ? styles.userBubble : styles.aiBubble
             ]}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.xs }}>
               <Ionicons
                 name={msg.sender === 'user' ? 'person-circle-outline' : 'sparkles'}
                 size={16}
-                color={msg.sender === 'user' ? '#fff' : colors.primary}
+                color={msg.sender === 'user' ? colors.onPrimary : colors.primary}
               />
-              <Text style={[styles.msgSender, { color: msg.sender === 'user' ? '#fff' : colors.primary }]}>
+              <Text style={[styles.msgSender, { color: msg.sender === 'user' ? colors.onPrimary : colors.primary }]}>
                 {msg.sender === 'user' ? 'You' : 'Shekhar Bandhu Business AI'}
               </Text>
             </View>
 
-            <Text style={[styles.msgText, { color: msg.sender === 'user' ? '#fff' : colors.text.primary }]}>
+            <Text style={[styles.msgText, { color: msg.sender === 'user' ? colors.onPrimary : colors.text.primary }]}>
               {msg.text}
             </Text>
 
@@ -268,9 +268,9 @@ export default function AiAnalyticsPage() {
           disabled={loading || !prompt.trim()}
         >
           {loading ? (
-            <ActivityIndicator size="small" color="#fff" />
+            <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
-            <Ionicons name="send" size={18} color="#fff" />
+            <Ionicons name="send" size={18} color={colors.onPrimary} />
           )}
         </TouchableOpacity>
       </View>
@@ -290,38 +290,38 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center'
   },
-  aiIconBadge: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  aiIconBadge: { width: 40, height: 40, borderRadius: Radius.xl, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   headerSubtitle: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm, backgroundColor: colors.primary + '12', borderWidth: 1, borderColor: colors.primary + '30' },
-  keyConfigBtnText: { ...Typography.bodySm, fontWeight: '700', color: colors.primary },
+  keyConfigBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
 
   keyCard: { margin: Spacing.lg, padding: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
-  keyCardTitle: { ...Typography.body, fontWeight: '800', color: colors.text.primary },
+  keyCardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   keyCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   keyInput: { ...Typography.bodySm, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
-  keySaveBtn: { paddingHorizontal: 16, minHeight: 44, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
-  keySaveBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  keySaveBtn: { paddingHorizontal: Spacing.md, minHeight: 44, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
+  keySaveBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
-  metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  metricDictionaryToggleText: { ...Typography.caption, color: colors.primary, fontWeight: '700' },
-  metricDictionaryCard: { marginTop: 8, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: 10 },
-  metricDictionaryVersion: { ...Typography.caption, color: colors.text.muted, fontWeight: '700' },
-  metricDefinition: { paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border, gap: 4 },
-  metricDefinitionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' },
+  metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, paddingHorizontal: 12, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  metricDictionaryToggleText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
+  metricDictionaryCard: { marginTop: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: 10 },
+  metricDictionaryVersion: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
+  metricDefinition: { paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, gap: Spacing.xs },
+  metricDefinitionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   metricDefinitionText: { ...Typography.caption, color: colors.text.secondary },
   metricDefinitionNote: { ...Typography.caption, color: colors.text.muted },
-  promptChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
+  promptChip: { paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   promptChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
   msgBubble: { maxWidth: '85%', padding: Spacing.md, borderRadius: Radius.lg },
   userBubble: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomRightRadius: 2 },
   aiBubble: { alignSelf: 'flex-start', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderBottomLeftRadius: 2 },
-  msgSender: { ...Typography.caption, fontWeight: '800' },
+  msgSender: { ...Typography.caption },
   msgText: { ...Typography.bodySm },
   
-  dataContainer: { marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border + '60' },
-  dataTitle: { ...Typography.caption, fontWeight: '800', color: colors.primary, marginBottom: 4 },
+  dataContainer: { marginTop: 10, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border + '60' },
+  dataTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.xs },
   dataRow: { paddingVertical: 2 },
   dataRowText: { ...Typography.caption, color: colors.text.muted },
 

@@ -1,15 +1,16 @@
+import { formatDate, formatNumber } from '../utils/format';
+import { AppModal } from '../components/AppModal';
 import { ListToolbar } from '../components/ListToolbar';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { DataTable, Column } from '../components/DataTable';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
-import { WorkspaceButton } from '../components/WorkspaceButton';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, Modal, DeviceEventEmitter, Platform, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
+import { View, ScrollView, StyleSheet, ActivityIndicator, DeviceEventEmitter, Platform, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone } from '../constants/theme';
@@ -18,6 +19,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { FormField } from '../components/FormField';
+import { InlineAlert } from '../components/InlineAlert'
 
 export default function OrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -222,7 +224,6 @@ export default function OrdersScreen() {
     );
   });
 
-
   const columns: Column<Order>[] = [
     {
       key: 'orderId',
@@ -231,7 +232,7 @@ export default function OrdersScreen() {
       render: (o) => (
         <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center' }}>
           <Text style={styles.orderIdText} numberOfLines={1}>#{o._id.slice(-6)}</Text>
-          <Text style={styles.orderDate}>{new Date(o.createdAt).toLocaleDateString('en-IN')}</Text>
+          <Text style={styles.orderDate}>{formatDate(o.createdAt)}</Text>
         </View>
       )
     },
@@ -264,7 +265,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center' }}>
-          <Text style={[styles.primaryText, { color: colors.success, fontWeight: '800' }]}>₹{(o.totalAmount || 0).toLocaleString('en-IN')}</Text>
+          <Text style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]}>₹{formatNumber((o.totalAmount || 0))}</Text>
         </View>
       )
     },
@@ -337,7 +338,7 @@ export default function OrdersScreen() {
               <select
                 value={activeTab}
                 onChange={(e: any) => setActiveTab(e.target.value)}
-                style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: 6, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', minHeight: 38, height: 38, cursor: 'pointer' }}
+                style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', minHeight: 38, height: 38, cursor: 'pointer' }}
               >
                 <option value="all">All Statuses ({orders.length})</option>
                 <option value="pending">Pending ({orders.filter(o => o.status === 'pending').length})</option>
@@ -360,7 +361,7 @@ export default function OrdersScreen() {
                   style={{
                     backgroundColor: colors.bg.secondary,
                     borderColor: colors.border,
-                    borderRadius: 6,
+                    borderRadius: Radius.sm,
                     height: 38,
                     paddingHorizontal: 10,
                   }}
@@ -371,13 +372,8 @@ export default function OrdersScreen() {
         )}
       />
 
-      <View style={{ flex: 1, padding: Spacing.lg, paddingBottom: 40 }}>
-        {loadError ? (
-          <View style={{ padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-            <WorkspaceButton label="Retry" onPress={load} variant="ghost" style={{ minHeight: 40, paddingHorizontal: 0 }} />
-          </View>
-        ) : null}
+      <View style={{ flex: 1, padding: Spacing.lg, paddingBottom: Spacing.xl }}>
+        {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
         <DataTable
           data={filteredOrders || []}
           columns={columns}
@@ -416,285 +412,253 @@ export default function OrdersScreen() {
 
       {/* Order Detail Modal Drawer */}
       {selectedOrder && (
-        <Modal
+        <AppModal
           visible={selectedOrder !== null}
-          animationType="slide"
-          transparent={true}
-          onRequestClose={() => setSelectedOrder(null)}
+          onClose={() => setSelectedOrder(null)}
+          title={`Order details #${selectedOrder._id}`}
+          subtitle={`Placed on ${formatDate(selectedOrder.createdAt, 'dateTime')}`}
+          size="md"
         >
-          <View style={[styles.modalOverlay, !isDesktop && styles.modalOverlayMobile]}>
-            <View style={[styles.modalContent, { maxWidth: 650 }, !isDesktop && styles.modalContentMobile]}>
-              <View style={styles.modalHeader}>
+          <View style={{ gap: 12 }}>
+              {/* Status Bar */}
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
                 <View>
-                  <Text style={styles.modalTitle}>Order Details: #{selectedOrder._id}</Text>
-                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                    Placed on {new Date(selectedOrder.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
-                  </Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Order status</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 }}>
+                    <Ionicons name="business-outline" size={13} color={colors.primary} />
+                    <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>
+                      Routed to: {(selectedOrder as any).paymentMethod === 'COD' ? 'Courier COD Clearing' : 'Razorpay Online Clearing'}
+                    </Text>
+                  </View>
                 </View>
-                <TouchableOpacity onPress={() => setSelectedOrder(null)}>
-                  <Ionicons name="close" size={22} color={colors.text.primary} />
-                </TouchableOpacity>
+                <StatusPill  label={<>
+                    {selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1)}
+                  </>} status={selectedOrder.status} />
               </View>
 
-              <ScrollView style={{ padding: Spacing.lg }} contentContainerStyle={{ gap: 12 }}>
-                {/* Status Bar */}
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
-                  <View>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary }}>Order status</Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 }}>
-                      <Ionicons name="business-outline" size={13} color={colors.primary} />
-                      <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '700' }}>
-                        Routed to: {(selectedOrder as any).paymentMethod === 'COD' ? 'Courier COD Clearing' : 'Razorpay Online Clearing'}
-                      </Text>
-                    </View>
-                  </View>
-                  <StatusPill  label={<>
-                      {selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1)}
-                    </>} status={selectedOrder.status} />
+              {/* Customer Details Card */}
+              <View style={styles.customerBox}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <Text style={styles.boxTitle}>Customer Contact Details</Text>
+                  <TouchableOpacity style={styles.editBtn} onPress={() => { handleOpenEdit(selectedOrder); }}>
+                    <Ionicons name="pencil-outline" size={13} color={colors.primary} />
+                    <Text style={styles.editBtnText}>Edit</Text>
+                  </TouchableOpacity>
                 </View>
+                <Text style={styles.customerName}>{selectedOrder.name}</Text>
+                <Text style={styles.customerContact}>Phone: {selectedOrder.phone}  |  Email: {selectedOrder.email}</Text>
+                <Text style={styles.customerAddress}>Address: {selectedOrder.shippingAddress}</Text>
+              </View>
 
-                {/* Customer Details Card */}
-                <View style={styles.customerBox}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <Text style={styles.boxTitle}>Customer Contact Details</Text>
-                    <TouchableOpacity style={styles.editBtn} onPress={() => { handleOpenEdit(selectedOrder); }}>
-                      <Ionicons name="pencil-outline" size={13} color={colors.primary} />
-                      <Text style={styles.editBtnText}>Edit</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <Text style={styles.customerName}>{selectedOrder.name}</Text>
-                  <Text style={styles.customerContact}>Phone: {selectedOrder.phone}  |  Email: {selectedOrder.email}</Text>
-                  <Text style={styles.customerAddress}>Address: {selectedOrder.shippingAddress}</Text>
+              {/* Logistics & Tracking */}
+              {((selectedOrder as any).courierName || (selectedOrder as any).trackingId || (selectedOrder as any).adminNotes) ? (
+                <View style={styles.courierBox}>
+                  <Text style={styles.boxTitle}>Courier &amp; Delivery Tracking Details</Text>
+                  {(selectedOrder as any).courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={{ fontWeight: '600' }}>{(selectedOrder as any).courierName}</Text></Text> : null}
+                  {(selectedOrder as any).trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={{ fontWeight: '600', fontFamily: 'monospace' }}>{(selectedOrder as any).trackingId}</Text></Text> : null}
+                  {(selectedOrder as any).courierLink ? <Text style={[styles.courierInfoText, { color: colors.primary }]} numberOfLines={1}>Link: {(selectedOrder as any).courierLink}</Text> : null}
+                  {(selectedOrder as any).adminNotes ? <Text style={[styles.courierInfoText, { fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs }]}>Notes: {(selectedOrder as any).adminNotes}</Text> : null}
                 </View>
+              ) : null}
 
-                {/* Logistics & Tracking */}
-                {((selectedOrder as any).courierName || (selectedOrder as any).trackingId || (selectedOrder as any).adminNotes) ? (
-                  <View style={styles.courierBox}>
-                    <Text style={styles.boxTitle}>Courier &amp; Delivery Tracking Details</Text>
-                    {(selectedOrder as any).courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={{ fontWeight: '700' }}>{(selectedOrder as any).courierName}</Text></Text> : null}
-                    {(selectedOrder as any).trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={{ fontWeight: '700', fontFamily: 'monospace' }}>{(selectedOrder as any).trackingId}</Text></Text> : null}
-                    {(selectedOrder as any).courierLink ? <Text style={[styles.courierInfoText, { color: colors.primary }]} numberOfLines={1}>Link: {(selectedOrder as any).courierLink}</Text> : null}
-                    {(selectedOrder as any).adminNotes ? <Text style={[styles.courierInfoText, { fontStyle: 'italic', color: colors.text.secondary, marginTop: 4 }]}>Notes: {(selectedOrder as any).adminNotes}</Text> : null}
+              {/* Items Breakdown */}
+              <View style={styles.itemsBox}>
+                <Text style={styles.boxTitle}>Ordered Items Breakdown</Text>
+                {selectedOrder.items.map((item, index) => (
+                  <View key={index} style={styles.itemRow}>
+                    <Text style={styles.itemNameText}>• {item.name} ({item.size})</Text>
+                    <Text style={styles.itemQtyPriceText}>x{item.qty}  @  ₹{item.price}</Text>
                   </View>
-                ) : null}
+                ))}
+                <View style={styles.totalRow}>
+                  <Text style={styles.totalLabel}>Total Payment Amount:</Text>
+                  <Text style={styles.totalValue}>₹{formatNumber((selectedOrder.totalAmount || 0))}</Text>
+                </View>
+              </View>
 
-                {/* Items Breakdown */}
-                <View style={styles.itemsBox}>
-                  <Text style={styles.boxTitle}>Ordered Items Breakdown</Text>
-                  {selectedOrder.items.map((item, index) => (
-                    <View key={index} style={styles.itemRow}>
-                      <Text style={styles.itemNameText}>• {item.name} ({item.size})</Text>
-                      <Text style={styles.itemQtyPriceText}>x{item.qty}  @  ₹{item.price}</Text>
-                    </View>
-                  ))}
-                  <View style={styles.totalRow}>
-                    <Text style={styles.totalLabel}>Total Payment Amount:</Text>
-                    <Text style={styles.totalValue}>₹{(selectedOrder.totalAmount || 0).toLocaleString('en-IN')}</Text>
+              {/* Quick Process Actions */}
+              <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: 6 }}>
+                {selectedOrder.hasChallan ? (
+                  <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
+                    <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
+                    <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Challan Created ({selectedOrder.challanNo})</Text>
                   </View>
-                </View>
+                ) : (
+                  <TouchableOpacity
+                    style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
+                    onPress={() => handleCreateChallan(selectedOrder)}
+                  >
+                    <Ionicons name="document-attach-outline" size={14} color={colors.onPrimary} />
+                    <Text style={styles.primaryActionBtnText}>Create Challan</Text>
+                  </TouchableOpacity>
+                )}
 
-                {/* Quick Process Actions */}
-                <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
-                  {selectedOrder.hasChallan ? (
-                    <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-                      <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
-                      <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Challan Created ({selectedOrder.challanNo})</Text>
-                    </View>
-                  ) : (
-                    <TouchableOpacity
-                      style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
-                      onPress={() => handleCreateChallan(selectedOrder)}
-                    >
-                      <Ionicons name="document-attach-outline" size={14} color="#fff" />
-                      <Text style={styles.primaryActionBtnText}>Create Challan</Text>
-                    </TouchableOpacity>
-                  )}
+                {selectedOrder.hasInvoice ? (
+                  <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
+                    <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
+                    <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Invoice Created ({selectedOrder.invoiceNo})</Text>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
+                    onPress={() => { setSelectedOrder(null); router.push('/sales-workspace?tab=challans'); }}
+                  >
+                    <Ionicons name="document-text-outline" size={14} color={colors.onPrimary} />
+                    <Text style={styles.primaryActionBtnText}>{selectedOrder.hasChallan ? 'Create Invoice from Challan' : 'Invoice follows Challan'}</Text>
+                  </TouchableOpacity>
+                )}
 
-                  {selectedOrder.hasInvoice ? (
-                    <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-                      <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
-                      <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Invoice Created ({selectedOrder.invoiceNo})</Text>
-                    </View>
-                  ) : (
-                    <TouchableOpacity
-                      style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
-                      onPress={() => { setSelectedOrder(null); router.push('/sales-workspace?tab=challans'); }}
-                    >
-                      <Ionicons name="document-text-outline" size={14} color="#fff" />
-                      <Text style={styles.primaryActionBtnText}>{selectedOrder.hasChallan ? 'Create Invoice from Challan' : 'Invoice follows Challan'}</Text>
-                    </TouchableOpacity>
-                  )}
-
-                  {selectedOrder.status === 'pending' && (
-                    <TouchableOpacity
-                      style={[styles.primaryActionBtn, { backgroundColor: colors.warning, flex: 1 }]}
-                      onPress={() => handleUpdateStatus(selectedOrder._id, 'processing')}
-                    >
-                      <Ionicons name="cog-outline" size={14} color="#fff" />
-                      <Text style={styles.primaryActionBtnText}>Start Processing</Text>
-                    </TouchableOpacity>
-                  )}
-                  {selectedOrder.status === 'processing' && (
-                    <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}> 
-                      <Ionicons name="airplane-outline" size={14} color={colors.text.muted} />
-                      <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Shipment status is controlled by Dispatch</Text>
-                    </View>
-                  )}
-                  {selectedOrder.status === 'shipped' && (
-                    <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}> 
-                      <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.text.muted} />
-                      <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Delivery status is controlled by Dispatch</Text>
-                    </View>
-                  )}
-                </View>
-              </ScrollView>
-            </View>
+                {selectedOrder.status === 'pending' && (
+                  <TouchableOpacity
+                    style={[styles.primaryActionBtn, { backgroundColor: colors.warning, flex: 1 }]}
+                    onPress={() => handleUpdateStatus(selectedOrder._id, 'processing')}
+                  >
+                    <Ionicons name="cog-outline" size={14} color={colors.onPrimary} />
+                    <Text style={styles.primaryActionBtnText}>Start Processing</Text>
+                  </TouchableOpacity>
+                )}
+                {selectedOrder.status === 'processing' && (
+                  <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}> 
+                    <Ionicons name="airplane-outline" size={14} color={colors.text.muted} />
+                    <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Shipment status is controlled by Dispatch</Text>
+                  </View>
+                )}
+                {selectedOrder.status === 'shipped' && (
+                  <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}> 
+                    <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.text.muted} />
+                    <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Delivery status is controlled by Dispatch</Text>
+                  </View>
+                )}
+              </View>
           </View>
-        </Modal>
+        </AppModal>
       )}
 
       {/* Edit Details Modal */}
-      <Modal
+      <AppModal
         visible={editingOrder !== null}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setEditingOrder(null)}
+        onClose={() => setEditingOrder(null)}
+        title="Update order details"
+        size="md"
+        footer={<>    <TouchableOpacity
+      style={[styles.modalBtn, styles.cancelBtn]}
+      onPress={() => setEditingOrder(null)}
+    >
+      <Text style={styles.cancelBtnText}>Cancel</Text>
+    </TouchableOpacity>
+    <TouchableOpacity
+      style={[styles.modalBtn, styles.saveBtn]}
+      onPress={handleSaveEdit}
+      disabled={savingEdit}
+    >
+      {savingEdit ? (
+        <ActivityIndicator size="small" color={colors.onPrimary} />
+      ) : (
+        <Text style={styles.saveBtnText}>Save Changes</Text>
+      )}
+    </TouchableOpacity></>}
       >
-        <View style={[styles.modalOverlay, !isDesktop && styles.modalOverlayMobile]}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={[styles.modalContent, !isDesktop && styles.modalContentMobile]}
-          >
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Update Order Details</Text>
-              <TouchableOpacity onPress={() => setEditingOrder(null)}>
-                <Ionicons name="close" size={20} color={colors.text.primary} />
-              </TouchableOpacity>
+        <View>
+            <Text style={styles.sectionHeaderTitle}>Customer Contact Info</Text>
+
+            <View style={styles.formGroup}>
+              <FormField label="Customer Name">
+                <TextInput
+                  value={editName}
+                  onChangeText={setEditName}
+                  placeholder="Customer Name"
+                  placeholderTextColor={colors.text.muted}
+                />
+              </FormField>
             </View>
 
-            <ScrollView contentContainerStyle={styles.modalBody}>
-              <Text style={styles.sectionHeaderTitle}>Customer Contact Info</Text>
-
-              <View style={styles.formGroup}>
-                <FormField label="Customer Name">
-                  <TextInput
-                    value={editName}
-                    onChangeText={setEditName}
-                    placeholder="Customer Name"
-                    placeholderTextColor={colors.text.muted}
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Phone Number">
-                  <TextInput
-                    value={editPhone}
-                    onChangeText={setEditPhone}
-                    placeholder="Phone Number"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="phone-pad"
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Email Address">
-                  <TextInput
-                    value={editEmail}
-                    onChangeText={setEditEmail}
-                    placeholder="Email"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Shipping Address">
-                  <TextInput
-                    style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAddress}
-                    onChangeText={setEditAddress}
-                    placeholder="Shipping Address"
-                    placeholderTextColor={colors.text.muted}
-                    multiline
-                  />
-                </FormField>
-              </View>
-
-              <Text style={[styles.sectionHeaderTitle, { marginTop: 10 }]}>Courier &amp; Delivery Tracking</Text>
-
-              <View style={styles.formGroup}>
-                <FormField label="Courier Service Name">
-                  <TextInput
-                    value={editCourierName}
-                    onChangeText={setEditCourierName}
-                    placeholder="e.g. BlueDart, Delhivery, DTDC"
-                    placeholderTextColor={colors.text.muted}
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Tracking ID / AWB Number">
-                  <TextInput
-                    value={editTrackingId}
-                    onChangeText={setEditTrackingId}
-                    placeholder="AWB Tracking Number"
-                    placeholderTextColor={colors.text.muted}
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Courier Tracking URL Link">
-                  <TextInput
-                    value={editCourierLink}
-                    onChangeText={setEditCourierLink}
-                    placeholder="e.g. https://track.delhivery.com/..."
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="url"
-                    autoCapitalize="none"
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Internal Admin Notes">
-                  <TextInput
-                    style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAdminNotes}
-                    onChangeText={setEditAdminNotes}
-                    placeholder="Admin comments/delivery details..."
-                    placeholderTextColor={colors.text.muted}
-                    multiline
-                  />
-                </FormField>
-              </View>
-            </ScrollView>
-
-            <View style={styles.modalFooter}>
-              <TouchableOpacity
-                style={[styles.modalBtn, styles.cancelBtn]}
-                onPress={() => setEditingOrder(null)}
-              >
-                <Text style={styles.cancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalBtn, styles.saveBtn]}
-                onPress={handleSaveEdit}
-                disabled={savingEdit}
-              >
-                {savingEdit ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text style={styles.saveBtnText}>Save Changes</Text>
-                )}
-              </TouchableOpacity>
+            <View style={styles.formGroup}>
+              <FormField label="Phone Number">
+                <TextInput
+                  value={editPhone}
+                  onChangeText={setEditPhone}
+                  placeholder="Phone Number"
+                  placeholderTextColor={colors.text.muted}
+                  keyboardType="phone-pad"
+                />
+              </FormField>
             </View>
-          </KeyboardAvoidingView>
+
+            <View style={styles.formGroup}>
+              <FormField label="Email Address">
+                <TextInput
+                  value={editEmail}
+                  onChangeText={setEditEmail}
+                  placeholder="Email"
+                  placeholderTextColor={colors.text.muted}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </FormField>
+            </View>
+
+            <View style={styles.formGroup}>
+              <FormField label="Shipping Address">
+                <TextInput
+                  style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAddress}
+                  onChangeText={setEditAddress}
+                  placeholder="Shipping Address"
+                  placeholderTextColor={colors.text.muted}
+                  multiline
+                />
+              </FormField>
+            </View>
+
+            <Text style={[styles.sectionHeaderTitle, { marginTop: 10 }]}>Courier &amp; Delivery Tracking</Text>
+
+            <View style={styles.formGroup}>
+              <FormField label="Courier Service Name">
+                <TextInput
+                  value={editCourierName}
+                  onChangeText={setEditCourierName}
+                  placeholder="e.g. BlueDart, Delhivery, DTDC"
+                  placeholderTextColor={colors.text.muted}
+                />
+              </FormField>
+            </View>
+
+            <View style={styles.formGroup}>
+              <FormField label="Tracking ID / AWB Number">
+                <TextInput
+                  value={editTrackingId}
+                  onChangeText={setEditTrackingId}
+                  placeholder="AWB Tracking Number"
+                  placeholderTextColor={colors.text.muted}
+                />
+              </FormField>
+            </View>
+
+            <View style={styles.formGroup}>
+              <FormField label="Courier Tracking URL Link">
+                <TextInput
+                  value={editCourierLink}
+                  onChangeText={setEditCourierLink}
+                  placeholder="e.g. https://track.delhivery.com/..."
+                  placeholderTextColor={colors.text.muted}
+                  keyboardType="url"
+                  autoCapitalize="none"
+                />
+              </FormField>
+            </View>
+
+            <View style={styles.formGroup}>
+              <FormField label="Internal Admin Notes">
+                <TextInput
+                  style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAdminNotes}
+                  onChangeText={setEditAdminNotes}
+                  placeholder="Admin comments/delivery details..."
+                  placeholderTextColor={colors.text.muted}
+                  multiline
+                />
+              </FormField>
+            </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }
@@ -705,46 +669,46 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Table styles
   table: { flex: 1, width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '800', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, justifyContent: 'center' },
   
-  primaryText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   subText: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-  orderIdText: { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary },
+  orderIdText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   orderDate: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 
-  statusBadge: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, alignItems: 'center' },
-  statusBadgeText: { ...Typography.eyebrow, fontWeight: '800' },
+  statusBadge: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 3, alignItems: 'center' },
+  statusBadgeText: { ...Typography.eyebrow },
   
-  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6, borderWidth: 1 },
-  actionPillText: { ...Typography.caption, fontWeight: '700' },
+  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1 },
+  actionPillText: { ...Typography.caption },
 
-  customerBox: { backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.sm, marginBottom: 4 },
-  boxTitle: { ...Typography.caption, fontWeight: '700', color: colors.text.muted, marginBottom: 4 },
-  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  editBtnText: { ...Typography.caption, fontWeight: '700', color: colors.primary },
-  customerName: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  customerBox: { backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.sm, marginBottom: Spacing.xs },
+  boxTitle: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
+  editBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  editBtnText: { ...Typography.caption, color: colors.primary },
+  customerName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   customerContact: { ...Typography.bodySm, color: colors.text.secondary, marginVertical: 3 },
   customerAddress: { ...Typography.bodySm, color: colors.text.secondary },
 
-  courierBox: { backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.sm, marginBottom: 4, borderLeftWidth: 3, borderLeftColor: colors.warning },
+  courierBox: { backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.sm, marginBottom: Spacing.xs, borderLeftWidth: 3, borderLeftColor: colors.warning },
   courierInfoText: { ...Typography.bodySm, color: colors.text.primary, marginVertical: 2 },
 
-  itemsBox: { backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.sm, marginBottom: 4 },
-  itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
+  itemsBox: { backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.sm, marginBottom: Spacing.xs },
+  itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs },
   itemNameText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
-  itemQtyPriceText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: 8 },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, marginTop: 8, paddingTop: 8 },
-  totalLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
-  totalValue: { ...Typography.body, fontWeight: '800', color: colors.primary },
+  itemQtyPriceText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: Spacing.sm },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, marginTop: Spacing.sm, paddingTop: Spacing.sm },
+  totalLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  totalValue: { ...Typography.body, fontWeight: '600', color: colors.primary },
   
-  primaryActionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.sm },
-  primaryActionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  primaryActionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
+  primaryActionBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
   emptyContainer: { alignItems: 'center', paddingVertical: 60, gap: 10 },
-  emptyTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   emptySubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', paddingHorizontal: 20 },
 
   // Edit Modal Styles
@@ -753,14 +717,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalContent: { backgroundColor: colors.bg.card, width: '100%', maxWidth: 500, maxHeight: '90%', borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...Shadows.hover },
   modalContentMobile: { maxWidth: '100%', maxHeight: '85%', borderTopLeftRadius: Radius.lg, borderTopRightRadius: Radius.lg, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomWidth: 0 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   modalBody: { padding: Spacing.lg, gap: Spacing.md },
-  sectionHeaderTitle: { ...Typography.bodySm, fontWeight: '800', color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 4 },
-  formGroup: { gap: 4 },
-  modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.card },
-  modalBtn: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  sectionHeaderTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.xs },
+  formGroup: { gap: Spacing.xs },
+  modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.card },
+  modalBtn: { paddingVertical: 10, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   cancelBtn: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-  cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '700' },
+  cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
   saveBtn: { backgroundColor: colors.primary },
-  saveBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  saveBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 });

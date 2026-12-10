@@ -27,10 +27,28 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 | Field label | above the control; red asterisk when required; error text below | `FormField` |
 | Status | inline in the row or header | `StatusPill` (never a hand-built badge) |
 | Confirm a destructive action | centred confirmation | `useConfirm` / `ConfirmDialog` |
-| Success / error message | toast | `useToast` (not `Alert.alert`) |
+| Success / error message | toast | `useToast` (never `alert()`) |
+| Money, counts, dates | `utils/format` | `formatMoney`, `formatNumber`, `formatDate` |
+
+### Message severity
+`window.alert` is gone from the app; every message is a toast with a severity.
+- `error`: the action failed (network, validation server-side, permission).
+- `warning`: the action was blocked by a prerequisite the user can fix ("Invoice number is mandatory for GST purchases").
+- `success`: the action completed ("Dispatch deleted successfully").
+- `info`: guidance with no failure ("Print is available on web only").
+Never invent a fifth style, and never show several toasts for one action.
 
 ## Components to use
-- Dialogs: `AppModal`. Full-screen sheets for very large forms are the only reason to use a raw `Modal`.
+- Dialogs: `AppModal`. It owns the overlay, backdrop dismissal, Escape handling, header, the labelled close
+  control and an optional footer (`footer` takes an action array or any node). Sizes: `sm | md | lg | xl | full`.
+  Use `bodyStyle` when the body needs its own padding, `toolbar` for a tab strip that must stay pinned above the
+  scrolling body, and `scrollable={false}` for bodies that manage their own scrolling.
+  Full-screen sheets, print previews and forms whose buttons depend on approval rules may still use a raw `Modal`.
+- Formatting: `utils/format` is the only place that formats money, quantities, percentages and dates.
+  `formatMoney` prints `-₹250.00` (sign before the symbol) with Indian digit grouping and two decimals;
+  `formatDate` takes a named style (`numeric`, `day`, `long`, `dateTime`, `time`, ...). Blanks render an em dash,
+  never `NaN` or `undefined`. Do not call `toLocaleString`/`toLocaleDateString` in a screen; the conformance
+  check fails on it.
 - Inputs: `AppTextInput` inside `FormField`. Do not import `TextInput` from `react-native` in screens.
 - Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). Never hand-build a button from `TouchableOpacity` + icon + text;
   toggle/segmented controls that show a selected state are the only exception. A danger style exists only for `AppModal` footer actions.
@@ -38,21 +56,30 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 
 ## Colour and type
 - Use tokens from `useTheme()` and `constants/theme`; no hex colours in screens.
-  Exempt: white/black text on coloured buttons, third-party brand colours, and print/PDF HTML templates
-  (these must stay black on white).
+  White text on a primary fill is not a literal: use `colors.onPrimary` (white in the light palette, dark ink
+  in the dark palette). Exempt: third-party brand colours and print/PDF HTML templates (these stay black on white).
 - Compact type scale only (`Typography.*`); do not set ad-hoc font sizes.
 
 ## Known exceptions (tracked, not hidden)
-- Quality-approval forms (`grn`, `incoming-qc`, QC sign-off) are intentionally not yet migrated; they need
-  a reviewed, hand-made conversion because their buttons depend on approval rules.
-- Large full-screen sheets (invoices, products, customers, vendors) still use a raw `Modal`.
+- Three files still use a raw `Modal`: the customer and vendor full-screen sheets (three each) and the product
+  editor. These are page-level surfaces with their own breadcrumb header, not dialogs, so `AppModal` would
+  regress them; the seven deviations sit in `tests/ui-conformance-baseline.json` and may only go down.
+- Everything else uses `AppModal`: contacts, campaigns, quotations, payments, medical reps, profile (manufacturing
+  unit, MFA setup and disable), the four inventory stock dialogs plus purchase-cost, the manufacturing stage
+  sheet and the BMR report, the finished-product QC sheet, the manufacturing dialogs (BOM, CoA, LaunchBatch,
+  Pharmacopoeia, QC sign-off, Raw material, Stock trace), the orders detail/edit dialogs, the quality-approval
+  dialogs (`grn` four, `incoming-qc` three), the purchase-requisition dialogs, the compliance dialogs (category
+  panel, machine registration, calibration certificate, deviation CAPA) and both invoice screens (sale: detail,
+  challan notice, edit; purchase: detail, edit).
+- Twelve screens are over 1200 lines; `screen-too-long` records them so the number cannot grow. Split one screen
+  per change, starting with the largest (`inventories`, `medicalreps`, `manufacturing`), rather than editing the
+  monolith in place.
 
-## How it is enforced
-`tests/uiConformance.test.cjs` compares each screen with `tests/ui-conformance-baseline.json`.
-- A **new** deviation fails the test with a message saying which shared component to use.
-- Fixing a deviation lowers the count: run `node scripts/ui-conformance.cjs --update` to shrink the baseline
-  (the test also fails if a fixed item is left in the baseline, so it can only ever go down).
-
+Converting a dialog is mechanical: keep the body, move the title to `title`, the header subtitle to `subtitle`,
+the footer buttons to `footer`, and delete the local `modalOverlay`/`modalContent`/`modalHeader` markup
+together with the now-unused styles. Form dialogs use `keyboardAvoiding` and `size="full"`; page-sheet
+breadcrumbs are dropped because the header's close control is the way back, and the module's list is one screen
+behind it.
 
 ## Modern visual direction
 

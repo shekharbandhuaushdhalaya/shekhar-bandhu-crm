@@ -1,6 +1,7 @@
 const express = require('express');
 const DebitNote = require('../../models/DebitNote');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -25,7 +26,7 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
       { invoiceNo: { $regex: escapeRegex(search), $options: 'i' } },
     ];
     res.json(await DebitNote.find(filter).sort({ date: -1 }).lean());
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.get('/:id', authorize('invoice:view'), async (req, res) => {
@@ -33,7 +34,7 @@ router.get('/:id', authorize('invoice:view'), async (req, res) => {
     const note = await DebitNote.findById(req.params.id).lean();
     if (!note) return res.status(404).json({ error: 'Debit note not found' });
     res.json(note);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 function retired(_req, res) {

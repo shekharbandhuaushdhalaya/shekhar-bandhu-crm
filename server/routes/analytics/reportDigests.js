@@ -1,6 +1,7 @@
 const express = require('express');
 const { authorize } = require('../../middleware/authorize');
 const { generateDailyDigestData } = require('../../services/digestService');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -10,7 +11,7 @@ router.get('/daily-sales', authorize('report:view'), async (req, res) => {
     const digest = await generateDailyDigestData();
     res.json(digest);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

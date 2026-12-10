@@ -10,6 +10,7 @@ const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const TASK_STATUSES = ['pending', 'in_progress', 'completed'];
@@ -327,7 +328,7 @@ router.delete('/:id', authorize('task:delete'), idempotency, async (req, res) =>
     if (req.io) req.io.emit('task_updated', { type: 'deleted', id: req.params.id, leadId: task.leadId || null });
     res.json({ message: 'Task deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

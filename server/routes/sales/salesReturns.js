@@ -7,6 +7,7 @@ const {
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -68,7 +69,7 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
       SalesReturn.countDocuments(filter)
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.post('/', authorize('salesreturn:create'), idempotency, async (req, res) => {

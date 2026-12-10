@@ -1,3 +1,4 @@
+import { useToast } from '../utils/ToastContext';
 import { WorkspaceLoading, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { PageHeader } from './../components/PageHeader';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -5,7 +6,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppText as Text } from './../components/AppText';
 import { FormField } from './../components/FormField';
 import { useEffect, useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, Switch, Modal, ActivityIndicator, useWindowDimensions, RefreshControl } from 'react-native';
+import { View, StyleSheet, ScrollView, Switch, ActivityIndicator, useWindowDimensions, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { api, RolePermissionConfig } from '../utils/api';
@@ -52,11 +53,12 @@ function getRoleColor(role: string, colors: typeof LightColors): string {
   if (role === 'admin') return colors.danger;
   if (role === 'manager') return colors.warning;
   if (role === 'agent') return colors.success;
-  return colors.info || '#6366f1';
+  return colors.info;
 }
 
 export default function RbacScreen() {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
   const { width: winWidth } = useWindowDimensions();
@@ -108,7 +110,7 @@ export default function RbacScreen() {
       setUsers(data);
     } catch (err: any) {
       console.error('Failed to fetch users:', err);
-      alert(err.message || 'Failed to load users. Please retry.');
+      showToast(err.message || 'Failed to load users. Please retry.', 'error');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -130,7 +132,7 @@ export default function RbacScreen() {
       }
     } catch (err: any) {
       console.error('Failed to fetch permissions:', err);
-      alert(err.message || 'Failed to load role permissions. Please retry.');
+      showToast(err.message || 'Failed to load role permissions. Please retry.', 'error');
     } finally {
       setPermLoading(false);
     }
@@ -168,7 +170,7 @@ export default function RbacScreen() {
       const updated = await api.updateUserPermissions(userId, updates);
       setUsers(prev => prev.map(u => u._id === userId ? { ...u, role: updated.role, canAccessCash: updated.canAccessCash } : u));
     } catch (err: any) {
-      alert(err.message || 'Failed to update user role');
+      showToast(err.message || 'Failed to update user role', 'error');
     } finally {
       setActionLoading(null);
     }
@@ -180,7 +182,7 @@ export default function RbacScreen() {
       const updated = await api.updateUserPermissions(userId, { canAccessCash: newValue });
       setUsers(prev => prev.map(u => u._id === userId ? { ...u, canAccessCash: updated.canAccessCash } : u));
     } catch (err: any) {
-      alert(err.message || 'Failed to toggle cash access');
+      showToast(err.message || 'Failed to toggle cash access', 'error');
     } finally {
       setActionLoading(null);
     }
@@ -198,7 +200,7 @@ export default function RbacScreen() {
           await api.deleteUser(userId);
           setUsers(prev => prev.filter(u => u._id !== userId));
         } catch (err: any) {
-          alert(err.message || 'Failed to delete user');
+          showToast(err.message || 'Failed to delete user', 'error');
         } finally {
           setActionLoading(null);
         }
@@ -297,9 +299,9 @@ export default function RbacScreen() {
     try {
       const updated = await api.updateRolePermissions(selectedRole, Array.from(editPermissions), Array.from(editMfaPermissions));
       setRoleConfigs(prev => prev.map(r => r.role === selectedRole ? updated : r));
-      alert('Permissions updated successfully!');
+      showToast('Permissions updated successfully!', 'success');
     } catch (err: any) {
-      alert(err.message || 'Failed to save permissions');
+      showToast(err.message || 'Failed to save permissions', 'error');
     } finally {
       setPermSaving(false);
     }
@@ -317,9 +319,9 @@ export default function RbacScreen() {
           const updated = await api.resetRolePermissions(selectedRole);
           setRoleConfigs(prev => prev.map(r => r.role === selectedRole ? updated : r));
           setEditPermissions(new Set(updated.permissions));
-          alert('Permissions reset to defaults!');
+          showToast('Permissions reset to defaults.', 'success');
         } catch (err: any) {
-          alert(err.message || 'Failed to reset permissions');
+          showToast(err.message || 'Failed to reset permissions', 'error');
         } finally {
           setPermSaving(false);
         }
@@ -373,7 +375,7 @@ export default function RbacScreen() {
             setEditPermissions(new Set(next ? next.permissions : []));
           }
         } catch (err: any) {
-          alert(err.message || 'Failed to delete role');
+          showToast(err.message || 'Failed to delete role', 'error');
         } finally {
           setDeletingRole(false);
           setDeleteConfirmRole(null);
@@ -430,11 +432,11 @@ export default function RbacScreen() {
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitleText}>System User Directory</Text>
               <TouchableOpacity
-                style={[styles.addButton, !isDesktop && { width: 32, height: 32, borderRadius: 16 }]}
+                style={[styles.addButton, !isDesktop && { width: 32, height: 32, borderRadius: Radius.lg }]}
                 onPress={() => { setModalError(''); setIsUserModalOpen(true); }}
                 activeOpacity={0.8}
               >
-                <Ionicons name="person-add-outline" size={15} color="#fff" />
+                <Ionicons name="person-add-outline" size={15} color={colors.onPrimary} />
                 {isDesktop && <Text style={styles.addButtonText}>Add User</Text>}
               </TouchableOpacity>
             </View>
@@ -460,7 +462,7 @@ export default function RbacScreen() {
                       return (
                         <View style={{ marginTop: 6 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-                            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isOnline ? colors.success : '#999' }} />
+                            <View style={{ width: 6, height: 6, borderRadius: Radius.xs, backgroundColor: isOnline ? colors.success : colors.text.muted }} />
                             <Text style={{ ...Typography.caption, color: isOnline ? colors.success : colors.text.muted, fontWeight: isOnline ? '600' : '400' }}>
                               {isOnline ? 'Online' : 'Offline'}
                             </Text>
@@ -485,7 +487,7 @@ export default function RbacScreen() {
                           onPress={() => handleRoleChange(item._id, item.role, roleOption)}
                           disabled={actionLoading === item._id}
                         >
-                          <Text style={[styles.roleOptionText, isSelected && { color: getRoleColor(roleOption, colors), fontWeight: '700' }]}>
+                          <Text style={[styles.roleOptionText, isSelected && { color: getRoleColor(roleOption, colors), fontWeight: '600' }]}>
                             {roleOption.toUpperCase()}
                           </Text>
                         </TouchableOpacity>
@@ -533,13 +535,13 @@ export default function RbacScreen() {
             <View style={styles.card}>
               <View style={styles.cardHeader}>
                 <Text style={styles.cardTitleText}>Granular Role Permissions</Text>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
                   <TouchableOpacity
-                    style={[styles.addButton, !isDesktop && { width: 32, height: 32, borderRadius: 16 }]}
+                    style={[styles.addButton, !isDesktop && { width: 32, height: 32, borderRadius: Radius.lg }]}
                     onPress={() => { setRoleModalError(''); setIsRoleModalOpen(true); }}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="add-outline" size={15} color="#fff" />
+                    <Ionicons name="add-outline" size={15} color={colors.onPrimary} />
                     {isDesktop && <Text style={styles.addButtonText}>New Role</Text>}
                   </TouchableOpacity>
                 </View>
@@ -559,11 +561,11 @@ export default function RbacScreen() {
                       ]}
                       onPress={() => handleRoleSelect(role)}
                     >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                         <Text style={[
                           styles.roleSelectorText,
                           { color: selectedRole === role ? getRoleColor(role, colors) : colors.text.secondary },
-                          selectedRole === role && { fontWeight: '800' }
+                          selectedRole === role && { fontWeight: '600' }
                         ]}>
                           {config.label || role.toUpperCase()}
                         </Text>
@@ -589,8 +591,8 @@ export default function RbacScreen() {
             {/* Search */}
             <View style={{
               flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.bg.card, 
-              borderRadius: 9999, borderWidth: 1, borderColor: colors.border, 
-              paddingHorizontal: 16, paddingVertical: 4, marginTop: 20, marginBottom: 16,
+              borderRadius: Radius.pill, borderWidth: 1, borderColor: colors.border, 
+              paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, marginTop: 20, marginBottom: Spacing.md,
               ...Shadows.card, }}>
               <Ionicons name="search-outline" size={18} color={colors.text.muted} />
               <TextInput
@@ -607,7 +609,7 @@ export default function RbacScreen() {
 
             {/* Permission Matrix */}
             {permLoading ? (
-              <View style={{ alignItems: 'center', padding: 40 }}>
+              <View style={{ alignItems: 'center', padding: Spacing.xl }}>
                 <WorkspaceLoading />
               </View>
             ) : (
@@ -633,17 +635,17 @@ export default function RbacScreen() {
                           const enabled = editPermissions.has(perm);
                           const mfaEnabled = editMfaPermissions.has(perm);
                           return (
-                            <View key={perm} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: enabled ? colors.primary + '10' : 'transparent', borderRadius: Radius.sm, paddingRight: 4 }}>
+                            <View key={perm} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: enabled ? colors.primary + '10' : 'transparent', borderRadius: Radius.sm, paddingRight: Spacing.xs }}>
                               <TouchableOpacity
                                 style={[styles.tdCheckboxBtn, { paddingHorizontal: 6 }]}
                                 onPress={() => handleTogglePermission(perm)}
                               >
                                 <Ionicons name={enabled ? 'checkbox' : 'square-outline'} size={18} color={enabled ? colors.primary : colors.text.muted} />
-                                <Text style={[styles.tdActionText, enabled && { color: colors.primary, fontWeight: '700' }]}>{action}</Text>
+                                <Text style={[styles.tdActionText, enabled && { color: colors.primary, fontWeight: '600' }]}>{action}</Text>
                               </TouchableOpacity>
                               
                               <TouchableOpacity 
-                                style={{ padding: 4 }} 
+                                style={{ padding: Spacing.xs }} 
                                 onPress={() => handleToggleMfaPermission(perm)}
                               >
                                 <Ionicons 
@@ -672,14 +674,14 @@ export default function RbacScreen() {
             )}
 
             {/* Action Buttons */}
-            <View style={{ flexDirection: 'row', gap: 12, marginTop: 20, marginBottom: 40 }}>
+            <View style={{ flexDirection: 'row', gap: 12, marginTop: 20, marginBottom: Spacing.xl }}>
               <TouchableOpacity
                 style={[styles.savePermBtn, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}
                 onPress={handleResetPermissions}
                 disabled={permSaving || BUILTIN_ROLES.includes(selectedRole) === false}
               >
                 <Ionicons name="refresh-outline" size={16} color={colors.danger} />
-                <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '700' }}>Reset to Defaults</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '600' }}>Reset to Defaults</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.savePermBtn, { backgroundColor: colors.primary, borderColor: colors.primary, flex: 1 }]}
@@ -687,11 +689,11 @@ export default function RbacScreen() {
                 disabled={permSaving}
               >
                 {permSaving ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <>
-                    <Ionicons name="cloud-upload-outline" size={16} color="#fff" />
-                    <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Save Permissions for {selectedRole.toUpperCase()}</Text>
+                    <Ionicons name="cloud-upload-outline" size={16} color={colors.onPrimary} />
+                    <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Save Permissions for {selectedRole.toUpperCase()}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -742,7 +744,7 @@ export default function RbacScreen() {
                       onPress={() => { setNewUserRole(role); if (role === 'admin') setNewCanAccessCash(true); }}
                     >
                       <View style={[styles.radioDot, isSel && { backgroundColor: getRoleColor(role, colors) }]} />
-                      <Text style={[styles.modalRoleText, isSel && { color: getRoleColor(role, colors), fontWeight: '700' }]}>{role.toUpperCase()}</Text>
+                      <Text style={[styles.modalRoleText, isSel && { color: getRoleColor(role, colors), fontWeight: '600' }]}>{role.toUpperCase()}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -805,64 +807,64 @@ const createStyles = (colors: typeof LightColors) =>
     screen: { flex: 1, backgroundColor: colors.bg.primary },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: 12, color: colors.text.secondary, fontWeight: '600' },
-    addButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: 12, minHeight: 44, paddingVertical: 8, borderRadius: Radius.md, gap: 4 },
-    addButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+    addButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: 12, minHeight: 44, paddingVertical: Spacing.sm, borderRadius: Radius.md, gap: Spacing.xs },
+    addButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
     scrollContent: { padding: Spacing.md },
     card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md },
     cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 10 },
-    cardTitleText: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
-    userRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 16, position: 'relative', gap: 12 },
+    cardTitleText: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+    userRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, position: 'relative', gap: 12 },
     userInfoCol: { flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 260, flex: 1 },
     avatar: { width: 42, height: 42, borderRadius: 21, borderWidth: 2, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.02)' },
-    avatarText: { ...Typography.h3, fontWeight: '800' },
-    nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 3 },
-    userName: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
-    roleBadge: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1.5 },
-    roleBadgeText: { ...Typography.eyebrow, fontWeight: '800' },
+    avatarText: { ...Typography.h3, fontWeight: '600' },
+    nameRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: 3 },
+    userName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+    roleBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 1.5 },
+    roleBadgeText: { ...Typography.eyebrow },
     userEmail: { ...Typography.bodySm, color: colors.text.secondary },
     actionsCol: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 20 },
     roleGroup: { flexDirection: 'row', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', flexWrap: 'wrap' },
     roleOptionBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: 'rgba(0,0,0,0.01)' },
-    roleOptionText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
+    roleOptionText: { ...Typography.eyebrow, color: colors.text.muted },
     cashToggleGroup: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     cashToggleLabel: { ...Typography.caption, color: colors.text.secondary },
     deleteBtn: { padding: 6, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.danger + '20', backgroundColor: colors.danger + '08' },
     rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md },
-    emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 40, gap: 10 },
+    emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.xl, gap: 10 },
     emptyText: { ...Typography.bodySm, color: colors.text.muted, fontWeight: '600' },
-    helpText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: -12, marginBottom: 16 },
+    helpText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: -12, marginBottom: Spacing.md },
 
     // --- Permission Styles ---
     roleSelectorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
     roleSelectorBtn: { 
-      flexDirection: 'column', alignItems: 'flex-start', paddingVertical: 16, paddingHorizontal: 16, 
+      flexDirection: 'column', alignItems: 'flex-start', paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, 
       borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, 
       minWidth: 140, ...Shadows.card, },
-    roleSelectorText: { ...Typography.bodySm, fontWeight: '700', marginBottom: 4 },
-    roleSelectorCount: { ...Typography.caption, fontWeight: '600' },
+    roleSelectorText: { ...Typography.bodySm, fontWeight: '600', marginBottom: Spacing.xs },
+    roleSelectorCount: { ...Typography.caption },
     
     // --- Table Permission Styles ---
     tableContainer: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-    tableHeaderRow: { flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-    thText: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
-    tableRow: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.primary },
-    tdResourceLabel: { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary, textTransform: 'capitalize', marginBottom: 4 },
+    tableHeaderRow: { flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+    thText: { ...Typography.caption, color: colors.text.secondary },
+    tableRow: { flexDirection: 'row', paddingHorizontal: Spacing.md, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.primary },
+    tdResourceLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, textTransform: 'capitalize', marginBottom: Spacing.xs },
     tdCount: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
-    tdCheckboxBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 70, paddingVertical: 4 },
+    tdCheckboxBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 70, paddingVertical: Spacing.xs },
     tdActionText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, textTransform: 'capitalize' },
     
-    savePermBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: Radius.lg, borderWidth: 1 },
+    savePermBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: 14, borderRadius: Radius.lg, borderWidth: 1 },
 
     // --- Modal Styles ---
     modalForm: { padding: Spacing.lg },
-    inputLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
-    input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 16 },
+    inputLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: 6 },
+    input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: Spacing.md },
     modalRoleGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 20 },
     modalRoleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderColor: colors.border, borderRadius: Radius.md, paddingVertical: 10, paddingHorizontal: 14 },
-    modalRoleText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
-    radioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.1)' },
+    modalRoleText: { ...Typography.eyebrow, color: colors.text.secondary },
+    radioDot: { width: 8, height: 8, borderRadius: Radius.xs, backgroundColor: 'rgba(0,0,0,0.1)' },
     modalCashAccessRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, borderWidth: 1, borderColor: colors.border, marginBottom: 10 },
-    modalCashLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 2 },
+    modalCashLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 2 },
     modalCashDesc: { ...Typography.caption, color: colors.text.muted },
     errorAlert: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: 10 },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },

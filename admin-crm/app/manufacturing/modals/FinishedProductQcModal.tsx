@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
+import { AppModal } from '../../../components/AppModal';
 import { StatusPill } from '../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
@@ -112,16 +113,26 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
   const analystName = batch?.qcPassedBy || recorded[recorded.length - 1]?.testedByName || '—';
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.modal}>
-          <View style={styles.header}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.title}>Finished-product QC & market release</Text>
-              <Text style={styles.muted}>Batch {batch?.batchNo || '—'} · {batch?.productId?.name || 'Product'}</Text>
-            </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeButton}><Text style={styles.closeText}>Close</Text></TouchableOpacity>
-          </View>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Finished-product QC & market release"
+      subtitle={`Batch ${batch?.batchNo || '—'} · ${batch?.productId?.name || 'Product'}`}
+      size="lg"
+      bodyStyle={{ padding: Spacing.lg, gap: Spacing.sm }}
+      footer={[
+        { label: 'Close', variant: 'secondary', onPress: onClose },
+        mode === 'tests'
+          ? {
+              label: batch?.qcStatus === 'rejected' ? 'Submit retest results' : 'Submit QC test results',
+              primary: true, onPress: submitTests, loading: busy,
+              disabled: busy || !specification || availableTests.length === 0,
+            }
+          : mode === 'qa'
+            ? { label: 'Approve QC disposition', primary: true, onPress: approveQc, loading: busy, disabled: busy || sameAnalyst || !qaNotes.trim() }
+            : { label: 'Confirm independent market release', primary: true, onPress: releaseBatch, loading: busy, disabled: busy || sameAnalyst },
+      ]}
+    >
           {loadError ? <Text accessibilityRole="alert" style={styles.error}>{loadError}</Text> : null}
           {loading ? <ActivityIndicator color={colors.primary} /> : null}
 
@@ -158,9 +169,6 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
                 </View>;
               }) : null}
               {availableTests.length === 0 && specification ? <Text style={styles.muted}>No unrecorded or failed test parameters remain for this specification.</Text> : null}
-              <TouchableOpacity disabled={busy || !specification || availableTests.length === 0} onPress={submitTests} style={styles.primaryButton}>
-                {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>{batch?.qcStatus === 'rejected' ? 'Submit controlled retest' : 'Save QC results'}</Text>}
-              </TouchableOpacity>
             </>
           ) : null}
 
@@ -170,9 +178,6 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
             {recorded.map((test: any, index: number) => <Text key={index} style={styles.historyText}>{test.code} · {test.result || test.numericResult} {test.unit || ''} · {test.status} · {test.testedByName || '—'}</Text>)}
             <TextInput value={qaNotes} onChangeText={setQaNotes} placeholder="Independent QA review notes (required)" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline />
             {sameAnalyst ? <Text style={styles.error}>The QC analyst cannot approve their own disposition. Use a different QA account.</Text> : null}
-            <TouchableOpacity disabled={busy || sameAnalyst || !qaNotes.trim()} onPress={approveQc} style={styles.primaryButton}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Approve QC disposition</Text>}
-            </TouchableOpacity>
           </> : null}
 
           {mode === 'release' ? <>
@@ -180,40 +185,23 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
             <Text style={styles.muted}>QC analyst: {analystName} · QA approver: {batch?.qcApprovedByName || '—'}</Text>
             <Text style={styles.muted}>Market release rechecks BMR approval, line clearance, retention samples, packaging reconciliation, material genealogy and closed QC CAPAs. This action is separately authorised.</Text>
             {sameAnalyst ? <Text style={styles.error}>The QC analyst cannot release the same batch.</Text> : null}
-            <TouchableOpacity disabled={busy || sameAnalyst} onPress={releaseBatch} style={styles.primaryButton}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Confirm independent market release</Text>}
-            </TouchableOpacity>
           </> : null}
-          <View style={styles.footer}><TouchableOpacity onPress={onClose} style={styles.secondaryButton}><Text style={styles.secondaryText}>Close</Text></TouchableOpacity></View>
-        </View>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }
 
 const createStyles = (colors: any) => StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: Spacing.md },
-  modal: { maxHeight: '94%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
-  title: { ...Typography.h2, color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   error: { ...Typography.bodySm, color: colors.danger },
-  closeButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 7, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md },
-  closeText: { ...Typography.bodySm, color: colors.text.primary },
-  fieldLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '700' },
+  fieldLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
-  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 8 },
+  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: Spacing.sm },
   choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primary + '18' },
   passSelected: { borderColor: colors.success, backgroundColor: colors.success + '18' },
   failSelected: { borderColor: colors.danger, backgroundColor: colors.danger + '18' },
-  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
-  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: 8 },
-  testTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '700', flex: 1 },
+  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.sm },
+  testTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600', flex: 1 },
   input: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
-  primaryButton: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { ...Typography.bodySm, color: '#fff', fontWeight: '800' },
-  secondaryButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md },
-  secondaryText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
-  historyText: { ...Typography.caption, color: colors.text.primary, paddingVertical: 4 },
-  footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', marginTop: Spacing.sm }
+  historyText: { ...Typography.caption, color: colors.text.primary, paddingVertical: Spacing.xs },
 });

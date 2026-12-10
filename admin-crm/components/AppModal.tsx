@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import {
-  ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, View,
+  ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View,
   useWindowDimensions, type ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,7 +10,7 @@ import { PressableOpacity } from './PressableOpacity';
 import { LightColors, Radius, Shadows, Spacing, Typography } from '../constants/theme';
 import { useStyles, useTheme } from '../utils/themeContext';
 
-export type AppModalSize = 'sm' | 'md' | 'lg' | 'full';
+export type AppModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 export interface AppModalAction {
   key?: string;
@@ -29,13 +29,18 @@ export interface AppModalProps {
   subtitle?: string;
   size?: AppModalSize;
   footer?: ReactNode | AppModalAction[];
+  bodyStyle?: ViewStyle;
+  /** Fixed strip between the header and the scrolling body: tabs, filters, step indicators. */
+  toolbar?: ReactNode;
   scrollable?: boolean;
+  /** Wraps the panel so form inputs stay above the soft keyboard. */
+  keyboardAvoiding?: boolean;
   dismissOnBackdrop?: boolean;
   loading?: boolean;
   children: ReactNode;
 }
 
-const MAX_WIDTH: Record<AppModalSize, number | '100%'> = { sm: 440, md: 600, lg: 840, full: '100%' };
+const MAX_WIDTH: Record<AppModalSize, number | '100%'> = { sm: 440, md: 600, lg: 840, xl: 1120, full: '100%' };
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overlay: {
@@ -60,13 +65,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary,
   },
   heading: { flex: 1, gap: 3 },
-  title: { ...Typography.h3, color: colors.text.primary, fontWeight: '700' },
+  title: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary },
   closeButton: {
     width: 44, height: 44, minWidth: 44, minHeight: 44,
     alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md,
   },
-  body: { flexShrink: 1 },
+  toolbar: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
+  body: { flexShrink: 1, minHeight: 0 },
   bodyContent: { flexGrow: 1 },
   footer: {
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md,
@@ -83,17 +89,28 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1,
   },
-  footerButtonText: { ...Typography.bodySm, fontWeight: '700' },
+  footerButtonText: { ...Typography.bodySm, fontWeight: '600' },
 });
 
+function PanelWrapper({ enabled, panelStyle, children }: { enabled: boolean; panelStyle: ViewStyle; children: ReactNode }) {
+  const panel = <View style={panelStyle} accessibilityViewIsModal={true}>{children}</View>;
+  if (!enabled) return panel;
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ width: '100%', alignItems: 'center' }}>
+      {panel}
+    </KeyboardAvoidingView>
+  );
+}
+
 export function AppModal({
-  visible, onClose, title, subtitle, size = 'md', footer, scrollable = true,
-  dismissOnBackdrop = true, loading = false, children,
+  visible, onClose, title, subtitle, size = 'md', footer, bodyStyle, toolbar, scrollable = true,
+  dismissOnBackdrop = true, loading = false, keyboardAvoiding = false, children,
 }: AppModalProps) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const isNarrow = width < 768;
+  const bodyRef = useRef<ScrollView>(null);
 
   const handleClose = useCallback(() => {
     if (!loading) onClose();
@@ -111,12 +128,16 @@ export function AppModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [visible, handleClose]);
 
+  useEffect(() => {
+    if (visible) bodyRef.current?.scrollTo({ y: 0, animated: false });
+  }, [visible]);
+
   const renderAction = (action: AppModalAction, index: number) => {
     const isPrimary = action.primary ?? (action.variant === 'primary' || action.variant === 'danger');
     const isDanger = action.variant === 'danger';
     const disabled = loading || Boolean(action.disabled) || Boolean(action.loading);
     const backgroundColor = isDanger ? colors.danger : isPrimary ? colors.primary : 'transparent';
-    const textColor = isPrimary ? '#FFFFFF' : colors.text.primary;
+    const textColor = isPrimary ? colors.onPrimary : colors.text.primary;
     return (
       <PressableOpacity
         key={action.key || action.label + '-' + index}
@@ -146,12 +167,13 @@ export function AppModal({
     );
   };
 
+  // Percentage max-height resolves against an auto-height parent on web, so bound by pixels.
   const panelStyle = StyleSheet.flatten<ViewStyle>([
     styles.panel,
-    { maxWidth: MAX_WIDTH[size] },
+    { maxWidth: MAX_WIDTH[size], maxHeight: Math.round(height * (isNarrow ? 0.92 : 0.9)) },
     isNarrow ? styles.mobilePanel : undefined,
-    isNarrow && size === 'full' ? styles.fullMobilePanel : undefined,
-    !isNarrow && size === 'full' ? styles.fullDesktopPanel : undefined,
+    isNarrow && size === 'full' ? { ...styles.fullMobilePanel, height, maxHeight: height } : undefined,
+    !isNarrow && size === 'full' ? { height: Math.round(height * 0.92) } : undefined,
   ]);
 
   return (
@@ -160,7 +182,7 @@ export function AppModal({
       <View style={[styles.overlay, isNarrow && styles.mobileOverlay]}>
         <Pressable style={StyleSheet.absoluteFillObject} onPress={handleClose}
           disabled={!dismissOnBackdrop || loading} accessibilityRole="button" accessibilityLabel="Dismiss dialog" />
-        <View style={panelStyle} accessibilityViewIsModal={true}>
+        <PanelWrapper enabled={keyboardAvoiding} panelStyle={panelStyle}>
           <View style={styles.header}>
             <View style={styles.heading}>
               <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
@@ -171,11 +193,12 @@ export function AppModal({
               <Ionicons name="close" size={22} color={colors.text.secondary} />
             </PressableOpacity>
           </View>
+          {toolbar ? <View style={styles.toolbar}>{toolbar}</View> : null}
           {scrollable
-            ? <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} keyboardShouldPersistTaps="handled">{children}</ScrollView>
-            : <View style={styles.body}>{children}</View>}
+            ? <ScrollView ref={bodyRef} style={styles.body} contentContainerStyle={[styles.bodyContent, bodyStyle]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+            : <View style={[styles.body, bodyStyle]}>{children}</View>}
           {renderFooter()}
-        </View>
+        </PanelWrapper>
       </View>
     </Modal>
   );

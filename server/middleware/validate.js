@@ -13,6 +13,7 @@ function validate(schema, target = 'body') {
       const formatted = result.error.flatten();
       return res.status(400).json({
         error: 'Validation failed',
+        code: 'VALIDATION_ERROR',
         fields: formatted.fieldErrors,
         issues: result.error.issues.map(i => ({
           path: i.path.join('.'),

@@ -66,13 +66,15 @@ test('business pages are grouped into focused workspaces while Manufacturing kee
   const groupFor = path => NAVIGATION_GROUPS.find(group => group.routePaths.includes(path))?.key;
   assert.equal(groupFor('/sales-workspace'), 'sales');
   assert.equal(groupFor('/orders'), 'sales');
-  assert.equal(groupFor('/contacts'), 'field-team');
-  assert.equal(groupFor('/mr-my-day'), 'field-team');
+  assert.equal(groupFor('/contacts'), 'sales');
+  assert.equal(groupFor('/mr-my-day'), 'sales');
   assert.equal(groupFor('/inventories'), 'inventory');
   assert.equal(groupFor('/inventory-reconciliation'), 'inventory');
   assert.equal(groupFor('/parties/vendors'), 'purchasing');
   assert.equal(groupFor('/gst-returns'), 'finance');
   assert.equal(groupFor('/manufacturing'), 'inventory');
+  assert.equal(groupFor('/compliance'), 'inventory');
+  assert.equal(groupFor('/reports'), 'insights');
 
   assert.equal(APP_NAV_GROUPS.some(group => group.key === 'manufacturing'), false);
   assert.equal(APP_ROUTES.filter(route => route.path === '/manufacturing' && route.params?.tab).length, MANUFACTURING_TABS.length);

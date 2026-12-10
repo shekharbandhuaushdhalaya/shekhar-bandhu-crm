@@ -3,6 +3,7 @@ const GeneralExpense = require('../../models/GeneralExpense');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -41,7 +42,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
 
     res.json({ expenses, totalAmount, categorySummary });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

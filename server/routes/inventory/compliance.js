@@ -10,6 +10,7 @@ const Vendor = require('../../models/Vendor');
 const { authorize } = require('../../middleware/authorize');
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 // GET /api/inventory/compliance/near-expiry — Get batches expiring soon (default 90 days)
 router.get('/near-expiry', authorize('inventory:view'), async (req, res) => {
@@ -25,7 +26,7 @@ router.get('/near-expiry', authorize('inventory:view'), async (req, res) => {
 
     res.json(entries);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -65,7 +66,7 @@ router.get('/license-alerts', authorize('inventory:view'), async (req, res) => {
       }))
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -113,7 +114,7 @@ router.get('/low-stock', authorize('inventory:view'), async (req, res) => {
 
     res.json(products);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

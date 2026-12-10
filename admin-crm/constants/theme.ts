@@ -5,52 +5,54 @@ export { getStatusTone } from '../utils/status';
 // Official Brand Design System for Shekhar Bandhu Aushdhalaya
 export const LightColors = {
   bg: {
-    primary: '#F6F7F9',
+    primary: '#FAF9F7',
     secondary: '#FFFFFF',
     card: '#FFFFFF',
-    cardHover: '#F1F3F5',
+    cardHover: '#F4F1EC',
   },
-  border: '#E5E8ED',
+  border: '#E7E3DD',
   text: {
-    primary: '#202631',
-    secondary: '#586273',
-    muted: '#667085',
+    primary: '#1C1A18',
+    secondary: '#5A544D',
+    muted: '#6E675F',
   },
   primary: '#A33D2E',
+  onPrimary: '#FFFFFF',
   primaryLight: 'rgba(163, 61, 46, 0.08)',
-  success: '#2B7A4B',
-  successLight: 'rgba(43, 122, 75, 0.10)',
-  warning: '#8C642C',
-  warningLight: 'rgba(156, 117, 58, 0.10)',
-  danger: '#D32F2F',
-  dangerLight: 'rgba(211, 47, 47, 0.10)',
-  info: '#367582',
-  infoLight: 'rgba(59, 126, 140, 0.10)',
-  purple: '#6E5C8C',
+  success: '#2F6B4F',
+  successLight: 'rgba(47, 107, 79, 0.10)',
+  warning: '#8A6420',
+  warningLight: 'rgba(138, 100, 32, 0.10)',
+  danger: '#B3402F',
+  dangerLight: 'rgba(179, 64, 47, 0.10)',
+  info: '#35606B',
+  infoLight: 'rgba(53, 96, 107, 0.10)',
+  purple: '#6B5A7E',
   pipeline: {
     lead: '#A33D2E',
     contacted: '#367582',
     proposal: '#B58A4A',
     negotiation: '#6E5C8C',
     won: '#2B7A4B',
-    lost: '#A33D2E',
+    lost: '#8A7F76',
   },
 };
 
 export const DarkColors = {
   bg: {
-    primary: '#11151B',
-    secondary: '#191F28',
-    card: '#202833',
-    cardHover: '#293342',
+    primary: '#141210',
+    secondary: '#1C1916',
+    card: '#221E1A',
+    cardHover: '#2B2621',
   },
-  border: 'rgba(226, 232, 240, 0.11)',
+  border: 'rgba(231, 227, 221, 0.12)',
   text: {
-    primary: '#F3F5F8',
-    secondary: '#B8C1CE',
-    muted: '#8793A3',
+    primary: '#F3EFE9',
+    secondary: '#C4BCB2',
+    muted: '#948C82',
   },
   primary: '#E27A68',
+  onPrimary: '#1B1613',
   primaryLight: 'rgba(226, 122, 104, 0.16)',
   success: '#5FB37B',
   successLight: 'rgba(95, 179, 123, 0.12)',
@@ -67,22 +69,35 @@ export const DarkColors = {
     proposal: '#D0AA67',
     negotiation: '#9886B8',
     won: '#5FB37B',
-    lost: '#E27A68',
+    lost: '#9A9188',
   },
 };
 
-export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
+export const Spacing = { xs: 4, sm: 8, md: 16, lg: 28, xl: 40 };
 
 export const ControlHeight = { input: 44, buttonSm: 40, buttonMd: 44 };
 
-export const Radius = { sm: 8, md: 10, lg: 14, xl: 18 };
+// Smaller than xs is a stray value, not a decision.
+// One canvas width for page content. The dashboard is the only full-bleed screen.
+export const Layout = { contentMaxWidth: 1440 };
+
+export const Radius = { xs: 4, sm: 8, md: 10, lg: 14, xl: 20, pill: 999 };
+
+// One motion vocabulary: 160ms for state changes, 240ms for surfaces entering.
+export const Motion = {
+  fast: 160,
+  base: 240,
+  shimmer: 1400,
+};
 
 export const Shadows = {
   card: { boxShadow: 'none', elevation: 0 },
   header: { boxShadow: 'none', elevation: 0 },
-  hover: { boxShadow: '0px 2px 4px rgba(43,26,24,0.08), 0px 10px 24px rgba(43,26,24,0.09)', elevation: 3 },
-  floating: { boxShadow: '0px 6px 14px rgba(0,0,0,0.18)', elevation: 12 },
-  modal: { boxShadow: '0px 10px 15px rgba(0,0,0,0.2)', elevation: 10 },
+  // Overlays only. Two warm neutral greys, never one black blur: a black shadow on
+  // a warm canvas reads as dirty rather than deep.
+  hover: { boxShadow: '0px 1px 2px rgba(28,26,24,0.04), 0px 8px 20px rgba(28,26,24,0.06)', elevation: 2 },
+  floating: { boxShadow: '0px 1px 2px rgba(28,26,24,0.04), 0px 12px 32px rgba(28,26,24,0.06)', elevation: 6 },
+  modal: { boxShadow: '0px 2px 4px rgba(28,26,24,0.05), 0px 24px 60px rgba(28,26,24,0.10)', elevation: 10 },
 };
 
 export type Stage = 'lead' | 'contacted' | 'proposal' | 'negotiation' | 'won' | 'lost';
@@ -110,6 +125,9 @@ export const Typography = {
   caption: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600' },
   eyebrow: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;
+
+// Money and counts must align digit-to-digit in every table and KPI.
+export const NumericText = { fontVariant: ['tabular-nums'] } as TextStyle;
 
 export function withAlpha(color: string, alpha = 0.1): string {
   const hex = color.replace('#', '');

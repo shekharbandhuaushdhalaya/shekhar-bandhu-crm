@@ -165,10 +165,10 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
               <FlatList
                 data={filteredGroups.flatMap(g => [{ _type: 'header' as const, title: g.title }, ...g.options.map(o => ({ _type: 'item' as const, ...o }))])}
                 keyExtractor={(item, index) => item._type === 'header' ? `header-${item.title}` : (item as SelectOption).value}
-                contentContainerStyle={{ padding: Spacing.md, gap: 4 }}
+                contentContainerStyle={{ padding: Spacing.md, gap: Spacing.xs }}
                 renderItem={({ item }) => {
                   if (item._type === 'header') {
-                    return <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.muted, marginTop: Spacing.sm, marginBottom: 2 }}>{item.title.toUpperCase()}</Text>;
+                    return <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm, marginBottom: 2 }}>{item.title.toUpperCase()}</Text>;
                   }
                   const opt = item as any;
                   const isSelected = opt.value === value;
@@ -190,7 +190,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         <Text style={[
                           styles.optionText,
                           { color: isSelected ? colors.primary : colors.text.primary },
-                          isSelected && { fontWeight: '700' }
+                          isSelected && { fontWeight: '600' }
                         ]}>
                           {opt.label}
                         </Text>
@@ -206,7 +206,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
               <FlatList
                 data={filteredOptions}
                 keyExtractor={item => item.value}
-                contentContainerStyle={{ padding: Spacing.md, gap: 4 }}
+                contentContainerStyle={{ padding: Spacing.md, gap: Spacing.xs }}
                 renderItem={({ item }) => {
                   const isSelected = item.value === value;
                   return (
@@ -227,7 +227,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         <Text style={[
                           styles.optionText,
                           { color: isSelected ? colors.primary : colors.text.primary },
-                          isSelected && { fontWeight: '700' }
+                          isSelected && { fontWeight: '600' }
                         ]}>
                           {item.label}
                         </Text>
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     ...Typography.h3,
   },
   closeBtn: {
-    padding: 4,
+    padding: Spacing.xs,
   },
   optionItem: {
     flexDirection: 'row',

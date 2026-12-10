@@ -5,6 +5,7 @@ const BatchProduction = require('../../models/BatchProduction');
 const Product = require('../../models/Product');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -27,7 +28,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     const list = await RetentionSample.find(filter).sort({ retentionUntil: 1 }).lean();
     res.json(list);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -83,7 +84,7 @@ router.get('/due-for-disposal', authorize('manufacturing:view'), async (req, res
     }).sort({ retentionUntil: 1 }).lean();
     res.json(dueList);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -5,6 +5,7 @@ const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -56,7 +57,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       Equipment.countDocuments(filter)
     ]);
     res.json({ items: items.map(item => ({ ...item, isCalibrationDue: !hasCurrentVerifiedCalibration(item) })), total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/', authorize('manufacturing:create'), validate(schemas.equipmentSchema), idempotency, async (req, res) => {

@@ -13,6 +13,7 @@ const schemas = require('../../validation/schemas');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 async function nextSampleNo() { return generateAtomicDocumentNumber('sampleNo', 'SMP', 5); }
 function fail(code, message) { const e = new Error(message); e.code = code; return e; }
@@ -92,7 +93,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
       Sample.countDocuments(filter),
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { sendInternalError(e, req, res); }
 });
 
 router.post('/', authorize('inventory:create'), validate(schemas.sampleSchema), idempotency, async (req, res) => {

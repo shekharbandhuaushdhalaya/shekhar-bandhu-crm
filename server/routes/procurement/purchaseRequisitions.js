@@ -7,6 +7,7 @@ const { withTransaction } = require('../../utils/withTransaction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const actor = req => ({
@@ -42,7 +43,7 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
       PurchaseRequisition.countDocuments(filter)
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/', authorize('vendor:create'), idempotency, async (req, res) => {
@@ -169,7 +170,7 @@ router.get('/:id/quotations', authorize('vendor:view'), async (req, res) => {
     const lowest = eligible.reduce((best, q) => !best || Number(q.totalAmount || 0) < Number(best.totalAmount || 0) ? q : best, null);
     res.json({ requisitionId: requisition._id, requisitionNo: requisition.requisitionNo, selectedQuotationId: requisition.selectedQuotationId || null,
       quotations: quotations.map(q => ({ ...q, landedCost: Number(Number(q.totalAmount || 0).toFixed(2)), isLowestLandedCost: Boolean(lowest && String(q._id) === String(lowest._id)) })) });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/:id/quotations', authorize('vendor:create'), idempotency, async (req, res) => {

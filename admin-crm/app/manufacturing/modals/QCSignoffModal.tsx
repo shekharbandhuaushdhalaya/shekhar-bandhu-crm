@@ -1,14 +1,17 @@
+import { AppModal } from '../../../components/AppModal';
 import { FormField } from '../../../components/FormField';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, Modal, ScrollView, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { BatchProduction, Warehouse } from '../../../utils/api';
+import { Radius, Spacing } from '../../../constants/theme';
 
 interface QcYield { productId: string; actualYieldQty: string; packing: string; }
 
@@ -61,18 +64,18 @@ export default function QCSignoffModal({
     : products;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.modalBackdrop} onPress={onClose} />
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Manufacturing Completion</Text>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close" size={20} color={colors.text.primary} />
-            </TouchableOpacity>
-          </View>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Manufacturing Completion"
+      bodyStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 }}
+      footer={[
+        { label: 'Cancel', onPress: onClose },
+        { label: 'Complete Batch & Create Transfer', onPress: onComplete, primary: true },
+      ]}
+    >
           {qcError ? <Text style={styles.modalError}>{qcError}</Text> : null}
-          <ScrollView style={styles.modalForm} keyboardShouldPersistTaps="handled">
+          <>
             <Text style={styles.warningDisclaimer}>This step records manufacturing output and creates a controlled production-transfer Challan. Finished-product QC testing, independent QA disposition and market release are separate steps after completion.</Text>
 
             <FormField label="Actual Output Yield Size (units) *">
@@ -81,16 +84,16 @@ export default function QCSignoffModal({
 
             {/* Planned Sizes summary (multi-size batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 0 && (
-              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, marginBottom: 10 }}>
-                <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary, marginBottom: 6 }}>Planned Sizes at Launch:</Text>
-                <View style={{ gap: 4 }}>
+              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: 10, marginBottom: 10 }}>
+                <Text style={{ ...Typography.caption, color: colors.text.primary, marginBottom: 6 }}>Planned Sizes at Launch:</Text>
+                <View style={{ gap: Spacing.xs }}>
                   {((selectedBatchRun as any).plannedYields as any[]).map((py: any, idx: number) => {
                     const prodId = typeof py.productId === 'object' ? (py.productId as any)._id : py.productId;
                     const prod = products.find(p => p._id === prodId);
                     return (
-                      <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 }}>
+                      <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Spacing.xs }}>
                         <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{prod ? `${prod.name} (${prod.size || 'Std'})` : prodId}</Text>
-                        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>{py.plannedQty} units</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.primary }}>{py.plannedQty} units</Text>
                       </View>
                     );
                   })}
@@ -109,25 +112,25 @@ export default function QCSignoffModal({
                         key={label}
                         onPress={() => setQcEnableSplit(val)}
                         style={{
-                          minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 6, borderWidth: 1,
+                          minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1,
                           backgroundColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.bg.secondary,
                           borderColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.border
                         }}
                       >
-                        <Text style={{ ...Typography.caption, fontWeight: '700', color: qcEnableSplit === val ? '#fff' : colors.text.secondary }}>{label}</Text>
+                        <Text style={{ ...Typography.caption, color: qcEnableSplit === val ? colors.onPrimary : colors.text.secondary }}>{label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
                 </View>
 
                 {qcEnableSplit && (
-                  <View style={{ marginBottom: 16 }}>
-                    <Text style={[styles.formIngredientsTitle, { ...Typography.bodySm, marginBottom: 8 }]}>Split Quantities across Products:</Text>
+                  <View style={{ marginBottom: Spacing.md }}>
+                    <Text style={[styles.formIngredientsTitle, { ...Typography.bodySm, marginBottom: Spacing.sm }]}>Split Quantities across Products:</Text>
                     {qcYields.map((item, idx) => (
                       <View key={idx} style={[styles.bomIngredientInputRow, { gap: 6 }]}>
                         <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
                           {Platform.OS === 'web' ? (
-                            <select value={item.productId} onChange={(e: any) => onQcYieldChange(idx, 'productId', e.target.value)} style={{ ...Typography.caption, flex: 1, padding: 8, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}>
+                            <select value={item.productId} onChange={(e: any) => onQcYieldChange(idx, 'productId', e.target.value)} style={{ ...Typography.caption, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}>
                               <option value="">-- Choose Product/Size --</option>
                               {splitProducts.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size || 'Std'})</option>)}
                             </select>
@@ -136,15 +139,12 @@ export default function QCSignoffModal({
                           )}
                         </View>
                         <TextInput style={[styles.input, { flex: 1.2, marginBottom: 0 }]} placeholder="Qty (pcs)" placeholderTextColor={colors.text.muted} value={item.actualYieldQty} onChangeText={(val) => onQcYieldChange(idx, 'actualYieldQty', val)} keyboardType="numeric" />
-                        <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveQcYieldRow(idx)}>
+                        <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveQcYieldRow(idx)} accessibilityRole="button" accessibilityLabel="Remove split package">
                           <Ionicons name="remove-circle" size={20} color={colors.danger} />
                         </TouchableOpacity>
                       </View>
                     ))}
-                    <TouchableOpacity style={[styles.addIngredientRowBtn, { marginTop: 8 }]} onPress={onAddQcYieldRow}>
-                      <Ionicons name="add" size={16} color={colors.primary} />
-                      <Text style={styles.addIngredientRowBtnText}>Add Split Package</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Add Split Package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={{ marginTop: Spacing.sm, alignSelf: 'flex-start' }} />
                   </View>
                 )}
               </>
@@ -153,7 +153,7 @@ export default function QCSignoffModal({
             <FormField label="Target Storage Warehouse (Finished Goods) *">
             <View style={styles.pickerWrapper}>
               {Platform.OS === 'web' ? (
-                <select value={qcWarehouseId} onChange={(e: any) => setQcWarehouseId(e.target.value)} style={{ ...Typography.bodySm, flex: 1, padding: 8, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}>
+                <select value={qcWarehouseId} onChange={(e: any) => setQcWarehouseId(e.target.value)} style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}>
                   <option value="">-- Choose Warehouse --</option>
                   {warehouses.map(w => <option key={w._id} value={w._id}>{w.name} ({(w as any).city || 'Default'})</option>)}
                 </select>
@@ -172,8 +172,8 @@ export default function QCSignoffModal({
             </FormField>
 
             {selectedBatchRun && selectedBatchRun.productionType === 'job_work' && (
-              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, marginVertical: 14 }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 8 }}>Job-work completion references</Text>
+              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: 12, marginVertical: 14 }}>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Job-work completion references</Text>
                 <FormField label="Job Worker Batch Certificate No. *">
                   <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />
                 </FormField>
@@ -187,23 +187,13 @@ export default function QCSignoffModal({
             )}
 
             <FormField label="Manufacturing completion notes">
-              <TextInput style={[styles.input, { height: 80, paddingVertical: 8 }]} placeholder="Enter quality verification notes..." placeholderTextColor={colors.text.muted} value={qcNotes} onChangeText={setQcNotes} multiline numberOfLines={3} />
+              <TextInput style={[styles.input, { height: 80, paddingVertical: Spacing.sm }]} placeholder="Enter quality verification notes..." placeholderTextColor={colors.text.muted} value={qcNotes} onChangeText={setQcNotes} multiline numberOfLines={3} />
             </FormField>
 
             <Text style={styles.warningDisclaimer}>
                Completion does not approve QC or release stock for sale. Finished goods remain market-blocked until independent QC and QA release are complete.
             </Text>
-          </ScrollView>
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.submitBtn} onPress={onComplete}>
-              <Text style={styles.submitBtnText}>Complete Batch & Create Transfer</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+      </>
+    </AppModal>
   );
 }

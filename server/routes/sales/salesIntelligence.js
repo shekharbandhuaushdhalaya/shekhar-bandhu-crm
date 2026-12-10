@@ -13,6 +13,7 @@ const LostSale = require('../../models/LostSale');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { createSalesOrder } = require('../../services/salesOrderService');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const money = n => Number(Number(n || 0).toFixed(2));
@@ -62,7 +63,7 @@ router.get('/customers/:id/360', authorize('customer:view'), async (req,res) => 
       ...payments.map(x=>({type:'payment',date:x.date||x.createdAt,label:'Payment',amount:x.amount,status:x.paymentMethod||x.mode}))
     ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,30);
     res.json({customer,summary:{monthSales,lastSale:invoices[0]?.date||null,openOrders:orders.filter(o=>!['fulfilled','delivered','cancelled'].includes(o.status)).length,creditHealth:creditHealth(customer,openInvoices,promises)},orders,challans,invoices,payments,visits,promises,activity:latest});
-  } catch(e){res.status(500).json({error:e.message});}
+  } catch(e){sendInternalError(e, req, res);}
 });
 
 router.post('/orders/:id/repeat', authorize('order:create'), idempotency, async (req,res) => {
@@ -97,7 +98,7 @@ router.get('/collections', authorize('payment:view'), async(req,res)=>{
     const promises=await PaymentPromise.find({status:'pending'}).sort({promisedDate:1}).lean();
     const overduePromises=[]; for(const p of promises){ if(new Date(p.promisedDate)<now){ await PaymentPromise.updateOne({_id:p._id,status:'pending'},{$set:{status:'missed'}}); overduePromises.push({...p,status:'missed'}); } }
     res.json({buckets:Object.fromEntries(Object.entries(buckets).map(([k,v])=>[k,money(v)])),rows,promises:[...promises.filter(p=>new Date(p.promisedDate)>=now),...overduePromises]});
-  }catch(e){res.status(500).json({error:e.message});}
+  }catch(e){sendInternalError(e, req, res);}
 });
 
 router.post('/payment-promises', authorize('payment:create'), idempotency, async (req, res) => {
@@ -240,7 +241,7 @@ router.get('/lost-sales', authorize('customer:view'), async(req,res)=>{
       ? new Date(new Date().getFullYear(), new Date().getMonth(), 1)
       : new Date(String(req.query.from));
     if (Number.isNaN(from.getTime())) return res.status(400).json({ error: 'A valid from date is required' });
-    const rows = await LostSale.find({ occurredAt: { $gte: from } }).sort({ occurredAt: -1 }).lean();const byReason={},byProduct={};for(const r of rows){byReason[r.reason]=money((byReason[r.reason]||0)+Number(r.estimatedValue||0));byProduct[r.productName]=money((byProduct[r.productName]||0)+Number(r.estimatedValue||0));}res.json({totalLostValue:money(rows.reduce((s,r)=>s+Number(r.estimatedValue||0),0)),rows,byReason,byProduct});}catch(e){res.status(500).json({error:e.message});}});
+    const rows = await LostSale.find({ occurredAt: { $gte: from } }).sort({ occurredAt: -1 }).lean();const byReason={},byProduct={};for(const r of rows){byReason[r.reason]=money((byReason[r.reason]||0)+Number(r.estimatedValue||0));byProduct[r.productName]=money((byProduct[r.productName]||0)+Number(r.estimatedValue||0));}res.json({totalLostValue:money(rows.reduce((s,r)=>s+Number(r.estimatedValue||0),0)),rows,byReason,byProduct});}catch(e){sendInternalError(e, req, res);}});
 
 router.get('/action-center', authorize('customer:view'), async(req,res)=>{
   try{
@@ -255,7 +256,7 @@ router.get('/action-center', authorize('customer:view'), async(req,res)=>{
     const dormant=customers.filter(c=>!active.has(String(c._id))).slice(0,25);
     const overdueInvoices=(await Invoice.find({type:'sale',isFinalized:true,status:{$nin:['paid','cancelled','draft']}}).sort({dueDate:1}).limit(100).lean()).map(i=>({...i,balance:money(Number(i.amount||i.nettTotal||0)-Number(i.amountPaid||0))})).filter(i=>i.balance>0&&new Date(i.dueDate||i.date)<now).slice(0,30);
     res.json({counts:{partialOrders:partialOrders.length,pendingApprovals:pendingApprovals.length,paymentPromises:promises.length,dormantCustomers:dormant.length,overdueInvoices:overdueInvoices.length},partialOrders,pendingApprovals,promises,dormantCustomers:dormant,overdueInvoices});
-  }catch(e){res.status(500).json({error:e.message});}
+  }catch(e){sendInternalError(e, req, res);}
 });
 
 router.get('/margin-report', authorize('customer:view'), async(req,res)=>{
@@ -268,7 +269,7 @@ router.get('/margin-report', authorize('customer:view'), async(req,res)=>{
     const orders=await Order.find({status:{$nin:['draft','cancelled']}}).sort({createdAt:-1}).limit(limit).lean(); const productIds=[...new Set(orders.flatMap(o=>(o.items||[]).map(i=>String(i.productId))))];
     const entries=await InventoryEntry.find({productId:{$in:productIds}}).lean(); const cost={}; for(const e of entries){const id=String(e.productId); const c=Number(e.purchaseRate||e.rate||e.costPrice||0); if(c>0){cost[id]=cost[id]??{sum:0,n:0};cost[id].sum+=c;cost[id].n++;}}
     const rows=[]; for(const o of orders){let revenue=0,cogs=0;for(const i of o.items||[]){const q=Number(i.qty||0),r=Number(i.price||0),c=cost[String(i.productId)]?cost[String(i.productId)].sum/cost[String(i.productId)].n:0;revenue+=q*r;cogs+=q*c;}const margin=money(revenue-cogs);rows.push({orderId:o._id,orderNo:o.orderNo,customer:o.name,revenue:money(revenue),estimatedCogs:money(cogs),margin,marginPercent:revenue?money(margin/revenue*100):0});} res.json(rows);
-  }catch(e){res.status(500).json({error:e.message});}
+  }catch(e){sendInternalError(e, req, res);}
 });
 
 module.exports=router;

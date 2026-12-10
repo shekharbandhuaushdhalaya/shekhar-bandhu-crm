@@ -10,6 +10,7 @@ const idempotency = require('../../middleware/idempotency');
 const { assertCanApproveStockTransfer, assertCanRejectStockTransfer, getStockTransferRejectionReason } = require('../../utils/stockTransferLifecycle');
 const { authorize } = require('../../middleware/authorize');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 // GET /api/inventory/transfers — List all stock transfers
 router.get('/', authorize('inventory:view'), async (req, res) => {
@@ -25,7 +26,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -97,7 +98,7 @@ router.post('/', authorize('inventory:create'), idempotency, async (req, res) =>
     }
     res.status(201).json(transfer);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -123,7 +124,7 @@ router.patch('/:id/approve', authorize('inventory:edit'), idempotency, async (re
     if (req.io) req.io.emit('transfer_updated', { type: 'approved', id: approved._id });
     res.json({ message: 'Stock transfer request approved', transfer: approved });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -255,7 +256,7 @@ router.patch('/:id/receive', authorize('inventory:edit'), idempotency, async (re
     if (!received) return res.status(409).json({ error: 'Transfer is no longer in transit; reload before retrying', code: 'TRANSFER_RECEIVE_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('transfer_updated', { type: 'received', id: received._id, challanId: received.challanId });
     res.json(received);
-  } catch (err) { res.status(500).json({ error: err.message, code: 'TRANSFER_RECEIVE_FAILED' }); }
+  } catch (err) { sendInternalError(err, req, res, { code: 'TRANSFER_RECEIVE_FAILED' }); }
 });
 
 // PATCH /api/inventory/transfers/:id/cancel — pending requests cancel directly; posted transfers reverse their Challan

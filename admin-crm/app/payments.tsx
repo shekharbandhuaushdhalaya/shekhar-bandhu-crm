@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { DataTable, Column } from '../components/DataTable';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from './../components/WorkspaceButton';
@@ -11,7 +12,7 @@ import { useConfirm } from '../utils/ConfirmContext';
 import { useToast } from '../utils/ToastContext';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, useWindowDimensions, DeviceEventEmitter } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows } from '../constants/theme';
 import { api, Payment, Customer, Vendor } from '../utils/api';
@@ -19,7 +20,9 @@ import { shortenPartyName } from '../utils/string';
 import { useAuth } from '../utils/auth';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
+import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
+import { InlineAlert } from '../components/InlineAlert'
 
 export const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
@@ -155,202 +158,194 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-        <View style={[styles.modalContent, Platform.OS === 'web' ? { overflow: 'visible' } as any : {}]}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{type === 'receive' ? 'Receive Payment' : 'Make Payment'}</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.text.primary} />
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title={type === 'receive' ? 'Receive Payment' : 'Make Payment'}
+      size="md"
+      keyboardAvoiding
+      scrollable={false}
+      bodyStyle={{ padding: 0 }}
+      footer={[
+        { label: 'Cancel', variant: 'secondary', onPress: onClose },
+        { label: 'Save payment', primary: true, onPress: handleSave, disabled: !(partyId && amount) },
+      ]}
+    >
+      {/* Party Selection — outside ScrollView so dropdown can render below without being clipped by ScrollView */}
+      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm, zIndex: 100 } as any}>
+        <Text style={styles.label}>{partyType} *</Text>
+        {/* Inner wrapper is the positioning anchor — dropdown left:0/right:0 matches input width */}
+        <View style={{ position: 'relative' }}>
+          <TextInput
+            style={[styles.input, fixedPartyId && { backgroundColor: colors.bg.secondary, color: colors.text.muted }]}
+            placeholder={`Search ${type === 'receive' ? 'customer' : 'vendor'}...`}
+            placeholderTextColor={colors.text.muted}
+            value={partyName}
+            onChangeText={(txt) => {
+              setPartyName(txt);
+              const exact = parties.find(p => (p.company || p.name).toLowerCase() === txt.trim().toLowerCase());
+              if (exact) { setPartyId(exact._id); } else { setPartyId(''); }
+              setShowPartyDropdown(true);
+            }}
+            onFocus={() => { if (!fixedPartyId) setShowPartyDropdown(true); }}
+            editable={!fixedPartyId}
+          />
+          {showPartyDropdown && filteredParties.length > 0 && (
+            <View style={[styles.dropdownList, { maxHeight: 220 }]}>
+              <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+                {filteredParties.slice(0, 8).map((p) => (
+                  <TouchableOpacity
+                    key={p._id}
+                    style={styles.dropdownItem}
+                    onPress={() => handleSelectParty(p)}
+                  >
+                    <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
+                    <Text style={styles.dropdownItemSub}>
+                      GST Bal: ₹{formatNumber((p.regularBalance || 0))}
+                      {canAccessCash && ` | Cash Bal: ₹${formatNumber((p.cashBalance || 0))}`}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+        </View>
+      </View>
+
+
+      <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {/* Selected Party Balance Preview & Quick Fill */}
+        {partyId && (
+          <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 10, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Current due balance</Text>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
+                GST: ₹{formatNumber(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
+                {canAccessCash && ` | Cash: ₹${formatNumber((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={{ backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.xs }}
+              onPress={() => {
+                const selParty = parties.find(p => p._id === partyId);
+                if (selParty) {
+                  const bal = mode === 'cash' ? (selParty.cashBalance || 0) : (selParty.regularBalance || 0);
+                  if (bal > 0) setAmount(bal.toString());
+                }
+              }}
+            >
+              <Text style={{ ...Typography.caption, color: colors.primary }}>Fill Due</Text>
             </TouchableOpacity>
           </View>
+        )}
 
-          {/* Party Selection — outside ScrollView so dropdown can render below without being clipped by ScrollView */}
-          <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm, zIndex: 100 } as any}>
-            <Text style={styles.label}>{partyType} *</Text>
-            {/* Inner wrapper is the positioning anchor — dropdown left:0/right:0 matches input width */}
-            <View style={{ position: 'relative' }}>
-              <TextInput
-                style={[styles.input, fixedPartyId && { backgroundColor: colors.bg.secondary, color: colors.text.muted }]}
-                placeholder={`Search ${type === 'receive' ? 'customer' : 'vendor'}...`}
-                placeholderTextColor={colors.text.muted}
-                value={partyName}
-                onChangeText={(txt) => {
-                  setPartyName(txt);
-                  const exact = parties.find(p => (p.company || p.name).toLowerCase() === txt.trim().toLowerCase());
-                  if (exact) { setPartyId(exact._id); } else { setPartyId(''); }
-                  setShowPartyDropdown(true);
-                }}
-                onFocus={() => { if (!fixedPartyId) setShowPartyDropdown(true); }}
-                editable={!fixedPartyId}
-              />
-              {showPartyDropdown && filteredParties.length > 0 && (
-                <View style={[styles.dropdownList, { maxHeight: 220 }]}>
-                  <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-                    {filteredParties.slice(0, 8).map((p) => (
-                      <TouchableOpacity
-                        key={p._id}
-                        style={styles.dropdownItem}
-                        onPress={() => handleSelectParty(p)}
-                      >
-                        <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
-                        <Text style={styles.dropdownItemSub}>
-                          GST Bal: ₹{(p.regularBalance || 0).toLocaleString('en-IN')}
-                          {canAccessCash && ` | Cash Bal: ₹${(p.cashBalance || 0).toLocaleString('en-IN')}`}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
-            </View>
-          </View>
-
-
-          <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            {/* Selected Party Balance Preview & Quick Fill */}
-            {partyId && (
-              <View style={{ backgroundColor: colors.bg.secondary, borderRadius: 8, padding: 10, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <View>
-                  <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' }}>Current due balance</Text>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginTop: 2 }}>
-                    GST: ₹{((parties.find(p => p._id === partyId)?.regularBalance) || 0).toLocaleString('en-IN')}
-                    {canAccessCash && ` | Cash: ₹${((parties.find(p => p._id === partyId)?.cashBalance) || 0).toLocaleString('en-IN')}`}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  style={{ backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 }}
-                  onPress={() => {
-                    const selParty = parties.find(p => p._id === partyId);
-                    if (selParty) {
-                      const bal = mode === 'cash' ? (selParty.cashBalance || 0) : (selParty.regularBalance || 0);
-                      if (bal > 0) setAmount(bal.toString());
-                    }
-                  }}
-                >
-                  <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Fill Due</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Amount */}
-            <View style={{ marginBottom: Spacing.md }}>
-              <Text style={styles.label}>Amount *</Text>
-              <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 0 }]}>
-                <Text style={{ paddingLeft: 12, paddingRight: 4, color: colors.text.secondary, fontWeight: '700' }}>₹</Text>
-                <TextInput
-                  style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
-                  placeholder="0.00"
-                  placeholderTextColor={colors.text.muted}
-                  value={amount}
-                  onChangeText={setAmount}
-                  keyboardType="numeric"
-                />
-              </View>
-            </View>
-
-            {/* Date */}
-            <View style={{ marginBottom: Spacing.md }}>
-              <Text style={styles.label}>Date *</Text>
-              <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }]}>
-                <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
-                {Platform.OS === 'web' ? React.createElement('input', {
-                  type: 'date',
-                  value: date,
-                  onChange: (e: any) => setDate(e.target.value),
-                  style: { ...Typography.body, flex: 1, height: '100%', border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-                }) : (
-                  <TextInput
-                    style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
-                    placeholder="YYYY-MM-DD"
-                    placeholderTextColor={colors.text.muted}
-                    value={date}
-                    onChangeText={setDate}
-                  />
-                )}
-              </View>
-            </View>
-
-            {/* Mode & Method row */}
-            {canAccessCash && (
-              <View style={[styles.row, { zIndex: 1000, position: 'relative' }]}>
-                <View style={{ flex: 1, zIndex: 1000 }}>
-                  <Text style={styles.label}>Mode</Text>
-                  <View style={styles.toggleGroup}>
-                    <TouchableOpacity
-                      style={[styles.toggleBtn, mode === 'regular' && { backgroundColor: colors.primary, borderColor: colors.primary }]}
-                      onPress={() => setMode('regular')}
-                    >
-                      <Text style={[styles.toggleText, mode === 'regular' && { color: '#fff' }]}>GST (Regular)</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.toggleBtn, mode === 'cash' && { backgroundColor: colors.primary, borderColor: colors.primary }]}
-                      onPress={() => setMode('cash')}
-                    >
-                      <Text style={[styles.toggleText, mode === 'cash' && { color: '#fff' }]}>Cash</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            )}
-              
-              <View style={{ marginBottom: Spacing.md }}>
-                <Text style={styles.label}>Payment Method</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4 }}>
-                  {methods.map(m => (
-                    <TouchableOpacity
-                      key={m}
-                      style={[
-                        styles.toggleBtn, 
-                        { marginRight: 8, paddingHorizontal: 16, borderRadius: 9999 },
-                        method === m && { backgroundColor: colors.primary, borderColor: colors.primary }
-                      ]}
-                      onPress={() => setMethod(m as any)}
-                    >
-                      <Text style={[styles.toggleText, method === m && { color: '#fff' }]}>{m}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-
-            {/* Reference */}
-            <View style={{ marginBottom: Spacing.md, zIndex: 500, position: 'relative' }}>
-              <FormField label="Reference No. (Cheque / UTR)">
-                <TextInput
-                  placeholder="Optional"
-                  placeholderTextColor={colors.text.muted}
-                  value={referenceNo}
-                  onChangeText={setReferenceNo}
-                />
-              </FormField>
-            </View>
-
-            {/* Notes */}
-            <View style={{ marginBottom: Spacing.md, zIndex: 100, position: 'relative' }}>
-              <FormField label="Notes">
-                <TextInput
-                  style={{ height: 80, paddingTop: 10 }}                placeholder="Remarks..."
-                  placeholderTextColor={colors.text.muted}
-                  value={notes}
-                  onChangeText={setNotes}
-                  multiline
-                  textAlignVertical="top"
-                />
-              </FormField>
-            </View>
-          </ScrollView>
-
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.saveBtn, { opacity: (partyId && amount) ? 1 : 0.5 }]} onPress={handleSave} disabled={!partyId || !amount}>
-              <Text style={styles.saveBtnText}>Save Payment</Text>
-            </TouchableOpacity>
+        {/* Amount */}
+        <View style={{ marginBottom: Spacing.md }}>
+          <Text style={styles.label}>Amount *</Text>
+          <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 0 }]}>
+            <Text style={{ paddingLeft: 12, paddingRight: Spacing.xs, color: colors.text.secondary, fontWeight: '600' }}>₹</Text>
+            <TextInput
+              style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
+              placeholder="0.00"
+              placeholderTextColor={colors.text.muted}
+              value={amount}
+              onChangeText={setAmount}
+              keyboardType="numeric"
+            />
           </View>
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+
+        {/* Date */}
+        <View style={{ marginBottom: Spacing.md }}>
+          <Text style={styles.label}>Date *</Text>
+          <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: 12 }]}>
+            <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
+            {Platform.OS === 'web' ? React.createElement('input', {
+              type: 'date',
+              value: date,
+              onChange: (e: any) => setDate(e.target.value),
+              style: { ...Typography.body, flex: 1, height: '100%', border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
+            }) : (
+              <TextInput
+                style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={colors.text.muted}
+                value={date}
+                onChangeText={setDate}
+              />
+            )}
+          </View>
+        </View>
+
+        {/* Mode & Method row */}
+        {canAccessCash && (
+          <View style={[styles.row, { zIndex: 1000, position: 'relative' }]}>
+            <View style={{ flex: 1, zIndex: 1000 }}>
+              <Text style={styles.label}>Mode</Text>
+              <View style={styles.toggleGroup}>
+                <TouchableOpacity
+                  style={[styles.toggleBtn, mode === 'regular' && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+                  onPress={() => setMode('regular')}
+                >
+                  <Text style={[styles.toggleText, mode === 'regular' && { color: colors.onPrimary }]}>GST (Regular)</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.toggleBtn, mode === 'cash' && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+                  onPress={() => setMode('cash')}
+                >
+                  <Text style={[styles.toggleText, mode === 'cash' && { color: colors.onPrimary }]}>Cash</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        )}
+          
+          <View style={{ marginBottom: Spacing.md }}>
+            <Text style={styles.label}>Payment Method</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: Spacing.xs }}>
+              {methods.map(m => (
+                <TouchableOpacity
+                  key={m}
+                  style={[
+                    styles.toggleBtn, 
+                    { marginRight: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: 9999 },
+                    method === m && { backgroundColor: colors.primary, borderColor: colors.primary }
+                  ]}
+                  onPress={() => setMethod(m as any)}
+                >
+                  <Text style={[styles.toggleText, method === m && { color: colors.onPrimary }]}>{m}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+
+        {/* Reference */}
+        <View style={{ marginBottom: Spacing.md, zIndex: 500, position: 'relative' }}>
+          <FormField label="Reference No. (Cheque / UTR)">
+            <TextInput
+              placeholder="Optional"
+              placeholderTextColor={colors.text.muted}
+              value={referenceNo}
+              onChangeText={setReferenceNo}
+            />
+          </FormField>
+        </View>
+
+        {/* Notes */}
+        <View style={{ marginBottom: Spacing.md, zIndex: 100, position: 'relative' }}>
+          <FormField label="Notes">
+            <TextInput
+              style={{ height: 80, paddingTop: 10 }}                placeholder="Remarks..."
+              placeholderTextColor={colors.text.muted}
+              value={notes}
+              onChangeText={setNotes}
+              multiline
+              textAlignVertical="top"
+            />
+          </FormField>
+        </View>
+  </ScrollView>
+    </AppModal>
   );
 }
 
@@ -361,55 +356,50 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
   if (!payment) return null;
 
   return (
-    <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <View style={[styles.modalContent, { maxWidth: 400 }]}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Payment Details</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.text.primary} />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.modalBody}>
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Party</Text>
-              <Text style={{ ...Typography.h3, color: colors.text.primary, fontWeight: '700' }}>{payment.partyName} <Text style={{ ...Typography.bodySm, fontWeight: '400', color: colors.text.muted }}>({payment.partyType})</Text></Text>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Payment Details"
+      size="sm"
+      bodyStyle={{ padding: Spacing.lg }}
+      footer={[{ label: 'Close', onPress: onClose }]}
+    >
+            <View style={{ marginBottom: Spacing.md }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Party</Text>
+              <Text style={{ ...Typography.h3, color: colors.text.primary, fontWeight: '600' }}>{payment.partyName} <Text style={{ ...Typography.bodySm, fontWeight: '400', color: colors.text.muted }}>({payment.partyType})</Text></Text>
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.md }}>
               <View>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Date</Text>
-                <Text style={{ ...Typography.body, color: colors.text.primary }}>{new Date(payment.date).toLocaleDateString('en-IN')}</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Date</Text>
+                <Text style={{ ...Typography.body, color: colors.text.primary }}>{formatDate(payment.date)}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Amount</Text>
-                <Text style={{ ...Typography.h3, fontWeight: '800', color: payment.type === 'receive' ? colors.success : colors.danger }}>
-                  {payment.type === 'receive' ? '+ ' : '- '}₹{payment.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Amount</Text>
+                <Text style={{ ...Typography.h3, fontWeight: '600', color: payment.type === 'receive' ? colors.success : colors.danger }}>
+                  {payment.type === 'receive' ? '+ ' : '- '}₹{formatNumber(payment.amount, { minDecimals: 2 })}
                 </Text>
               </View>
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.md }}>
               <View>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Mode & Method</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Mode & Method</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.mode === 'regular' ? 'GST (Regular)' : 'Cash'} - {payment.paymentMethod}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Reference No</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Reference No</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.referenceNo || 'N/A'}</Text>
               </View>
             </View>
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Approving Authority</Text>
+            <View style={{ marginBottom: Spacing.md }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Approving Authority</Text>
               <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.approvedByName || payment.createdByName || 'Not recorded (legacy payment)'}</Text>
-              {payment.approvedAt ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Recorded {new Date(payment.approvedAt).toLocaleString('en-IN')}</Text> : null}
+              {payment.approvedAt ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Recorded {formatDate(payment.approvedAt, 'dateTime')}</Text> : null}
             </View>
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Notes</Text>
-              <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.notes || 'None'}</Text>
-            </View>
-          </View>
-        </View>
+            <View style={{ marginBottom: Spacing.md }}>
+        <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Notes</Text>
+        <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.notes || 'None'}</Text>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -461,7 +451,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         date: settlementDate.toISOString(),
       });
 
-      showToast(`Gateway payout settled. Net ₹${netDeposited.toLocaleString('en-IN')} deposited to Bank Account.`, 'success');
+      showToast(`Gateway payout settled. Net ₹${formatNumber(netDeposited)} deposited to Bank Account.`, 'success');
       onSaved();
       onClose();
     } catch (err: any) {
@@ -472,123 +462,108 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-        <View style={[styles.modalContent, { maxWidth: 520 }]}>
-          <View style={styles.modalHeader}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Ionicons name="card-outline" size={20} color={colors.primary} />
-              <Text style={styles.modalTitle}>Lump-Sum Gateway Settlement</Text>
-            </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.text.primary} />
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Lump-Sum Gateway Settlement"
+      subtitle="Reconcile bulk payouts from Razorpay or courier COD remittance"
+      size="md"
+      keyboardAvoiding
+      bodyStyle={{ padding: Spacing.lg }}
+      footer={[
+        { label: 'Cancel', variant: 'secondary', onPress: onClose },
+        { label: 'Reconcile settlement', primary: true, onPress: handleSettle, loading: submitting, disabled: submitting },
+      ]}
+    >
+      <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
+        <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: 14 }}>
+          Reconcile bulk payouts received from Razorpay online gateway or Courier COD remittance directly into your Bank Account.
+        </Text>
+
+        <Text style={styles.label}>Select Gateway / Clearing Account *</Text>
+        <View style={{ gap: Spacing.sm, marginBottom: 14 }}>
+          {GATEWAY_CLEARING_ACCOUNTS.map(g => (
+            <TouchableOpacity
+              key={g._id}
+              style={{
+                padding: 10,
+                borderRadius: Radius.md,
+                borderWidth: 1,
+                borderColor: selectedGateway === g._id ? colors.primary : colors.border,
+                backgroundColor: selectedGateway === g._id ? colors.primary + '10' : colors.bg.primary,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between'
+              }}
+              onPress={() => setSelectedGateway(g._id)}
+            >
+              <Text style={{ ...Typography.bodySm, fontWeight: selectedGateway === g._id ? '700' : '500', color: selectedGateway === g._id ? colors.primary : colors.text.primary }}>
+                {g.name}
+              </Text>
+              {selectedGateway === g._id && <Ionicons name="checkmark-circle" size={16} color={colors.primary} />}
             </TouchableOpacity>
+          ))}
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+          <View style={{ flex: 1 }}>
+            <FormField label="Gross Payout Amount" required>
+              <TextInput
+                placeholder="e.g. 50000"
+                placeholderTextColor={colors.text.muted}
+                value={grossAmount}
+                onChangeText={setGrossAmount}
+                keyboardType="numeric"
+              />
+            </FormField>
           </View>
 
-          <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
-            <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: 14 }}>
-              Reconcile bulk payouts received from Razorpay online gateway or Courier COD remittance directly into your Bank Account.
-            </Text>
-
-            <Text style={styles.label}>Select Gateway / Clearing Account *</Text>
-            <View style={{ gap: 8, marginBottom: 14 }}>
-              {GATEWAY_CLEARING_ACCOUNTS.map(g => (
-                <TouchableOpacity
-                  key={g._id}
-                  style={{
-                    padding: 10,
-                    borderRadius: Radius.md,
-                    borderWidth: 1,
-                    borderColor: selectedGateway === g._id ? colors.primary : colors.border,
-                    backgroundColor: selectedGateway === g._id ? colors.primary + '10' : colors.bg.primary,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}
-                  onPress={() => setSelectedGateway(g._id)}
-                >
-                  <Text style={{ ...Typography.bodySm, fontWeight: selectedGateway === g._id ? '700' : '500', color: selectedGateway === g._id ? colors.primary : colors.text.primary }}>
-                    {g.name}
-                  </Text>
-                  {selectedGateway === g._id && <Ionicons name="checkmark-circle" size={16} color={colors.primary} />}
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
-              <View style={{ flex: 1 }}>
-                <FormField label="Gross Payout Amount" required>
-                  <TextInput
-                    placeholder="e.g. 50000"
-                    placeholderTextColor={colors.text.muted}
-                    value={grossAmount}
-                    onChangeText={setGrossAmount}
-                    keyboardType="numeric"
-                  />
-                </FormField>
-              </View>
-
-              <View style={{ flex: 1 }}>
-                <FormField label="Gateway / COD Fee">
-                  <TextInput
-                    placeholder="e.g. 1000"
-                    placeholderTextColor={colors.text.muted}
-                    value={feeAmount}
-                    onChangeText={setFeeAmount}
-                    keyboardType="numeric"
-                  />
-                </FormField>
-              </View>
-            </View>
-
-            <View style={{ backgroundColor: colors.success + '12', borderRadius: Radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: colors.success + '30' }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.success }}>Net Bank Deposit</Text>
-              <Text style={{ ...Typography.h2, fontWeight: '800', color: colors.success, marginTop: 2 }}>
-                ₹{netDeposited.toLocaleString('en-IN')}
-              </Text>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>
-                (Gross ₹{Number(grossAmount || 0).toLocaleString('en-IN')} − Fee ₹{Number(feeAmount || 0).toLocaleString('en-IN')})
-              </Text>
-            </View>
-
-            <View style={{ marginBottom: 12 }}>
-              <FormField label="Settlement Reference / UTR No.">
-                <TextInput
-                  placeholder="e.g. UTR123456789 or Razorpay Payout ID"
-                  placeholderTextColor={colors.text.muted}
-                  value={referenceNo}
-                  onChangeText={setReferenceNo}
-                />
-              </FormField>
-            </View>
-
-            <View style={{ marginBottom: 12 }}>
-              <FormField label="Settlement Date">
-                <TextInput
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={colors.text.muted}
-                  value={date}
-                  onChangeText={setDate}
-                />
-              </FormField>
-            </View>
-          </ScrollView>
-
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose} disabled={submitting}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.saveBtn, { backgroundColor: colors.success }, submitting && { opacity: 0.6 }]}
-              onPress={handleSettle}
-              disabled={submitting}
-            >
-              <Text style={styles.saveBtnText}>{submitting ? 'Settling...' : 'Reconcile Settlement'}</Text>
-            </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <FormField label="Gateway / COD Fee">
+              <TextInput
+                placeholder="e.g. 1000"
+                placeholderTextColor={colors.text.muted}
+                value={feeAmount}
+                onChangeText={setFeeAmount}
+                keyboardType="numeric"
+              />
+            </FormField>
           </View>
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+
+        <View style={{ backgroundColor: colors.success + '12', borderRadius: Radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: colors.success + '30' }}>
+          <Text style={{ ...Typography.eyebrow, color: colors.success }}>Net Bank Deposit</Text>
+          <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.success, marginTop: 2 }}>
+            ₹{formatNumber(netDeposited)}
+          </Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>
+            (Gross ₹{formatNumber(Number(grossAmount || 0))} − Fee ₹{formatNumber(Number(feeAmount || 0))})
+          </Text>
+        </View>
+
+        <View style={{ marginBottom: 12 }}>
+          <FormField label="Settlement Reference / UTR No.">
+            <TextInput
+              placeholder="e.g. UTR123456789 or Razorpay Payout ID"
+              placeholderTextColor={colors.text.muted}
+              value={referenceNo}
+              onChangeText={setReferenceNo}
+            />
+          </FormField>
+        </View>
+
+        <View style={{ marginBottom: 12 }}>
+          <FormField label="Settlement Date">
+            <TextInput
+              placeholder="YYYY-MM-DD"
+              placeholderTextColor={colors.text.muted}
+              value={date}
+              onChangeText={setDate}
+            />
+          </FormField>
+        </View>
+      </ScrollView>
+    </AppModal>
   );
 }
 
@@ -598,7 +573,6 @@ export default function PaymentsScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
-  const { width: winWidth } = useWindowDimensions();
   const canAccessCash = user?.canAccessCash ?? false;
   
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -805,7 +779,7 @@ export default function PaymentsScreen() {
       title: 'Date',
       width: 120,
       hideOnMobile: true,
-      render: (p) => <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{new Date(p.date).toLocaleDateString('en-IN')}</Text>
+      render: (p) => <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{formatDate(p.date)}</Text>
     },
     {
       key: 'partyName',
@@ -814,7 +788,7 @@ export default function PaymentsScreen() {
       width: 200,
       render: (p) => (
         <View>
-          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }} numberOfLines={1}>{p.partyName}</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }} numberOfLines={1}>{p.partyName}</Text>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{p.partyType}</Text>
         </View>
       )
@@ -844,8 +818,8 @@ export default function PaymentsScreen() {
       width: 120,
       align: 'right',
       render: (p) => (
-        <Text style={{ ...Typography.bodySm, fontWeight: '800', color: p.type === 'receive' ? colors.success : colors.danger }}>
-          {p.type === 'receive' ? '+' : '-'} ₹{p.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: p.type === 'receive' ? colors.success : colors.danger }}>
+          {p.type === 'receive' ? '+' : '-'} ₹{formatNumber(p.amount, { minDecimals: 2 })}
         </Text>
       )
     },
@@ -876,7 +850,7 @@ export default function PaymentsScreen() {
             renderFilters={() => (
               <View style={{ position: 'relative', zIndex: showFilterDropdown ? 1000 : 1 }}>
                 <TouchableOpacity
-                  style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 4 }]}
+                  style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
                 >
                   <Text style={styles.filterDropdownButtonText}>
@@ -901,7 +875,7 @@ export default function PaymentsScreen() {
                             setShowFilterDropdown(false);
                           }}
                         >
-                          <Text style={[styles.filterDropdownItemText, filterType === t.id && { fontWeight: '700', color: colors.primary }]}>
+                          <Text style={[styles.filterDropdownItemText, filterType === t.id && { fontWeight: '600', color: colors.primary }]}>
                             {t.label}
                           </Text>
                         </TouchableOpacity>
@@ -912,37 +886,24 @@ export default function PaymentsScreen() {
               </View>
             )}
             renderActions={() => (
-              <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-                <TouchableOpacity
-                  style={{
-                    height: 34,
-                    paddingHorizontal: 10,
-                    borderRadius: Radius.sm,
-                    backgroundColor: colors.primary + '15',
-                    borderColor: colors.primary + '30',
-                    borderWidth: 1,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 4
-                  }}
+              <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
+                <WorkspaceButton
+                  label="Settle gateway payout"
+                  icon="card-outline"
+                  variant="ghost"
                   onPress={() => setSettleVisible(true)}
-                >
-                  <Ionicons name="card-outline" size={16} color={colors.primary} />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>Settle Gateway Payout</Text>
-                </TouchableOpacity>
+                />
                 <WorkspaceButton
                   label="Make payment"
                   icon="remove"
+                  variant="secondary"
                   color={colors.danger}
                   onPress={() => { setAddType('make'); setAddVisible(true); }}
-                  style={[styles.addBtn, { width: 'auto', height: 36, borderRadius: 18, paddingHorizontal: 10 }]}
                 />
                 <WorkspaceButton
                   label="Receive payment"
                   icon="add"
-                  color={colors.success}
                   onPress={() => { setAddType('receive'); setAddVisible(true); }}
-                  style={[styles.addBtn, { width: 'auto', height: 36, borderRadius: 18, paddingHorizontal: 10 }]}
                 />
               </View>
             )}
@@ -951,16 +912,16 @@ export default function PaymentsScreen() {
 
         {/* Mandatory bank statement authority verification */}
         <View style={{ marginHorizontal: Spacing.lg, marginTop: Spacing.sm, marginBottom: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.body, fontWeight: '800', color: colors.text.primary }}>Bank Statement Verification</Text>
+              <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Bank Statement Verification</Text>
               <Text style={{ ...Typography.caption, color: colors.text.muted }}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
             </View>
             <TouchableOpacity onPress={loadBankReview} disabled={bankReviewLoading}>
-              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>{bankReviewLoading ? 'Refreshing…' : 'Refresh'}</Text>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>{bankReviewLoading ? 'Refreshing…' : 'Refresh'}</Text>
             </TouchableOpacity>
           </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 8, marginBottom: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: Spacing.sm, marginBottom: Spacing.sm }}>
             <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Pending: {bankReviewStats.pending}</Text>
             <Text style={{ ...Typography.caption, color: colors.warning }}>Exceptions: {bankReviewStats.exceptions}</Text>
             <Text style={{ ...Typography.caption, color: colors.success }}>Verified posted: {bankReviewStats.verified}</Text>
@@ -978,9 +939,9 @@ export default function PaymentsScreen() {
                 return (
                   <View key={String(entry.bankStatementId)} style={{ paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
                       <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                        {entry.transactionDate ? new Date(entry.transactionDate).toLocaleDateString('en-IN') : 'Date unavailable'} · ₹{amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
+                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · ₹{formatNumber(amount, { minDecimals: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
                       </Text>
                       <Text style={{ ...Typography.caption, color: entry.reviewStatus === 'exception' ? colors.warning : colors.text.muted }}>
                         {entry.reviewStatus === 'exception' ? 'Exception — not posted' : suggestion ? 'Ledger payment suggestion available' : 'Awaiting ledger verification'}
@@ -990,12 +951,12 @@ export default function PaymentsScreen() {
                       onPress={() => reviewBankLine(entry)}
                       style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: Radius.sm, backgroundColor: colors.primary + '14', borderWidth: 1, borderColor: colors.primary + '35' }}
                     >
-                      <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '800' }}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '600' }}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
                     </TouchableOpacity>
                   </View>
                 );
               })}
-              {bankReviewEntries.length > bankReviewVisibleCount && <TouchableOpacity onPress={() => setBankReviewVisibleCount(count => Math.min(count + 30, bankReviewEntries.length))} style={{ paddingTop: 10 }}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Show next entries ({bankReviewVisibleCount} of {bankReviewEntries.length})</Text></TouchableOpacity>}
+              {bankReviewEntries.length > bankReviewVisibleCount && <TouchableOpacity onPress={() => setBankReviewVisibleCount(count => Math.min(count + 30, bankReviewEntries.length))} style={{ paddingTop: 10 }}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Show next entries ({bankReviewVisibleCount} of {bankReviewEntries.length})</Text></TouchableOpacity>}
             </ScrollView>
           )}
         </View>
@@ -1006,18 +967,18 @@ export default function PaymentsScreen() {
           const totalPaid = paymentSummary.make;
           const netFlow = totalReceived - totalPaid;
           return (
-            <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: Spacing.md, marginTop: 4, marginBottom: 8, flexWrap: 'wrap' }}>
+            <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: Spacing.md, marginTop: Spacing.xs, marginBottom: Spacing.sm, flexWrap: 'wrap' }}>
               <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
-                <Text style={[styles.statValue, { color: colors.success }]}>₹{totalReceived.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.statValue, { color: colors.success }]}>₹{formatNumber(totalReceived)}</Text>
               </View>
               <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.danger }]}>Total paid out</Text>
-                <Text style={[styles.statValue, { color: colors.danger }]}>₹{totalPaid.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.statValue, { color: colors.danger }]}>₹{formatNumber(totalPaid)}</Text>
               </View>
               <View style={[styles.statCard, { backgroundColor: colors.primary + '10', borderColor: colors.primary + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.primary }]}>Net inflow</Text>
-                <Text style={[styles.statValue, { color: colors.primary }]}>₹{netFlow.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.statValue, { color: colors.primary }]}>₹{formatNumber(netFlow)}</Text>
               </View>
             </View>
           );
@@ -1025,12 +986,7 @@ export default function PaymentsScreen() {
 
         {/* DataTable */}
         <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
-          {loadError ? (
-            <View style={{ padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-              <TouchableOpacity onPress={load}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text></TouchableOpacity>
-            </View>
-          ) : null}
+          {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
           <DataTable
             data={sortedPayments}
             columns={columns}
@@ -1067,9 +1023,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, paddingHorizontal: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: 10 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   
-  addBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, minHeight: 44, gap: 6 },
-  filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary },
+  filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 160, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
@@ -1077,30 +1032,25 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   tableCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeader: { flexDirection: 'row', alignItems: 'stretch', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  th: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
+  th: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableRow: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1, borderBottomColor: colors.border },
   td: { ...Typography.bodySm, color: colors.text.primary },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
-  badge: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  badgeText: { ...Typography.eyebrow, fontWeight: '700' },
+  badge: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs },
+  badgeText: { ...Typography.eyebrow },
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border },
-  statLabel: { ...Typography.eyebrow, fontWeight: '700' },
-  statValue: { ...Typography.h3, fontWeight: '800', marginTop: 2 },
-  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
-  actionPillText: { ...Typography.caption, fontWeight: '700' },
+  statLabel: { ...Typography.eyebrow },
+  statValue: { ...Typography.h3, fontWeight: '600', marginTop: 2 },
+  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
+  actionPillText: { ...Typography.caption },
   iconBtn: { padding: 6 },
-  emptyContainer: { padding: 40, alignItems: 'center', justifyContent: 'center' },
+  emptyContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10, color: colors.text.muted },
 
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
-  modalContent: { width: '90%', maxWidth: 500, backgroundColor: colors.bg.card, borderRadius: Radius.lg, maxHeight: '90%' },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
-  closeBtn: { padding: 4 },
   modalBody: { padding: Spacing.lg },
   row: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
-  label: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
+  label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
   
   toggleGroup: { flexDirection: 'row', height: 44, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
@@ -1108,14 +1058,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   toggleText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   
   dropdownWrap: { position: 'relative' },
-  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: 4, maxHeight: 220, zIndex: 9999, ...Shadows.modal, overflow: 'hidden' },
+  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 220, zIndex: 9999, ...Shadows.modal, overflow: 'hidden' },
   dropdownItem: { padding: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 
-  modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, gap: 8, backgroundColor: colors.bg.card },
-  cancelBtn: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: Radius.md, backgroundColor: colors.bg.secondary },
-  cancelBtnText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  saveBtn: { paddingVertical: 10, paddingHorizontal: 20, borderRadius: Radius.md, backgroundColor: colors.primary },
-  saveBtnText: { ...Typography.body, fontWeight: '700', color: '#fff' }
 });

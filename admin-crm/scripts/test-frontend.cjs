@@ -36,7 +36,10 @@ try {
     'utils/dashboardFinancialSummary.ts',
     'utils/avatar.ts',
     'utils/api.ts',
+    'utils/format.ts',
+    'utils/lookup.ts',
     'utils/approvalDecision.ts',
+    'utils/globalSearch.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -49,6 +52,7 @@ try {
       '--test',
       'tests/gst.test.cjs',
       'tests/approvalDecision.test.cjs',
+      'tests/globalSearch.test.cjs',
       'tests/uiConformance.test.cjs',
       'tests/layoutShell.test.cjs',
       'tests/string.test.cjs',
@@ -66,6 +70,7 @@ try {
       'tests/themeContrast.test.cjs',
       'tests/avatar.test.cjs',
       'tests/storageSecurity.test.cjs',
+      'tests/format.test.cjs',
       'tests/manufacturingTabs.test.cjs',
       'tests/loaderOverlay.test.cjs',
       'tests/inventoryReconciliation.test.cjs',
@@ -73,7 +78,9 @@ try {
       'tests/deploymentSecurityHeaders.test.cjs',
       'tests/bmrPrintSecurity.test.cjs',
       'tests/pageHeader.test.cjs',
-      'tests/apiCache.test.cjs'
+      'tests/apiCache.test.cjs',
+      'tests/apiErrors.test.cjs',
+      'tests/lookup.test.cjs'
     ]);
   }
 } finally {

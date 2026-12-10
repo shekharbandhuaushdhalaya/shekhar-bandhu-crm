@@ -1,14 +1,16 @@
+import { formatDate, formatNumber } from '../utils/format';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppModal } from '../components/AppModal';
+import { ListToolbar } from '../components/ListToolbar';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { AppText as Text } from '../components/AppText';
-import { Spacing, Radius, Typography } from '../constants/theme';
+import { Radius, Spacing, Typography } from '../constants/theme';
 import { api } from '../utils/api';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
-import { useTheme, useStyles } from '../utils/themeContext';
+import { useStyles, useTheme } from '../utils/themeContext';
 import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { useToast } from '../utils/ToastContext';
@@ -23,6 +25,7 @@ export default function SalesReturnsPage() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [returns, setReturns] = useState<any[]>([]);
+  const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -155,24 +158,42 @@ export default function SalesReturnsPage() {
 
   const postedChallans = useMemo(() => challans.slice(0, 100), [challans]);
 
+  const visibleReturns = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return returns;
+    return returns.filter(row =>
+      [row.returnNo, row.customerName, row.challanNo]
+        .some(value => String(value || '').toLowerCase().includes(term)),
+    );
+  }, [returns, search]);
+
   return (
     <View style={styles.screen}>
 
-      <View style={styles.toolbar}>
-        <WorkspaceButton label="New return" icon="add" onPress={startCreate} />
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => { if (page === 1) load(); else setPage(1); }}>
-          <Ionicons name="refresh" size={17} color={colors.text.primary} />
-          <Text style={styles.secondaryButtonText}>Refresh</Text>
-        </TouchableOpacity>
-      </View>
+      <ListToolbar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by return, customer or challan"
+        itemCount={visibleReturns.length}
+        totalCount={returns.length}
+        primaryAction={{ label: 'New return', icon: 'add', onPress: startCreate }}
+        renderActions={() => (
+          <WorkspaceButton
+            label="Refresh"
+            icon="refresh"
+            variant="secondary"
+            onPress={() => { if (page === 1) load(); else setPage(1); }}
+          />
+        )}
+      />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { if (page === 1) load(); else setPage(1); }} tintColor={colors.primary} />}
         scrollEventThrottle={300}
         onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore(); }}>
         {loading && returns.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
-        {!loading && returns.length === 0 ? <Text style={styles.empty}>No sales returns recorded yet.</Text> : null}
-        {returns.map(row => (
+        {!loading && visibleReturns.length === 0 ? <Text style={styles.empty}>{returns.length === 0 ? 'No sales returns recorded yet.' : 'No returns match this search.'}</Text> : null}
+        {visibleReturns.map(row => (
           <View key={row._id} style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
@@ -181,7 +202,7 @@ export default function SalesReturnsPage() {
               </View>
               <Text style={[styles.status, row.status === 'posted' ? styles.statusPosted : null]}>{String(row.status || '').toUpperCase()}</Text>
             </View>
-            <Text style={styles.amount}>₹{Number(row.totalAmount || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text>
+            <Text style={styles.amount}>₹{formatNumber(Number(row.totalAmount || 0), { maxDecimals: 2 })}</Text>
             {(row.items || []).map((item: any, index: number) => (
               <View key={index} style={styles.itemRow}>
                 <View style={{ flex: 1 }}>
@@ -237,7 +258,7 @@ export default function SalesReturnsPage() {
                   {postedChallans.map(c => (
                     <TouchableOpacity key={c._id} style={styles.choice} onPress={() => setSelectedChallan(c)}>
                       <Text style={styles.choiceTitle}>{c.challanNo || c._id}</Text>
-                      <Text style={styles.muted}>{c.customerName || c.partyName || 'Customer'} · {new Date(c.date || c.createdAt).toLocaleDateString('en-IN')}</Text>
+                      <Text style={styles.muted}>{c.customerName || c.partyName || 'Customer'} · {formatDate(c.date || c.createdAt)}</Text>
                     </TouchableOpacity>
                   ))}
                   {postedChallans.length === 0 ? <Text style={styles.empty}>No posted sale Challans available.</Text> : null}
@@ -308,40 +329,40 @@ export default function SalesReturnsPage() {
 
 const createStyles = (colors: any) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
-  content: { padding: Spacing.md, paddingBottom: 40, gap: Spacing.md },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
+  content: { padding: Spacing.md, paddingBottom: Spacing.xl, gap: Spacing.md },
   card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.md, gap: 10 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  cardTitle: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
+  cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary },
-  amount: { ...Typography.h3, color: colors.text.primary, fontWeight: '700' },
-  status: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
+  amount: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
+  status: { ...Typography.caption, color: colors.text.secondary },
   statusPosted: { color: colors.success || colors.primary },
-  itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 },
+  itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
   itemTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  primaryButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: 6 },
   secondaryButtonText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   smallButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, paddingHorizontal: 10, paddingVertical: 7, borderRadius: Radius.sm },
-  smallButtonText: { ...Typography.caption, color: colors.primary, fontWeight: '700' },
+  smallButtonText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
   actionButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, borderRadius: Radius.md, padding: 12, alignItems: 'center' },
-  actionText: { ...Typography.bodySm, color: colors.primary, fontWeight: '700' },
+  actionText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   dangerButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.danger, borderRadius: Radius.md, padding: 10, alignItems: 'center' },
-  dangerText: { ...Typography.bodySm, color: colors.danger, fontWeight: '700' },
+  dangerText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600' },
   empty: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: 20 },
   error: { ...Typography.bodySm, color: colors.danger },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 18 },
   modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, padding: Spacing.lg, gap: 12 },
-  modalTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '700' },
-  fieldLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700', marginTop: 12, marginBottom: 6 },
-  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 10, marginBottom: 8 },
+  modalTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
+  fieldLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: 12, marginBottom: 6 },
+  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 10, marginBottom: Spacing.sm },
   choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  choiceTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
+  choiceTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   linkText: { ...Typography.bodySm, color: colors.primary, marginBottom: 10 },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 8 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: Spacing.sm },
   chipSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   chipText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
-  chipTextSelected: { color: colors.primary, fontWeight: '700' },
-  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingTop: 8 }
+  chipTextSelected: { color: colors.primary, fontWeight: '600' },
+  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm }
 });

@@ -7,6 +7,7 @@ const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -76,18 +77,21 @@ const DEFAULT_TRADE_MATRIX = {
   distributor: 35,
   retailer: 20,
   hospital: 15,
-  direct: 0
+  direct: 0,
+  other: 0
 };
+
+// A firm's saved matrix may predate a category, so resolve against the defaults.
+const resolveTradeMatrix = saved => ({ ...DEFAULT_TRADE_MATRIX, ...(saved || {}) });
 
 // GET /api/customer-pricing/trade-matrix — Retrieve trade category discount matrix
 router.get('/trade-matrix', authorize('pricing:view'), async (req, res) => {
   try {
     const SystemSettings = require('../../models/SystemSettings');
     const settings = await SystemSettings.findOne().lean() || {};
-    const matrix = settings.tradeDiscountMatrix || DEFAULT_TRADE_MATRIX;
-    res.json(matrix);
+    res.json(resolveTradeMatrix(settings.tradeDiscountMatrix));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -100,11 +104,11 @@ router.post('/trade-matrix', authorize('pricing:edit'), idempotency, async (req,
     if (!settings) {
       settings = new SystemSettings({});
     }
-    settings.tradeDiscountMatrix = { ...DEFAULT_TRADE_MATRIX, ...matrix };
+    settings.tradeDiscountMatrix = resolveTradeMatrix(matrix);
     await settings.save();
     res.json({ success: true, tradeDiscountMatrix: settings.tradeDiscountMatrix });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -126,11 +130,11 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
 
     const SystemSettings = require('../../models/SystemSettings');
     const settings = await SystemSettings.findOne().lean() || {};
-    const tradeMatrix = settings.tradeDiscountMatrix || DEFAULT_TRADE_MATRIX;
+    const tradeMatrix = resolveTradeMatrix(settings.tradeDiscountMatrix);
 
     const categoryDiscount = customer && customer.tradeDiscountOverride !== null && customer.tradeDiscountOverride !== undefined
       ? customer.tradeDiscountOverride
-      : (tradeMatrix[tradeCategory] !== undefined ? tradeMatrix[tradeCategory] : 35);
+      : (tradeMatrix[tradeCategory] !== undefined ? tradeMatrix[tradeCategory] : (tradeMatrix.direct ?? 0));
 
     const resolvedItems = [];
 
@@ -200,7 +204,7 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
       items: resolvedItems
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -214,7 +218,7 @@ router.get('/:customerId', authorize('pricing:view'), async (req, res) => {
       .lean();
     res.json(pricing);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -279,7 +283,7 @@ router.delete('/:customerId/:itemType/:itemId', authorize('pricing:delete'), ide
     }
     res.json({ message: 'Special pricing removed' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

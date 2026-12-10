@@ -1,0 +1,26 @@
+# Working notes for agents
+
+Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Express + Mongoose 9).
+
+## Commands
+- Frontend typecheck: `cd admin-crm && npx tsc --noEmit`
+- Frontend tests: `cd admin-crm && node scripts/test-frontend.cjs` (compiles the files it needs into `.test-dist/`; do not `require` those files directly without a build)
+- Frontend web bundle: `cd admin-crm && npx expo export --platform web`
+- UI conformance: `cd admin-crm && node scripts/ui-conformance.cjs` (`--update` rewrites `tests/ui-conformance-baseline.json`; the counts are a ratchet and may only go down)
+- Server tests: `cd server && npx jest <path>` for a single suite, `npx jest --forceExit` for all
+
+## Gotchas
+- About nine server suites (`mr*`, `*integration`, `challanConcurrency`) start `mongodb-memory-server`, which fails in this sandbox with `MongoServerSelectionError: Missing required sub-document 'driver'`. Those failures are environmental, not code.
+- Mongoose 9: `schema._indexes` is an array of `[fields, options]`, so `schema.removeIndex('name_1')` silently does nothing. Pass the field spec (`schema.removeIndex({ a: 1 })`). Inline `unique: true` is synthesised from the path and is only retired by clearing `schema.path(name)._index`.
+- `utils/tenantPlugin.js` rewrites unique indexes to `firmId + fields`; `__tests__/tenantIndexScope.test.js` fails if a global unique business index reappears.
+- All money/date formatting goes through `admin-crm/utils/format.ts`; a `toLocale*` call in a screen fails the conformance test.
+- UI conventions (page anatomy, dialogs, toasts, tokens) are in `docs/UI_STANDARDS.md`. Read it before touching a screen's chrome.
+- `ui-conformance.cjs` fails any screen over 1,200 lines. Splitting one: `scripts/extract-step.cjs` lifts an `{activeStep === 'stepN' && (...)}` block out, `scripts/wire-props.cjs <screen> <component> <Name>` then fills the new component's Props from tsc diagnostics and rewrites the call site. wire-props types setters as `(value: T) => void`; widen to `Dispatch<SetStateAction<T>>` when the JSX uses updater functions, and check any prop whose name collides with a DOM global (`name`, `title`, `status`) — it silently resolves to the global instead of erroring.
+
+## Known drift (audited 2026-12-10)
+- `Customer.tradeCategory` is derived from `partySubType` by a `pre('validate')` hook (`utils/partyTaxonomy.js`) and must not be set by callers; `npm run migrate:trade-categories` backfills documents written before that hook existed.
+- `validate()` returns `code: 'VALIDATION_ERROR'`; hand-rolled 400s mostly return only `error`. No screen branches on `code` yet, so add one where a screen needs it rather than backfilling ~180 handlers.
+- Web auth tokens live in an in-memory Map (`utils/storage.ts`), so a browser refresh logs out and the refresh-token rotation never runs on web.
+- Page content uses `Layout.contentMaxWidth` (1440) from `constants/theme`; the dashboard is the only full-bleed screen.
+- Pagination is consistently bounded (`limit` 1..100, or 1..500 for batch productions); `?limit=` is not an unbounded lever anywhere I checked.
+- Zod 4 `.partial()` still materialises `.default()` values, so a `PUT` that re-parses `req.body` with `schema.partial()` overwrites every omitted field with its default. `validate()` already strips unsupplied keys; handlers must then apply only those keys (`Object.fromEntries(Object.entries(parsed.data).filter(([k]) => supplied.has(k)))`, as `routes/inventory/products.js` does). Fixed in customers, vendors, warehouses, complaints and medicalReps; `__tests__/partialUpdateFieldPreservation.test.js` guards it.

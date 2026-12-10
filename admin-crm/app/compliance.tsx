@@ -1,15 +1,17 @@
+import { formatDate } from '../utils/format';
 import { StatusPill, WorkspaceLoading } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { Typography, Spacing, Shadows, Radius, LightColors } from './../constants/theme';
+import { Typography, Spacing, Radius, LightColors } from '../constants/theme';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { ScrollView, View, StyleSheet, Modal } from 'react-native';
+import { ScrollView, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
+import { AppModal } from '../components/AppModal';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 
 type ModuleKey = 'equipment' | 'deviations' | 'stability' | 'recalls' | 'vendors' | 'specifications';
@@ -243,26 +245,20 @@ export default function ComplianceScreen() {
     }
 
     return (
-      <Modal visible={!!activeCategory} animationType="slide" transparent onRequestClose={() => setActiveCategory(null)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: colors.bg.card }]}>
-            <View style={styles.modalHeaderRow}>
-              <View>
-                <Text style={[styles.modalTitle, { color: colors.text.primary }]}>{title}</Text>
-                <Text style={[styles.modalSub, { color: colors.text.secondary }]}>{items.length} Total Records</Text>
-              </View>
-
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                {activeCategory === 'equipment' && (
-                  <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
-                )}
-                <TouchableOpacity onPress={() => setActiveCategory(null)}>
-                  <Ionicons name="close" size={24} color={colors.text.primary} />
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            <ScrollView style={{ flex: 1, padding: 16 }}>
+      <AppModal
+        visible={!!activeCategory}
+        onClose={() => setActiveCategory(null)}
+        title={title}
+        subtitle={`${items.length} Total Records`}
+        size="xl"
+        bodyStyle={{ padding: Spacing.md }}
+        toolbar={activeCategory === 'equipment' ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
+          </View>
+        ) : undefined}
+        footer={[{ label: 'Close', onPress: () => setActiveCategory(null) }]}
+      >
               {items.length === 0 ? (
                 <View style={styles.emptyCard}>
                   <Ionicons name="documents-outline" size={36} color={colors.text.secondary} />
@@ -272,7 +268,7 @@ export default function ComplianceScreen() {
                       style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 12 }]}
                       onPress={() => setAddEquipmentModal(true)}
                     >
-                      <Text style={{ color: '#fff', fontWeight: '700' }}>Register First Machine</Text>
+                      <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Register First Machine</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -282,7 +278,7 @@ export default function ComplianceScreen() {
                     {activeCategory === 'equipment' && (
                       <View>
                         <View style={styles.detailHeader}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                             <Text style={styles.codePill}>{item.code || `EQ-${idx + 1}`}</Text>
                             <Text style={[styles.itemTitle, { color: colors.text.primary }]}>{item.name}</Text>
                           </View>
@@ -292,14 +288,14 @@ export default function ComplianceScreen() {
                         </View>
 
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary }]}>
-                           Category: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{item.category?.toUpperCase() || 'MANUFACTURING'}</Text>
+                           Category: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.category?.toUpperCase() || 'MANUFACTURING'}</Text>
                           {'  |  '}
-                           Unit: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{item.manufacturingUnitId?.name || 'Main Plant'}</Text>
+                           Unit: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.manufacturingUnitId?.name || 'Main Plant'}</Text>
                         </Text>
 
                         {item.calibrationDueDate && (
-                          <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
-                             Next Calibration Due: <Text style={{ fontWeight: '700', color: colors.primary }}>{new Date(item.calibrationDueDate).toLocaleDateString()}</Text>
+                          <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
+                             Next Calibration Due: <Text style={{ fontWeight: '600', color: colors.primary }}>{formatDate(item.calibrationDueDate)}</Text>
                           </Text>
                         )}
 
@@ -317,8 +313,8 @@ export default function ComplianceScreen() {
                               setCalibrateModal(true);
                             }}
                           >
-                            <Ionicons name="checkmark-done-circle-outline" size={14} color="#fff" />
-                            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Log Calibration</Text>
+                            <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.onPrimary} />
+                            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Log Calibration</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -330,30 +326,30 @@ export default function ComplianceScreen() {
                           <Text style={[styles.itemTitle, { color: colors.text.primary }]}>{item.deviationNo || `Deviation #${idx + 1}`}</Text>
                           <StatusPill label={<>{String(item.status || 'open').replace('_', ' ').toUpperCase()}</>} color={item.status === 'closed' ? colors.success : item.status === 'resolved' ? colors.primary : colors.warning} />
                         </View>
-                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
-                          Batch: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{item.batchNo || 'Not linked'}</Text>
+                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
+                          Batch: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.batchNo || 'Not linked'}</Text>
                           {item.stageName ? ` · Stage: ${item.stageName}` : ''}
                         </Text>
-                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>{item.description || 'No deviation description recorded'}</Text>
-                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
+                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>{item.description || 'No deviation description recorded'}</Text>
+                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
                           Reported by: {item.reportedBy || 'Not recorded'}{item.signedOffByName ? ` · Resolved by: ${item.signedOffByName}` : ''}
                         </Text>
-                        {item.rootCause ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>Root cause: {item.rootCause}</Text> : null}
-                        {item.correctiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>Corrective: {item.correctiveAction}</Text> : null}
-                        {item.preventiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>Preventive: {item.preventiveAction}</Text> : null}
+                        {item.rootCause ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Root cause: {item.rootCause}</Text> : null}
+                        {item.correctiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Corrective: {item.correctiveAction}</Text> : null}
+                        {item.preventiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Preventive: {item.preventiveAction}</Text> : null}
                         {item.status !== 'closed' && (
                           <TouchableOpacity
                             style={[styles.miniActionBtn, { backgroundColor: colors.primary, alignSelf: 'flex-start', marginTop: 10 }]}
                             onPress={() => openDeviationAction(item, item.status === 'resolved' ? 'close' : 'resolve')}
                           >
-                            <Ionicons name={item.status === 'resolved' ? 'shield-checkmark-outline' : 'clipboard-outline'} size={14} color="#fff" />
-                            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>
+                            <Ionicons name={item.status === 'resolved' ? 'shield-checkmark-outline' : 'clipboard-outline'} size={14} color={colors.onPrimary} />
+                            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>
                               {item.status === 'resolved' ? 'Verify effectiveness & close' : 'Record CAPA resolution'}
                             </Text>
                           </TouchableOpacity>
                         )}
                         {item.status === 'closed' && (
-                          <Text style={{ ...Typography.caption, color: colors.success, marginTop: 8 }}>
+                          <Text style={{ ...Typography.caption, color: colors.success, marginTop: Spacing.sm }}>
                             Closed by independent verifier: {item.closureVerifiedByName || 'Identity not available'}
                           </Text>
                         )}
@@ -363,7 +359,7 @@ export default function ComplianceScreen() {
                         <Text style={[styles.itemTitle, { color: colors.text.primary }]}>
                           {item.name || item.title || item.code || item.productName || `Record #${idx + 1}`}
                         </Text>
-                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
+                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
                           {item.notes || item.reason || item.description || item.status || 'Connected GMP Quality Record'}
                         </Text>
                       </View>
@@ -371,14 +367,7 @@ export default function ComplianceScreen() {
                   </View>
                 ))
               )}
-            </ScrollView>
-
-            <TouchableOpacity style={styles.closeBtn} onPress={() => setActiveCategory(null)}>
-              <Text style={{ color: '#fff', fontWeight: '700' }}>Close Panel</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      </AppModal>
     );
   };
 
@@ -430,7 +419,7 @@ export default function ComplianceScreen() {
                   </Text>
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                 <StatusPill  label={<>Connected</>} textStyle={[styles.badgeText, { color: colors.success }]} />
                 <Ionicons name="chevron-forward" size={18} color={colors.text.secondary} />
               </View>
@@ -449,214 +438,188 @@ export default function ComplianceScreen() {
           activeOpacity={0.8}
         >
           <Ionicons name="refresh-outline" size={18} color={colors.text.primary} style={{ marginRight: 6 }} />
-          <Text style={{ color: colors.text.primary, fontWeight: '700' }}>Refresh Data</Text>
+          <Text style={{ color: colors.text.primary, fontWeight: '600' }}>Refresh Data</Text>
         </TouchableOpacity>
       </View>
 
       {/* Modal: Add Equipment */}
-      <Modal visible={addEquipmentModal} animationType="fade" transparent onRequestClose={() => setAddEquipmentModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, { backgroundColor: colors.bg.card }]}>
-            <View style={styles.modalHeaderRow}>
-              <Text style={[styles.modalTitle, { color: colors.text.primary }]}>Register Manufacturing Machine</Text>
-              <TouchableOpacity onPress={() => setAddEquipmentModal(false)}>
-                <Ionicons name="close" size={22} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView style={{ padding: 16 }}>
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Machine Code / Tag ID *</Text>
-                <TextInput
-                  style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
-                  placeholder="e.g. EQ-MIX-001 or TAB-PRESS-02"
-                  placeholderTextColor={colors.text.muted}
-                  value={eqForm.code}
-                  onChangeText={v => setEqForm({ ...eqForm, code: v })}
-                />
-              </View>
-
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Machine / Equipment Name *</Text>
-                <TextInput
-                  style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
-                  placeholder="e.g. High Speed Rotary Tablet Press"
-                  placeholderTextColor={colors.text.muted}
-                  value={eqForm.name}
-                  onChangeText={v => setEqForm({ ...eqForm, name: v })}
-                />
-              </View>
-
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Category</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-                  {['tableting', 'mixer', 'drier', 'pulverizer', 'filling', 'packaging', 'qc_instrument'].map(cat => (
-                    <TouchableOpacity
-                      key={cat}
-                      style={[styles.chip, eqForm.category === cat && { backgroundColor: colors.primary }]}
-                      onPress={() => setEqForm({ ...eqForm, category: cat })}
-                    >
-                      <Text style={[styles.chipText, eqForm.category === cat && { color: '#fff' }]}>{cat.toUpperCase()}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Calibration Frequency (Days)</Text>
-                <TextInput
-                  style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
-                  placeholder="180"
-                  keyboardType="numeric"
-                  placeholderTextColor={colors.text.muted}
-                  value={eqForm.calibrationFrequencyDays}
-                  onChangeText={v => setEqForm({ ...eqForm, calibrationFrequencyDays: v })}
-                />
-              </View>
-
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Notes / Specifications</Text>
-                <TextInput
-                  style={[styles.input, { height: 60, borderColor: colors.border, color: colors.text.primary }]}
-                  placeholder="Capacity, model, maintenance rules..."
-                  multiline
-                  placeholderTextColor={colors.text.muted}
-                  value={eqForm.notes}
-                  onChangeText={v => setEqForm({ ...eqForm, notes: v })}
-                />
-              </View>
-            </ScrollView>
-
-            <View style={styles.modalFooterRow}>
-              <TouchableOpacity style={styles.modalCancelBtn} onPress={() => setAddEquipmentModal(false)}>
-                <Text style={{ color: colors.text.secondary, fontWeight: '600' }}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handleCreateEquipment} disabled={savingEquipment}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{savingEquipment ? 'Registering…' : 'Register Machine'}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+      <AppModal
+        visible={addEquipmentModal}
+        onClose={() => setAddEquipmentModal(false)}
+        title="Register Manufacturing Machine"
+        size="md"
+        keyboardAvoiding
+        bodyStyle={{ padding: Spacing.md }}
+        footer={[
+          { label: 'Cancel', onPress: () => setAddEquipmentModal(false) },
+          { label: 'Register Machine', primary: true, onPress: handleCreateEquipment, loading: savingEquipment, disabled: savingEquipment },
+        ]}
+      >
+        <View style={styles.field}>
+          <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Machine Code / Tag ID *</Text>
+          <TextInput
+            style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
+            placeholder="e.g. EQ-MIX-001 or TAB-PRESS-02"
+            placeholderTextColor={colors.text.muted}
+            value={eqForm.code}
+            onChangeText={v => setEqForm({ ...eqForm, code: v })}
+          />
         </View>
-      </Modal>
+
+        <View style={styles.field}>
+          <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Machine / Equipment Name *</Text>
+          <TextInput
+            style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
+            placeholder="e.g. High Speed Rotary Tablet Press"
+            placeholderTextColor={colors.text.muted}
+            value={eqForm.name}
+            onChangeText={v => setEqForm({ ...eqForm, name: v })}
+          />
+        </View>
+
+        <View style={styles.field}>
+          <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Category</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm, paddingVertical: Spacing.xs }}>
+            {['tableting', 'mixer', 'drier', 'pulverizer', 'filling', 'packaging', 'qc_instrument'].map(cat => (
+              <TouchableOpacity
+                key={cat}
+                style={[styles.chip, eqForm.category === cat && { backgroundColor: colors.primary }]}
+                onPress={() => setEqForm({ ...eqForm, category: cat })}
+              >
+                <Text style={[styles.chipText, eqForm.category === cat && { color: colors.onPrimary }]}>{cat.toUpperCase()}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        <View style={styles.field}>
+          <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Calibration Frequency (Days)</Text>
+          <TextInput
+            style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
+            placeholder="180"
+            keyboardType="numeric"
+            placeholderTextColor={colors.text.muted}
+            value={eqForm.calibrationFrequencyDays}
+            onChangeText={v => setEqForm({ ...eqForm, calibrationFrequencyDays: v })}
+          />
+        </View>
+
+        <View style={styles.field}>
+          <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Notes / Specifications</Text>
+          <TextInput
+            style={[styles.input, { height: 60, borderColor: colors.border, color: colors.text.primary }]}
+            placeholder="Capacity, model, maintenance rules..."
+            multiline
+            placeholderTextColor={colors.text.muted}
+            value={eqForm.notes}
+            onChangeText={v => setEqForm({ ...eqForm, notes: v })}
+          />
+        </View>
+      </AppModal>
 
       {/* Modal: Calibrate Machine */}
-      <Modal visible={calibrateModal} animationType="fade" transparent onRequestClose={() => setCalibrateModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, { backgroundColor: colors.bg.card }]}>
-            <View style={styles.modalHeaderRow}>
-              <Text style={[styles.modalTitle, { color: colors.text.primary }]}>Record Calibration Certificate</Text>
-              <TouchableOpacity onPress={() => setCalibrateModal(false)}>
-                <Ionicons name="close" size={22} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={{ padding: 16 }}>
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Certificate Number</Text>
-                <TextInput
-                  style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
-                  value={calibForm.certificateNo}
-                  onChangeText={v => setCalibForm({ ...calibForm, certificateNo: v })}
-                />
-              </View>
-
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Calibrated By (Inspector / Agency)</Text>
-                <TextInput
-                  style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
-                  placeholder="e.g. NABL Accredited QC Lab / Inspector Name"
-                  placeholderTextColor={colors.text.muted}
-                  value={calibForm.calibratedBy}
-                  onChangeText={v => setCalibForm({ ...calibForm, calibratedBy: v })}
-                />
-              </View>
-
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Next Calibration Due Date (YYYY-MM-DD)</Text>
-                <TextInput
-                  style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
-                  value={calibForm.nextCalibrationDue}
-                  onChangeText={v => setCalibForm({ ...calibForm, nextCalibrationDue: v })}
-                />
-              </View>
-
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Notes</Text>
-                <TextInput
-                  style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
-                  placeholder="Calibration observations..."
-                  placeholderTextColor={colors.text.muted}
-                  value={calibForm.notes}
-                  onChangeText={v => setCalibForm({ ...calibForm, notes: v })}
-                />
-              </View>
-            </View>
-
-            <View style={styles.modalFooterRow}>
-              <TouchableOpacity style={styles.modalCancelBtn} onPress={() => setCalibrateModal(false)}>
-                <Text style={{ color: colors.text.secondary, fontWeight: '600' }}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handleCalibrateSubmit} disabled={savingCalibration}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{savingCalibration ? 'Saving…' : 'Save Calibration Log'}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+      <AppModal
+        visible={calibrateModal}
+        onClose={() => setCalibrateModal(false)}
+        title="Record Calibration Certificate"
+        size="md"
+        keyboardAvoiding
+        bodyStyle={{ padding: Spacing.md }}
+        footer={[
+          { label: 'Cancel', onPress: () => setCalibrateModal(false) },
+          { label: 'Save Calibration Log', primary: true, onPress: handleCalibrateSubmit, loading: savingCalibration, disabled: savingCalibration },
+        ]}
+      >
+        <View style={styles.field}>
+          <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Certificate Number</Text>
+          <TextInput
+            style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
+            value={calibForm.certificateNo}
+            onChangeText={v => setCalibForm({ ...calibForm, certificateNo: v })}
+          />
         </View>
-      </Modal>
 
-      <Modal visible={!!deviationAction} animationType="fade" transparent onRequestClose={() => setDeviationAction(null)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, { backgroundColor: colors.bg.card }]}>
-            <View style={styles.modalHeaderRow}>
-              <Text style={[styles.modalTitle, { color: colors.text.primary }]}>
-                {deviationAction?.mode === 'close' ? 'Verify CAPA Effectiveness' : 'Resolve Deviation CAPA'}
-              </Text>
-              <TouchableOpacity onPress={() => setDeviationAction(null)}>
-                <Ionicons name="close" size={22} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-            <ScrollView style={{ padding: 16 }}>
-              {deviationAction?.mode === 'resolve' ? (
-                <>
-                  <View style={styles.field}>
-                    <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Root Cause *</Text>
-                    <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary, minHeight: 72 }]} multiline value={deviationForm.rootCause} onChangeText={v => setDeviationForm(prev => ({ ...prev, rootCause: v }))} placeholder="Document the investigated root cause" placeholderTextColor={colors.text.muted} />
-                  </View>
-                  <View style={styles.field}>
-                    <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Corrective Action *</Text>
-                    <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary, minHeight: 72 }]} multiline value={deviationForm.correctiveAction} onChangeText={v => setDeviationForm(prev => ({ ...prev, correctiveAction: v }))} placeholder="Describe action taken to correct this event" placeholderTextColor={colors.text.muted} />
-                  </View>
-                  <View style={styles.field}>
-                    <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Preventive Action *</Text>
-                    <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary, minHeight: 72 }]} multiline value={deviationForm.preventiveAction} onChangeText={v => setDeviationForm(prev => ({ ...prev, preventiveAction: v }))} placeholder="Describe action to prevent recurrence" placeholderTextColor={colors.text.muted} />
-                  </View>
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Resolution requires a reviewer different from the original deviation reporter. Closure remains a separate QA verification step.</Text>
-                </>
-              ) : (
-                <>
-                  <View style={styles.field}>
-                    <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Effectiveness Check Outcome *</Text>
-                    <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary, minHeight: 72 }]} multiline value={deviationForm.effectivenessCheck} onChangeText={v => setDeviationForm(prev => ({ ...prev, effectivenessCheck: v }))} placeholder="Record the actual effectiveness observation" placeholderTextColor={colors.text.muted} />
-                  </View>
-                  <View style={styles.field}>
-                    <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Supporting Evidence Reference *</Text>
-                    <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]} value={deviationForm.effectivenessEvidenceRef} onChangeText={v => setDeviationForm(prev => ({ ...prev, effectivenessEvidenceRef: v }))} placeholder="Document ID, attachment reference or controlled record ID" placeholderTextColor={colors.text.muted} />
-                  </View>
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>The reporter and CAPA resolution signatory cannot verify closure. Enter a real evidence reference; no evidence is generated automatically.</Text>
-                </>
-              )}
-            </ScrollView>
-            <View style={styles.modalFooterRow}>
-              <TouchableOpacity style={styles.modalCancelBtn} onPress={() => setDeviationAction(null)}>
-                <Text style={{ color: colors.text.secondary, fontWeight: '600' }}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={saveDeviationAction} disabled={savingDeviation}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{savingDeviation ? 'Saving…' : deviationAction?.mode === 'close' ? 'Verify & Close' : 'Submit Resolution'}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+        <View style={styles.field}>
+          <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Calibrated By (Inspector / Agency)</Text>
+          <TextInput
+            style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
+            placeholder="e.g. NABL Accredited QC Lab / Inspector Name"
+            placeholderTextColor={colors.text.muted}
+            value={calibForm.calibratedBy}
+            onChangeText={v => setCalibForm({ ...calibForm, calibratedBy: v })}
+          />
         </View>
-      </Modal>
+
+        <View style={styles.field}>
+          <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Next Calibration Due Date (YYYY-MM-DD)</Text>
+          <TextInput
+            style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
+            value={calibForm.nextCalibrationDue}
+            onChangeText={v => setCalibForm({ ...calibForm, nextCalibrationDue: v })}
+          />
+        </View>
+
+        <View style={styles.field}>
+          <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Notes</Text>
+          <TextInput
+            style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]}
+            placeholder="Calibration observations..."
+            placeholderTextColor={colors.text.muted}
+            value={calibForm.notes}
+            onChangeText={v => setCalibForm({ ...calibForm, notes: v })}
+          />
+        </View>
+
+      </AppModal>
+
+      <AppModal
+        visible={!!deviationAction}
+        onClose={() => setDeviationAction(null)}
+        title={deviationAction?.mode === 'close' ? 'Verify CAPA Effectiveness' : 'Resolve Deviation CAPA'}
+        size="md"
+        keyboardAvoiding
+        bodyStyle={{ padding: Spacing.md }}
+        footer={[
+          { label: 'Cancel', onPress: () => setDeviationAction(null) },
+          {
+            label: deviationAction?.mode === 'close' ? 'Verify effectiveness & close' : 'Resolve CAPA',
+            primary: true,
+            onPress: saveDeviationAction,
+            loading: savingDeviation,
+            disabled: savingDeviation,
+          },
+        ]}
+      >
+        {deviationAction?.mode === 'resolve' ? (
+          <>
+            <View style={styles.field}>
+              <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Root Cause *</Text>
+              <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary, minHeight: 72 }]} multiline value={deviationForm.rootCause} onChangeText={v => setDeviationForm(prev => ({ ...prev, rootCause: v }))} placeholder="Document the investigated root cause" placeholderTextColor={colors.text.muted} />
+            </View>
+            <View style={styles.field}>
+              <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Corrective Action *</Text>
+              <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary, minHeight: 72 }]} multiline value={deviationForm.correctiveAction} onChangeText={v => setDeviationForm(prev => ({ ...prev, correctiveAction: v }))} placeholder="Describe action taken to correct this event" placeholderTextColor={colors.text.muted} />
+            </View>
+            <View style={styles.field}>
+              <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Preventive Action *</Text>
+              <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary, minHeight: 72 }]} multiline value={deviationForm.preventiveAction} onChangeText={v => setDeviationForm(prev => ({ ...prev, preventiveAction: v }))} placeholder="Describe action to prevent recurrence" placeholderTextColor={colors.text.muted} />
+            </View>
+            <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Resolution requires a reviewer different from the original deviation reporter. Closure remains a separate QA verification step.</Text>
+          </>
+        ) : (
+          <>
+            <View style={styles.field}>
+              <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Effectiveness Check Outcome *</Text>
+              <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary, minHeight: 72 }]} multiline value={deviationForm.effectivenessCheck} onChangeText={v => setDeviationForm(prev => ({ ...prev, effectivenessCheck: v }))} placeholder="Record the actual effectiveness observation" placeholderTextColor={colors.text.muted} />
+            </View>
+            <View style={styles.field}>
+              <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Supporting Evidence Reference *</Text>
+              <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]} value={deviationForm.effectivenessEvidenceRef} onChangeText={v => setDeviationForm(prev => ({ ...prev, effectivenessEvidenceRef: v }))} placeholder="Document ID, attachment reference or controlled record ID" placeholderTextColor={colors.text.muted} />
+            </View>
+            <Text style={{ ...Typography.caption, color: colors.text.secondary }}>The reporter and CAPA resolution signatory cannot verify closure. Enter a real evidence reference; no evidence is generated automatically.</Text>
+          </>
+        )}
+      </AppModal>
 
       {renderActiveCategoryDetails()}
     </ScrollView>
@@ -665,42 +628,31 @@ export default function ComplianceScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { padding: Spacing.md, gap: Spacing.md },
-  headerBanner: { padding: 16, borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 12, alignItems: 'center' },
-  bannerTitle: { ...Typography.h3, fontWeight: '700' },
+  headerBanner: { padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, flexDirection: 'row', gap: 12, alignItems: 'center' },
+  bannerTitle: { ...Typography.h3, fontWeight: '600' },
   bannerSub: { ...Typography.bodySm, marginTop: 2 },
-  loadingBox: { padding: 40, alignItems: 'center', justifyContent: 'center' },
+  loadingBox: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   card: { padding: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, backgroundColor: colors.bg.card },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconBadge: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
-  title: { ...Typography.h3, fontWeight: '700' },
+  title: { ...Typography.h3, fontWeight: '600' },
   count: { ...Typography.bodySm, marginTop: 2 },
-  badgePill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
-  badgeText: { ...Typography.caption, fontWeight: '600' },
+  badgePill: { paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
+  badgeText: { ...Typography.caption },
   note: { ...Typography.bodySm, marginTop: 12 },
   actionBtn: { minHeight: 44, padding: 14, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 16 },
-  modalContent: { width: '100%', maxWidth: 700, maxHeight: '85%', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column' },
-  modalCard: { width: '100%', maxWidth: 500, borderRadius: 14, padding: 16 },
-  modalHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800' },
-  modalSub: { ...Typography.bodySm, marginTop: 2 },
-  emptyCard: { padding: 40, alignItems: 'center', justifyContent: 'center' },
+  emptyCard: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10 },
   detailItemCard: { padding: 14, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginBottom: 10, backgroundColor: colors.bg.card },
   detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, fontWeight: '800' },
-  itemTitle: { ...Typography.h3, fontWeight: '700' },
+  codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.xs, fontWeight: '600' },
+  itemTitle: { ...Typography.h3, fontWeight: '600' },
   itemDetailText: { ...Typography.bodySm },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 },
-  miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  smallAddBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  closeBtn: { minHeight: 44, padding: 14, backgroundColor: colors.bg.secondary, borderRadius: 10, alignItems: 'center', marginTop: 10 },
+  miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  smallAddBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   field: { marginBottom: 12 },
-  fieldLabel: { ...Typography.bodySm, fontWeight: '700', marginBottom: 4 },
-  input: { ...Typography.body, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.06)' },
-  chipText: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
-  modalFooterRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.06)' },
-  modalCancelBtn: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8 },
-  modalSubmitBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8 },
+  fieldLabel: { ...Typography.bodySm, fontWeight: '600', marginBottom: Spacing.xs },
+  input: { ...Typography.body, borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: 12, paddingVertical: Spacing.sm },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.lg, backgroundColor: 'rgba(0,0,0,0.06)' },
+  chipText: { ...Typography.caption, color: colors.text.secondary },
 });

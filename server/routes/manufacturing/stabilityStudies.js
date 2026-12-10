@@ -5,6 +5,7 @@ const Product = require('../../models/Product');
 const BatchProduction = require('../../models/BatchProduction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const STUDY_TYPES = ['accelerated', 'real_time'];
@@ -44,7 +45,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       .lean();
     res.json(list);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import React, { useCallback, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -95,7 +96,7 @@ export default function InventoryReconciliationScreen() {
                     {movement.reference || movement.note || 'No reference'} · {movement.warehouseName || 'Warehouse unavailable'}
                   </Text>
                   <Text style={styles.rowMeta}>
-                    {movement.batchNo ? `Batch ${movement.batchNo} · ` : ''}{movement.createdAt ? new Date(movement.createdAt).toLocaleString('en-IN') : 'Date unavailable'}
+                    {movement.batchNo ? `Batch ${movement.batchNo} · ` : ''}{movement.createdAt ? formatDate(movement.createdAt, 'dateTime') : 'Date unavailable'}
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end', minWidth: 86 }}>
@@ -154,7 +155,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusTitle: { ...Typography.h3, color: colors.text.primary },
   statusCopy: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  rowTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '700' },
+  rowTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600' },
   rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   delta: { ...Typography.h3, minWidth: 54, textAlign: 'right' },
   error: { ...Typography.bodySm, color: colors.danger, padding: Spacing.sm },

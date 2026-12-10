@@ -6,7 +6,7 @@ import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { View, ScrollView, StyleSheet, RefreshControl, FlatList, KeyboardAvoidingView, Platform, Image, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
+import { Spacing, Radius, Typography } from '../constants/theme';
 import { api, Product, getImageUrl } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -184,7 +184,7 @@ export default function ProductsScreen() {
         item.image ? (
           <Image source={{ uri: getImageUrl(item.image) }} style={{ width: 36, height: 36, borderRadius: 18 }} />
         ) : (
-          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="cube" size={18} color={colors.primary} />
           </View>
         )
@@ -199,7 +199,7 @@ export default function ProductsScreen() {
           {item.parentId ? (
             <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={{ marginRight: 6 }} />
           ) : null}
-          <Text style={[styles.tableCell, { fontWeight: '700', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
+          <Text style={[styles.tableCell, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
         </View>
       )
     },
@@ -214,8 +214,8 @@ export default function ProductsScreen() {
         return (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
             {allVariants.map((v, idx) => (
-              <View key={idx} style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
-                <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.primary }}>
+              <View key={idx} style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2 }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.primary }}>
                   {v.size || 'N/A'}{v.price !== undefined ? ` (₹${v.price})` : ''}
                 </Text>
               </View>
@@ -248,22 +248,22 @@ export default function ProductsScreen() {
     <View style={styles.screen}>
 
       {/* Top Sub-tab pills */}
-      <View style={{ flexDirection: 'row', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 4, marginHorizontal: Spacing.lg, marginTop: Spacing.md }}>
+      <View style={{ flexDirection: 'row', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.xs, marginHorizontal: Spacing.lg, marginTop: Spacing.md }}>
         <TouchableOpacity
-          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, borderRadius: Radius.sm }, topTab === 'products' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
+          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'products' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
           onPress={() => setTopTab('products')}
         >
           <Ionicons name="cube-outline" size={16} color={topTab === 'products' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: topTab === 'products' ? colors.primary : colors.text.secondary }}>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'products' ? colors.primary : colors.text.secondary }}>
             Product Catalog
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, borderRadius: Radius.sm }, topTab === 'pricing' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
+          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'pricing' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
           onPress={() => setTopTab('pricing')}
         >
           <Ionicons name="pricetag-outline" size={16} color={topTab === 'pricing' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: topTab === 'pricing' ? colors.primary : colors.text.secondary }}>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'pricing' ? colors.primary : colors.text.secondary }}>
             Pricing &amp; Discounts
           </Text>
         </TouchableOpacity>
@@ -300,7 +300,7 @@ export default function ProductsScreen() {
                 } : undefined}
                 renderFilters={() => (
                   <TouchableOpacity
-                    style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 4 }]}
+                    style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
                     onPress={() => setShowFilterDropdown(!showFilterDropdown)}
                   >
                     <Text style={styles.filterDropdownButtonText}>

@@ -1,3 +1,4 @@
+import { formatDate, formatMoney, formatMoneyAuto, formatNumber } from '../utils/format';
 import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
 import { WorkspaceLoading, WorkspaceTabs } from './../components/WorkspacePrimitives';
@@ -11,6 +12,7 @@ import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api, getApiBaseUrl } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
+import { InlineAlert } from '../components/InlineAlert'
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -97,14 +99,14 @@ function GstReturnsPage() {
           </View>
 
           {/* Month Navigation */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 8, height: 42, gap: 12 }}>
-            <TouchableOpacity onPress={handlePrevMonth} style={{ padding: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, height: 42, gap: 12 }}>
+            <TouchableOpacity onPress={handlePrevMonth} style={{ padding: Spacing.xs }} accessibilityLabel="Back" accessibilityRole="button">
               <Ionicons name="chevron-back" size={18} color={colors.primary} />
             </TouchableOpacity>
-            <Text style={{ ...Typography.body, fontWeight: '700', color: colors.text.primary, minWidth: 130, textAlign: 'center' }}>
+            <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, minWidth: 130, textAlign: 'center' }}>
               {months[month - 1]} {year}
             </Text>
-            <TouchableOpacity onPress={handleNextMonth} style={{ padding: 4 }}>
+            <TouchableOpacity onPress={handleNextMonth} style={{ padding: Spacing.xs }} accessibilityLabel="Next" accessibilityRole="button">
               <Ionicons name="chevron-forward" size={18} color={colors.primary} />
             </TouchableOpacity>
           </View>
@@ -124,7 +126,7 @@ function GstReturnsPage() {
             }}
           >
             <Ionicons name="code-download-outline" size={15} color={colors.primary} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>Download JSON Utility</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>Download JSON Utility</Text>
           </TouchableOpacity>
 
           <TouchableOpacity 
@@ -139,33 +141,28 @@ function GstReturnsPage() {
             }}
           >
             <Ionicons name="document-text-outline" size={15} color={colors.success} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.success }}>Download CSV / Excel</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>Download CSV / Excel</Text>
           </TouchableOpacity>
         </View>
 
-        {loadError ? (
-          <View style={{ padding: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-            <TouchableOpacity onPress={fetchData}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text></TouchableOpacity>
-          </View>
-        ) : null}
+        {loadError ? <InlineAlert message={loadError} onRetry={fetchData} /> : null}
 
         {/* Filing status card */}
         <View style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, marginBottom: Spacing.lg, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: filingStatus?.evidenceRecorded || filingStatus?.filed ? colors.warning + '15' : colors.border, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: filingStatus?.evidenceRecorded || filingStatus?.filed ? colors.warning + '15' : colors.border, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="alert-circle" size={20} color={colors.warning} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                 {filingStatus?.evidenceRecorded || filingStatus?.filed ? 'FILING EVIDENCE RECORDED' : 'NO FILING EVIDENCE RECORDED'}
               </Text>
               {filingStatus?.evidenceRecorded || filingStatus?.filed ? (
                 <>
                   <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 1 }}>
-                    ARN: {filingStatus.filing.arn} | Recorded: {new Date(filingStatus.filing.filedDate).toLocaleDateString('en-IN')} by {filingStatus.filing.filedBy}
+                    ARN: {filingStatus.filing.arn} | Recorded: {formatDate(filingStatus.filing.filedDate)} by {filingStatus.filing.filedBy}
                   </Text>
-                  <Text style={{ ...Typography.caption, color: colors.warning, marginTop: 3, fontWeight: '700' }}>
+                  <Text style={{ ...Typography.caption, color: colors.warning, marginTop: 3, fontWeight: '600' }}>
                     Not verified against the GST portal. Confirm filing independently on the portal.
                   </Text>
                 </>
@@ -178,28 +175,28 @@ function GstReturnsPage() {
           {filingStatus?.evidenceRecorded || filingStatus?.filed ? (
             filingStatus.filing.supportingDocuments?.length > 0 ? (
               <TouchableOpacity 
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary + '15', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary + '15', paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.xs }}
                 onPress={() => Platform.OS === 'web' ? window.open(filingStatus.filing.supportingDocuments[0].url, '_blank') : Linking.openURL(filingStatus.filing.supportingDocuments[0].url).catch(() => showToast('Unable to open the receipt.', 'error'))}
               >
                 <Ionicons name="document-attach" size={13} color={colors.primary} />
-                <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>View Receipt</Text>
+                <Text style={{ ...Typography.caption, color: colors.primary }}>View Receipt</Text>
               </TouchableOpacity>
             ) : (
-              <View style={{ backgroundColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}>
+              <View style={{ backgroundColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.xs }}>
                 <Text style={{ ...Typography.caption, color: colors.text.muted }}>No Receipt Attached</Text>
               </View>
             )
           ) : (
             <TouchableOpacity 
-              style={{ backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+              style={{ backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
               onPress={() => {
                 setArnInput('');
                 setAcknowledgementUrl('');
                 setArnModalVisible(true);
               }}
             >
-              <Ionicons name="checkmark-done" size={13} color="#fff" />
-              <Text style={{ ...Typography.caption, fontWeight: '800', color: '#fff' }}>Record ARN</Text>
+              <Ionicons name="checkmark-done" size={13} color={colors.onPrimary} />
+              <Text style={{ ...Typography.caption, color: colors.onPrimary }}>Record ARN</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -211,7 +208,7 @@ function GstReturnsPage() {
         ) : data && view === 'gstr3b' ? (
           <Gstr3bView data={data} colors={colors} styles={styles} />
         ) : (
-          <View style={{ alignItems: 'center', padding: 40 }}>
+          <View style={{ alignItems: 'center', padding: Spacing.xl }}>
             <Ionicons name="alert-circle-outline" size={40} color={colors.text.muted} />
             <Text style={{ color: colors.text.muted, marginTop: 10 }}>No GST data available for selected period.</Text>
           </View>
@@ -233,7 +230,7 @@ function GstReturnsPage() {
             onPress: async () => {
               if (filingSaving) return;
               if (!arnInput.trim()) {
-                alert('Please enter the application reference number (ARN)');
+                showToast('Please enter the application reference number (ARN)', 'error');
                 return;
               }
               setFilingSaving(true);
@@ -250,7 +247,7 @@ function GstReturnsPage() {
                 setArnModalVisible(false);
                 fetchData();
               } catch (err: any) {
-                alert(err.message || 'Failed to save filing details');
+                showToast(err.message || 'Failed to save filing details', 'error');
               } finally {
                 setFilingSaving(false);
               }
@@ -262,22 +259,22 @@ function GstReturnsPage() {
         ]}
       >
         <View style={{ padding: Spacing.lg }}>
-          <View style={{ padding: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.warning + '10', marginBottom: 16 }}>
-            <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>Evidence only — no portal submission or verification</Text>
-            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Complete the return on the GST portal first. Then record the ARN and attach the portal acknowledgement. This CRM stores the operator's evidence and cannot confirm that the portal accepted the return.</Text>
+          <View style={{ padding: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.warning + '10', marginBottom: Spacing.md }}>
+            <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Evidence only — no portal submission or verification</Text>
+            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>Complete the return on the GST portal first. Then record the ARN and attach the portal acknowledgement. This CRM stores the operator's evidence and cannot confirm that the portal accepted the return.</Text>
           </View>
-          <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '800', marginBottom: 4 }}>Period</Text>
-          <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: 14 }}>{months[month - 1]} {year} - {view.toUpperCase()}</Text>
-          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 }}>Portal ARN (as shown on GST portal) *</Text>
+          <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '600', marginBottom: Spacing.xs }}>Period</Text>
+          <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 14 }}>{months[month - 1]} {year} - {view.toUpperCase()}</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs }}>Portal ARN (as shown on GST portal) *</Text>
           <TextInput
-            style={{ ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, color: colors.text.primary, marginBottom: 16 }}
+            style={{ ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: 12, color: colors.text.primary, marginBottom: Spacing.md }}
             placeholder="e.g. AA090726123456F"
             value={arnInput}
             onChangeText={setArnInput}
           />
-          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 }}>Acknowledgement PDF Receipt (Optional)</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs }}>Acknowledgement PDF Receipt (Optional)</Text>
           {acknowledgementUrl ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.border, marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
               <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', flex: 1 }} numberOfLines={1}>Filing_Receipt.pdf</Text>
               <TouchableOpacity onPress={() => setAcknowledgementUrl('')}>
                 <Ionicons name="trash-outline" size={16} color={colors.danger} />
@@ -285,7 +282,7 @@ function GstReturnsPage() {
             </View>
           ) : (
             <TouchableOpacity
-              style={{ height: 45, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '05', marginBottom: 16 }}
+              style={{ height: 45, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '05', marginBottom: Spacing.md }}
               onPress={async () => {
                 if (Platform.OS === 'web') {
                   const input = document.createElement('input');
@@ -300,10 +297,10 @@ function GstReturnsPage() {
                         try {
                           const uploadRes = await api.uploadFile(reader.result as string, file.name);
                           setAcknowledgementUrl(uploadRes.url);
-                        } catch (err: any) { alert(err.message || 'Upload failed'); }
+                        } catch (err: any) { showToast(err.message || 'Upload failed', 'error'); }
                       };
                       reader.readAsDataURL(file);
-                    } catch { alert('File read failed'); }
+                    } catch { showToast('File read failed', 'error'); }
                   };
                   input.click();
                 } else {
@@ -314,7 +311,7 @@ function GstReturnsPage() {
                 }
               }}
             >
-              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>+ Attach Portal Acknowledgement</Text>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>+ Attach Portal Acknowledgement</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -331,13 +328,13 @@ function Gstr1View({ data, colors, styles }: { data: any; colors: any; styles: a
   const table9B_DN = data.table9B_DebitNotes || {};
 
   const columns: Column<any>[] = [
-    { key: 'invoiceNo', title: 'Invoice No', width: 140, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={[styles.tableCell, { fontWeight: '700' }]}>{inv.invoiceNo}</Text></View> },
+    { key: 'invoiceNo', title: 'Invoice No', width: 140, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={[styles.tableCell, { fontWeight: '600' }]}>{inv.invoiceNo}</Text></View> },
     { key: 'customerName', title: 'Customer Name', flex: 2, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell} numberOfLines={1}>{inv.customerName}</Text></View> },
     { key: 'gstin', title: 'GSTIN', width: 140, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={[styles.tableCell, { ...Typography.bodySm }]}>{inv.gstin}</Text></View> },
-    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{(inv.taxableValue || 0).toLocaleString('en-IN')}</Text></View> },
-    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{(inv.cgst || 0).toLocaleString('en-IN')}</Text></View> },
-    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{(inv.sgst || 0).toLocaleString('en-IN')}</Text></View> },
-    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{(inv.igst || 0).toLocaleString('en-IN')}</Text></View> }
+    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{formatNumber((inv.taxableValue || 0))}</Text></View> },
+    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{formatNumber((inv.cgst || 0))}</Text></View> },
+    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{formatNumber((inv.sgst || 0))}</Text></View> },
+    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{formatNumber((inv.igst || 0))}</Text></View> }
   ];
 
   return (
@@ -350,37 +347,37 @@ function Gstr1View({ data, colors, styles }: { data: any; colors: any; styles: a
         </View>
         <View style={[styles.statCard, { backgroundColor: colors.info + '10', borderColor: colors.info + '30' }]}>
           <Text style={[styles.statLabel, { color: colors.info }]}>Net taxable value (after notes)</Text>
-          <Text style={[styles.statValue, { color: colors.text.primary }]}>₹{totalTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</Text>
+          <Text style={[styles.statValue, { color: colors.text.primary }]}>₹{formatNumber(totalTaxable, { minDecimals: 2 })}</Text>
         </View>
         <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
           <Text style={[styles.statLabel, { color: colors.success }]}>Net outward GST</Text>
-          <Text style={[styles.statValue, { color: colors.success }]}>₹{totalGst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</Text>
+          <Text style={[styles.statValue, { color: colors.success }]}>₹{formatNumber(totalGst, { minDecimals: 2 })}</Text>
         </View>
       </View>
 
       {/* Table 9B: Credit / Debit Notes Summary Card */}
       <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, marginBottom: Spacing.lg }]}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm }}>
           <Text style={styles.sectionTitle}>Table 9B: Credit / Debit Notes (Registered & Unregistered)</Text>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: colors.primary + '15' }}>
-            <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>GSTR-1 Statutory Table 9B</Text>
+          <View style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.primary + '15' }}>
+            <Text style={{ ...Typography.caption, color: colors.primary }}>GSTR-1 Statutory Table 9B</Text>
           </View>
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginTop: 4 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.xs }}>
           <View>
             <Text style={styles.label}>Credit Notes Issued (-)</Text>
-            <Text style={[styles.value, { color: colors.danger }]}>- ₹{(table9B_CN.baseAmount || 0).toLocaleString('en-IN')}</Text>
+            <Text style={[styles.value, { color: colors.danger }]}>- ₹{formatNumber((table9B_CN.baseAmount || 0))}</Text>
             <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{table9B_CN.count || 0} Credit Notes</Text>
           </View>
           <View>
             <Text style={styles.label}>Debit Notes Issued (+)</Text>
-            <Text style={[styles.value, { color: colors.success }]}>+ ₹{(table9B_DN.baseAmount || 0).toLocaleString('en-IN')}</Text>
+            <Text style={[styles.value, { color: colors.success }]}>+ ₹{formatNumber((table9B_DN.baseAmount || 0))}</Text>
             <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{table9B_DN.count || 0} Debit Notes</Text>
           </View>
           <View>
             <Text style={styles.label}>Net Tax Adjustment</Text>
             <Text style={[styles.value, { color: colors.primary }]}>
-              ₹{((table9B_DN.cgst + table9B_DN.sgst + table9B_DN.igst) - (table9B_CN.cgst + table9B_CN.sgst + table9B_CN.igst)).toLocaleString('en-IN')}
+              ₹{formatNumber(((table9B_DN.cgst + table9B_DN.sgst + table9B_DN.igst) - (table9B_CN.cgst + table9B_CN.sgst + table9B_CN.igst)))}
             </Text>
             <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Reflected in GSTR-1 & GSTR-3B</Text>
           </View>
@@ -403,18 +400,18 @@ function Gstr1View({ data, colors, styles }: { data: any; colors: any; styles: a
       {data.b2c && (
         <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg }]}>
           <Text style={styles.sectionTitle}>B2C Unregistered Sales Summary</Text>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginTop: 8 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm }}>
             <View>
               <Text style={styles.label}>B2C Invoices Count</Text>
               <Text style={styles.value}>{data.b2c.count || 0}</Text>
             </View>
             <View>
               <Text style={styles.label}>B2C Taxable Value</Text>
-              <Text style={styles.value}>₹{(data.b2c.totalTaxableValue || 0).toLocaleString('en-IN')}</Text>
+              <Text style={styles.value}>₹{formatNumber((data.b2c.totalTaxableValue || 0))}</Text>
             </View>
             <View>
               <Text style={styles.label}>B2C Total GST</Text>
-              <Text style={[styles.value, { color: colors.success }]}>₹{(data.b2c.totalGST || 0).toLocaleString('en-IN')}</Text>
+              <Text style={[styles.value, { color: colors.success }]}>₹{formatNumber((data.b2c.totalGST || 0))}</Text>
             </View>
           </View>
         </View>
@@ -431,14 +428,14 @@ function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: 
   return (
     <View style={{ gap: Spacing.lg }}>
       <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg }]}>
-        <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary, marginBottom: 12 }}>3.1 Outward Taxable Supplies (Sales & Notes)</Text>
-        <InfoRow label="Net Taxable Base (Gross Sales - Credit Notes + Debit Notes)" value={`₹${(outward.taxableValue || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Credit Notes Deductions (-)" value={`- ₹${(outward.creditNoteDeduction || 0).toLocaleString('en-IN')} (${outward.creditNotesCount || 0} Notes)`} />
-        <InfoRow label="Debit Notes Additions (+)" value={`+ ₹${(outward.debitNoteAddition || 0).toLocaleString('en-IN')} (${outward.debitNotesCount || 0} Notes)`} />
-        <InfoRow label="Net CGST Liability" value={`₹${(outward.cgst || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Net SGST Liability" value={`₹${(outward.sgst || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Net IGST Liability" value={`₹${(outward.igst || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Total Net Output Tax Liability" value={`₹${(outward.totalTax || 0).toLocaleString('en-IN')}`} isBold />
+        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>3.1 Outward Taxable Supplies (Sales & Notes)</Text>
+        <InfoRow label="Net Taxable Base (Gross Sales - Credit Notes + Debit Notes)" value={formatMoneyAuto((outward.taxableValue || 0))} />
+        <InfoRow label="Credit Notes Deductions (-)" value={`- ₹${formatNumber((outward.creditNoteDeduction || 0))} (${outward.creditNotesCount || 0} Notes)`} />
+        <InfoRow label="Debit Notes Additions (+)" value={`+ ₹${formatNumber((outward.debitNoteAddition || 0))} (${outward.debitNotesCount || 0} Notes)`} />
+        <InfoRow label="Net CGST Liability" value={formatMoneyAuto((outward.cgst || 0))} />
+        <InfoRow label="Net SGST Liability" value={formatMoneyAuto((outward.sgst || 0))} />
+        <InfoRow label="Net IGST Liability" value={formatMoneyAuto((outward.igst || 0))} />
+        <InfoRow label="Total Net Output Tax Liability" value={formatMoneyAuto((outward.totalTax || 0))} isBold />
         <InfoRow label="Total Invoices Count" value={String(outward.invoiceCount || 0)} />
         <InfoRow label="Sales / notes missing taxable base" value={String((outward.unquantifiedInvoiceBaseAmountCount || 0) + (outward.unquantifiedCreditDebitNoteBaseAmountCount || 0))} />
       </View>
@@ -447,17 +444,17 @@ function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: 
       <View style={{ padding: Spacing.md, marginBottom: Spacing.md, backgroundColor: colors.warning + '12', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.warning }}>
         <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Purchase GST shown here is recorded invoice tax only. It is not a determination of eligible ITC. Supplier filing status, invoice matching, blocked-credit rules and statutory conditions must be checked separately before any return is prepared or filed.</Text>
       </View>
-        <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary, marginBottom: 12 }}>4. Recorded Purchase GST (Eligibility Not Verified)</Text>
-        <InfoRow label="Total Inward Taxable Value" value={`₹${(inward.taxableValue || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Recorded Purchase CGST" value={`₹${(inward.itcCGST || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Recorded Purchase SGST" value={`₹${(inward.itcSGST || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Recorded Purchase IGST" value={`₹${(inward.itcIGST || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Total Recorded Purchase GST" value={`₹${(inward.totalITC || 0).toLocaleString('en-IN')}`} isBold />
+        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>4. Recorded Purchase GST (Eligibility Not Verified)</Text>
+        <InfoRow label="Total Inward Taxable Value" value={formatMoneyAuto((inward.taxableValue || 0))} />
+        <InfoRow label="Recorded Purchase CGST" value={formatMoneyAuto((inward.itcCGST || 0))} />
+        <InfoRow label="Recorded Purchase SGST" value={formatMoneyAuto((inward.itcSGST || 0))} />
+        <InfoRow label="Recorded Purchase IGST" value={formatMoneyAuto((inward.itcIGST || 0))} />
+        <InfoRow label="Total Recorded Purchase GST" value={formatMoneyAuto((inward.totalITC || 0))} isBold />
         <InfoRow label="Purchases / notes missing taxable base" value={String((inward.unquantifiedInvoiceBaseAmountCount || 0) + (inward.unquantifiedCreditDebitNoteBaseAmountCount || 0))} />
       </View>
 
       <View style={{ padding: Spacing.lg, backgroundColor: netPayable >= 0 ? colors.warning + '15' : colors.success + '15', borderRadius: Radius.lg, borderWidth: 1, borderColor: netPayable >= 0 ? colors.warning : colors.success }}>
-        <InfoRow label="Indicative Difference (Outward Tax - Recorded Purchase GST)" value={`₹${netPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`} isBold />
+        <InfoRow label="Indicative Difference (Outward Tax - Recorded Purchase GST)" value={formatMoney(netPayable, { maxDecimals: 3 })} isBold />
       </View>
     </View>
   );
@@ -475,18 +472,18 @@ function InfoRow({ label, value, isBold }: { label: string; value: string; isBol
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.md },
+  tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md },
   tabBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  label: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' },
-  value: { ...Typography.h2, fontWeight: '800', color: colors.text.primary, marginTop: 4 },
-  sectionTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary, marginBottom: 12 },
+  label: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
+  value: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs },
+  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, borderColor: colors.border },
-  statLabel: { ...Typography.eyebrow, fontWeight: '700' },
-  statValue: { ...Typography.h2, fontWeight: '800', marginTop: 4 },
+  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
+  statLabel: { ...Typography.eyebrow },
+  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xs },
   table: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '800', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
@@ -497,7 +494,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1
   },

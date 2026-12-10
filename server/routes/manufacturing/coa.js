@@ -6,6 +6,7 @@ const SystemSettings = require('../../models/SystemSettings');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const escapeRegex = value => Array.from(String(value), char => ['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', String.fromCharCode(92)].includes(char) ? String.fromCharCode(92) + char : char).join('');
 const isObjectId = value => /^[a-f0-9]{24}$/i.test(String(value || ''));
@@ -31,7 +32,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
     const list = await query.sort({ createdAt: -1 }).limit(100).lean();
     res.json(list);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -43,7 +44,7 @@ router.get('/:batchNo', authorize('quality:view'), async (req, res) => {
     if (!coa) return res.status(404).json({ error: 'Certificate of Analysis not found for this batch' });
     res.json(coa);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -191,7 +192,7 @@ router.patch('/:id/approve', authorize('quality:approve'), idempotency, async (r
     if (!updated) return res.status(409).json({ error: 'CoA disposition was already finalized by another request', code: 'COA_DISPOSITION_FINALIZED' });
     return res.json(updated);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

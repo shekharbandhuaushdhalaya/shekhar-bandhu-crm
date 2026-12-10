@@ -117,9 +117,9 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
     <>
       <View style={styles.metricTop}>
         <Text style={styles.metricLabel}>{label}</Text>
-        {icon ? <View style={styles.metricIcon}><Ionicons name={icon} size={16} color={toneColor} /></View> : null}
+        {icon ? <View style={[styles.metricIcon, { backgroundColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={15} color={toneColor} /></View> : null}
       </View>
-      <View style={{ marginTop: Spacing.sm }}>{loading ? <Skeleton width="65%" height={28} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
+      <View style={{ marginTop: Spacing.sm }}>{loading ? <Skeleton width="65%" height={30} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
       {helper ? <Text style={styles.metricHelper}>{helper}</Text> : null}
     </>
   );
@@ -223,7 +223,7 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
   const resolvedTone = tone ?? (status ? getStatusTone(status) : 'neutral');
   const fg = color || StyleSheet.flatten(textStyle)?.color || (resolvedTone === 'neutral' ? colors.text.secondary : colors[resolvedTone]);
   return <View accessible={!!accessibilityLabel} accessibilityRole="text" accessibilityLabel={accessibilityLabel} style={[styles.statusPill, style, { backgroundColor: withAlpha(String(fg), 0.06), flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
-    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />
+    <View style={{ width: 6, height: 6, borderRadius: Radius.xs, backgroundColor: fg }} />
     <Text style={[styles.statusText, { color: fg }]}>{label}</Text>
   </View>;
 }
@@ -231,15 +231,15 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: Spacing.md },
   headerCopy: { flex: 1, maxWidth: 760 },
-  eyebrow: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 5 },
-  title: { ...Typography.h1, fontWeight: '700', color: colors.text.primary },
+  eyebrow: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: 5 },
+  title: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 5, maxWidth: 680 },
-  headerActions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' },
+  headerActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', justifyContent: 'flex-end' },
   action: { minHeight: 44, paddingHorizontal: 14, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderWidth: 1 },
   actionPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
   actionSecondary: { backgroundColor: colors.bg.card, borderColor: colors.border },
-  actionText: { ...Typography.bodySm, fontWeight: '700' },
-  actionTextPrimary: { color: '#fff' },
+  actionText: { ...Typography.bodySm, fontWeight: '600' },
+  actionTextPrimary: { color: colors.onPrimary },
   actionTextSecondary: { color: colors.primary },
   // ScrollView defaults to flexGrow:1 on web when no `style` is given, which lets
   // this tab strip stretch to fill the container's remaining height (with its
@@ -251,30 +251,30 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tab: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
   tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabTextActive: { color: colors.text.primary, fontWeight: '700' },
-  tabBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
+  tabTextActive: { color: colors.text.primary, fontWeight: '600' },
+  tabBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   tabBadgeActive: { backgroundColor: colors.primaryLight },
-  tabBadgeText: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  tabBadgeText: { ...Typography.caption, color: colors.text.muted },
   tabBadgeTextActive: { color: colors.primary },
-  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 0, paddingVertical: 12, paddingHorizontal: 14 },
-  metricTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  metricLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
-  metricIcon: { width: 24, height: 24, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  metricValue: { ...Typography.h2, fontWeight: '700', color: colors.text.primary, marginTop: 8 },
-  metricHelper: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
-  panel: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16 },
-  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 12 },
-  panelTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
+  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, minHeight: 132, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 18, paddingHorizontal: 18 },
+  metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, minHeight: 32 },
+  metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.7 },
+  metricIcon: { width: 26, height: 26, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  metricValue: { ...Typography.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.8, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+  metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, fontWeight: '500' },
+  panel: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: 20 },
+  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: Spacing.md },
+  panelTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   panelSubtitle: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
   empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: 36, paddingHorizontal: 20, minHeight: 180 },
   emptyIcon: { width: 38, height: 38, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary, marginBottom: 10 },
-  emptyTitle: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, textAlign: 'center' },
-  emptyMessage: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', maxWidth: 360, marginTop: 4 },
-  stateCard: { margin: Spacing.lg, backgroundColor: colors.bg.card, borderWidth: 0, borderRadius: Radius.md, padding: 28, alignItems: 'center', justifyContent: 'center', minHeight: 180 },
-  stateTitle: { ...Typography.body, fontWeight: '700', color: colors.text.primary, marginTop: 10, textAlign: 'center' },
-  stateMessage: { ...Typography.caption, color: colors.text.muted, marginTop: 4, textAlign: 'center', maxWidth: 420 },
+  emptyTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, textAlign: 'center' },
+  emptyMessage: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', maxWidth: 360, marginTop: Spacing.xs },
+  stateCard: { margin: Spacing.lg, backgroundColor: colors.bg.card, borderWidth: 0, borderRadius: Radius.md, padding: Spacing.lg, alignItems: 'center', justifyContent: 'center', minHeight: 180 },
+  stateTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginTop: 10, textAlign: 'center' },
+  stateMessage: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center', maxWidth: 420 },
   retryButton: { marginTop: 14, minHeight: 44, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  retryText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  retryText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   statusPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: Radius.md, alignSelf: 'flex-start' },
-  statusText: { ...Typography.caption, fontWeight: '600' },
+  statusText: { ...Typography.caption },
 });

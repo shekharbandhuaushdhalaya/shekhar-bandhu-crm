@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const TrainingRecord = require('../../models/TrainingRecord');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const router = express.Router();
 
 const MAX_TOPIC = 160;
@@ -43,7 +44,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       query = query.skip((page - 1) * limit).limit(limit);
     }
     res.json(await query.lean());
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) => {

@@ -3,9 +3,10 @@ import { AppText as Text } from './AppText';
 import { useRouter, usePathname, useGlobalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { memo, useEffect, useState } from 'react';
+import { memo, useState } from 'react';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
+import { useAuth } from '../utils/auth';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
 import { APP_NAV_GROUPS } from '../constants/routes';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
@@ -35,6 +36,28 @@ const NAV_GROUPS = APP_NAV_GROUPS.map(group => ({
     params: route.params,
   })),
 }));
+
+// Section headings rather than more pages: the rail stays one row per workspace,
+// and the headings give the column a rhythm instead of a long run of identical rows.
+const NAV_SECTIONS: { label: string; keys: string[] }[] = [
+  { label: 'Operations', keys: ['approvals', 'sales', 'inventory', 'purchasing'] },
+  { label: 'Analysis', keys: ['finance', 'insights'] },
+  { label: 'Account', keys: ['settings'] },
+];
+
+const initialsOf = (name?: string) =>
+  (name || '?')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+
+const QUICK_ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; route: string; permissions: string[] }[] = [
+  { label: 'New sale', icon: 'add-circle-outline', route: 'sales-workspace', permissions: ['invoice:create', 'order:create'] },
+  { label: 'Add customer', icon: 'person-add-outline', route: 'parties/customers', permissions: ['customer:create'] },
+  { label: 'Add product', icon: 'cube-outline', route: 'products', permissions: ['product:create'] },
+];
 
 function DashboardItem({
   isActive,
@@ -84,16 +107,12 @@ function NavItemRow({
   onPress,
   colors,
   styles,
-  onExpand,
-  expanded = false,
 }: {
   item: NavItem;
   isActive: boolean;
   onPress: () => void;
   colors: typeof LightColors;
   styles: ReturnType<typeof createSidebarStyles>;
-  onExpand?: () => void;
-  expanded?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
 
@@ -111,14 +130,14 @@ function NavItemRow({
         accessibilityRole="button"
         accessibilityLabel={item.label}
         accessibilityState={{ selected: isActive }}
-        // @ts-ignore
+        // @ts-ignore - web-only hover events
         onMouseEnter={() => setHovered(true)}
-        // @ts-ignore
+        // @ts-ignore - web-only hover events
         onMouseLeave={() => setHovered(false)}
       >
         <Ionicons
           name={isActive ? item.activeIcon : item.icon}
-          size={16}
+          size={17}
           color={isActive || hovered ? colors.primary : colors.text.secondary}
         />
         <Text
@@ -129,17 +148,6 @@ function NavItemRow({
           {item.label}
         </Text>
       </TouchableOpacity>
-      {onExpand && (
-        <TouchableOpacity
-          onPress={onExpand}
-          style={{ width: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md }}
-          accessibilityRole="button"
-          accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${item.label} navigation`}
-          accessibilityState={{ expanded }}
-        >
-          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.secondary} />
-        </TouchableOpacity>
-      )}
     </View>
   );
 }
@@ -164,86 +172,49 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: ControlHeight.buttonMd,
-      paddingVertical: 8,
+      paddingVertical: 10,
       paddingHorizontal: Spacing.sm,
       marginHorizontal: Spacing.xs,
       borderRadius: Radius.md,
-      marginBottom: 4,
+      marginBottom: Spacing.sm,
     },
     dashboardItemActive: {
       backgroundColor: colors.primaryLight,
+      borderLeftWidth: 3,
+      borderLeftColor: colors.primary,
+      paddingLeft: 5,
     },
     dashboardText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 10 },
     dashboardTextActive: {
       color: colors.text.primary,
-      fontWeight: '700',
+      fontWeight: '600',
     },
-    // ── Group Headers ──
-    groupHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      minHeight: ControlHeight.buttonMd,
-      justifyContent: 'space-between',
-      paddingVertical: 8,
-      paddingHorizontal: Spacing.sm,
-      marginHorizontal: Spacing.xs,
-      borderRadius: Radius.md,
-      marginTop: 1,
-    },
-    groupHeaderExpanded: {
-      backgroundColor: 'transparent',
-    },
-    groupHeaderLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      flex: 1,
-    },
-    groupIconBox: {
-      width: 24,
-      height: 24,
-      borderRadius: Radius.sm,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'transparent',
-    },
-    groupIconBoxExpanded: { backgroundColor: 'transparent' },
-    groupLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginLeft: 9 },
-    groupLabelExpanded: {
-      color: colors.text.primary,
-    },
-
     // Hover effect style
     itemHovered: {
       backgroundColor: colors.bg.cardHover,
     },
 
-    // ── Child Items ──
-    childGroup: {
-      paddingLeft: 2,
-      marginLeft: 12,
-      marginRight: Spacing.xs,
-      gap: 1,
-      marginBottom: 3,
-      marginTop: 1,
-      overflow: 'hidden',
-    },
     navItem: {
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: ControlHeight.buttonMd,
-      paddingVertical: 7,
-      paddingHorizontal: 8,
+      paddingVertical: 9,
+      paddingHorizontal: 10,
+      marginBottom: 2,
       borderRadius: Radius.md,
       position: 'relative',
       overflow: 'hidden',
     },
     navItemActive: {
       backgroundColor: colors.primaryLight,
+      borderLeftWidth: 3,
+      borderLeftColor: colors.primary,
+      paddingLeft: 7,
     },
     navItemText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },
     navItemTextActive: {
       color: colors.text.primary,
-      fontWeight: '700',
+      fontWeight: '600',
     },
     // ── Footer Controls ──
     footer: {
@@ -255,7 +226,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     footerIconBtn: {
       flex: 1,
       height: 40,
-      borderRadius: 8,
+      borderRadius: Radius.sm,
       borderWidth: 0,
       alignItems: 'center',
       justifyContent: 'center',
@@ -264,7 +235,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     footerLogoutIconBtn: {
       flex: 1,
       height: 40,
-      borderRadius: 8,
+      borderRadius: Radius.sm,
       borderWidth: 0,
       alignItems: 'center',
       justifyContent: 'center',
@@ -278,15 +249,61 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       justifyContent: 'center',
       borderWidth: 0,
       paddingHorizontal: 6,
-      borderRadius: 8,
+      borderRadius: Radius.sm,
     },
     dot: {
       width: 6,
       height: 6,
-      borderRadius: 3,
+      borderRadius: Radius.xs,
     },
-    badgeText: { ...Typography.caption, fontWeight: '600', marginLeft: 6 },
-    quickAccessLabel: { marginBottom: 6, marginLeft: 12 },
+    badgeText: { ...Typography.caption, marginLeft: 6 },
+    section: { marginTop: 6 },
+    sectionLabel: {
+      ...Typography.caption,
+      color: colors.text.muted,
+      textTransform: 'uppercase',
+      letterSpacing: 0.7,
+      marginTop: 14,
+      marginBottom: Spacing.xs,
+      marginLeft: 14,
+    },
+    quickBlock: { marginTop: 'auto', paddingTop: 10 },
+    quickRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      // PressableOpacity centres its children for buttons; these rows are lists.
+      justifyContent: 'flex-start',
+      alignSelf: 'stretch',
+      width: '100%',
+      minHeight: 40,
+      paddingHorizontal: 10,
+      marginHorizontal: Spacing.xs,
+      borderRadius: Radius.md,
+    },
+    quickRowText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary, marginLeft: 10 },
+    userRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingHorizontal: 2,
+      paddingBottom: 12,
+      marginBottom: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    userAvatar: {
+      width: 32,
+      height: 32,
+      borderRadius: Radius.lg,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primaryLight,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    userInitials: { ...Typography.caption, color: colors.primary },
+    userName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+    userRole: { ...Typography.caption, fontWeight: '500', color: colors.text.muted, letterSpacing: 0.6, marginTop: 1 },
   });
 
 function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; isOnline?: boolean; logout?: () => void }) {
@@ -295,6 +312,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   const searchParams = useGlobalSearchParams<{ tab?: string }>();
   const { colors, themeMode, toggleTheme } = useTheme();
   const perm = usePermission();
+  const { user } = useAuth();
   const styles = useStyles(createSidebarStyles);
   const isActive = (route: string, params?: Record<string, string>) => {
     if (route === 'index') return pathname === '/';
@@ -303,12 +321,6 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
     if (params?.tab) return parseManufacturingTab(searchParams.tab) === params.tab;
     return true;
   };
-  const activeGroupKey = NAV_GROUPS.find(group => group.items.some(item => isActive(item.route, item.params)))?.key ?? null;
-  const [expandedGroup, setExpandedGroup] = useState<string | null>(activeGroupKey);
-  useEffect(() => {
-    setExpandedGroup(activeGroupKey);
-  }, [activeGroupKey]);
-
   const navigate = (route: string, params?: Record<string, string>) => {
     if (route === 'index') router.push('/');
     else if (params) router.push({ pathname: `/${route}`, params } as any);
@@ -332,66 +344,94 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           styles={styles}
         />
 
-        {/* Nav Groups */}
-        {NAV_GROUPS.map((group) => {
-          const visibleItems = group.items.filter(
-            (item) => !item.permission || perm.can(item.permission)
-          );
-          if (visibleItems.length === 0) return null;
+        {/* Nav Sections: one row per workspace. Pages inside a workspace are
+            reached from the workspace switcher in the header. */}
+        {NAV_SECTIONS.map((section) => {
+          const groups = NAV_GROUPS.filter((group) => section.keys.includes(group.key))
+            .map((group) => {
+              const visibleItems = group.items.filter(
+                (item) => !item.permission || perm.can(item.permission)
+              );
+              if (visibleItems.length === 0) return null;
+              const preferredDestination = group.defaultPath.slice(1);
+              const destination = visibleItems.some((item) => item.route === preferredDestination)
+                ? preferredDestination
+                : visibleItems[0].route;
+              return {
+                key: group.key,
+                group,
+                visibleItems,
+                destination,
+                active: group.items.some((item) => isActive(item.route, item.params)),
+              };
+            })
+            .filter(Boolean) as {
+              key: string;
+              group: (typeof NAV_GROUPS)[number];
+              visibleItems: NavItem[];
+              destination: string;
+              active: boolean;
+            }[];
 
-          const preferredDestination = group.defaultPath.slice(1);
-          const destination = visibleItems.some((item) => item.route === preferredDestination)
-            ? preferredDestination
-            : visibleItems[0].route;
-          const workspaceItem: NavItem = {
-            label: group.label,
-            route: destination,
-            icon: group.icon,
-            activeIcon: group.icon.replace(/-outline$/, '') as keyof typeof Ionicons.glyphMap,
-          };
-          const active = group.items.some((item) => isActive(item.route, item.params));
+          if (groups.length === 0) return null;
 
           return (
-            <View key={group.key}>
-              <NavItemRow
-                item={workspaceItem}
-                isActive={active}
-                onPress={() => navigate(destination)}
-                onExpand={() => setExpandedGroup(current => current === group.key ? null : group.key)}
-                expanded={expandedGroup === group.key}
-                colors={colors}
-                styles={styles}
-              />
-              {expandedGroup === group.key && (
-                <View style={styles.childGroup}>
-                  {visibleItems.map(item => {
-                    const itemActive = isActive(item.route, item.params);
-                    return (
-                      <TouchableOpacity
-                        key={`${item.route}-${item.params?.tab || ''}`}
-                        style={[styles.navItem, itemActive && styles.navItemActive]}
-                        onPress={() => navigate(item.route, item.params)}
-                        activeOpacity={0.75}
-                        accessibilityRole="button"
-                        accessibilityLabel={item.label}
-                        accessibilityState={{ selected: itemActive }}
-                      >
-                        <Ionicons name={itemActive ? item.activeIcon : item.icon} size={15} color={itemActive ? colors.primary : colors.text.secondary} />
-                        <Text style={[styles.navItemText, itemActive && styles.navItemTextActive]} numberOfLines={1} ellipsizeMode="tail">
-                          {item.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              )}
+            <View key={section.label} style={styles.section}>
+              <Text style={styles.sectionLabel}>{section.label}</Text>
+              {groups.map(({ key, group, destination, active }) => {
+                const workspaceItem: NavItem = {
+                  label: group.label,
+                  route: destination,
+                  icon: group.icon,
+                  activeIcon: group.icon.replace(/-outline$/, '') as keyof typeof Ionicons.glyphMap,
+                };
+                return (
+                  <NavItemRow
+                    key={key}
+                    item={workspaceItem}
+                    isActive={active}
+                    onPress={() => navigate(destination)}
+                    colors={colors}
+                    styles={styles}
+                  />
+                );
+              })}
             </View>
           );
         })}
+
+        {/* Quick actions: the rail's lower half does work instead of standing empty. */}
+        <View style={styles.quickBlock}>
+          <Text style={styles.sectionLabel}>Quick actions</Text>
+          {QUICK_ACTIONS.filter((action) => action.permissions.some((p) => perm.can(p))).map((action) => (
+            <TouchableOpacity
+              key={action.label}
+              style={styles.quickRow}
+              onPress={() => navigate(action.route)}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel={action.label}
+            >
+              <Ionicons name={action.icon} size={17} color={colors.primary} />
+              <Text style={styles.quickRowText} numberOfLines={1}>{action.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </ScrollView>
 
       {/* Footer Controls */}
       <View style={styles.footer}>
+        {user ? (
+          <View style={styles.userRow}>
+            <View style={styles.userAvatar}>
+              <Text style={styles.userInitials}>{initialsOf(user.name)}</Text>
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.userName} numberOfLines={1}>{user.name}</Text>
+              <Text style={styles.userRole} numberOfLines={1}>{(user.firmRole || user.role || '').toUpperCase()}</Text>
+            </View>
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%' }}>
           {/* 1. Connection status */}
           <View style={[styles.statusBadge, { backgroundColor: isOnline ? colors.successLight : colors.warningLight, borderColor: isOnline ? colors.success : colors.warning }]}>

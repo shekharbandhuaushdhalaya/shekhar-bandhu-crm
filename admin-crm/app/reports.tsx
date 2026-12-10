@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { EmptyState, MetricTile, StatusPill } from '../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -6,7 +7,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Spacing, Radius, LightColors, Typography , Shadows} from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, Layout } from '../constants/theme';
 import { api, Invoice, ManufacturingAnalytics, RawMaterial, RawMaterialEntry } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
@@ -18,12 +19,9 @@ import GstReturnsPage from './gst-returns';
 import UnauthorizedScreen from '../components/UnauthorizedScreen';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 import { useToast } from '../utils/ToastContext';
-
-const isIntegerQty = (unit?: string, category?: string) => {
-  const u = (unit || '').toLowerCase().trim();
-  const c = (category || '').toLowerCase().trim();
-  return u === 'pcs' && (c === 'packing' || c === 'packaging');
-};
+import { createStyles } from './reports/reportStyles';
+import RawMaterialsReportTab from './reports/RawMaterialsReportTab';
+import { isIntegerQty } from './reports/isIntegerQty';
 
 type ReportTab = 'accounting' | 'gst' | 'aging' | 'manufacturing' | 'rawmaterials';
 
@@ -238,7 +236,7 @@ export default function ReportsScreen() {
       totPcs += tPcs; totTaxable += taxable; totCgst += c; totSgst += s;
       totIgst += ig; totRoundOff += r; totGrand += grand;
 
-      const dateStr = new Date(i.date).toLocaleDateString('en-IN');
+      const dateStr = formatDate(i.date);
       const party = reportType === 'sale' ? i.customerName : (i.supplierName || i.vendorName);
 
       let extraColsHtml = '';
@@ -379,7 +377,7 @@ export default function ReportsScreen() {
 
   // ---- Print Raw Material Stock Register ----
   const handlePrintRawMaterialReport = async () => {
-    const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const today = formatDate(new Date(), 'long');
 
     // Build summary rows
     let summaryRows = '';
@@ -402,7 +400,7 @@ export default function ReportsScreen() {
           <td class="right">${isIntegerQty(rm.unit, rm.category) ? stock.toFixed(0) : stock.toFixed(2)}</td>
           <td>${rm.unit}</td>
           <td class="right">${rm.minReorder}</td>
-          <td class="right">₹${value.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+          <td class="right">₹${formatNumber(value, { minDecimals: 2 })}</td>
           <td style="text-align:center; color:${isLow ? colors.danger : colors.success}; font-weight:700">${isLow ? ' LOW' : ' OK'}</td>
         </tr>
       `;
@@ -418,7 +416,7 @@ export default function ReportsScreen() {
     sortedEntries.forEach((e, idx) => {
       const rmName = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any).name : 'Unknown';
       const rmUnit = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any).unit : '';
-      const expiry = e.expiryDate ? new Date(e.expiryDate).toLocaleDateString('en-IN') : '-';
+      const expiry = e.expiryDate ? formatDate(e.expiryDate) : '-';
       const isNearExpiry = e.expiryDate && (new Date(e.expiryDate).getTime() - Date.now()) < 90 * 86400000;
       const batchValue = e.qty * (e.purchaseRate || 0);
       batchRows += `
@@ -429,7 +427,7 @@ export default function ReportsScreen() {
           <td class="right">${e.rawMaterialId && typeof e.rawMaterialId === 'object' && isIntegerQty(e.rawMaterialId.unit, e.rawMaterialId.category) ? e.qty.toFixed(0) : e.qty.toFixed(2)}</td>
           <td>${rmUnit}</td>
           <td class="right">₹${(e.purchaseRate || 0).toFixed(2)}</td>
-          <td class="right">₹${batchValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+          <td class="right">₹${formatNumber(batchValue, { minDecimals: 2 })}</td>
           <td>${e.vendorName || '-'}</td>
           <td style="${isNearExpiry ? `color:${colors.danger};font-weight:700` : ''}">${expiry}</td>
         </tr>
@@ -480,7 +478,7 @@ export default function ReportsScreen() {
               ${summaryRows || '<tr><td colspan="8" style="text-align:center">No raw materials defined.</td></tr>'}
               <tr class="total-row">
                 <td colspan="6" style="text-align:right">Total stock value</td>
-                <td class="right">₹${totalValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                <td class="right">₹${formatNumber(totalValue, { minDecimals: 2 })}</td>
                 <td></td>
               </tr>
             </tbody>
@@ -578,10 +576,10 @@ export default function ReportsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
         {dataError ? (
-          <View style={{ padding: 12, borderRadius: 8, backgroundColor: colors.danger + '12', marginBottom: 12 }}>
+          <View style={{ padding: 12, borderRadius: Radius.sm, backgroundColor: colors.danger + '12', marginBottom: 12 }}>
             <Text style={{ color: colors.danger }}>{dataError}</Text>
-            <TouchableOpacity onPress={onRefresh} style={{ marginTop: 8 }}>
-              <Text style={{ color: colors.primary, fontWeight: '700' }}>Retry loading report data</Text>
+            <TouchableOpacity onPress={onRefresh} style={{ marginTop: Spacing.sm }}>
+              <Text style={{ color: colors.primary, fontWeight: '600' }}>Retry loading report data</Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -631,7 +629,7 @@ export default function ReportsScreen() {
                             style={[styles.dropdownItem, reportType === type && styles.dropdownItemActive]}
                             onPress={() => { setReportType(type as 'sale' | 'purchase'); setShowReportTypeDropdown(false); }}
                           >
-                            <Text style={[styles.dropdownItemText, reportType === type && { fontWeight: '700', color: colors.primary }]}>
+                            <Text style={[styles.dropdownItemText, reportType === type && { fontWeight: '600', color: colors.primary }]}>
                               {type === 'sale' ? 'Sale Report' : 'Purchase Report'}
                             </Text>
                           </TouchableOpacity>
@@ -658,7 +656,7 @@ export default function ReportsScreen() {
                               style={[styles.dropdownItem, reportMonth === idx && styles.dropdownItemActive]}
                               onPress={() => { setReportMonth(idx); setShowMonthDropdown(false); }}
                             >
-                              <Text style={[styles.dropdownItemText, reportMonth === idx && { fontWeight: '700', color: colors.primary }]}>{m}</Text>
+                              <Text style={[styles.dropdownItemText, reportMonth === idx && { fontWeight: '600', color: colors.primary }]}>{m}</Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -684,7 +682,7 @@ export default function ReportsScreen() {
                               style={[styles.dropdownItem, reportYear === y && styles.dropdownItemActive]}
                               onPress={() => { setReportYear(y); setShowYearDropdown(false); }}
                             >
-                              <Text style={[styles.dropdownItemText, reportYear === y && { fontWeight: '700', color: colors.primary }]}>{y}</Text>
+                              <Text style={[styles.dropdownItemText, reportYear === y && { fontWeight: '600', color: colors.primary }]}>{y}</Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -694,7 +692,7 @@ export default function ReportsScreen() {
 
                   {/* Generate Button */}
                   <TouchableOpacity style={styles.generateBtn} onPress={handlePrintReport}>
-                    <Ionicons name="print" size={16} color="#fff" />
+                    <Ionicons name="print" size={16} color={colors.onPrimary} />
                     <Text style={styles.generateBtnText}>Generate & Print PDF</Text>
                   </TouchableOpacity>
                 </View>
@@ -718,11 +716,11 @@ export default function ReportsScreen() {
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Total Value</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>₹{total.toLocaleString('en-IN')}</Text>
+                      <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>₹{formatNumber(total)}</Text>
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>GST in Period</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.warning }]}>₹{totalTax.toLocaleString('en-IN')}</Text>
+                      <Text style={[styles.previewCellValue, { color: colors.warning }]}>₹{formatNumber(totalTax)}</Text>
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Report Period</Text>
@@ -756,12 +754,12 @@ export default function ReportsScreen() {
               <View style={[styles.gstGrid, { flexDirection: isDesktop ? 'row' : 'column' }]}>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Collected (Outward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.primary }]}>₹{gstCollected.toLocaleString()}</Text>
+                  <Text style={[styles.gstValue, { color: colors.primary }]}>₹{formatNumber(gstCollected)}</Text>
                   <Text style={styles.gstSubtext}>From sale invoices (CGST + SGST / IGST)</Text>
                 </View>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Paid / ITC (Inward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.success }]}>₹{gstPaid.toLocaleString()}</Text>
+                  <Text style={[styles.gstValue, { color: colors.success }]}>₹{formatNumber(gstPaid)}</Text>
                   <Text style={styles.gstSubtext}>From purchase invoices / input credit</Text>
                 </View>
                 <View style={styles.gstGridItem}>
@@ -770,7 +768,7 @@ export default function ReportsScreen() {
                       <Ionicons name="checkmark-circle" size={22} color={colors.success} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.success }]}>Accumulated ITC</Text>
-                        <Text style={styles.itcBannerValue}>₹{Math.abs(netPayable).toLocaleString()}</Text>
+                        <Text style={styles.itcBannerValue}>₹{formatNumber(Math.abs(netPayable))}</Text>
                         <Text style={styles.itcBannerDesc}>Excess credits to offset liability.</Text>
                       </View>
                     </View>
@@ -779,7 +777,7 @@ export default function ReportsScreen() {
                       <Ionicons name="alert-circle" size={22} color={colors.warning} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST Payable</Text>
-                        <Text style={styles.itcBannerValue}>₹{netPayable.toLocaleString()}</Text>
+                        <Text style={styles.itcBannerValue}>₹{formatNumber(netPayable)}</Text>
                         <Text style={styles.itcBannerDesc}>Tax exceeds inward credits.</Text>
                       </View>
                     </View>
@@ -789,7 +787,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Embedded Official GSTR-1 & GSTR-3B Return Generator */}
-            <View style={[styles.sectionCard, { marginTop: 16 }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="document-attach" size={20} color={colors.primary} />
@@ -828,14 +826,14 @@ export default function ReportsScreen() {
                 {[
                   { label: 'NOT YET DUE', value: agingData.notDue, color: colors.success },
                   { label: '1–30 DAYS', value: agingData.days0_30, color: colors.warning },
-                  { label: '31–60 DAYS', value: agingData.days31_60, color: '#f97316' },
+                  { label: '31–60 DAYS', value: agingData.days31_60, color: colors.warning },
                   { label: '61–90 DAYS', value: agingData.days61_90, color: colors.danger },
-                  { label: '> 90 DAYS', value: agingData.days90Plus, color: '#7f1d1d' },
+                  { label: '> 90 DAYS', value: agingData.days90Plus, color: colors.danger },
                 ].map(item => (
                   <View key={item.label} style={[styles.agingCard, { borderTopColor: item.color, borderTopWidth: 3 }]}>
                     <Text style={[styles.agingCardLabel, { color: item.color }]}>{item.label}</Text>
                     <Text style={[styles.agingCardValue, { color: item.color }]}>
-                      ₹{item.value.toLocaleString('en-IN')}
+                      ₹{formatNumber(item.value)}
                     </Text>
                   </View>
                 ))}
@@ -845,14 +843,14 @@ export default function ReportsScreen() {
                 <Ionicons name="alert-circle" size={20} color={colors.danger} />
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total Overdue Receivables</Text>
-                  <Text style={[styles.overdueAlertValue, { color: colors.danger }]}>₹{agingData.totalOverdue.toLocaleString('en-IN')}</Text>
+                  <Text style={[styles.overdueAlertValue, { color: colors.danger }]}>₹{formatNumber(agingData.totalOverdue)}</Text>
                   <Text style={styles.overdueAlertDesc}>Total outstanding cash flow tied up in overdue invoices.</Text>
                 </View>
               </View>
             </View>
 
             {/* Overdue Invoice Detail */}
-            <View style={[styles.sectionCard, { marginTop: 16 }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
               <Text style={styles.sectionCardTitle}>Overdue Invoice Breakdown</Text>
               <View style={styles.divider} />
               {saleInvs.filter(inv => {
@@ -873,11 +871,11 @@ export default function ReportsScreen() {
                   <View key={inv._id || i} style={[styles.overdueRow, i < 14 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.overdueRowParty} numberOfLines={1}>{inv.customerName || '—'}</Text>
-                      <Text style={styles.overdueRowInvNo}>{inv.invoiceNo} · Due: {due.toLocaleDateString('en-IN')}</Text>
+                      <Text style={styles.overdueRowInvNo}>{inv.invoiceNo} · Due: {formatDate(due)}</Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                       <Text style={[styles.overdueRowAmt, { color: isHighRisk ? colors.danger : colors.warning }]}>
-                        ₹{(inv.amount || 0).toLocaleString('en-IN')}
+                        ₹{formatNumber((inv.amount || 0))}
                       </Text>
                       <Text style={[styles.overdueRowDays, { color: isHighRisk ? colors.danger : colors.warning }]}>
                         {diffDays}d overdue
@@ -894,7 +892,7 @@ export default function ReportsScreen() {
               }).length === 0 && (
                   <View style={{ alignItems: 'center', padding: 24 }}>
                     <Ionicons name="checkmark-circle-outline" size={32} color={colors.success} />
-                    <Text style={{ color: colors.text.muted, marginTop: 8 }}>No overdue invoices. Great work!</Text>
+                    <Text style={{ color: colors.text.muted, marginTop: Spacing.sm }}>No overdue invoices. Great work!</Text>
                   </View>
                 )}
             </View>
@@ -927,7 +925,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Raw Stock Valuation</Text>
                   <Text style={[styles.mfgValValue, { color: colors.success }]}>
-                    ₹{(mfgAnalytics?.netRawMaterialValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Active ingredient batches × purchase rate</Text>
                 </View>
@@ -937,7 +935,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Finished Goods Value</Text>
                   <Text style={[styles.mfgValValue, { color: colors.primary }]}>
-                    ₹{(mfgAnalytics?.netFinishedGoodsValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Inventory boxes × product MRP</Text>
                 </View>
@@ -947,7 +945,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Total Facility Assets</Text>
                   <Text style={[styles.mfgValValue, { color: colors.warning }]}>
-                    ₹{((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Raw stock + finished goods combined</Text>
                 </View>
@@ -955,7 +953,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Yield Performance */}
-            <View style={[styles.sectionCard, { marginTop: 16 }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="bar-chart" size={20} color={colors.success} />
@@ -975,18 +973,18 @@ export default function ReportsScreen() {
                     return (
                       <View key={idx}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
-                          <View style={{ flex: 1, marginRight: 8 }}>
-                            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>
+                          <View style={{ flex: 1, marginRight: Spacing.sm }}>
+                            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                               Batch {item.batchNo} · {item.productName}
                             </Text>
                             <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>
                               Yielded {item.actualYieldQty} / {item.plannedQty} planned units
                             </Text>
                           </View>
-                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, fontWeight: '800', color: barColor }} />
+                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: barColor }} />
                         </View>
-                        <View style={{ height: 8, backgroundColor: colors.border, borderRadius: 4, overflow: 'hidden' }}>
-                          <View style={{ height: '100%', width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor, borderRadius: 4 }} />
+                        <View style={{ height: 8, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' }}>
+                          <View style={{ height: '100%', width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor, borderRadius: Radius.xs }} />
                         </View>
                       </View>
                     );
@@ -995,13 +993,13 @@ export default function ReportsScreen() {
               ) : (
                 <View style={{ alignItems: 'center', padding: 32 }}>
                   <Ionicons name="bar-chart-outline" size={36} color={colors.text.secondary} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 8 }}>No completed yield batches to analyze yet.</Text>
+                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No completed yield batches to analyze yet.</Text>
                 </View>
               )}
             </View>
 
             {/* Production Timeline Summary */}
-            <View style={[styles.sectionCard, { marginTop: 16 }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="calendar" size={20} color={colors.info || colors.primary} />
@@ -1023,22 +1021,22 @@ export default function ReportsScreen() {
                       cancelled: colors.danger,
                     };
                     const statusColor = statusColors[run.status] || colors.text.muted;
-                    const start = new Date(run.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-                    const end = run.endDate ? new Date(run.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : 'Ongoing';
+                    const start = formatDate(run.startDate, 'shortDay');
+                    const end = run.endDate ? formatDate(run.endDate, 'shortDay') : 'Ongoing';
                     return (
                       <View key={run.id || idx} style={[styles.timelineRow, { borderLeftColor: statusColor }]}>
                         <View style={{ flex: 1 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+                            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                               {run.batchNo}
                             </Text>
-                            <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, fontWeight: '800', color: statusColor }} />
+                            <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
                           </View>
                           <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 }}>{run.productName}</Text>
                           <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{start} → {end}</Text>
                         </View>
                         <View style={{ alignItems: 'flex-end' }}>
-                          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{run.actualYieldQty || run.plannedQty} units</Text>
+                          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{run.actualYieldQty || run.plannedQty} units</Text>
                           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Planned: {run.plannedQty}</Text>
                         </View>
                       </View>
@@ -1048,347 +1046,26 @@ export default function ReportsScreen() {
               ) : (
                 <View style={{ alignItems: 'center', padding: 32 }}>
                   <Ionicons name="calendar-outline" size={36} color={colors.text.secondary} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 8 }}>No production timeline data found.</Text>
+                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No production timeline data found.</Text>
                 </View>
               )}
             </View>
           </View>
         )}
 
-
-        {/* ==================== TAB 5: Raw Materials ==================== */}
-        {activeTab === 'rawmaterials' && (() => {
-          const filteredMaterials = rawMaterials.filter(rm =>
-            rm.name.toLowerCase().includes(rmSearchText.toLowerCase()) ||
-            rm.sku.toLowerCase().includes(rmSearchText.toLowerCase())
-          );
-          const totalStockValue = rawMaterials.reduce((sum, rm) => {
-            const matEntries = rawEntries.filter(e => {
-              const rmId = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any)._id : e.rawMaterialId;
-              return rmId === rm._id && e.qty > 0;
-            });
-            return sum + matEntries.reduce((s, e) => s + e.qty * (e.purchaseRate || 0), 0);
-          }, 0);
-          const lowStockCount = rawMaterials.filter(rm => (rm.stockLevel || 0) <= rm.minReorder).length;
-          const totalActiveBatches = rawEntries.filter(e => e.qty > 0).length;
-
-          return (
-            <View>
-              {/* Header card */}
-              <View style={styles.sectionCard}>
-                <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: 12 }]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 260 }}>
-                    <View style={styles.iconBadge}>
-                      <Ionicons name="leaf" size={20} color={colors.success} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.sectionCardTitle}>Raw Materials Stock Report</Text>
-                      <Text style={styles.sectionCardSubtitle}>Live inventory, batch register & expiry alerts</Text>
-                    </View>
-                  </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <TouchableOpacity style={styles.generateBtn} onPress={handlePrintRawMaterialReport} activeOpacity={0.8}>
-                      <Ionicons name="print" size={15} color="#fff" />
-                      <Text style={styles.generateBtnText}>Print PDF</Text>
-                    </TouchableOpacity>
-                    {renderReportSelector()}
-                  </View>
-                </View>
-                <View style={styles.divider} />
-
-                {/* KPI row */}
-                <View style={styles.previewGrid}>
-                  <View style={styles.previewCell}>
-                    <Text style={styles.previewCellLabel}>Total Materials</Text>
-                    <Text style={[styles.previewCellValue, { color: colors.primary }]}>{rawMaterials.length}</Text>
-                  </View>
-                  <View style={styles.previewCell}>
-                    <Text style={styles.previewCellLabel}>Active Batches</Text>
-                    <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>{totalActiveBatches}</Text>
-                  </View>
-                  <View style={styles.previewCell}>
-                    <Text style={styles.previewCellLabel}>Stock Value</Text>
-                    <Text style={[styles.previewCellValue, { ...Typography.body, color: colors.success }]}>
-                      ₹{totalStockValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
-                    </Text>
-                  </View>
-                  <View style={[styles.previewCell, lowStockCount > 0 && { borderColor: colors.danger, borderWidth: 1 }]}>
-                    <Text style={styles.previewCellLabel}>Low Stock</Text>
-                    <Text style={[styles.previewCellValue, { color: lowStockCount > 0 ? colors.danger : colors.success }]}>
-                      {lowStockCount} items
-                    </Text>
-                  </View>
-                  <View style={[styles.previewCell, expiryAlerts.length > 0 && { borderColor: colors.warning, borderWidth: 1 }]}>
-                    <Text style={styles.previewCellLabel}>Near Expiry</Text>
-                    <Text style={[styles.previewCellValue, { color: expiryAlerts.length > 0 ? colors.warning : colors.success }]}>
-                      {expiryAlerts.length} batches
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
-              {/* Expiry Alerts */}
-              {expiryAlerts.length > 0 && (
-                <View style={[styles.sectionCard, { marginTop: 16, borderColor: colors.danger, borderWidth: 1.5 }]}>
-                  <View style={styles.sectionCardHeader}>
-                    <View style={styles.iconBadge}>
-                      <Ionicons name="warning" size={20} color={colors.danger} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.sectionCardTitle, { color: colors.danger }]}>
-                        Expiry Alerts — {expiryAlerts.length} Batch{expiryAlerts.length > 1 ? 'es' : ''} Expiring Within 90 Days
-                      </Text>
-                      <Text style={styles.sectionCardSubtitle}>Use or transfer these batches before expiry</Text>
-                    </View>
-                  </View>
-                  <View style={styles.divider} />
-                  {expiryAlerts.map((alert, i) => {
-                    const rmName = typeof alert.rawMaterialId === 'object' ? (alert.rawMaterialId as any).name : 'Unknown';
-                    const rmUnit = typeof alert.rawMaterialId === 'object' ? (alert.rawMaterialId as any).unit : '';
-                    const expDate = alert.expiryDate ? new Date(alert.expiryDate) : null;
-                    const daysLeft = expDate ? Math.floor((expDate.getTime() - Date.now()) / 86400000) : null;
-                    const isCritical = daysLeft !== null && daysLeft <= 30;
-                    return (
-                      <View
-                        key={alert._id}
-                        style={[
-                          styles.expiryRow,
-                          i < expiryAlerts.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
-                          isCritical && { backgroundColor: colors.danger + '08' }
-                        ]}
-                      >
-                        <View style={[styles.expiryDot, { backgroundColor: isCritical ? colors.danger : colors.warning }]} />
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.expiryMaterialName}> {rmName}</Text>
-                          <Text style={styles.expiryBatchInfo}>
-                            Batch: <Text style={{ fontWeight: '700' }}>{alert.batchNo}</Text>
-                            {'  ·  '}Stock: {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' && isIntegerQty(alert.rawMaterialId.unit, alert.rawMaterialId.category) ? alert.qty.toFixed(0) : alert.qty.toFixed(2)} {rmUnit}
-                          </Text>
-                        </View>
-                        <View style={{ alignItems: 'flex-end' }}>
-                          <Text style={[styles.expiryDate, { color: isCritical ? colors.danger : colors.warning }]}>
-                            {expDate ? expDate.toLocaleDateString('en-IN') : '—'}
-                          </Text>
-                          {daysLeft !== null && (
-                            <Text style={[styles.expiryDaysLeft, { color: isCritical ? colors.danger : colors.warning }]}>
-                              {daysLeft <= 0 ? 'EXPIRED' : `${daysLeft}d left`}
-                            </Text>
-                          )}
-                        </View>
-                      </View>
-                    );
-                  })}
-                </View>
-              )}
-
-              {/* View toggle + Search */}
-              <View style={[styles.sectionCard, { marginTop: 16 }]}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
-                  {/* Toggle */}
-                  <View style={styles.toggleGroup}>
-                    {(['summary', 'batches'] as const).map(mode => (
-                      <TouchableOpacity
-                        key={mode}
-                        style={[styles.toggleBtn, rmViewMode === mode && styles.toggleBtnActive]}
-                        onPress={() => setRmViewMode(mode)}
-                        activeOpacity={0.7}
-                      >
-                        <Ionicons
-                          name={mode === 'summary' ? 'list-outline' : 'layers-outline'}
-                          size={14}
-                          color={rmViewMode === mode ? '#fff' : colors.text.secondary}
-                        />
-                        <Text style={[styles.toggleBtnText, rmViewMode === mode && styles.toggleBtnTextActive]}>
-                          {mode === 'summary' ? 'Stock Summary' : 'Batch Register'}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                  {/* Search */}
-                  <View style={styles.rmSearchBox}>
-                    <Ionicons name="search-outline" size={14} color={colors.text.muted} />
-                    <TextInput
-                      value={rmSearchText}
-                      onChangeText={setRmSearchText}
-                      placeholder="Search materials..."
-                      placeholderTextColor={colors.text.muted}
-                      style={{ ...Typography.bodySm, color: colors.text.primary, flex: 1, paddingVertical: 2 }}
-                    />
-                  </View>
-                </View>
-                <View style={styles.divider} />
-
-                {/* -------- Stock Summary View -------- */}
-                {rmViewMode === 'summary' && (
-                  <View>
-                    {/* Table header */}
-                    <View style={styles.rmTableHeader}>
-                      <Text style={[styles.rmTh, { flex: 2.5 }]}>Material</Text>
-                      <Text style={[styles.rmTh, { flex: 1, textAlign: 'right' }]}>STOCK</Text>
-                      <Text style={[styles.rmTh, { flex: 1, textAlign: 'right' }]}>MIN</Text>
-                      <Text style={[styles.rmTh, { flex: 1.3, textAlign: 'right' }]}>VALUE (₹)</Text>
-                      <Text style={[styles.rmTh, { width: 56, textAlign: 'center' }]}>Status</Text>
-                    </View>
-
-                    {filteredMaterials.length === 0 ? (
-                      <View style={{ alignItems: 'center', padding: 24 }}>
-                        <Ionicons name="leaf-outline" size={32} color={colors.text.secondary} />
-                        <Text style={{ color: colors.text.muted, marginTop: 8 }}>No raw materials found.</Text>
-                      </View>
-                    ) : (
-                      filteredMaterials.map((rm, i) => {
-                        const stock = rm.stockLevel || 0;
-                        const matEntries = rawEntries.filter(e => {
-                          const rmId = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any)._id : e.rawMaterialId;
-                          return rmId === rm._id && e.qty > 0;
-                        });
-                        const value = matEntries.reduce((s, e) => s + e.qty * (e.purchaseRate || 0), 0);
-                        const isLow = stock <= rm.minReorder;
-                        const batchCount = matEntries.length;
-
-                        return (
-                          <View
-                            key={rm._id}
-                            style={[
-                              styles.rmSummaryRow,
-                              i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                              isLow && { backgroundColor: colors.danger + '08' },
-                              i < filteredMaterials.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
-                            ]}
-                          >
-                            <View style={{ flex: 2.5 }}>
-                              <Text style={styles.rmMaterialName} numberOfLines={1}>{rm.name}</Text>
-                              <Text style={styles.rmSkuLabel}>{rm.sku} · {batchCount} batch{batchCount !== 1 ? 'es' : ''}</Text>
-                            </View>
-                            <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', color: isLow ? colors.danger : colors.text.primary, fontWeight: '700' }]}>
-                              {isIntegerQty(rm.unit, rm.category) ? stock.toFixed(0) : stock.toFixed(2)} {rm.unit}
-                            </Text>
-                            <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
-                              {rm.minReorder} {rm.unit}
-                            </Text>
-                            <Text style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, fontWeight: '700' }]}>
-                              ₹{value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
-                            </Text>
-                            <View style={{ width: 56, alignItems: 'center' }}>
-                              {isLow ? (
-                                <StatusPill  label={<>LOW</>} textStyle={{ ...Typography.eyebrow, fontWeight: '800', color: colors.danger }} />
-                              ) : (
-                                <Ionicons name="checkmark-circle" size={18} color={colors.success} />
-                              )}
-                            </View>
-                          </View>
-                        );
-                      })
-                    )}
-
-                    {/* Total row */}
-                    {filteredMaterials.length > 0 && (
-                      <View style={[styles.rmSummaryRow, { backgroundColor: colors.primary + '08', borderTopWidth: 2, borderTopColor: colors.primary }]}>
-                        <Text style={{ ...Typography.bodySm, flex: 2.5, fontWeight: '800', color: colors.primary }}>TOTAL</Text>
-                        <Text style={{ flex: 1 }} />
-                        <Text style={{ flex: 1 }} />
-                        <Text style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, fontWeight: '800' }]}>
-                          ₹{totalStockValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
-                        </Text>
-                        <View style={{ width: 56 }} />
-                      </View>
-                    )}
-                  </View>
-                )}
-
-                {/* -------- Batch Register View -------- */}
-                {rmViewMode === 'batches' && (() => {
-                  const activeBatches = rawEntries
-                    .filter(e => e.qty > 0)
-                    .sort((a, b) => {
-                      const nA = typeof a.rawMaterialId === 'object' ? (a.rawMaterialId as any).name : '';
-                      const nB = typeof b.rawMaterialId === 'object' ? (b.rawMaterialId as any).name : '';
-                      return nA.localeCompare(nB);
-                    });
-
-                  return (
-                    <View>
-                      {/* Table header */}
-                      <View style={styles.rmTableHeader}>
-                        <Text style={[styles.rmTh, { flex: 2 }]}>Material / batch</Text>
-                        <Text style={[styles.rmTh, { flex: 1, textAlign: 'right' }]}>QTY</Text>
-                        <Text style={[styles.rmTh, { flex: 1, textAlign: 'right' }]}>RATE</Text>
-                        <Text style={[styles.rmTh, { flex: 1.2, textAlign: 'right' }]}>VALUE</Text>
-                        <Text style={[styles.rmTh, { flex: 1 }]}>Expiry</Text>
-                      </View>
-
-                      {activeBatches.length === 0 ? (
-                        <View style={{ alignItems: 'center', padding: 24 }}>
-                          <Ionicons name="layers-outline" size={32} color={colors.text.secondary} />
-                          <Text style={{ color: colors.text.muted, marginTop: 8 }}>No active stock batches.</Text>
-                        </View>
-                      ) : (
-                        activeBatches.map((entry, i) => {
-                          const rmName = typeof entry.rawMaterialId === 'object' ? (entry.rawMaterialId as any).name : 'Unknown';
-                          const rmUnit = typeof entry.rawMaterialId === 'object' ? (entry.rawMaterialId as any).unit : '';
-                          const expDate = entry.expiryDate ? new Date(entry.expiryDate) : null;
-                          const daysLeft = expDate ? Math.floor((expDate.getTime() - Date.now()) / 86400000) : null;
-                          const isNearExpiry = daysLeft !== null && daysLeft <= 90;
-                          const isCritical = daysLeft !== null && daysLeft <= 30;
-                          const batchValue = entry.qty * (entry.purchaseRate || 0);
-
-                          return (
-                            <View
-                              key={entry._id}
-                              style={[
-                                styles.rmBatchRow,
-                                i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                                isNearExpiry && { backgroundColor: isCritical ? colors.danger + '08' : colors.warning + '08' },
-                                i < activeBatches.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
-                              ]}
-                            >
-                              <View style={{ flex: 2 }}>
-                                <Text style={styles.rmMaterialName} numberOfLines={1}>{rmName}</Text>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                                  <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary }} />
-                                  {entry.vendorName ? (
-                                    <Text style={styles.rmSkuLabel}>{entry.vendorName}</Text>
-                                  ) : null}
-                                </View>
-                              </View>
-                              <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', fontWeight: '700', color: colors.text.primary }]}>
-                                {entry.rawMaterialId && typeof entry.rawMaterialId === 'object' && isIntegerQty(entry.rawMaterialId.unit, entry.rawMaterialId.category) ? entry.qty.toFixed(0) : entry.qty.toFixed(2)} {rmUnit}
-                              </Text>
-                              <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
-                                ₹{(entry.purchaseRate || 0).toFixed(2)}
-                              </Text>
-                              <Text style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '700' }]}>
-                                ₹{batchValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
-                              </Text>
-                              <View style={{ flex: 1 }}>
-                                {expDate ? (
-                                  <>
-                                    <Text style={[styles.rmTd, { color: isCritical ? colors.danger : isNearExpiry ? colors.warning : colors.text.muted, fontWeight: isNearExpiry ? '700' : '400' }]}>
-                                      {expDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' })}
-                                    </Text>
-                                    {daysLeft !== null && isNearExpiry && (
-                                      <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: isCritical ? colors.danger : colors.warning }}>
-                                        {daysLeft <= 0 ? 'EXPIRED' : `${daysLeft}d left`}
-                                      </Text>
-                                    )}
-                                  </>
-                                ) : (
-                                  <Text style={[styles.rmTd, { color: colors.text.muted }]}>—</Text>
-                                )}
-                              </View>
-                            </View>
-                          );
-                        })
-                      )}
-                    </View>
-                  );
-                })()}
-              </View>
-            </View>
-          );
-        })()}
-
-
+        {activeTab === 'rawmaterials' && (
+          <RawMaterialsReportTab
+            rawMaterials={rawMaterials}
+            rawEntries={rawEntries}
+            expiryAlerts={expiryAlerts}
+            rmSearchText={rmSearchText}
+            setRmSearchText={setRmSearchText}
+            rmViewMode={rmViewMode}
+            setRmViewMode={setRmViewMode}
+            handlePrintRawMaterialReport={handlePrintRawMaterialReport}
+            renderReportSelector={renderReportSelector}
+          />
+        )}
 
         <View style={{ height: 40 }} />
 
@@ -1396,379 +1073,3 @@ export default function ReportsScreen() {
     </View>
   );
 }
-
-const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg.primary,
-  },
-  pageHeader: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.bg.secondary,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  pageTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
-  pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2, fontWeight: '500' },
-
-  // Tab bar
-  tabBarScroll: {
-    backgroundColor: colors.bg.secondary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    flexGrow: 0,
-  },
-  tabBarContent: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: 10,
-    gap: 8,
-    flexDirection: 'row',
-  },
-  tabPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: colors.bg.primary,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  tabPillActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabPillTextActive: {
-    color: '#fff',
-    fontWeight: '700',
-  },
-
-  // Content
-  content: {
-    padding: Spacing.lg,
-    maxWidth: 1200,
-    alignSelf: 'center',
-    width: '100%',
-  },
-
-  // Section Cards
-  sectionCard: {
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    padding: Spacing.lg,
-    borderWidth: 0,
-  },
-  sectionCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
-  },
-  sectionCardTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
-  sectionCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
-  iconBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: Radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginBottom: 16,
-  },
-
-  // Accounting controls
-  controlsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-    alignItems: 'center',
-  },
-  dropdownTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.md,
-    paddingHorizontal: 12,
-    height: 40,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  dropdownTriggerText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginRight: 6 },
-  dropdownPanel: {
-    position: 'absolute',
-    top: 44,
-    left: 0,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...Shadows.modal,
-    zIndex: 9999,
-  },
-  dropdownItem: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  dropdownItemActive: {
-    backgroundColor: colors.primary + '10',
-  },
-  dropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
-  generateBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: colors.primary,
-    paddingHorizontal: 18,
-    height: 40,
-    borderRadius: Radius.md,
-  },
-  generateBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  previewGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  previewCell: {
-    flex: 1,
-    minWidth: 120,
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.md,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  previewCellLabel: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 6 },
-  previewCellValue: { ...Typography.h2, fontWeight: '800' },
-
-  // GST
-  gstGrid: {
-    gap: 16,
-  },
-  gstGridItem: {
-    flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    gap: 6,
-  },
-  gstLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
-  gstValue: { ...Typography.display, fontWeight: '800' },
-  gstSubtext: { ...Typography.caption, color: colors.text.secondary },
-  itcBanner: {
-    flexDirection: 'row',
-    gap: 12,
-    padding: 14,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    alignItems: 'center',
-  },
-  itcBannerTitle: { ...Typography.bodySm, fontWeight: '700' },
-  itcBannerValue: { ...Typography.h1, fontWeight: '800', color: '#000', marginVertical: 2 },
-  itcBannerDesc: { ...Typography.caption, color: colors.text.secondary },
-  gstMonthRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  gstMonthLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, width: 60 },
-  gstMonthValues: {
-    flexDirection: 'row',
-    flex: 1,
-    justifyContent: 'flex-end',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  gstMonthChip: {
-    alignItems: 'flex-end',
-    minWidth: 80,
-  },
-  gstMonthChipLabel: { ...Typography.eyebrow, fontWeight: '700' },
-  gstMonthChipValue: { ...Typography.bodySm, fontWeight: '700', marginTop: 2 },
-
-  // Aging
-  agingGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 16,
-  },
-  agingCard: {
-    flexGrow: 1,
-    flexBasis: 130,
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.md,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  agingCardLabel: { ...Typography.eyebrow, fontWeight: '700', marginBottom: 8 },
-  agingCardValue: { ...Typography.h2, fontWeight: '800' },
-  overdueAlert: {
-    flexDirection: 'row',
-    gap: 12,
-    padding: 16,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    alignItems: 'center',
-  },
-  overdueAlertTitle: { ...Typography.bodySm, fontWeight: '700' },
-  overdueAlertValue: { ...Typography.h1, fontWeight: '800', marginVertical: 2 },
-  overdueAlertDesc: { ...Typography.caption, color: colors.text.secondary },
-  overdueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-  },
-  overdueRowParty: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
-  overdueRowInvNo: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-  overdueRowAmt: { ...Typography.body, fontWeight: '800' },
-  overdueRowDays: { ...Typography.eyebrow, fontWeight: '700', marginTop: 2 },
-
-  // Manufacturing
-  mfgValGrid: {
-    gap: 12,
-    marginBottom: 4,
-  },
-  mfgValCard: {
-    flex: 1,
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.md,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: 8,
-  },
-  mfgValIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: Radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  mfgValLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
-  mfgValValue: { ...Typography.h1, fontWeight: '800' },
-  mfgValSub: { ...Typography.caption, color: colors.text.secondary },
-  efficiencyBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  timelineRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: 14,
-    paddingVertical: 12,
-    borderLeftWidth: 4,
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.sm,
-    paddingRight: 14,
-  },
-  statusPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-
-  // ---- Raw Materials Tab ----
-  expiryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    gap: 10,
-  },
-  expiryDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  expiryMaterialName: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
-  expiryBatchInfo: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
-  expiryDate: { ...Typography.bodySm, fontWeight: '700' },
-  expiryDaysLeft: { ...Typography.eyebrow, fontWeight: '800', marginTop: 2 as const },
-  toggleGroup: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  toggleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: Radius.md,
-    backgroundColor: colors.bg.secondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  toggleBtnActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  toggleBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  toggleBtnTextActive: {
-    color: '#fff',
-    fontWeight: '700',
-  },
-  rmSearchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.md,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    minWidth: 180,
-  },
-  rmTableHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.sm,
-    marginBottom: 4,
-  },
-  rmTh: { ...Typography.eyebrow, fontWeight: '800', color: colors.text.muted },
-  rmSummaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 4,
-    borderRadius: Radius.sm,
-  },
-  rmBatchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 4,
-    borderRadius: Radius.sm,
-  },
-  rmMaterialName: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
-  rmSkuLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
-  rmTd: { ...Typography.bodySm, color: colors.text.secondary },
-  batchPill: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-});

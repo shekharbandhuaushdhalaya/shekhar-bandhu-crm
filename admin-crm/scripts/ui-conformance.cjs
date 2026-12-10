@@ -7,8 +7,27 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const BASELINE = path.join(ROOT, 'tests', 'ui-conformance-baseline.json');
 
+// Vendor chrome that must stay authentic: white/black text, and the platform surfaces
+// reproduced inside the campaign preview (Facebook, Instagram, Google, email, SMS).
+const EXEMPT_COLOURS = [
+  '#FFF', '#FFFFFF', '#000', '#000000',
+  '#1877F2', '#E1306C', '#0A66C2', '#25D366', '#EA4335',
+  '#65676B', '#050505', '#CED0D4', '#E4E6EB', '#F0F2F5', '#DBDBDB',
+  '#FAFAFA', '#262626', '#DADCE0', '#F1F3F4', '#202124', '#1A0DAB', '#4D5156',
+  '#E0E0E0', '#F5F5F5', '#444444', '#333333', '#F4F4F7', '#D1D1D6', '#E5E5EA',
+  '#8E8E93', '#8F9296', '#0077B5',
+];
+
+// Shell surfaces that are not dialogs: the app shell's loading curtain and navigation drawer, plus the
+// full-bleed image lightbox in queries. They own their Modal permanently. The allowance is fixed, so a
+// new raw Modal in these files still trips the rule.
+const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries.tsx': 1 };
+
 const RULES = {
-  'raw-modal': { message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.', count: t => (t.match(/<Modal\b/g) || []).length },
+  'raw-modal': {
+    message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.',
+    count: (t, rel) => Math.max(0, (t.match(/<Modal\b/g) || []).length - (RAW_MODAL_SHELL_ALLOWANCE[rel] || 0)),
+  },
   'raw-textinput': {
     message: 'Use AppTextInput (wrapped in FormField) instead of the React Native TextInput.',
     count: t => (/import \{[^}]*\bTextInput\b[^}]*\} from 'react-native'/.test(t) ? (t.match(/<TextInput\b/g) || []).length : 0),
@@ -17,7 +36,24 @@ const RULES = {
     message: 'Wrap labelled inputs in FormField instead of a hand-built label Text.',
     count: t => (t.match(/<Text style=\{styles\.(?:inputLabel|label|fieldLabel)\}>[^<\n]+<\/Text>\s*\n\s*<(?:App)?TextInput\b/g) || []).length,
   },
+  'bare-alert': { message: 'Use useToast for messages and useConfirm for decisions instead of window alert().', count: t => (t.match(/(?<![.\w])alert\(/g) || []).length },
+  'inline-locale-format': {
+    message: 'Use utils/format helpers (formatMoney/formatNumber/formatDate) instead of ad-hoc toLocale* calls.',
+    count: t => (t.match(/\.toLocale(?:Date|Time)?String\(/g) || []).length,
+  },
   'alert-alert': { message: 'Use useConfirm for confirmations and useToast for messages instead of Alert.alert.', count: t => (t.match(/\bAlert\.alert\(/g) || []).length },
+  'screen-too-long': {
+    message: 'Split the screen into sections/components; a screen over 1200 lines cannot be reviewed or modernised safely.',
+    count: t => (t.split('\n').length > 1200 ? 1 : 0),
+  },
+  'unlabelled-icon-control': {
+    message: 'Give icon-only controls an accessibilityLabel (AppModal already labels its close control).',
+    count: t => (t.match(/<(?:TouchableOpacity|Pressable)\b(?![^>]*accessibilityLabel)[^>]*>\s*<Ionicons\b[^>]*\/>\s*<\/(?:TouchableOpacity|Pressable)>/g) || []).length,
+  },
+  'stray-console-log': {
+    message: 'Report failures through useToast; console.log never reaches the user and litters production logs.',
+    count: t => (t.match(/(?<![.\w])console\.(?:log|debug)\(/g) || []).length,
+  },
   'hand-tabs': { message: 'Use WorkspaceTabs instead of hand-built tab rows.', count: t => (t.match(/styles\.(?:tabRow|tabButton|tabBar|tabItem)\b/g) || []).length },
   'own-status-badge': { message: 'Use StatusPill instead of a hand-built status badge.', count: t => (t.match(/styles\.\w*(?:statusBadge|statusChip|statusPill)\w*/g) || []).length },
   'hand-built-add-button': {
@@ -25,9 +61,9 @@ const RULES = {
     count: t => (t.match(/<TouchableOpacity\b[^\n]*>\s*\n?\s*<Ionicons name="add[a-z-]*"/g) || []).length,
   },
   'hard-coded-colour': {
-    message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text and print templates are exempt).',
-    count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;/.test(l)) // CSS declarations end in ';' (print templates)
-      .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !['#FFF', '#FFFFFF', '#000', '#000000'].includes(h.toUpperCase())).length, 0),
+    message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
+    count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)
+      .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !EXEMPT_COLOURS.includes(h.toUpperCase())).length, 0),
   },
 };
 
@@ -46,7 +82,7 @@ function measure() {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const text = fs.readFileSync(file, 'utf8');
     for (const [rule, def] of Object.entries(RULES)) {
-      const n = def.count(text);
+      const n = def.count(text, rel);
       if (n > 0) result[rule][rel] = n;
     }
   }

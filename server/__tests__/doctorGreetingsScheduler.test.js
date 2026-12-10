@@ -8,6 +8,7 @@ const DoctorGreetingDelivery = require('../models/DoctorGreetingDelivery');
 const { runWithTenant } = require('../utils/tenantContext');
 const { sendDoctorGreetings } = require('../utils/digestScheduler');
 const { sendMultiChannelNotification } = require('../services/smsFallbackService');
+const { MAX_ATTEMPTS } = require('../utils/deliveryLifecycle');
 
 jest.mock('../services/smsFallbackService', () => ({
   sendMultiChannelNotification: jest.fn()
@@ -73,6 +74,16 @@ describe('Doctor greeting scheduler reliability', () => {
     expect(failedRun[0].failedCount).toBe(1);
     expect(failedRun[0].sentCount).toBe(0);
 
+    // A failed delivery is deferred by exponential backoff, so an immediate rerun must not hit the provider.
+    const deferredRun = await sendDoctorGreetings();
+    expect(deferredRun[0].sentCount).toBe(0);
+    expect(deferredRun[0].skippedCount).toBe(1);
+    expect(sendMultiChannelNotification).toHaveBeenCalledTimes(1);
+    const backedOff = await runWithTenant({ firmId: firm._id }, () => DoctorGreetingDelivery.findOne({}).lean());
+    expect(backedOff.status).toBe('failed');
+    expect(backedOff.nextAttemptAt.getTime()).toBeGreaterThan(Date.now());
+    await runWithTenant({ firmId: firm._id }, () => DoctorGreetingDelivery.updateMany({}, { $set: { nextAttemptAt: new Date(Date.now() - 1000) } }));
+
     const successfulRetry = await sendDoctorGreetings();
     expect(successfulRetry[0].sentCount).toBe(1);
     expect(successfulRetry[0].failedCount).toBe(0);
@@ -113,5 +124,43 @@ describe('Doctor greeting scheduler reliability', () => {
     } finally {
       findSpy.mockRestore();
     }
+  });
+  it('moves a delivery to dead letter after the attempt limit and stops calling the provider', async () => {
+    const firm = await Firm.create({ name: 'Greeting Dead Letter Firm' });
+    const today = new Date();
+    const eventDate = new Date(today.getFullYear() - 30, today.getMonth(), today.getDate());
+    const doctor = await runWithTenant({ firmId: firm._id }, () => Doctor.create({ name: 'Dead Letter Doctor', phone: '+919800000004', birthday: eventDate }));
+    await runWithTenant({ firmId: firm._id }, () => DoctorGreetingDelivery.create({
+      doctorId: doctor._id, eventType: 'Birthday', eventYear: today.getFullYear(),
+      status: 'failed', attempts: MAX_ATTEMPTS - 1, nextAttemptAt: new Date(Date.now() - 1000)
+    }));
+    sendMultiChannelNotification.mockResolvedValue({ success: false, reason: 'Provider still down' });
+
+    const finalRun = await sendDoctorGreetings();
+    expect(finalRun[0].failures[0]).toMatchObject({ attempts: MAX_ATTEMPTS, deadLetter: true });
+    const delivery = await runWithTenant({ firmId: firm._id }, () => DoctorGreetingDelivery.findOne({}).lean());
+    expect(delivery).toMatchObject({ status: 'dead_letter', attempts: MAX_ATTEMPTS, nextAttemptAt: null, lastError: 'Provider still down' });
+    expect(delivery.deadLetteredAt).toBeTruthy();
+
+    sendMultiChannelNotification.mockClear();
+    const afterRun = await sendDoctorGreetings();
+    expect(afterRun[0].skippedCount).toBe(1);
+    expect(sendMultiChannelNotification).not.toHaveBeenCalled();
+  });
+
+  it('recovers a delivery abandoned on its final attempt instead of leaving it stuck in sending', async () => {
+    const firm = await Firm.create({ name: 'Greeting Stale Lease Firm' });
+    const today = new Date();
+    const eventDate = new Date(today.getFullYear() - 35, today.getMonth(), today.getDate());
+    const doctor = await runWithTenant({ firmId: firm._id }, () => Doctor.create({ name: 'Stale Doctor', phone: '+919800000005', birthday: eventDate }));
+    await runWithTenant({ firmId: firm._id }, () => DoctorGreetingDelivery.create({
+      doctorId: doctor._id, eventType: 'Birthday', eventYear: today.getFullYear(),
+      status: 'sending', attempts: MAX_ATTEMPTS, leaseExpiresAt: new Date(Date.now() - 60 * 1000)
+    }));
+
+    await sendDoctorGreetings();
+    const delivery = await runWithTenant({ firmId: firm._id }, () => DoctorGreetingDelivery.findOne({}).lean());
+    expect(delivery.status).toBe('dead_letter');
+    expect(sendMultiChannelNotification).not.toHaveBeenCalled();
   });
 });

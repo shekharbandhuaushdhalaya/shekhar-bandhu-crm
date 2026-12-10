@@ -12,6 +12,7 @@ const { logAction } = require('../../utils/auditLogger');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { disposeMrSampleReturn } = require('../../services/mrSampleInventoryService');
 const { withTransaction } = require('../../utils/withTransaction');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 // GET /api/manufacturing/quarantine — List raw material quarantine lots
 router.get('/', authorize('inventory:view'), async (req, res) => {
@@ -42,7 +43,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -71,7 +72,7 @@ router.get('/near-expiry', authorize('inventory:view'), async (req, res) => {
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -143,7 +144,7 @@ router.post('/', authorize('inventory:create'), idempotency, async (req, res) =>
       error: 'A quarantine record already exists for this stock entry',
       code: 'QUARANTINE_ALREADY_EXISTS'
     });
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -222,7 +223,7 @@ router.patch('/:id/inspection', authorize('quality:approve'), idempotency, async
     });
     await logAction({ action: 'RAW_MATERIAL_INCOMING_INSPECTION_RECORDED', description: 'Recorded incoming inspection results for ' + recordedLot.quarantineLotNo, details: { quarantineLotId: recordedLot._id, rawMaterialEntryId: recordedLot.rawMaterialEntryId, testCodes: [...seen] }, req });
     res.json(recordedLot);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // PATCH /api/manufacturing/quarantine/:id/release — evidence-backed QC disposition.

@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Invoice = require('../../models/Invoice');
 const CreditNote = require('../../models/CreditNote');
 const GeneralExpense = require('../../models/GeneralExpense');
@@ -8,6 +9,8 @@ const Challan = require('../../models/Challan');
 const Payment = require('../../models/Payment');
 const SalesReturn = require('../../models/SalesReturn');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
+const { reconcileNetSales } = require('../../services/netSalesReconciliation');
 
 const router = express.Router();
 
@@ -55,6 +58,68 @@ function summarizeNotes(notes) {
     netAdjustment: Number((debitBase.value - creditBase.value).toFixed(2))
   };
 }
+
+const NET_SALES_RECORD_LIMIT = 20000;
+
+// GET /api/finance/reports/net-sales-reconciliation
+// Currency-separated gross invoiced sales less finalized customer credit notes. A return that
+// issued a credit note is counted once, through the credit note. Net is withheld (null) for any
+// currency whose ledger cannot be fully reconciled; see services/netSalesReconciliation.js.
+router.get('/net-sales-reconciliation', authorize('report:view'), async (req, res) => {
+  try {
+    const dateFilter = buildDateFilter(req.query.startDate, req.query.endDate);
+    if (dateFilter === null || !Object.keys(dateFilter).length) {
+      return res.status(400).json({
+        error: 'startDate and/or endDate must be valid YYYY-MM-DD dates and startDate cannot follow endDate',
+        code: 'FINANCIAL_REPORT_DATE_RANGE_INVALID'
+      });
+    }
+    const limit = NET_SALES_RECORD_LIMIT + 1;
+    const [invoices, creditNotes, returns] = await Promise.all([
+      Invoice.find({ type: 'sale', isFinalized: true, status: { $nin: ['Cancelled', 'cancelled'] }, date: dateFilter })
+        .select('type isFinalized status currency amount').limit(limit).lean(),
+      CreditNote.find({ type: 'credit_note', partyType: 'Customer', status: 'finalized', date: dateFilter })
+        .select('type partyType status invoiceId totalAmount').limit(limit).lean(),
+      SalesReturn.find({ status: 'posted', postedAt: dateFilter })
+        .select('status resolution creditNoteId invoiceId totalAmount').limit(limit).lean()
+    ]);
+    if ([invoices, creditNotes, returns].some(list => list.length > NET_SALES_RECORD_LIMIT)) {
+      return res.status(422).json({
+        error: `The period contains more than ${NET_SALES_RECORD_LIMIT} records of one kind. Choose a shorter period.`,
+        code: 'FINANCIAL_REPORT_RANGE_TOO_LARGE'
+      });
+    }
+
+    const linkedIds = [...new Set([
+      ...creditNotes.map(note => note.invoiceId).filter(Boolean).map(String),
+      ...returns.map(item => item.invoiceId).filter(Boolean).map(String)
+    ])];
+    const returnNoteIds = [...new Set(returns.map(item => item.creditNoteId).filter(Boolean).map(String))];
+    const [linkedInvoices, returnCreditNotes, cumulative] = await Promise.all([
+      linkedIds.length ? Invoice.find({ _id: { $in: linkedIds } }).select('type isFinalized status currency amount').lean() : [],
+      returnNoteIds.length ? CreditNote.find({ _id: { $in: returnNoteIds } }).select('type partyType status invoiceId totalAmount').lean() : [],
+      linkedIds.length ? CreditNote.aggregate([
+        { $match: { invoiceId: { $in: linkedIds.map(id => new mongoose.Types.ObjectId(id)) }, type: 'credit_note', status: 'finalized' } },
+        { $group: { _id: '$invoiceId', total: { $sum: '$totalAmount' } } }
+      ]) : []
+    ]);
+    const cumulativeCreditsByInvoice = Object.fromEntries(cumulative.map(row => [String(row._id), row.total]));
+
+    const result = reconcileNetSales({ invoices, creditNotes, returns, linkedInvoices, returnCreditNotes, cumulativeCreditsByInvoice });
+    return res.json({
+      ...result,
+      period: { startDate: req.query.startDate || null, endDate: req.query.endDate || null },
+      notes: [
+        'Amounts stay in their own currency and are never converted or summed across currencies.',
+        'Net is null where the ledger could not be fully reconciled; see issues.',
+        'Document totals are used as recorded. Finance must confirm Invoice.amount and CreditNote.totalAmount share the same tax and TCS basis before this is treated as a governed KPI.'
+      ],
+      generatedAt: new Date().toISOString()
+    });
+  } catch {
+    return res.status(500).json({ error: 'Unable to reconcile net sales', code: 'NET_SALES_RECONCILIATION_FAILED' });
+  }
+});
 
 // GET /api/finance/reports/pnl
 // This is deliberately a management summary, not a statutory or accounting P&L.
@@ -128,7 +193,7 @@ router.get('/pnl', authorize('report:view'), async (req, res) => {
       ]
     });
   } catch (err) {
-    res.status(500).json({ error: err.message, code: 'FINANCIAL_REPORT_FAILED' });
+    sendInternalError(err, req, res, { code: 'FINANCIAL_REPORT_FAILED' });
   }
 });
 

@@ -5,6 +5,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -28,7 +29,7 @@ router.get('/', authorize('campaign:view'), async (req, res) => {
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -44,7 +45,7 @@ router.get('/:id', authorize('campaign:view'), async (req, res) => {
     }
     res.json(campaign);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -72,7 +73,7 @@ router.post('/', authorize('campaign:create'), validate(schemas.campaignSchema),
       .lean();
     res.status(201).json(populated);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -91,7 +92,7 @@ router.put('/:id', authorize('campaign:edit'), validate(schemas.campaignSchema.p
     if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
     res.json(campaign);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -106,7 +107,7 @@ router.post('/:id/launch', authorize('campaign:publish'), idempotency, async (re
     if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
     res.json(campaign);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -121,7 +122,7 @@ router.post('/:id/pause', authorize('campaign:publish'), idempotency, async (req
     if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
     res.json(campaign);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -136,7 +137,7 @@ router.post('/:id/complete', authorize('campaign:publish'), idempotency, async (
     if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
     res.json(campaign);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -150,7 +151,7 @@ router.delete('/:id', authorize('campaign:delete'), idempotency, async (req, res
     }
     res.json({ message: 'Campaign deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

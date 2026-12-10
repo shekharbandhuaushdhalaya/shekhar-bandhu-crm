@@ -11,6 +11,7 @@ const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 // Auto-generate complaint number atomically
 async function nextComplaintNo() {
@@ -44,7 +45,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    sendInternalError(e, req, res);
   }
 });
 
@@ -68,7 +69,7 @@ router.get('/batch-clusters', authorize('quality:view'), async (req, res) => {
     ]);
     res.json(clusters);
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    sendInternalError(e, req, res);
   }
 });
 
@@ -149,9 +150,11 @@ router.post('/', authorize('quality:create'), validate(schemas.complaintSchema),
 router.patch('/:id', authorize('quality:approve'), validate(schemas.complaintSchema.partial()), idempotency, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid complaint identifier' });
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsed = schemas.complaintSchema.partial().safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid complaint update fields' });
-    const data = { ...parsed.data };
+    const suppliedKeys = new Set(Object.keys(req.body || {}));
+    const data = Object.fromEntries(Object.entries(parsed.data).filter(([key]) => suppliedKeys.has(key)));
     if (data.status === 'resolved' && !data.resolvedAt) data.resolvedAt = new Date();
     const complaint = await Complaint.findOne({ _id: { $eq: new mongoose.Types.ObjectId(req.params.id) } });
     if (!complaint) return res.status(404).json({ error: 'Complaint not found' });
@@ -172,7 +175,7 @@ router.delete('/:id', authorize('quality:approve'), idempotency, async (req, res
     await Complaint.findOneAndDelete({ _id: { $eq: req.params.id } });
     res.json({ success: true });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    sendInternalError(e, req, res);
   }
 });
 

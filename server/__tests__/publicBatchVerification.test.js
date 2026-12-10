@@ -104,4 +104,70 @@ describe('public batch verification privacy and status', () => {
     expect(res.status).toBe(404);
     expect(BatchProduction.findOne).not.toHaveBeenCalled();
   });
+  const mockBatch = (overrides = {}) => {
+    BatchProduction.findOne.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
+      _id: '65a000000000000000000010', batchNo: 'AY-2026-010', productId: '65a000000000000000000001', status: 'completed',
+      qcStatus: 'approved', qcApprovedByUser: 'qa', qcApprovedAt: new Date('2026-01-01T10:00:00Z'),
+      releasedBy: 'release', releasedAt: new Date('2026-01-01T11:00:00Z'),
+      mfgDate: new Date('2026-01-01'), expiryDate: new Date('2099-01-01'), batchVerification: { revokedAt: null }, ...overrides
+    }) });
+    Product.findById.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({ name: 'Medicine' }) }) });
+    SystemSettings.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({}) }) });
+    Recall.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    BatchProduction.updateOne.mockResolvedValue({ modifiedCount: 1 });
+  };
+  const scan = () => request(app).get('/api/public/batch-verification/' + 'b'.repeat(64));
+
+  test('an expired released batch is EXPIRED and never verified', async () => {
+    mockBatch({ expiryDate: new Date('2020-01-01') });
+    const res = await scan();
+    expect(res.body).toMatchObject({ verificationStatus: 'EXPIRED', verified: false });
+  });
+
+  test('a revoked QR is REVOKED even when the batch is otherwise released', async () => {
+    mockBatch({ batchVerification: { revokedAt: new Date('2026-06-01') } });
+    const res = await scan();
+    expect(res.body).toMatchObject({ verificationStatus: 'REVOKED', verified: false });
+  });
+
+  test('a recall hold on the batch is RECALLED even when no Recall document matches the batch number', async () => {
+    mockBatch({ recallHold: { active: true } });
+    const res = await scan();
+    expect(res.body).toMatchObject({ verificationStatus: 'RECALLED', verified: false });
+  });
+
+  test('revocation takes precedence over recall and expiry takes precedence over release', async () => {
+    mockBatch({ batchVerification: { revokedAt: new Date() }, recallHold: { active: true }, expiryDate: new Date('2020-01-01') });
+    expect((await scan()).body.verificationStatus).toBe('REVOKED');
+  });
+
+  test('looks the batch up by token hash only, so the raw token is never queried or stored', async () => {
+    mockBatch();
+    const token = 'b'.repeat(64);
+    await scan();
+    const filter = BatchProduction.findOne.mock.calls[0][0];
+    const queried = JSON.stringify(filter);
+    expect(filter).toHaveProperty(['batchVerification.tokenHash']);
+    expect(filter['batchVerification.tokenHash']).toMatch(/^[a-f0-9]{64}$/);
+    expect(queried).not.toContain(token);
+    expect(BatchProduction.updateOne.mock.calls[0][0]['batchVerification.tokenHash']).toBe(filter['batchVerification.tokenHash']);
+  });
+
+  test('every database lookup runs inside the public firm context, so another firm token is simply not found', async () => {
+    const seenFirms = [];
+    BatchProduction.findOne.mockImplementation(() => {
+      seenFirms.push(require('../utils/tenantContext').getFirmId());
+      return { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(null) };
+    });
+    const res = await scan();
+    expect(res.status).toBe(404);
+    expect(seenFirms).toEqual(['65a000000000000000000099']);
+    expect(Product.findById).not.toHaveBeenCalled();
+  });
+
+  test('non-hex tokens are rejected before any database access', async () => {
+    const res = await request(app).get('/api/public/batch-verification/' + 'z'.repeat(64));
+    expect(res.status).toBe(404);
+    expect(BatchProduction.findOne).not.toHaveBeenCalled();
+  });
 });

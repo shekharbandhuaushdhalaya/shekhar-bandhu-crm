@@ -113,7 +113,7 @@ describe('Dashboard Analytics Aggregation API', () => {
     const res = await request(app).get('/api/dashboard/stats');
 
     expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: 'Internal server error' });
+    expect(res.body).toMatchObject({ error: 'Internal server error', code: 'INTERNAL_ERROR' });
     expect(JSON.stringify(res.body)).not.toContain('sensitive database detail');
   }, 15000);
 

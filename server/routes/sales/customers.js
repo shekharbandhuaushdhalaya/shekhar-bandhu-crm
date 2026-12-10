@@ -51,10 +51,10 @@ router.get('/', authorize('customer:view'), async (req, res) => {
       filter.$text = mongoose.trusted({ $search: safeSearch });
     }
     if (segment && segment !== 'all') filter.customerSegment = segment === 'b2b' ? mongoose.trusted({ $in: ['b2b', null] }) : segment;
-    if (mode === 'cash') {
-      filter.gstin = mongoose.trusted({ $in: [null, ''] });
-    } else if (mode === 'gst') {
-      filter.gstin = mongoose.trusted({ $nin: [null, ''] });
+    if (mode === 'cash' || mode === 'gst') {
+      // customerType is the stored registration mode; gstin presence is only a fallback for rows created before it existed.
+      const legacyGstin = mode === 'cash' ? { $in: [null, ''] } : { $nin: [null, ''] };
+      filter.$or = [{ customerType: mode }, { customerType: null, gstin: mongoose.trusted(legacyGstin) }];
     }
 
     // Mongoose sanitizes any untrusted nested filter values; only the explicit server-authored operators above are marked trusted.
@@ -113,12 +113,15 @@ router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.p
       delete data.cashBalance;
     }
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid customer identifier' });
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsedUpdate = schemas.customerSchema.partial().safeParse(data);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid customer update fields' });
+    const suppliedKeys = new Set(Object.keys(data));
+    const updateData = Object.fromEntries(Object.entries(parsedUpdate.data).filter(([key]) => suppliedKeys.has(key)));
     const customer = await Customer.findById(new mongoose.Types.ObjectId(req.params.id));
     if (data.customerSegment === 'doctor' || data.partySubType === 'doctor' || customer?.customerSegment === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles are read-only here and must be managed through the MR approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
     if (customer) {
-      Object.assign(customer, parsedUpdate.data);
+      Object.assign(customer, updateData);
       await customer.save();
     }
     if (!customer) return res.status(404).json({ error: 'Customer not found' });

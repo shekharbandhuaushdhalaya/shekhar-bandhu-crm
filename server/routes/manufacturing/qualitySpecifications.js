@@ -5,6 +5,7 @@ const router = express.Router();
 const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 router.get('/', authorize('quality:view'), async (req, res) => {
   try {
@@ -26,7 +27,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
       }
     }
     res.json(await ProductQualitySpecification.find(filter).populate('productId', 'name sku size').sort({ effectiveDate: -1 }).lean());
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/', authorize('quality:create'), idempotency, async (req, res) => {

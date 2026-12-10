@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText } from './AppText';
 import { AppModal } from './AppModal';
 import { useTheme } from '../utils/themeContext';
-import { Spacing, Radius } from '../constants/theme';
+import { Spacing } from '../constants/theme';
 
 export interface ConfirmDialogProps {
   visible: boolean;

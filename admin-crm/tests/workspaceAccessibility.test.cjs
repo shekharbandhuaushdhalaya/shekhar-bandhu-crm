@@ -3,7 +3,37 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const readScreen = routeFile => {
+  const abs = path.join(__dirname, '..', routeFile);
+  const sections = [fs.readFileSync(abs, 'utf8')];
+  const dir = abs.replace(/\.tsx$/, '');
+  if (fs.existsSync(dir)) {
+    const walk = current => fs.readdirSync(current, { withFileTypes: true }).forEach(entry => {
+      const entryPath = path.join(current, entry.name);
+      if (entry.isDirectory()) walk(entryPath);
+      else if (/\.tsx?$/.test(entry.name)) sections.push(fs.readFileSync(entryPath, 'utf8'));
+    });
+    walk(dir);
+  }
+  return sections.join('\n');
+};
+
+
 const source = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
+const appModalSource = fs.readFileSync(path.join(__dirname, '../components/AppModal.tsx'), 'utf8');
+
+// A dialog satisfies the back-dismissal contract either by wiring a raw Modal
+// itself or by delegating to AppModal, which owns onRequestClose and the
+// labelled close control. The primitive is asserted once, here.
+function assertDialogContract(modalSource, relativePath) {
+  if (/<AppModal\b/.test(modalSource)) {
+    assert.match(appModalSource, /onRequestClose=\{handleClose\}/, 'components/AppModal.tsx');
+    assert.match(appModalSource, /accessibilityRole="button" accessibilityLabel="Close dialog"/, 'components/AppModal.tsx');
+    return;
+  }
+  assert.match(modalSource, /<Modal[^>]*onRequestClose=\{onClose\}/, relativePath);
+  assert.match(modalSource, /accessibilityRole="button" accessibilityLabel="Close dialog"/, relativePath);
+}
 const buttonSource = fs.readFileSync(path.join(__dirname, '../components/WorkspaceButton.tsx'), 'utf8');
 
 test('workspace tabs expose tab semantics, readable labels and selected state', () => {
@@ -37,9 +67,7 @@ test('manufacturing dialogs support native back dismissal and accessible close c
   ];
 
   for (const relativePath of modalPaths) {
-    const modal = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
-    assert.match(modal, /<Modal[^>]*onRequestClose=\{onClose\}/, relativePath);
-    assert.match(modal, /accessibilityRole="button" accessibilityLabel="Close dialog"/, relativePath);
+    assertDialogContract(fs.readFileSync(path.join(__dirname, relativePath), 'utf8'), relativePath);
   }
 });
 
@@ -47,16 +75,23 @@ test('manufacturing and GST workspace load errors are announced to assistive tec
   const qc = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/FinishedProductQcModal.tsx'), 'utf8');
   const gst = fs.readFileSync(path.join(__dirname, '../app/gst-returns.tsx'), 'utf8');
   assert.match(qc, /<Text accessibilityRole="alert" style=\{styles\.error\}>\{loadError\}<\/Text>/);
-  assert.match(gst, /<Text accessibilityRole="alert" style=\{\{[^}]*color: colors\.danger/);
+  assert.match(gst, /<InlineAlert message=\{loadError\}/);
+  assert.match(
+    fs.readFileSync(path.join(__dirname, '../components/InlineAlert.tsx'), 'utf8'),
+    /accessibilityRole="alert"/,
+    'InlineAlert must announce itself as an alert'
+  );
 });
 
 test('remaining route-level dialogs handle native back dismissal', () => {
   const cases = [
-    ['../app/campaigns.tsx', /<Modal[^>]*onRequestClose=\{\(\) => \{ if \(!modalSubmitting\)/],
-    ['../app/manufacturing.tsx', /<Modal[^>]*onRequestClose=\{\(\) => \{ setStageModalVisible\(false\)/],
-    ['../app/manufacturing/modals/RawMaterialModal.tsx', /<Modal[^>]*onRequestClose=\{onClose\}/],
-    ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
-    ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
+    // campaigns moved its create/edit sheet onto AppModal, which owns onRequestClose and the busy guard
+    ['../app/campaigns.tsx', /<AppModal[\s\S]{0,400}?onClose=\{handleCloseModal\}/],
+    // the stage sheet is an AppModal too, so back dismissal is inherited
+    ['../app/manufacturing/components/ManufacturingModals.tsx', /<AppModal[\s\S]{0,200}?onClose=\{closeStageModal\}/],
+    // profile's MFA sheets share AppModal, which owns back dismissal
+    ['../app/profile.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
+    ['../app/profile.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
     ['../app/_layout.tsx', /<Modal transparent visible=\{globalLoading\} animationType="none" onRequestClose=\{\(\) => undefined\}/],
   ];
 
@@ -64,13 +99,19 @@ test('remaining route-level dialogs handle native back dismissal', () => {
     const route = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
     assert.match(route, pattern, relativePath);
   }
+
+  assertDialogContract(fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/RawMaterialModal.tsx'), 'utf8'), '../app/manufacturing/modals/RawMaterialModal.tsx');
 });
 
 test('sales, pipeline and quotation load errors are announced', () => {
   for (const relativePath of ['../app/orders.tsx', '../app/payments.tsx', '../app/quotations.tsx', '../app/pipeline.tsx']) {
     const route = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
-    assert.match(route, /<Text accessibilityRole="alert"[^>]*>\{loadError\}<\/Text>/, relativePath);
+    assert.match(route, /<InlineAlert message=\{loadError\}/, relativePath);
   }
+
+  const inlineAlert = fs.readFileSync(path.join(__dirname, '../components/InlineAlert.tsx'), 'utf8');
+  assert.match(inlineAlert, /accessibilityRole="alert"/);
+  assert.match(inlineAlert, /accessibilityRole="button"/, 'the retry affordance must be exposed as a button');
 });
 
 test('every raw native Modal in app screens defines an Android back-dismiss handler', () => {
@@ -95,7 +136,9 @@ test('shared pressable controls expose a visible keyboard focus indicator and pr
   assert.match(pressable, /onFocus, onBlur/);
   assert.match(pressable, /onFocus=\{event => \{ setFocused\(true\); onFocus\?\.\(event\); \}\}/);
   assert.match(pressable, /onBlur=\{event => \{ setFocused\(false\); onBlur\?\.\(event\); \}\}/);
-  assert.match(pressable, /focused \? \{ borderWidth: 2, borderColor: colors\.primary \} : null/);
+  // Web uses an outline so the ring cannot shift layout; native keeps the border.
+  assert.match(pressable, /outlineWidth: 2, outlineColor: colors\.primary/);
+  assert.match(pressable, /\{ borderWidth: 2, borderColor: colors\.primary \}/);
 });
 
 test('global header dashboard and profile actions expose accessible names', () => {
@@ -152,7 +195,7 @@ test('supplier GRN workspace accepts bounded deep-link search and status filters
 
 
 test('customer timeline order links open a read-only exact-order highlight without triggering fulfilment', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
   const sales = fs.readFileSync(path.join(__dirname, '../app/sales-workspace.tsx'), 'utf8');
   assert.match(customers, /tab=orders&viewOrderId=\$\{encodeURIComponent\(row\._id\)\}/);
   assert.match(sales, /viewOrderId\?: string/);
@@ -163,7 +206,7 @@ test('customer timeline order links open a read-only exact-order highlight witho
 
 
 test('customer timeline challan links open and highlight the exact read-only challan record', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
   const sales = fs.readFileSync(path.join(__dirname, '../app/sales-workspace.tsx'), 'utf8');
   assert.match(customers, /tab=challans&viewChallanId=\$\{encodeURIComponent\(challan\._id\)\}/);
   assert.match(sales, /viewChallanId\?: string/);
@@ -173,7 +216,7 @@ test('customer timeline challan links open and highlight the exact read-only cha
 
 
 test('customer timeline dispatch links search for and highlight the exact read-only dispatch', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
   const dispatch = fs.readFileSync(path.join(__dirname, '../app/inventorydispatch.tsx'), 'utf8');
   assert.match(customers, /search=\$\{encodeURIComponent\(dispatch\.dispatchNo \|\| ''\)\}&viewDispatchId=/);
   assert.match(dispatch, /useLocalSearchParams<{ search\?: string; viewDispatchId\?: string; allDates\?: string }>/);
@@ -184,7 +227,7 @@ test('customer timeline dispatch links search for and highlight the exact read-o
 
 
 test('customer timeline sales-return links open and highlight the exact return record', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
   const returns = fs.readFileSync(path.join(__dirname, '../app/sales-returns.tsx'), 'utf8');
   assert.match(customers, /returnId=\$\{encodeURIComponent\(row\._id\)\}/);
   assert.match(returns, /useLocalSearchParams<{ returnId\?: string }>/);
@@ -193,8 +236,8 @@ test('customer timeline sales-return links open and highlight the exact return r
 });
 
 test('customer and supplier ledger entries navigate to exact payment and credit/debit-note sources', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
-  const vendors = fs.readFileSync(path.join(__dirname, '../app/parties/vendors.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
+  const vendors = readScreen('app/parties/vendors.tsx');
   const payments = fs.readFileSync(path.join(__dirname, '../app/payments.tsx'), 'utf8');
   const creditNotes = fs.readFileSync(path.join(__dirname, '../app/credit-notes.tsx'), 'utf8');
   const paymentRoute = fs.readFileSync(path.join(__dirname, '../../server/routes/finance/payments.js'), 'utf8');
@@ -230,7 +273,7 @@ test('MR My Day separates posted receipts from collection promises and links exa
 
 
 test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () => {
-  const screen = fs.readFileSync(path.join(__dirname, '../app/manufacturing.tsx'), 'utf8');
+  const screen = fs.readFileSync(path.join(__dirname, '../app/manufacturing/hooks/useTraceAndReports.ts'), 'utf8');
   const tab = fs.readFileSync(path.join(__dirname, '../app/manufacturing/components/BatchProductionsTab.tsx'), 'utf8');
   const modal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BatchLifecycleCockpitModal.tsx'), 'utf8');
   const route = fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8');
@@ -245,4 +288,14 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
   const bmrModal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BMRReportModal.tsx'), 'utf8');
   assert.match(bmrModal, /generated after independent QC disposition approval/);
   assert.match(bmrModal, /scans remain NOT_RELEASED/);
+});
+
+
+test('mobile workspace switcher is not nested inside the dashboard press target', () => {
+  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  const dashboardLabelAt = header.indexOf('accessibilityLabel="Go to dashboard"');
+  const dashboardPressStart = header.lastIndexOf('<TouchableOpacity', dashboardLabelAt);
+  const dashboardPressEnd = header.indexOf('</TouchableOpacity>', dashboardLabelAt);
+  assert.ok(dashboardPressStart >= 0 && dashboardPressEnd > dashboardPressStart);
+  assert.doesNotMatch(header.slice(dashboardPressStart, dashboardPressEnd), /<WorkspaceSwitcher/);
 });

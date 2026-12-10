@@ -9,6 +9,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { computeDemandForecast } = require('./demandForecasting');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -139,7 +140,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
       suggestions
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -253,7 +254,7 @@ router.post('/create-production-plans', authorize('manufacturing:create'), idemp
       plans: createdPlans
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -2,6 +2,7 @@ const express = require('express');
 const SampleConversion = require('../../models/SampleConversion');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -29,7 +30,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
       totalPrescriptionRevenue
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -74,7 +75,7 @@ router.patch('/:id/convert', authorize('mr:edit'), idempotency, async (req, res)
     await rec.save();
     res.json(rec);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

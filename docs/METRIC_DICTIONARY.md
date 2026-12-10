@@ -35,6 +35,18 @@ This dictionary records the current implemented definitions and their known limi
 - **Limitations:** This is a rolling historical evaluation, not a guarantee of future accuracy. Only products with observed training demand or actual sales are included. Physical stock/box unit semantics still require staging validation.
 - **Drilldown:** AI Analytics demand forecast backtest, subject to `report:view`.
 
+## Net invoiced sales reconciliation (reconciled, not yet a governed KPI)
+
+- **API:** `GET /api/finance/reports/net-sales-reconciliation?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` (`report:view`; at least one date is required).
+- **Source:** Finalized, non-cancelled sale `Invoice` records dated in the period; finalized customer `CreditNote` records dated in the period; posted `SalesReturn` records (`postedAt` in the period).
+- **Calculation:** Per invoice currency, `grossInvoiced` less credit notes attributed to that currency. A credit note has no currency of its own, so it is attributed only through its linked, finalized sale invoice.
+- **Returns:** A posted return that issued a credit note is counted once, through the credit note, and is reported as `returnsCoveredByCreditNote`. Returns are never subtracted separately.
+- **Withheld, not estimated:** `netInvoiced` is `null` and `status` is `incomplete` when the ledger cannot be reconciled. Unlinked or unattributable credit notes withhold every currency; per-currency problems (credit against a cancelled or unfinalized invoice, an over-credited invoice, a posted credit-note return with no credit note, an invalid amount) withhold only that currency. Refund returns are listed under `returnsNotNetted` and also withhold the net, because the policy for netting refunds is unapproved.
+- **Bounds:** A period with more than 20,000 records of any one kind returns HTTP 422 rather than a partial figure.
+- **Period boundary:** Credits are matched by their own date, so a credit issued in the period against an earlier invoice is subtracted in the period and reported as `creditsAgainstPriorPeriodInvoices`.
+- **Policy decisions needed from finance before this is published as a KPI:** (1) confirm `Invoice.amount` and `CreditNote.totalAmount` share the same tax and TCS basis; (2) decide whether refund-type returns reduce net sales; (3) approve crediting by credit-note date rather than by original invoice period.
+- **Limitations:** Not profit, not receivables, and not a collections measure. Currencies are never converted. The report reads live data and has not been validated against a real firm's ledger in this environment.
+
 ## Measures deliberately not published as governed KPIs yet
 
 - Gross margin, net profit, COGS and profitability: require approved cost allocation, return and expense semantics.

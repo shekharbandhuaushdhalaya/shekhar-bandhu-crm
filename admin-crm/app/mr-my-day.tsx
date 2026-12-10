@@ -1,3 +1,4 @@
+import { formatDate, formatMoneyAuto } from '../utils/format';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
@@ -5,13 +6,13 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Layout } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceLoading, WorkspaceError } from '../components/WorkspacePrimitives';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 
 const req = <T = any,>(path: string) => api.requestJson<T>(path);
 
-const money = (v: unknown) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
+const money = (v: unknown) => formatMoneyAuto(Number(v || 0));
 
 export default function MrMyDay() {
   const { colors } = useTheme();
@@ -134,7 +135,7 @@ export default function MrMyDay() {
               <View style={styles.lineIcon}><Ionicons name={event.kind === 'Visit' ? 'medkit-outline' : event.kind === 'Commitment' || event.kind === 'Collection' ? 'wallet-outline' : 'cart-outline'} size={15} color={colors.text.muted} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.lineA}>{event.title} · {event.reference}</Text>
-                <Text style={styles.muted}>{event.detail} · {new Date(event.date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</Text>
+                <Text style={styles.muted}>{event.detail} · {formatDate(event.date, 'dateTimeShort')}</Text>
               </View>
               <StatusPill label={event.kind} tone={event.kind === 'Commitment' ? 'warning' : event.kind === 'Order' ? 'info' : 'success'} />
             </Pressable>
@@ -191,21 +192,21 @@ const createStyles = (c: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.bg.primary },
   selectorRow: { minHeight: 44, marginHorizontal: Spacing.md, marginBottom: Spacing.sm, padding: 10, paddingLeft: 13, borderRadius: Radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.bg.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   selectorLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  selectorLabel: { ...Typography.bodySm, fontWeight: '700', color: c.text.secondary },
-  content: { padding: Spacing.md, paddingTop: Spacing.sm, gap: Spacing.md, paddingBottom: 64, maxWidth: 1240, width: '100%', alignSelf: 'center' },
+  selectorLabel: { ...Typography.bodySm, fontWeight: '600', color: c.text.secondary },
+  content: { padding: Spacing.md, paddingTop: Spacing.sm, gap: Spacing.md, paddingBottom: 64, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
   metrics: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },
   nextVisit: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  nextIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryLight },
-  main: { ...Typography.h3, fontWeight: '800', color: c.text.primary },
+  nextIcon: { width: 44, height: 44, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryLight },
+  main: { ...Typography.h3, fontWeight: '600', color: c.text.primary },
   muted: { ...Typography.caption, color: c.text.secondary, marginTop: 2 },
   line: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
-  lineIcon: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg.secondary },
-  lineA: { ...Typography.bodySm, fontWeight: '700', color: c.text.primary },
+  lineIcon: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg.secondary },
+  lineA: { ...Typography.bodySm, fontWeight: '600', color: c.text.primary },
   coverageHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
-  coverageValue: { ...Typography.display, fontWeight: '800', color: c.text.primary },
+  coverageValue: { ...Typography.display, fontWeight: '600', color: c.text.primary },
   coverageLabel: { ...Typography.caption, color: c.text.secondary },
-  progressTrack: { height: 6, borderRadius: 999, backgroundColor: c.bg.secondary, overflow: 'hidden', marginTop: 8, marginBottom: 7 },
-  progressFill: { height: '100%', backgroundColor: c.primary, borderRadius: 999 },
+  progressTrack: { height: 6, borderRadius: Radius.pill, backgroundColor: c.bg.secondary, overflow: 'hidden', marginTop: Spacing.sm, marginBottom: 7 },
+  progressFill: { height: '100%', backgroundColor: c.primary, borderRadius: Radius.pill },
 });

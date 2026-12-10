@@ -6,9 +6,10 @@ import { AppText as Text } from './AppText';
 import { AppTextInput as TextInput } from './AppTextInput';
 import { useTheme } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
-import { LightColors, Typography, Spacing, Radius, Shadows } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows } from '../constants/theme';
 import { APP_ROUTES } from '../constants/routes';
 import { api } from '../utils/api';
+import { SEARCH_SOURCE_PERMISSIONS, searchTarget } from '../utils/globalSearch';
 
 function useDebounceValue<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -42,18 +43,18 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const MAX_SEARCH_LENGTH = 100;
   const MAX_RESULTS_PER_CATEGORY = 20;
   const requestSequence = useRef(0);
-  const canViewCustomers = perm.can('customer:view');
-  const canViewProducts = perm.can('product:view');
-  const canViewSalesInvoices = perm.can('invoice:view');
-  const canViewPurchaseInvoices = perm.can('invoice:view');
-  const canViewPayments = perm.can('payment:view');
-  const canViewVendors = perm.can('vendor:view');
-  const canViewMedicalReps = perm.can('mr:view');
-  const canViewManufacturing = perm.can('manufacturing:view');
-  const canViewProcurement = perm.can('vendor:view');
-  const canViewDispatches = perm.can('dispatch:view');
-  const canViewSalesReturns = perm.can('salesreturn:view');
-  const canViewAudit = perm.can('audit:view');
+  const canViewCustomers = perm.can(SEARCH_SOURCE_PERMISSIONS.customers);
+  const canViewProducts = perm.can(SEARCH_SOURCE_PERMISSIONS.products);
+  const canViewSalesInvoices = perm.can(SEARCH_SOURCE_PERMISSIONS.salesInvoices);
+  const canViewPurchaseInvoices = perm.can(SEARCH_SOURCE_PERMISSIONS.salesInvoices);
+  const canViewPayments = perm.can(SEARCH_SOURCE_PERMISSIONS.payments);
+  const canViewVendors = perm.can(SEARCH_SOURCE_PERMISSIONS.vendors);
+  const canViewMedicalReps = perm.can(SEARCH_SOURCE_PERMISSIONS.medicalReps);
+  const canViewManufacturing = perm.can(SEARCH_SOURCE_PERMISSIONS.batches);
+  const canViewProcurement = perm.can(SEARCH_SOURCE_PERMISSIONS.vendors);
+  const canViewDispatches = perm.can(SEARCH_SOURCE_PERMISSIONS.dispatches);
+  const canViewSalesReturns = perm.can(SEARCH_SOURCE_PERMISSIONS.salesReturns);
+  const canViewAudit = perm.can(SEARCH_SOURCE_PERMISSIONS.auditLogs);
 
   useEffect(() => {
     if (visible) {
@@ -186,20 +187,8 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
 
   const handleSelect = (item: any) => {
     onClose();
-    if (item._type === 'route') router.push((item.params ? { pathname: item.path, params: item.params } : item.path) as any);
-    else if (item._type === 'customer') router.push({ pathname: '/parties/customers', params: { search: item.name || item.companyName } });
-    else if (item._type === 'vendor') router.push({ pathname: '/parties/vendors', params: { search: item.name || item.companyName } });
-    else if (item._type === 'product') router.push({ pathname: '/products', params: { search: item.name } });
-    else if (item._type === 'sale_invoice') router.push({ pathname: '/invoices/sale', params: { search: item.invoiceNumber || item.invoiceNo } });
-    else if (item._type === 'purchase_invoice') router.push({ pathname: '/invoices/purchase', params: { search: item.invoiceNumber || item.invoiceNo } });
-    else if (item._type === 'payment') router.push({ pathname: '/payments', params: { search: item.receiptNo || item.receiptNumber } });
-    else if (item._type === 'mr') router.push({ pathname: '/medicalreps', params: { search: item.name } });
-    else if (item._type === 'batch') router.push({ pathname: '/manufacturing', params: { tab: 'batches', search: item.batchNo } });
-    else if (item._type === 'grn') router.push({ pathname: '/grn', params: { search: item.grnNo, status: 'all' } });
-    else if (item._type === 'dispatch') router.push({ pathname: '/inventorydispatch', params: { search: item.dispatchNo, allDates: '1' } });
-    else if (item._type === 'salesReturn') router.push({ pathname: '/sales-returns', params: { returnId: item._id } });
-    else if (item._type === 'audit') router.push({ pathname: '/audit', params: { search: item.description || item.action } });
-    else if (item._type === 'purchaseOrder') router.push({ pathname: '/purchase-orders', params: { search: item.poNo, poId: item._id } });
+    const target = searchTarget(item);
+    if (target) router.push(target as any);
   };
 
   return (
@@ -230,8 +219,8 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 <Ionicons name="close-circle" size={20} color={colors.text.muted} />
               </TouchableOpacity>
             )}
-            <TouchableOpacity onPress={onClose} style={{ marginLeft: Spacing.md, padding: 4 }} accessibilityRole="button" accessibilityLabel="Close search">
-              <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.secondary }}>ESC</Text>
+            <TouchableOpacity onPress={onClose} style={{ marginLeft: Spacing.md, padding: Spacing.xs }} accessibilityRole="button" accessibilityLabel="Close search">
+              <Text style={{ ...Typography.caption, color: colors.text.secondary }}>ESC</Text>
             </TouchableOpacity>
           </View>
 
@@ -255,13 +244,13 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 query.trim() ? (
                   <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
                     <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600' }}>No results found for "{query}"</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, purchase order, audit event, or page name.</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, purchase order, audit event, or page name.</Text>
                   </View>
                 ) : null
               }
               renderSectionHeader={({ section: { title } }) => (
                 <View style={{ paddingHorizontal: Spacing.md, paddingTop: Spacing.md, paddingBottom: Spacing.xs, marginTop: Spacing.xs }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.muted }}>{title.toLowerCase().replace(/(^|\s)\S/g, (c: string) => c.toUpperCase())}</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>{title.toLowerCase().replace(/(^|\s)\S/g, (c: string) => c.toUpperCase())}</Text>
                 </View>
               )}
               renderItem={({ item }) => {

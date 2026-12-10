@@ -5,6 +5,7 @@ const TrainingRecord = require('../../models/TrainingRecord');
 const { authorize } = require('../../middleware/authorize');
 const { assertFirmMembers, findFirmMemberUser, assertFirmWarehouse } = require('../../utils/qualityAuditScope');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const AUDIT_STATUSES = ['scheduled', 'in_progress', 'completed'];
@@ -52,7 +53,7 @@ router.get('/internal-audits', authorize('manufacturing:audit'), async (req, res
       query = query.skip((page - 1) * limit).limit(limit);
     }
     res.json(await query.lean());
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, async (req, res) => {
@@ -138,7 +139,7 @@ router.get('/training-records', authorize('manufacturing:audit'), async (req, re
       query = query.skip((page - 1) * limit).limit(limit);
     }
     res.json(await query.lean());
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/training-records', authorize('manufacturing:audit'), idempotency, async (req, res) => {

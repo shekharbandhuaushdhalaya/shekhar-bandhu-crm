@@ -2,6 +2,7 @@ const express = require('express');
 const DripCampaign = require('../../models/DripCampaign');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -11,7 +12,7 @@ router.get('/', authorize('contact:view'), async (req, res) => {
     const campaigns = await DripCampaign.find({}).sort({ createdAt: -1 }).lean();
     res.json(campaigns);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -45,7 +46,7 @@ router.patch('/:id/status', authorize('contact:edit'), idempotency, async (req, 
     if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
     res.json(campaign);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

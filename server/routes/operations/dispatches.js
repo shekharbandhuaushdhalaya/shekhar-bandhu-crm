@@ -34,6 +34,7 @@ function logisticsFields(body = {}) {
 }
 
 const { recomputeOrderLogisticsFromChallan } = require('../../services/dispatchService');
+const { sendInternalError } = require('../../utils/sendInternalError');
 async function hydrateDispatchSource(challanId) {
   const challan = await Challan.findOne({
     _id: { $eq: challanId },
@@ -127,7 +128,7 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
       dispatchedChallanIds: dispatchedChallanIds.map(id => String(id)),
       statusCounts: Object.fromEntries(statusCounts.map(entry => [entry.status, entry.count])),
     });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.post('/', authorize('dispatch:create'), validate(schemas.dispatchSchema), idempotency, async (req, res) => {
@@ -225,7 +226,7 @@ router.delete('/:id', authorize('dispatch:delete'), idempotency, async (req, res
     if (challanId) await recomputeOrderLogisticsFromChallan(challanId);
     if (req.io) req.io.emit('dispatch_updated', { type: 'deleted', id: req.params.id });
     res.json({ success: true });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.get('/dead-stock', authorize('inventory:view'), async (req, res) => {
@@ -274,7 +275,7 @@ router.get('/dead-stock', authorize('inventory:view'), async (req, res) => {
     if (!paginated) return res.json(deadStock);
     const total = deadStock.length;
     res.json({ items: deadStock.slice((page - 1) * limit, page * limit), total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 module.exports = router;

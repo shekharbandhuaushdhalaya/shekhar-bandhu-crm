@@ -1,19 +1,19 @@
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { AppText as Text } from '../AppText';
 import { View } from 'react-native';
-import { Radius, Typography } from '../../constants/theme';
+import { Radius, Typography, Spacing } from '../../constants/theme';
 import { useTheme } from '../../utils/themeContext';
 
 export default function DashboardPulseMetric({ value, label, onPress, accessibilityLabel, helper }: { value: string; label: string; onPress?: () => void; accessibilityLabel: string; helper?: string }) {
   const { colors } = useTheme();
   const content = (
     <>
-      <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary }}>{value}</Text>
+      <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>{value}</Text>
       <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 3 }}>{label}</Text>
-      {helper ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>{helper}</Text> : null}
+      {helper ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>{helper}</Text> : null}
     </>
   );
-  const style = { minWidth: 135, flexGrow: 1, flexShrink: 1, paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.sm };
+  const style = { minWidth: 135, flexGrow: 1, flexShrink: 1, paddingVertical: Spacing.sm, paddingHorizontal: 12, borderRadius: Radius.sm };
   return onPress ? (
     <TouchableOpacity
       style={style}

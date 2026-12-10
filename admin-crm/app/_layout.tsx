@@ -6,7 +6,7 @@ import { AppText as Text } from './../components/AppText';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight } from '../constants/theme';
+import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight, Motion } from '../constants/theme';
 import { View, StyleSheet, ActivityIndicator, useWindowDimensions, Modal, Pressable, ScrollView, Image, DeviceEventEmitter, Platform } from 'react-native';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
@@ -19,7 +19,7 @@ import { ConfirmProvider } from '../utils/ConfirmContext';
 import LoginScreen from './login';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Sidebar, { SIDEBAR_WIDTH } from '../components/Sidebar';
-import WorkspaceNavigation from '../components/WorkspaceNavigation';
+import WorkspaceSwitcher from '../components/WorkspaceSwitcher';
 import AyurvedicLoader from '../components/AyurvedicLoader';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getSocket } from '../utils/socket';
@@ -79,27 +79,25 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Go to dashboard"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}
           >
             <Image 
               source={require('../assets/logo.png')} 
-              style={{ width: 36, height: 36, borderRadius: 4 }}
+              style={{ width: 36, height: 36, borderRadius: Radius.xs }}
               resizeMode="contain"
             />
-            {!isDesktop && pageName ? (
-              <Text style={{ ...Typography.h3, color: colors.text.primary, maxWidth: 150 }} numberOfLines={1}>
-                {pageName}
-              </Text>
-            ) : null}
           </TouchableOpacity>
+          {!isDesktop && pageName ? (
+            <View style={{ maxWidth: 190 }}>
+              <WorkspaceSwitcher />
+            </View>
+          ) : null}
         </View>
         )}
 
         {isDesktop && pageName ? (
           <View style={{ paddingHorizontal: 20 }}>
-            <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary }}>
-              {pageName}
-            </Text>
+            <WorkspaceSwitcher />
           </View>
         ) : null}
       </View>
@@ -357,7 +355,7 @@ function MainLayout() {
   const drawerProgress = useSharedValue(0);
   useEffect(() => {
     drawerProgress.value = withTiming(isSidebarOpen ? 1 : 0, {
-      duration: 220,
+      duration: Motion.base,
       easing: Easing.out(Easing.cubic),
     });
   }, [drawerProgress, isSidebarOpen]);
@@ -420,6 +418,8 @@ function MainLayout() {
 
       <GlobalSearchModal visible={isSearchVisible} onClose={() => setIsSearchVisible(false)} />
 
+      {/* The offline banner is a full-width bar above the shell, so the shell (sidebar + content) lives in its own row. */}
+      <View style={[styles.shell, isDesktop && styles.shellDesktop]}>
       {/* Desktop: the sidebar is a fixed, full-height column carrying the brand; only the content column scrolls. */}
       {isDesktop && (
         <View style={styles.fixedSidebar}>
@@ -430,10 +430,10 @@ function MainLayout() {
             accessibilityLabel="Go to dashboard"
             style={styles.sidebarBrand}
           >
-            <Image source={require('../assets/logo.png')} style={{ width: 36, height: 36, borderRadius: 4 }} resizeMode="contain" />
+            <Image source={require('../assets/logo.png')} style={{ width: 36, height: 36, borderRadius: Radius.xs }} resizeMode="contain" />
             <View style={{ flexDirection: 'column', justifyContent: 'center' }}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary }}>SHEKHAR BANDHU</Text>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary, marginTop: 1 }}>AUSHADHALAYA</Text>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>SHEKHAR BANDHU</Text>
+              <Text style={{ ...Typography.eyebrow, color: colors.primary, marginTop: 1 }}>AUSHADHALAYA</Text>
             </View>
           </TouchableOpacity>
           <View style={{ flex: 1, minHeight: 0 }}>
@@ -445,8 +445,6 @@ function MainLayout() {
       <View style={styles.contentColumn}>
         {/* Top navigation sits above the content, to the right of the fixed sidebar. */}
         <TopHeader user={user} isOnline={isOnline} logout={logout} toggleSidebar={openSidebar} />
-
-        <WorkspaceNavigation />
 
         <View style={styles.mainContainer}>
         {/* Mobile Navigation Drawer Modal */}
@@ -486,7 +484,7 @@ function MainLayout() {
               tabBarShowLabel: true,
               tabBarActiveTintColor: colors.primary,
               tabBarInactiveTintColor: colors.text.secondary,
-              tabBarLabelStyle: { ...Typography.caption, fontWeight: '600' },
+              tabBarLabelStyle: { ...Typography.caption },
               // Keep visited routes mounted and pause inactive screens. This avoids
               // rebuilding expensive workspaces every time users switch pages.
               lazy: true,
@@ -557,6 +555,7 @@ function MainLayout() {
         </View>
         </View>
       </View>
+      </View>
     </View>
   );
 }
@@ -566,11 +565,9 @@ export default function RootLayout() {
     Manrope_500: require('../assets/fonts/Manrope_500.ttf'),
     Manrope_600: require('../assets/fonts/Manrope_600.ttf'),
     Manrope_700: require('../assets/fonts/Manrope_700.ttf'),
-    Manrope_800: require('../assets/fonts/Manrope_800.ttf'),
     Inter_500: require('../assets/fonts/Inter_500.ttf'),
     Inter_600: require('../assets/fonts/Inter_600.ttf'),
     Inter_700: require('../assets/fonts/Inter_700.ttf'),
-    Inter_800: require('../assets/fonts/Inter_800.ttf'),
     NotoSansDevanagari_400: require('../assets/fonts/NotoSansDevanagari_Regular.ttf'),
     NotoSansDevanagari_700: require('../assets/fonts/NotoSansDevanagari_Bold.ttf'),
   });
@@ -616,16 +613,22 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flex: 1,
   },
   offlineBannerDismiss: {
-    padding: 4,
+    padding: Spacing.xs,
   },
   mainContainer: {
     flex: 1,
     minHeight: 0,
   },
   wrapperDesktop: {
-    flexDirection: 'row',
     // Web: lock the shell to the viewport so the page itself never scrolls; only the content column does.
     ...(Platform.OS === 'web' ? ({ height: '100vh', overflow: 'hidden' } as any) : {}),
+  },
+  shell: {
+    flex: 1,
+    minHeight: 0,
+  },
+  shellDesktop: {
+    flexDirection: 'row',
   },
   fixedSidebar: {
     width: SIDEBAR_WIDTH,
@@ -638,7 +641,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.md,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -658,7 +661,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   // Global Top Header Styles
   topHeader: {
-    height: 62,
+    height: 64,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -676,7 +679,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   logoIconBg: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -685,7 +688,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     width: 60,
     height: 28,
   },
-  headerBrandText: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
+  headerBrandText: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   headerControls: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -706,22 +709,22 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerAvatar: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: Radius.xl,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.04)',
   },
-  headerAvatarText: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  headerAvatarText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   headerUserInfo: {
     justifyContent: 'center',
   },
-  headerUserName: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 2 },
+  headerUserName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 2 },
   roleBadge: {
     alignSelf: 'flex-start',
     paddingVertical: 1,
   },
-  roleText: { ...Typography.caption, fontWeight: '600' },
+  roleText: { ...Typography.caption },
   headerBtn: {
     width: 44,
     height: 44,
@@ -736,16 +739,16 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radius.md,
   },
   dot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: Radius.xs,
   },
-  badgeText: { ...Typography.caption, fontWeight: '600', marginLeft: 6 },
+  badgeText: { ...Typography.caption, marginLeft: 6 },
   logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -755,7 +758,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'transparent',
     borderRadius: Radius.sm,
   },
-  logoutBtnText: { ...Typography.caption, fontWeight: '700', color: colors.danger },
+  logoutBtnText: { ...Typography.caption, color: colors.danger },
   hamburgerBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,
@@ -786,7 +789,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   submenuContainer: {
     paddingLeft: 12,
     marginTop: 2,
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
     borderLeftWidth: 1.5,
     borderLeftColor: colors.border,
     marginLeft: 18,
@@ -805,7 +808,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   submenuText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 10 },
   submenuTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 
   // Mobile Drawer Overlay
@@ -838,7 +841,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  drawerTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  drawerTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   drawerCloseBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,

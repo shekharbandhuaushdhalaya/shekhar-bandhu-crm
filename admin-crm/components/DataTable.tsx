@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
   },
-  headerText: { ...Typography.caption, fontWeight: '700' },
+  headerText: { ...Typography.caption },
   row: {
     flexDirection: 'row',
     minHeight: 44,
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   cell: {
-    paddingHorizontal: 8,
+    paddingHorizontal: Spacing.sm,
     justifyContent: 'center',
   },
   paginationContainer: {
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radius.sm,

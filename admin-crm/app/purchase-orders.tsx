@@ -1,3 +1,5 @@
+import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../components/WorkspacePrimitives';
+import { formatDate, formatNumber } from '../utils/format';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -7,11 +9,10 @@ import { AppModal } from '../components/AppModal';
 import { ListToolbar } from '../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { AppText as Text } from '../components/AppText';
-import { EmptyState, StatusPill, WorkspaceError } from '../components/WorkspacePrimitives';
 import UnauthorizedScreen from '../components/UnauthorizedScreen';
 import { api } from '../utils/api';
 import { usePermission } from '../utils/permissions';
-import { useTheme, useStyles } from '../utils/themeContext';
+import { useStyles, useTheme } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 
@@ -20,8 +21,8 @@ type PurchaseOrder = {
   expectedDeliveryDate?: string; totalAmount?: number; notes?: string; approvedBy?: string;
   approvedAt?: string; items?: Array<{ name: string; qtyOrdered: number; qtyReceived?: number; unit?: string; unitPrice?: number }>;
 };
-const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN') : '—';
-const amountLabel = (value?: number) => Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const dateLabel = (value?: string) => value ? formatDate(value) : '—';
+const amountLabel = (value?: number) => formatNumber(Number(value || 0), { maxDecimals: 2 });
 
 export default function PurchaseOrdersScreen() {
   const params = useLocalSearchParams<{ search?: string; poId?: string }>();
@@ -86,7 +87,7 @@ export default function PurchaseOrdersScreen() {
       <ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />
       {items.length === 100 ? <Text style={styles.meta}>Showing the first 100 matching records. Refine the search to narrow the result set.</Text> : null}
       {error ? <WorkspaceError message={error} onRetry={refresh} /> : null}
-      {loading && items.length === 0 ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
+      {loading && items.length === 0 ? <WorkspaceLoading /> : (
         <ScrollView contentContainerStyle={styles.list} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
           {!error && items.length === 0 ? <EmptyState title="No purchase orders found" message={search.trim() ? 'Try another PO number or supplier name.' : 'Purchase orders will appear here when available.'} /> :
             items.map(item => (
@@ -139,20 +140,20 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   list: { padding: Spacing.md, gap: Spacing.md, flexGrow: 1 },
   card: { padding: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  poNo: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' },
+  poNo: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   vendor: { ...Typography.caption, color: colors.text.secondary },
   metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   meta: { ...Typography.caption, color: colors.text.muted },
-  amount: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
+  amount: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.xs },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   error: { ...Typography.bodySm, color: colors.danger, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
-  detailTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '800' },
+  detailTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
   detailBody: { paddingTop: Spacing.md, gap: Spacing.md },
   detailMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg },
-  metaLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: 4 },
+  metaLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   metaValue: { ...Typography.bodySm, color: colors.text.primary },
-  sectionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '800', marginTop: Spacing.sm },
+  sectionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: Spacing.sm },
   lineItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  lineName: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
+  lineName: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
 });

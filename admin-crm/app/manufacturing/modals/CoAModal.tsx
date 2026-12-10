@@ -1,13 +1,16 @@
+import { formatDate } from '../../../utils/format';
+import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, Modal, ScrollView, Pressable, ActivityIndicator, Platform } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
+import { Radius, Spacing } from '../../../constants/theme';
 
 interface Props {
   visible: boolean;
@@ -20,7 +23,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
-  const fmtDate = (d: any) => (d ? new Date(d).toLocaleDateString('en-IN') : '—');
+  const fmtDate = (d: any) => (d ? formatDate(d) : '—');
 
   const handlePrintPdf = () => {
     if (Platform.OS === 'web' && coaData) {
@@ -137,56 +140,53 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
   const mb = coaData?.microbialTests || {};
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Pressable style={styles.modalBackdrop} onPress={onClose} />
-        <View style={[styles.modalContainer, { maxWidth: 840, width: '92%', height: '88%' }]}>
-          <View style={styles.modalHeader}>
-            <View>
-              <Text style={styles.modalTitle}>Certificate of Analysis (CoA)</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>
-                AYUSH & Pharmacopoeial (API) Quality Control Laboratory Certificate
-              </Text>
-            </View>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close" size={20} color={colors.text.primary} />
-            </TouchableOpacity>
-          </View>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Certificate of Analysis (CoA)"
+      subtitle="AYUSH & Pharmacopoeial (API) Quality Control Laboratory Certificate"
+      size="lg"
+      bodyStyle={{ padding: Spacing.md, gap: Spacing.md }}
+      footer={[
+        { label: 'Close', onPress: onClose },
+        { label: 'Print Official CoA PDF', onPress: handlePrintPdf, primary: true, disabled: !coaData },
+      ]}
+    >
 
           {loadingCoa ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <WorkspaceLoading />
             </View>
           ) : coaData ? (
-            <ScrollView style={[styles.modalForm, { padding: 16 }]} contentContainerStyle={{ gap: 16 }}>
+            <>
               {/* Header Branding */}
               <View style={{ alignItems: 'center', borderBottomWidth: 2, borderBottomColor: colors.primary, paddingBottom: 12 }}>
-                <Text style={{ ...Typography.h2, fontWeight: '800', color: colors.primary }}>
+                <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.primary }}>
                   {coaData.firmDetails?.name || FIRM_DETAILS.name}
                 </Text>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
                   {coaData.firmDetails?.address || FIRM_DETAILS.address}
                 </Text>
 
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.primary }}>
+                <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                        AYUSH Mfg Lic: {coaData.manufacturingLicenseNo || coaData.firmDetails?.licenseNo || 'AYUSH-1983-UP'}
                     </Text>
                   </View>
-                  <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, borderWidth: 0.5, borderColor: colors.success + '40' }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.success }}>
+                  <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success + '40' }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.success }}>
                        AYUSH GMP Cert: {coaData.gmpCertificateNo || coaData.firmDetails?.gmpCertNo || 'GMP-AYUSH-2026-VNS'}
                     </Text>
                   </View>
-                  <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, borderWidth: 0.5, borderColor: colors.border }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary }}>
+                  <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.border }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>
                        Standard: {coaData.pharmacopoeialStandard || 'API (Ayurvedic Pharmacopoeia)'}
                     </Text>
                   </View>
                 </View>
 
-                <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary, marginTop: 10 }}>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 10 }}>
                   CERTIFICATE OF ANALYSIS (CoA)
                 </Text>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>
@@ -195,13 +195,13 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
               </View>
 
               {/* Sample & Batch Identification */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 8, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}>
+              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
+                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     Sample & Batch Identification Metadata
                   </Text>
                 </View>
-                <View style={{ padding: 12, gap: 8 }}>
+                <View style={{ padding: 12, gap: Spacing.sm }}>
                   {[
                     { label: 'Product Name:', val: coaData.productName || coaData.batchDetails?.productName },
                     { label: 'Batch Reference Number:', val: coaData.batchNo || coaData.batchDetails?.batchNo },
@@ -212,16 +212,16 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                   ].map(({ label, val }) => (
                     <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{label}</Text>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{val}</Text>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{val}</Text>
                     </View>
                   ))}
                 </View>
               </View>
 
               {/* Organoleptic & Physicochemical Parameters */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 8, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}>
+              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
+                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     I & II. Organoleptic Evaluation & Physicochemical Parameters
                   </Text>
                 </View>
@@ -233,23 +233,23 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                     { param: 'pH Value (1% w/v aqueous soln)', limit: pc.phLimit || '4.0 - 7.0', result: `${pc.phValue || 5.2}` },
                     { param: 'Disintegration Time', limit: pc.disintegrationLimit || 'NMT 30 mins', result: `${pc.disintegrationTimeMinutes || 12} mins` }
                   ].map((row, idx) => (
-                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
+                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
                       <Text style={{ ...Typography.caption, flex: 1.8, fontWeight: '600', color: colors.text.primary }}>{row.param}</Text>
                       <Text style={{ ...Typography.eyebrow, flex: 1.2, color: colors.text.muted }}>Spec: {row.limit}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '700', color: colors.success, textAlign: 'right' }}>{row.result} (PASS)</Text>
+                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.success, textAlign: 'right' }}>{row.result} (PASS)</Text>
                     </View>
                   ))}
                 </View>
               </View>
 
               {/* Heavy Metals Safety Analysis (AYUSH Gazette Limits) */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 8, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: 8, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}>
+              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
+                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     III. Heavy Metals Safety Limits (AYUSH Statutory Limits)
                   </Text>
-                  <View style={{ backgroundColor: (hm.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 3 }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: '#fff' }}>{(hm.passed !== false) ? 'PASS' : 'FAIL'}</Text>
+                  <View style={{ backgroundColor: (hm.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>{(hm.passed !== false) ? 'PASS' : 'FAIL'}</Text>
                   </View>
                 </View>
                 <View style={{ padding: 10, gap: 6 }}>
@@ -259,23 +259,23 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                     { element: 'Mercury (Hg)', limit: 'NMT 1.0 ppm', val: `${hm.mercuryPpm || 0.01} ppm` },
                     { element: 'Arsenic (As)', limit: 'NMT 3.0 ppm', val: `${hm.arsenicPpm || 0.05} ppm` }
                   ].map((h, i) => (
-                    <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
+                    <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
                       <Text style={{ ...Typography.caption, flex: 1.5, fontWeight: '600', color: colors.text.primary }}>{h.element}</Text>
                       <Text style={{ ...Typography.eyebrow, flex: 1.5, color: colors.text.muted }}>Limit: {h.limit}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '700', color: colors.success, textAlign: 'right' }}>{h.val} (PASS)</Text>
+                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.success, textAlign: 'right' }}>{h.val} (PASS)</Text>
                     </View>
                   ))}
                 </View>
               </View>
 
               {/* Microbial Limits & Aflatoxins */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 8, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: 8, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}>
+              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
+                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     IV & V. Microbial Limit Test (MLT) & Safety Parameters
                   </Text>
-                  <View style={{ backgroundColor: (mb.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 3 }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: '#fff' }}>{(mb.passed !== false) ? 'PASS' : 'FAIL'}</Text>
+                  <View style={{ backgroundColor: (mb.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>{(mb.passed !== false) ? 'PASS' : 'FAIL'}</Text>
                   </View>
                 </View>
                 <View style={{ padding: 10, gap: 6 }}>
@@ -286,18 +286,18 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                     { test: 'Salmonella species', limit: 'Absent in 10g', result: mb.salmonella || 'Absent' },
                     { test: 'Aflatoxins & Pesticides', limit: 'Complies with API limits', result: 'Complies' }
                   ].map((row, i) => (
-                    <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
+                    <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
                       <Text style={{ ...Typography.caption, flex: 1.8, fontWeight: '600', color: colors.text.primary }}>{row.test}</Text>
                       <Text style={{ ...Typography.eyebrow, flex: 1.2, color: colors.text.muted }}>Spec: {row.limit}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '700', color: colors.success, textAlign: 'right' }}>{row.result} (PASS)</Text>
+                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.success, textAlign: 'right' }}>{row.result} (PASS)</Text>
                     </View>
                   ))}
                 </View>
               </View>
 
               {/* Quality Verdict Banner */}
-              <View style={{ backgroundColor: colors.success + '15', padding: 12, borderRadius: 8, borderWidth: 1.5, borderColor: colors.success, alignItems: 'center' }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.success }}>
+              <View style={{ backgroundColor: colors.success + '15', padding: 12, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: colors.success, alignItems: 'center' }}>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>
                    OFFICIAL QUALITY VERDICT: {coaData.overallResult || (coaData.status === 'rejected' ? 'REJECTED' : 'PASSED & APPROVED FOR MARKET DISTRIBUTION')}
                 </Text>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 3 }}>
@@ -306,46 +306,31 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
               </View>
 
               {/* Signatures */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 8, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}>Statutory Signatures</Text>
+              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
+                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>Statutory Signatures</Text>
                 </View>
-                <View style={{ padding: 12, gap: 8 }}>
+                <View style={{ padding: 12, gap: Spacing.sm }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Analytical Chemist (QC Analyst):</Text>
-                    <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                       {coaData.testedBy || coaData.inspectorSignature?.name || 'QC Analyst'}
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Quality Assurance Manager (QA Head):</Text>
-                    <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.success }}>
+                    <Text style={{ ...Typography.caption, color: colors.success }}>
                       {coaData.approvedBy || coaData.marketReleaserSignature?.name || 'Chief Pharmacist'}
                     </Text>
                   </View>
                 </View>
               </View>
-            </ScrollView>
+            </>
           ) : (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <Text style={{ color: colors.text.secondary }}>Failed to display Certificate of Analysis details.</Text>
             </View>
           )}
-
-          {/* Footer */}
-          <View style={styles.modalFooter}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Close</Text>
-            </TouchableOpacity>
-            {coaData && (
-              <TouchableOpacity style={styles.submitBtn} onPress={handlePrintPdf}>
-                <Ionicons name="print-outline" size={16} color="#fff" style={{ marginRight: 6 }} />
-                <Text style={styles.submitBtnText}>Print Official CoA PDF</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }

@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../utils/themeContext';
-import { Typography, Spacing, Radius } from '../constants/theme';
+import { Typography, Spacing } from '../constants/theme';
 import { HelpTooltip } from './HelpTooltip';
 
 export interface FormFieldProps {
@@ -91,16 +91,16 @@ const styles = StyleSheet.create({
   },
   label: {
     ...Typography.bodySm,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   asterisk: {
     ...Typography.bodySm,
-    fontWeight: '700',
+    fontWeight: '600',
     marginLeft: 2,
   },
   description: {
     ...Typography.caption,
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   inputWrapper: {
     // The inner input component will handle its own border/focus states.

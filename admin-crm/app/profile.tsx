@@ -1,15 +1,17 @@
+import { formatDate } from '../utils/format';
 import { StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, ActivityIndicator, useWindowDimensions, RefreshControl, Platform, Modal, Linking, Switch } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, useWindowDimensions, RefreshControl, Platform, Linking, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
+import { isCompleteIfsc, lookupIfsc } from '../utils/lookup';
 import { api, getApiBaseUrl, setApiBaseUrl } from '../utils/api';
 import { authStorage } from '../utils/storage';
 import { CustomDatePicker } from '../components/CustomDatePicker';
@@ -18,9 +20,13 @@ import { updateActiveFirmDetails } from '../constants/firm';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { PageHeader } from '../components/PageHeader';
 import AyurvedicLoader from '../components/AyurvedicLoader';
+import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { WorkspaceTabs } from '../components/WorkspacePrimitives';
+import { createStyles } from './profile/profileStyles';
+import CompanySettingsTab from './profile/CompanySettingsTab';
+import ProfileFormsTab from './profile/ProfileFormsTab';
 
 export default function ProfileScreen() {
   const { user, updateUser, switchFirm } = useAuth();
@@ -220,45 +226,19 @@ export default function ProfileScreen() {
   const [loadingIfsc, setLoadingIfsc] = useState(false);
 
   const handleIfscChange = async (val: string) => {
-    const upper = val.toUpperCase();
-    setBankIfsc(upper);
-
-    const cleaned = upper.trim();
-    if (cleaned.length === 11) {
-      setLoadingIfsc(true);
-      try {
-        const res = await fetch(`https://ifsc.razorpay.com/${cleaned}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.BANK) setBankName(data.BANK);
-          if (data.BRANCH) setBankBranch(data.BRANCH);
-        } else {
-          // Fallback prefix lookup
-          const prefix = cleaned.substring(0, 4);
-          const bankMap: Record<string, string> = {
-            'SBIN': 'State Bank of India',
-            'HDFC': 'HDFC Bank',
-            'ICIC': 'ICICI Bank',
-            'PUNB': 'Punjab National Bank',
-            'BARB': 'Bank of Baroda',
-            'CNRB': 'Canara Bank',
-            'UBIN': 'Union Bank of India',
-            'BKID': 'Bank of India',
-            'IDIB': 'Indian Bank',
-            'KKBK': 'Kotak Mahindra Bank',
-            'UTIB': 'Axis Bank',
-            'YESB': 'Yes Bank',
-            'MAHB': 'Bank of Maharashtra',
-          };
-          if (bankMap[prefix]) {
-            setBankName(bankMap[prefix]);
-          }
-        }
-      } catch (err) {
-        console.log('IFSC fetch error:', err);
-      } finally {
-        setLoadingIfsc(false);
+    setBankIfsc(val.toUpperCase());
+    if (!isCompleteIfsc(val)) return;
+    setLoadingIfsc(true);
+    try {
+      const result = await lookupIfsc(val);
+      if (!result) {
+        showToast('Could not look up this IFSC. Enter the bank details manually.', 'warning');
+        return;
       }
+      if (result.bankName) setBankName(result.bankName);
+      if (result.branch) setBankBranch(result.branch);
+    } finally {
+      setLoadingIfsc(false);
     }
   };
 
@@ -668,1029 +648,128 @@ export default function ProfileScreen() {
 
   const formatTimestamp = (dateStr?: string) => {
     if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleString(undefined, {
-      dateStyle: 'medium',
-      timeStyle: 'short'
-    });
+    return formatDate(dateStr, 'dateTime');
   };
 
   const userInitials = user?.name ? user.name.split(' ').map(n => n.charAt(0)).join('').toUpperCase().slice(0, 2) : 'U';
 
-  const renderForms = () => {
-    const isProfileChanged = name.trim() !== (user?.name || '').trim();
-    const isPasswordValid = currentPassword.trim().length > 0 && newPassword.length >= 6 && confirmPassword === newPassword;
-
-    return (
-      <View style={styles.formContainer}>
-        {/* Active Firm Selection Card */}
-        {firmsList.length > 0 && (
-          <View style={[styles.card, { width: '100%', marginBottom: 16 }]}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="business-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Active Business Entity / Firm Context</Text>
-            </View>
-            <View style={styles.cardContent}>
-              <Text style={[styles.label, { marginBottom: 10, textTransform: 'none' }]}>
-                Select the active firm context for processing invoices, orders, inventory, and reports:
-              </Text>
-              <View style={{ gap: 10 }}>
-                {firmsList.map((f) => {
-                  const isSelected = String(f._id) === String(user?.firmId) || (!user?.firmId && f.isDefault);
-                  const isLoadingThis = switchingFirmId === String(f._id);
-                  return (
-                    <TouchableOpacity
-                      key={String(f._id)}
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        padding: 14,
-                        borderRadius: Radius.md,
-                        borderWidth: 1.5,
-                        borderColor: isSelected ? colors.primary : colors.border,
-                        backgroundColor: isSelected ? colors.primaryLight : colors.bg.primary,
-                      }}
-                      disabled={switchingFirmId !== null}
-                      onPress={() => handleSelectFirm(String(f._id))}
-                      activeOpacity={0.75}
-                    >
-                      <View style={{ marginRight: 12 }}>
-                        <Ionicons
-                          name={isSelected ? 'checkmark-circle' : 'business-outline'}
-                          size={22}
-                          color={isSelected ? colors.primary : colors.text.muted}
-                        />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ ...Typography.body, fontWeight: '700', color: colors.text.primary }}>{f.name}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
-                          {f.role || 'Member Entity'} {f.firmGstin ? `• GSTIN: ${f.firmGstin}` : ''}
-                        </Text>
-                      </View>
-                      {isLoadingThis ? (
-                        <ActivityIndicator size="small" color={colors.primary} />
-                      ) : isSelected ? (
-                        <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: colors.primary }}>
-                          <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: '#ffffff' }}>Active</Text>
-                        </View>
-                      ) : null}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-        )}
-
-        <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16, alignItems: 'stretch' }}>
-          {/* Personal Details Card */}
-          <View style={[styles.card, { flex: 1, width: '100%' }]}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="person-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Personal Details & Account Security</Text>
-            </View>
-            <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
-              <View style={{ gap: 12 }}>
-                <View>
-                  <FormField label="Full Name">
-                    <TextInput
-                      value={name}
-                      onChangeText={setName}
-                      placeholder="Enter full name"
-                      placeholderTextColor={colors.text.muted}
-                    />
-                  </FormField>
-                </View>
-                <View>
-                  <FormField label="Email Address (Account Login - Read Only)">
-                    <TextInput
-                      style={{ opacity: 0.7, backgroundColor: colors.bg.primary }}                    value={email}
-                      editable={false}
-                      placeholder="Enter email address"
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                    />
-                  </FormField>
-                </View>
-              </View>
-
-              <TouchableOpacity
-                style={[styles.btnPrimary, { marginTop: 20 }, (!isProfileChanged || profileLoading) && { opacity: 0.5 }]}
-                onPress={handleSaveProfile}
-                disabled={profileLoading || !isProfileChanged}
-                activeOpacity={0.8}
-              >
-                {profileLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <>
-                    <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
-                    <Text style={styles.btnText}>Save Profile Details</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Change Password Card */}
-          <View style={[styles.card, { flex: 1, width: '100%' }]}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="key-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Change Account Password</Text>
-            </View>
-            <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
-              <View style={{ gap: 12 }}>
-                <View>
-                  <Text style={styles.label}>Current Password</Text>
-                  <View style={{ position: 'relative', justifyContent: 'center' }}>
-                    <TextInput
-                      style={[styles.input, { paddingRight: 40 }]}
-                      value={currentPassword}
-                      onChangeText={setCurrentPassword}
-                      placeholder="Enter current password"
-                      placeholderTextColor={colors.text.muted}
-                      secureTextEntry={!showCurrentPassword}
-                    />
-                    <TouchableOpacity
-                      style={{ position: 'absolute', right: 12, top: 0, bottom: 12, justifyContent: 'center' }}
-                      onPress={() => setShowCurrentPassword(!showCurrentPassword)}
-                    >
-                      <Ionicons name={showCurrentPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>New Password</Text>
-                    <View style={{ position: 'relative', justifyContent: 'center' }}>
-                      <TextInput
-                        style={[styles.input, { paddingRight: 40 }]}
-                        value={newPassword}
-                        onChangeText={setNewPassword}
-                        placeholder="Enter new password"
-                        placeholderTextColor={colors.text.muted}
-                        secureTextEntry={!showNewPassword}
-                      />
-                      <TouchableOpacity
-                        style={{ position: 'absolute', right: 12, top: 0, bottom: 12, justifyContent: 'center' }}
-                        onPress={() => setShowNewPassword(!showNewPassword)}
-                      >
-                        <Ionicons name={showNewPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
-                      </TouchableOpacity>
-                    </View>
-
-                    {newPassword.length > 0 && (
-                      <View style={{ marginTop: 6, gap: 4 }}>
-                        <View style={{ height: 4, backgroundColor: colors.border, borderRadius: 2, overflow: 'hidden' }}>
-                          <View style={{ width: `${passStrength.score}%`, height: '100%', backgroundColor: passStrength.color }} />
-                        </View>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: passStrength.color }}>
-                          Strength: {passStrength.label}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Confirm New Password</Text>
-                    <View style={{ position: 'relative', justifyContent: 'center' }}>
-                      <TextInput
-                        style={[styles.input, { paddingRight: 40 }]}
-                        value={confirmPassword}
-                        onChangeText={setConfirmPassword}
-                        placeholder="Re-enter new password"
-                        placeholderTextColor={colors.text.muted}
-                        secureTextEntry={!showConfirmPassword}
-                      />
-                      <TouchableOpacity
-                        style={{ position: 'absolute', right: 12, top: 0, bottom: 12, justifyContent: 'center' }}
-                        onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                      >
-                        <Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
-                      </TouchableOpacity>
-                    </View>
-
-                    {confirmPassword.length > 0 && (
-                      <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        <Ionicons
-                          name={isMatching ? "checkmark-circle" : "close-circle"}
-                          size={14}
-                          color={isMatching ? colors.success : colors.danger}
-                        />
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: isMatching ? colors.success : colors.danger }}>
-                          {isMatching ? ' Passwords Match' : ' Passwords do not match'}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                </View>
-              </View>
-
-              <TouchableOpacity
-                style={[styles.btnPrimary, { backgroundColor: colors.warning, marginTop: 20 }, (!isPasswordValid || passwordLoading) && { opacity: 0.5 }]}
-                onPress={handleChangePassword}
-                disabled={passwordLoading || !isPasswordValid}
-                activeOpacity={0.8}
-              >
-                {passwordLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <>
-                    <Ionicons name="lock-closed-outline" size={16} color="#fff" />
-                    <Text style={styles.btnText}>Update Password</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-
-        {/* Two-Factor Authentication (MFA) Card */}
-        <View style={[styles.card, { marginTop: 16 }]}>
-          <View style={styles.cardHeader}>
-            <Ionicons name="shield-checkmark-outline" size={18} color={colors.primary} />
-            <Text style={styles.cardTitle}>Two-Factor Authentication (2FA)</Text>
-          </View>
-          <View style={[styles.cardContent, { flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: 16 }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 }}>
-                {user?.mfaEnabled ? '2FA is Currently Enabled' : '2FA is Not Enabled'}
-              </Text>
-              <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                Add an extra layer of security to your account. When enabled, you will need to enter a time-based code from an authenticator app (like Google Authenticator) during login.
-              </Text>
-            </View>
-            <View>
-              {user?.mfaEnabled ? (
-                <TouchableOpacity
-                  style={[styles.btnPrimary, { backgroundColor: colors.danger, minWidth: 160, marginTop: 0 }]}
-                  onPress={() => setMfaDisableModalVisible(true)}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name="shield-half-outline" size={16} color="#fff" />
-                  <Text style={styles.btnText}>Disable 2FA</Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  style={[styles.btnPrimary, { minWidth: 160, marginTop: 0 }]}
-                  onPress={handleSetupMfa}
-                  disabled={mfaLoading}
-                  activeOpacity={0.8}
-                >
-                  {mfaLoading ? (
-                    <ActivityIndicator size="small" color="#fff" />
-                  ) : (
-                    <>
-                      <Ionicons name="shield-checkmark-outline" size={16} color="#fff" />
-                      <Text style={styles.btnText}>Enable 2FA</Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-        </View>
-      </View>
-    );
-  };
+  const renderForms = () => (
+    <ProfileFormsTab
+      name={name}
+        confirmPassword={confirmPassword}
+        currentPassword={currentPassword}
+        email={email}
+        firmsList={firmsList}
+        handleChangePassword={handleChangePassword}
+        handleSaveProfile={handleSaveProfile}
+        handleSelectFirm={handleSelectFirm}
+        handleSetupMfa={handleSetupMfa}
+        isDesktop={isDesktop}
+        isMatching={isMatching}
+        mfaLoading={mfaLoading}
+        newPassword={newPassword}
+        passStrength={passStrength}
+        passwordLoading={passwordLoading}
+        profileLoading={profileLoading}
+        setConfirmPassword={setConfirmPassword}
+        setCurrentPassword={setCurrentPassword}
+        setMfaDisableModalVisible={setMfaDisableModalVisible}
+        setName={setName}
+        setNewPassword={setNewPassword}
+        setShowConfirmPassword={setShowConfirmPassword}
+        setShowCurrentPassword={setShowCurrentPassword}
+        setShowNewPassword={setShowNewPassword}
+        showConfirmPassword={showConfirmPassword}
+        showCurrentPassword={showCurrentPassword}
+        showNewPassword={showNewPassword}
+        switchingFirmId={switchingFirmId}
+        user={user}
+      />
+  );
 
   const canEdit = perm.can('settings:edit');
 
-  const renderCompanySettings = () => (
-    <View style={styles.formContainer}>
-      {!canEdit && (
-        <View style={{ backgroundColor: colors.warning + '20', padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.md }}>
-          <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>
-            Viewing company configuration. Only administrators can edit these settings.
-          </Text>
-        </View>
-      )}
-
-      {/* Company Sub-Tab Selector */}
-      <View style={{ flexDirection: 'row', gap: 6, marginBottom: 12, backgroundColor: 'transparent', padding: 0, borderRadius: Radius.md, borderWidth: 0 }}>
-        {[
-          { id: 'general', label: 'General Info', icon: 'business-outline' },
-          { id: 'integrations', label: 'Integrations & AI', icon: 'logo-instagram' },
-          { id: 'billing', label: 'Billing & Server', icon: 'options-outline' },
-        ].map(tab => (
-          <TouchableOpacity
-            key={tab.id}
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              paddingVertical: 8,
-              borderRadius: Radius.sm,
-              backgroundColor: companySubTab === tab.id ? colors.primary + '12' : 'transparent',
-              borderWidth: companySubTab === tab.id ? 1 : 0,
-              borderColor: colors.primary,
-            }}
-            onPress={() => setCompanySubTab(tab.id as any)}
-          >
-            <Ionicons name={tab.icon as any} size={14} color={companySubTab === tab.id ? colors.primary : colors.text.secondary} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: companySubTab === tab.id ? colors.primary : colors.text.secondary }} numberOfLines={1}>
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {companySubTab === 'general' && (
-        <>
-          {/* Firm details card */}
-          <View style={[styles.card, !canEdit && { opacity: 0.85 }]}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="business-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Firm Details</Text>
-            </View>
-            <View style={[styles.cardContent, { pointerEvents: canEdit ? 'auto' : 'none' }]}>
-              {/* Row 1: Firm Name, GSTIN, Phone */}
-              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
-                <View style={{ flex: 1 }}>
-                  <FormField label="Firm / Company Name">
-                    <TextInput
-                      value={firmName}
-                      onChangeText={setFirmName}
-                      placeholder="Enter firm name"
-                      placeholderTextColor={colors.text.muted}
-                    />
-                  </FormField>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <FormField label="GSTIN / Tax ID">
-                    <TextInput
-                      value={firmGstin}
-                      onChangeText={setFirmGstin}
-                      placeholder="GSTIN number"
-                      placeholderTextColor={colors.text.muted}
-                      autoCapitalize="characters"
-                    />
-                  </FormField>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <FormField label="Phone Number">
-                    <TextInput
-                      value={firmPhone}
-                      onChangeText={setFirmPhone}
-                      placeholder="Phone number"
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="phone-pad"
-                    />
-                  </FormField>
-                </View>
-              </View>
-
-              {/* Row 2: Address, Email */}
-              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12, marginTop: 8 }}>
-                <View style={{ flex: 1 }}>
-                  <FormField label="Address">
-                    <TextInput
-                      style={{ minHeight: 40 }}                    value={firmAddress}
-                      onChangeText={setFirmAddress}
-                      placeholder="Enter billing address"
-                      placeholderTextColor={colors.text.muted}
-                      multiline
-                    />
-                  </FormField>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <FormField label="Firm Email Address">
-                    <TextInput
-                      value={firmEmail}
-                      onChangeText={setFirmEmail}
-                      placeholder="Enter contact email"
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                    />
-                  </FormField>
-                </View>
-              </View>
-
-              <View style={[styles.divider, { marginVertical: 12 }]} />
-
-              {/* AYUSH Manufacturing License & GMP Section */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <Ionicons name="shield-checkmark-outline" size={16} color={colors.success} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary }}>AYUSH Manufacturing License & GMP</Text>
-              </View>
-
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: 10 }}>
-                Enter your AYUSH / State Drug Authority manufacturing license number and GMP certificate details. License format: e.g. "AYU/MFG/UP/12345" or as issued by your State Licensing Authority under Drugs & Cosmetics Act.
-              </Text>
-
-              {/* Row 3: All 4 License & GMP Fields in One Row */}
-              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
-                <View style={{ flex: 2 }}>
-                  <FormField label="Manufacturing License No." required>
-                    <TextInput
-                      style={[styles.input, manufacturingLicenseNo.trim() && !/^[A-Z0-9\/\-\.\s]+$/i.test(manufacturingLicenseNo.trim()) ? { borderColor: colors.danger } : {}]}
-                      value={manufacturingLicenseNo}
-                      onChangeText={setManufacturingLicenseNo}
-                      placeholder="e.g. AYU/MFG/UP/12345"
-                      placeholderTextColor={colors.text.muted}
-                      autoCapitalize="characters"
-                    />
-                  </FormField>
-                  {manufacturingLicenseNo.trim() && !/^[A-Z0-9\/\-\.\s]+$/i.test(manufacturingLicenseNo.trim()) ? (
-                    <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: -2, marginBottom: 6 }}> Invalid format</Text>
-                  ) : manufacturingLicenseNo.trim() ? (
-                    <Text style={{ ...Typography.eyebrow, color: colors.success, marginTop: -2, marginBottom: 6 }}> Valid format</Text>
-                  ) : null}
-                </View>
-
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>Valid Till</Text>
-                  <CustomDatePicker
-                    value={licenseValidTill}
-                    onChange={setLicenseValidTill}
-                    placeholder="YYYY-MM-DD"
-                    compact
-                  />
-                  {licenseValidTill && new Date(licenseValidTill) < new Date() ? (
-                    <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: 4, marginBottom: 6 }}> Expired</Text>
-                  ) : null}
-                </View>
-
-                <View style={{ flex: 2 }}>
-                  <FormField label="GMP Certificate No.">
-                    <TextInput
-                      value={gmpCertificateNo}
-                      onChangeText={setGmpCertificateNo}
-                      placeholder="e.g. GMP/UP/2026/789"
-                      placeholderTextColor={colors.text.muted}
-                    />
-                  </FormField>
-                </View>
-
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.label}>GMP Valid Till</Text>
-                  <CustomDatePicker
-                    value={gmpValidTill}
-                    onChange={setGmpValidTill}
-                    placeholder="YYYY-MM-DD"
-                    compact
-                    alignRight
-                  />
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {/* Bank, UPI & Payment Gateway Settlement Details Card */}
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="card-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Bank, UPI & Payment Gateway Settlement Details</Text>
-            </View>
-            <View style={[styles.cardContent, { pointerEvents: canEdit ? 'auto' : 'none' }]}>
-              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 24 }}>
-                {/* Left Side: Bank Account Details */}
-                <View style={{ flex: 1.2 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary, marginBottom: 12 }}>
-                     Bank Account Details
-                  </Text>
-
-                  <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.label}>IFSC Code *</Text>
-                      <View style={{ position: 'relative', justifyContent: 'center' }}>
-                        <TextInput
-                          style={[styles.input, { paddingRight: loadingIfsc ? 36 : 12 }, bankIfsc.trim() && !/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(bankIfsc.trim()) ? { borderColor: colors.danger } : {}]}
-                          value={bankIfsc}
-                          onChangeText={handleIfscChange}
-                          placeholder="e.g. SBIN0001234"
-                          placeholderTextColor={colors.text.muted}
-                          autoCapitalize="characters"
-                          maxLength={11}
-                        />
-                        {loadingIfsc && (
-                          <View style={{ position: 'absolute', right: 10, top: 12 }}>
-                            <ActivityIndicator size="small" color={colors.primary} />
-                          </View>
-                        )}
-                      </View>
-                      {bankIfsc.trim() && !/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(bankIfsc.trim()) ? (
-                        <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: 4, marginBottom: 6 }}> Invalid 11-digit IFSC code</Text>
-                      ) : null}
-                    </View>
-
-                    <View style={{ flex: 1.2 }}>
-                      <FormField label="Account Number" required>
-                        <TextInput
-                          value={bankAccountNo}
-                          onChangeText={setBankAccountNo}
-                          placeholder="e.g. 30123456789"
-                          placeholderTextColor={colors.text.muted}
-                          keyboardType="numeric"
-                        />
-                      </FormField>
-                    </View>
-                  </View>
-
-                  <View style={{ flexDirection: 'row', gap: 12 }}>
-                    <View style={{ flex: 1 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        <Text style={styles.label}>Bank Name</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontStyle: 'italic', marginBottom: 6 }}>(Auto-filled)</Text>
-                      </View>
-                      <TextInput
-                        style={styles.input}
-                        value={bankName}
-                        onChangeText={setBankName}
-                        placeholder="Auto-filled from IFSC"
-                        placeholderTextColor={colors.text.muted}
-                      />
-                    </View>
-
-                    <View style={{ flex: 1 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        <Text style={styles.label}>Branch Name</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontStyle: 'italic', marginBottom: 6 }}>(Auto-filled)</Text>
-                      </View>
-                      <TextInput
-                        style={styles.input}
-                        value={bankBranch}
-                        onChangeText={setBankBranch}
-                        placeholder="Branch details"
-                        placeholderTextColor={colors.text.muted}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                {/* Vertical Divider for Desktop */}
-                {isDesktop && <View style={{ width: 1, backgroundColor: colors.border, alignSelf: 'stretch' }} />}
-
-                {/* Right Side: UPI & QR Code Details */}
-                <View style={{ flex: 1.2 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary, marginBottom: 12 }}>
-                     UPI & QR Code Details
-                  </Text>
-
-                  <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
-                    {/* Left sub-column: UPI ID + Upload Button */}
-                    <View style={{ flex: 1 }}>
-                      <View style={{ marginBottom: 10 }}>
-                        <FormField label="UPI ID">
-                          <TextInput
-                            value={bankUpi}
-                            onChangeText={setBankUpi}
-                            placeholder="e.g. firm@upi"
-                            placeholderTextColor={colors.text.muted}
-                            autoCapitalize="none"
-                          />
-                        </FormField>
-                      </View>
-
-                      <Text style={styles.label}>QR Code Image</Text>
-                      <TouchableOpacity
-                        style={{
-                          backgroundColor: colors.primary + '12',
-                          borderWidth: 1,
-                          borderStyle: 'dashed',
-                          borderColor: colors.primary,
-                          borderRadius: Radius.md,
-                          paddingHorizontal: 12,
-                          height: 42,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: 6,
-                        }}
-                        onPress={() => {
-                          if (Platform.OS === 'web') {
-                            const input = document.createElement('input');
-                            input.type = 'file';
-                            input.accept = 'image/png, image/jpeg, image/jpg';
-                            input.onchange = (e: any) => {
-                              const file = e.target.files[0];
-                              if (file) {
-                                setQrUploading(true);
-                                const reader = new FileReader();
-                                reader.onload = async (uploadEvent: any) => {
-                                  try {
-                                    const { url } = await api.uploadFile(uploadEvent.target.result, file.name);
-                                    setQrImageUrl(url);
-                                    setQrImageBase64('');
-                                    showToast('QR code image uploaded!', 'success');
-                                  } catch (err: any) {
-                                    showToast(err.message || 'QR image upload failed.', 'error');
-                                  } finally {
-                                    setQrUploading(false);
-                                  }
-                                };
-                                reader.readAsDataURL(file);
-                              }
-                            };
-                            input.click();
-                          } else {
-                            showToast('Please upload QR image on Web dashboard.', 'info');
-                          }
-                        }}
-                      >
-                        {qrUploading ? (
-                          <ActivityIndicator size="small" color={colors.primary} />
-                        ) : (
-                          <Ionicons name="cloud-upload-outline" size={16} color={colors.primary} />
-                        )}
-                        <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }} numberOfLines={1}>
-                          {qrUploading ? 'Uploading...' : (qrImageUrl || qrImageBase64) ? 'Change QR' : 'Upload QR Image'}
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    {/* Right sub-column: QR Code Preview */}
-                    {(qrImageUrl || qrImageBase64) ? (
-                      <View style={{ alignItems: 'flex-start' }}>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 4 }}>
-                          Invoice QR Preview
-                        </Text>
-
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                          {Platform.OS === 'web' ? (
-                            <img 
-                              src={qrImageUrl || qrImageBase64} 
-                              style={{ 
-                                height: 105, 
-                                width: 105, 
-                                borderRadius: 8, 
-                                border: `1px solid ${colors.border}`, 
-                                backgroundColor: '#ffffff',
-                                padding: 4,
-                                objectFit: 'contain',
-                                
-                              }} 
-                            />
-                          ) : (
-                            <View style={{ padding: 8, backgroundColor: '#ffffff', borderRadius: 8, borderWidth: 1, borderColor: colors.border }}>
-                              <Ionicons name="qr-code" size={80} color={colors.text.primary} />
-                            </View>
-                          )}
-
-                          {/* Delete Button OUTSIDE the QR Image Box */}
-                          <TouchableOpacity
-                            style={{
-                              padding: 8,
-                              backgroundColor: colors.danger + '12',
-                              borderRadius: Radius.md,
-                              borderWidth: 1,
-                              borderColor: colors.danger + '30',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}
-                            onPress={() => {
-                              confirm({
-                                title: 'Clear QR Image',
-                                description: 'Are you sure you want to clear the QR code image?',
-                                destructive: true,
-                                iconName: 'trash',
-                                onConfirm: async () => {
-                                  setQrImageBase64('');
-                                  setQrImageUrl('');
-                                  showToast('QR code cleared.', 'info');
-                                }
-                              });
-                            }}
-                          >
-                            <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    ) : null}
-                  </View>
-                </View>
-              </View>
-
-              {/* Horizontal Divider */}
-              <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 18 }} />
-
-              {/* Bottom Section: Payment Gateway Credentials (Razorpay) */}
-              <View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary }}>
-                     Online Payment Gateway Credentials (Razorpay)
-                  </Text>
-
-                  <TouchableOpacity
-                    style={[styles.toggleBtn, paymentGatewayEnabled && { backgroundColor: colors.success }]}
-                    onPress={() => setPaymentGatewayEnabled(!paymentGatewayEnabled)}
-                  >
-                    <Text style={{ ...Typography.caption, color: paymentGatewayEnabled ? '#fff' : colors.text.secondary, fontWeight: '700' }}>
-                      {paymentGatewayEnabled ? 'ENABLED' : 'DISABLED'}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: 12 }}>
-                  Configure your Razorpay API keys to accept online customer invoice payments & auto-reconcile settlements.
-                </Text>
-
-                <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <FormField label="Razorpay Key ID">
-                      <TextInput
-                        value={razorpayKeyId}
-                        onChangeText={setRazorpayKeyId}
-                        placeholder="e.g. rzp_live_xxxxxxxx"
-                        placeholderTextColor={colors.text.muted}
-                        autoCapitalize="none"
-                      />
-                    </FormField>
-                  </View>
-
-                  <View style={{ flex: 1 }}>
-                    <FormField label="Razorpay Key Secret">
-                      <TextInput
-                        value={razorpayKeySecret}
-                        onChangeText={setRazorpayKeySecret}
-                        placeholder="Enter secret key"
-                        placeholderTextColor={colors.text.muted}
-                        autoCapitalize="none"
-                        secureTextEntry
-                      />
-                    </FormField>
-                  </View>
-
-                  <View style={{ flex: 1 }}>
-                    <FormField label="Webhook Secret (Optional)">
-                      <TextInput
-                        value={razorpayWebhookSecret}
-                        onChangeText={setRazorpayWebhookSecret}
-                        placeholder="For auto-confirming payments"
-                        placeholderTextColor={colors.text.muted}
-                        autoCapitalize="none"
-                        secureTextEntry
-                      />
-                    </FormField>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </View>
-        </>
-      )}
-
-      {companySubTab === 'integrations' && (
-        <>
-          {/* Connected Pages & Accounts Card */}
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="link-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Connected Pages & Accounts</Text>
-            </View>
-            <View style={styles.cardContent}>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: 12 }}>
-                Link your brand's official social media pages, Google Ads, and communication channels to enable automated multi-platform promotions and analytics sync.
-              </Text>
-
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-                {socialAccounts.map(acc => (
-                  <View 
-                    key={acc.id} 
-                    style={{ 
-                      width: isDesktop ? 'calc(20% - 8px)' as any : '48%', 
-                      backgroundColor: colors.bg.primary, 
-                      borderWidth: 1, 
-                      borderColor: colors.border, 
-                      borderRadius: Radius.md, 
-                      padding: 10, 
-                      gap: 2 
-                    }}
-                  >
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                      <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: acc.color + '15', alignItems: 'center', justifyContent: 'center' }}>
-                        <Ionicons name={acc.icon} size={16} color={acc.color} />
-                      </View>
-                      <Switch
-                        value={acc.connected}
-                        onValueChange={() => toggleAccountConnection(acc.id)}
-                        trackColor={{ false: '#767577', true: colors.primary + '80' }}
-                        thumbColor={acc.connected ? colors.primary : '#f4f3f4'}
-                        style={Platform.OS === 'web' ? { transform: [{ scale: 0.8 }] } : { transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
-                      />
-                    </View>
-                    <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.text.primary }} numberOfLines={1}>{acc.name}</Text>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }} numberOfLines={1}>
-                      {acc.connected ? acc.page : 'Not Connected'}
-                    </Text>
-                    {acc.connected && (
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary, marginTop: 1 }} numberOfLines={1}>
-                        {acc.followers}
-                      </Text>
-                    )}
-                  </View>
-                ))}
-              </View>
-            </View>
-          </View>
-
-          {/* Google Gemini AI Analytics Key Card */}
-          <View style={[styles.card, !canEdit && { opacity: 0.85 }]}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="sparkles" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Artificial Intelligence Credentials (Google Gemini 2.5)</Text>
-            </View>
-            <View style={[styles.cardContent, { pointerEvents: canEdit ? 'auto' : 'none' }]}>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: 12 }}>
-                Configure your Google AI Studio API Key to power the natural language Business AI Assistant and executive CRM analytics.
-              </Text>
-
-              <Text style={styles.label}>Google Gemini API Key</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <TextInput
-                  style={[styles.input, { flex: 1, marginBottom: 0 }]}
-                  value={geminiApiKey}
-                  onChangeText={setGeminiApiKey}
-                  placeholder="Paste your Gemini API Key (e.g. AIzaSy...)"
-                  placeholderTextColor={colors.text.muted}
-                  secureTextEntry
-                />
-              </View>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 6 }}>
-                Status: {geminiApiKey ? ' Key configured (Gemini 2.5 Flash Engine Enabled)' : ' Not configured'}
-              </Text>
-            </View>
-          </View>
-
-          {/* App Server Settings Card */}
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="server-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>App Server Settings</Text>
-            </View>
-            <View style={styles.cardContent}>
-              <Text style={styles.label}>Base API Server URL</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <TextInput
-                  style={[styles.input, { flex: 1, marginBottom: 0 }]}
-                  value={serverUrl}
-                  onChangeText={setServerUrl}
-                  placeholder="e.g. http://192.168.1.100:5000/api"
-                  placeholderTextColor={colors.text.muted}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-                <TouchableOpacity
-                  style={[styles.btnPrimary, { width: 'auto', paddingHorizontal: 16, height: 42, marginTop: 0 }]}
-                  onPress={handleSaveServerUrl}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name="save-outline" size={16} color="#fff" />
-                  <Text style={styles.btnText}>Save Link</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </>
-      )}
-
-      {companySubTab === 'billing' && (
-        <>
-          {/* Bill Prefixes & Taxes Card */}
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Ionicons name="options-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Prefixes, Terms & Taxes</Text>
-            </View>
-            <View style={[styles.cardContent, { pointerEvents: canEdit ? 'auto' : 'none' }]}>
-              <View style={styles.rowInputs}>
-                <View style={{ flex: 1 }}>
-                  <FormField label="Invoice Prefix">
-                    <TextInput
-                      value={invoicePrefix}
-                      onChangeText={setInvoicePrefix}
-                      placeholder="e.g. SB"
-                      placeholderTextColor={colors.text.muted}
-                    />
-                  </FormField>
-                </View>
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                  <FormField label="Quotation Prefix">
-                    <TextInput
-                      value={quotationPrefix}
-                      onChangeText={setQuotationPrefix}
-                      placeholder="e.g. QT"
-                      placeholderTextColor={colors.text.muted}
-                    />
-                  </FormField>
-                </View>
-              </View>
-
-              <View style={styles.rowInputs}>
-                <View style={{ flex: 1 }}>
-                  <FormField label="Challan Prefix">
-                    <TextInput
-                      value={challanPrefix}
-                      onChangeText={setChallanPrefix}
-                      placeholder="e.g. CH"
-                      placeholderTextColor={colors.text.muted}
-                    />
-                  </FormField>
-                </View>
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                  <FormField label="Default GST Slab (%)">
-                    <TextInput
-                      value={defaultGstRate}
-                      onChangeText={setDefaultGstRate}
-                      placeholder="e.g. 18"
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="numeric"
-                    />
-                  </FormField>
-                </View>
-              </View>
-
-              <FormField label="Invoice Terms & Conditions">
-                <TextInput
-                  style={{ ...Typography.bodySm, minHeight: 100 }}                value={defaultTerms}
-                  onChangeText={setDefaultTerms}
-                  placeholder="Type default terms printed on documents..."
-                  placeholderTextColor={colors.text.muted}
-                  multiline
-                />
-              </FormField>
-            </View>
-          </View>
-
-
-
-
-        </>
-      )}
-
-      {/* Save & Revert Action Buttons */}
-      {canEdit && (
-        <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
-          <TouchableOpacity
-            style={[styles.btnPrimary, { flex: 1, backgroundColor: colors.success, marginTop: 0 }]}
-            onPress={handleSaveCompanyConfig}
-            disabled={companyLoading}
-            activeOpacity={0.8}
-          >
-            {companyLoading ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <>
-                <Ionicons name="cloud-upload-outline" size={16} color="#fff" />
-                <Text style={styles.btnText}>Update Global Settings</Text>
-              </>
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={{
-              height: 42,
-              paddingHorizontal: 16,
-              borderRadius: Radius.md,
-              backgroundColor: colors.bg.card,
-              borderWidth: 1,
-              borderColor: colors.border,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6
-            }}
-            onPress={handleRevertCompanyConfig}
-            disabled={companyLoading}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="refresh-outline" size={16} color={colors.text.secondary} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary }}>Revert Changes</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
-  );
-
-  const renderSidebar = () => (
-    <View style={styles.sidebarContainer}>
-      <View style={styles.card}>
-        <View style={styles.overviewAvatarContainer}>
-          <View style={[styles.avatar, { borderColor: roleColors[user?.role || 'agent'] }]}>
-            <Text style={[styles.avatarText, { color: roleColors[user?.role || 'agent'] }]}>{userInitials}</Text>
-          </View>
-          <Text style={styles.overviewName}>{user?.name}</Text>
-          <Text style={styles.overviewEmail}>{user?.email}</Text>
-
-          <StatusPill  label={<>
-              {user?.role?.toUpperCase()}
-            </>} textStyle={[styles.badgeText, { color: roleColors[user?.role || 'agent'] }]} />
-        </View>
-      </View>
-    </View>
-  );
+  const renderCompanySettings = () => <CompanySettingsTab
+        bankAccountNo={bankAccountNo}
+        bankBranch={bankBranch}
+        bankIfsc={bankIfsc}
+        bankName={bankName}
+        bankUpi={bankUpi}
+        canEdit={canEdit}
+        challanPrefix={challanPrefix}
+        companyLoading={companyLoading}
+        companySubTab={companySubTab}
+        defaultGstRate={defaultGstRate}
+        defaultTerms={defaultTerms}
+        firmAddress={firmAddress}
+        firmEmail={firmEmail}
+        firmGstin={firmGstin}
+        firmName={firmName}
+        firmPhone={firmPhone}
+        geminiApiKey={geminiApiKey}
+        gmpCertificateNo={gmpCertificateNo}
+        gmpValidTill={gmpValidTill}
+        handleIfscChange={handleIfscChange}
+        handleRevertCompanyConfig={handleRevertCompanyConfig}
+        handleSaveCompanyConfig={handleSaveCompanyConfig}
+        handleSaveServerUrl={handleSaveServerUrl}
+        invoicePrefix={invoicePrefix}
+        isDesktop={isDesktop}
+        licenseValidTill={licenseValidTill}
+        loadingIfsc={loadingIfsc}
+        manufacturingLicenseNo={manufacturingLicenseNo}
+        paymentGatewayEnabled={paymentGatewayEnabled}
+        qrImageBase64={qrImageBase64}
+        qrImageUrl={qrImageUrl}
+        qrUploading={qrUploading}
+        quotationPrefix={quotationPrefix}
+        razorpayKeyId={razorpayKeyId}
+        razorpayKeySecret={razorpayKeySecret}
+        razorpayWebhookSecret={razorpayWebhookSecret}
+        roleColors={roleColors}
+        serverUrl={serverUrl}
+        setBankAccountNo={setBankAccountNo}
+        setBankBranch={setBankBranch}
+        setBankName={setBankName}
+        setBankUpi={setBankUpi}
+        setChallanPrefix={setChallanPrefix}
+        setCompanySubTab={setCompanySubTab}
+        setDefaultGstRate={setDefaultGstRate}
+        setDefaultTerms={setDefaultTerms}
+        setFirmAddress={setFirmAddress}
+        setFirmEmail={setFirmEmail}
+        setFirmGstin={setFirmGstin}
+        setFirmName={setFirmName}
+        setFirmPhone={setFirmPhone}
+        setGeminiApiKey={setGeminiApiKey}
+        setGmpCertificateNo={setGmpCertificateNo}
+        setGmpValidTill={setGmpValidTill}
+        setInvoicePrefix={setInvoicePrefix}
+        setLicenseValidTill={setLicenseValidTill}
+        setManufacturingLicenseNo={setManufacturingLicenseNo}
+        setPaymentGatewayEnabled={setPaymentGatewayEnabled}
+        setQrImageBase64={setQrImageBase64}
+        setQrImageUrl={setQrImageUrl}
+        setQrUploading={setQrUploading}
+        setQuotationPrefix={setQuotationPrefix}
+        setRazorpayKeyId={setRazorpayKeyId}
+        setRazorpayKeySecret={setRazorpayKeySecret}
+        setRazorpayWebhookSecret={setRazorpayWebhookSecret}
+        setServerUrl={setServerUrl}
+        showToast={showToast}
+        socialAccounts={socialAccounts}
+        toggleAccountConnection={toggleAccountConnection}
+        user={user}
+        userInitials={userInitials}
+      />;
 
   const renderManufacturingUnits = () => (
     <View style={styles.formContainer}>
-      <View style={[styles.card, { padding: 16 }]}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={[styles.card, { padding: Spacing.md }]}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
             <Ionicons name="business-outline" size={20} color={colors.primary} />
-            <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>Manufacturing Facilities & Units</Text>
+            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>Manufacturing Facilities & Units</Text>
           </View>
           {canEdit && (
             <WorkspaceButton label="Define Unit" icon="add-circle-outline" onPress={() => setUnitModalVisible(true)} style={{ marginTop: 0, width: 'auto' }} />
@@ -1702,25 +781,25 @@ export default function ProfileScreen() {
             {manufacturingUnits.map((unit: any) => (
               <View key={unit._id} style={{ backgroundColor: colors.bg.primary, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftColor: colors.primary, borderLeftWidth: 4 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={{ ...Typography.body, fontWeight: '800', color: colors.text.primary }}>{unit.name}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+                    <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{unit.name}</Text>
                     {unit.code ? (
-                      <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.primary }}>{unit.code}</Text>
+                      <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs }}>
+                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{unit.code}</Text>
                       </View>
                     ) : null}
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.sm }}>
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.success }}>Operational</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+                    <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm }}>
+                      <Text style={{ ...Typography.eyebrow, color: colors.success }}>Operational</Text>
                     </View>
                     {canEdit && (
                       <TouchableOpacity
-                        style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radius.sm, backgroundColor: colors.primary + '15', flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                        style={{ paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, backgroundColor: colors.primary + '15', flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
                         onPress={() => handleOpenEditUnit(unit)}
                       >
                         <Ionicons name="pencil" size={12} color={colors.primary} />
-                        <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Edit Unit</Text>
+                        <Text style={{ ...Typography.caption, color: colors.primary }}>Edit Unit</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -1728,15 +807,15 @@ export default function ProfileScreen() {
 
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6 }}>
                   <View style={{ flex: 1, minWidth: 120 }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted }}>Location</Text>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Location</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: 2 }}>
                       {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                     </Text>
                   </View>
                   {unit.contactPerson ? (
                     <View style={{ flex: 1, minWidth: 120 }}>
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted }}>Contact</Text>
-                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
+                      <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Contact</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: 2 }}>
                          {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                       </Text>
                     </View>
@@ -1748,10 +827,10 @@ export default function ProfileScreen() {
         ) : (
           <View style={{ padding: 24, alignItems: 'center' }}>
             <Ionicons name="business-outline" size={40} color={colors.text.muted} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, marginTop: 8 }}>No Manufacturing Units Configured</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginTop: Spacing.sm }}>No Manufacturing Units Configured</Text>
             {canEdit && (
               <TouchableOpacity
-                style={[styles.btnPrimary, { width: 'auto', paddingHorizontal: 16, marginTop: 12 }]}
+                style={[styles.btnPrimary, { width: 'auto', paddingHorizontal: Spacing.md, marginTop: 12 }]}
                 onPress={() => setUnitModalVisible(true)}
               >
                 <Text style={styles.btnText}>+ Define First Unit</Text>
@@ -1798,350 +877,163 @@ export default function ProfileScreen() {
 
       {/* Modal: Define Manufacturing Unit */}
       {canEdit && (
-        <Modal visible={unitModalVisible} transparent animationType="fade" onRequestClose={() => setUnitModalVisible(false)}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 16 }}>
-            <View style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, width: '100%', maxWidth: 500, padding: 20, borderWidth: 1, borderColor: colors.border }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>
-                  {editingUnitId ? 'Edit Manufacturing Unit' : 'Define New Manufacturing Unit'}
-                </Text>
-                <TouchableOpacity onPress={() => setUnitModalVisible(false)}>
-                  <Ionicons name="close" size={22} color={colors.text.primary} />
-                </TouchableOpacity>
-              </View>
-
-              {unitError ? (
-                <View style={{ backgroundColor: colors.danger + '15', padding: 10, borderRadius: Radius.sm, marginBottom: 12 }}>
-                  <Text style={{ ...Typography.caption, color: colors.danger, fontWeight: '700' }}>{unitError}</Text>
-                </View>
-              ) : null}
-
-              <ScrollView style={{ maxHeight: 400 }}>
-                <FormField label="Unit Name" required>
-                  <TextInput placeholder="e.g. Varanasi Main Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
-                </FormField>
-
-                <FormField label="Unit Code / Abbreviation" required>
-                  <TextInput placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
-                </FormField>
-
-                <FormField label="Address Line 1">
-                  <TextInput placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
-                </FormField>
-
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <FormField label="City">
-                      <TextInput placeholder="City" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
-                    </FormField>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <FormField label="State">
-                      <TextInput placeholder="State" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
-                    </FormField>
-                  </View>
-                </View>
-
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <FormField label="Pincode">
-                      <TextInput placeholder="Pincode" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
-                    </FormField>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <FormField label="Phone">
-                      <TextInput placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
-                    </FormField>
-                  </View>
-                </View>
-
-                <FormField label="Contact Person">
-                  <TextInput placeholder="Contact Person Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
-                </FormField>
-              </ScrollView>
-
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
-                <TouchableOpacity style={[styles.btnPrimary, { flex: 1, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]} onPress={() => setUnitModalVisible(false)}>
-                  <Text style={[styles.btnText, { color: colors.text.primary }]}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.btnPrimary, { flex: 1 }]} onPress={handleSaveUnit} disabled={savingUnit}>
-                  {savingUnit ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.btnText}>Save Unit</Text>}
-                </TouchableOpacity>
-              </View>
-            </View>
+        <AppModal
+          visible={unitModalVisible}
+          onClose={() => setUnitModalVisible(false)}
+          title={editingUnitId ? 'Edit Manufacturing Unit' : 'Define New Manufacturing Unit'}
+          size="md"
+          keyboardAvoiding
+          bodyStyle={{ padding: Spacing.lg }}
+          footer={[
+            { label: 'Cancel', variant: 'secondary', onPress: () => setUnitModalVisible(false), disabled: savingUnit },
+            { label: 'Save unit', primary: true, onPress: handleSaveUnit, loading: savingUnit, disabled: savingUnit },
+          ]}
+        >
+        {unitError ? (
+          <View style={{ backgroundColor: colors.danger + '15', padding: 10, borderRadius: Radius.sm, marginBottom: 12 }}>
+          <Text style={{ ...Typography.caption, color: colors.danger, fontWeight: '600' }}>{unitError}</Text>
           </View>
-        </Modal>
+        ) : null}
+
+        <FormField label="Unit Name" required>
+          <TextInput placeholder="e.g. Varanasi Main Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
+        </FormField>
+
+        <FormField label="Unit Code / Abbreviation" required>
+          <TextInput placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
+        </FormField>
+
+        <FormField label="Address Line 1">
+          <TextInput placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
+        </FormField>
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <FormField label="City">
+              <TextInput placeholder="City" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
+            </FormField>
+          </View>
+          <View style={{ flex: 1 }}>
+            <FormField label="State">
+              <TextInput placeholder="State" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
+            </FormField>
+          </View>
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <FormField label="Pincode">
+              <TextInput placeholder="Pincode" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
+            </FormField>
+          </View>
+          <View style={{ flex: 1 }}>
+            <FormField label="Phone">
+              <TextInput placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
+            </FormField>
+          </View>
+        </View>
+
+        <FormField label="Contact Person">
+          <TextInput placeholder="Contact Person Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
+        </FormField>
+        </AppModal>
       )}
 
       {/* MFA Setup Modal */}
-      <Modal visible={mfaSetupModalVisible} animationType="slide" transparent onRequestClose={() => setMfaSetupModalVisible(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { maxWidth: 450 }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Set Up Two-Factor Authentication</Text>
-              <TouchableOpacity onPress={() => setMfaSetupModalVisible(false)} style={styles.closeBtn}>
-                <Ionicons name="close" size={20} color={colors.text.secondary} />
-              </TouchableOpacity>
-            </View>
-            
-            <View style={{ padding: Spacing.xl }}>
-              <View style={{ alignItems: 'center', marginBottom: 20 }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.primary, textAlign: 'center', marginBottom: 16 }}>
-                  1. Download Google Authenticator or Authy.{'\n'}
-                  2. Scan the QR code below.
-                </Text>
-                {mfaQrCode ? (
-                  <View style={{ padding: 10, backgroundColor: '#fff', borderRadius: 8, borderWidth: 1, borderColor: colors.border, marginBottom: 16 }}>
-                    <img src={mfaQrCode} style={{ width: 180, height: 180 }} alt="QR Code" />
-                  </View>
-                ) : (
-                  <View style={{ width: 180, height: 180, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', borderRadius: 8, marginBottom: 16 }}>
-                    <ActivityIndicator color={colors.primary} />
-                  </View>
-                )}
-                
-                <Text style={{ ...Typography.caption, color: colors.text.muted }}>Can't scan? Use this secret key:</Text>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, marginTop: 4 }}>
-                  {mfaSecret}
-                </Text>
+      <AppModal
+        visible={mfaSetupModalVisible}
+        onClose={() => setMfaSetupModalVisible(false)}
+        title="Set Up Two-Factor Authentication"
+        size="sm"
+        bodyStyle={{ padding: Spacing.xl }}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setMfaSetupModalVisible(false) },
+          { label: 'Verify & enable', primary: true, onPress: handleVerifyMfa, loading: mfaLoading, disabled: mfaLoading || mfaCode.length !== 6 },
+        ]}
+      >
+          <View style={{ alignItems: 'center', marginBottom: 20 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.md }}>
+              1. Download Google Authenticator or Authy.{'\n'}
+              2. Scan the QR code below.
+            </Text>
+            {mfaQrCode ? (
+              <View style={{ padding: 10, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
+                <img src={mfaQrCode} style={{ width: 180, height: 180 }} alt="QR Code" />
               </View>
-
-              <View style={styles.divider} />
-
-              <View style={{ marginTop: 20 }}>
-                <FormField label="3. Enter 6-Digit Code">
-                  <TextInput
-                    style={{ ...Typography.h2, fontWeight: '700', textAlign: 'center' }}                  placeholder="000000"
-                    placeholderTextColor={colors.text.muted}
-                    value={mfaCode}
-                    onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
-                    keyboardType="number-pad"
-                    maxLength={6}
-                  />
-                </FormField>
+            ) : (
+              <View style={{ width: 180, height: 180, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.sm, marginBottom: Spacing.md }}>
+                <ActivityIndicator color={colors.primary} />
               </View>
+            )}
 
-              <TouchableOpacity
-                style={[styles.btnPrimary, { marginTop: 20 }, mfaCode.length !== 6 && { opacity: 0.5 }]}
-                onPress={handleVerifyMfa}
-                disabled={mfaLoading || mfaCode.length !== 6}
-              >
-                {mfaLoading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Verify & Enable</Text>}
-              </TouchableOpacity>
-            </View>
+            <Text style={{ ...Typography.caption, color: colors.text.muted }}>Can't scan? Use this secret key:</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>
+              {mfaSecret}
+            </Text>
           </View>
-        </View>
-      </Modal>
+
+          <View style={styles.divider} />
+
+          <View style={{ marginTop: 20 }}>
+            <FormField label="3. Enter 6-Digit Code">
+              <TextInput
+                style={{ ...Typography.h2, fontWeight: '600', textAlign: 'center' }}                  placeholder="000000"
+                placeholderTextColor={colors.text.muted}
+                value={mfaCode}
+                onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
+                keyboardType="number-pad"
+                maxLength={6}
+              />
+            </FormField>
+          </View>
+
+      </AppModal>
 
       {/* MFA Disable Modal */}
-      <Modal visible={mfaDisableModalVisible} animationType="fade" transparent onRequestClose={() => setMfaDisableModalVisible(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { maxWidth: 400 }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Disable Two-Factor Auth</Text>
-              <TouchableOpacity onPress={() => setMfaDisableModalVisible(false)} style={styles.closeBtn}>
-                <Ionicons name="close" size={20} color={colors.text.secondary} />
-              </TouchableOpacity>
+      <AppModal
+        visible={mfaDisableModalVisible}
+        onClose={() => setMfaDisableModalVisible(false)}
+        title="Disable Two-Factor Auth"
+        size="sm"
+        bodyStyle={{ padding: Spacing.lg }}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setMfaDisableModalVisible(false) },
+          { label: 'Disable 2FA', variant: 'danger', onPress: handleDisableMfa, loading: mfaLoading, disabled: mfaLoading || !mfaPassword || mfaCode.length !== 6 },
+        ]}
+      >
+          <View style={{ backgroundColor: colors.warning + '15', padding: 12, borderRadius: Radius.sm, marginBottom: 20 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>
+              Disabling 2FA makes your account less secure.
+            </Text>
+          </View>
+
+          <View style={{ gap: Spacing.md }}>
+            <View>
+              <FormField label="Current Password">
+                <TextInput
+                  placeholder="Enter password"
+                  secureTextEntry
+                  value={mfaPassword}
+                  onChangeText={setMfaPassword}
+                />
+              </FormField>
             </View>
-            
-            <View style={{ padding: Spacing.xl }}>
-              <View style={{ backgroundColor: colors.warning + '15', padding: 12, borderRadius: Radius.sm, marginBottom: 20 }}>
-                <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>
-                  Disabling 2FA makes your account less secure.
-                </Text>
-              </View>
 
-              <View style={{ gap: 16 }}>
-                <View>
-                  <FormField label="Current Password">
-                    <TextInput
-                      placeholder="Enter password"
-                      secureTextEntry
-                      value={mfaPassword}
-                      onChangeText={setMfaPassword}
-                    />
-                  </FormField>
-                </View>
-
-                <View>
-                  <FormField label="Authenticator Code">
-                    <TextInput
-                      style={{ ...Typography.h3, fontWeight: '700' }}                    placeholder="000000"
-                      keyboardType="number-pad"
-                      maxLength={6}
-                      value={mfaCode}
-                      onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
-                    />
-                  </FormField>
-                </View>
-              </View>
-
-              <View style={{ flexDirection: 'row', gap: 12, marginTop: 24 }}>
-                <TouchableOpacity style={[styles.btnSecondary, { flex: 1 }]} onPress={() => setMfaDisableModalVisible(false)}>
-                  <Text style={styles.btnTextSecondary}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.btnPrimary, { flex: 1, backgroundColor: colors.danger }]}
-                  onPress={handleDisableMfa}
-                  disabled={mfaLoading || !mfaPassword || mfaCode.length !== 6}
-                >
-                  {mfaLoading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Disable 2FA</Text>}
-                </TouchableOpacity>
-              </View>
+            <View>
+              <FormField label="Authenticator Code">
+                <TextInput
+                  style={{ ...Typography.h3, fontWeight: '600' }}                    placeholder="000000"
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  value={mfaCode}
+                  onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
+                />
+              </FormField>
             </View>
           </View>
-        </View>
-      </Modal>
+
+      </AppModal>
 
     </ScrollView>
   );
 }
-
-const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg.primary,
-  },
-  scrollContent: {
-    padding: Spacing.md,
-  },
-  layoutGrid: {
-    width: '100%',
-    gap: Spacing.lg,
-  },
-  formContainer: {
-    gap: Spacing.lg,
-  },
-  sidebarContainer: {
-    gap: Spacing.lg,
-  },
-  card: {
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: Spacing.md,
-    overflow: 'hidden',
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingBottom: 4,
-    marginBottom: 14,
-  },
-  cardTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
-  cardContent: {
-    gap: 12,
-  },
-  label: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 2 },
-  input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 4 },
-  rowInputs: {
-    flexDirection: 'row',
-  },
-  btnPrimary: {
-    backgroundColor: colors.primary,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    borderRadius: Radius.md,
-    paddingVertical: 12,
-    marginTop: 8,
-  },
-  btnSecondary: {
-    backgroundColor: colors.bg.primary,
-    borderWidth: 1,
-    borderColor: colors.border,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    borderRadius: Radius.md,
-    paddingVertical: 12,
-    marginTop: 8,
-  },
-  btnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  btnTextSecondary: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
-  switchRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  toggleBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: Radius.sm,
-    backgroundColor: colors.border,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  overviewAvatarContainer: {
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    borderWidth: 3,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.02)',
-    marginBottom: 16,
-  },
-  avatarText: { ...Typography.display, fontWeight: '800' },
-  overviewName: { ...Typography.h2, fontWeight: '800', color: colors.text.primary, marginBottom: 4 },
-  overviewEmail: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: 12 },
-  badge: {
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
-  badgeText: { ...Typography.eyebrow, fontWeight: '800' },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: 16,
-  },
-  permissionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  permissionText: { ...Typography.bodySm, color: colors.text.secondary },
-  metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0,0,0,0.02)',
-  },
-  metaLabel: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '500' },
-  metaValue: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
-  },
-  modalContent: {
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
-    width: '100%',
-    padding: 0,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-  },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
-  closeBtn: {
-    padding: 4,
-  },
-});

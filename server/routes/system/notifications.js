@@ -6,6 +6,7 @@ const Customer = require('../../models/Customer');
 const Vendor = require('../../models/Vendor');
 const InventoryEntry = require('../../models/InventoryEntry');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 // GET /api/notifications — Retrieve notifications for current user
 router.get('/', async (req, res) => {
@@ -23,7 +24,7 @@ router.get('/', async (req, res) => {
       isRead: n.userId ? Boolean(n.isRead) : (n.readBy || []).some(id => String(id) === String(userId)),
     })));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -43,7 +44,7 @@ router.patch('/:id/read', async (req, res) => {
     }
     res.json(notification);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -55,7 +56,7 @@ router.post('/read-all', async (req, res) => {
     if (userId) await Notification.updateMany({ userId: null, readBy: { $ne: userId } }, { $addToSet: { readBy: userId } });
     res.json({ success: true, message: 'All notifications marked as read for this user' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -145,7 +146,7 @@ router.get('/alerts/check', authorize('report:view'), async (req, res) => {
       alerts: alertsCreated
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -95,6 +95,7 @@ async function applyNoteBalance(note, direction, session) {
 const router = express.Router();
 
 const { reconcileCreditNotes } = require('../../services/creditNoteReconciliation');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 
 
@@ -126,7 +127,7 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
       return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
     }
     res.json(await query.lean());
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // GET /api/credit-notes/reconciliation — read-only integrity check for finalized/cancelled notes.
@@ -173,7 +174,7 @@ router.get('/:id', authorize('invoice:view'), async (req, res) => {
     const note = await CreditNote.findById(req.params.id).lean();
     if (!note) return res.status(404).json({ error: 'Note not found' });
     res.json(note);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/', authorize('invoice:create'), validate(schemas.creditNoteSchema), idempotency, async (req, res) => {

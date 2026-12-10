@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/format';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
@@ -78,7 +79,7 @@ export default function StockMovementsArchive() {
 
   const columns = useMemo<Column<StockMovement>[]>(() => [
     { key: 'docNo', title: 'Document', width: 150, render: (r) => <Text style={styles.strong}>{r.docNo}</Text> },
-    { key: 'date', title: 'Date', width: 120, hideOnMobile: true, render: (r) => <Text style={styles.text}>{new Date(r.date).toLocaleDateString('en-IN')}</Text> },
+    { key: 'date', title: 'Date', width: 120, hideOnMobile: true, render: (r) => <Text style={styles.text}>{formatDate(r.date)}</Text> },
     { key: 'type', title: 'Legacy type', width: 170, render: (r) => <Text style={styles.text}>{typeLabel(r.type)}</Text> },
     { key: 'partyName', title: 'Party / reference', flex: 1, render: (r) => <Text style={styles.text} numberOfLines={1}>{r.partyName || r.sourceDocType || '—'}</Text> },
     { key: 'warehouseName', title: 'Warehouse', width: 170, hideOnMobile: true },
@@ -134,16 +135,16 @@ export default function StockMovementsArchive() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, flexWrap: 'wrap' },
-  searchBox: { flex: 1, minWidth: 260, maxWidth: 620, minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, paddingHorizontal: 12, backgroundColor: colors.bg.card },
+  searchBox: { flex: 1, minWidth: 260, maxWidth: 620, minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, paddingHorizontal: 12, backgroundColor: colors.bg.card },
   // borderWidth:0 + transparent bg opts this out of AppTextInput's own border/fill,
   // which would otherwise draw a second border inside the bordered `searchBox` wrapper.
   input: { ...Typography.bodySm, flex: 1, minHeight: 40, color: colors.text.primary, borderWidth: 0, backgroundColor: 'transparent' },
   notice: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
-  noticeText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '700' },
+  noticeText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   tableWrap: { flex: 1, marginHorizontal: Spacing.md, marginBottom: Spacing.md },
   errorWrap: { paddingHorizontal: Spacing.lg },
   text: { ...Typography.bodySm, color: colors.text.secondary },
-  strong: { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary },
-  status: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-  statusText: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary, textTransform: 'capitalize' },
+  strong: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  status: { alignSelf: 'flex-start', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
+  statusText: { ...Typography.eyebrow, color: colors.text.secondary, textTransform: 'capitalize' },
 });

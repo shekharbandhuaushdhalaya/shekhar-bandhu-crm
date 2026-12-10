@@ -1,3 +1,4 @@
+import { formatMoneyAuto, formatNumber } from '../utils/format';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -7,7 +8,7 @@ import { View, ScrollView, StyleSheet, RefreshControl, Platform, FlatList } from
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { api } from '../utils/api';
-import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone } from '../constants/theme';
+import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { ListToolbar } from '../components/ListToolbar';
@@ -21,7 +22,6 @@ type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commis
 
 const request = <T = any,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
 
-const formatMoney = (value: unknown) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 
 export default function SalesWorkspace() {
   const { showToast } = useToast();
@@ -328,14 +328,14 @@ export default function SalesWorkspace() {
             <Text style={styles.customerName}>{order.name || order.customerName || 'Customer'}</Text>
             <Text style={styles.rowSub}>{order.items?.length || 0} items • {order.sourcePersonName || order.mrName || order.sourceType || 'Direct'}</Text>
           </View>
-          <Text style={styles.orderAmount}>{formatMoney(order.totalAmount)}</Text>
+          <Text style={styles.orderAmount}>{formatMoneyAuto(order.totalAmount)}</Text>
         </View>
         <View style={styles.fulfillmentTrack}><View style={[styles.fulfillmentFill, { width: `${ordered ? Math.min(100, (fulfilled / ordered) * 100) : 0}%` }]} /></View>
         <View style={styles.orderFooter}>
           <Text style={styles.fulfillmentText}>Fulfilled {fulfilled} of {ordered}</Text>
           <View style={styles.rowActions}>
             {pendingApproval ? <TouchableOpacity style={styles.secondaryButton} onPress={() => approve(order._id)}><Text style={styles.secondaryButtonText}>Approve</Text></TouchableOpacity> : null}
-            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <TouchableOpacity style={styles.primarySmallButton} onPress={() => prepareRemainingChallan(order)}><Ionicons name="document-text-outline" size={14} color="#fff" /><Text style={styles.primarySmallButtonText}>Prepare Challan</Text></TouchableOpacity> : null}
+            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <TouchableOpacity style={styles.primarySmallButton} onPress={() => prepareRemainingChallan(order)}><Ionicons name="document-text-outline" size={14} color={colors.onPrimary} /><Text style={styles.primarySmallButtonText}>Prepare Challan</Text></TouchableOpacity> : null}
           </View>
         </View>
       </View>
@@ -386,7 +386,7 @@ export default function SalesWorkspace() {
     ? Object.entries(searchResults).flatMap(([type, rows]: any) => (rows || []).map((x: any) => ({ type, ...x })))
     : [];
 
-  const webSelectStyle = { ...Typography.bodySm, minHeight: 42, padding: '0 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, outline: 'none' } as any;
+  const webSelectStyle = { ...Typography.bodySm, minHeight: 42, padding: '0 12px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, outline: 'none' } as any;
 
   return (
     <View style={styles.screen}>
@@ -455,7 +455,7 @@ export default function SalesWorkspace() {
               <TextInput style={styles.input} placeholder="Quantity" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qsQty} onChangeText={setQsQty} />
               <TextInput style={styles.input} placeholder="Batch (optional — blank uses FEFO)" placeholderTextColor={colors.text.muted} value={qsBatch} onChangeText={setQsBatch} />
               <TouchableOpacity style={styles.primaryButton} onPress={createQuickSale} activeOpacity={0.8}>
-                <Ionicons name="document-text-outline" size={16} color="#fff" />
+                <Ionicons name="document-text-outline" size={16} color={colors.onPrimary} />
                 <Text style={styles.primaryButtonText}>Prepare sale</Text>
               </TouchableOpacity>
             </View>
@@ -520,9 +520,9 @@ export default function SalesWorkspace() {
         {tab === 'dashboard' ? (
           <>
             <View style={styles.metricsGrid}>
-              <MetricTile label="Sales" value={formatMoney(k.sales)} icon="trending-up-outline" tone="success" helper="Confirmed sales value" />
-              <MetricTile label="Orders" value={Number(k.orders || 0).toLocaleString('en-IN')} icon="cart-outline" helper="Open and recent orders" />
-              <MetricTile label="Collections" value={formatMoney(k.collections)} icon="wallet-outline" tone="info" helper="Receipts captured" />
+              <MetricTile label="Sales" value={formatMoneyAuto(k.sales)} icon="trending-up-outline" tone="success" helper="Confirmed sales value" />
+              <MetricTile label="Orders" value={formatNumber(Number(k.orders || 0))} icon="cart-outline" helper="Open and recent orders" />
+              <MetricTile label="Collections" value={formatMoneyAuto(k.collections)} icon="wallet-outline" tone="info" helper="Receipts captured" />
               <MetricTile label="Needs approval" value={String(k.pendingApprovals || 0)} icon="shield-checkmark-outline" tone={Number(k.pendingApprovals || 0) ? 'warning' : 'success'} helper="Orders awaiting review" />
             </View>
 
@@ -534,14 +534,14 @@ export default function SalesWorkspace() {
                       <View style={styles.dot} />
                       <Text style={styles.rowMain}>{name}</Text>
                     </View>
-                    <Text style={styles.money}>{formatMoney(val)}</Text>
+                    <Text style={styles.money}>{formatMoneyAuto(val)}</Text>
                   </View>
                 )) : <EmptyState icon="git-branch-outline" title="No attribution data yet" message="Attributed sales will appear here as orders are created." />}
               </Panel>
 
               <Panel title="Fulfillment health" subtitle="The Challan remains the physical stock movement document." style={styles.columnPanel}>
-                <View style={styles.healthRow}><Text style={styles.healthLabel}>Invoices</Text><Text style={styles.healthValue}>{Number(k.invoices || 0).toLocaleString('en-IN')}</Text></View>
-                <View style={styles.healthRow}><Text style={styles.healthLabel}>Partially fulfilled</Text><Text style={styles.healthValue}>{Number(k.partiallyFulfilled || 0).toLocaleString('en-IN')}</Text></View>
+                <View style={styles.healthRow}><Text style={styles.healthLabel}>Invoices</Text><Text style={styles.healthValue}>{formatNumber(Number(k.invoices || 0))}</Text></View>
+                <View style={styles.healthRow}><Text style={styles.healthLabel}>Partially fulfilled</Text><Text style={styles.healthValue}>{formatNumber(Number(k.partiallyFulfilled || 0))}</Text></View>
                 <View style={styles.ruleBox}>
                   <Ionicons name="cube-outline" size={18} color={colors.primary} />
                   <Text style={styles.ruleText}>Orders capture intent. Finalized Sale Challans move stock. One order can be fulfilled through multiple Challans.</Text>
@@ -572,7 +572,7 @@ export default function SalesWorkspace() {
                       <Text style={styles.customerName}>{ch.partyName || 'Internal transfer'}</Text>
                       <Text style={styles.rowSub}>{ch.items?.length || 0} items • {ch.warehouseName || 'Source warehouse'}{ch.destinationWarehouseName ? ` → ${ch.destinationWarehouseName}` : ''}</Text>
                     </View>
-                    <Text style={styles.orderAmount}>{formatMoney(ch.nettTotal || ch.amount)}</Text>
+                    <Text style={styles.orderAmount}>{formatMoneyAuto(ch.nettTotal || ch.amount)}</Text>
                   </View>
                   <View style={styles.orderFooter}>
                     <Text style={styles.fulfillmentText}>{ch.invoiceNo ? `Invoice ${ch.invoiceNo}` : posted && sale ? 'Ready for invoice' : posted ? 'Inventory posted' : 'No stock moved yet'}</Text>
@@ -610,7 +610,7 @@ export default function SalesWorkspace() {
                 <TextInput style={styles.input} placeholder="Free qty" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeFree} onChangeText={setSchemeFree} />
                 <TextInput style={styles.input} placeholder="Discount %" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeDiscount} onChangeText={setSchemeDiscount} />
               </View>
-              <TouchableOpacity style={styles.primaryButton} onPress={createScheme}><Ionicons name="save-outline" size={16} color="#fff" /><Text style={styles.primaryButtonText}>Save scheme</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.primaryButton} onPress={createScheme}><Ionicons name="save-outline" size={16} color={colors.onPrimary} /><Text style={styles.primaryButtonText}>Save scheme</Text></TouchableOpacity>
             </Panel>
             <Panel title="Active schemes" subtitle="Current promotional rules." style={styles.columnPanel}>
               {!schemes.length ? <EmptyState icon="pricetags-outline" title="No schemes configured" /> : schemes.map((scheme) => (
@@ -634,7 +634,7 @@ export default function SalesWorkspace() {
                   <View style={styles.orderTitleRow}><Text style={styles.rowMain}>{r.returnNo}</Text><StatusPill label={r.status || 'draft'} status={r.status || 'draft'} /></View>
                   <Text style={styles.rowSub}>{r.customerName} • {r.resolution} • {r.items?.length || 0} items</Text>
                 </View>
-                <Text style={styles.money}>{formatMoney(r.totalAmount)}</Text>
+                <Text style={styles.money}>{formatMoneyAuto(r.totalAmount)}</Text>
               </View>
             ))}
             {loadingMore ? <WorkspaceLoading title="Loading more returns…" /> : null}
@@ -647,12 +647,12 @@ export default function SalesWorkspace() {
               <View style={styles.dataRow} key={row.orderId}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowMain}>{row.personName || 'Unassigned'}</Text>
-                  <Text style={styles.rowSub}>{row.orderNo} • {formatMoney(row.netSales)} × {row.rate}%</Text>
+                  <Text style={styles.rowSub}>{row.orderNo} • {formatMoneyAuto(row.netSales)} × {row.rate}%</Text>
                 </View>
-                <Text style={styles.money}>{formatMoney(row.commission)}</Text>
+                <Text style={styles.money}>{formatMoneyAuto(row.commission)}</Text>
               </View>
             ))}
-            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total commission</Text><Text style={styles.totalValue}>{formatMoney(commissions?.total)}</Text></View>
+            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total commission</Text><Text style={styles.totalValue}>{formatMoneyAuto(commissions?.total)}</Text></View>
           </Panel>
         ) : null}
       </WorkspaceTransition></ScrollView>
@@ -668,51 +668,51 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchWrap: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
   searchBar: { minHeight: 44, maxWidth: 760, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingLeft: 13, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 9, ...Shadows.card },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, minHeight: 42, color: colors.text.primary },
-  iconButton: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
-  searchButton: { minHeight: 34, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: colors.primaryLight },
-  searchButtonText: { ...Typography.caption, color: colors.primary, fontWeight: '800' },
-  searchResults: { gap: 8, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
+  iconButton: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm },
+  searchButton: { minHeight: 34, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, backgroundColor: colors.primaryLight },
+  searchButtonText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
+  searchResults: { gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
   searchChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 11, paddingVertical: 9, width: 170 },
-  searchChipType: { ...Typography.eyebrow, fontWeight: '800', color: colors.primary },
-  searchChipText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginTop: 2 },
-  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: 48, gap: Spacing.md, maxWidth: 1440, width: '100%', alignSelf: 'center' },
+  searchChipType: { ...Typography.eyebrow, color: colors.primary },
+  searchChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 },
+  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: 48, gap: Spacing.md, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
   orderListHeader: { paddingBottom: Spacing.sm },
-  panelListTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  panelListTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   panelListSubtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 3 },
   metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 420, minWidth: 290 },
   dataRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  rowLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
-  rowMain: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  rowLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
+  dot: { width: 7, height: 7, borderRadius: Radius.xs, backgroundColor: colors.primary },
+  rowMain: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   rowSub: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
   customerName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginTop: 3 },
-  money: { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary },
+  money: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   healthRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   healthLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  healthValue: { ...Typography.body, fontWeight: '800', color: colors.text.primary },
+  healthValue: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   ruleBox: { marginTop: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 11, borderRadius: Radius.md, backgroundColor: colors.primaryLight },
   ruleText: { ...Typography.caption, flex: 1, color: colors.text.secondary },
   orderCard: { paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
   orderTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' },
-  orderAmount: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
-  fulfillmentTrack: { height: 5, borderRadius: 999, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: 12 },
-  fulfillmentFill: { height: '100%', backgroundColor: colors.success, borderRadius: 999 },
+  orderAmount: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  fulfillmentTrack: { height: 5, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: 12 },
+  fulfillmentFill: { height: '100%', backgroundColor: colors.success, borderRadius: Radius.pill },
   orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginTop: 9, flexWrap: 'wrap' },
-  fulfillmentText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
+  fulfillmentText: { ...Typography.eyebrow, color: colors.text.muted },
   rowActions: { flexDirection: 'row', gap: 7, flexWrap: 'wrap' },
-  primarySmallButton: { minHeight: 32, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  primarySmallButtonText: { ...Typography.eyebrow, color: '#fff', fontWeight: '800' },
-  secondaryButton: { minHeight: 32, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  secondaryButtonText: { ...Typography.eyebrow, color: colors.primary, fontWeight: '800' },
+  primarySmallButton: { minHeight: 32, paddingHorizontal: 10, borderRadius: Radius.sm, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  primarySmallButtonText: { ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' },
+  secondaryButton: { minHeight: 32, paddingHorizontal: 10, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  secondaryButtonText: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600' },
   primaryButton: { minHeight: 42, paddingHorizontal: 15, borderRadius: Radius.md, backgroundColor: colors.primary, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
-  primaryButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '800' },
+  primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   formRow: { flexDirection: 'row', gap: 9, flexWrap: 'wrap', marginBottom: 9, alignItems: 'center' },
   input: { ...Typography.bodySm, minWidth: 145, flexGrow: 1, flexShrink: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 11, color: colors.text.primary, backgroundColor: colors.bg.card },
   inputWide: { ...Typography.bodySm, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 11, color: colors.text.primary, backgroundColor: colors.bg.card, marginBottom: 9 },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 14, marginTop: 6, borderTopWidth: 1, borderTopColor: colors.border },
-  totalLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary },
-  totalValue: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
+  totalLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  totalValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
 });

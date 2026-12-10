@@ -5,6 +5,7 @@ const { escapeRegex } = require('../../utils/escapeRegex');
 const { createSalesOrder } = require('../../services/salesOrderService');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -26,7 +27,7 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
     const templates = await RecurringInvoice.find(filter).sort({ nextRunDate: 1 }).lean();
     res.json(templates);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -135,7 +136,7 @@ router.patch('/:id/status', authorize('invoice:edit'), idempotency, async (req, 
     await template.save();
     res.json(template);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -6,6 +6,7 @@ const config = require('../../src/config');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { runWithTenant } = require('../../utils/tenantContext');
+const { sendInternalError } = require('../../utils/sendInternalError');
 // Native global fetch will be used (Node 18+)
 
 // Helper: check if meta configuration is present
@@ -121,7 +122,7 @@ router.get('/callback', async (req, res) => {
     });
   } catch (error) {
     console.error('Meta OAuth Error:', error.message);
-    res.status(500).send(`Authentication failed: ${error.message}`);
+    res.status(500).send('Authentication failed. Please retry from the CRM and check the server log for details.');
   }
 });
 
@@ -131,7 +132,7 @@ router.get('/accounts', authorize('campaign:view'), async (req, res) => {
     const integrations = await SocialIntegration.find({ isActive: true }).select('-accessToken');
     res.json(integrations);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    sendInternalError(error, req, res);
   }
 });
 
@@ -141,7 +142,7 @@ router.delete('/accounts/:id', authorize('campaign:edit'), idempotency, async (r
     await SocialIntegration.findOneAndDelete({ _id: { $eq: req.params.id } });
     res.json({ message: 'Account disconnected successfully' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    sendInternalError(error, req, res);
   }
 });
 
@@ -238,7 +239,7 @@ router.post('/publish', authorize('campaign:publish'), idempotency, async (req, 
 
     res.json({ results, errors });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    sendInternalError(error, req, res);
   }
 });
 
