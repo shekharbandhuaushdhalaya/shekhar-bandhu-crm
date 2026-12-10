@@ -16,7 +16,6 @@
     "app/payments.tsx": 3,
     "app/products/modals/AddEditProductModal.tsx": 1,
     "app/profile.tsx": 3,
-    "app/purchase-requisitions.tsx": 4,
     "app/queries.tsx": 1,
     "app/quotations.tsx": 2
   },
@@ -42,8 +41,6 @@
   "unlabelled-icon-control": {},
   "hand-tabs": {},
   "own-status-badge": {},
-  "hand-built-add-button": {
-    "app/manufacturing/modals/QCSignoffModal.tsx": 1
-  },
+  "hand-built-add-button": {},
   "hard-coded-colour": {}
 }

@@ -6,6 +6,7 @@ import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
 import { View, Modal, ScrollView, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
@@ -138,15 +139,12 @@ export default function QCSignoffModal({
                           )}
                         </View>
                         <TextInput style={[styles.input, { flex: 1.2, marginBottom: 0 }]} placeholder="Qty (pcs)" placeholderTextColor={colors.text.muted} value={item.actualYieldQty} onChangeText={(val) => onQcYieldChange(idx, 'actualYieldQty', val)} keyboardType="numeric" />
-                        <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveQcYieldRow(idx)}>
+                        <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveQcYieldRow(idx)} accessibilityRole="button" accessibilityLabel="Remove split package">
                           <Ionicons name="remove-circle" size={20} color={colors.danger} />
                         </TouchableOpacity>
                       </View>
                     ))}
-                    <TouchableOpacity style={[styles.addIngredientRowBtn, { marginTop: Spacing.sm }]} onPress={onAddQcYieldRow}>
-                      <Ionicons name="add" size={16} color={colors.primary} />
-                      <Text style={styles.addIngredientRowBtnText}>Add Split Package</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Add Split Package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={{ marginTop: Spacing.sm, alignSelf: 'flex-start' }} />
                   </View>
                 )}
               </>
