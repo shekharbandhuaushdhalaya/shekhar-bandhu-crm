@@ -66,7 +66,7 @@ router.get('/:token', async (req, res) => {
         manufacturingLicenseNo: settings ? settings.manufacturingLicenseNo || null : null
       }
     });
-  } catch (_) {
+  } catch {
     return res.status(500).json({ error: 'Batch verification is temporarily unavailable' });
   }
 });
