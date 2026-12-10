@@ -345,3 +345,11 @@ CI success verifies code quality and security gates only. It does not waive sour
 - [ ] Pending business approval (finance owner): confirm Invoice.amount vs CreditNote.totalAmount tax/TCS basis; decide refund-return netting; approve credit-date period attribution. Until then the report is not a governed KPI.
 - [ ] Pending staging/UAT: run against a real firm's ledger and compare to the accounting system.
 - [ ] Not yet done: collections and outstanding receivables, payment allocation and unallocated credits, invoice-to-dispatch and invoice-to-collection reconciliation (the existing sales-fulfillment-reconciliation report is unreviewed in this pass).
+
+## Inventory valuation and stock integrity (2026-12-10)
+- [x] Existing: `GET /api/inventory/reconciliation` compares stored lot quantities with the append-only stock and raw-material ledgers (tenant-scoped, bounded, read-only) and flags posted challans with no ledger reference.
+- [x] Added `GET /api/inventory/reconciliation/position`: finished-goods boxes by status (saleable, awaiting release, QC-held, quarantined, recalled, expired) with the most restrictive condition winning, plus explicit cost coverage. A lot is costed only with a positive purchase rate and a recorded unit basis; uncosted stock is never valued, and valuation is reported with `currencyBasis: not_recorded` because stock lots store no currency. Negative or invalid quantities are reported as anomalies rather than netted. Covered by `server/__tests__/inventoryPosition.test.js`.
+- [ ] Not yet done: raw-material and packaging position by status, lot-level cost for manufactured stock (no cost is recorded on production lots, so they are uncosted by design), opening-stock and physical-adjustment audit-trail checks, sales/supplier-return lot-lineage checks, and query-plan/large-firm load evidence.
+- [ ] Pending business approval (finance/operations): how manufactured-lot cost is to be recorded, and a currency source for stock cost, before any inventory valuation is published as a KPI.
+- [ ] Pending staging/UAT: run both reports against a real firm and compare with a physical count.
+- [ ] Blocked: collections and receivables KPIs. Payment records carry no explicit currency, so a currency-specific collection figure cannot be published until a currency source is formally established.
