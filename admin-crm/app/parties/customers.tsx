@@ -4,7 +4,7 @@ import { PressableOpacity as TouchableOpacity } from './../../components/Pressab
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, Pressable, StyleSheet, RefreshControl, Modal, KeyboardAvoidingView, Platform, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet, RefreshControl, Platform, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../../constants/theme';
 import { api, Customer, Invoice } from '../../utils/api';
@@ -21,10 +21,10 @@ import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
+import { AppModal } from '../../components/AppModal';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { FormField } from '../../components/FormField';
-import { PageHeader } from '../../components/PageHeader';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 
@@ -195,16 +195,14 @@ function CustomerDetailModal({
     .slice(0, 20);
 
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
-      <View style={styles.modalContainer}>
-        <PageHeader 
-          title="Customer Details" 
-          breadcrumbs={[{ label: 'Customers', onPress: onClose }, { label: customer.company || customer.name || 'Details' }]}
-          backButton={onClose}
-          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
-        />
-
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Customer Details"
+      subtitle={customer.company || customer.name || undefined}
+      size="full"
+      bodyStyle={{ padding: Spacing.lg }}
+    >
           <View style={styles.profileHeader}>
             <View style={styles.profileAvatar}>
               <Text style={styles.profileAvatarText}>{(customer.company || customer.name || 'C').charAt(0)}</Text>
@@ -536,9 +534,7 @@ function CustomerDetailModal({
               </TouchableOpacity>
             )}
           </View>
-        </ScrollView>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -599,6 +595,7 @@ function AddEditCustomerModal({
   const [cashBalance, setCashBalance] = useState('');
 
   const [salesVolume, setSalesVolume] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const [loadingBillingPin, setLoadingBillingPin] = useState(false);
   const [loadingShippingPin, setLoadingShippingPin] = useState(false);
@@ -778,6 +775,7 @@ function AddEditCustomerModal({
   };
 
   const handleSave = async () => {
+    if (saving) return;
     if (customerSegment === 'doctor') { showToast('Doctor profiles are created and approved through the Medical Representative lifecycle.', 'success'); return; }
     const isCash = customerSegment === 'b2c' || customerType === 'cash';
     const primaryName = isCash ? contactPerson.trim() : company.trim();
@@ -830,6 +828,7 @@ function AddEditCustomerModal({
       salesVolume: parseInt(salesVolume) || 0,
     };
 
+    setSaving(true);
     try {
       if (customer) {
         await api.updateCustomer(customer._id, payload);
@@ -838,27 +837,27 @@ function AddEditCustomerModal({
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to save customer details', 'error');
+    } catch (err) {
+      showToast(err instanceof Error && err.message ? err.message : 'Failed to save customer details', 'error');
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
-      <View style={styles.modalContainer}>
-        <PageHeader 
-          title={customer ? 'Edit Customer' : 'Add Customer Entity'} 
-          breadcrumbs={[{ label: 'Customers', onPress: onClose }, { label: customer ? 'Edit Customer' : 'New Customer' }]}
-          backButton={onClose}
-          renderActions={() => (
-            <TouchableOpacity onPress={handleSave} accessibilityLabel="Checkmark circle" accessibilityRole="button">
-              <Ionicons name="checkmark-circle" size={26} color={colors.success} />
-            </TouchableOpacity>
-          )}
-          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
-        />
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title={customer ? 'Edit Customer' : 'Add Customer'}
+      subtitle={customer ? customer.company || customer.name || undefined : undefined}
+      size="full"
+      keyboardAvoiding
+      bodyStyle={{ padding: Spacing.lg }}
+      footer={[
+        { label: 'Cancel', onPress: onClose },
+        { label: customer ? 'Save customer' : 'Add customer', primary: true, onPress: handleSave, loading: saving },
+      ]}
+    >
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Business Segment</Text></View>
           {customer?.customerSegment === 'doctor' ? (
             <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 12 }}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
@@ -1228,10 +1227,7 @@ function AddEditCustomerModal({
               <TextInput style={styles.formInputText} placeholder="0" placeholderTextColor={colors.text.muted} value={salesVolume} onChangeText={setSalesVolume} keyboardType="numeric" />
             </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -1541,20 +1537,20 @@ function CustomerLedgerModal({
   const startBal = drCrOf(initialBalance);
 
   return (
-    <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.ledgerOverlay} onPress={onClose}>
-        <Pressable style={styles.ledgerSheet} onPress={() => { }}>
-          <PageHeader 
-            title="Customer Ledger" 
-            subtitle={customer.company || customer.name}
-            breadcrumbs={[{ label: 'Customers', onPress: onClose }, { label: 'Ledger' }]}
-            backButton={onClose}
-            actions={[
-              { key: 'receive', label: 'Receive', icon: 'card-outline', color: colors.success, onPress: () => setShowPaymentModal(true) },
-              ...(Platform.OS === 'web' ? [{ key: 'print', label: 'Print', icon: 'print-outline' as any, variant: 'secondary' as any, onPress: printLedger }] : [])
-            ]}
-            style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: Spacing.lg, paddingTop: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
-          />
+    <>
+      <AppModal
+        visible={visible}
+        onClose={onClose}
+        title="Customer Ledger"
+        subtitle={customer.company || customer.name}
+        size="xl"
+        bodyStyle={{ padding: 0 }}
+        footer={[
+          ...(Platform.OS === 'web' ? [{ label: 'Print', onPress: printLedger }] : []),
+          { label: 'Receive payment', primary: true, onPress: () => setShowPaymentModal(true) },
+        ]}
+        toolbar={(
+          <>
 
           {canAccessCash && (
             <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.lg }}>
@@ -1615,7 +1611,9 @@ function CustomerLedgerModal({
             </View>
           </View>
 
-          <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator>
+          </>
+        )}
+      >
             <ScrollView horizontal showsHorizontalScrollIndicator style={{ flex: 1 }}>
               <View style={styles.ledgerTable}>
                 <View style={styles.ledgerHeaderRow}>
@@ -1710,15 +1708,7 @@ function CustomerLedgerModal({
                 </View>
               </View>
             </ScrollView>
-          </ScrollView>
-
-          <View style={styles.ledgerFooter}>
-            <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <Text style={{ ...Typography.body, color: colors.text.secondary, fontWeight: '600' }}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </Pressable>
-      </Pressable>
+      </AppModal>
 
       <AddPaymentModal
         visible={showPaymentModal}
@@ -1731,7 +1721,7 @@ function CustomerLedgerModal({
         fixedPartyId={customer._id}
         fixedPartyName={customer.company || customer.name}
       />
-    </Modal>
+    </>
   );
 }
 
@@ -2113,7 +2103,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyTableContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
 
   // Modals
-  modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 650, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: 20, marginTop: 10 },
@@ -2159,8 +2148,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   // Ledger modal
-  ledgerOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end', alignItems: 'center' },
-  ledgerSheet: { backgroundColor: colors.bg.primary, borderTopLeftRadius: 20, borderTopRightRadius: 20, height: '80%', borderTopWidth: 1, borderColor: colors.border, width: '100%' },
   ledgerHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingTop: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   ledgerTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   ledgerTable: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg },
@@ -2168,8 +2155,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '80', paddingVertical: 10, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
-  ledgerFooter: { padding: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary },
-  closeBtn: { alignItems: 'center', padding: 12, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
 
   customSelectPanel: {
     position: 'absolute',
