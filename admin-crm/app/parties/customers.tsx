@@ -1837,19 +1837,23 @@ export default function CustomersScreen() {
       width: 150,
       hideOnMobile: true,
       render: (c) => {
-        const isCash = !c.gstin || !c.gstin.trim();
+        const gstin = (c.gstin || '').trim();
+        const isCash = c.customerType ? c.customerType === 'cash' : !gstin;
         return isCash ? (
           <View style={[styles.gstinBadge, { backgroundColor: colors.warning + '0c', borderColor: colors.warning + '20' }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
             <Text style={[styles.gstinText, { color: colors.warning }]}>Cash only</Text>
           </View>
-        ) : c.gstin ? (
+        ) : gstin ? (
           <View style={styles.gstinBadge}>
             <Ionicons name="shield-checkmark" size={10} color={colors.primary} />
-            <Text style={styles.gstinText} numberOfLines={1}>{c.gstin}</Text>
+            <Text style={styles.gstinText} numberOfLines={1}>{gstin}</Text>
           </View>
         ) : (
-          <Text style={styles.naText}>—</Text>
+          <View style={[styles.gstinBadge, { backgroundColor: colors.text.muted + '0c', borderColor: colors.text.muted + '20' }]}>
+            <Ionicons name="alert-circle-outline" size={10} color={colors.text.muted} />
+            <Text style={[styles.gstinText, { color: colors.text.muted }]}>GST · no number</Text>
+          </View>
         );
       }
     },

@@ -66,7 +66,9 @@ export function ListToolbar({
 
         {itemCount !== undefined ? (
           <Text style={styles.countText}>
-            {totalCount !== undefined ? `${itemCount} of ${totalCount} results` : `${itemCount} results`}
+            {totalCount !== undefined
+              ? `${itemCount} of ${totalCount} ${totalCount === 1 ? 'result' : 'results'}`
+              : `${itemCount} ${itemCount === 1 ? 'result' : 'results'}`}
           </Text>
         ) : null}
 
