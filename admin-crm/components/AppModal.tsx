@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import {
-  ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, View,
+  ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View,
   useWindowDimensions, type ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,6 +33,8 @@ export interface AppModalProps {
   /** Fixed strip between the header and the scrolling body: tabs, filters, step indicators. */
   toolbar?: ReactNode;
   scrollable?: boolean;
+  /** Wraps the panel so form inputs stay above the soft keyboard. */
+  keyboardAvoiding?: boolean;
   dismissOnBackdrop?: boolean;
   loading?: boolean;
   children: ReactNode;
@@ -90,9 +92,19 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   footerButtonText: { ...Typography.bodySm, fontWeight: '600' },
 });
 
+function PanelWrapper({ enabled, panelStyle, children }: { enabled: boolean; panelStyle: ViewStyle; children: ReactNode }) {
+  const panel = <View style={panelStyle} accessibilityViewIsModal={true}>{children}</View>;
+  if (!enabled) return panel;
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ width: '100%', alignItems: 'center' }}>
+      {panel}
+    </KeyboardAvoidingView>
+  );
+}
+
 export function AppModal({
   visible, onClose, title, subtitle, size = 'md', footer, bodyStyle, toolbar, scrollable = true,
-  dismissOnBackdrop = true, loading = false, children,
+  dismissOnBackdrop = true, loading = false, keyboardAvoiding = false, children,
 }: AppModalProps) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -164,7 +176,7 @@ export function AppModal({
       <View style={[styles.overlay, isNarrow && styles.mobileOverlay]}>
         <Pressable style={StyleSheet.absoluteFillObject} onPress={handleClose}
           disabled={!dismissOnBackdrop || loading} accessibilityRole="button" accessibilityLabel="Dismiss dialog" />
-        <View style={panelStyle} accessibilityViewIsModal={true}>
+        <PanelWrapper enabled={keyboardAvoiding} panelStyle={panelStyle}>
           <View style={styles.header}>
             <View style={styles.heading}>
               <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
@@ -180,7 +192,7 @@ export function AppModal({
             ? <ScrollView style={styles.body} contentContainerStyle={[styles.bodyContent, bodyStyle]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
             : <View style={[styles.body, bodyStyle]}>{children}</View>}
           {renderFooter()}
-        </View>
+        </PanelWrapper>
       </View>
     </Modal>
   );

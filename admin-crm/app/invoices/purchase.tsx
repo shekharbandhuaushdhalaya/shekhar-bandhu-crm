@@ -4,7 +4,7 @@ import { PressableOpacity as TouchableOpacity } from './../../components/Pressab
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, Linking, DeviceEventEmitter, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform, Pressable, Linking, DeviceEventEmitter, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Spacing, Radius, LightColors, Typography , Shadows} from '../../constants/theme';
@@ -17,7 +17,7 @@ import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
-import { PageHeader } from '../../components/PageHeader';
+import { AppModal } from '../../components/AppModal';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
@@ -169,318 +169,313 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
   const isPending = invoice.status === 'pending';
 
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
-      <View style={styles.modalContainer}>
-        <PageHeader 
-          title="Purchase Invoice"
-          subtitle={invoice.invoiceNo}
-          breadcrumbs={[{ label: 'Purchase Invoices', onPress: onClose }, { label: invoice.invoiceNo || 'Details' }]}
-          backButton={onClose}
-          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
-        />
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Purchase Invoice"
+      subtitle={invoice.invoiceNo}
+      size="full"
+      bodyStyle={{ padding: Spacing.lg }}
+    >
+      <View style={styles.profileHeader}>
+        <View style={styles.profileAvatar}>
+          <Ionicons name="receipt" size={36} color={colors.purple} />
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs }}>
+          <Text style={styles.profileName}>{invoice.invoiceNo}</Text>
+          <TouchableOpacity
+            style={{
+              backgroundColor: colors.success + '15',
+              paddingHorizontal: Spacing.sm,
+              paddingVertical: Spacing.xs,
+              borderRadius: Radius.sm,
+              borderWidth: 1,
+              borderColor: colors.success,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: Spacing.xs
+            }}
+            onPress={handleUploadInvoiceDoc}
+          >
+            <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
+            <Text style={{ ...Typography.eyebrow, color: colors.success, fontWeight: '600' }}>Upload Receipt</Text>
+          </TouchableOpacity>
+        </View>
+        <Text style={styles.profileSupplier}>{invoice.supplierName}</Text>
+      </View>
 
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
-          <View style={styles.profileHeader}>
-            <View style={styles.profileAvatar}>
-              <Ionicons name="receipt" size={36} color={colors.purple} />
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs }}>
-              <Text style={styles.profileName}>{invoice.invoiceNo}</Text>
-              <TouchableOpacity
-                style={{
-                  backgroundColor: colors.success + '15',
-                  paddingHorizontal: Spacing.sm,
-                  paddingVertical: Spacing.xs,
-                  borderRadius: Radius.sm,
-                  borderWidth: 1,
-                  borderColor: colors.success,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: Spacing.xs
-                }}
-                onPress={handleUploadInvoiceDoc}
-              >
-                <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
-                <Text style={{ ...Typography.eyebrow, color: colors.success, fontWeight: '600' }}>Upload Receipt</Text>
-              </TouchableOpacity>
-            </View>
-            <Text style={styles.profileSupplier}>{invoice.supplierName}</Text>
+      <View style={styles.infoGrid}>
+        <View style={styles.infoItem}>
+          <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
+            <Ionicons name="pricetag" size={16} color={colors.success} />
           </View>
+          <View>
+            <Text style={styles.infoLabel}>Billing Mode</Text>
+            <Text style={[styles.infoValue, { color: colors.success }]}>
+              INVOICE
+            </Text>
+          </View>
+        </View>
+        <View style={styles.infoItem}>
+          <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
+            <Ionicons name="cash" size={16} color={colors.warning} />
+          </View>
+          <View>
+            <Text style={styles.infoLabel}>Outstanding Balance</Text>
+            <Text style={styles.infoValue}>₹{formatNumber(invoice.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
+          </View>
+        </View>
 
-          <View style={styles.infoGrid}>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
-                <Ionicons name="pricetag" size={16} color={colors.success} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Billing Mode</Text>
-                <Text style={[styles.infoValue, { color: colors.success }]}>
-                  INVOICE
-                </Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
-                <Ionicons name="cash" size={16} color={colors.warning} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Outstanding Balance</Text>
-                <Text style={styles.infoValue}>₹{formatNumber(invoice.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
-              </View>
-            </View>
-
-            {((invoice.gstRate || 0) > 0 || invoice.mode === 'regular' || (invoice.mode as string) === 'pakka') && (
-              <>
-                <View style={styles.infoItem}>
-                  <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-                    <Ionicons name="calculator-outline" size={16} color={colors.primary} />
-                  </View>
-                  <View>
-                    <Text style={styles.infoLabel}>GST Breakdown</Text>
-                    <Text style={styles.infoValue}>
-                      Base: ₹{formatNumber(invoice.baseAmount, { minDecimals: 2, maxDecimals: 2 }) || '0.00'} | Rate: {invoice.gstRate || 0}%
-                    </Text>
-                    {invoice.igst && invoice.igst > 0 ? (
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                        IGST: ₹{formatNumber(invoice.igst, { minDecimals: 2, maxDecimals: 2 })} (Inter-state)
-                      </Text>
-                    ) : (
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                        CGST: ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })} | SGST: ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })} (Intra-state)
-                      </Text>
-                    )}
-                  </View>
-                </View>
-                <View style={styles.infoItem}>
-                  <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-                    <Ionicons name="map-outline" size={16} color={colors.info} />
-                  </View>
-                  <View>
-                    <Text style={styles.infoLabel}>State of Supply & Party GSTIN</Text>
-                    <Text style={styles.infoValue}>
-                      State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}
-                    </Text>
-                  </View>
-                </View>
-              </>
-            )}
-
-            {invoice.warehouseName ? (
-              <View style={styles.infoItem}>
-                <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-                  <Ionicons name="business" size={16} color={colors.info} />
-                </View>
-                <View>
-                  <Text style={styles.infoLabel}>Destination Warehouse</Text>
-                  <Text style={styles.infoValue}>{invoice.warehouseName}</Text>
-                </View>
-              </View>
-            ) : null}
-
-            {((invoice.freightAmount || 0) > 0 || (invoice.cartageAmount || 0) > 0) && (
-              <View style={styles.infoItem}>
-                <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-                  <Ionicons name="car-outline" size={16} color={colors.info} />
-                </View>
-                <View>
-                  <Text style={styles.infoLabel}>Bill Freight & Cartage</Text>
-                  <Text style={styles.infoValue}>
-                    {(invoice.freightAmount || 0) > 0 ? `Freight: ₹${formatNumber((invoice.freightAmount || 0), { minDecimals: 2, maxDecimals: 2 })}` : ''}
-                    {(invoice.freightAmount || 0) > 0 && (invoice.cartageAmount || 0) > 0 ? ' | ' : ''}
-                    {(invoice.cartageAmount || 0) > 0 ? `Cartage: ₹${formatNumber((invoice.cartageAmount || 0), { minDecimals: 2, maxDecimals: 2 })}` : ''}
-                  </Text>
-                </View>
-              </View>
-            )}
-
-            {(invoice.internalFreightExpense || 0) > 0 && (
-              <View style={styles.infoItem}>
-                <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
-                  <Ionicons name="bus-outline" size={16} color={colors.warning} />
-                </View>
-                <View>
-                  <Text style={styles.infoLabel}>Internal Freight Expense (Paid by Us)</Text>
-                  <Text style={styles.infoValue}>
-                    ₹{formatNumber((invoice.internalFreightExpense || 0), { minDecimals: 2, maxDecimals: 2 })}
-                  </Text>
-                </View>
-              </View>
-            )}
-
-            {(invoice.transport || invoice.vehicleNo || invoice.ewayBillNo) && (
-              <View style={styles.infoItem}>
-                <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-                  <Ionicons name="document-text-outline" size={16} color={colors.primary} />
-                </View>
-                <View>
-                  <Text style={styles.infoLabel}>Transport & E-way Bill Details</Text>
-                  <Text style={styles.infoValue}>
-                    {invoice.transport ? `Transporter: ${invoice.transport}` : ''}
-                    {invoice.transport && (invoice.vehicleNo || invoice.ewayBillNo) ? ' | ' : ''}
-                    {invoice.vehicleNo ? `Vehicle: ${invoice.vehicleNo}` : ''}
-                    {invoice.vehicleNo && invoice.ewayBillNo ? ' | ' : ''}
-                    {invoice.ewayBillNo ? `GR/E-way No: ${invoice.ewayBillNo}` : ''}
-                  </Text>
-                </View>
-              </View>
-            )}
-
+        {((invoice.gstRate || 0) > 0 || invoice.mode === 'regular' || (invoice.mode as string) === 'pakka') && (
+          <>
             <View style={styles.infoItem}>
               <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-                <Ionicons name="calendar" size={16} color={colors.primary} />
+                <Ionicons name="calculator-outline" size={16} color={colors.primary} />
               </View>
               <View>
-                <Text style={styles.infoLabel}>Invoice Date</Text>
-                <Text style={styles.infoValue}>{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</Text>
+                <Text style={styles.infoLabel}>GST Breakdown</Text>
+                <Text style={styles.infoValue}>
+                  Base: ₹{formatNumber(invoice.baseAmount, { minDecimals: 2, maxDecimals: 2 }) || '0.00'} | Rate: {invoice.gstRate || 0}%
+                </Text>
+                {invoice.igst && invoice.igst > 0 ? (
+                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                    IGST: ₹{formatNumber(invoice.igst, { minDecimals: 2, maxDecimals: 2 })} (Inter-state)
+                  </Text>
+                ) : (
+                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                    CGST: ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })} | SGST: ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })} (Intra-state)
+                  </Text>
+                )}
               </View>
             </View>
             <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: isPending ? colors.warningLight : colors.successLight }]}>
-                <Ionicons name="shield-checkmark" size={16} color={isPending ? colors.warning : colors.success} />
+              <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
+                <Ionicons name="map-outline" size={16} color={colors.info} />
               </View>
               <View>
-                <Text style={styles.infoLabel}>Payment Status</Text>
-                <Text style={[styles.infoValue, { color: isPending ? colors.warning : colors.success }]}>
-                  {invoice.status.toUpperCase()}
+                <Text style={styles.infoLabel}>State of Supply & Party GSTIN</Text>
+                <Text style={styles.infoValue}>
+                  State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}
                 </Text>
               </View>
             </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: invoice.isFinalized ? colors.successLight : colors.warningLight }]}>
-                <Ionicons name={invoice.isFinalized ? "lock-closed" : "document-text"} size={16} color={invoice.isFinalized ? colors.success : colors.warning} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Document Status</Text>
-                <Text style={[styles.infoValue, { color: invoice.isFinalized ? colors.success : colors.warning }]}>
-                  {invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}
-                </Text>
-              </View>
+          </>
+        )}
+
+        {invoice.warehouseName ? (
+          <View style={styles.infoItem}>
+            <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
+              <Ionicons name="business" size={16} color={colors.info} />
+            </View>
+            <View>
+              <Text style={styles.infoLabel}>Destination Warehouse</Text>
+              <Text style={styles.infoValue}>{invoice.warehouseName}</Text>
             </View>
           </View>
+        ) : null}
 
-          {invoice.items && invoice.items.length > 0 && (
-            <View style={{ marginTop: 20 }}>
-              <Text style={[styles.formLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice Items</Text>
-              <View style={styles.detailTable}>
-                {/* Table Header */}
-                <View style={styles.detailTableHeader}>
-                  <Text style={[styles.detailTableHeaderCell, { flex: 3.5 }]}>Raw Material</Text>
-                  <Text style={[styles.detailTableHeaderCell, { flex: 1.2, textAlign: 'center' }]}>Qty / Unit</Text>
-                  <Text style={[styles.detailTableHeaderCell, { flex: 1.0, textAlign: 'right' }]}>Rate (₹)</Text>
-                  <Text style={[styles.detailTableHeaderCell, { flex: 0.8, textAlign: 'center' }]}>GST</Text>
-                  <Text style={[styles.detailTableHeaderCell, { flex: 1.0, textAlign: 'right' }]}>Subtotal</Text>
-                </View>
-
-                {/* Table Body */}
-                {invoice.items.map((item, idx) => {
-                  const qty = item.qty !== undefined ? item.qty : (item.boxes || 0);
-                  const rate = item.rate || 0;
-                  const itemSubtotal = qty * rate;
-                  const gstVal = (itemSubtotal * (item.gstRate || 0)) / 100;
-                  const itemTotal = itemSubtotal + gstVal;
-                  
-                  // Look up unit dynamically from raw materials if missing on invoice item
-                  const matchedRawMat = rawMaterials.find(rm => rm.name.toLowerCase() === item.name.toLowerCase() || rm._id === item.rawMaterialId);
-                  const unitDisplay = item.unit || matchedRawMat?.unit || 'units';
-
-                  return (
-                    <View key={idx} style={[styles.detailTableRow, { flexDirection: 'row', alignItems: 'center' }]}>
-                      <View style={{ flex: 3.5 }}>
-                        <Text style={[styles.detailTableCell, { fontWeight: '600', paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
-                        {(item.batchNo || item.expiryDate) ? (
-                          <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
-                            {item.batchNo ? `Batch: ${item.batchNo}` : ''}
-                            {item.batchNo && item.expiryDate ? ' | ' : ''}
-                            {item.expiryDate ? `Exp: ${formatDate(item.expiryDate)}` : ''}
-                          </Text>
-                        ) : null}
-                      </View>
-                      <Text style={[styles.detailTableCell, { flex: 1.2, textAlign: 'center' }]}>{qty} {unitDisplay}</Text>
-                      <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]}>₹{formatNumber(rate, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                      <Text style={[styles.detailTableCell, { flex: 0.8, textAlign: 'center' }]}>{item.gstRate || 0}%</Text>
-                      <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '600' }]}>₹{formatNumber(itemTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                    </View>
-                  );
-                })}
-              </View>
+        {((invoice.freightAmount || 0) > 0 || (invoice.cartageAmount || 0) > 0) && (
+          <View style={styles.infoItem}>
+            <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
+              <Ionicons name="car-outline" size={16} color={colors.info} />
             </View>
-          )}
-
-          {/* Supporting Documents Vault */}
-          <View style={{ gap: 6, marginVertical: 14, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}> Supporting Documents & Scanned Receipts:</Text>
-            
-            {invoice.supportingDocuments && invoice.supportingDocuments.length > 0 ? (
-              <View style={{ gap: 6, marginTop: Spacing.xs }}>
-                {invoice.supportingDocuments.map((doc: any, docIdx: number) => (
-                  <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: 10, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                    <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: Spacing.sm }}>
-                      <Ionicons name="document-attach" size={15} color={colors.primary} />
-                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => handleDeleteInvoiceDoc(doc.url)} style={{ padding: Spacing.xs }}>
-                      <Ionicons name="trash-outline" size={14} color={colors.danger} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <Text style={{ ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: 2 }}>No supporting documents uploaded.</Text>
-            )}
-          </View>
-
-          {/* Action Buttons Row (Single row layout for Desktop) */}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 24, marginBottom: Spacing.md }}>
-            {/* Finalize Button */}
-            {!invoice.isFinalized && (
-              <TouchableOpacity
-                style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.success }]}
-                onPress={async () => {
-                  try {
-                    await api.finalizePurchaseInvoice(invoice._id);
-                    onDeleted(); // Reload parent
-                    onClose();
-                  } catch (err: any) {
-                    showToast(err.message || 'Failed to finalize invoice', 'error');
-                  }
-                }}
-              >
-                <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
-                <Text style={styles.printBtnText}>Finalize Invoice</Text>
-              </TouchableOpacity>
-            )}
-
-            {/* Edit Button */}
-            {!invoice.isFinalized && (
-              <TouchableOpacity
-                style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.info }]}
-                onPress={() => {
-                  onClose();
-                  onEdit(invoice);
-                }}
-              >
-                <Ionicons name="create-outline" size={18} color={colors.onPrimary} />
-                <Text style={styles.printBtnText}>Edit Draft</Text>
-              </TouchableOpacity>
-            )}
-
-            {/* Payment status is driven by recorded payment allocations, not manual invoice edits. */}
-            {invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid' && (
-              <Text style={{ ...Typography.caption, color: colors.text.secondary, alignSelf: 'center', paddingHorizontal: Spacing.sm }}>
-                Record supplier payments in the Payments module; the invoice balance updates from payment allocations.
+            <View>
+              <Text style={styles.infoLabel}>Bill Freight & Cartage</Text>
+              <Text style={styles.infoValue}>
+                {(invoice.freightAmount || 0) > 0 ? `Freight: ₹${formatNumber((invoice.freightAmount || 0), { minDecimals: 2, maxDecimals: 2 })}` : ''}
+                {(invoice.freightAmount || 0) > 0 && (invoice.cartageAmount || 0) > 0 ? ' | ' : ''}
+                {(invoice.cartageAmount || 0) > 0 ? `Cartage: ₹${formatNumber((invoice.cartageAmount || 0), { minDecimals: 2, maxDecimals: 2 })}` : ''}
               </Text>
-            )}
-
-            {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
-              <TouchableOpacity style={[styles.deleteBtn, { flex: 1, minWidth: 140, marginTop: 0, marginBottom: 0 }]} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.deleteBtnText}>Delete</Text>
-              </TouchableOpacity>
-            )}
+            </View>
           </View>
-        </ScrollView>
+        )}
+
+        {(invoice.internalFreightExpense || 0) > 0 && (
+          <View style={styles.infoItem}>
+            <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
+              <Ionicons name="bus-outline" size={16} color={colors.warning} />
+            </View>
+            <View>
+              <Text style={styles.infoLabel}>Internal Freight Expense (Paid by Us)</Text>
+              <Text style={styles.infoValue}>
+                ₹{formatNumber((invoice.internalFreightExpense || 0), { minDecimals: 2, maxDecimals: 2 })}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {(invoice.transport || invoice.vehicleNo || invoice.ewayBillNo) && (
+          <View style={styles.infoItem}>
+            <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="document-text-outline" size={16} color={colors.primary} />
+            </View>
+            <View>
+              <Text style={styles.infoLabel}>Transport & E-way Bill Details</Text>
+              <Text style={styles.infoValue}>
+                {invoice.transport ? `Transporter: ${invoice.transport}` : ''}
+                {invoice.transport && (invoice.vehicleNo || invoice.ewayBillNo) ? ' | ' : ''}
+                {invoice.vehicleNo ? `Vehicle: ${invoice.vehicleNo}` : ''}
+                {invoice.vehicleNo && invoice.ewayBillNo ? ' | ' : ''}
+                {invoice.ewayBillNo ? `GR/E-way No: ${invoice.ewayBillNo}` : ''}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        <View style={styles.infoItem}>
+          <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
+            <Ionicons name="calendar" size={16} color={colors.primary} />
+          </View>
+          <View>
+            <Text style={styles.infoLabel}>Invoice Date</Text>
+            <Text style={styles.infoValue}>{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</Text>
+          </View>
+        </View>
+        <View style={styles.infoItem}>
+          <View style={[styles.infoIcon, { backgroundColor: isPending ? colors.warningLight : colors.successLight }]}>
+            <Ionicons name="shield-checkmark" size={16} color={isPending ? colors.warning : colors.success} />
+          </View>
+          <View>
+            <Text style={styles.infoLabel}>Payment Status</Text>
+            <Text style={[styles.infoValue, { color: isPending ? colors.warning : colors.success }]}>
+              {invoice.status.toUpperCase()}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.infoItem}>
+          <View style={[styles.infoIcon, { backgroundColor: invoice.isFinalized ? colors.successLight : colors.warningLight }]}>
+            <Ionicons name={invoice.isFinalized ? "lock-closed" : "document-text"} size={16} color={invoice.isFinalized ? colors.success : colors.warning} />
+          </View>
+          <View>
+            <Text style={styles.infoLabel}>Document Status</Text>
+            <Text style={[styles.infoValue, { color: invoice.isFinalized ? colors.success : colors.warning }]}>
+              {invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}
+            </Text>
+          </View>
+        </View>
       </View>
-    </Modal>
+
+      {invoice.items && invoice.items.length > 0 && (
+        <View style={{ marginTop: 20 }}>
+          <Text style={[styles.formLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice Items</Text>
+          <View style={styles.detailTable}>
+            {/* Table Header */}
+            <View style={styles.detailTableHeader}>
+              <Text style={[styles.detailTableHeaderCell, { flex: 3.5 }]}>Raw Material</Text>
+              <Text style={[styles.detailTableHeaderCell, { flex: 1.2, textAlign: 'center' }]}>Qty / Unit</Text>
+              <Text style={[styles.detailTableHeaderCell, { flex: 1.0, textAlign: 'right' }]}>Rate (₹)</Text>
+              <Text style={[styles.detailTableHeaderCell, { flex: 0.8, textAlign: 'center' }]}>GST</Text>
+              <Text style={[styles.detailTableHeaderCell, { flex: 1.0, textAlign: 'right' }]}>Subtotal</Text>
+            </View>
+
+            {/* Table Body */}
+            {invoice.items.map((item, idx) => {
+              const qty = item.qty !== undefined ? item.qty : (item.boxes || 0);
+              const rate = item.rate || 0;
+              const itemSubtotal = qty * rate;
+              const gstVal = (itemSubtotal * (item.gstRate || 0)) / 100;
+              const itemTotal = itemSubtotal + gstVal;
+
+              // Look up unit dynamically from raw materials if missing on invoice item
+              const matchedRawMat = rawMaterials.find(rm => rm.name.toLowerCase() === item.name.toLowerCase() || rm._id === item.rawMaterialId);
+              const unitDisplay = item.unit || matchedRawMat?.unit || 'units';
+
+              return (
+                <View key={idx} style={[styles.detailTableRow, { flexDirection: 'row', alignItems: 'center' }]}>
+                  <View style={{ flex: 3.5 }}>
+                    <Text style={[styles.detailTableCell, { fontWeight: '600', paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
+                    {(item.batchNo || item.expiryDate) ? (
+                      <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
+                        {item.batchNo ? `Batch: ${item.batchNo}` : ''}
+                        {item.batchNo && item.expiryDate ? ' | ' : ''}
+                        {item.expiryDate ? `Exp: ${formatDate(item.expiryDate)}` : ''}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Text style={[styles.detailTableCell, { flex: 1.2, textAlign: 'center' }]}>{qty} {unitDisplay}</Text>
+                  <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]}>₹{formatNumber(rate, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                  <Text style={[styles.detailTableCell, { flex: 0.8, textAlign: 'center' }]}>{item.gstRate || 0}%</Text>
+                  <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '600' }]}>₹{formatNumber(itemTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      )}
+
+      {/* Supporting Documents Vault */}
+      <View style={{ gap: 6, marginVertical: 14, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
+        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}> Supporting Documents & Scanned Receipts:</Text>
+
+        {invoice.supportingDocuments && invoice.supportingDocuments.length > 0 ? (
+          <View style={{ gap: 6, marginTop: Spacing.xs }}>
+            {invoice.supportingDocuments.map((doc: any, docIdx: number) => (
+              <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: 10, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
+                <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: Spacing.sm }}>
+                  <Ionicons name="document-attach" size={15} color={colors.primary} />
+                  <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => handleDeleteInvoiceDoc(doc.url)} style={{ padding: Spacing.xs }}>
+                  <Ionicons name="trash-outline" size={14} color={colors.danger} />
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <Text style={{ ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: 2 }}>No supporting documents uploaded.</Text>
+        )}
+      </View>
+
+      {/* Action Buttons Row (Single row layout for Desktop) */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 24, marginBottom: Spacing.md }}>
+        {/* Finalize Button */}
+        {!invoice.isFinalized && (
+          <TouchableOpacity
+            style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.success }]}
+            onPress={async () => {
+              try {
+                await api.finalizePurchaseInvoice(invoice._id);
+                onDeleted(); // Reload parent
+                onClose();
+              } catch (err: any) {
+                showToast(err.message || 'Failed to finalize invoice', 'error');
+              }
+            }}
+          >
+            <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
+            <Text style={styles.printBtnText}>Finalize Invoice</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Edit Button */}
+        {!invoice.isFinalized && (
+          <TouchableOpacity
+            style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.info }]}
+            onPress={() => {
+              onClose();
+              onEdit(invoice);
+            }}
+          >
+            <Ionicons name="create-outline" size={18} color={colors.onPrimary} />
+            <Text style={styles.printBtnText}>Edit Draft</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Payment status is driven by recorded payment allocations, not manual invoice edits. */}
+        {invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid' && (
+          <Text style={{ ...Typography.caption, color: colors.text.secondary, alignSelf: 'center', paddingHorizontal: Spacing.sm }}>
+            Record supplier payments in the Payments module; the invoice balance updates from payment allocations.
+          </Text>
+        )}
+
+        {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
+          <TouchableOpacity style={[styles.deleteBtn, { flex: 1, minWidth: 140, marginTop: 0, marginBottom: 0 }]} onPress={handleDelete}>
+            <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
+            <Text style={styles.deleteBtnText}>Delete</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    </AppModal>
   );
 }
 
@@ -1026,618 +1021,615 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
   };
 
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title={invoiceToEdit ? 'Edit Purchase Invoice' : 'New Purchase Invoice'}
+      subtitle={invoiceToEdit ? invoiceNo : undefined}
+      size="full"
+      keyboardAvoiding
+      bodyStyle={{ padding: Spacing.lg }}
+      footer={[
+        { label: 'Cancel', onPress: onClose },
+        { label: 'Save invoice', primary: true, onPress: handleSave },
+      ]}
+    >
+      {(showWarehouseDropdown || showVendorDropdown || showTermsDropdown || rows.some(r => r.showProductDropdown || r.showGstDropdown)) && (
+        <Pressable
+          style={[
+            StyleSheet.absoluteFill,
+            { zIndex: showWarehouseDropdown ? 1019 : (showVendorDropdown ? 1009 : (showTermsDropdown ? 1005 : 999)) }
+          ]}
+          onPress={() => {
+            setShowWarehouseDropdown(false);
+            setShowVendorDropdown(false);
+            setShowTermsDropdown(false);
+            setRows(prev => prev.map(r => ({ ...r, showProductDropdown: false, showGstDropdown: false })));
+          }}
+        />
+      )}
 
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
-            <Ionicons name="close" size={26} color={colors.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>{invoiceToEdit ? 'Edit Purchase Invoice' : 'New Purchase Invoice'}</Text>
-          <TouchableOpacity onPress={handleSave} accessibilityLabel="Checkmark circle" accessibilityRole="button">
-            <Ionicons name="checkmark-circle" size={26} color={colors.success} />
-          </TouchableOpacity>
-        </View>
 
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }} keyboardShouldPersistTaps="handled">
-          {(showWarehouseDropdown || showVendorDropdown || showTermsDropdown || rows.some(r => r.showProductDropdown || r.showGstDropdown)) && (
-            <Pressable
-              style={[
-                StyleSheet.absoluteFill,
-                { zIndex: showWarehouseDropdown ? 1019 : (showVendorDropdown ? 1009 : (showTermsDropdown ? 1005 : 999)) }
-              ]}
-              onPress={() => {
-                setShowWarehouseDropdown(false);
-                setShowVendorDropdown(false);
-                setShowTermsDropdown(false);
-                setRows(prev => prev.map(r => ({ ...r, showProductDropdown: false, showGstDropdown: false })));
-              }}
-            />
-          )}
-
-
-          {/* 1. Supplier Name & Destination Unit in 1 Row */}
-          <View style={{ flexDirection: 'row', gap: 12, marginBottom: Spacing.md, zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }}>
-            {/* Supplier Name */}
-            <View style={[styles.formGroup, { flex: 1, zIndex: showVendorDropdown ? 3005 : 100, marginBottom: 0 }]}>
-              <Text style={styles.formLabel}>Supplier Name *</Text>
-              <View style={styles.customSearchSelectContainer}>
-                <View style={styles.formInput}>
-                  <Ionicons name="person" size={16} color={colors.text.muted} />
-                  <TextInput
-                    style={styles.formInputText}
-                    placeholder="Search and select supplier..."
-                    placeholderTextColor={colors.text.muted}
-                    value={supplierName}
-                    onChangeText={(val) => {
-                      setSupplierName(val);
-                      setShowVendorDropdown(true);
-                    }}
-                    onFocus={() => setShowVendorDropdown(true)}
-                  />
-                  {supplierName ? (
-                    <TouchableOpacity onPress={() => { setSupplierName(''); setShowVendorDropdown(true); }}>
-                      <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
-              </View>
-
-              {showVendorDropdown && (
-                <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
-                    {filteredVendors.map(v => {
-                      const vName = v.company || v.name;
-                      const isNonGst = !v.gstin || !v.gstin.trim() || (v as any).recordTracking === 'cash_ledger';
-                      return (
-                        <TouchableOpacity
-                          key={v._id}
-                          style={styles.customSelectItem}
-                          onPress={() => handleSelectVendor(v)}
-                        >
-                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <Text style={styles.customSelectItemText}>{vName}</Text>
-                            {isNonGst ? (
-                              <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning }}>
-                                <Text style={{ ...Typography.eyebrow, color: colors.warning }}> Non-GST</Text>
-                              </View>
-                            ) : (
-                              <View style={{ backgroundColor: colors.success + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success }}>
-                                <Text style={{ ...Typography.eyebrow, color: colors.success }}> GST Vendor</Text>
-                              </View>
-                            )}
-                          </View>
-                          <Text style={styles.customSelectItemSubtext}>
-                            {v.gstin ? `GSTIN: ${v.gstin}` : 'Non-GST Supplier'}
-                            {v.state ? ` | State: ${v.state}` : ''}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                    {filteredVendors.length === 0 && (
-                      <View style={{ padding: 12 }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
-                          No suppliers found (typing custom name)
-                        </Text>
-                      </View>
-                    )}
-                    <TouchableOpacity
-                      style={[styles.customSelectItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                      onPress={() => setShowVendorDropdown(false)}
-                    >
-                      <Text style={[styles.customSelectItemText, { color: colors.primary, textAlign: 'center' }]}>
-                         Use typed custom name
-                      </Text>
-                    </TouchableOpacity>
-                  </ScrollView>
-                </View>
-              )}
-            </View>
-
-            {/* Destination Manufacturing Unit */}
-            <View style={[styles.formGroup, { flex: 1, zIndex: showWarehouseDropdown ? 3005 : 100, marginBottom: 0 }]}>
-              <Text style={styles.formLabel}>Destination Manufacturing Unit *</Text>
-              <View style={styles.customSearchSelectContainer}>
-                <View style={styles.formInput}>
-                  <Ionicons name="business" size={16} color={colors.text.muted} />
-                  <TextInput
-                    style={styles.formInputText}
-                    placeholder="Search and select manufacturing unit..."
-                    placeholderTextColor={colors.text.muted}
-                    value={unitSearch}
-                    onChangeText={(val) => {
-                      setUnitSearch(val);
-                      setShowWarehouseDropdown(true);
-                    }}
-                    onFocus={() => setShowWarehouseDropdown(true)}
-                  />
-                  {unitSearch ? (
-                    <TouchableOpacity onPress={() => { setUnitSearch(''); setWarehouseId(''); setShowWarehouseDropdown(true); }}>
-                      <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-                    </TouchableOpacity>
-                  ) : (
-                    <TouchableOpacity onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}>
-                      <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={18} color={colors.text.muted} />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </View>
-
-              {showWarehouseDropdown && (
-                <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
-                    {filteredUnits.map(m => (
-                      <TouchableOpacity
-                        key={m._id}
-                        style={styles.customSelectItem}
-                        onPress={() => {
-                          setWarehouseId(m._id);
-                          setUnitSearch(m.name);
-                          setShowWarehouseDropdown(false);
-                        }}
-                      >
-                        <Text style={[styles.customSelectItemText, { color: colors.primary, fontWeight: '600' }]}> {m.name}</Text>
-                        <Text style={styles.customSelectItemSubtext}>{m.city ? `${m.city}, ${m.state || ''}` : 'Factory Unit'}</Text>
-                      </TouchableOpacity>
-                    ))}
-                    {filteredUnits.length === 0 && (
-                      <View style={{ padding: 12 }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
-                          No matching manufacturing units found
-                        </Text>
-                      </View>
-                    )}
-                  </ScrollView>
-                </View>
-              )}
-            </View>
-          </View>
-
-          {/* 2. Ledger Mode, Invoice Number, Date in 1 Row */}
-          <View style={{ flexDirection: 'row', gap: 12, marginBottom: Spacing.md, zIndex: showDatePicker ? 3100 : 10 }}>
-            {/* Billing Mode Switch */}
-            {(() => {
-              const selectedVend = vendors.find(v => (v.company || v.name).toLowerCase() === supplierName.trim().toLowerCase() || (v.displayName || v.registeredName || '').toLowerCase() === supplierName.trim().toLowerCase());
-              const isNonGstVendor = selectedVend ? (!selectedVend.gstin || !selectedVend.gstin.trim() || (selectedVend as any).recordTracking === 'cash_ledger') : false;
-
-              return (
-                <View style={[styles.formGroup, { flex: 1.2, marginBottom: 0 }]}>
-                  <Text style={styles.formLabel}>Ledger Purchase Mode *</Text>
-                  <View style={[styles.modeSelector, { marginTop: 0, marginBottom: 0 }]}>
-                    <TouchableOpacity
-                      style={[
-                        styles.modeBtn,
-                        mode === 'regular' && { backgroundColor: colors.primary + '18', borderColor: colors.primary },
-                        isNonGstVendor && { opacity: 0.5, backgroundColor: colors.bg.secondary }
-                      ]}
-                      onPress={() => {
-                        if (isNonGstVendor) {
-                          showToast(`"Regular GST Purchase" cannot be selected because ${selectedVend?.company || selectedVend?.name || 'this vendor'} is not registered for GST (no GSTIN provided). Non-GST / Cash Purchase will be used.`, 'error');
-                          setMode('cash');
-                          return;
-                        }
-                        setMode('regular');
-                      }}
-                    >
-                      <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'regular' && { color: colors.primary, fontWeight: '600' }, isNonGstVendor && { color: colors.text.muted }]} numberOfLines={1}>
-                         Regular GST {isNonGstVendor ? '(Off)' : ''}
-                      </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.modeBtn,
-                        mode === 'cash' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
-                      ]}
-                      onPress={() => setMode('cash')}
-                    >
-                      <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'cash' && { color: colors.warning, fontWeight: '600' }]} numberOfLines={1}>
-                         Non-GST / Cash
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              );
-            })()}
-
-            {/* Invoice / Bill Ref No */}
-            <View style={[styles.formGroup, { flex: 1, marginBottom: 0 }]}>
-              <Text style={styles.formLabel}>{mode === 'regular' ? 'Invoice Number *' : 'Ref / Bill Number'}</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="barcode" size={16} color={colors.text.muted} />
-                <TextInput style={styles.formInputText} placeholder={mode === 'regular' ? "e.g. INV-PURCH-8012" : "e.g. CASH-BILL-01"} placeholderTextColor={colors.text.muted} value={invoiceNo} onChangeText={setInvoiceNo} />
-              </View>
-            </View>
-
-            {/* Purchase Date */}
-            <View style={[styles.formGroup, { flex: 1, marginBottom: 0 }]}>
-              <Text style={styles.formLabel}>Purchase Date *</Text>
-              <CustomDatePicker
-                value={date}
-                onChange={setDate}
-                placeholder="Select Date"
+      {/* 1. Supplier Name & Destination Unit in 1 Row */}
+      <View style={{ flexDirection: 'row', gap: 12, marginBottom: Spacing.md, zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }}>
+        {/* Supplier Name */}
+        <View style={[styles.formGroup, { flex: 1, zIndex: showVendorDropdown ? 3005 : 100, marginBottom: 0 }]}>
+          <Text style={styles.formLabel}>Supplier Name *</Text>
+          <View style={styles.customSearchSelectContainer}>
+            <View style={styles.formInput}>
+              <Ionicons name="person" size={16} color={colors.text.muted} />
+              <TextInput
+                style={styles.formInputText}
+                placeholder="Search and select supplier..."
+                placeholderTextColor={colors.text.muted}
+                value={supplierName}
+                onChangeText={(val) => {
+                  setSupplierName(val);
+                  setShowVendorDropdown(true);
+                }}
+                onFocus={() => setShowVendorDropdown(true)}
               />
+              {supplierName ? (
+                <TouchableOpacity onPress={() => { setSupplierName(''); setShowVendorDropdown(true); }}>
+                  <Ionicons name="close-circle" size={18} color={colors.text.muted} />
+                </TouchableOpacity>
+              ) : null}
             </View>
           </View>
 
-          {/* Items Breakdown Table Card */}
-          <View style={{
-            backgroundColor: colors.bg.card,
-            borderRadius: Radius.lg,
-            borderWidth: 1,
-            borderColor: colors.border,
-            padding: Spacing.md,
-            marginBottom: Spacing.md,
-            ...Shadows.floating,
-            zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2500 : 50
-          }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Ionicons name="cube-outline" size={18} color={colors.primary} />
-                <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Items Breakdown *</Text>
-              </View>
-              <View style={{ backgroundColor: colors.primary + '12', paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '25' }}>
-                <Text style={{ ...Typography.caption, color: colors.primary }}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
-              </View>
-            </View>
-            
-            <ScrollView 
-              horizontal 
-              showsHorizontalScrollIndicator={true} 
-              style={{ 
-                width: '100%', 
-                zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2600 : 1
-              }}
-              contentContainerStyle={{ minHeight: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? Math.max(350, rows.length * 55 + 180) : 220, flexGrow: 1 }}
-            >
-              <View style={{ width: '100%', minWidth: 1050, minHeight: 220 }}>
-                {/* Header Row */}
-                <View style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 10,
-                  borderBottomWidth: 1,
-                  borderBottomColor: colors.border,
-                  paddingVertical: 10,
-                  paddingHorizontal: Spacing.sm,
-                  backgroundColor: colors.bg.secondary,
-                  borderRadius: Radius.md,
-                  marginBottom: Spacing.sm
-                }}>
-                  <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.muted }}>Material / Packaging *</Text>
-                  <Text style={{ ...Typography.caption, width: 110, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>Qty / Unit *</Text>
-                  <Text style={{ ...Typography.caption, width: 95, fontWeight: '600', color: colors.text.muted, textAlign: 'right' }}>Rate (₹)</Text>
-                  <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.text.muted }}>Batch No</Text>
-                  <Text style={{ ...Typography.caption, width: 44, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>Exp</Text>
-                  {mode === 'regular' && (
-                    <Text style={{ ...Typography.caption, width: 75, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>GST Rate</Text>
-                  )}
-                  <Text style={{ ...Typography.caption, width: 120, fontWeight: '600', color: colors.text.muted, textAlign: 'right' }}>Line Total (₹)</Text>
-                  <View style={{ width: 36 }} />
-                </View>
-
-                {/* Rows */}
-                {rows.map((row, index) => {
-                  const qtyNum = parseFloat(row.boxes) || 0;
-                  const subtotal = qtyNum * (parseFloat(row.rate) || 0);
-                  const gstAmount = mode === 'regular' ? (subtotal * row.gstRate) / 100 : 0;
-                  const rowTotal = subtotal + gstAmount;
-
-                  const selectedOtherRawMaterialIds = rows
-                    .filter(r => r.id !== row.id && r.rawMaterialId)
-                    .map(r => r.rawMaterialId);
-
-                  const rowFilteredItems = selectableItems.filter(item => {
-                    if (selectedOtherRawMaterialIds.includes(item.id)) return false;
-                    if (row.productSearch) {
-                      return (
-                        item.name.toLowerCase().includes(row.productSearch.toLowerCase()) ||
-                        item.sku.toLowerCase().includes(row.productSearch.toLowerCase())
-                      );
-                    }
-                    return true;
-                  });
-
+          {showVendorDropdown && (
+            <View style={styles.customSelectPanel}>
+              <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
+                {filteredVendors.map(v => {
+                  const vName = v.company || v.name;
+                  const isNonGst = !v.gstin || !v.gstin.trim() || (v as any).recordTracking === 'cash_ledger';
                   return (
-                    <View key={row.id} style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 10,
-                      paddingVertical: Spacing.sm,
-                      paddingHorizontal: Spacing.sm,
-                      borderBottomWidth: 1,
-                      borderBottomColor: colors.border + '60',
-                      backgroundColor: index % 2 === 0 ? 'transparent' : colors.bg.secondary + '40',
-                      borderRadius: Radius.sm,
-                      zIndex: (row.showProductDropdown || row.showGstDropdown) ? 5000 : 100 - index
-                    }}>
-                      {/* Raw Material search */}
-                      <View style={{ flex: 1, position: 'relative', zIndex: row.showProductDropdown ? 5005 : 1 }}>
-                        <TextInput
-                          style={[styles.tableInput, { fontWeight: '600' }]}
-                          placeholder="Search material, packaging, SKU..."
-                          placeholderTextColor={colors.text.muted}
-                          value={row.productSearch}
-                          onChangeText={(text) => updateRowProductSearch(row.id, text)}
-                          onFocus={() => {
-                            setRows(prev => prev.map(r => r.id === row.id ? { ...r, showProductDropdown: true } : { ...r, showProductDropdown: false }));
-                          }}
-                        />
-                        {row.showProductDropdown && (
-                          <View style={styles.rowDropdown}>
-                            <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
-                              {rowFilteredItems.map(item => (
-                                <TouchableOpacity
-                                  key={`rm-${item.id}`}
-                                  style={styles.rowDropdownItem}
-                                  onPress={() => handleSelectRowItem(row.id, item)}
-                                >
-                                  <Text style={styles.rowDropdownItemText}>
-                                    {materialTypeLabel(item.materialType)}  {item.name}
-                                  </Text>
-                                  <Text style={styles.rowDropdownItemSubtext}>
-                                    SKU: {item.sku || 'N/A'} | Unit: {item.unit || 'units'}
-                                    {item.rawMaterial?.packagingType ? ` | ${String(item.rawMaterial.packagingType).replace(/_/g, ' ')}` : ''}
-                                  </Text>
-                                </TouchableOpacity>
-                              ))}
-                              {rowFilteredItems.length === 0 && (
-                                <View style={{ padding: 10 }}>
-                                  <Text style={{ ...Typography.caption, color: colors.text.muted, textAlign: 'center' }}>No materials or packaging found in Manufacturing Material Master</Text>
-                                </View>
-                              )}
-                              <TouchableOpacity
-                                style={[styles.rowDropdownItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                                onPress={() => setRows(prev => prev.map(r => r.id === row.id ? { ...r, showProductDropdown: false } : r))}
-                              >
-                                <Text style={{ ...Typography.caption, color: colors.primary, textAlign: 'center', fontWeight: 'bold' }}>Close</Text>
-                              </TouchableOpacity>
-                            </ScrollView>
+                    <TouchableOpacity
+                      key={v._id}
+                      style={styles.customSelectItem}
+                      onPress={() => handleSelectVendor(v)}
+                    >
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text style={styles.customSelectItemText}>{vName}</Text>
+                        {isNonGst ? (
+                          <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning }}>
+                            <Text style={{ ...Typography.eyebrow, color: colors.warning }}> Non-GST</Text>
+                          </View>
+                        ) : (
+                          <View style={{ backgroundColor: colors.success + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success }}>
+                            <Text style={{ ...Typography.eyebrow, color: colors.success }}> GST Vendor</Text>
                           </View>
                         )}
                       </View>
-
-                      {/* Qty (Unit) */}
-                      <View style={{ width: 110, position: 'relative', justifyContent: 'center' }}>
-                        <TextInput
-                          style={[styles.tableInput, { width: '100%', textAlign: 'center', fontWeight: '600', paddingRight: row.unit ? 42 : 8 }]}
-                          placeholder="0"
-                          placeholderTextColor={colors.text.muted}
-                          keyboardType="numeric"
-                          value={row.boxes}
-                          onChangeText={(text) => {
-                            let sanitized = text;
-                            if (row.unit && (row.unit.toLowerCase().startsWith('pc') || row.unit.toLowerCase().startsWith('unit'))) {
-                              sanitized = text.replace(/[^0-9]/g, '');
-                            } else {
-                              sanitized = text.replace(/[^0-9.]/g, '');
-                              const parts = sanitized.split('.');
-                              if (parts.length > 2) {
-                                sanitized = parts[0] + '.' + parts.slice(1).join('');
-                              }
-                            }
-                            setRows(prev => prev.map(r => r.id === row.id ? { ...r, boxes: sanitized } : r));
-                          }}
-                        />
-                        {row.unit ? (
-                          <View style={{ position: 'absolute', right: 5, backgroundColor: colors.primary + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '30' }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{row.unit}</Text>
-                          </View>
-                        ) : null}
-                      </View>
-
-                      {/* Rate */}
-                      <TextInput
-                        style={[styles.tableInput, { width: 95, textAlign: 'right', fontWeight: '600' }]}
-                        placeholder="0.00"
-                        placeholderTextColor={colors.text.muted}
-                        keyboardType="numeric"
-                        value={row.rate}
-                        onChangeText={(text) => {
-                          setRows(prev => prev.map(r => r.id === row.id ? { ...r, rate: text } : r));
-                        }}
-                      />
-
-                      {/* Batch No */}
-                      <TextInput
-                        style={[styles.tableInput, { width: 100, fontWeight: '600' }]}
-                        placeholder="e.g. B-09"
-                        placeholderTextColor={colors.text.muted}
-                        value={row.batchNo}
-                        onChangeText={(text) => {
-                          setRows(prev => prev.map(r => r.id === row.id ? { ...r, batchNo: text } : r));
-                        }}
-                      />
-
-                      {/* Expiry Date Icon Only */}
-                      <View style={{ width: 44, justifyContent: 'center', alignItems: 'center' }}>
-                        <CustomDatePicker
-                          value={row.expiryDate}
-                          onChange={(date) => {
-                            setRows(prev => prev.map(r => r.id === row.id ? { ...r, expiryDate: date } : r));
-                          }}
-                          placeholder="EXP Date"
-                          compact
-                          iconOnly
-                        />
-                      </View>
-
-                      {/* GST (Only in Regular mode) */}
-                      {mode === 'regular' && (
-                        <View style={{ width: 75, position: 'relative' }}>
-                          <TouchableOpacity
-                            style={[styles.tableInputBtn, { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: Spacing.xs, backgroundColor: colors.primary + '0a', borderColor: colors.primary + '30' }]}
-                            onPress={() => {
-                              setRows(prev => prev.map(r => r.id === row.id ? { ...r, showGstDropdown: !r.showGstDropdown, showProductDropdown: false } : { ...r, showGstDropdown: false }));
-                            }}
-                          >
-                            <Text style={[styles.tableInputBtnText, { color: colors.primary, fontWeight: '600' }]}>{row.gstRate}%</Text>
-                            <Ionicons name={row.showGstDropdown ? "chevron-up" : "chevron-down"} size={12} color={colors.primary} />
-                          </TouchableOpacity>
-
-                          {row.showGstDropdown && (
-                            <View style={styles.rowGstDropdown}>
-                              {[0, 5, 12, 18, 28].map(rateVal => (
-                                <TouchableOpacity
-                                  key={rateVal}
-                                  style={[styles.rowGstDropdownItem, row.gstRate === rateVal && { backgroundColor: colors.primary + '18' }]}
-                                  onPress={() => {
-                                    setRows(prev => prev.map(r => r.id === row.id ? { ...r, gstRate: rateVal, showGstDropdown: false } : r));
-                                  }}
-                                >
-                                  <Text style={[styles.rowGstDropdownItemText, row.gstRate === rateVal && { color: colors.primary, fontWeight: 'bold' }]}>
-                                    {rateVal}%
-                                  </Text>
-                                </TouchableOpacity>
-                              ))}
-                            </View>
-                          )}
-                        </View>
-                      )}
-
-                      {/* Row Subtotal */}
-                      <View style={{ width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: Spacing.xs }}>
-                         <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }]} numberOfLines={1}>
-                           ₹{formatNumber(rowTotal, { minDecimals: 2, maxDecimals: 2 })}
-                         </Text>
-                      </View>
-
-                      {/* Delete button */}
-                      <TouchableOpacity
-                        style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.danger + '12', alignItems: 'center', justifyContent: 'center' }}
-                        onPress={() => removeRow(row.id)}
-                      >
-                        <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                      </TouchableOpacity>
-                    </View>
+                      <Text style={styles.customSelectItemSubtext}>
+                        {v.gstin ? `GSTIN: ${v.gstin}` : 'Non-GST Supplier'}
+                        {v.state ? ` | State: ${v.state}` : ''}
+                      </Text>
+                    </TouchableOpacity>
                   );
                 })}
-              </View>
-            </ScrollView>
-
-            <WorkspaceButton label="Add Raw Material Line" icon="add-circle" onPress={addRow} variant="secondary" style={{ marginTop: 14, marginBottom: 10 }} />
-          </View>
-
-          {/* Freight & Logistics Details */}
-          <View style={{ backgroundColor: colors.bg.secondary, padding: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginTop: 10, marginBottom: 10 }}>
-            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>
-              Freight & Logistics Notes
-            </Text>
-
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm }}>
-              Charges Added in Vendor's Bill (Taxable)
-            </Text>
-            <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.formLabel}>Freight / Forwarding</Text>
-                <View style={styles.formInput}>
-                  <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={freightAmount} onChangeText={setFreightAmount} />
-                </View>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.formLabel}>Cartage / Loading</Text>
-                <View style={styles.formInput}>
-                  <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={cartageAmount} onChangeText={setCartageAmount} />
-                </View>
-              </View>
-            </View>
-
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm, marginTop: Spacing.xs }}>
-              External Transport Details
-            </Text>
-            <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
-              <View style={{ flex: 1.5 }}>
-                <Text style={styles.formLabel}>Transporter Name</Text>
-                <View style={styles.formInput}>
-                  <TextInput style={styles.formInputText} placeholder="Transport Name" value={transport} onChangeText={setTransport} />
-                </View>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.formLabel}>Vehicle No.</Text>
-                <View style={styles.formInput}>
-                  <TextInput style={styles.formInputText} placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
-                </View>
-              </View>
-            </View>
-
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.formLabel}>E-way Bill / GR No.</Text>
-                <View style={styles.formInput}>
-                  <TextInput style={styles.formInputText} placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
-                </View>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.formLabel}>Freight Expense (Paid us)</Text>
-                <View style={styles.formInput}>
-                  <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {/* Totals Summary */}
-          {totalBase > 0 && (
-            <View style={styles.gstCalculationPreview}>
-              <Text style={styles.previewTitle}>Invoice Summary:</Text>
-               <View style={styles.previewRow}>
-                 <Text style={styles.previewLabel}>Items Base Total:</Text>
-                 <Text style={styles.previewValue}>₹{formatNumber(itemsBaseTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
-               </View>
-               {freightVal > 0 && (
-                 <View style={styles.previewRow}>
-                   <Text style={styles.previewLabel}>Vendor Freight Added:</Text>
-                   <Text style={styles.previewValue}>₹{formatNumber(freightVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                 </View>
-               )}
-               {cartageVal > 0 && (
-                 <View style={styles.previewRow}>
-                   <Text style={styles.previewLabel}>Vendor Cartage Added:</Text>
-                   <Text style={styles.previewValue}>₹{formatNumber(cartageVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                 </View>
-               )}
-               {totalGstAmount > 0 && (
-                 <>
-                   {isIntraState ? (
-                     <>
-                       <View style={styles.previewRow}>
-                         <Text style={styles.previewLabel}>CGST (State Intra):</Text>
-                         <Text style={styles.previewValue}>₹{formatNumber(computedCGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                       </View>
-                       <View style={styles.previewRow}>
-                         <Text style={styles.previewLabel}>SGST (State Intra):</Text>
-                         <Text style={styles.previewValue}>₹{formatNumber(computedSGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                       </View>
-                     </>
-                   ) : (
-                     <View style={styles.previewRow}>
-                       <Text style={styles.previewLabel}>IGST (Inter State):</Text>
-                       <Text style={styles.previewValue}>₹{formatNumber(computedIGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                     </View>
-                   )}
-                 </>
-               )}
-               <View style={styles.previewDivider} />
-               <View style={styles.previewRow}>
-                 <Text style={[styles.previewLabel, { fontWeight: '600' }]}>Grand Total:</Text>
-                 <Text style={[styles.previewValue, { fontWeight: '600', color: colors.success }]}>
-                   ₹{formatNumber(computedTotal, { minDecimals: 2, maxDecimals: 2 })}
-                 </Text>
-               </View>
+                {filteredVendors.length === 0 && (
+                  <View style={{ padding: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
+                      No suppliers found (typing custom name)
+                    </Text>
+                  </View>
+                )}
+                <TouchableOpacity
+                  style={[styles.customSelectItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
+                  onPress={() => setShowVendorDropdown(false)}
+                >
+                  <Text style={[styles.customSelectItemText, { color: colors.primary, textAlign: 'center' }]}>
+                     Use typed custom name
+                  </Text>
+                </TouchableOpacity>
+              </ScrollView>
             </View>
           )}
+        </View>
 
-          {/* Status */}
-          <Text style={[styles.formLabel, { marginTop: Spacing.md }]}>Payment Status</Text>
-          <View style={styles.statusSelector}>
-            {['pending', 'paid'].map(s => (
-              <TouchableOpacity key={s} style={[styles.statusBtn, status === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setStatus(s)}>
-                <Text style={[styles.statusBtnText, status === s && { color: colors.onPrimary }]}>{s.toUpperCase()}</Text>
-              </TouchableOpacity>
-            ))}
+        {/* Destination Manufacturing Unit */}
+        <View style={[styles.formGroup, { flex: 1, zIndex: showWarehouseDropdown ? 3005 : 100, marginBottom: 0 }]}>
+          <Text style={styles.formLabel}>Destination Manufacturing Unit *</Text>
+          <View style={styles.customSearchSelectContainer}>
+            <View style={styles.formInput}>
+              <Ionicons name="business" size={16} color={colors.text.muted} />
+              <TextInput
+                style={styles.formInputText}
+                placeholder="Search and select manufacturing unit..."
+                placeholderTextColor={colors.text.muted}
+                value={unitSearch}
+                onChangeText={(val) => {
+                  setUnitSearch(val);
+                  setShowWarehouseDropdown(true);
+                }}
+                onFocus={() => setShowWarehouseDropdown(true)}
+              />
+              {unitSearch ? (
+                <TouchableOpacity onPress={() => { setUnitSearch(''); setWarehouseId(''); setShowWarehouseDropdown(true); }}>
+                  <Ionicons name="close-circle" size={18} color={colors.text.muted} />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}>
+                  <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={18} color={colors.text.muted} />
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+
+          {showWarehouseDropdown && (
+            <View style={styles.customSelectPanel}>
+              <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
+                {filteredUnits.map(m => (
+                  <TouchableOpacity
+                    key={m._id}
+                    style={styles.customSelectItem}
+                    onPress={() => {
+                      setWarehouseId(m._id);
+                      setUnitSearch(m.name);
+                      setShowWarehouseDropdown(false);
+                    }}
+                  >
+                    <Text style={[styles.customSelectItemText, { color: colors.primary, fontWeight: '600' }]}> {m.name}</Text>
+                    <Text style={styles.customSelectItemSubtext}>{m.city ? `${m.city}, ${m.state || ''}` : 'Factory Unit'}</Text>
+                  </TouchableOpacity>
+                ))}
+                {filteredUnits.length === 0 && (
+                  <View style={{ padding: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
+                      No matching manufacturing units found
+                    </Text>
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+          )}
+        </View>
+      </View>
+
+      {/* 2. Ledger Mode, Invoice Number, Date in 1 Row */}
+      <View style={{ flexDirection: 'row', gap: 12, marginBottom: Spacing.md, zIndex: showDatePicker ? 3100 : 10 }}>
+        {/* Billing Mode Switch */}
+        {(() => {
+          const selectedVend = vendors.find(v => (v.company || v.name).toLowerCase() === supplierName.trim().toLowerCase() || (v.displayName || v.registeredName || '').toLowerCase() === supplierName.trim().toLowerCase());
+          const isNonGstVendor = selectedVend ? (!selectedVend.gstin || !selectedVend.gstin.trim() || (selectedVend as any).recordTracking === 'cash_ledger') : false;
+
+          return (
+            <View style={[styles.formGroup, { flex: 1.2, marginBottom: 0 }]}>
+              <Text style={styles.formLabel}>Ledger Purchase Mode *</Text>
+              <View style={[styles.modeSelector, { marginTop: 0, marginBottom: 0 }]}>
+                <TouchableOpacity
+                  style={[
+                    styles.modeBtn,
+                    mode === 'regular' && { backgroundColor: colors.primary + '18', borderColor: colors.primary },
+                    isNonGstVendor && { opacity: 0.5, backgroundColor: colors.bg.secondary }
+                  ]}
+                  onPress={() => {
+                    if (isNonGstVendor) {
+                      showToast(`"Regular GST Purchase" cannot be selected because ${selectedVend?.company || selectedVend?.name || 'this vendor'} is not registered for GST (no GSTIN provided). Non-GST / Cash Purchase will be used.`, 'error');
+                      setMode('cash');
+                      return;
+                    }
+                    setMode('regular');
+                  }}
+                >
+                  <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'regular' && { color: colors.primary, fontWeight: '600' }, isNonGstVendor && { color: colors.text.muted }]} numberOfLines={1}>
+                     Regular GST {isNonGstVendor ? '(Off)' : ''}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.modeBtn,
+                    mode === 'cash' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
+                  ]}
+                  onPress={() => setMode('cash')}
+                >
+                  <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'cash' && { color: colors.warning, fontWeight: '600' }]} numberOfLines={1}>
+                     Non-GST / Cash
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        })()}
+
+        {/* Invoice / Bill Ref No */}
+        <View style={[styles.formGroup, { flex: 1, marginBottom: 0 }]}>
+          <Text style={styles.formLabel}>{mode === 'regular' ? 'Invoice Number *' : 'Ref / Bill Number'}</Text>
+          <View style={styles.formInput}>
+            <Ionicons name="barcode" size={16} color={colors.text.muted} />
+            <TextInput style={styles.formInputText} placeholder={mode === 'regular' ? "e.g. INV-PURCH-8012" : "e.g. CASH-BILL-01"} placeholderTextColor={colors.text.muted} value={invoiceNo} onChangeText={setInvoiceNo} />
+          </View>
+        </View>
+
+        {/* Purchase Date */}
+        <View style={[styles.formGroup, { flex: 1, marginBottom: 0 }]}>
+          <Text style={styles.formLabel}>Purchase Date *</Text>
+          <CustomDatePicker
+            value={date}
+            onChange={setDate}
+            placeholder="Select Date"
+          />
+        </View>
+      </View>
+
+      {/* Items Breakdown Table Card */}
+      <View style={{
+        backgroundColor: colors.bg.card,
+        borderRadius: Radius.lg,
+        borderWidth: 1,
+        borderColor: colors.border,
+        padding: Spacing.md,
+        marginBottom: Spacing.md,
+        ...Shadows.floating,
+        zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2500 : 50
+      }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Ionicons name="cube-outline" size={18} color={colors.primary} />
+            <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Items Breakdown *</Text>
+          </View>
+          <View style={{ backgroundColor: colors.primary + '12', paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '25' }}>
+            <Text style={{ ...Typography.caption, color: colors.primary }}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
+          </View>
+        </View>
+
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={true} 
+          style={{ 
+            width: '100%', 
+            zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2600 : 1
+          }}
+          contentContainerStyle={{ minHeight: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? Math.max(350, rows.length * 55 + 180) : 220, flexGrow: 1 }}
+        >
+          <View style={{ width: '100%', minWidth: 1050, minHeight: 220 }}>
+            {/* Header Row */}
+            <View style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              borderBottomWidth: 1,
+              borderBottomColor: colors.border,
+              paddingVertical: 10,
+              paddingHorizontal: Spacing.sm,
+              backgroundColor: colors.bg.secondary,
+              borderRadius: Radius.md,
+              marginBottom: Spacing.sm
+            }}>
+              <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.muted }}>Material / Packaging *</Text>
+              <Text style={{ ...Typography.caption, width: 110, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>Qty / Unit *</Text>
+              <Text style={{ ...Typography.caption, width: 95, fontWeight: '600', color: colors.text.muted, textAlign: 'right' }}>Rate (₹)</Text>
+              <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.text.muted }}>Batch No</Text>
+              <Text style={{ ...Typography.caption, width: 44, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>Exp</Text>
+              {mode === 'regular' && (
+                <Text style={{ ...Typography.caption, width: 75, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>GST Rate</Text>
+              )}
+              <Text style={{ ...Typography.caption, width: 120, fontWeight: '600', color: colors.text.muted, textAlign: 'right' }}>Line Total (₹)</Text>
+              <View style={{ width: 36 }} />
+            </View>
+
+            {/* Rows */}
+            {rows.map((row, index) => {
+              const qtyNum = parseFloat(row.boxes) || 0;
+              const subtotal = qtyNum * (parseFloat(row.rate) || 0);
+              const gstAmount = mode === 'regular' ? (subtotal * row.gstRate) / 100 : 0;
+              const rowTotal = subtotal + gstAmount;
+
+              const selectedOtherRawMaterialIds = rows
+                .filter(r => r.id !== row.id && r.rawMaterialId)
+                .map(r => r.rawMaterialId);
+
+              const rowFilteredItems = selectableItems.filter(item => {
+                if (selectedOtherRawMaterialIds.includes(item.id)) return false;
+                if (row.productSearch) {
+                  return (
+                    item.name.toLowerCase().includes(row.productSearch.toLowerCase()) ||
+                    item.sku.toLowerCase().includes(row.productSearch.toLowerCase())
+                  );
+                }
+                return true;
+              });
+
+              return (
+                <View key={row.id} style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  paddingVertical: Spacing.sm,
+                  paddingHorizontal: Spacing.sm,
+                  borderBottomWidth: 1,
+                  borderBottomColor: colors.border + '60',
+                  backgroundColor: index % 2 === 0 ? 'transparent' : colors.bg.secondary + '40',
+                  borderRadius: Radius.sm,
+                  zIndex: (row.showProductDropdown || row.showGstDropdown) ? 5000 : 100 - index
+                }}>
+                  {/* Raw Material search */}
+                  <View style={{ flex: 1, position: 'relative', zIndex: row.showProductDropdown ? 5005 : 1 }}>
+                    <TextInput
+                      style={[styles.tableInput, { fontWeight: '600' }]}
+                      placeholder="Search material, packaging, SKU..."
+                      placeholderTextColor={colors.text.muted}
+                      value={row.productSearch}
+                      onChangeText={(text) => updateRowProductSearch(row.id, text)}
+                      onFocus={() => {
+                        setRows(prev => prev.map(r => r.id === row.id ? { ...r, showProductDropdown: true } : { ...r, showProductDropdown: false }));
+                      }}
+                    />
+                    {row.showProductDropdown && (
+                      <View style={styles.rowDropdown}>
+                        <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
+                          {rowFilteredItems.map(item => (
+                            <TouchableOpacity
+                              key={`rm-${item.id}`}
+                              style={styles.rowDropdownItem}
+                              onPress={() => handleSelectRowItem(row.id, item)}
+                            >
+                              <Text style={styles.rowDropdownItemText}>
+                                {materialTypeLabel(item.materialType)}  {item.name}
+                              </Text>
+                              <Text style={styles.rowDropdownItemSubtext}>
+                                SKU: {item.sku || 'N/A'} | Unit: {item.unit || 'units'}
+                                {item.rawMaterial?.packagingType ? ` | ${String(item.rawMaterial.packagingType).replace(/_/g, ' ')}` : ''}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                          {rowFilteredItems.length === 0 && (
+                            <View style={{ padding: 10 }}>
+                              <Text style={{ ...Typography.caption, color: colors.text.muted, textAlign: 'center' }}>No materials or packaging found in Manufacturing Material Master</Text>
+                            </View>
+                          )}
+                          <TouchableOpacity
+                            style={[styles.rowDropdownItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
+                            onPress={() => setRows(prev => prev.map(r => r.id === row.id ? { ...r, showProductDropdown: false } : r))}
+                          >
+                            <Text style={{ ...Typography.caption, color: colors.primary, textAlign: 'center', fontWeight: 'bold' }}>Close</Text>
+                          </TouchableOpacity>
+                        </ScrollView>
+                      </View>
+                    )}
+                  </View>
+
+                  {/* Qty (Unit) */}
+                  <View style={{ width: 110, position: 'relative', justifyContent: 'center' }}>
+                    <TextInput
+                      style={[styles.tableInput, { width: '100%', textAlign: 'center', fontWeight: '600', paddingRight: row.unit ? 42 : 8 }]}
+                      placeholder="0"
+                      placeholderTextColor={colors.text.muted}
+                      keyboardType="numeric"
+                      value={row.boxes}
+                      onChangeText={(text) => {
+                        let sanitized = text;
+                        if (row.unit && (row.unit.toLowerCase().startsWith('pc') || row.unit.toLowerCase().startsWith('unit'))) {
+                          sanitized = text.replace(/[^0-9]/g, '');
+                        } else {
+                          sanitized = text.replace(/[^0-9.]/g, '');
+                          const parts = sanitized.split('.');
+                          if (parts.length > 2) {
+                            sanitized = parts[0] + '.' + parts.slice(1).join('');
+                          }
+                        }
+                        setRows(prev => prev.map(r => r.id === row.id ? { ...r, boxes: sanitized } : r));
+                      }}
+                    />
+                    {row.unit ? (
+                      <View style={{ position: 'absolute', right: 5, backgroundColor: colors.primary + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '30' }}>
+                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{row.unit}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  {/* Rate */}
+                  <TextInput
+                    style={[styles.tableInput, { width: 95, textAlign: 'right', fontWeight: '600' }]}
+                    placeholder="0.00"
+                    placeholderTextColor={colors.text.muted}
+                    keyboardType="numeric"
+                    value={row.rate}
+                    onChangeText={(text) => {
+                      setRows(prev => prev.map(r => r.id === row.id ? { ...r, rate: text } : r));
+                    }}
+                  />
+
+                  {/* Batch No */}
+                  <TextInput
+                    style={[styles.tableInput, { width: 100, fontWeight: '600' }]}
+                    placeholder="e.g. B-09"
+                    placeholderTextColor={colors.text.muted}
+                    value={row.batchNo}
+                    onChangeText={(text) => {
+                      setRows(prev => prev.map(r => r.id === row.id ? { ...r, batchNo: text } : r));
+                    }}
+                  />
+
+                  {/* Expiry Date Icon Only */}
+                  <View style={{ width: 44, justifyContent: 'center', alignItems: 'center' }}>
+                    <CustomDatePicker
+                      value={row.expiryDate}
+                      onChange={(date) => {
+                        setRows(prev => prev.map(r => r.id === row.id ? { ...r, expiryDate: date } : r));
+                      }}
+                      placeholder="EXP Date"
+                      compact
+                      iconOnly
+                    />
+                  </View>
+
+                  {/* GST (Only in Regular mode) */}
+                  {mode === 'regular' && (
+                    <View style={{ width: 75, position: 'relative' }}>
+                      <TouchableOpacity
+                        style={[styles.tableInputBtn, { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: Spacing.xs, backgroundColor: colors.primary + '0a', borderColor: colors.primary + '30' }]}
+                        onPress={() => {
+                          setRows(prev => prev.map(r => r.id === row.id ? { ...r, showGstDropdown: !r.showGstDropdown, showProductDropdown: false } : { ...r, showGstDropdown: false }));
+                        }}
+                      >
+                        <Text style={[styles.tableInputBtnText, { color: colors.primary, fontWeight: '600' }]}>{row.gstRate}%</Text>
+                        <Ionicons name={row.showGstDropdown ? "chevron-up" : "chevron-down"} size={12} color={colors.primary} />
+                      </TouchableOpacity>
+
+                      {row.showGstDropdown && (
+                        <View style={styles.rowGstDropdown}>
+                          {[0, 5, 12, 18, 28].map(rateVal => (
+                            <TouchableOpacity
+                              key={rateVal}
+                              style={[styles.rowGstDropdownItem, row.gstRate === rateVal && { backgroundColor: colors.primary + '18' }]}
+                              onPress={() => {
+                                setRows(prev => prev.map(r => r.id === row.id ? { ...r, gstRate: rateVal, showGstDropdown: false } : r));
+                              }}
+                            >
+                              <Text style={[styles.rowGstDropdownItemText, row.gstRate === rateVal && { color: colors.primary, fontWeight: 'bold' }]}>
+                                {rateVal}%
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  )}
+
+                  {/* Row Subtotal */}
+                  <View style={{ width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: Spacing.xs }}>
+                     <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }]} numberOfLines={1}>
+                       ₹{formatNumber(rowTotal, { minDecimals: 2, maxDecimals: 2 })}
+                     </Text>
+                  </View>
+
+                  {/* Delete button */}
+                  <TouchableOpacity
+                    style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.danger + '12', alignItems: 'center', justifyContent: 'center' }}
+                    onPress={() => removeRow(row.id)}
+                  >
+                    <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                  </TouchableOpacity>
+                </View>
+              );
+            })}
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
-    </Modal>
+
+        <WorkspaceButton label="Add Raw Material Line" icon="add-circle" onPress={addRow} variant="secondary" style={{ marginTop: 14, marginBottom: 10 }} />
+      </View>
+
+      {/* Freight & Logistics Details */}
+      <View style={{ backgroundColor: colors.bg.secondary, padding: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginTop: 10, marginBottom: 10 }}>
+        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>
+          Freight & Logistics Notes
+        </Text>
+
+        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm }}>
+          Charges Added in Vendor's Bill (Taxable)
+        </Text>
+        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.formLabel}>Freight / Forwarding</Text>
+            <View style={styles.formInput}>
+              <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={freightAmount} onChangeText={setFreightAmount} />
+            </View>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.formLabel}>Cartage / Loading</Text>
+            <View style={styles.formInput}>
+              <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={cartageAmount} onChangeText={setCartageAmount} />
+            </View>
+          </View>
+        </View>
+
+        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm, marginTop: Spacing.xs }}>
+          External Transport Details
+        </Text>
+        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+          <View style={{ flex: 1.5 }}>
+            <Text style={styles.formLabel}>Transporter Name</Text>
+            <View style={styles.formInput}>
+              <TextInput style={styles.formInputText} placeholder="Transport Name" value={transport} onChangeText={setTransport} />
+            </View>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.formLabel}>Vehicle No.</Text>
+            <View style={styles.formInput}>
+              <TextInput style={styles.formInputText} placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
+            </View>
+          </View>
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.formLabel}>E-way Bill / GR No.</Text>
+            <View style={styles.formInput}>
+              <TextInput style={styles.formInputText} placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
+            </View>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.formLabel}>Freight Expense (Paid us)</Text>
+            <View style={styles.formInput}>
+              <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Totals Summary */}
+      {totalBase > 0 && (
+        <View style={styles.gstCalculationPreview}>
+          <Text style={styles.previewTitle}>Invoice Summary:</Text>
+           <View style={styles.previewRow}>
+             <Text style={styles.previewLabel}>Items Base Total:</Text>
+             <Text style={styles.previewValue}>₹{formatNumber(itemsBaseTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
+           </View>
+           {freightVal > 0 && (
+             <View style={styles.previewRow}>
+               <Text style={styles.previewLabel}>Vendor Freight Added:</Text>
+               <Text style={styles.previewValue}>₹{formatNumber(freightVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
+             </View>
+           )}
+           {cartageVal > 0 && (
+             <View style={styles.previewRow}>
+               <Text style={styles.previewLabel}>Vendor Cartage Added:</Text>
+               <Text style={styles.previewValue}>₹{formatNumber(cartageVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
+             </View>
+           )}
+           {totalGstAmount > 0 && (
+             <>
+               {isIntraState ? (
+                 <>
+                   <View style={styles.previewRow}>
+                     <Text style={styles.previewLabel}>CGST (State Intra):</Text>
+                     <Text style={styles.previewValue}>₹{formatNumber(computedCGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                   </View>
+                   <View style={styles.previewRow}>
+                     <Text style={styles.previewLabel}>SGST (State Intra):</Text>
+                     <Text style={styles.previewValue}>₹{formatNumber(computedSGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                   </View>
+                 </>
+               ) : (
+                 <View style={styles.previewRow}>
+                   <Text style={styles.previewLabel}>IGST (Inter State):</Text>
+                   <Text style={styles.previewValue}>₹{formatNumber(computedIGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                 </View>
+               )}
+             </>
+           )}
+           <View style={styles.previewDivider} />
+           <View style={styles.previewRow}>
+             <Text style={[styles.previewLabel, { fontWeight: '600' }]}>Grand Total:</Text>
+             <Text style={[styles.previewValue, { fontWeight: '600', color: colors.success }]}>
+               ₹{formatNumber(computedTotal, { minDecimals: 2, maxDecimals: 2 })}
+             </Text>
+           </View>
+        </View>
+      )}
+
+      {/* Status */}
+      <Text style={[styles.formLabel, { marginTop: Spacing.md }]}>Payment Status</Text>
+      <View style={styles.statusSelector}>
+        {['pending', 'paid'].map(s => (
+          <TouchableOpacity key={s} style={[styles.statusBtn, status === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setStatus(s)}>
+            <Text style={[styles.statusBtnText, status === s && { color: colors.onPrimary }]}>{s.toUpperCase()}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </AppModal>
   );
 }
 
@@ -2013,9 +2005,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusBadge: { paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
   statusText: { ...Typography.eyebrow },
 
-  modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 950, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: 20, marginTop: 10 },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.xl, backgroundColor: colors.purple + '15', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },

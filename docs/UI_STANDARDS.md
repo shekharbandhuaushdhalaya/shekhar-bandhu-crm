@@ -61,18 +61,21 @@ Never invent a fifth style, and never show several toasts for one action.
 - Compact type scale only (`Typography.*`); do not set ad-hoc font sizes.
 
 ## Known exceptions (tracked, not hidden)
-- Large full-screen sheets (invoices, products, customers, vendors) and the BMR print preview still use a raw
-  `Modal`. 39 raw-dialog deviations remain in `tests/ui-conformance-baseline.json` and may only go down; the
+- Large full-screen sheets (products, customers, vendors) and the BMR print preview still use a raw `Modal`.
+  34 raw-dialog deviations remain in `tests/ui-conformance-baseline.json` and may only go down; the
   manufacturing dialogs (BOM, CoA, LaunchBatch, Pharmacopoeia, QC sign-off, Raw material, Stock trace), the
-  orders detail/edit dialogs, the quality-approval dialogs (`grn` four, `incoming-qc` three) and the
-  purchase-requisition dialogs (create, detail, reject, quotations) are converted.
+  orders detail/edit dialogs, the quality-approval dialogs (`grn` four, `incoming-qc` three), the
+  purchase-requisition dialogs and both invoice screens (sale: detail, challan notice, edit; purchase: detail,
+  edit) are converted.
 - Twelve screens are over 1200 lines; `screen-too-long` records them so the number cannot grow. Split one screen
   per change, starting with the largest (`inventories`, `medicalreps`, `manufacturing`), rather than editing the
   monolith in place.
 
 Converting a dialog is mechanical: keep the body, move the title to `title`, the header subtitle to `subtitle`,
-the footer buttons to `footer`, pass `bodyStyle={{ gap: Spacing.md }}` instead of a local wrapper `View`, and
-delete the local `modalOverlay`/`modalContent`/`modalHeader` markup together with the now-unused styles.
+the footer buttons to `footer`, and delete the local `modalOverlay`/`modalContent`/`modalHeader` markup
+together with the now-unused styles. Form dialogs use `keyboardAvoiding` and `size="full"`; page-sheet
+breadcrumbs are dropped because the header's close control is the way back, and the module's list is one screen
+behind it.
 
 ## Accessibility
 - Icon-only controls carry `accessibilityLabel` (and `accessibilityRole="button"`). The label names the action,
