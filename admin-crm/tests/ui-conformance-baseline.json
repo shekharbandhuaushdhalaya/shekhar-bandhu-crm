@@ -1,7 +1,5 @@
 {
-  "raw-modal": {
-    "app/products/modals/AddEditProductModal.tsx": 1
-  },
+  "raw-modal": {},
   "raw-textinput": {},
   "hand-label": {},
   "bare-alert": {},
