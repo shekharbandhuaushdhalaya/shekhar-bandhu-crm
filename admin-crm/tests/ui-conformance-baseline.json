@@ -1,6 +1,5 @@
 {
   "raw-modal": {
-    "app/manufacturing/modals/FinishedProductQcModal.tsx": 1,
     "app/parties/customers.tsx": 3,
     "app/parties/vendors.tsx": 3,
     "app/products/modals/AddEditProductModal.tsx": 1
