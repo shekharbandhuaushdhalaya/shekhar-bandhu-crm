@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { EmptyState, MetricTile, StatusPill } from '../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -238,7 +239,7 @@ export default function ReportsScreen() {
       totPcs += tPcs; totTaxable += taxable; totCgst += c; totSgst += s;
       totIgst += ig; totRoundOff += r; totGrand += grand;
 
-      const dateStr = new Date(i.date).toLocaleDateString('en-IN');
+      const dateStr = formatDate(i.date);
       const party = reportType === 'sale' ? i.customerName : (i.supplierName || i.vendorName);
 
       let extraColsHtml = '';
@@ -379,7 +380,7 @@ export default function ReportsScreen() {
 
   // ---- Print Raw Material Stock Register ----
   const handlePrintRawMaterialReport = async () => {
-    const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const today = formatDate(new Date(), 'long');
 
     // Build summary rows
     let summaryRows = '';
@@ -402,7 +403,7 @@ export default function ReportsScreen() {
           <td class="right">${isIntegerQty(rm.unit, rm.category) ? stock.toFixed(0) : stock.toFixed(2)}</td>
           <td>${rm.unit}</td>
           <td class="right">${rm.minReorder}</td>
-          <td class="right">₹${value.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+          <td class="right">₹${formatNumber(value, { minDecimals: 2 })}</td>
           <td style="text-align:center; color:${isLow ? colors.danger : colors.success}; font-weight:700">${isLow ? ' LOW' : ' OK'}</td>
         </tr>
       `;
@@ -418,7 +419,7 @@ export default function ReportsScreen() {
     sortedEntries.forEach((e, idx) => {
       const rmName = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any).name : 'Unknown';
       const rmUnit = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any).unit : '';
-      const expiry = e.expiryDate ? new Date(e.expiryDate).toLocaleDateString('en-IN') : '-';
+      const expiry = e.expiryDate ? formatDate(e.expiryDate) : '-';
       const isNearExpiry = e.expiryDate && (new Date(e.expiryDate).getTime() - Date.now()) < 90 * 86400000;
       const batchValue = e.qty * (e.purchaseRate || 0);
       batchRows += `
@@ -429,7 +430,7 @@ export default function ReportsScreen() {
           <td class="right">${e.rawMaterialId && typeof e.rawMaterialId === 'object' && isIntegerQty(e.rawMaterialId.unit, e.rawMaterialId.category) ? e.qty.toFixed(0) : e.qty.toFixed(2)}</td>
           <td>${rmUnit}</td>
           <td class="right">₹${(e.purchaseRate || 0).toFixed(2)}</td>
-          <td class="right">₹${batchValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+          <td class="right">₹${formatNumber(batchValue, { minDecimals: 2 })}</td>
           <td>${e.vendorName || '-'}</td>
           <td style="${isNearExpiry ? `color:${colors.danger};font-weight:700` : ''}">${expiry}</td>
         </tr>
@@ -480,7 +481,7 @@ export default function ReportsScreen() {
               ${summaryRows || '<tr><td colspan="8" style="text-align:center">No raw materials defined.</td></tr>'}
               <tr class="total-row">
                 <td colspan="6" style="text-align:right">Total stock value</td>
-                <td class="right">₹${totalValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                <td class="right">₹${formatNumber(totalValue, { minDecimals: 2 })}</td>
                 <td></td>
               </tr>
             </tbody>
@@ -718,11 +719,11 @@ export default function ReportsScreen() {
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Total Value</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>₹{total.toLocaleString('en-IN')}</Text>
+                      <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>₹{formatNumber(total)}</Text>
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>GST in Period</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.warning }]}>₹{totalTax.toLocaleString('en-IN')}</Text>
+                      <Text style={[styles.previewCellValue, { color: colors.warning }]}>₹{formatNumber(totalTax)}</Text>
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Report Period</Text>
@@ -756,12 +757,12 @@ export default function ReportsScreen() {
               <View style={[styles.gstGrid, { flexDirection: isDesktop ? 'row' : 'column' }]}>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Collected (Outward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.primary }]}>₹{gstCollected.toLocaleString()}</Text>
+                  <Text style={[styles.gstValue, { color: colors.primary }]}>₹{formatNumber(gstCollected)}</Text>
                   <Text style={styles.gstSubtext}>From sale invoices (CGST + SGST / IGST)</Text>
                 </View>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Paid / ITC (Inward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.success }]}>₹{gstPaid.toLocaleString()}</Text>
+                  <Text style={[styles.gstValue, { color: colors.success }]}>₹{formatNumber(gstPaid)}</Text>
                   <Text style={styles.gstSubtext}>From purchase invoices / input credit</Text>
                 </View>
                 <View style={styles.gstGridItem}>
@@ -770,7 +771,7 @@ export default function ReportsScreen() {
                       <Ionicons name="checkmark-circle" size={22} color={colors.success} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.success }]}>Accumulated ITC</Text>
-                        <Text style={styles.itcBannerValue}>₹{Math.abs(netPayable).toLocaleString()}</Text>
+                        <Text style={styles.itcBannerValue}>₹{formatNumber(Math.abs(netPayable))}</Text>
                         <Text style={styles.itcBannerDesc}>Excess credits to offset liability.</Text>
                       </View>
                     </View>
@@ -779,7 +780,7 @@ export default function ReportsScreen() {
                       <Ionicons name="alert-circle" size={22} color={colors.warning} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST Payable</Text>
-                        <Text style={styles.itcBannerValue}>₹{netPayable.toLocaleString()}</Text>
+                        <Text style={styles.itcBannerValue}>₹{formatNumber(netPayable)}</Text>
                         <Text style={styles.itcBannerDesc}>Tax exceeds inward credits.</Text>
                       </View>
                     </View>
@@ -835,7 +836,7 @@ export default function ReportsScreen() {
                   <View key={item.label} style={[styles.agingCard, { borderTopColor: item.color, borderTopWidth: 3 }]}>
                     <Text style={[styles.agingCardLabel, { color: item.color }]}>{item.label}</Text>
                     <Text style={[styles.agingCardValue, { color: item.color }]}>
-                      ₹{item.value.toLocaleString('en-IN')}
+                      ₹{formatNumber(item.value)}
                     </Text>
                   </View>
                 ))}
@@ -845,7 +846,7 @@ export default function ReportsScreen() {
                 <Ionicons name="alert-circle" size={20} color={colors.danger} />
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total Overdue Receivables</Text>
-                  <Text style={[styles.overdueAlertValue, { color: colors.danger }]}>₹{agingData.totalOverdue.toLocaleString('en-IN')}</Text>
+                  <Text style={[styles.overdueAlertValue, { color: colors.danger }]}>₹{formatNumber(agingData.totalOverdue)}</Text>
                   <Text style={styles.overdueAlertDesc}>Total outstanding cash flow tied up in overdue invoices.</Text>
                 </View>
               </View>
@@ -873,11 +874,11 @@ export default function ReportsScreen() {
                   <View key={inv._id || i} style={[styles.overdueRow, i < 14 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.overdueRowParty} numberOfLines={1}>{inv.customerName || '—'}</Text>
-                      <Text style={styles.overdueRowInvNo}>{inv.invoiceNo} · Due: {due.toLocaleDateString('en-IN')}</Text>
+                      <Text style={styles.overdueRowInvNo}>{inv.invoiceNo} · Due: {formatDate(due)}</Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                       <Text style={[styles.overdueRowAmt, { color: isHighRisk ? colors.danger : colors.warning }]}>
-                        ₹{(inv.amount || 0).toLocaleString('en-IN')}
+                        ₹{formatNumber((inv.amount || 0))}
                       </Text>
                       <Text style={[styles.overdueRowDays, { color: isHighRisk ? colors.danger : colors.warning }]}>
                         {diffDays}d overdue
@@ -927,7 +928,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Raw Stock Valuation</Text>
                   <Text style={[styles.mfgValValue, { color: colors.success }]}>
-                    ₹{(mfgAnalytics?.netRawMaterialValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}
                   </Text>
                   <Text style={styles.mfgValSub}>Active ingredient batches × purchase rate</Text>
                 </View>
@@ -937,7 +938,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Finished Goods Value</Text>
                   <Text style={[styles.mfgValValue, { color: colors.primary }]}>
-                    ₹{(mfgAnalytics?.netFinishedGoodsValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}
                   </Text>
                   <Text style={styles.mfgValSub}>Inventory boxes × product MRP</Text>
                 </View>
@@ -947,7 +948,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Total Facility Assets</Text>
                   <Text style={[styles.mfgValValue, { color: colors.warning }]}>
-                    ₹{((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}
                   </Text>
                   <Text style={styles.mfgValSub}>Raw stock + finished goods combined</Text>
                 </View>
@@ -1023,8 +1024,8 @@ export default function ReportsScreen() {
                       cancelled: colors.danger,
                     };
                     const statusColor = statusColors[run.status] || colors.text.muted;
-                    const start = new Date(run.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-                    const end = run.endDate ? new Date(run.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : 'Ongoing';
+                    const start = formatDate(run.startDate, 'shortDay');
+                    const end = run.endDate ? formatDate(run.endDate, 'shortDay') : 'Ongoing';
                     return (
                       <View key={run.id || idx} style={[styles.timelineRow, { borderLeftColor: statusColor }]}>
                         <View style={{ flex: 1 }}>
@@ -1109,7 +1110,7 @@ export default function ReportsScreen() {
                   <View style={styles.previewCell}>
                     <Text style={styles.previewCellLabel}>Stock Value</Text>
                     <Text style={[styles.previewCellValue, { ...Typography.body, color: colors.success }]}>
-                      ₹{totalStockValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                      ₹{formatNumber(totalStockValue, { maxDecimals: 0 })}
                     </Text>
                   </View>
                   <View style={[styles.previewCell, lowStockCount > 0 && { borderColor: colors.danger, borderWidth: 1 }]}>
@@ -1167,7 +1168,7 @@ export default function ReportsScreen() {
                         </View>
                         <View style={{ alignItems: 'flex-end' }}>
                           <Text style={[styles.expiryDate, { color: isCritical ? colors.danger : colors.warning }]}>
-                            {expDate ? expDate.toLocaleDateString('en-IN') : '—'}
+                            {expDate ? formatDate(expDate) : '—'}
                           </Text>
                           {daysLeft !== null && (
                             <Text style={[styles.expiryDaysLeft, { color: isCritical ? colors.danger : colors.warning }]}>
@@ -1267,7 +1268,7 @@ export default function ReportsScreen() {
                               {rm.minReorder} {rm.unit}
                             </Text>
                             <Text style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>
-                              ₹{value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                              ₹{formatNumber(value, { maxDecimals: 0 })}
                             </Text>
                             <View style={{ width: 56, alignItems: 'center' }}>
                               {isLow ? (
@@ -1288,7 +1289,7 @@ export default function ReportsScreen() {
                         <Text style={{ flex: 1 }} />
                         <Text style={{ flex: 1 }} />
                         <Text style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, fontWeight: '600' }]}>
-                          ₹{totalStockValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                          ₹{formatNumber(totalStockValue, { maxDecimals: 0 })}
                         </Text>
                         <View style={{ width: 56 }} />
                       </View>
@@ -1358,13 +1359,13 @@ export default function ReportsScreen() {
                                 ₹{(entry.purchaseRate || 0).toFixed(2)}
                               </Text>
                               <Text style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>
-                                ₹{batchValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                                ₹{formatNumber(batchValue, { maxDecimals: 0 })}
                               </Text>
                               <View style={{ flex: 1 }}>
                                 {expDate ? (
                                   <>
                                     <Text style={[styles.rmTd, { color: isCritical ? colors.danger : isNearExpiry ? colors.warning : colors.text.muted, fontWeight: isNearExpiry ? '700' : '400' }]}>
-                                      {expDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' })}
+                                      {formatDate(expDate, 'dayShortYear')}
                                     </Text>
                                     {daysLeft !== null && isNearExpiry && (
                                       <Text style={{ ...Typography.eyebrow, color: isCritical ? colors.danger : colors.warning }}>

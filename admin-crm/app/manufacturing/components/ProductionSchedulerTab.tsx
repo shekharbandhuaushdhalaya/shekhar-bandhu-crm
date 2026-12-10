@@ -1,3 +1,4 @@
+import { formatDate } from '../../../utils/format';
 import { StatusPill, EmptyState } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
@@ -30,8 +31,8 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
       {mfgAnalytics?.timeline && mfgAnalytics.timeline.length > 0 ? (
         <View style={{ gap: 12 }}>
           {mfgAnalytics.timeline.map((run: any) => {
-            const start = new Date(run.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-            const end = run.endDate ? new Date(run.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'In Progress';
+            const start = formatDate(run.startDate, 'dayNumeric');
+            const end = run.endDate ? formatDate(run.endDate, 'dayNumeric') : 'In Progress';
             const statusColor = getStatusColor(run.status);
             return (
               <View key={run.id} style={[styles.card, { borderLeftColor: statusColor, borderLeftWidth: 5, padding: Spacing.md }]}>
@@ -77,7 +78,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                         </Text>
                         {targetDate && (
                           <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>
-                            Target Completion: {targetDate.toLocaleDateString('en-IN')} ({activeStage.targetDurationDays} day{activeStage.targetDurationDays > 1 ? 's' : ''})
+                            Target Completion: {formatDate(targetDate)} ({activeStage.targetDurationDays} day{activeStage.targetDurationDays > 1 ? 's' : ''})
                           </Text>
                         )}
                       </View>

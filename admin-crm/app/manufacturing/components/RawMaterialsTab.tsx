@@ -1,3 +1,4 @@
+import { formatDate } from '../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
@@ -60,7 +61,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                 Batch: <Text style={{ fontWeight: '600' }}>{alert.batchNo}</Text> • Stock: {(() => {
                   const r = alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId : null;
                   return r && isIntegerQty(r.unit, r.category) ? alert.qty.toFixed(0) : alert.qty.toFixed(2);
-                })()} {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : ''} • Expires on: <Text style={{ color: colors.danger, fontWeight: '600' }}>{new Date(alert.expiryDate!).toLocaleDateString()}</Text>
+                })()} {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : ''} • Expires on: <Text style={{ color: colors.danger, fontWeight: '600' }}>{formatDate(alert.expiryDate!)}</Text>
               </Text>
             </View>
           ))}

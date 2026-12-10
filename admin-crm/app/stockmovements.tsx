@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/format';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
@@ -78,7 +79,7 @@ export default function StockMovementsArchive() {
 
   const columns = useMemo<Column<StockMovement>[]>(() => [
     { key: 'docNo', title: 'Document', width: 150, render: (r) => <Text style={styles.strong}>{r.docNo}</Text> },
-    { key: 'date', title: 'Date', width: 120, hideOnMobile: true, render: (r) => <Text style={styles.text}>{new Date(r.date).toLocaleDateString('en-IN')}</Text> },
+    { key: 'date', title: 'Date', width: 120, hideOnMobile: true, render: (r) => <Text style={styles.text}>{formatDate(r.date)}</Text> },
     { key: 'type', title: 'Legacy type', width: 170, render: (r) => <Text style={styles.text}>{typeLabel(r.type)}</Text> },
     { key: 'partyName', title: 'Party / reference', flex: 1, render: (r) => <Text style={styles.text} numberOfLines={1}>{r.partyName || r.sourceDocType || '—'}</Text> },
     { key: 'warehouseName', title: 'Warehouse', width: 170, hideOnMobile: true },

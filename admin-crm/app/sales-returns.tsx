@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -181,7 +182,7 @@ export default function SalesReturnsPage() {
               </View>
               <Text style={[styles.status, row.status === 'posted' ? styles.statusPosted : null]}>{String(row.status || '').toUpperCase()}</Text>
             </View>
-            <Text style={styles.amount}>₹{Number(row.totalAmount || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text>
+            <Text style={styles.amount}>₹{formatNumber(Number(row.totalAmount || 0), { maxDecimals: 2 })}</Text>
             {(row.items || []).map((item: any, index: number) => (
               <View key={index} style={styles.itemRow}>
                 <View style={{ flex: 1 }}>
@@ -237,7 +238,7 @@ export default function SalesReturnsPage() {
                   {postedChallans.map(c => (
                     <TouchableOpacity key={c._id} style={styles.choice} onPress={() => setSelectedChallan(c)}>
                       <Text style={styles.choiceTitle}>{c.challanNo || c._id}</Text>
-                      <Text style={styles.muted}>{c.customerName || c.partyName || 'Customer'} · {new Date(c.date || c.createdAt).toLocaleDateString('en-IN')}</Text>
+                      <Text style={styles.muted}>{c.customerName || c.partyName || 'Customer'} · {formatDate(c.date || c.createdAt)}</Text>
                     </TouchableOpacity>
                   ))}
                   {postedChallans.length === 0 ? <Text style={styles.empty}>No posted sale Challans available.</Text> : null}

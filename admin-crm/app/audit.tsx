@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { DataTable, Column } from '../components/DataTable';
 import { useLocalSearchParams } from 'expo-router';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
@@ -164,8 +165,8 @@ export default function AuditLogsScreen() {
       flex: 1.5,
       render: (item) => {
         const dateObj = new Date(item.createdAt || item.timestamp);
-        const dateStr = dateObj.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
-        const timeStr = dateObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = formatDate(dateObj, 'dayNumeric');
+        const timeStr = formatDate(dateObj, 'time');
         return (
           <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center' }}>
             <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{dateStr} {timeStr}</Text>
@@ -327,7 +328,7 @@ export default function AuditLogsScreen() {
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Timestamp</Text>
                   <Text style={styles.detailVal}>
-                    {new Date(selectedLog.createdAt).toLocaleString()}
+                    {formatDate(selectedLog.createdAt, 'dateTime')}
                   </Text>
                 </View>
                 <View style={styles.detailRow}>

@@ -28,6 +28,11 @@ const RULES = {
     message: 'Wrap labelled inputs in FormField instead of a hand-built label Text.',
     count: t => (t.match(/<Text style=\{styles\.(?:inputLabel|label|fieldLabel)\}>[^<\n]+<\/Text>\s*\n\s*<(?:App)?TextInput\b/g) || []).length,
   },
+  'bare-alert': { message: 'Use useToast for messages and useConfirm for decisions instead of window alert().', count: t => (t.match(/(?<![.\w])alert\(/g) || []).length },
+  'inline-locale-format': {
+    message: 'Use utils/format helpers (formatMoney/formatNumber/formatDate) instead of ad-hoc toLocale* calls.',
+    count: t => (t.match(/\.toLocale(?:Date|Time)?String\(/g) || []).length,
+  },
   'alert-alert': { message: 'Use useConfirm for confirmations and useToast for messages instead of Alert.alert.', count: t => (t.match(/\bAlert\.alert\(/g) || []).length },
   'hand-tabs': { message: 'Use WorkspaceTabs instead of hand-built tab rows.', count: t => (t.match(/styles\.(?:tabRow|tabButton|tabBar|tabItem)\b/g) || []).length },
   'own-status-badge': { message: 'Use StatusPill instead of a hand-built status badge.', count: t => (t.match(/styles\.\w*(?:statusBadge|statusChip|statusPill)\w*/g) || []).length },

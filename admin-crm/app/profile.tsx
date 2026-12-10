@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/format';
 import { StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -668,10 +669,7 @@ export default function ProfileScreen() {
 
   const formatTimestamp = (dateStr?: string) => {
     if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleString(undefined, {
-      dateStyle: 'medium',
-      timeStyle: 'short'
-    });
+    return formatDate(dateStr, 'dateTime');
   };
 
   const userInitials = user?.name ? user.name.split(' ').map(n => n.charAt(0)).join('').toUpperCase().slice(0, 2) : 'U';

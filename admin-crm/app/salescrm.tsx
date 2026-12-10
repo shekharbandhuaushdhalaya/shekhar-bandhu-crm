@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { StatusPill, EmptyState, WorkspaceTabs, WorkspaceError } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -371,7 +372,7 @@ export default function SalesCRMScreen() {
                     {cmp.resolvedBy ? <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>By: {cmp.resolvedBy}</Text> : null}
                   </View>
                 ) : null}
-                <Text style={styles.dateText}>{new Date(cmp.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
+                <Text style={styles.dateText}>{formatDate(cmp.createdAt, 'dayNumeric')}</Text>
               </View>
             ))}
           </View>
@@ -387,7 +388,7 @@ export default function SalesCRMScreen() {
                 { label: 'Total Samples', val: samples.length, color: colors.primary },
                 { label: 'Converted', val: samples.filter(s => s.status === 'converted').length, color: colors.success },
                 { label: 'Follow-up Due', val: samples.filter(s => s.status === 'given' && s.followUpDate && new Date(s.followUpDate) < new Date()).length, color: colors.warning },
-                { label: 'Total MRP', val: `₹${samples.reduce((s, x) => s + x.totalMrpValue, 0).toLocaleString('en-IN')}`, color: colors.danger, isText: true },
+                { label: 'Total MRP', val: `₹${formatNumber(samples.reduce((s, x) => s + x.totalMrpValue, 0))}`, color: colors.danger, isText: true },
               ].map(s => (
                 <View key={s.label} style={styles.statCard}>
                   <Text style={[styles.statValue, { color: s.color, fontSize: s.isText ? Typography.body.fontSize : Typography.h1.fontSize }]}>{s.val}</Text>
@@ -416,11 +417,11 @@ export default function SalesCRMScreen() {
                     {smp.location ? <Text style={styles.metaText}> {smp.location}</Text> : null}
                     {smp.purpose ? <Text style={styles.metaText}>Purpose: {smp.purpose}</Text> : null}
                     <Text style={styles.metaText}>
-                      By: {smp.givenBy} · {new Date(smp.date).toLocaleDateString('en-IN')}
+                      By: {smp.givenBy} · {formatDate(smp.date)}
                     </Text>
                   </View>
                   <View style={{ alignItems: 'flex-end', gap: 6 }}>
-                    <Text style={[styles.cardTitle, { color: colors.success }]}>₹{smp.totalMrpValue.toLocaleString()}</Text>
+                    <Text style={[styles.cardTitle, { color: colors.success }]}>₹{formatNumber(smp.totalMrpValue)}</Text>
                     <TouchableOpacity 
                       style={[styles.iconBtn, { backgroundColor: colors.danger + '15' }]} 
                       onPress={() => {
@@ -514,7 +515,7 @@ export default function SalesCRMScreen() {
                         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{ag.agentName}</Text>
                         {pct !== null && (
                           <View>
-                            <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Target: ₹{target!.targetAmount.toLocaleString()} ({pct}%)</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Target: ₹{formatNumber(target!.targetAmount)} ({pct}%)</Text>
                             <View style={{ height: 4, backgroundColor: colors.border, borderRadius: Radius.xs, marginTop: Spacing.xs, overflow: 'hidden' }}>
                               <View style={{ height: '100%', width: `${pct}%`, backgroundColor: pct >= 100 ? colors.success : pct >= 75 ? colors.warning : colors.danger, borderRadius: Radius.xs }} />
                             </View>
@@ -522,16 +523,16 @@ export default function SalesCRMScreen() {
                         )}
                       </View>
                       <Text style={[styles.td, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
-                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.primary, fontWeight: '600' }]}>₹{ag.totalSales.toLocaleString()}</Text>
-                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>₹{ag.commission.toLocaleString()}</Text>
+                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.primary, fontWeight: '600' }]}>₹{formatNumber(ag.totalSales)}</Text>
+                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>₹{formatNumber(ag.commission)}</Text>
                     </View>
                   );
                 })}
                 <View style={[styles.tableRow, { backgroundColor: colors.primary + '08', borderTopWidth: 2, borderTopColor: colors.primary }]}>
                   <Text style={{ ...Typography.bodySm, flex: 2, fontWeight: '600', color: colors.primary }}>TOTAL</Text>
                   <Text style={[styles.td, { flex: 1, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
-                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>₹{commission.agents.reduce((s, a) => s + a.totalSales, 0).toLocaleString()}</Text>
-                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.success }]}>₹{commission.agents.reduce((s, a) => s + a.commission, 0).toLocaleString()}</Text>
+                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>₹{formatNumber(commission.agents.reduce((s, a) => s + a.totalSales, 0))}</Text>
+                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.success }]}>₹{formatNumber(commission.agents.reduce((s, a) => s + a.commission, 0))}</Text>
                 </View>
               </View>
             )}
@@ -547,7 +548,7 @@ export default function SalesCRMScreen() {
                   <View key={t._id} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
                     <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{t.agentName}</Text>
                     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                      <Text style={{ ...Typography.body, fontWeight: '600', color: colors.primary }}>₹{t.targetAmount.toLocaleString()}</Text>
+                      <Text style={{ ...Typography.body, fontWeight: '600', color: colors.primary }}>₹{formatNumber(t.targetAmount)}</Text>
                       <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }}>
                         <Ionicons name="trash-outline" size={14} color={colors.danger} />
                       </TouchableOpacity>

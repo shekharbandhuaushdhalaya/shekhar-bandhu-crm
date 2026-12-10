@@ -1,3 +1,4 @@
+import { formatMoneyAuto, formatNumber } from '../utils/format';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -21,7 +22,6 @@ type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commis
 
 const request = <T = any,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
 
-const formatMoney = (value: unknown) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 
 export default function SalesWorkspace() {
   const { showToast } = useToast();
@@ -328,7 +328,7 @@ export default function SalesWorkspace() {
             <Text style={styles.customerName}>{order.name || order.customerName || 'Customer'}</Text>
             <Text style={styles.rowSub}>{order.items?.length || 0} items • {order.sourcePersonName || order.mrName || order.sourceType || 'Direct'}</Text>
           </View>
-          <Text style={styles.orderAmount}>{formatMoney(order.totalAmount)}</Text>
+          <Text style={styles.orderAmount}>{formatMoneyAuto(order.totalAmount)}</Text>
         </View>
         <View style={styles.fulfillmentTrack}><View style={[styles.fulfillmentFill, { width: `${ordered ? Math.min(100, (fulfilled / ordered) * 100) : 0}%` }]} /></View>
         <View style={styles.orderFooter}>
@@ -520,9 +520,9 @@ export default function SalesWorkspace() {
         {tab === 'dashboard' ? (
           <>
             <View style={styles.metricsGrid}>
-              <MetricTile label="Sales" value={formatMoney(k.sales)} icon="trending-up-outline" tone="success" helper="Confirmed sales value" />
-              <MetricTile label="Orders" value={Number(k.orders || 0).toLocaleString('en-IN')} icon="cart-outline" helper="Open and recent orders" />
-              <MetricTile label="Collections" value={formatMoney(k.collections)} icon="wallet-outline" tone="info" helper="Receipts captured" />
+              <MetricTile label="Sales" value={formatMoneyAuto(k.sales)} icon="trending-up-outline" tone="success" helper="Confirmed sales value" />
+              <MetricTile label="Orders" value={formatNumber(Number(k.orders || 0))} icon="cart-outline" helper="Open and recent orders" />
+              <MetricTile label="Collections" value={formatMoneyAuto(k.collections)} icon="wallet-outline" tone="info" helper="Receipts captured" />
               <MetricTile label="Needs approval" value={String(k.pendingApprovals || 0)} icon="shield-checkmark-outline" tone={Number(k.pendingApprovals || 0) ? 'warning' : 'success'} helper="Orders awaiting review" />
             </View>
 
@@ -534,14 +534,14 @@ export default function SalesWorkspace() {
                       <View style={styles.dot} />
                       <Text style={styles.rowMain}>{name}</Text>
                     </View>
-                    <Text style={styles.money}>{formatMoney(val)}</Text>
+                    <Text style={styles.money}>{formatMoneyAuto(val)}</Text>
                   </View>
                 )) : <EmptyState icon="git-branch-outline" title="No attribution data yet" message="Attributed sales will appear here as orders are created." />}
               </Panel>
 
               <Panel title="Fulfillment health" subtitle="The Challan remains the physical stock movement document." style={styles.columnPanel}>
-                <View style={styles.healthRow}><Text style={styles.healthLabel}>Invoices</Text><Text style={styles.healthValue}>{Number(k.invoices || 0).toLocaleString('en-IN')}</Text></View>
-                <View style={styles.healthRow}><Text style={styles.healthLabel}>Partially fulfilled</Text><Text style={styles.healthValue}>{Number(k.partiallyFulfilled || 0).toLocaleString('en-IN')}</Text></View>
+                <View style={styles.healthRow}><Text style={styles.healthLabel}>Invoices</Text><Text style={styles.healthValue}>{formatNumber(Number(k.invoices || 0))}</Text></View>
+                <View style={styles.healthRow}><Text style={styles.healthLabel}>Partially fulfilled</Text><Text style={styles.healthValue}>{formatNumber(Number(k.partiallyFulfilled || 0))}</Text></View>
                 <View style={styles.ruleBox}>
                   <Ionicons name="cube-outline" size={18} color={colors.primary} />
                   <Text style={styles.ruleText}>Orders capture intent. Finalized Sale Challans move stock. One order can be fulfilled through multiple Challans.</Text>
@@ -572,7 +572,7 @@ export default function SalesWorkspace() {
                       <Text style={styles.customerName}>{ch.partyName || 'Internal transfer'}</Text>
                       <Text style={styles.rowSub}>{ch.items?.length || 0} items • {ch.warehouseName || 'Source warehouse'}{ch.destinationWarehouseName ? ` → ${ch.destinationWarehouseName}` : ''}</Text>
                     </View>
-                    <Text style={styles.orderAmount}>{formatMoney(ch.nettTotal || ch.amount)}</Text>
+                    <Text style={styles.orderAmount}>{formatMoneyAuto(ch.nettTotal || ch.amount)}</Text>
                   </View>
                   <View style={styles.orderFooter}>
                     <Text style={styles.fulfillmentText}>{ch.invoiceNo ? `Invoice ${ch.invoiceNo}` : posted && sale ? 'Ready for invoice' : posted ? 'Inventory posted' : 'No stock moved yet'}</Text>
@@ -634,7 +634,7 @@ export default function SalesWorkspace() {
                   <View style={styles.orderTitleRow}><Text style={styles.rowMain}>{r.returnNo}</Text><StatusPill label={r.status || 'draft'} status={r.status || 'draft'} /></View>
                   <Text style={styles.rowSub}>{r.customerName} • {r.resolution} • {r.items?.length || 0} items</Text>
                 </View>
-                <Text style={styles.money}>{formatMoney(r.totalAmount)}</Text>
+                <Text style={styles.money}>{formatMoneyAuto(r.totalAmount)}</Text>
               </View>
             ))}
             {loadingMore ? <WorkspaceLoading title="Loading more returns…" /> : null}
@@ -647,12 +647,12 @@ export default function SalesWorkspace() {
               <View style={styles.dataRow} key={row.orderId}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowMain}>{row.personName || 'Unassigned'}</Text>
-                  <Text style={styles.rowSub}>{row.orderNo} • {formatMoney(row.netSales)} × {row.rate}%</Text>
+                  <Text style={styles.rowSub}>{row.orderNo} • {formatMoneyAuto(row.netSales)} × {row.rate}%</Text>
                 </View>
-                <Text style={styles.money}>{formatMoney(row.commission)}</Text>
+                <Text style={styles.money}>{formatMoneyAuto(row.commission)}</Text>
               </View>
             ))}
-            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total commission</Text><Text style={styles.totalValue}>{formatMoney(commissions?.total)}</Text></View>
+            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total commission</Text><Text style={styles.totalValue}>{formatMoneyAuto(commissions?.total)}</Text></View>
           </Panel>
         ) : null}
       </WorkspaceTransition></ScrollView>

@@ -1,3 +1,4 @@
+import { formatDate, formatMoneyAuto, formatNumber } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -1098,7 +1099,7 @@ export default function MedicalRepsScreen() {
             </View>
             <View>
               <Text style={styles.kpiLabel}>Net invoiced sales</Text>
-              <Text style={[styles.kpiValue, { color: colors.warning }]}>₹{(totals.orderValue || 0).toLocaleString('en-IN')}</Text>
+              <Text style={[styles.kpiValue, { color: colors.warning }]}>₹{formatNumber((totals.orderValue || 0))}</Text>
             </View>
           </View>
 
@@ -1108,7 +1109,7 @@ export default function MedicalRepsScreen() {
             </View>
             <View>
               <Text style={styles.kpiLabel}>Approved expenses</Text>
-              <Text style={[styles.kpiValue, { color: colors.danger }]}>₹{(totals.expenses || 0).toLocaleString('en-IN')}</Text>
+              <Text style={[styles.kpiValue, { color: colors.danger }]}>₹{formatNumber((totals.expenses || 0))}</Text>
             </View>
           </View>
 
@@ -1148,7 +1149,7 @@ export default function MedicalRepsScreen() {
                         <StatusPill label="ROI unavailable — cost policy incomplete" textStyle={[styles.roiBadgeText, { color: colors.warning }]} />
                       </View>
                       <Text style={styles.mrSubText}>
-                        {m.territory || 'Headquarters'}  •  Target: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.monthlyTarget > 0 ? `₹${m.monthlyTarget.toLocaleString('en-IN')}` : 'Not configured'}</Text>
+                        {m.territory || 'Headquarters'}  •  Target: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.monthlyTarget > 0 ? formatMoneyAuto(m.monthlyTarget) : 'Not configured'}</Text>
                       </Text>
                     </View>
                   </View>
@@ -1175,11 +1176,11 @@ export default function MedicalRepsScreen() {
                       <Text style={styles.statGridLabel}>Orders</Text>
                     </View>
                     <View style={styles.statGridCell}>
-                      <Text style={[styles.statGridValue, { color: colors.success }]}>₹{(m.orderValue || 0).toLocaleString('en-IN')}</Text>
+                      <Text style={[styles.statGridValue, { color: colors.success }]}>₹{formatNumber((m.orderValue || 0))}</Text>
                       <Text style={styles.statGridLabel}>Net invoiced sales</Text>
                     </View>
                     <View style={styles.statGridCell}>
-                      <Text style={[styles.statGridValue, { color: colors.danger }]}>₹{(m.expenses || 0).toLocaleString('en-IN')}</Text>
+                      <Text style={[styles.statGridValue, { color: colors.danger }]}>₹{formatNumber((m.expenses || 0))}</Text>
                       <Text style={styles.statGridLabel}>Expenses</Text>
                     </View>
                     <View style={styles.statGridCell}>
@@ -1285,7 +1286,7 @@ export default function MedicalRepsScreen() {
                 <View style={styles.directoryInfoRow}>
                   <Ionicons name="trophy-outline" size={14} color={colors.warning} />
                   <Text style={styles.directoryInfoText}>
-                    Target: <Text style={{ fontWeight: '600', color: colors.text.primary }}>₹{(m.monthlyTarget || 0).toLocaleString('en-IN')}</Text>
+                    Target: <Text style={{ fontWeight: '600', color: colors.text.primary }}>₹{formatNumber((m.monthlyTarget || 0))}</Text>
                   </Text>
                 </View>
               </View>
@@ -1489,7 +1490,7 @@ export default function MedicalRepsScreen() {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                       <Ionicons name="calendar-outline" size={16} color={colors.primary} />
                       <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
-                        {new Date(log.date).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
+                        {formatDate(log.date, 'weekday')}
                       </Text>
                     </View>
                     <StatusPill tone={isCheckedIn ? 'success' : 'primary'} label={isCheckedIn ? 'ON FIELD (CHECKED IN)' : 'CHECKED OUT'} />
@@ -1502,7 +1503,7 @@ export default function MedicalRepsScreen() {
                         <Text style={styles.timeBoxLabel}>Check-in time</Text>
                       </View>
                       <Text style={styles.timeBoxValue}>
-                        {log.checkIn?.time ? new Date(log.checkIn.time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '—'}
+                        {log.checkIn?.time ? formatDate(log.checkIn.time, 'time') : '—'}
                       </Text>
                       {log.checkIn?.location ? <Text style={styles.timeBoxSub}>{log.checkIn.location}</Text> : null}
                       {log.checkIn?.latitude && log.checkIn?.longitude ? (
@@ -1524,7 +1525,7 @@ export default function MedicalRepsScreen() {
                         <Text style={styles.timeBoxLabel}>Check-out time</Text>
                       </View>
                       <Text style={styles.timeBoxValue}>
-                        {log.checkOut?.time ? new Date(log.checkOut.time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '—'}
+                        {log.checkOut?.time ? formatDate(log.checkOut.time, 'time') : '—'}
                       </Text>
                       {log.checkOut?.location ? <Text style={styles.timeBoxSub}>{log.checkOut.location}</Text> : null}
                       {log.checkOut?.latitude && log.checkOut?.longitude ? (
@@ -1766,20 +1767,20 @@ export default function MedicalRepsScreen() {
                 <View style={styles.visitCardMetaRow}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                     <Ionicons name="calendar-outline" size={13} color={colors.text.muted} />
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>{new Date(v.date).toLocaleDateString('en-IN')}</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>{formatDate(v.date)}</Text>
                   </View>
 
                   {v.checkIn?.time ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                       <Ionicons name="time-outline" size={13} color={colors.text.muted} />
                       <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>
-                        {new Date(v.checkIn.time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                        {formatDate(v.checkIn.time, 'time')}
                       </Text>
                     </View>
                   ) : null}
 
                   {v.orderTaken ? (
-                    <StatusPill tone="success" label={`Order: ₹${(v.orderAmount || 0).toLocaleString('en-IN')}`} />
+                    <StatusPill tone="success" label={`Order: ₹${formatNumber((v.orderAmount || 0))}`} />
                   ) : (
                     <StatusPill  label={<>No Order Taken</>} textStyle={{ ...Typography.caption, color: colors.text.muted }} />
                   )}
@@ -2108,15 +2109,15 @@ export default function MedicalRepsScreen() {
               <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
                 <View style={[styles.kpiCard, { flex: 1, padding: 12, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Total claimed</Text>
-                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]}>₹{total.toLocaleString('en-IN')}</Text>
+                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]}>₹{formatNumber(total)}</Text>
                 </View>
                 <View style={[styles.kpiCard, { flex: 1, padding: 12, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Approved</Text>
-                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.success }]}>₹{approved.toLocaleString('en-IN')}</Text>
+                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.success }]}>₹{formatNumber(approved)}</Text>
                 </View>
                 <View style={[styles.kpiCard, { flex: 1, padding: 12, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Pending approval</Text>
-                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.warning }]}>₹{pending.toLocaleString('en-IN')}</Text>
+                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.warning }]}>₹{formatNumber(pending)}</Text>
                 </View>
               </View>
             );
@@ -2157,7 +2158,7 @@ export default function MedicalRepsScreen() {
                     <View style={{ flex: 1 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                         <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, textTransform: 'capitalize' }}>{e.category} Claim</Text>
-                        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.primary }}>₹{e.amount.toLocaleString('en-IN')}</Text>
+                        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.primary }}>₹{formatNumber(e.amount)}</Text>
                       </View>
                       {mrName ? (
                         <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 2 }}>
@@ -2165,7 +2166,7 @@ export default function MedicalRepsScreen() {
                         </Text>
                       ) : null}
                       <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 }}>
-                        Submitted on {new Date(e.date).toLocaleDateString('en-IN')} {e.description ? `• ${e.description}` : ''}
+                        Submitted on {formatDate(e.date)} {e.description ? `• ${e.description}` : ''}
                       </Text>
                     </View>
                   </View>

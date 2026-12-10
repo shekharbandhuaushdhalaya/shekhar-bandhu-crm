@@ -1,3 +1,4 @@
+import { formatDate } from '../../../utils/format';
 import { WorkspaceLoading } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
@@ -24,9 +25,9 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
-  const fmtDate = (d: any) => (d ? new Date(d).toLocaleDateString('en-IN') : '—');
+  const fmtDate = (d: any) => (d ? formatDate(d) : '—');
   const fmtDateTime = (d: any) =>
-    d ? new Date(d).toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+    d ? formatDate(d, 'dateTime') : '—';
 
   const handlePrintPdf = () => {
     if (bmrReport) {

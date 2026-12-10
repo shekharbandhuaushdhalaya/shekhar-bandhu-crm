@@ -1,3 +1,4 @@
+import { formatDate } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
@@ -22,7 +23,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
-  const fmtDate = (d: any) => (d ? new Date(d).toLocaleDateString('en-IN') : '—');
+  const fmtDate = (d: any) => (d ? formatDate(d) : '—');
 
   const handlePrintPdf = () => {
     if (Platform.OS === 'web' && coaData) {

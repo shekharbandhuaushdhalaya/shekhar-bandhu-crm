@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
@@ -224,7 +225,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
               </View>
               <View>
                 <Text style={styles.infoLabel}>Outstanding Balance</Text>
-                <Text style={styles.infoValue}>₹{invoice.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                <Text style={styles.infoValue}>₹{formatNumber(invoice.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
               </View>
             </View>
 
@@ -237,15 +238,15 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                   <View>
                     <Text style={styles.infoLabel}>GST Breakdown</Text>
                     <Text style={styles.infoValue}>
-                      Base: ₹{invoice.baseAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'} | Rate: {invoice.gstRate || 0}%
+                      Base: ₹{formatNumber(invoice.baseAmount, { minDecimals: 2, maxDecimals: 2 }) || '0.00'} | Rate: {invoice.gstRate || 0}%
                     </Text>
                     {invoice.igst && invoice.igst > 0 ? (
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                        IGST: ₹{invoice.igst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (Inter-state)
+                        IGST: ₹{formatNumber(invoice.igst, { minDecimals: 2, maxDecimals: 2 })} (Inter-state)
                       </Text>
                     ) : (
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                        CGST: ₹{(invoice.cgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | SGST: ₹{(invoice.sgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (Intra-state)
+                        CGST: ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })} | SGST: ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })} (Intra-state)
                       </Text>
                     )}
                   </View>
@@ -284,9 +285,9 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                 <View>
                   <Text style={styles.infoLabel}>Bill Freight & Cartage</Text>
                   <Text style={styles.infoValue}>
-                    {(invoice.freightAmount || 0) > 0 ? `Freight: ₹${(invoice.freightAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''}
+                    {(invoice.freightAmount || 0) > 0 ? `Freight: ₹${formatNumber((invoice.freightAmount || 0), { minDecimals: 2, maxDecimals: 2 })}` : ''}
                     {(invoice.freightAmount || 0) > 0 && (invoice.cartageAmount || 0) > 0 ? ' | ' : ''}
-                    {(invoice.cartageAmount || 0) > 0 ? `Cartage: ₹${(invoice.cartageAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''}
+                    {(invoice.cartageAmount || 0) > 0 ? `Cartage: ₹${formatNumber((invoice.cartageAmount || 0), { minDecimals: 2, maxDecimals: 2 })}` : ''}
                   </Text>
                 </View>
               </View>
@@ -300,7 +301,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                 <View>
                   <Text style={styles.infoLabel}>Internal Freight Expense (Paid by Us)</Text>
                   <Text style={styles.infoValue}>
-                    ₹{(invoice.internalFreightExpense || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    ₹{formatNumber((invoice.internalFreightExpense || 0), { minDecimals: 2, maxDecimals: 2 })}
                   </Text>
                 </View>
               </View>
@@ -330,7 +331,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
               </View>
               <View>
                 <Text style={styles.infoLabel}>Invoice Date</Text>
-                <Text style={styles.infoValue}>{new Date(invoice.date).toLocaleDateString()} {new Date(invoice.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
+                <Text style={styles.infoValue}>{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</Text>
               </View>
             </View>
             <View style={styles.infoItem}>
@@ -390,14 +391,14 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                           <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
                             {item.batchNo ? `Batch: ${item.batchNo}` : ''}
                             {item.batchNo && item.expiryDate ? ' | ' : ''}
-                            {item.expiryDate ? `Exp: ${new Date(item.expiryDate).toLocaleDateString('en-IN')}` : ''}
+                            {item.expiryDate ? `Exp: ${formatDate(item.expiryDate)}` : ''}
                           </Text>
                         ) : null}
                       </View>
                       <Text style={[styles.detailTableCell, { flex: 1.2, textAlign: 'center' }]}>{qty} {unitDisplay}</Text>
-                      <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]}>₹{rate.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                      <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]}>₹{formatNumber(rate, { minDecimals: 2, maxDecimals: 2 })}</Text>
                       <Text style={[styles.detailTableCell, { flex: 0.8, textAlign: 'center' }]}>{item.gstRate || 0}%</Text>
-                      <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '600' }]}>₹{itemTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                      <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '600' }]}>₹{formatNumber(itemTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
                     </View>
                   );
                 })}
@@ -1495,7 +1496,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                       {/* Row Subtotal */}
                       <View style={{ width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: Spacing.xs }}>
                          <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }]} numberOfLines={1}>
-                           ₹{rowTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                           ₹{formatNumber(rowTotal, { minDecimals: 2, maxDecimals: 2 })}
                          </Text>
                       </View>
 
@@ -1579,18 +1580,18 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
               <Text style={styles.previewTitle}>Invoice Summary:</Text>
                <View style={styles.previewRow}>
                  <Text style={styles.previewLabel}>Items Base Total:</Text>
-                 <Text style={styles.previewValue}>₹{itemsBaseTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                 <Text style={styles.previewValue}>₹{formatNumber(itemsBaseTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
                </View>
                {freightVal > 0 && (
                  <View style={styles.previewRow}>
                    <Text style={styles.previewLabel}>Vendor Freight Added:</Text>
-                   <Text style={styles.previewValue}>₹{freightVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                   <Text style={styles.previewValue}>₹{formatNumber(freightVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
                  </View>
                )}
                {cartageVal > 0 && (
                  <View style={styles.previewRow}>
                    <Text style={styles.previewLabel}>Vendor Cartage Added:</Text>
-                   <Text style={styles.previewValue}>₹{cartageVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                   <Text style={styles.previewValue}>₹{formatNumber(cartageVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
                  </View>
                )}
                {totalGstAmount > 0 && (
@@ -1599,17 +1600,17 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                      <>
                        <View style={styles.previewRow}>
                          <Text style={styles.previewLabel}>CGST (State Intra):</Text>
-                         <Text style={styles.previewValue}>₹{computedCGST.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                         <Text style={styles.previewValue}>₹{formatNumber(computedCGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
                        </View>
                        <View style={styles.previewRow}>
                          <Text style={styles.previewLabel}>SGST (State Intra):</Text>
-                         <Text style={styles.previewValue}>₹{computedSGST.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                         <Text style={styles.previewValue}>₹{formatNumber(computedSGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
                        </View>
                      </>
                    ) : (
                      <View style={styles.previewRow}>
                        <Text style={styles.previewLabel}>IGST (Inter State):</Text>
-                       <Text style={styles.previewValue}>₹{computedIGST.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                       <Text style={styles.previewValue}>₹{formatNumber(computedIGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
                      </View>
                    )}
                  </>
@@ -1618,7 +1619,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                <View style={styles.previewRow}>
                  <Text style={[styles.previewLabel, { fontWeight: '600' }]}>Grand Total:</Text>
                  <Text style={[styles.previewValue, { fontWeight: '600', color: colors.success }]}>
-                   ₹{computedTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                   ₹{formatNumber(computedTotal, { minDecimals: 2, maxDecimals: 2 })}
                  </Text>
                </View>
             </View>
@@ -1793,7 +1794,7 @@ export default function PurchaseInvoicesScreen() {
       width: 120,
       hideOnMobile: true,
       render: (item) => (
-        <Text style={styles.tableCell}>{new Date(item.date).toLocaleDateString('en-IN')}</Text>
+        <Text style={styles.tableCell}>{formatDate(item.date)}</Text>
       )
     },
     {
@@ -1801,7 +1802,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+        <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{formatNumber(item.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
       )
     },
     {

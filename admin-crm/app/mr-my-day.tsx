@@ -1,3 +1,4 @@
+import { formatDate, formatMoneyAuto } from '../utils/format';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
@@ -11,7 +12,7 @@ import { ResponsiveSelect } from '../components/ResponsiveSelect';
 
 const req = <T = any,>(path: string) => api.requestJson<T>(path);
 
-const money = (v: unknown) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
+const money = (v: unknown) => formatMoneyAuto(Number(v || 0));
 
 export default function MrMyDay() {
   const { colors } = useTheme();
@@ -134,7 +135,7 @@ export default function MrMyDay() {
               <View style={styles.lineIcon}><Ionicons name={event.kind === 'Visit' ? 'medkit-outline' : event.kind === 'Commitment' || event.kind === 'Collection' ? 'wallet-outline' : 'cart-outline'} size={15} color={colors.text.muted} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.lineA}>{event.title} · {event.reference}</Text>
-                <Text style={styles.muted}>{event.detail} · {new Date(event.date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</Text>
+                <Text style={styles.muted}>{event.detail} · {formatDate(event.date, 'dateTimeShort')}</Text>
               </View>
               <StatusPill label={event.kind} tone={event.kind === 'Commitment' ? 'warning' : event.kind === 'Order' ? 'info' : 'success'} />
             </Pressable>

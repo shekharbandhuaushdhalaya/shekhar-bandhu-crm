@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { DataTable, Column } from '../components/DataTable';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from './../components/WorkspaceButton';
@@ -195,8 +196,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                       >
                         <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                         <Text style={styles.dropdownItemSub}>
-                          GST Bal: ₹{(p.regularBalance || 0).toLocaleString('en-IN')}
-                          {canAccessCash && ` | Cash Bal: ₹${(p.cashBalance || 0).toLocaleString('en-IN')}`}
+                          GST Bal: ₹{formatNumber((p.regularBalance || 0))}
+                          {canAccessCash && ` | Cash Bal: ₹${formatNumber((p.cashBalance || 0))}`}
                         </Text>
                       </TouchableOpacity>
                     ))}
@@ -214,8 +215,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                 <View>
                   <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Current due balance</Text>
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
-                    GST: ₹{((parties.find(p => p._id === partyId)?.regularBalance) || 0).toLocaleString('en-IN')}
-                    {canAccessCash && ` | Cash: ₹${((parties.find(p => p._id === partyId)?.cashBalance) || 0).toLocaleString('en-IN')}`}
+                    GST: ₹{formatNumber(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
+                    {canAccessCash && ` | Cash: ₹${formatNumber((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -378,12 +379,12 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.md }}>
               <View>
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Date</Text>
-                <Text style={{ ...Typography.body, color: colors.text.primary }}>{new Date(payment.date).toLocaleDateString('en-IN')}</Text>
+                <Text style={{ ...Typography.body, color: colors.text.primary }}>{formatDate(payment.date)}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Amount</Text>
                 <Text style={{ ...Typography.h3, fontWeight: '600', color: payment.type === 'receive' ? colors.success : colors.danger }}>
-                  {payment.type === 'receive' ? '+ ' : '- '}₹{payment.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  {payment.type === 'receive' ? '+ ' : '- '}₹{formatNumber(payment.amount, { minDecimals: 2 })}
                 </Text>
               </View>
             </View>
@@ -400,7 +401,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
             <View style={{ marginBottom: Spacing.md }}>
               <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Approving Authority</Text>
               <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.approvedByName || payment.createdByName || 'Not recorded (legacy payment)'}</Text>
-              {payment.approvedAt ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Recorded {new Date(payment.approvedAt).toLocaleString('en-IN')}</Text> : null}
+              {payment.approvedAt ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Recorded {formatDate(payment.approvedAt, 'dateTime')}</Text> : null}
             </View>
             <View style={{ marginBottom: Spacing.md }}>
               <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Notes</Text>
@@ -461,7 +462,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         date: settlementDate.toISOString(),
       });
 
-      showToast(`Gateway payout settled. Net ₹${netDeposited.toLocaleString('en-IN')} deposited to Bank Account.`, 'success');
+      showToast(`Gateway payout settled. Net ₹${formatNumber(netDeposited)} deposited to Bank Account.`, 'success');
       onSaved();
       onClose();
     } catch (err: any) {
@@ -544,10 +545,10 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
             <View style={{ backgroundColor: colors.success + '12', borderRadius: Radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: colors.success + '30' }}>
               <Text style={{ ...Typography.eyebrow, color: colors.success }}>Net Bank Deposit</Text>
               <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.success, marginTop: 2 }}>
-                ₹{netDeposited.toLocaleString('en-IN')}
+                ₹{formatNumber(netDeposited)}
               </Text>
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>
-                (Gross ₹{Number(grossAmount || 0).toLocaleString('en-IN')} − Fee ₹{Number(feeAmount || 0).toLocaleString('en-IN')})
+                (Gross ₹{formatNumber(Number(grossAmount || 0))} − Fee ₹{formatNumber(Number(feeAmount || 0))})
               </Text>
             </View>
 
@@ -805,7 +806,7 @@ export default function PaymentsScreen() {
       title: 'Date',
       width: 120,
       hideOnMobile: true,
-      render: (p) => <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{new Date(p.date).toLocaleDateString('en-IN')}</Text>
+      render: (p) => <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{formatDate(p.date)}</Text>
     },
     {
       key: 'partyName',
@@ -845,7 +846,7 @@ export default function PaymentsScreen() {
       align: 'right',
       render: (p) => (
         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: p.type === 'receive' ? colors.success : colors.danger }}>
-          {p.type === 'receive' ? '+' : '-'} ₹{p.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          {p.type === 'receive' ? '+' : '-'} ₹{formatNumber(p.amount, { minDecimals: 2 })}
         </Text>
       )
     },
@@ -967,7 +968,7 @@ export default function PaymentsScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
                       <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                        {entry.transactionDate ? new Date(entry.transactionDate).toLocaleDateString('en-IN') : 'Date unavailable'} · ₹{amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
+                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · ₹{formatNumber(amount, { minDecimals: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
                       </Text>
                       <Text style={{ ...Typography.caption, color: entry.reviewStatus === 'exception' ? colors.warning : colors.text.muted }}>
                         {entry.reviewStatus === 'exception' ? 'Exception — not posted' : suggestion ? 'Ledger payment suggestion available' : 'Awaiting ledger verification'}
@@ -996,15 +997,15 @@ export default function PaymentsScreen() {
             <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: Spacing.md, marginTop: Spacing.xs, marginBottom: Spacing.sm, flexWrap: 'wrap' }}>
               <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
-                <Text style={[styles.statValue, { color: colors.success }]}>₹{totalReceived.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.statValue, { color: colors.success }]}>₹{formatNumber(totalReceived)}</Text>
               </View>
               <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.danger }]}>Total paid out</Text>
-                <Text style={[styles.statValue, { color: colors.danger }]}>₹{totalPaid.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.statValue, { color: colors.danger }]}>₹{formatNumber(totalPaid)}</Text>
               </View>
               <View style={[styles.statCard, { backgroundColor: colors.primary + '10', borderColor: colors.primary + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.primary }]}>Net inflow</Text>
-                <Text style={[styles.statValue, { color: colors.primary }]}>₹{netFlow.toLocaleString('en-IN')}</Text>
+                <Text style={[styles.statValue, { color: colors.primary }]}>₹{formatNumber(netFlow)}</Text>
               </View>
             </View>
           );

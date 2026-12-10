@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/format';
 import { StatusPill, WorkspaceLoading } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -299,7 +300,7 @@ export default function ComplianceScreen() {
 
                         {item.calibrationDueDate && (
                           <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
-                             Next Calibration Due: <Text style={{ fontWeight: '600', color: colors.primary }}>{new Date(item.calibrationDueDate).toLocaleDateString()}</Text>
+                             Next Calibration Due: <Text style={{ fontWeight: '600', color: colors.primary }}>{formatDate(item.calibrationDueDate)}</Text>
                           </Text>
                         )}
 

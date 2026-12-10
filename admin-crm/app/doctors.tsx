@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -530,7 +531,7 @@ export default function DoctorsScreen() {
                             onPress={async () => {
                               try {
                                 const roi = await api.getDoctorSampleROI(doc._id);
-                                showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ₹${roi.totalRxRevenue.toLocaleString()} | Sample Cost: ₹${roi.totalSampleCost.toLocaleString()})`, 'info');
+                                showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ₹${formatNumber(roi.totalRxRevenue)} | Sample Cost: ₹${formatNumber(roi.totalSampleCost)})`, 'info');
                               } catch (err: any) {
                                 showToast(err.message || 'Failed to fetch ROI metrics', 'error');
                               }
@@ -606,7 +607,7 @@ export default function DoctorsScreen() {
                     <Text style={styles.specText}>{evt.clinic || 'Clinic'} | {evt.eventType}</Text>
                   </View>
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
-                    {new Date(evt.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                    {formatDate(evt.date, 'shortDay')}
                   </Text>
                 </View>
               ))

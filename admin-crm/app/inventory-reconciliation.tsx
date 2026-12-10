@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import React, { useCallback, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -95,7 +96,7 @@ export default function InventoryReconciliationScreen() {
                     {movement.reference || movement.note || 'No reference'} · {movement.warehouseName || 'Warehouse unavailable'}
                   </Text>
                   <Text style={styles.rowMeta}>
-                    {movement.batchNo ? `Batch ${movement.batchNo} · ` : ''}{movement.createdAt ? new Date(movement.createdAt).toLocaleString('en-IN') : 'Date unavailable'}
+                    {movement.batchNo ? `Batch ${movement.batchNo} · ` : ''}{movement.createdAt ? formatDate(movement.createdAt, 'dateTime') : 'Date unavailable'}
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end', minWidth: 86 }}>

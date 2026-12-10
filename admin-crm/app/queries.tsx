@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/format';
 import { DataTable, Column } from '../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -203,7 +204,7 @@ export default function QueriesScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.submitterName}>{q.name}</Text>
                 <Text style={styles.submissionDate}>
-                  {new Date(q.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                  {formatDate(q.createdAt, 'dateTime')}
                 </Text>
               </View>
               <StatusPill  label={<>

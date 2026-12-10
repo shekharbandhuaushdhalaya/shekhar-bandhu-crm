@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
 import React, { useState, useRef } from 'react';
@@ -129,7 +130,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   };
 
   const formattedLabel = value 
-    ? new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    ? formatDate(value, 'day')
     : placeholder;
 
   return (

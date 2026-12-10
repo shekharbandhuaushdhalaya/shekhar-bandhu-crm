@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading, StatusPill } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
@@ -151,7 +152,7 @@ export default function StockTraceModal({
                           return filtered.map((row: any, idx: number) => (
                             <View key={idx} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: 10, borderBottomWidth: idx < filtered.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
                               <Text style={{ ...Typography.caption, width: 95, color: colors.text.secondary }}>
-                                {parseDate(row.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                {formatDate(parseDate(row.createdAt), 'day')}
                               </Text>
                               <View style={{ width: 125 }}>
                                 <Text style={{ ...Typography.caption, color: colors.text.primary }}>
@@ -222,7 +223,7 @@ export default function StockTraceModal({
                           return filtered.map((row: any, idx: number) => (
                             <View key={idx} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: 10, borderBottomWidth: idx < filtered.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
                               <Text style={{ ...Typography.caption, width: 90, color: colors.text.secondary }}>
-                                {parseDate(row.startDate || row.endDate || row.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                {formatDate(parseDate(row.startDate || row.endDate || row.createdAt), 'day')}
                               </Text>
                               <Text style={{ ...Typography.caption, width: 140, fontWeight: '600', color: colors.text.primary }}>
                                 {row.batchNo}
@@ -265,8 +266,8 @@ export default function StockTraceModal({
                           <Text style={{ ...Typography.caption, flex: 1.5, minWidth: 150, fontWeight: '600', color: colors.text.primary }}>{e.productName}</Text>
                           <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.success }}>{e.qtyBoxes * (e.packing || 1)} Pcs</Text>
                           <Text style={{ ...Typography.caption, width: 140, color: colors.primary, fontWeight: '600' }}>{e.warehouseName}</Text>
-                          <Text style={{ ...Typography.caption, width: 100, color: colors.text.secondary }}>{e.mfgDate ? new Date(e.mfgDate).toLocaleDateString('en-IN') : '—'}</Text>
-                          <Text style={{ ...Typography.caption, width: 100, color: colors.text.secondary }}>{e.expiryDate ? new Date(e.expiryDate).toLocaleDateString('en-IN') : '—'}</Text>
+                          <Text style={{ ...Typography.caption, width: 100, color: colors.text.secondary }}>{e.mfgDate ? formatDate(e.mfgDate) : '—'}</Text>
+                          <Text style={{ ...Typography.caption, width: 100, color: colors.text.secondary }}>{e.expiryDate ? formatDate(e.expiryDate) : '—'}</Text>
                         </View>
                       ))}
                     </View>
@@ -293,7 +294,7 @@ export default function StockTraceModal({
                       {traceResult.challans.map((c: any, idx: number) => (
                         <View key={c._id} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: 10, borderBottomWidth: idx < traceResult.challans.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
                           <Text style={{ ...Typography.caption, width: 120, fontWeight: '600', color: colors.primary }}>{c.challanNo}</Text>
-                          <Text style={{ ...Typography.caption, width: 90, color: colors.text.secondary }}>{new Date(c.date).toLocaleDateString('en-IN')}</Text>
+                          <Text style={{ ...Typography.caption, width: 90, color: colors.text.secondary }}>{formatDate(c.date)}</Text>
                           <Text style={{ ...Typography.caption, flex: 1, minWidth: 220, color: colors.text.primary }} numberOfLines={1}>{c.partyName}</Text>
                           <Text style={{ ...Typography.caption, width: 130, color: colors.text.secondary }} numberOfLines={1}>{c.warehouseName || '—'}</Text>
                           <Text style={{ ...Typography.caption, width: 100, color: colors.text.secondary }}>{c.type ? (c.type.charAt(0).toUpperCase() + c.type.slice(1)) : 'Sale'}</Text>
@@ -328,7 +329,7 @@ export default function StockTraceModal({
                       {traceResult.invoices.map((inv: any, idx: number) => (
                         <View key={inv._id} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: 10, borderBottomWidth: idx < traceResult.invoices.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
                           <Text style={{ ...Typography.caption, width: 120, fontWeight: '600', color: colors.primary }}>{inv.invoiceNo}</Text>
-                          <Text style={{ ...Typography.caption, width: 90, color: colors.text.secondary }}>{new Date(inv.date).toLocaleDateString('en-IN')}</Text>
+                          <Text style={{ ...Typography.caption, width: 90, color: colors.text.secondary }}>{formatDate(inv.date)}</Text>
                           <Text style={{ ...Typography.caption, flex: 1, minWidth: 220, color: colors.text.primary }} numberOfLines={1}>{inv.customerName}</Text>
                           <Text style={{ ...Typography.caption, width: 130, color: colors.text.secondary }} numberOfLines={1}>{inv.warehouseName || '—'}</Text>
                           <View style={{ width: 100 }}>
@@ -336,7 +337,7 @@ export default function StockTraceModal({
                                 {inv.status === 'Cancelled' ? 'CANCELLED' : (inv.isFinalized ? (inv.status === 'paid' ? 'PAID' : 'FINALIZED') : 'DRAFT')}
                               </>} textStyle={{ ...Typography.eyebrow, color: inv.status === 'Cancelled' ? colors.danger : (inv.isFinalized ? (inv.status === 'paid' ? colors.success : colors.success) : colors.warning), fontWeight: '600' }} />
                           </View>
-                          <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.text.primary, textAlign: 'right' }}>₹{inv.amount.toLocaleString('en-IN')}</Text>
+                          <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.text.primary, textAlign: 'right' }}>₹{formatNumber(inv.amount)}</Text>
                         </View>
                       ))}
                     </View>
@@ -361,7 +362,7 @@ export default function StockTraceModal({
                       </View>
                       {traceResult.dispatches.map((d: any, idx: number) => (
                         <View key={d._id} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: 10, borderBottomWidth: idx < traceResult.dispatches.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
-                          <Text style={{ ...Typography.caption, width: 95, color: colors.text.secondary }}>{d.dispatchDate ? new Date(d.dispatchDate).toLocaleDateString('en-IN') : '—'}</Text>
+                          <Text style={{ ...Typography.caption, width: 95, color: colors.text.secondary }}>{d.dispatchDate ? formatDate(d.dispatchDate) : '—'}</Text>
                           <Text style={{ ...Typography.caption, width: 110, fontWeight: '600', color: colors.text.primary }}>{d.dispatchNo}</Text>
                           <Text style={{ ...Typography.caption, flex: 1.2, minWidth: 140, color: colors.text.primary }}>{d.customerName}</Text>
                           <Text style={{ ...Typography.caption, flex: 1, minWidth: 110, color: colors.text.primary }} numberOfLines={1}>

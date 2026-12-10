@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../../../utils/format';
 import { WorkspaceLoading, StatusPill } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
@@ -33,7 +34,7 @@ export default function MRPPlanTab({
   };
 
   const suggestions = mrpData?.suggestions || [];
-  const generatedAt = mrpData?.generatedAt ? new Date(mrpData.generatedAt).toLocaleString('en-IN') : 'N/A';
+  const generatedAt = mrpData?.generatedAt ? formatDate(mrpData.generatedAt, 'dateTime') : 'N/A';
 
   const totalItemsNeedingPurchase = suggestions.filter(s => s.suggestedPurchaseQty > 0).length;
   const totalProductionDrivenItems = suggestions.filter(s => s.requiredForProduction > 0).length;

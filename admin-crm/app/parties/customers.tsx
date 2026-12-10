@@ -1,3 +1,4 @@
+import { formatDate, formatMoneyAuto, formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState, WorkspaceError, WorkspaceButton } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
@@ -330,7 +331,7 @@ function CustomerDetailModal({
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {customer.recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: customer.regularBalance > 0 ? colors.success : colors.text.muted }]}>
-                  ₹{customer.regularBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ₹{formatNumber(customer.regularBalance, { minDecimals: 2, maxDecimals: 2 })}
                 </Text>
               </View>
             </View>
@@ -340,7 +341,7 @@ function CustomerDetailModal({
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {customer.recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: (customer.cashBalance || 0) > 0 ? colors.warning : colors.text.muted }]}>
-                  ₹{(customer.cashBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ₹{formatNumber((customer.cashBalance || 0), { minDecimals: 2, maxDecimals: 2 })}
                 </Text>
               </View>
             </View>
@@ -349,7 +350,7 @@ function CustomerDetailModal({
               <Ionicons name="ribbon" size={16} color={colors.primary} style={styles.infoIcon} />
               <View>
                 <Text style={styles.infoLabel}>Sales Volume & Payment Terms</Text>
-                <Text style={styles.infoValue}>₹{customer.salesVolume.toLocaleString()} | {customer.paymentTerms || 'Net 30'}</Text>
+                <Text style={styles.infoValue}>₹{formatNumber(customer.salesVolume)} | {customer.paymentTerms || 'Net 30'}</Text>
               </View>
             </View>
 
@@ -385,7 +386,7 @@ function CustomerDetailModal({
                         #{o._id.substring(o._id.length - 8).toUpperCase()}
                       </Text>
                       <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
-                        Date: {new Date(o.createdAt).toLocaleDateString()}  |  Amt: ₹{o.totalAmount}
+                        Date: {formatDate(o.createdAt)}  |  Amt: ₹{o.totalAmount}
                       </Text>
                     </View>
                     <View style={{
@@ -431,28 +432,28 @@ function CustomerDetailModal({
                 <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 14, marginTop: Spacing.sm, gap: Spacing.sm }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Opening balance</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{Number(customerLedger.openingBalance || 0).toLocaleString('en-IN')}</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.openingBalance || 0))}</Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Finalized invoices (debit)</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{Number(customerLedger.periodDebit || 0).toLocaleString('en-IN')}</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.periodDebit || 0))}</Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Receipts / credits</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{Number(customerLedger.periodCredit || 0).toLocaleString('en-IN')}</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.periodCredit || 0))}</Text>
                   </View>
                   <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Closing balance</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{Number(customerLedger.closingBalance || 0).toLocaleString('en-IN')}</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.closingBalance || 0))}</Text>
                   </View>
                   <Text style={{ ...Typography.caption, color: colors.text.muted }}>Read-only posted ledger. Cash entries follow the user's existing cash-access permission.</Text>
                   {(customerLedger.entries || []).slice(-8).reverse().map((entry: any) => (
                     <View key={entry.id} style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 7, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{entry.documentType} · {entry.documentNo || '—'}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{entry.date ? new Date(entry.date).toLocaleDateString() : 'Date unavailable'}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{entry.date ? formatDate(entry.date) : 'Date unavailable'}</Text>
                       </View>
-                      <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>₹{Number(entry.debit || entry.credit || 0).toLocaleString('en-IN')}</Text>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>₹{formatNumber(Number(entry.debit || entry.credit || 0))}</Text>
                     </View>
                   ))}
                 </View>
@@ -485,9 +486,9 @@ function CustomerDetailModal({
                     <View style={{ flex: 1, paddingBottom: 9, borderBottomWidth: 1, borderBottomColor: colors.border }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm }}>
                         <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{event.title} · {event.reference}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{new Date(event.date).toLocaleDateString('en-IN')}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{formatDate(event.date)}</Text>
                       </View>
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>{event.detail}{event.amount > 0 ? ` · ₹${event.amount.toLocaleString('en-IN')}` : ''}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>{event.detail}{event.amount > 0 ? ` · ₹${formatNumber(event.amount)}` : ''}</Text>
                       {event.route ? <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 3 }}>Open source workspace →</Text> : null}
                     </View>
                   </TouchableOpacity>
@@ -511,7 +512,7 @@ function CustomerDetailModal({
                     <View key={row._id} style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 12, flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{row.returnNo || `Return ${String(row._id || '').slice(-8).toUpperCase()}`}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{row.createdAt ? new Date(row.createdAt).toLocaleDateString() : 'Date unavailable'}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{row.createdAt ? formatDate(row.createdAt) : 'Date unavailable'}</Text>
                       </View>
                       <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>{String(row.status || 'unknown').toUpperCase()}</Text>
                     </View>
@@ -1409,7 +1410,7 @@ function CustomerLedgerModal({
       return;
     }
 
-    const fmt = (n: number) => `₹${Math.abs(n).toLocaleString('en-IN')}`;
+    const fmt = (n: number) => formatMoneyAuto(Math.abs(n));
     const bDC = (n: number) => n > 0 ? 'DR' : n < 0 ? 'CR' : '';
 
     let periodStr = 'All Time';
@@ -1422,7 +1423,7 @@ function CustomerLedgerModal({
     }
 
     const tableRows = rows.map(r => {
-      const d = new Date(r.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const d = formatDate(r.date, 'day');
       const dr = r.amount > 0 ? fmt(r.amount) : '';
       const cr = r.amount < 0 ? fmt(-r.amount) : '';
       const balStr = `${bDC(r.balance)} ${fmt(r.balance)}`;
@@ -1540,7 +1541,7 @@ function CustomerLedgerModal({
       n < 0 ? { label: 'CR', color: colors.danger } :
         { label: '', color: colors.text.muted };
 
-  const fmt = (n: number) => `₹${Math.abs(n).toLocaleString('en-IN')}`;
+  const fmt = (n: number) => formatMoneyAuto(Math.abs(n));
   const bal = drCrOf(closingBalance);
   const startBal = drCrOf(initialBalance);
 
@@ -1655,7 +1656,7 @@ function CustomerLedgerModal({
                     <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No transactions found for this customer</Text>
                   </View>
                 ) : rows.map((row) => {
-                  const d = new Date(row.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' });
+                  const d = formatDate(row.date, 'dayShortYear');
                   const bDC = drCrOf(row.balance);
 
                   let displayStatus = row.status;
@@ -1923,7 +1924,7 @@ export default function CustomersScreen() {
         const bg = amount > 0 ? (isCash ? colors.warning + '12' : colors.success + '12') : amount < 0 ? colors.danger + '12' : colors.bg.secondary;
         return (
           <StatusPill label={<>
-            {label} {Math.abs(amount).toLocaleString('en-IN')}
+            {label} {formatNumber(Math.abs(amount))}
           </>} tone={amount > 0 ? (isCash ? 'warning' : 'success') : amount < 0 ? 'danger' : 'neutral'} textStyle={[styles.balanceText, { ...Typography.bodySm, fontWeight: '600' }]} />
         );
       }

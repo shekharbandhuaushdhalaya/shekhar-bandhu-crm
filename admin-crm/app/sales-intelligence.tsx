@@ -1,3 +1,4 @@
+import { formatDate, formatMoneyAuto } from '../utils/format';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -14,7 +15,7 @@ import { useToast } from '../utils/ToastContext';
 const req = <T = any,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
 
 type Tab = 'actions' | 'customer' | 'collections' | 'lost' | 'margin';
-const money = (v: unknown) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
+const money = (v: unknown) => formatMoneyAuto(Number(v || 0));
 
 export default function SalesIntelligence() {
   const { showToast } = useToast();
@@ -169,7 +170,7 @@ export default function SalesIntelligence() {
                 <MetricTile key={key} label={key} value={money(value)} icon="hourglass-outline" tone={index > 1 ? 'warning' : 'info'} />
               ))}
             </View>
-            <ListPanel title="Promises to pay" icon="calendar-outline" empty="No payment promises" rows={(collections?.promises || []).map((x: any) => ({ a: x.customerName, b: `${money(x.amount)} • ${new Date(x.promisedDate).toLocaleDateString('en-IN')} • ${x.status}`, tone: x.status === 'missed' ? 'danger' : 'info' }))} />
+            <ListPanel title="Promises to pay" icon="calendar-outline" empty="No payment promises" rows={(collections?.promises || []).map((x: any) => ({ a: x.customerName, b: `${money(x.amount)} • ${formatDate(x.promisedDate)} • ${x.status}`, tone: x.status === 'missed' ? 'danger' : 'info' }))} />
           </>
         ) : null}
 

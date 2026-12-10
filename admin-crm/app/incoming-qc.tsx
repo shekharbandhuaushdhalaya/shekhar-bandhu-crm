@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/format';
 import { FormField } from '../components/FormField';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, View } from 'react-native';
@@ -327,7 +328,7 @@ export default function IncomingQcScreen() {
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardTitle}>{spec.materialName} · v{spec.specificationVersion}</Text>
-                <Text style={styles.muted}>{spec.pharmacopoeialStandard} · {spec.tests?.length || 0} configured tests · Effective {spec.effectiveDate ? new Date(spec.effectiveDate).toLocaleDateString('en-IN') : '—'}</Text>
+                <Text style={styles.muted}>{spec.pharmacopoeialStandard} · {spec.tests?.length || 0} configured tests · Effective {spec.effectiveDate ? formatDate(spec.effectiveDate) : '—'}</Text>
                 <Text style={styles.muted}>Author: {spec.createdByName || '—'}{spec.approvedByName ? ' · Approved by ' + spec.approvedByName : ''}</Text>
                 <View style={{ marginTop: 6 }}>
                   <StatusPill label={spec.status} status={spec.status} />
@@ -356,7 +357,7 @@ export default function IncomingQcScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.cardTitle}>{material?.name || 'Raw material'}</Text>
                   <Text style={styles.muted}>Batch {entry.batchNo} · {entry.vendorName}</Text>
-                  <Text style={styles.muted}>{entry.qty} {material?.unit || ''} · Expires {new Date(entry.expiryDate!).toLocaleDateString('en-IN')}</Text>
+                  <Text style={styles.muted}>{entry.qty} {material?.unit || ''} · Expires {formatDate(entry.expiryDate!)}</Text>
                 </View>
                 {canRegister ? <TouchableOpacity disabled={busy} onPress={() => registerEntry(entry)} style={styles.primaryButton}>
                   {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Register QC</Text>}
@@ -382,7 +383,7 @@ export default function IncomingQcScreen() {
                   <Text style={styles.cardTitle}>{lot.herbName} · {lot.quarantineLotNo}</Text>
                   <Text style={styles.muted}>Batch {lot.batchNo} · {lot.supplierName}</Text>
                   <Text style={styles.muted}>{lot.qty} {lot.unit} · Spec {lot.qcSpecificationVersion || '—'}</Text>
-                  <Text style={styles.muted}>Expiry {lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString('en-IN') : '—'}</Text>
+                  <Text style={styles.muted}>Expiry {lot.expiryDate ? formatDate(lot.expiryDate) : '—'}</Text>
                   <View style={{ marginTop: 6 }}>
                     <StatusPill label={lot.quarantineStatus.replace('_', ' ')} status={lot.quarantineStatus} />
                   </View>

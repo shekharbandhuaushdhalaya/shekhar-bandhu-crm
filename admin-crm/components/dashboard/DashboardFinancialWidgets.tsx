@@ -1,3 +1,4 @@
+import { formatNumber } from '../../utils/format';
 import { useEffect, useState } from 'react';
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -315,14 +316,14 @@ export function RadialOverviewChart({ width, recInvoice, recCash, payInvoice, pa
             <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
             <View>
               <Text style={styles.legendText}>Invoice Ledger</Text>
-              <Text style={styles.legendVal}>₹{totalInvoice.toLocaleString()}</Text>
+              <Text style={styles.legendVal}>₹{formatNumber(totalInvoice)}</Text>
             </View>
           </View>
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: colors.warning }]} />
             <View>
               <Text style={styles.legendText}>Cash Ledger</Text>
-              <Text style={styles.legendVal}>₹{totalCash.toLocaleString()}</Text>
+              <Text style={styles.legendVal}>₹{formatNumber(totalCash)}</Text>
             </View>
           </View>
         </View>

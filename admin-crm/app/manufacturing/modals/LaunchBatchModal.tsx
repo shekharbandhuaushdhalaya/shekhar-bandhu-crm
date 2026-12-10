@@ -1,3 +1,4 @@
+import { formatDate } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
@@ -386,7 +387,7 @@ export default function LaunchBatchModal({
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12, paddingHorizontal: 2 }}>
                 <Ionicons name="calendar-outline" size={13} color={colors.success} />
                 <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>
-                  Expires: {computedExpiryDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  Expires: {formatDate(computedExpiryDate, 'day')}
                   <Text style={{ fontWeight: '400', color: colors.text.secondary }}>  (MFG date auto-set at batch completion)</Text>
                 </Text>
               </View>

@@ -1,3 +1,4 @@
+import { formatNumber } from '../utils/format';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -66,7 +67,7 @@ export function LeadPipelineColumn({
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm }}>
                 <Ionicons name="cash-outline" size={12} color={colors.success} />
-                <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{contact.dealValue.toLocaleString('en-IN')}</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{formatNumber(contact.dealValue)}</Text>
               </View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 {stageIdx > 0 ? (

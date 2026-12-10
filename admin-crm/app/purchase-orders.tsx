@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -20,8 +21,8 @@ type PurchaseOrder = {
   expectedDeliveryDate?: string; totalAmount?: number; notes?: string; approvedBy?: string;
   approvedAt?: string; items?: Array<{ name: string; qtyOrdered: number; qtyReceived?: number; unit?: string; unitPrice?: number }>;
 };
-const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN') : '—';
-const amountLabel = (value?: number) => Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const dateLabel = (value?: string) => value ? formatDate(value) : '—';
+const amountLabel = (value?: number) => formatNumber(Number(value || 0), { maxDecimals: 2 });
 
 export default function PurchaseOrdersScreen() {
   const params = useLocalSearchParams<{ search?: string; poId?: string }>();

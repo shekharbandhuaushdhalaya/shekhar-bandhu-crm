@@ -1,3 +1,4 @@
+import { formatDate } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useWindowDimensions, View, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -172,7 +173,7 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
         <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled>
           {alerts.map((a, i) => {
             const isExpired = a.status === 'expired';
-            const expDate = new Date(a.expiryDate).toLocaleDateString('en-IN');
+            const expDate = formatDate(a.expiryDate);
             return (
               <View key={a._id} style={{ paddingVertical: Spacing.sm, borderBottomWidth: i === alerts.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

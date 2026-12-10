@@ -1,3 +1,4 @@
+import { formatDate as formatDateShared, formatNumber } from '../utils/format';
 import { FormField } from '../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -58,7 +59,7 @@ const STATUS_OPTIONS = [
   { label: 'All', value: 'all' },
 ];
 
-const formatDate = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+const formatDate = (value?: string) => value ? formatDateShared(value, 'day') : '—';
 
 export default function GoodsReceivedNotesScreen() {
   const params = useLocalSearchParams<{ search?: string; status?: string }>();
@@ -307,7 +308,7 @@ export default function GoodsReceivedNotesScreen() {
               <Text style={styles.detailLine}>Gate entry: {selected.gateEntryNo || 'Not recorded'}</Text>
               <Text style={styles.detailLine}>Vehicle: {selected.vehicleNo || 'Not recorded'}</Text>
               <Text style={styles.detailLine}>Driver / transporter: {[selected.driverName, selected.transporterName].filter(Boolean).join(' / ') || 'Not recorded'}</Text>
-              <Text style={styles.detailLine}>Gate-in time: {selected.gateInAt ? new Date(selected.gateInAt).toLocaleString('en-IN') : 'Not recorded'}</Text>
+              <Text style={styles.detailLine}>Gate-in time: {selected.gateInAt ? formatDateShared(selected.gateInAt, 'dateTime') : 'Not recorded'}</Text>
               {selected.eWayBillNo ? <Text style={styles.detailLine}>e-Way Bill reference: {selected.eWayBillNo}</Text> : null}
               {selected.netWeight !== undefined && selected.netWeight !== null ? <Text style={styles.detailLine}>Weighment: Gross {selected.grossWeight} − Tare {selected.tareWeight} = Net {selected.netWeight} {selected.weightUnit || 'kg'} · Slip: {selected.weighmentSlipRef || 'Missing'}</Text> : <Text style={styles.detailLine}>Weighment: Not recorded</Text>}
               <Text style={styles.detailLine}>Verified by: {selected.verifiedByName || 'Not yet verified'}</Text>

@@ -1,3 +1,4 @@
+import { formatDate, formatMoneyAuto, formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
@@ -181,7 +182,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
                 <Ionicons name="calendar" size={16} color={colors.danger} style={styles.infoIcon} />
                 <View>
                   <Text style={styles.infoLabel}>License Expiry Date</Text>
-                  <Text style={styles.infoValue}>{new Date((vendor as any).manufacturingLicenseExpiry).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
+                  <Text style={styles.infoValue}>{formatDate(((vendor as any).manufacturingLicenseExpiry), 'dayNumeric')}</Text>
                 </View>
               </View>
             ) : null}
@@ -235,7 +236,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {(vendor as any).recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: vendor.regularBalance > 0 ? colors.success : colors.text.muted }]}>
-                  ₹{vendor.regularBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ₹{formatNumber(vendor.regularBalance, { minDecimals: 2, maxDecimals: 2 })}
                 </Text>
               </View>
             </View>
@@ -245,7 +246,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {(vendor as any).recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: (vendor.cashBalance || 0) > 0 ? colors.warning : colors.text.muted }]}>
-                  ₹{(vendor.cashBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ₹{formatNumber((vendor.cashBalance || 0), { minDecimals: 2, maxDecimals: 2 })}
                 </Text>
               </View>
             </View>
@@ -276,7 +277,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
                 <Ionicons name="cart-outline" size={16} color={colors.primary} style={styles.infoIcon} />
                 <View>
                   <Text style={styles.infoLabel}>Purchase orders / value</Text>
-                  <Text style={styles.infoValue}>{scorecard.purchaseOrderCount} orders · ₹{Number(scorecard.totalPurchaseOrderValue || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text>
+                  <Text style={styles.infoValue}>{scorecard.purchaseOrderCount} orders · ₹{formatNumber(Number(scorecard.totalPurchaseOrderValue || 0), { maxDecimals: 2 })}</Text>
                 </View>
               </View>
               <View style={styles.infoItem}>
@@ -347,11 +348,11 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
                     >
                       <View style={{ flex: 1 }}>
                         <Text style={styles.infoValue}>{event.type} · {event.reference || 'Reference unavailable'}</Text>
-                        <Text style={styles.infoLabel}>{event.detail || 'Status unavailable'} · {event.date ? new Date(event.date).toLocaleDateString('en-IN') : 'Date unavailable'}</Text>
+                        <Text style={styles.infoLabel}>{event.detail || 'Status unavailable'} · {event.date ? formatDate(event.date) : 'Date unavailable'}</Text>
                         {event.sourceRoute ? <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 3 }}>Open source GRN →</Text> : null}
                       </View>
                       {event.amount != null ? (
-                        <Text style={[styles.infoValue, { textAlign: 'right' }]}>₹{Number(event.amount).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text>
+                        <Text style={[styles.infoValue, { textAlign: 'right' }]}>₹{formatNumber(Number(event.amount), { maxDecimals: 2 })}</Text>
                       ) : null}
                     </TouchableOpacity>
                   ))}
@@ -381,10 +382,10 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
                     }} style={{ flexDirection: 'row', gap: 10, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.infoValue}>{entry.documentType || 'Ledger entry'} · {entry.documentNo || 'Reference unavailable'}</Text>
-                        <Text style={styles.infoLabel}>{entry.date ? new Date(entry.date).toLocaleDateString('en-IN') : 'Date unavailable'} · View source</Text>
+                        <Text style={styles.infoLabel}>{entry.date ? formatDate(entry.date) : 'Date unavailable'} · View source</Text>
                       </View>
                       <Text style={[styles.infoValue, { textAlign: 'right' }]}>
-                        {entry.debit > 0 ? `Debit ₹${Number(entry.debit).toLocaleString('en-IN')}` : `Credit ₹${Number(entry.credit || 0).toLocaleString('en-IN')}`}
+                        {entry.debit > 0 ? `Debit ₹${formatNumber(Number(entry.debit))}` : `Credit ₹${formatNumber(Number(entry.credit || 0))}`}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -1104,7 +1105,7 @@ function VendorLedgerModal({
       return;
     }
 
-    const fmt = (n: number) => `₹${Math.abs(n).toLocaleString('en-IN')}`;
+    const fmt = (n: number) => formatMoneyAuto(Math.abs(n));
     const bDC = (n: number) => n > 0 ? 'CR' : n < 0 ? 'DR' : '';
 
     let periodStr = 'All Time';
@@ -1117,7 +1118,7 @@ function VendorLedgerModal({
     }
 
     const tableRows = rows.map(r => {
-      const d = new Date(r.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const d = formatDate(r.date, 'day');
       const cr = r.amount > 0 ? fmt(r.amount) : '';
       const dr = r.amount < 0 ? fmt(-r.amount) : '';
       const balStr = `${bDC(r.balance)} ${fmt(r.balance)}`;
@@ -1238,7 +1239,7 @@ function VendorLedgerModal({
       n < 0 ? { label: 'DR', color: colors.success } :
         { label: '', color: colors.text.muted };
 
-  const fmt = (n: number) => `₹${Math.abs(n).toLocaleString('en-IN')}`;
+  const fmt = (n: number) => formatMoneyAuto(Math.abs(n));
   const bal = drCrOf(closingBalance);
   const startBal = drCrOf(initialBalance);
 
@@ -1367,7 +1368,7 @@ function VendorLedgerModal({
                     <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No transactions found for this vendor</Text>
                   </View>
                 ) : rows.map((row) => {
-                  const d = new Date(row.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' });
+                  const d = formatDate(row.date, 'dayShortYear');
                   const bDC = drCrOf(row.balance);
 
                   let displayStatus = row.status;
@@ -1632,7 +1633,7 @@ export default function VendorsScreen() {
 
         return (
           <StatusPill label={<>
-            {label} {Math.abs(amount).toLocaleString('en-IN')}
+            {label} {formatNumber(Math.abs(amount))}
           </>} textStyle={[styles.balanceText, { ...Typography.bodySm, color, fontWeight: '600' }]} />
         );
       }

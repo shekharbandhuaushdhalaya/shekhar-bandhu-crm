@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/format';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { getApiBaseUrl } from '../utils/api';
@@ -56,8 +57,8 @@ export default function PublicPackVerificationScreen({ token }: { token: string 
         </View>
         <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: 12 }}>
           <Text style={{ color: colors.text.primary, fontSize: 18, fontWeight: '600', marginBottom: 12 }}>Batch and manufacturer</Text>
-          {line('Manufacturing date', data.batch?.manufacturingDate ? new Date(data.batch.manufacturingDate).toLocaleDateString('en-IN') : null)}
-          {line('Expiry date', data.batch?.expiryDate ? new Date(data.batch.expiryDate).toLocaleDateString('en-IN') : null)}
+          {line('Manufacturing date', data.batch?.manufacturingDate ? formatDate(data.batch.manufacturingDate) : null)}
+          {line('Expiry date', data.batch?.expiryDate ? formatDate(data.batch.expiryDate) : null)}
           {line('Manufacturer', data.manufacturer?.name)}
           {line('Address', data.manufacturer?.address)}
           {line('Manufacturing licence', data.manufacturer?.manufacturingLicenseNo)}

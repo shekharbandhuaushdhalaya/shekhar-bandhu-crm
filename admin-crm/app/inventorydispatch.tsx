@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -345,7 +346,7 @@ export default function InventoryDispatchScreen() {
                       {disp.trackingId ? <Text style={styles.detailsItem}>Tracking ID: <Text style={{ fontWeight: '600' }}>{disp.trackingId}</Text></Text> : null}
                       <Text style={styles.detailsItem}>Boxes: <Text style={{ fontWeight: '600' }}>{disp.totalBoxes}</Text></Text>
                       {disp.totalWeight ? <Text style={styles.detailsItem}>Weight: <Text style={{ fontWeight: '600' }}>{disp.totalWeight}</Text></Text> : null}
-                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={{ fontWeight: '600', color: colors.success }}>₹{disp.freightCharge.toLocaleString()}</Text></Text> : null}
+                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={{ fontWeight: '600', color: colors.success }}>₹{formatNumber(disp.freightCharge)}</Text></Text> : null}
                     </View>
 
                     {disp.notes ? <Text style={[styles.metaText, { marginTop: 6, fontStyle: 'italic' }]}>Note: {disp.notes}</Text> : null}
@@ -361,7 +362,7 @@ export default function InventoryDispatchScreen() {
                     </TouchableOpacity>
                   </View>
                 </View>
-                <Text style={styles.dateText}>Shipped Date: {new Date(disp.dispatchDate).toLocaleDateString('en-IN')}</Text>
+                <Text style={styles.dateText}>Shipped Date: {formatDate(disp.dispatchDate)}</Text>
               </View>
             ))}
           </View>

@@ -1,3 +1,4 @@
+import { formatDate } from '../../../utils/format';
 import { StatusPill } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
@@ -123,7 +124,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               <View style={{ flex: 1, minWidth: 90 }}>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Started</Text>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>
-                  {batch.startDate ? new Date(batch.startDate).toLocaleDateString('en-IN') : '—'}
+                  {batch.startDate ? formatDate(batch.startDate) : '—'}
                 </Text>
               </View>
               {batch.qcPassedBy ? (

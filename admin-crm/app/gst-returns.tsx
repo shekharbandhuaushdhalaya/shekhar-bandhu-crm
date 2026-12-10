@@ -1,3 +1,4 @@
+import { formatDate, formatMoney, formatMoneyAuto, formatNumber } from '../utils/format';
 import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
 import { WorkspaceLoading, WorkspaceTabs } from './../components/WorkspacePrimitives';
@@ -163,7 +164,7 @@ function GstReturnsPage() {
               {filingStatus?.evidenceRecorded || filingStatus?.filed ? (
                 <>
                   <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 1 }}>
-                    ARN: {filingStatus.filing.arn} | Recorded: {new Date(filingStatus.filing.filedDate).toLocaleDateString('en-IN')} by {filingStatus.filing.filedBy}
+                    ARN: {filingStatus.filing.arn} | Recorded: {formatDate(filingStatus.filing.filedDate)} by {filingStatus.filing.filedBy}
                   </Text>
                   <Text style={{ ...Typography.caption, color: colors.warning, marginTop: 3, fontWeight: '600' }}>
                     Not verified against the GST portal. Confirm filing independently on the portal.
@@ -334,10 +335,10 @@ function Gstr1View({ data, colors, styles }: { data: any; colors: any; styles: a
     { key: 'invoiceNo', title: 'Invoice No', width: 140, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={[styles.tableCell, { fontWeight: '600' }]}>{inv.invoiceNo}</Text></View> },
     { key: 'customerName', title: 'Customer Name', flex: 2, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell} numberOfLines={1}>{inv.customerName}</Text></View> },
     { key: 'gstin', title: 'GSTIN', width: 140, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={[styles.tableCell, { ...Typography.bodySm }]}>{inv.gstin}</Text></View> },
-    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{(inv.taxableValue || 0).toLocaleString('en-IN')}</Text></View> },
-    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{(inv.cgst || 0).toLocaleString('en-IN')}</Text></View> },
-    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{(inv.sgst || 0).toLocaleString('en-IN')}</Text></View> },
-    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{(inv.igst || 0).toLocaleString('en-IN')}</Text></View> }
+    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{formatNumber((inv.taxableValue || 0))}</Text></View> },
+    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{formatNumber((inv.cgst || 0))}</Text></View> },
+    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{formatNumber((inv.sgst || 0))}</Text></View> },
+    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={{ flex: 1, paddingVertical: 10, justifyContent: 'center' }}><Text style={styles.tableCell}>₹{formatNumber((inv.igst || 0))}</Text></View> }
   ];
 
   return (
@@ -350,11 +351,11 @@ function Gstr1View({ data, colors, styles }: { data: any; colors: any; styles: a
         </View>
         <View style={[styles.statCard, { backgroundColor: colors.info + '10', borderColor: colors.info + '30' }]}>
           <Text style={[styles.statLabel, { color: colors.info }]}>Net taxable value (after notes)</Text>
-          <Text style={[styles.statValue, { color: colors.text.primary }]}>₹{totalTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</Text>
+          <Text style={[styles.statValue, { color: colors.text.primary }]}>₹{formatNumber(totalTaxable, { minDecimals: 2 })}</Text>
         </View>
         <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
           <Text style={[styles.statLabel, { color: colors.success }]}>Net outward GST</Text>
-          <Text style={[styles.statValue, { color: colors.success }]}>₹{totalGst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</Text>
+          <Text style={[styles.statValue, { color: colors.success }]}>₹{formatNumber(totalGst, { minDecimals: 2 })}</Text>
         </View>
       </View>
 
@@ -369,18 +370,18 @@ function Gstr1View({ data, colors, styles }: { data: any; colors: any; styles: a
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.xs }}>
           <View>
             <Text style={styles.label}>Credit Notes Issued (-)</Text>
-            <Text style={[styles.value, { color: colors.danger }]}>- ₹{(table9B_CN.baseAmount || 0).toLocaleString('en-IN')}</Text>
+            <Text style={[styles.value, { color: colors.danger }]}>- ₹{formatNumber((table9B_CN.baseAmount || 0))}</Text>
             <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{table9B_CN.count || 0} Credit Notes</Text>
           </View>
           <View>
             <Text style={styles.label}>Debit Notes Issued (+)</Text>
-            <Text style={[styles.value, { color: colors.success }]}>+ ₹{(table9B_DN.baseAmount || 0).toLocaleString('en-IN')}</Text>
+            <Text style={[styles.value, { color: colors.success }]}>+ ₹{formatNumber((table9B_DN.baseAmount || 0))}</Text>
             <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{table9B_DN.count || 0} Debit Notes</Text>
           </View>
           <View>
             <Text style={styles.label}>Net Tax Adjustment</Text>
             <Text style={[styles.value, { color: colors.primary }]}>
-              ₹{((table9B_DN.cgst + table9B_DN.sgst + table9B_DN.igst) - (table9B_CN.cgst + table9B_CN.sgst + table9B_CN.igst)).toLocaleString('en-IN')}
+              ₹{formatNumber(((table9B_DN.cgst + table9B_DN.sgst + table9B_DN.igst) - (table9B_CN.cgst + table9B_CN.sgst + table9B_CN.igst)))}
             </Text>
             <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Reflected in GSTR-1 & GSTR-3B</Text>
           </View>
@@ -410,11 +411,11 @@ function Gstr1View({ data, colors, styles }: { data: any; colors: any; styles: a
             </View>
             <View>
               <Text style={styles.label}>B2C Taxable Value</Text>
-              <Text style={styles.value}>₹{(data.b2c.totalTaxableValue || 0).toLocaleString('en-IN')}</Text>
+              <Text style={styles.value}>₹{formatNumber((data.b2c.totalTaxableValue || 0))}</Text>
             </View>
             <View>
               <Text style={styles.label}>B2C Total GST</Text>
-              <Text style={[styles.value, { color: colors.success }]}>₹{(data.b2c.totalGST || 0).toLocaleString('en-IN')}</Text>
+              <Text style={[styles.value, { color: colors.success }]}>₹{formatNumber((data.b2c.totalGST || 0))}</Text>
             </View>
           </View>
         </View>
@@ -432,13 +433,13 @@ function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: 
     <View style={{ gap: Spacing.lg }}>
       <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg }]}>
         <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>3.1 Outward Taxable Supplies (Sales & Notes)</Text>
-        <InfoRow label="Net Taxable Base (Gross Sales - Credit Notes + Debit Notes)" value={`₹${(outward.taxableValue || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Credit Notes Deductions (-)" value={`- ₹${(outward.creditNoteDeduction || 0).toLocaleString('en-IN')} (${outward.creditNotesCount || 0} Notes)`} />
-        <InfoRow label="Debit Notes Additions (+)" value={`+ ₹${(outward.debitNoteAddition || 0).toLocaleString('en-IN')} (${outward.debitNotesCount || 0} Notes)`} />
-        <InfoRow label="Net CGST Liability" value={`₹${(outward.cgst || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Net SGST Liability" value={`₹${(outward.sgst || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Net IGST Liability" value={`₹${(outward.igst || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Total Net Output Tax Liability" value={`₹${(outward.totalTax || 0).toLocaleString('en-IN')}`} isBold />
+        <InfoRow label="Net Taxable Base (Gross Sales - Credit Notes + Debit Notes)" value={formatMoneyAuto((outward.taxableValue || 0))} />
+        <InfoRow label="Credit Notes Deductions (-)" value={`- ₹${formatNumber((outward.creditNoteDeduction || 0))} (${outward.creditNotesCount || 0} Notes)`} />
+        <InfoRow label="Debit Notes Additions (+)" value={`+ ₹${formatNumber((outward.debitNoteAddition || 0))} (${outward.debitNotesCount || 0} Notes)`} />
+        <InfoRow label="Net CGST Liability" value={formatMoneyAuto((outward.cgst || 0))} />
+        <InfoRow label="Net SGST Liability" value={formatMoneyAuto((outward.sgst || 0))} />
+        <InfoRow label="Net IGST Liability" value={formatMoneyAuto((outward.igst || 0))} />
+        <InfoRow label="Total Net Output Tax Liability" value={formatMoneyAuto((outward.totalTax || 0))} isBold />
         <InfoRow label="Total Invoices Count" value={String(outward.invoiceCount || 0)} />
         <InfoRow label="Sales / notes missing taxable base" value={String((outward.unquantifiedInvoiceBaseAmountCount || 0) + (outward.unquantifiedCreditDebitNoteBaseAmountCount || 0))} />
       </View>
@@ -448,16 +449,16 @@ function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: 
         <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Purchase GST shown here is recorded invoice tax only. It is not a determination of eligible ITC. Supplier filing status, invoice matching, blocked-credit rules and statutory conditions must be checked separately before any return is prepared or filed.</Text>
       </View>
         <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>4. Recorded Purchase GST (Eligibility Not Verified)</Text>
-        <InfoRow label="Total Inward Taxable Value" value={`₹${(inward.taxableValue || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Recorded Purchase CGST" value={`₹${(inward.itcCGST || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Recorded Purchase SGST" value={`₹${(inward.itcSGST || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Recorded Purchase IGST" value={`₹${(inward.itcIGST || 0).toLocaleString('en-IN')}`} />
-        <InfoRow label="Total Recorded Purchase GST" value={`₹${(inward.totalITC || 0).toLocaleString('en-IN')}`} isBold />
+        <InfoRow label="Total Inward Taxable Value" value={formatMoneyAuto((inward.taxableValue || 0))} />
+        <InfoRow label="Recorded Purchase CGST" value={formatMoneyAuto((inward.itcCGST || 0))} />
+        <InfoRow label="Recorded Purchase SGST" value={formatMoneyAuto((inward.itcSGST || 0))} />
+        <InfoRow label="Recorded Purchase IGST" value={formatMoneyAuto((inward.itcIGST || 0))} />
+        <InfoRow label="Total Recorded Purchase GST" value={formatMoneyAuto((inward.totalITC || 0))} isBold />
         <InfoRow label="Purchases / notes missing taxable base" value={String((inward.unquantifiedInvoiceBaseAmountCount || 0) + (inward.unquantifiedCreditDebitNoteBaseAmountCount || 0))} />
       </View>
 
       <View style={{ padding: Spacing.lg, backgroundColor: netPayable >= 0 ? colors.warning + '15' : colors.success + '15', borderRadius: Radius.lg, borderWidth: 1, borderColor: netPayable >= 0 ? colors.warning : colors.success }}>
-        <InfoRow label="Indicative Difference (Outward Tax - Recorded Purchase GST)" value={`₹${netPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`} isBold />
+        <InfoRow label="Indicative Difference (Outward Tax - Recorded Purchase GST)" value={formatMoney(netPayable, { maxDecimals: 3 })} isBold />
       </View>
     </View>
   );

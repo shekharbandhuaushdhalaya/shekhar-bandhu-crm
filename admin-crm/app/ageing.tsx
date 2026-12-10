@@ -1,3 +1,4 @@
+import { formatDate, formatMoneyAuto, formatNumber } from '../utils/format';
 import { DataTable } from '../components/DataTable';
 import { WorkspaceLoading, WorkspaceError, StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -202,7 +203,7 @@ export default function AgeingScreen() {
   };
 
   const formatCurrency = (val: number) => {
-    return `₹${Math.round(val).toLocaleString('en-IN')}`;
+    return formatMoneyAuto(Math.round(val));
   };
 
   if (loading && data.customers.length === 0) {
@@ -312,7 +313,7 @@ export default function AgeingScreen() {
               <Text style={{ ...Typography.caption, color: colors.text.muted }}>{cust.invoices.length} outstanding invoices</Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Text style={styles.customerOutstanding}>DR. {Math.round(cust.totalOutstanding).toLocaleString('en-IN')}</Text>
+              <Text style={styles.customerOutstanding}>DR. {formatNumber(Math.round(cust.totalOutstanding))}</Text>
               <TouchableOpacity style={styles.allocateBtn} onPress={() => openAllocationModal(cust)}>
                 <Ionicons name="link-outline" size={12} color="#fff" />
                 <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Match Bill</Text>
@@ -323,9 +324,9 @@ export default function AgeingScreen() {
           {/* Invoices List */}
           <DataTable data={cust.invoices} embedded minWidth={640} containerStyle={{ height: Math.min(360, 58 + cust.invoices.length * 70), borderWidth: 0, borderRadius: 0 }} keyExtractor={(inv: any) => inv._id}
             columns={[
-              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: any) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={{ ...Typography.caption, color: colors.text.muted }}>Date: {new Date(inv.date).toLocaleDateString('en-IN')}</Text></View> },
+              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: any) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={{ ...Typography.caption, color: colors.text.muted }}>Date: {formatDate(inv.date)}</Text></View> },
               { key: 'age', title: 'Age', flex: 1.5, render: (inv: any) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
-              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Text style={styles.invoiceOut}>₹{Math.round(inv.outstanding).toLocaleString('en-IN')}</Text><Text style={{ ...Typography.caption, color: colors.text.muted }}>of ₹{Math.round(inv.amount).toLocaleString('en-IN')}</Text></View> }
+              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Text style={styles.invoiceOut}>₹{formatNumber(Math.round(inv.outstanding))}</Text><Text style={{ ...Typography.caption, color: colors.text.muted }}>of ₹{formatNumber(Math.round(inv.amount))}</Text></View> }
             ]} />
         </View>
       ))}
@@ -367,9 +368,9 @@ export default function AgeingScreen() {
                   >
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>₹{p.amount.toLocaleString('en-IN')}</Text>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>₹{formatNumber(p.amount)}</Text>
                     </View>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Received Date: {new Date(p.date).toLocaleDateString('en-IN')}</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Received Date: {formatDate(p.date)}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -393,7 +394,7 @@ export default function AgeingScreen() {
                     <View key={inv._id} style={styles.allocRow}>
                       <View style={{ flex: 2 }}>
                         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{inv.invoiceNo}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Outstanding: ₹{Math.round(inv.outstanding).toLocaleString('en-IN')}</Text>
+                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Outstanding: ₹{formatNumber(Math.round(inv.outstanding))}</Text>
                       </View>
                       <View style={{ flex: 1 }}>
                         <TouchableOpacity 

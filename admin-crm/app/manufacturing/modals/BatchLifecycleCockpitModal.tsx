@@ -1,3 +1,4 @@
+import { formatDate } from '../../../utils/format';
 import React from 'react';
 import { View } from 'react-native';
 import { AppModal } from '../../../components/AppModal';
@@ -47,7 +48,7 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
             <Line label="Product" value={data.batch?.product?.name || data.batch?.product?.sku || '—'} />
             <Line label="Status" value={data.batch?.status} />
             <Line label="Planned / actual yield" value={`${data.batch?.plannedQty ?? '—'} / ${data.batch?.actualYieldQty ?? '—'}`} />
-            <Line label="Manufactured / expiry" value={`${data.batch?.mfgDate ? new Date(data.batch.mfgDate).toLocaleDateString('en-IN') : '—'} / ${data.batch?.expiryDate ? new Date(data.batch.expiryDate).toLocaleDateString('en-IN') : '—'}`} />
+            <Line label="Manufactured / expiry" value={`${data.batch?.mfgDate ? formatDate(data.batch.mfgDate) : '—'} / ${data.batch?.expiryDate ? formatDate(data.batch.expiryDate) : '—'}`} />
             <Line label="BMR pre-approval" value={lifecycle.bmr?.approved ? 'Recorded' : 'Missing'} />
             <Line label="Manufacturing stages completed / skipped / pending / failed" value={`${lifecycle.production?.completedStages ?? 0} / ${lifecycle.production?.skippedStages ?? 0} / ${lifecycle.production?.pendingStages ?? 0} / ${lifecycle.production?.failedStages ?? 0}`} />
             <Line label="Separate QC stage" value={lifecycle.production?.qcStageStatus || "not recorded"} />

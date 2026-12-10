@@ -1,3 +1,4 @@
+import { formatNumber } from '../utils/format';
 import { DataTable } from '../components/DataTable';
 import { PageHeader } from './../components/PageHeader';
 import { StatusPill, EmptyState, WorkspaceError } from './../components/WorkspacePrimitives';
@@ -136,7 +137,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
               </View>
               <View>
                 <Text style={styles.infoLabel}>Est. Deal Value</Text>
-                <Text style={styles.infoValue}>₹{currentContact.dealValue.toLocaleString()}</Text>
+                <Text style={styles.infoValue}>₹{formatNumber(currentContact.dealValue)}</Text>
               </View>
             </View>
             <View style={styles.infoItem}>
@@ -514,7 +515,7 @@ export default function ContactsScreen() {
                 title: 'Deal Value',
                 flex: 1,
                 render: (item: any) => (
-                  <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{item.dealValue.toLocaleString('en-IN')}</Text>
+                  <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{formatNumber(item.dealValue)}</Text>
                 )
               },
               {

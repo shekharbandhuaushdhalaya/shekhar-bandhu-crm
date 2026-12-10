@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { ListToolbar } from '../components/ListToolbar';
 import { AppModal } from '../components/AppModal';
 import { DataTable, Column } from '../components/DataTable';
@@ -1172,12 +1173,7 @@ function StockLedgerModal({ visible, productInfo, warehouseId, onClose }: { visi
 
                 {/* Rows */}
                 {ledger.map((log) => {
-                  const txDate = new Date(log.createdAt).toLocaleString('en-IN', {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  });
+                  const txDate = formatDate(log.createdAt, 'dateTimeShort');
 
                   let badgeBg = colors.bg.secondary;
                   let badgeText = colors.text.muted;
@@ -1841,7 +1837,7 @@ export default function InventoriesScreen() {
           <View style={styles.summaryItem}>
             <Text style={styles.summaryLabel}>Active Stock</Text>
             <Text style={[styles.summaryValue, { color: totalStockPieces < 0 ? colors.danger : colors.success }]}>
-              {totalStockPieces.toLocaleString('en-IN')} Pcs
+              {formatNumber(totalStockPieces)} Pcs
             </Text>
           </View>
           <View style={styles.summaryDivider} />
@@ -2110,7 +2106,7 @@ export default function InventoriesScreen() {
                       <View>
                         <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.transferNo}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>
-                          {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN') : ''}
+                          {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>
                       </View>
                     )
@@ -2178,7 +2174,7 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.text.muted }]}
                             onPress={() => {
                               const printTransferChallan = (t: any) => {
-                                const dateStr = t.createdAt ? new Date(t.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+                                const dateStr = t.createdAt ? formatDate(t.createdAt, 'numeric') : '';
                                 const itemRows = (t.items || []).map((it: any, i: number) => `
                                   <tr>
                                     <td style="border:1px solid #000;padding:6px;text-align:center;">${i + 1}</td>
@@ -2270,7 +2266,7 @@ export default function InventoriesScreen() {
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.tableCell, { fontWeight: '600', paddingLeft: 0 }]}>{item.transferNo}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>
-                          {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN') : ''}
+                          {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>
                       </View>
                       <StatusPill  label={<>{item.status.toUpperCase()}</>} status={item.status} />
@@ -2375,7 +2371,7 @@ export default function InventoriesScreen() {
                     flex: 1.5,
                     align: 'right',
                     render: (item: any) => (
-                      <Text style={[styles.tableCell, { color: colors.success, fontWeight: '600' }]}>₹{item.stockValue.toLocaleString('en-IN')}</Text>
+                      <Text style={[styles.tableCell, { color: colors.success, fontWeight: '600' }]}>₹{formatNumber(item.stockValue)}</Text>
                     )
                   },
                   {
@@ -2408,7 +2404,7 @@ export default function InventoriesScreen() {
                       </View>
                       <View style={[styles.tableCellContainer, { flex: 1.5 }]}>
                         <Text style={[styles.tableCell, { textAlign: 'right', fontWeight: '600', color: colors.danger }]}>
-                          ₹{deadStockItems.reduce((s, a) => s + a.stockValue, 0).toLocaleString('en-IN')}
+                          ₹{formatNumber(deadStockItems.reduce((s, a) => s + a.stockValue, 0))}
                         </Text>
                       </View>
                       <View style={[styles.tableCellContainer, { flex: 1.2, borderRightWidth: 0 }]} />
@@ -2964,7 +2960,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
               <View key={idx} style={{ marginBottom: Spacing.md, paddingBottom: Spacing.md, borderBottomWidth: idx === item.vendorDetails.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600' }}>{formatVendorDisplay(vd.vendorName)}</Text>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
-                  Batch: {vd.batchNo || 'N/A'} • Exp: {vd.expiryDate ? new Date(vd.expiryDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : 'N/A'}
+                  Batch: {vd.batchNo || 'N/A'} • Exp: {vd.expiryDate ? formatDate(vd.expiryDate, 'monthYear') : 'N/A'}
                 </Text>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: Spacing.xs }}>
                   <Text style={{ ...Typography.caption, color: colors.success }}>MRP: ₹{vd.mrp}</Text>
@@ -3138,9 +3134,9 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                       : '';
                     return (
                       <Text style={{ ...Typography.eyebrow, color: expiryColor, marginTop: 2, fontWeight: daysLeft !== null && daysLeft <= 30 ? '700' : '400' }}>
-                        {vd.mfgDate ? `Mfg: ${new Date(vd.mfgDate).toLocaleDateString('en-IN')}` : ''}
+                        {vd.mfgDate ? `Mfg: ${formatDate(vd.mfgDate)}` : ''}
                         {vd.mfgDate && vd.expiryDate ? ' | ' : ''}
-                        {vd.expiryDate ? `Exp: ${new Date(vd.expiryDate).toLocaleDateString('en-IN')}${expiryLabel}` : ''}
+                        {vd.expiryDate ? `Exp: ${formatDate(vd.expiryDate)}${expiryLabel}` : ''}
                       </Text>
                     );
                   })() : null}

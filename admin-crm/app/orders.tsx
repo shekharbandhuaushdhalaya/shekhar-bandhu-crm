@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { ListToolbar } from '../components/ListToolbar';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
@@ -231,7 +232,7 @@ export default function OrdersScreen() {
       render: (o) => (
         <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center' }}>
           <Text style={styles.orderIdText} numberOfLines={1}>#{o._id.slice(-6)}</Text>
-          <Text style={styles.orderDate}>{new Date(o.createdAt).toLocaleDateString('en-IN')}</Text>
+          <Text style={styles.orderDate}>{formatDate(o.createdAt)}</Text>
         </View>
       )
     },
@@ -264,7 +265,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center' }}>
-          <Text style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]}>₹{(o.totalAmount || 0).toLocaleString('en-IN')}</Text>
+          <Text style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]}>₹{formatNumber((o.totalAmount || 0))}</Text>
         </View>
       )
     },
@@ -428,7 +429,7 @@ export default function OrdersScreen() {
                 <View>
                   <Text style={styles.modalTitle}>Order Details: #{selectedOrder._id}</Text>
                   <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                    Placed on {new Date(selectedOrder.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                    Placed on {formatDate(selectedOrder.createdAt, 'dateTime')}
                   </Text>
                 </View>
                 <TouchableOpacity onPress={() => setSelectedOrder(null)}>
@@ -489,7 +490,7 @@ export default function OrdersScreen() {
                   ))}
                   <View style={styles.totalRow}>
                     <Text style={styles.totalLabel}>Total Payment Amount:</Text>
-                    <Text style={styles.totalValue}>₹{(selectedOrder.totalAmount || 0).toLocaleString('en-IN')}</Text>
+                    <Text style={styles.totalValue}>₹{formatNumber((selectedOrder.totalAmount || 0))}</Text>
                   </View>
                 </View>
 

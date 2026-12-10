@@ -1,3 +1,4 @@
+import { formatDate, formatNumber } from '../utils/format';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from './../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -30,7 +31,7 @@ const printCreditNote = (note: CreditNote) => {
 
   const isCredit = note.type === 'credit_note';
   const docTitle = isCredit ? 'CREDIT NOTE' : 'DEBIT NOTE';
-  const dateStr = new Date(note.date || Date.now()).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const dateStr = formatDate((note.date || Date.now()), 'numeric');
   const baseAmt = note.baseAmount || note.totalAmount || 0;
   const cgst = note.cgst || 0;
   const sgst = note.sgst || 0;
@@ -323,11 +324,11 @@ export default function CreditNotesPage() {
         <View style={styles.summaryRow}>
           <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
             <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
-            <Text style={[styles.statValue, { color: colors.success }]}>₹{totalCreditAmt.toLocaleString('en-IN')}</Text>
+            <Text style={[styles.statValue, { color: colors.success }]}>₹{formatNumber(totalCreditAmt)}</Text>
           </View>
           <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
             <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
-            <Text style={[styles.statValue, { color: colors.danger }]}>₹{totalDebitAmt.toLocaleString('en-IN')}</Text>
+            <Text style={[styles.statValue, { color: colors.danger }]}>₹{formatNumber(totalDebitAmt)}</Text>
           </View>
         </View>
 
@@ -358,7 +359,7 @@ export default function CreditNotesPage() {
                 </Text>
                 {!!note.invoiceNo && <Text style={styles.metaText}>Linked Invoice: {note.invoiceNo}</Text>}
                 <Text style={[styles.cardAmount, { color: isCredit ? colors.success : colors.danger }]}>
-                  {isCredit ? '- ' : '+ '}₹{(note.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  {isCredit ? '- ' : '+ '}₹{formatNumber((note.totalAmount || 0), { minDecimals: 2 })}
                 </Text>
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
                 <View style={styles.cardActions}>
@@ -636,7 +637,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                     <TouchableOpacity key={p._id} style={styles.dropdownItem} onPress={() => handleSelectParty(p)}>
                       <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                       <Text style={styles.dropdownItemSub}>
-                        Outstanding Balance: ₹{(p.regularBalance || 0).toLocaleString('en-IN')}
+                        Outstanding Balance: ₹{formatNumber((p.regularBalance || 0))}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -694,7 +695,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                   <option value="">-- Select Linked Invoice --</option>
                   {customerInvoices.map((inv) => (
                     <option key={inv._id} value={inv.invoiceNo}>
-                      {inv.invoiceNo} | {new Date(inv.date || Date.now()).toLocaleDateString('en-IN')} | ₹{(inv.amount || 0).toLocaleString('en-IN')}
+                      {inv.invoiceNo} | {formatDate((inv.date || Date.now()))} | ₹{formatNumber((inv.amount || 0))}
                     </option>
                   ))}
                 </select>

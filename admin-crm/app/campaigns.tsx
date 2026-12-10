@@ -1,3 +1,4 @@
+import { formatDate as formatDateShared, formatMoneyAuto } from '../utils/format';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { AppModal } from '../components/AppModal';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -301,8 +302,8 @@ export default function CampaignsScreen() {
     });
   };
 
-  const formatCurrency = (v: number) => `₹${v.toLocaleString('en-IN')}`;
-  const formatDate = (d: string | null) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+  const formatCurrency = (v: number) => formatMoneyAuto(v);
+  const formatDate = (d: string | null) => d ? formatDateShared(d, 'day') : '-';
 
   const stats = {
     total: campaigns.length,

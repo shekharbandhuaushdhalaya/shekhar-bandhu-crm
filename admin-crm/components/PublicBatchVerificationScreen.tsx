@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/format';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Typography, Spacing, Radius } from '../constants/theme';
@@ -37,7 +38,7 @@ export default function PublicBatchVerificationScreen({ token: suppliedToken }: 
     return () => { active = false; };
   }, [token]);
   const statusColor = record && record.verificationStatus === 'VERIFIED' ? colors.success : colors.danger;
-  const date = (value?: string | null) => value ? new Date(value).toLocaleDateString('en-IN') : 'Not recorded';
+  const date = (value?: string | null) => value ? formatDate(value) : 'Not recorded';
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, padding: Spacing.md, backgroundColor: colors.bg.primary }}>
       <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md, borderWidth: 1, borderColor: colors.border }}>

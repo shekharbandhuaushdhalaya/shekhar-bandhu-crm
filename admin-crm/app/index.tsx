@@ -1,3 +1,4 @@
+import { formatDate, formatMoneyAuto, formatNumber } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
@@ -164,11 +165,11 @@ function FullMrAnalyticsTab() {
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.warning + '30' }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Total order value</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: Spacing.xs }}>₹{(totals.orderValue || 0).toLocaleString('en-IN')}</Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: Spacing.xs }}>₹{formatNumber((totals.orderValue || 0))}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.danger + '30' }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Expenses submitted</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.danger, marginTop: Spacing.xs }}>₹{(totals.expenses || 0).toLocaleString('en-IN')}</Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.danger, marginTop: Spacing.xs }}>₹{formatNumber((totals.expenses || 0))}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.info + '30' }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Distance covered</Text>
@@ -195,7 +196,7 @@ function FullMrAnalyticsTab() {
                   </View>
                   <View>
                     <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{m.name}</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{m.territory || 'Headquarters'} • Target: ₹{(m.monthlyTarget || 0).toLocaleString('en-IN')}</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{m.territory || 'Headquarters'} • Target: ₹{formatNumber((m.monthlyTarget || 0))}</Text>
                   </View>
                 </View>
                 <View style={{ backgroundColor: Number(roi) > 0 ? colors.success + '18' : colors.warning + '18', paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: 12 }}>
@@ -227,11 +228,11 @@ function FullMrAnalyticsTab() {
                   <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Orders</Text>
                 </View>
                 <View style={{ alignItems: 'center' }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>₹{(m.orderValue || 0).toLocaleString('en-IN')}</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>₹{formatNumber((m.orderValue || 0))}</Text>
                   <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Sales</Text>
                 </View>
                 <View style={{ alignItems: 'center' }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger }}>₹{(m.expenses || 0).toLocaleString('en-IN')}</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger }}>₹{formatNumber((m.expenses || 0))}</Text>
                   <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Expenses</Text>
                 </View>
                 <View style={{ alignItems: 'center' }}>
@@ -330,7 +331,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
             <View>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Raw Stock Valuation</Text>
               <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs }}>
-                ₹{(mfgAnalytics?.netRawMaterialValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹{formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}
               </Text>
             </View>
           </View>
@@ -345,7 +346,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
             <View>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Finished Goods Value</Text>
               <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs }}>
-                ₹{(mfgAnalytics?.netFinishedGoodsValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹{formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}
               </Text>
             </View>
           </View>
@@ -360,7 +361,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
             <View>
               <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '600' }}>Total Facility Assets</Text>
               <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>
-                ₹{((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹{formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}
               </Text>
             </View>
           </View>
@@ -484,7 +485,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
               >
                 <View style={{ flex: 1 }}>
                   <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{run.batchNo} · {run.productName}</Text>
-                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>{run.startDate ? new Date(run.startDate).toLocaleDateString('en-IN') : 'Start date unavailable'} · {run.status}</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>{run.startDate ? formatDate(run.startDate) : 'Start date unavailable'} · {run.status}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
               </TouchableOpacity>
@@ -545,7 +546,7 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   
-  const formatCurrency = (v: number) => `₹${(v || 0).toLocaleString('en-IN')}`;
+  const formatCurrency = (v: number) => formatMoneyAuto((v || 0));
 
   const totalBudget = campaigns.reduce((acc, c) => acc + c.budget, 0);
   const totalSpent = campaigns.reduce((acc, c) => acc + c.spent, 0);
@@ -1000,7 +1001,7 @@ export default function DashboardScreen() {
   const grossProfit = financialSummary.grossProfit;
   const salesPeriodLabel = salesDateRange === 'thisMonth' ? 'This Month' : salesDateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
   const greetingName = user?.name?.split(' ')[0] || 'Team';
-  const todayLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const todayLabel = formatDate(new Date(), 'longWeekday');
 
   return (
     <View style={styles.container}>
@@ -1076,20 +1077,20 @@ export default function DashboardScreen() {
               </View>
             ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
-              {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={`₹${financialSummary.revenue.toLocaleString('en-IN')}`} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
-              {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? `₹${paymentSummary.received.toLocaleString('en-IN')}` : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
-              {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? `₹${paymentSummary.made.toLocaleString('en-IN')}` : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}
-              {canViewReports && canViewCustomers && canViewPayments ? <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Current outstanding customer balances" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
-              {canViewReports && canViewVendors && canViewPayments ? <MetricTile label="Payables" value={`₹${payInvoice.toLocaleString('en-IN')}`} helper="Current outstanding vendor balances" icon="wallet-outline" tone={payInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/parties/vendors')} /> : null}
+              {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(financialSummary.revenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
+              {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? formatMoneyAuto(paymentSummary.received) : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
+              {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}
+              {canViewReports && canViewCustomers && canViewPayments ? <MetricTile label="Receivables" value={formatMoneyAuto(recInvoice)} helper="Current outstanding customer balances" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
+              {canViewReports && canViewVendors && canViewPayments ? <MetricTile label="Payables" value={formatMoneyAuto(payInvoice)} helper="Current outstanding vendor balances" icon="wallet-outline" tone={payInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/parties/vendors')} /> : null}
               {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} /> : null}
             </View>
 
             {canQueryAnalytics ? <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
               <View style={styles.pulseRow}>
                 <DashboardPulseMetric
-                  value={`₹${Number(stats.totalWebSales || 0).toLocaleString('en-IN')}`}
+                  value={formatMoneyAuto(Number(stats.totalWebSales || 0))}
                   label="Website sales"
-                  accessibilityLabel={`Website sales ₹${Number(stats.totalWebSales || 0).toLocaleString('en-IN')}`}
+                  accessibilityLabel={`Website sales ₹${formatNumber(Number(stats.totalWebSales || 0))}`}
                   onPress={canViewOrders ? () => router.push('/orders') : undefined}
                 />
                 <View style={styles.pulseDivider} />
@@ -1108,11 +1109,11 @@ export default function DashboardScreen() {
                 />
                 {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={`₹${grossProfit.toLocaleString('en-IN')}`} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${grossProfit.toLocaleString('en-IN')} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} />
+                  <DashboardPulseMetric value={formatMoneyAuto(grossProfit)} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${formatNumber(grossProfit)} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} />
                 </> : null}
                 {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={`₹${assetValue.toLocaleString('en-IN')}`} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ₹${assetValue.toLocaleString('en-IN')}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
+                  <DashboardPulseMetric value={formatMoneyAuto(assetValue)} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ₹${formatNumber(assetValue)}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
                 </> : null}
               </View>
             </Panel> : null}
