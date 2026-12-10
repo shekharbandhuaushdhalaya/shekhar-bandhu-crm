@@ -86,12 +86,12 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
               style={{ width: 36, height: 36, borderRadius: 4 }}
               resizeMode="contain"
             />
-            {!isDesktop && pageName ? (
-              <View style={{ maxWidth: 190 }}>
-                <WorkspaceSwitcher />
-              </View>
-            ) : null}
           </TouchableOpacity>
+          {!isDesktop && pageName ? (
+            <View style={{ maxWidth: 190 }}>
+              <WorkspaceSwitcher />
+            </View>
+          ) : null}
         </View>
         )}
 
