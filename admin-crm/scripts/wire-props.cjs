@@ -84,19 +84,19 @@ const runTsc = () => {
   }
 };
 
-const componentTag = `<${componentName}`;
+const componentTag = '<' + componentName;
 const componentTagStart = screen.indexOf(componentTag);
 if (componentTagStart >= 0) {
   const componentTagEnd = screen.indexOf('/>', componentTagStart);
   if (componentTagEnd >= 0) {
     const attributesStart = componentTagStart + componentTag.length;
     const attributes = screen.slice(attributesStart, componentTagEnd).trim();
-    const attributeTokens = attributes ? attributes.split(/\\s+/) : [];
+    const attributeTokens = attributes ? attributes.split(/\s+/) : [];
     const hasCanEdit = attributeTokens.includes('canEdit={canEdit}');
     if (attributeTokens.every(attribute => attribute === 'canEdit={canEdit}')) {
-      const propLines = props.map(p => `        ${p.name}={${p.name}}`).join('\\n');
-      const canEditLine = hasCanEdit ? '        canEdit={canEdit}\\n' : '';
-      const replacement = `<${componentName}\\n${canEditLine}${propLines}\\n      />`;
+      const propLines = props.map(p => '        ' + p.name + '={' + p.name + '}').join('\n');
+      const canEditLine = hasCanEdit ? '        canEdit={canEdit}\n' : '';
+      const replacement = '<' + componentName + '\n' + canEditLine + propLines + '\n      />';
       screen = screen.slice(0, componentTagStart) + replacement + screen.slice(componentTagEnd + 2);
     }
   }
