@@ -12,8 +12,18 @@ module.exports = function tenantPlugin(schema) {
   }
 
   // Convert business uniqueness to per-firm uniqueness before model compilation.
-  for (const [fields, options] of schema.indexes()) {
+  for (const [fields, options] of [...schema.indexes()]) {
     if (!options?.unique || Object.prototype.hasOwnProperty.call(fields, 'firmId')) continue;
+    // Inline `unique: true` declarations are synthesised from the path, so removeIndex()
+    // cannot drop them; clearing the path metadata is the only way to retire the global index.
+    const keys = Object.keys(fields);
+    if (keys.length === 1) {
+      const path = schema.path(keys[0]);
+      if (path?._index?.unique) {
+        path._index = null;
+        path.options.unique = false;
+      }
+    }
     const nextFields = { firmId: 1, ...fields };
     const nextOptions = { ...options };
     delete nextOptions.name;
@@ -21,8 +31,8 @@ module.exports = function tenantPlugin(schema) {
     nextOptions.partialFilterExpression = existingPartial
       ? { $and: [existingPartial, { firmId: { $type: 'objectId' } }] }
       : { firmId: { $type: 'objectId' } };
-    const oldName = options.name || Object.keys(fields).map(k => `${k}_${fields[k]}`).join('_');
-    try { schema.removeIndex(oldName); } catch (_) { /* index may already have been replaced */ }
+    // removeIndex() takes the field spec in Mongoose 9, not the generated index name.
+    schema.removeIndex(fields);
     schema.index(nextFields, nextOptions);
   }
 
