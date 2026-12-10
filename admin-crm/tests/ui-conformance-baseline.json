@@ -7,7 +7,6 @@
   "alert-alert": {},
   "screen-too-long": {
     "app/manufacturing.tsx": 1,
-    "app/medicalreps.tsx": 1,
     "app/products/modals/AddEditProductModal.tsx": 1
   },
   "unlabelled-icon-control": {},
