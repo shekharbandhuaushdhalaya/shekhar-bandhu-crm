@@ -373,9 +373,7 @@ export default function ComplianceScreen() {
               )}
             </ScrollView>
 
-            <TouchableOpacity style={styles.closeBtn} onPress={() => setActiveCategory(null)}>
-              <Text style={{ color: '#fff', fontWeight: '700' }}>Close Panel</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Close Panel" variant="secondary" onPress={() => setActiveCategory(null)} style={{ marginTop: 10 }} />
           </View>
         </View>
       </Modal>
@@ -694,7 +692,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 },
   miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   smallAddBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  closeBtn: { padding: 14, backgroundColor: colors.bg.secondary, borderRadius: 10, alignItems: 'center', marginTop: 10 },
   field: { marginBottom: 12 },
   fieldLabel: { ...Typography.bodySm, fontWeight: '700', marginBottom: 4 },
   input: { ...Typography.body, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },

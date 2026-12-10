@@ -152,7 +152,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             {product.shape ? (
               <View style={styles.infoItem}>
                 <View style={[styles.infoIcon, { backgroundColor: colors.purple ? colors.purple + '15' : '#8a2be215' }]}>
-                  <Ionicons name="shapes" size={16} color={colors.purple || '#8a2be2'} />
+                  <Ionicons name="shapes" size={16} color={colors.purple} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.infoLabel}>Shape</Text>

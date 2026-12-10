@@ -24,6 +24,8 @@ export const LightColors = {
   warningLight: 'rgba(156, 117, 58, 0.10)',
   danger: '#D32F2F',
   dangerLight: 'rgba(211, 47, 47, 0.10)',
+  caution: '#B5541F', // severity step between warning and danger (expiry, ageing)
+  critical: '#7F1D1D', // most severe step (e.g. over 90 days overdue)
   info: '#367582',
   infoLight: 'rgba(59, 126, 140, 0.10)',
   purple: '#6E5C8C',
@@ -58,6 +60,8 @@ export const DarkColors = {
   warningLight: 'rgba(181, 138, 74, 0.15)',
   danger: '#F65B50',
   dangerLight: 'rgba(244, 67, 54, 0.15)',
+  caution: '#E08A4C',
+  critical: '#FF9E94',
   info: '#64A6B5',
   infoLight: 'rgba(100, 166, 181, 0.12)',
   purple: '#9886B8',

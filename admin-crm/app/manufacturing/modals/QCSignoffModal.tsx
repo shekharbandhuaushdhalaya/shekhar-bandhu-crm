@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, Modal, ScrollView, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { View, Modal, ScrollView, Pressable, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
@@ -75,7 +75,7 @@ export default function QCSignoffModal({
           <ScrollView style={styles.modalForm} keyboardShouldPersistTaps="handled">
             <Text style={styles.warningDisclaimer}>This step records manufacturing output and creates a controlled production-transfer Challan. Finished-product QC testing, independent QA disposition and market release are separate steps after completion.</Text>
 
-            <FormField label="Actual Output Yield Size (units) *">
+            <FormField label="Actual Output Yield Size (units)" required>
               <TextInput style={styles.input} placeholder="e.g. 498" placeholderTextColor={colors.text.muted} value={qcYieldQty} onChangeText={setQcYieldQty} keyboardType="numeric" />
             </FormField>
 
@@ -174,7 +174,7 @@ export default function QCSignoffModal({
             {selectedBatchRun && selectedBatchRun.productionType === 'job_work' && (
               <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, marginVertical: 14 }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 8 }}>Job-work completion references</Text>
-                <FormField label="Job Worker Batch Certificate No. *">
+                <FormField label="Job Worker Batch Certificate No." required>
                   <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />
                 </FormField>
                 <FormField label="Certificate of Analysis (CoA) document reference">

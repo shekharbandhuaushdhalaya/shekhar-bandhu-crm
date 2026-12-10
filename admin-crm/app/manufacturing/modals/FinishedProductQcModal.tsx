@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, View } from 'react-native';
-import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { StatusPill } from '../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
@@ -9,6 +8,7 @@ import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { Radius, Spacing, Typography } from '../../../constants/theme';
+import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 
 type TestValue = { result: string; status: 'pass' | 'fail'; remarks: string };
 interface Props { visible: boolean; batch: any | null; onClose: () => void; onCompleted: () => void; }

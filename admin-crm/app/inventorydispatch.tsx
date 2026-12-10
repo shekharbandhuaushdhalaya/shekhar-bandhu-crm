@@ -236,7 +236,7 @@ export default function InventoryDispatchScreen() {
     pending: colors.warning,
     dispatched: colors.primary,
     in_transit: colors.info,
-    out_for_delivery: colors.purple || '#8e44ad',
+    out_for_delivery: colors.purple,
     delivered: colors.success,
     returned: colors.danger,
   };
