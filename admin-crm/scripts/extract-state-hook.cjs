@@ -67,7 +67,20 @@ for (const stmt of [...statements].reverse()) {
   out = out.slice(0, stmt.getStart(sf)) + out.slice(stmt.getEnd());
 }
 const firstStart = statements[0].getStart(sf);
-const used = [...names].filter(n => new RegExp(`(?<![\\w$])${n.replace(/\$/g, '\\$')}(?![\\w$])`).test(out));
+const outputSourceFile = ts.createSourceFile(
+  screenFile,
+  out,
+  ts.ScriptTarget.Latest,
+  true,
+  ts.ScriptKind.TSX
+);
+const outputIdentifiers = new Set();
+const collectOutputIdentifiers = node => {
+  if (ts.isIdentifier(node)) outputIdentifiers.add(node.text);
+  ts.forEachChild(node, collectOutputIdentifiers);
+};
+collectOutputIdentifiers(outputSourceFile);
+const used = [...names].filter(name => outputIdentifiers.has(name));
 const destructure = `const state = ${hookName}();\n  const { ${used.join(', ')} } = state;`;
 out = out.slice(0, firstStart) + destructure + out.slice(firstStart);
 fs.writeFileSync(screenFile, out);

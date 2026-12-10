@@ -84,6 +84,8 @@ const runTsc = () => {
   }
 };
 
+const escapeRegExpForPattern = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\const componentRel = path.relative(path.join(__dirname, '..'), path.resolve(componentFile)).split(path.sep).join('/');');
+
 const componentRel = path.relative(path.join(__dirname, '..'), path.resolve(componentFile)).split(path.sep).join('/');
 const missing = new Set();
 for (const line of runTsc()) {
@@ -144,9 +146,10 @@ component = component.replace(/export default function \w+\([^)]*\)/, `export de
 fs.writeFileSync(componentFile, component);
 
 let screen = fs.readFileSync(screenFile, 'utf8');
-screen = screen.replace(new RegExp(`<${componentName}(\\s+canEdit=\\{canEdit\\})?\\s*/>`), () => {
+const componentNamePattern = escapeRegExpForPattern(componentName);
+screen = screen.replace(new RegExp(`<${componentNamePattern}(\\s+canEdit=\\{canEdit\\})?\\s*/>`), () => {
   const lines = props.map(p => `        ${p.name}={${p.name}}`).join('\n');
-  const canEdit = /<${componentName} canEdit=/.test(screen) ? '        canEdit={canEdit}\n' : '';
+  const canEdit = new RegExp(`<${componentNamePattern}\\s+canEdit=`).test(screen) ? '        canEdit={canEdit}\n' : '';
   return `<${componentName}\n${canEdit}${lines}\n      />`;
 });
 fs.writeFileSync(screenFile, screen);
