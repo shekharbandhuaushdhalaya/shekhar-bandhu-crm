@@ -1,4 +1,5 @@
 const express = require('express');
+const { canSeeInventoryValue } = require('../../utils/valueVisibility');
 const BatchProduction = require('../../models/BatchProduction');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
 const InventoryEntry = require('../../models/InventoryEntry');
@@ -278,6 +279,9 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
       })),
     }));
 
+    if (!(await canSeeInventoryValue(req))) {
+      (result.rawMaterialEntries || []).forEach((entry) => { delete entry.purchaseRate; });
+    }
     res.json(result);
   } catch (err) {
     sendInternalError(err, req, res);

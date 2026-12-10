@@ -14,6 +14,7 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { getFirmId } = require('../../utils/tenantContext');
 const { escapeRegex } = require('../../utils/escapeRegex');
+const { canSeeInventoryValue, stripInventoryValues } = require('../../utils/valueVisibility');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
@@ -46,13 +47,15 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
         { batchNo: { $regex: searchPattern, $options: 'i' } },
       ];
     }
+    const canSeeValue = await canSeeInventoryValue(req);
     const query = InventoryEntry.find(filter).sort({ updatedAt: -1 });
-    if (!paginated) return res.json(await query.lean());
+    const sanitize = (rows) => (canSeeValue ? rows : stripInventoryValues(rows));
+    if (!paginated) return res.json(sanitize(await query.lean()));
     const [items, total] = await Promise.all([
       query.skip((page - 1) * limit).limit(limit).lean(),
       InventoryEntry.countDocuments(filter),
     ]);
-    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+    res.json({ items: sanitize(items), total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
     sendInternalError(err, req, res);
   }

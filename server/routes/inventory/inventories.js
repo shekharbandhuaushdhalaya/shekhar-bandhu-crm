@@ -12,7 +12,8 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { resolvePrice } = require('../../services/salesPricingService');
 const { createSalesOrder, createDraftFulfillment } = require('../../services/salesOrderService');
 const idempotency = require('../../middleware/idempotency');
-const { authorize, getRolePermissions } = require('../../middleware/authorize');
+const { authorize } = require('../../middleware/authorize');
+const { canSeeInventoryValue } = require('../../utils/valueVisibility');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
@@ -38,8 +39,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     }
 
     let query = Inventory.find(filter);
-    const rolePerms = await getRolePermissions(req.user.firmRole || req.user.role, req.user.firmId || null);
-    if (!rolePerms.includes('inventory:viewValue') && !rolePerms.includes('*')) {
+    if (!(await canSeeInventoryValue(req))) {
       query = query.select('-val');
     }
 

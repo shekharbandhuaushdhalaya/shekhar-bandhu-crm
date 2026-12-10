@@ -956,8 +956,10 @@ export type PaymentVerifyResponse = {
 };
 
 export type ManufacturingAnalytics = {
-  netRawMaterialValue: number;
-  netFinishedGoodsValue: number;
+  netRawMaterialValue: number | null;
+  netFinishedGoodsValue: number | null;
+  /** Set when the caller lacks inventory:viewValue; the valuation figures are null. */
+  valuationHidden?: boolean;
   yieldPerformance: {
     batchNo: string;
     productName: string;

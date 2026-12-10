@@ -928,7 +928,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Raw Stock Valuation</Text>
                   <Text style={[styles.mfgValValue, { color: colors.success }]}>
-                    ₹{formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}
+                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Active ingredient batches × purchase rate</Text>
                 </View>
@@ -938,7 +938,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Finished Goods Value</Text>
                   <Text style={[styles.mfgValValue, { color: colors.primary }]}>
-                    ₹{formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}
+                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Inventory boxes × product MRP</Text>
                 </View>
@@ -948,7 +948,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Total Facility Assets</Text>
                   <Text style={[styles.mfgValValue, { color: colors.warning }]}>
-                    ₹{formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}
+                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Raw stock + finished goods combined</Text>
                 </View>

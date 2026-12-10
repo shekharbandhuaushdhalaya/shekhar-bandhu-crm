@@ -331,7 +331,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
             <View>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Raw Stock Valuation</Text>
               <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs }}>
-                ₹{formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}
+                {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}`}
               </Text>
             </View>
           </View>
@@ -346,7 +346,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
             <View>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Finished Goods Value</Text>
               <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs }}>
-                ₹{formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}
+                {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}`}
               </Text>
             </View>
           </View>
@@ -361,7 +361,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
             <View>
               <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '600' }}>Total Facility Assets</Text>
               <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>
-                ₹{formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}
+                {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}`}
               </Text>
             </View>
           </View>

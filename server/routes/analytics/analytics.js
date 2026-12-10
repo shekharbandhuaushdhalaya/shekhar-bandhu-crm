@@ -164,6 +164,7 @@ const SystemSettings = require('../../models/SystemSettings');
 const RolePermission = require('../../models/RolePermission');
 const { authenticateToken } = require('../auth/auth');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { canSeeInventoryValue } = require('../../utils/valueVisibility');
 
 // Helper to check user permission from DB
 async function checkUserPermission(user, permName) {
@@ -536,11 +537,15 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
       stages: run.stages || []
     }));
 
+    const canSeeValue = await canSeeInventoryValue(req);
     res.json({
-      netRawMaterialValue: stockValuation.netRawMaterialValue,
-      netFinishedGoodsValue: stockValuation.netFinishedGoodsValue,
+      netRawMaterialValue: canSeeValue ? stockValuation.netRawMaterialValue : null,
+      netFinishedGoodsValue: canSeeValue ? stockValuation.netFinishedGoodsValue : null,
       stockSnapshotDate: stockValuation.dateString,
-      stockSnapshots,
+      valuationHidden: !canSeeValue,
+      stockSnapshots: canSeeValue
+        ? stockSnapshots
+        : stockSnapshots.map(({ netRawMaterialValue, netFinishedGoodsValue, totalValuation, ...rest }) => rest),
       yieldPerformance,
       batchesCount: {
         total: totalBatches,
