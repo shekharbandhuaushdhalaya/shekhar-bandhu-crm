@@ -109,10 +109,15 @@ export function setApiBaseUrl(newUrl: string): void {
   const pageOrigin = Platform.OS === 'web'
     ? (globalThis as { location?: { origin?: string } }).location?.origin
     : undefined;
+  const isAbsoluteHttpUrl = value.startsWith('http://') || value.startsWith('https://');
+  const isWebApiPath = Boolean(pageOrigin && value.startsWith('/'));
+  if (!isAbsoluteHttpUrl && !isWebApiPath) {
+    throw new Error('Server URL must be an absolute HTTP or HTTPS URL.');
+  }
 
   let parsed: URL;
   try {
-    parsed = new URL(value, pageOrigin);
+    parsed = new URL(value, isWebApiPath ? pageOrigin : undefined);
   } catch {
     throw new Error('Server URL must be an absolute HTTP or HTTPS URL.');
   }
