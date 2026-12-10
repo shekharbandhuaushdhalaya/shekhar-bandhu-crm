@@ -105,7 +105,17 @@ export const APP_ROUTES: RouteMetadata[] = [
 /** Navigation groups with routes, derived from the canonical route registry. */
 export const APP_NAV_GROUPS = NAVIGATION_GROUPS.map(group => ({
   ...group,
-  items: APP_ROUTES.filter(route => route.navigationGroup === group.key),
+  // Sidebar order follows routePaths, not the definition order in APP_ROUTES,
+  // so each workspace lists its pages by importance.
+  items: APP_ROUTES
+    .filter(route => route.navigationGroup === group.key)
+    .sort((a, b) => {
+      const rank = (path: string) => {
+        const index = group.routePaths.indexOf(path);
+        return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+      };
+      return rank(a.path) - rank(b.path);
+    }),
 }));
 
 export function getRouteTitle(pathname: string): string {
