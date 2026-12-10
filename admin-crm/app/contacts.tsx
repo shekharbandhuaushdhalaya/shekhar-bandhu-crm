@@ -64,19 +64,46 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
   };
 
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
-      <View style={styles.modalContainer}>
-        <PageHeader
-          title="Contact Profile"
-          backButton={onClose}
-          renderActions={() => (
-            <WorkspaceButton label="Log interaction" icon="add-circle-outline" variant="ghost" onPress={() => setLogVisible(true)} />
-          )}
-          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
-        />
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Contact Profile"
+      size="full"
+      bodyStyle={{ padding: Spacing.lg }}
+      toolbar={(
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+          <WorkspaceButton
+            label={logVisible ? 'Hide log form' : 'Log interaction'}
+            icon={logVisible ? 'close-outline' : 'add-circle-outline'}
+            variant="ghost"
+            onPress={() => setLogVisible((prev: boolean) => !prev)}
+          />
+        </View>
+      )}
+    >
+      {logVisible && (
+        <View style={[styles.logSheet, { marginBottom: Spacing.md }]}>
+          <Text style={styles.logTitle}>Log Interaction</Text>
+          <View style={styles.logTypes}>
+            {['Call', 'Email', 'Meeting', 'Note'].map(t => (
+              <TouchableOpacity key={t} onPress={() => setLogType(t)} style={[styles.logTypeBtn, logType === t && { backgroundColor: colors.primary }]}>
+                <Text style={[styles.logTypeBtnText, logType === t && { color: colors.onPrimary }]}>{t}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <TextInput style={styles.logInput} placeholder="What happened?" placeholderTextColor={colors.text.muted} value={logNote} onChangeText={setLogNote} />
+          <View style={styles.logActions}>
+            <TouchableOpacity style={styles.logCancel} onPress={() => setLogVisible(false)}>
+              <Text style={{ color: colors.text.secondary }}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.logSave} onPress={handleLog}>
+              <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Save</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
 
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
-          {/* Profile Header */}
+      {/* Profile Header */}
           <View style={styles.profileHeader}>
             <View style={[styles.profileAvatar, { borderColor: stageColor }]}>
               <Text style={styles.profileAvatarText}>{currentContact.name.charAt(0)}</Text>
@@ -174,34 +201,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
               <Text style={styles.deleteContactBtnText}>Delete Contact</Text>
             </TouchableOpacity>
           )}
-        </ScrollView>
-
-        {/* Log interaction overlay */}
-        {logVisible && (
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.logOverlay}>
-            <View style={styles.logSheet}>
-              <Text style={styles.logTitle}>Log Interaction</Text>
-              <View style={styles.logTypes}>
-                {['Call', 'Email', 'Meeting', 'Note'].map(t => (
-                  <TouchableOpacity key={t} onPress={() => setLogType(t)} style={[styles.logTypeBtn, logType === t && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
-                    <Text style={[styles.logTypeBtnText, logType === t && { color: colors.onPrimary }]}>{t}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <TextInput style={styles.logInput} placeholder="What happened?" placeholderTextColor={colors.text.muted} value={logNote} onChangeText={setLogNote} multiline />
-              <View style={styles.logActions}>
-                <TouchableOpacity style={styles.logCancel} onPress={() => setLogVisible(false)}>
-                  <Text style={{ color: colors.text.secondary }}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.logSave} onPress={handleLog}>
-                  <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Save</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </KeyboardAvoidingView>
-        )}
-      </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -246,70 +246,67 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
       onClose={onClose}
       title="New Contact"
       size="lg"
-      scrollable={false}
+      keyboardAvoiding
+      bodyStyle={{ padding: Spacing.lg }}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         { label: 'Save Contact', variant: 'primary', onPress: handleSave },
       ]}
     >
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
-          {[
-            { label: 'Full Name', value: name, set: setName, icon: 'person', ph: 'e.g. Bruce Wayne' },
-            { label: 'Company', value: company, set: setCompany, icon: 'business', ph: 'e.g. Wayne Enterprises' },
-            { label: 'Email', value: email, set: setEmail, icon: 'mail', ph: 'bruce@example.com' },
-            { label: 'Phone', value: phone, set: setPhone, icon: 'call', ph: '+1 555 123 456' },
-            { label: 'City / Location', value: city, set: setCity, icon: 'location', ph: 'e.g. Mumbai' },
-            { label: 'Estimated Volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
-            { label: 'Est. Deal Value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
+      {[
+        { label: 'Full Name', value: name, set: setName, icon: 'person', ph: 'e.g. Bruce Wayne' },
+        { label: 'Company', value: company, set: setCompany, icon: 'business', ph: 'e.g. Wayne Enterprises' },
+        { label: 'Email', value: email, set: setEmail, icon: 'mail', ph: 'bruce@example.com' },
+        { label: 'Phone', value: phone, set: setPhone, icon: 'call', ph: '+1 555 123 456' },
+        { label: 'City / Location', value: city, set: setCity, icon: 'location', ph: 'e.g. Mumbai' },
+        { label: 'Estimated Volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
+        { label: 'Est. Deal Value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
           ].map((f, i) => (
-            <View key={i} style={styles.formGroup}>
-              <Text style={styles.formLabel}>{f.label}</Text>
-              <View style={styles.formInput}>
-                <Ionicons name={f.icon as any} size={16} color={colors.text.muted} />
-                <TextInput style={styles.formInputText} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
-              </View>
-            </View>
+        <View key={i} style={styles.formGroup}>
+          <Text style={styles.formLabel}>{f.label}</Text>
+          <View style={styles.formInput}>
+            <Ionicons name={f.icon as any} size={16} color={colors.text.muted} />
+            <TextInput style={styles.formInputText} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
+          </View>
+        </View>
           ))}
 
           <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Product Interest</Text>
           <View style={styles.stageSelector}>
-            {availableInterests.map(int => {
-              const isSelected = productInterests.includes(int);
-              return (
-                <TouchableOpacity
-                  key={int}
-                  style={[styles.stageSelectorBtn, isSelected && { backgroundColor: colors.primary + '30', borderColor: colors.primary }]}
-                  onPress={() => {
-                    if (isSelected) setProductInterests(productInterests.filter(i => i !== int));
-                    else setProductInterests([...productInterests, int]);
-                  }}
-                >
-                  <Text style={[styles.stageSelectorText, isSelected && { color: colors.primary }]}>{int}</Text>
-                </TouchableOpacity>
-              )
-            })}
+        {availableInterests.map(int => {
+          const isSelected = productInterests.includes(int);
+          return (
+            <TouchableOpacity
+              key={int}
+              style={[styles.stageSelectorBtn, isSelected && { backgroundColor: colors.primary + '30', borderColor: colors.primary }]}
+              onPress={() => {
+                if (isSelected) setProductInterests(productInterests.filter(i => i !== int));
+                else setProductInterests([...productInterests, int]);
+              }}
+            >
+              <Text style={[styles.stageSelectorText, isSelected && { color: colors.primary }]}>{int}</Text>
+            </TouchableOpacity>
+          )
+        })}
           </View>
 
           <Text style={[styles.formLabel, { marginTop: Spacing.md }]}>Lead Source</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.md }}>
-            {leadSources.map(s => (
-              <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: colors.success + '30', borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
-                <Text style={[styles.stageSelectorText, leadSource === s && { color: colors.success }]}>{s}</Text>
-              </TouchableOpacity>
-            ))}
+        {leadSources.map(s => (
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: colors.success + '30', borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
+            <Text style={[styles.stageSelectorText, leadSource === s && { color: colors.success }]}>{s}</Text>
+          </TouchableOpacity>
+        ))}
           </ScrollView>
 
           <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Stage</Text>
           <View style={styles.stageSelector}>
-            {STAGES.filter(s => s !== 'won' && s !== 'lost').map(s => (
-              <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: stageColors[s] + '30', borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
-                <Text style={[styles.stageSelectorText, stage === s && { color: stageColors[s] }]}>{s.charAt(0).toUpperCase() + s.slice(1)}</Text>
-              </TouchableOpacity>
-            ))}
+        {STAGES.filter(s => s !== 'won' && s !== 'lost').map(s => (
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: stageColors[s] + '30', borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
+            <Text style={[styles.stageSelectorText, stage === s && { color: stageColors[s] }]}>{s.charAt(0).toUpperCase() + s.slice(1)}</Text>
+          </TouchableOpacity>
+        ))}
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
     </AppModal>
   );
 }
@@ -600,7 +597,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusText: { ...Typography.eyebrow },
 
   // Modal Styles
-  modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 650, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
   profileHeader: { alignItems: 'center', marginBottom: 20 },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, borderWidth: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: 10 },
   profileAvatarText: { ...Typography.display, fontWeight: '600', color: colors.text.primary },
@@ -619,7 +615,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   timelineTime: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 
   // Log interaction
-  logOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end', height: '100%' },
   logSheet: { backgroundColor: colors.bg.secondary, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: Spacing.lg, paddingBottom: 32 },
   logTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginBottom: 14 },
   logTypes: { flexDirection: 'row', gap: Spacing.sm, marginBottom: 14 },

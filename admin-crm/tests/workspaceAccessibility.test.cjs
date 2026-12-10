@@ -64,7 +64,8 @@ test('manufacturing and GST workspace load errors are announced to assistive tec
 
 test('remaining route-level dialogs handle native back dismissal', () => {
   const cases = [
-    ['../app/campaigns.tsx', /<Modal[^>]*onRequestClose=\{\(\) => \{ if \(!modalSubmitting\)/],
+    // campaigns moved its create/edit sheet onto AppModal, which owns onRequestClose and the busy guard
+    ['../app/campaigns.tsx', /<AppModal[\s\S]{0,400}?onClose=\{handleCloseModal\}/],
     ['../app/manufacturing.tsx', /<Modal[^>]*onRequestClose=\{\(\) => \{ setStageModalVisible\(false\)/],
     ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
     ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],

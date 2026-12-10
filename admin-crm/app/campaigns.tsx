@@ -180,6 +180,10 @@ export default function CampaignsScreen() {
     setIsModalOpen(true);
   };
 
+  const handleCloseModal = () => {
+    if (!modalSubmitting) setIsModalOpen(false);
+  };
+
   const handleSave = async () => {
     if (!form.name.trim()) { setModalError('Campaign name is required'); return; }
     setModalSubmitting(true);
@@ -576,341 +580,334 @@ export default function CampaignsScreen() {
       </ScrollView>
 
       {/* Create/Edit Modal */}
-      <Modal visible={isModalOpen} transparent animationType="fade" onRequestClose={() => { if (!modalSubmitting) setIsModalOpen(false); }}>
-        <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setIsModalOpen(false)} />
-          <View style={[styles.modalContainer, Platform.OS === 'web' && { maxWidth: 960, width: '90%' }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{editingId ? 'Edit Campaign' : 'New Campaign'}</Text>
-              <TouchableOpacity onPress={() => setIsModalOpen(false)} style={styles.modalCloseBtn}>
-                <Ionicons name="close" size={20} color={colors.text.primary} />
-              </TouchableOpacity>
-            </View>
-            {modalError ? (
-              <View style={styles.errorAlert}>
-                <Ionicons name="alert-circle" size={16} color={colors.danger} />
-                <Text style={styles.errorAlertText}>{modalError}</Text>
-              </View>
-            ) : null}
-            
-            <View style={{ flexDirection: Platform.OS === 'web' ? 'row' : 'column', flex: 1, maxHeight: 600 }}>
-              <ScrollView style={[styles.modalForm, { flex: 1, borderRightWidth: Platform.OS === 'web' ? 1 : 0, borderRightColor: colors.border }]}>
-                <FormField label="Campaign Name" required>
-                  <TextInput placeholder="e.g. Monsoon Offer 2026" placeholderTextColor={colors.text.muted} value={form.name} onChangeText={v => setForm(p => ({ ...p, name: v }))} />
-                </FormField>
-                <Text style={styles.inputLabel}>Platform</Text>
-                <View style={styles.platformRow}>
-                  {Object.entries(PLATFORM_LABELS).map(([key, label]) => (
-                    <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: colors.primary + '15', borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
-                      <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, fontWeight: '600' }]}>{label}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.inputLabel}>Start Date</Text>
-                    {Platform.OS === 'web' ? (
-                      <input
-                        type="date"
-                        value={form.startDate}
-                        onChange={(e: any) => setForm(p => ({ ...p, startDate: e.target.value }))}
-                        style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, height: 40, width: '100%', outline: 'none', boxSizing: 'border-box', marginBottom: 14 } as any}
-                      />
-                    ) : (
-                      <TextInput style={styles.input} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={form.startDate} onChangeText={v => setForm(p => ({ ...p, startDate: v }))} />
-                    )}
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.inputLabel}>End Date</Text>
-                    {Platform.OS === 'web' ? (
-                      <input
-                        type="date"
-                        value={form.endDate}
-                        onChange={(e: any) => setForm(p => ({ ...p, endDate: e.target.value }))}
-                        style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, height: 40, width: '100%', outline: 'none', boxSizing: 'border-box', marginBottom: 14 } as any}
-                      />
-                    ) : (
-                      <TextInput style={styles.input} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={form.endDate} onChangeText={v => setForm(p => ({ ...p, endDate: v }))} />
-                    )}
-                  </View>
-                </View>
-                <FormField label="Budget (₹)">
-                  <TextInput placeholder="0" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={form.budget} onChangeText={v => setForm(p => ({ ...p, budget: v }))} />
-                </FormField>
-                <FormField label="Target Audience">
-                  <TextInput placeholder="e.g. Doctors in Patna, age 30-50" placeholderTextColor={colors.text.muted} value={form.targetAudience} onChangeText={v => setForm(p => ({ ...p, targetAudience: v }))} />
-                </FormField>
-                <FormField label="Content / Message">
-                  <TextInput style={{ minHeight: 60 }}placeholder="Campaign message, offer details..." placeholderTextColor={colors.text.muted} multiline value={form.content} onChangeText={v => setForm(p => ({ ...p, content: v }))} />
-                </FormField>
-                <FormField label="Notes">
-                  <TextInput style={{ minHeight: 60 }}placeholder="Internal notes..." placeholderTextColor={colors.text.muted} multiline value={form.notes} onChangeText={v => setForm(p => ({ ...p, notes: v }))} />
-                </FormField>
-
-                {form.platform === 'social_media' && (
-                  <View style={{ backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: 14 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Publish directly to connected social pages?</Text>
-                      <Switch
-                        value={publishSocialNow}
-                        onValueChange={setPublishSocialNow}
-                        trackColor={{ false: colors.border, true: colors.primary + '80' }}
-                        thumbColor={publishSocialNow ? colors.primary : colors.bg.cardHover}
-                      />
-                    </View>
-                    
-                    {publishSocialNow && (
-                      <>
-                        <Text style={styles.inputLabel}>Social Platforms</Text>
-                        <View style={[styles.platformSelectorRow, { marginBottom: 12, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
-                          {[
-                            { id: 'facebook', name: 'Facebook', icon: 'logo-facebook' as const, color: '#1877f2', connected: true },
-                            { id: 'instagram', name: 'Instagram', icon: 'logo-instagram' as const, color: '#e1306c', connected: true },
-                            { id: 'linkedin', name: 'LinkedIn', icon: 'logo-linkedin' as const, color: '#0a66c2', connected: false },
-                            { id: 'whatsapp', name: 'WhatsApp', icon: 'logo-whatsapp' as const, color: '#25d366', connected: true },
-                          ].map(acc => {
-                            const isSelected = campaignSelectedPlatforms[acc.id];
-                            const isDisabled = !acc.connected;
-                            return (
-                              <TouchableOpacity
-                                key={acc.id}
-                                disabled={isDisabled}
-                                style={[
-                                  styles.platformSelectorChip,
-                                  isSelected && { borderColor: acc.color, backgroundColor: acc.color + '10' },
-                                  isDisabled && { opacity: 0.4 }
-                                ]}
-                                onPress={() => setCampaignSelectedPlatforms(prev => ({ ...prev, [acc.id]: !prev[acc.id] }))}
-                              >
-                                <Ionicons name={acc.icon} size={14} color={isSelected ? acc.color : colors.text.muted} />
-                                <Text style={[styles.platformSelectorText, isSelected && { color: acc.color, fontWeight: '600' }]}>{acc.name}</Text>
-                              </TouchableOpacity>
-                            );
-                          })}
-                        </View>
-
-                        <FormField label="Banner / Graphic URL">
-                          <TextInput 
-                          
-                            placeholder="Attach image URL..." 
-                            placeholderTextColor={colors.text.muted} 
-                            value={campaignSocialImage} 
-                            onChangeText={setCampaignSocialImage} 
-                          />
-                        </FormField>
-                      </>
-                    )}
-                  </View>
-                )}
-              </ScrollView>
-
-              {/* Live Preview Side Panel */}
-              <ScrollView style={{ flex: 1, padding: Spacing.lg, backgroundColor: colors.bg.secondary }} contentContainerStyle={{ gap: 12 }}>
-                <View style={styles.previewToggleRow}>
-                  <Text style={styles.previewTitle}>Live Platform Preview</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={styles.previewPills}>
-                    <TouchableOpacity 
-                      style={[styles.previewPill, previewPlatform === 'facebook' && styles.previewPillActive]}
-                      onPress={() => setPreviewPlatform('facebook')}
-                    >
-                      <Ionicons name="logo-facebook" size={12} color={previewPlatform === 'facebook' ? '#1877f2' : colors.text.secondary} />
-                      <Text style={[styles.previewPillText, previewPlatform === 'facebook' && { color: '#1877f2' }]}>Facebook</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity 
-                      style={[styles.previewPill, previewPlatform === 'instagram' && styles.previewPillActive]}
-                      onPress={() => setPreviewPlatform('instagram')}
-                    >
-                      <Ionicons name="logo-instagram" size={12} color={previewPlatform === 'instagram' ? '#e1306c' : colors.text.secondary} />
-                      <Text style={[styles.previewPillText, previewPlatform === 'instagram' && { color: '#e1306c' }]}>Instagram</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity 
-                      style={[styles.previewPill, previewPlatform === 'google' && styles.previewPillActive]}
-                      onPress={() => setPreviewPlatform('google')}
-                    >
-                      <Ionicons name="logo-google" size={12} color={previewPlatform === 'google' ? '#ea4335' : colors.text.secondary} />
-                      <Text style={[styles.previewPillText, previewPlatform === 'google' && { color: '#ea4335' }]}>Google Ad</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity 
-                      style={[styles.previewPill, previewPlatform === 'email' && styles.previewPillActive]}
-                      onPress={() => setPreviewPlatform('email')}
-                    >
-                      <Ionicons name="mail" size={12} color={previewPlatform === 'email' ? colors.primary : colors.text.secondary} />
-                      <Text style={[styles.previewPillText, previewPlatform === 'email' && { color: colors.primary }]}>Email</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity 
-                      style={[styles.previewPill, previewPlatform === 'sms' && styles.previewPillActive]}
-                      onPress={() => setPreviewPlatform('sms')}
-                    >
-                      <Ionicons name="chatbox-ellipses" size={12} color={previewPlatform === 'sms' ? '#25d366' : colors.text.secondary} />
-                      <Text style={[styles.previewPillText, previewPlatform === 'sms' && { color: '#25d366' }]}>SMS</Text>
-                    </TouchableOpacity>
-                  </ScrollView>
-                </View>
-
-                {previewPlatform === 'facebook' && (
-                  <View style={styles.fbMockCard}>
-                    <View style={styles.mockHeader}>
-                      <Image source={require('../assets/logo.png')} style={styles.mockAvatar} />
-                      <View style={styles.mockUserInfo}>
-                        <Text style={styles.mockProfileName}>Shekhar Bandhu Aushadhalaya</Text>
-                        <View style={styles.mockTimeRow}>
-                          <Text style={styles.mockTime}>Just now</Text>
-                          <Ionicons name="earth" size={12} color="#8f9296" />
-                        </View>
-                      </View>
-                      <Ionicons name="ellipsis-horizontal" size={16} color="#65676b" />
-                    </View>
-                    <Text style={styles.mockText}>
-                      {form.content || 'Write your campaign content message to preview here...'}
-                    </Text>
-                    {campaignSocialImage ? (
-                      imageLoadError ? (
-                        <View style={{ padding: 12, backgroundColor: '#f0f2f5', borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
-                          <Ionicons name="warning-outline" size={20} color={colors.warning} />
-                          <Text style={{ ...Typography.caption, color: colors.text.secondary, textAlign: 'center' }}>Not a direct image URL</Text>
-                        </View>
-                      ) : (
-                        <Image source={{ uri: campaignSocialImage }} style={styles.mockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
-                      )
-                    ) : null}
-                    <View style={styles.mockStatsRow}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
-                        <View style={{ backgroundColor: '#1877f2', borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
-                          <Ionicons name="thumbs-up" size={10} color={colors.onPrimary} />
-                        </View>
-                        <Text style={styles.mockStatsText}>1</Text>
-                      </View>
-                      <Text style={styles.mockStatsText}>0 comments • 0 shares</Text>
-                    </View>
-                    <View style={styles.mockActionsRow}>
-                      <View style={styles.mockActionBtn}>
-                        <Ionicons name="thumbs-up-outline" size={16} color="#65676b" />
-                        <Text style={styles.mockActionText}>Like</Text>
-                      </View>
-                      <View style={styles.mockActionBtn}>
-                        <Ionicons name="chatbubble-outline" size={16} color="#65676b" />
-                        <Text style={styles.mockActionText}>Comment</Text>
-                      </View>
-                      <View style={styles.mockActionBtn}>
-                        <Ionicons name="share-social-outline" size={16} color="#65676b" />
-                        <Text style={styles.mockActionText}>Share</Text>
-                      </View>
-                    </View>
-                  </View>
-                )}
-
-                {previewPlatform === 'instagram' && (
-                  <View style={styles.igMockCard}>
-                    <View style={styles.mockHeader}>
-                      <Image source={require('../assets/logo.png')} style={styles.mockAvatar} />
-                      <View style={styles.mockUserInfo}>
-                        <Text style={styles.mockProfileName}>shekhar_bandhu_official</Text>
-                        <Text style={styles.mockLocation}>Sponsored</Text>
-                      </View>
-                      <Ionicons name="ellipsis-horizontal" size={16} color="#262626" />
-                    </View>
-                    {campaignSocialImage ? (
-                      imageLoadError ? (
-                        <View style={[styles.mockImagePlaceholderIg, { gap: 6 }]}>
-                          <Ionicons name="warning-outline" size={24} color={colors.warning} />
-                          <Text style={{ ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.md, textAlign: 'center' }}>Not a direct image URL</Text>
-                        </View>
-                      ) : (
-                        <Image source={{ uri: campaignSocialImage }} style={styles.mockImageIg} resizeMode="cover" onError={() => setImageLoadError(true)} />
-                      )
-                    ) : (
-                      <View style={styles.mockImagePlaceholderIg}>
-                        <Ionicons name="image-outline" size={40} color={colors.text.muted} />
-                      </View>
-                    )}
-                    <View style={styles.mockActionsIg}>
-                      <View style={{ flexDirection: 'row', gap: 14 }}>
-                        <Ionicons name="heart-outline" size={22} color="#262626" />
-                        <Ionicons name="chatbubble-outline" size={22} color="#262626" />
-                        <Ionicons name="paper-plane-outline" size={22} color="#262626" />
-                      </View>
-                      <Ionicons name="bookmark-outline" size={22} color="#262626" />
-                    </View>
-                    <Text style={styles.mockLikesIg}>1 like</Text>
-                    <Text style={styles.mockCaptionIg} numberOfLines={3}>
-                      <Text style={{ fontWeight: '600' }}>shekhar_bandhu_official </Text>
-                      {form.content || 'Write your campaign content message to preview here...'}
-                    </Text>
-                  </View>
-                )}
-
-                {previewPlatform === 'google' && (
-                  <View style={styles.googleMockCard}>
-                    <View style={styles.googleMockHeader}>
-                      <StatusPill  label={<>Sponsored</>} textStyle={styles.googleAdBadgeText} />
-                      <Text style={styles.googleMockUrl} numberOfLines={1}>https://www.shekharbandhu.com/products</Text>
-                    </View>
-                    <Text style={styles.googleMockTitle} numberOfLines={1}>
-                      Shekhar Bandhu Aushadhalaya - Ayurvedic Medicine
-                    </Text>
-                    <Text style={styles.googleMockDesc} numberOfLines={3}>
-                      {form.content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
-                    </Text>
-                  </View>
-                )}
-
-                {previewPlatform === 'email' && (
-                  <View style={styles.emailMockCard}>
-                    <View style={styles.emailMockHeader}>
-                      <Text style={styles.emailMockLabel} numberOfLines={1}>From: Shekhar Bandhu &lt;info@shekharbandhu.com&gt;</Text>
-                      <Text style={styles.emailMockLabel} numberOfLines={1}>Subject: Monsoon Wellness Special - 15% Off</Text>
-                    </View>
-                    <ScrollView style={styles.emailMockBody} nestedScrollEnabled>
-                      <Text style={styles.emailMockLogo}>SHEKHAR BANDHU</Text>
-                      {campaignSocialImage ? (
-                        imageLoadError ? (
-                          <View style={[styles.emailMockImage, { backgroundColor: '#f5f5f5', alignItems: 'center', justifyContent: 'center', gap: 6 }]}>
-                            <Ionicons name="warning-outline" size={20} color={colors.warning} />
-                            <Text style={{ ...Typography.eyebrow, color: colors.text.muted, textAlign: 'center', paddingHorizontal: 12 }}>Not a direct image URL</Text>
-                          </View>
-                        ) : (
-                          <Image source={{ uri: campaignSocialImage }} style={styles.emailMockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
-                        )
-                      ) : null}
-                      <Text style={styles.emailMockContentText}>
-                        {form.content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
-                      </Text>
-                      <View style={styles.emailMockBtn}>
-                        <Text style={styles.emailMockBtnText}>Shop Now</Text>
-                      </View>
-                    </ScrollView>
-                  </View>
-                )}
-
-                {previewPlatform === 'sms' && (
-                  <View style={styles.smsMockCard}>
-                    <View style={styles.smsHeader}>
-                      <View style={styles.smsAvatar}>
-                        <Ionicons name="person" size={14} color="#8e8e93" />
-                      </View>
-                      <Text style={styles.smsSender}>Shekhar Bandhu</Text>
-                    </View>
-                    <View style={styles.smsBubble}>
-                      <Text style={styles.smsText}>
-                        {form.content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
-                      </Text>
-                      <Text style={styles.smsTime}>Just now</Text>
-                    </View>
-                  </View>
-                )}
-              </ScrollView>
-            </View>
-            <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setIsModalOpen(false)} disabled={modalSubmitting}>
-                <Text style={styles.cancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.submitBtn} onPress={handleSave} disabled={modalSubmitting}>
-                {modalSubmitting ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.submitBtnText}>{editingId ? 'Update' : 'Create Campaign'}</Text>}
-              </TouchableOpacity>
-            </View>
+      <AppModal
+        visible={isModalOpen}
+        onClose={handleCloseModal}
+        title={editingId ? 'Edit Campaign' : 'New Campaign'}
+        size="xl"
+        scrollable={false}
+        bodyStyle={{ flex: 1, padding: 0 }}
+        loading={modalSubmitting}
+        toolbar={modalError ? (
+          <View style={[styles.errorAlert, { marginHorizontal: Spacing.lg }]}>
+            <Ionicons name="alert-circle" size={16} color={colors.danger} />
+            <Text style={styles.errorAlertText}>{modalError}</Text>
           </View>
+        ) : undefined}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: handleCloseModal, disabled: modalSubmitting },
+          { label: editingId ? 'Update campaign' : 'Create campaign', primary: true, onPress: handleSave, loading: modalSubmitting, disabled: modalSubmitting },
+        ]}
+      >
+      
+        <View style={{ flexDirection: Platform.OS === 'web' ? 'row' : 'column', flex: 1, maxHeight: 600 }}>
+          <ScrollView style={[styles.modalForm, { flex: 1, borderRightWidth: Platform.OS === 'web' ? 1 : 0, borderRightColor: colors.border }]}>
+            <FormField label="Campaign Name" required>
+              <TextInput placeholder="e.g. Monsoon Offer 2026" placeholderTextColor={colors.text.muted} value={form.name} onChangeText={v => setForm(p => ({ ...p, name: v }))} />
+            </FormField>
+            <Text style={styles.inputLabel}>Platform</Text>
+            <View style={styles.platformRow}>
+              {Object.entries(PLATFORM_LABELS).map(([key, label]) => (
+                <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: colors.primary + '15', borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
+                  <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, fontWeight: '600' }]}>{label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.inputLabel}>Start Date</Text>
+                {Platform.OS === 'web' ? (
+                  <input
+                    type="date"
+                    value={form.startDate}
+                    onChange={(e: any) => setForm(p => ({ ...p, startDate: e.target.value }))}
+                    style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, height: 40, width: '100%', outline: 'none', boxSizing: 'border-box', marginBottom: 14 } as any}
+                  />
+                ) : (
+                  <TextInput style={styles.input} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={form.startDate} onChangeText={v => setForm(p => ({ ...p, startDate: v }))} />
+                )}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.inputLabel}>End Date</Text>
+                {Platform.OS === 'web' ? (
+                  <input
+                    type="date"
+                    value={form.endDate}
+                    onChange={(e: any) => setForm(p => ({ ...p, endDate: e.target.value }))}
+                    style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, height: 40, width: '100%', outline: 'none', boxSizing: 'border-box', marginBottom: 14 } as any}
+                  />
+                ) : (
+                  <TextInput style={styles.input} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={form.endDate} onChangeText={v => setForm(p => ({ ...p, endDate: v }))} />
+                )}
+              </View>
+            </View>
+            <FormField label="Budget (₹)">
+              <TextInput placeholder="0" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={form.budget} onChangeText={v => setForm(p => ({ ...p, budget: v }))} />
+            </FormField>
+            <FormField label="Target Audience">
+              <TextInput placeholder="e.g. Doctors in Patna, age 30-50" placeholderTextColor={colors.text.muted} value={form.targetAudience} onChangeText={v => setForm(p => ({ ...p, targetAudience: v }))} />
+            </FormField>
+            <FormField label="Content / Message">
+              <TextInput style={{ minHeight: 60 }}placeholder="Campaign message, offer details..." placeholderTextColor={colors.text.muted} multiline value={form.content} onChangeText={v => setForm(p => ({ ...p, content: v }))} />
+            </FormField>
+            <FormField label="Notes">
+              <TextInput style={{ minHeight: 60 }}placeholder="Internal notes..." placeholderTextColor={colors.text.muted} multiline value={form.notes} onChangeText={v => setForm(p => ({ ...p, notes: v }))} />
+            </FormField>
+
+            {form.platform === 'social_media' && (
+              <View style={{ backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: 14 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Publish directly to connected social pages?</Text>
+                  <Switch
+                    value={publishSocialNow}
+                    onValueChange={setPublishSocialNow}
+                    trackColor={{ false: colors.border, true: colors.primary + '80' }}
+                    thumbColor={publishSocialNow ? colors.primary : colors.bg.cardHover}
+                  />
+                </View>
+              
+                {publishSocialNow && (
+                  <>
+                    <Text style={styles.inputLabel}>Social Platforms</Text>
+                    <View style={[styles.platformSelectorRow, { marginBottom: 12, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
+                      {[
+                        { id: 'facebook', name: 'Facebook', icon: 'logo-facebook' as const, color: '#1877f2', connected: true },
+                        { id: 'instagram', name: 'Instagram', icon: 'logo-instagram' as const, color: '#e1306c', connected: true },
+                        { id: 'linkedin', name: 'LinkedIn', icon: 'logo-linkedin' as const, color: '#0a66c2', connected: false },
+                        { id: 'whatsapp', name: 'WhatsApp', icon: 'logo-whatsapp' as const, color: '#25d366', connected: true },
+                      ].map(acc => {
+                        const isSelected = campaignSelectedPlatforms[acc.id];
+                        const isDisabled = !acc.connected;
+                        return (
+                          <TouchableOpacity
+                            key={acc.id}
+                            disabled={isDisabled}
+                            style={[
+                              styles.platformSelectorChip,
+                              isSelected && { borderColor: acc.color, backgroundColor: acc.color + '10' },
+                              isDisabled && { opacity: 0.4 }
+                            ]}
+                            onPress={() => setCampaignSelectedPlatforms(prev => ({ ...prev, [acc.id]: !prev[acc.id] }))}
+                          >
+                            <Ionicons name={acc.icon} size={14} color={isSelected ? acc.color : colors.text.muted} />
+                            <Text style={[styles.platformSelectorText, isSelected && { color: acc.color, fontWeight: '600' }]}>{acc.name}</Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+
+                    <FormField label="Banner / Graphic URL">
+                      <TextInput 
+                    
+                        placeholder="Attach image URL..." 
+                        placeholderTextColor={colors.text.muted} 
+                        value={campaignSocialImage} 
+                        onChangeText={setCampaignSocialImage} 
+                      />
+                    </FormField>
+                  </>
+                )}
+              </View>
+            )}
+          </ScrollView>
+
+          {/* Live Preview Side Panel */}
+          <ScrollView style={{ flex: 1, padding: Spacing.lg, backgroundColor: colors.bg.secondary }} contentContainerStyle={{ gap: 12 }}>
+            <View style={styles.previewToggleRow}>
+              <Text style={styles.previewTitle}>Live Platform Preview</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={styles.previewPills}>
+                <TouchableOpacity 
+                  style={[styles.previewPill, previewPlatform === 'facebook' && styles.previewPillActive]}
+                  onPress={() => setPreviewPlatform('facebook')}
+                >
+                  <Ionicons name="logo-facebook" size={12} color={previewPlatform === 'facebook' ? '#1877f2' : colors.text.secondary} />
+                  <Text style={[styles.previewPillText, previewPlatform === 'facebook' && { color: '#1877f2' }]}>Facebook</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={[styles.previewPill, previewPlatform === 'instagram' && styles.previewPillActive]}
+                  onPress={() => setPreviewPlatform('instagram')}
+                >
+                  <Ionicons name="logo-instagram" size={12} color={previewPlatform === 'instagram' ? '#e1306c' : colors.text.secondary} />
+                  <Text style={[styles.previewPillText, previewPlatform === 'instagram' && { color: '#e1306c' }]}>Instagram</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={[styles.previewPill, previewPlatform === 'google' && styles.previewPillActive]}
+                  onPress={() => setPreviewPlatform('google')}
+                >
+                  <Ionicons name="logo-google" size={12} color={previewPlatform === 'google' ? '#ea4335' : colors.text.secondary} />
+                  <Text style={[styles.previewPillText, previewPlatform === 'google' && { color: '#ea4335' }]}>Google Ad</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={[styles.previewPill, previewPlatform === 'email' && styles.previewPillActive]}
+                  onPress={() => setPreviewPlatform('email')}
+                >
+                  <Ionicons name="mail" size={12} color={previewPlatform === 'email' ? colors.primary : colors.text.secondary} />
+                  <Text style={[styles.previewPillText, previewPlatform === 'email' && { color: colors.primary }]}>Email</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={[styles.previewPill, previewPlatform === 'sms' && styles.previewPillActive]}
+                  onPress={() => setPreviewPlatform('sms')}
+                >
+                  <Ionicons name="chatbox-ellipses" size={12} color={previewPlatform === 'sms' ? '#25d366' : colors.text.secondary} />
+                  <Text style={[styles.previewPillText, previewPlatform === 'sms' && { color: '#25d366' }]}>SMS</Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </View>
+
+            {previewPlatform === 'facebook' && (
+              <View style={styles.fbMockCard}>
+                <View style={styles.mockHeader}>
+                  <Image source={require('../assets/logo.png')} style={styles.mockAvatar} />
+                  <View style={styles.mockUserInfo}>
+                    <Text style={styles.mockProfileName}>Shekhar Bandhu Aushadhalaya</Text>
+                    <View style={styles.mockTimeRow}>
+                      <Text style={styles.mockTime}>Just now</Text>
+                      <Ionicons name="earth" size={12} color="#8f9296" />
+                    </View>
+                  </View>
+                  <Ionicons name="ellipsis-horizontal" size={16} color="#65676b" />
+                </View>
+                <Text style={styles.mockText}>
+                  {form.content || 'Write your campaign content message to preview here...'}
+                </Text>
+                {campaignSocialImage ? (
+                  imageLoadError ? (
+                    <View style={{ padding: 12, backgroundColor: '#f0f2f5', borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
+                      <Ionicons name="warning-outline" size={20} color={colors.warning} />
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary, textAlign: 'center' }}>Not a direct image URL</Text>
+                    </View>
+                  ) : (
+                    <Image source={{ uri: campaignSocialImage }} style={styles.mockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
+                  )
+                ) : null}
+                <View style={styles.mockStatsRow}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                    <View style={{ backgroundColor: '#1877f2', borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
+                      <Ionicons name="thumbs-up" size={10} color={colors.onPrimary} />
+                    </View>
+                    <Text style={styles.mockStatsText}>1</Text>
+                  </View>
+                  <Text style={styles.mockStatsText}>0 comments • 0 shares</Text>
+                </View>
+                <View style={styles.mockActionsRow}>
+                  <View style={styles.mockActionBtn}>
+                    <Ionicons name="thumbs-up-outline" size={16} color="#65676b" />
+                    <Text style={styles.mockActionText}>Like</Text>
+                  </View>
+                  <View style={styles.mockActionBtn}>
+                    <Ionicons name="chatbubble-outline" size={16} color="#65676b" />
+                    <Text style={styles.mockActionText}>Comment</Text>
+                  </View>
+                  <View style={styles.mockActionBtn}>
+                    <Ionicons name="share-social-outline" size={16} color="#65676b" />
+                    <Text style={styles.mockActionText}>Share</Text>
+                  </View>
+                </View>
+              </View>
+            )}
+
+            {previewPlatform === 'instagram' && (
+              <View style={styles.igMockCard}>
+                <View style={styles.mockHeader}>
+                  <Image source={require('../assets/logo.png')} style={styles.mockAvatar} />
+                  <View style={styles.mockUserInfo}>
+                    <Text style={styles.mockProfileName}>shekhar_bandhu_official</Text>
+                    <Text style={styles.mockLocation}>Sponsored</Text>
+                  </View>
+                  <Ionicons name="ellipsis-horizontal" size={16} color="#262626" />
+                </View>
+                {campaignSocialImage ? (
+                  imageLoadError ? (
+                    <View style={[styles.mockImagePlaceholderIg, { gap: 6 }]}>
+                      <Ionicons name="warning-outline" size={24} color={colors.warning} />
+                      <Text style={{ ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.md, textAlign: 'center' }}>Not a direct image URL</Text>
+                    </View>
+                  ) : (
+                    <Image source={{ uri: campaignSocialImage }} style={styles.mockImageIg} resizeMode="cover" onError={() => setImageLoadError(true)} />
+                  )
+                ) : (
+                  <View style={styles.mockImagePlaceholderIg}>
+                    <Ionicons name="image-outline" size={40} color={colors.text.muted} />
+                  </View>
+                )}
+                <View style={styles.mockActionsIg}>
+                  <View style={{ flexDirection: 'row', gap: 14 }}>
+                    <Ionicons name="heart-outline" size={22} color="#262626" />
+                    <Ionicons name="chatbubble-outline" size={22} color="#262626" />
+                    <Ionicons name="paper-plane-outline" size={22} color="#262626" />
+                  </View>
+                  <Ionicons name="bookmark-outline" size={22} color="#262626" />
+                </View>
+                <Text style={styles.mockLikesIg}>1 like</Text>
+                <Text style={styles.mockCaptionIg} numberOfLines={3}>
+                  <Text style={{ fontWeight: '600' }}>shekhar_bandhu_official </Text>
+                  {form.content || 'Write your campaign content message to preview here...'}
+                </Text>
+              </View>
+            )}
+
+            {previewPlatform === 'google' && (
+              <View style={styles.googleMockCard}>
+                <View style={styles.googleMockHeader}>
+                  <StatusPill  label={<>Sponsored</>} textStyle={styles.googleAdBadgeText} />
+                  <Text style={styles.googleMockUrl} numberOfLines={1}>https://www.shekharbandhu.com/products</Text>
+                </View>
+                <Text style={styles.googleMockTitle} numberOfLines={1}>
+                  Shekhar Bandhu Aushadhalaya - Ayurvedic Medicine
+                </Text>
+                <Text style={styles.googleMockDesc} numberOfLines={3}>
+                  {form.content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
+                </Text>
+              </View>
+            )}
+
+            {previewPlatform === 'email' && (
+              <View style={styles.emailMockCard}>
+                <View style={styles.emailMockHeader}>
+                  <Text style={styles.emailMockLabel} numberOfLines={1}>From: Shekhar Bandhu &lt;info@shekharbandhu.com&gt;</Text>
+                  <Text style={styles.emailMockLabel} numberOfLines={1}>Subject: Monsoon Wellness Special - 15% Off</Text>
+                </View>
+                <ScrollView style={styles.emailMockBody} nestedScrollEnabled>
+                  <Text style={styles.emailMockLogo}>SHEKHAR BANDHU</Text>
+                  {campaignSocialImage ? (
+                    imageLoadError ? (
+                      <View style={[styles.emailMockImage, { backgroundColor: '#f5f5f5', alignItems: 'center', justifyContent: 'center', gap: 6 }]}>
+                        <Ionicons name="warning-outline" size={20} color={colors.warning} />
+                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, textAlign: 'center', paddingHorizontal: 12 }}>Not a direct image URL</Text>
+                      </View>
+                    ) : (
+                      <Image source={{ uri: campaignSocialImage }} style={styles.emailMockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
+                    )
+                  ) : null}
+                  <Text style={styles.emailMockContentText}>
+                    {form.content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
+                  </Text>
+                  <View style={styles.emailMockBtn}>
+                    <Text style={styles.emailMockBtnText}>Shop Now</Text>
+                  </View>
+                </ScrollView>
+              </View>
+            )}
+
+            {previewPlatform === 'sms' && (
+              <View style={styles.smsMockCard}>
+                <View style={styles.smsHeader}>
+                  <View style={styles.smsAvatar}>
+                    <Ionicons name="person" size={14} color="#8e8e93" />
+                  </View>
+                  <Text style={styles.smsSender}>Shekhar Bandhu</Text>
+                </View>
+                <View style={styles.smsBubble}>
+                  <Text style={styles.smsText}>
+                    {form.content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
+                  </Text>
+                  <Text style={styles.smsTime}>Just now</Text>
+                </View>
+              </View>
+            )}
+          </ScrollView>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* Detail Modal */}
       <AppModal
@@ -1025,12 +1022,6 @@ const createStyles = (colors: typeof LightColors) =>
     emptyBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
     // Modal
-    modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    modalBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)' },
-    modalContainer: { width: '90%', maxWidth: 520, maxHeight: '90%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...Shadows.modal },
-    modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-    modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, flex: 1 },
-    modalCloseBtn: { padding: Spacing.xs },
     modalForm: { padding: Spacing.lg },
     inputLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: 6 },
     input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 14 },

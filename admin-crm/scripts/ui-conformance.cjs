@@ -18,8 +18,16 @@ const EXEMPT_COLOURS = [
   '#8E8E93', '#8F9296', '#0077B5',
 ];
 
+// Shell surfaces that are not dialogs: the app shell's loading curtain and navigation drawer, plus the
+// full-bleed image lightbox in queries. They own their Modal permanently. The allowance is fixed, so a
+// new raw Modal in these files still trips the rule.
+const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries.tsx': 1 };
+
 const RULES = {
-  'raw-modal': { message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.', count: t => (t.match(/<Modal\b/g) || []).length },
+  'raw-modal': {
+    message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.',
+    count: (t, rel) => Math.max(0, (t.match(/<Modal\b/g) || []).length - (RAW_MODAL_SHELL_ALLOWANCE[rel] || 0)),
+  },
   'raw-textinput': {
     message: 'Use AppTextInput (wrapped in FormField) instead of the React Native TextInput.',
     count: t => (/import \{[^}]*\bTextInput\b[^}]*\} from 'react-native'/.test(t) ? (t.match(/<TextInput\b/g) || []).length : 0),
@@ -74,7 +82,7 @@ function measure() {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const text = fs.readFileSync(file, 'utf8');
     for (const [rule, def] of Object.entries(RULES)) {
-      const n = def.count(text);
+      const n = def.count(text, rel);
       if (n > 0) result[rule][rel] = n;
     }
   }
