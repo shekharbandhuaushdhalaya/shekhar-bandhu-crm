@@ -42,7 +42,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoValue: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
 
   formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 6, marginTop: 20, marginBottom: 12 },
-  formSectionTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
+  formSectionTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.9, textTransform: 'uppercase' },
   typeSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   typeBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   typeBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },

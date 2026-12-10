@@ -117,7 +117,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
       onClose={onClose}
       title="Vendor Details"
       subtitle={vendor.displayName || vendor.name || undefined}
-      size="full"
+      size="lg"
       bodyStyle={{ padding: Spacing.lg }}
     >
           <View style={styles.profileHeader}>
@@ -663,7 +663,7 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
       onClose={onClose}
       title={vendor ? 'Edit Vendor' : 'New Vendor'}
       subtitle={vendor ? vendor.displayName || vendor.name || undefined : undefined}
-      size="full"
+      size="lg"
       keyboardAvoiding
       loading={saving}
       bodyStyle={{ padding: Spacing.lg }}
@@ -1740,7 +1740,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 
   formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 6, marginTop: 20, marginBottom: 12 },
-  formSectionTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
+  formSectionTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.9, textTransform: 'uppercase' },
   formGroup: { marginBottom: Spacing.md },
   formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   formInput: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14 },
