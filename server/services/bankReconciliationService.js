@@ -34,6 +34,16 @@ function evaluateBankPaymentMatch(statement, payment, windowDays = 3) {
 }
 
 function suggestBankStatementMatches({ bankStatements = [], ledgerPayments = [], windowDays = 3 }) {
+  // Index by direction and rounded amount first. A bounded 2,000 x 2,000
+  // nested scan is still four million comparisons and can time out API workers.
+  const paymentsByKey = new Map();
+  for (const payment of ledgerPayments) {
+    if (payment.status !== 'active' || !['receive', 'make'].includes(payment.type)) continue;
+    const key = payment.type + ':' + Math.round(money(payment.amount) * 100);
+    if (!paymentsByKey.has(key)) paymentsByKey.set(key, []);
+    paymentsByKey.get(key).push(payment);
+  }
+
   const usedPaymentIds = new Set();
   const matches = [];
   const unreconciledBankLines = [];
@@ -52,7 +62,19 @@ function suggestBankStatementMatches({ bankStatements = [], ledgerPayments = [],
       continue;
     }
 
-    const candidates = ledgerPayments.filter(payment => evaluateBankPaymentMatch(statement, payment, windowDays));
+    const amountCents = Math.round(direction.amount * 100);
+    const possiblePayments = [-1, 0, 1].flatMap(offset =>
+      paymentsByKey.get(direction.type + ':' + (amountCents + offset)) || []
+    );
+    const bankDate = new Date(statement.transactionDate);
+    const dateIsValid = Number.isFinite(bankDate.getTime());
+    const candidates = possiblePayments.filter(payment => {
+      if (Math.abs(money(payment.amount) - direction.amount) > 0.01) return false;
+      if (referenceMatches(statement, payment)) return true;
+      const date = paymentDate(payment);
+      return dateIsValid && date &&
+        Math.abs(bankDate.getTime() - date.getTime()) <= windowDays * DAY_MS;
+    });
     const available = candidates.filter(payment => !usedPaymentIds.has(String(payment._id)));
     const referenceCandidates = available.filter(payment => referenceMatches(statement, payment));
     const finalists = referenceCandidates.length ? referenceCandidates : available;

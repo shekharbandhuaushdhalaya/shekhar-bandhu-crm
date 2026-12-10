@@ -249,9 +249,9 @@ export default function MRPPlanTab({
 
 const styles = StyleSheet.create({
   card: {
-    padding: Spacing.lg,
-    borderRadius: Radius.md,
-    borderWidth: 0,
+    padding: Spacing.md,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
   },
   iconBadge: {
     width: 28,
@@ -265,6 +265,7 @@ const styles = StyleSheet.create({
   btnOutline: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -275,6 +276,7 @@ const styles = StyleSheet.create({
   btnPrimary: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -310,6 +312,7 @@ const styles = StyleSheet.create({
   btnAction: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 5,

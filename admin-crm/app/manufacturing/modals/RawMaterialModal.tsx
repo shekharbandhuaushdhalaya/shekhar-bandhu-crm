@@ -280,7 +280,7 @@ export default function RawMaterialModal({
               onPress={onClose}
               accessibilityRole="button"
               accessibilityLabel="Close material form"
-              style={{ width: 40, height: 40, minWidth: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md }}
+              style={{ width: 44, height: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md }}
             >
               <Ionicons name="close" size={22} color={colors.text.primary} />
             </TouchableOpacity>
@@ -312,7 +312,7 @@ export default function RawMaterialModal({
                   ['consumable', ' Consumable'], ['semi_finished', ' Semi-finished'], ['other', 'Other']
                 ].map(([key, label]) => (
                   <TouchableOpacity key={key} onPress={() => { setRmMaterialType(key); if (key === 'packaging') setRmCategory('Packaging'); else if (rmCategory === 'Packaging' || rmCategory === 'Packaging Material') setRmCategory(key === 'excipient' ? 'Excipient' : 'General'); }}
-                    style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: rmMaterialType === key ? colors.primary : colors.border, backgroundColor: rmMaterialType === key ? colors.primary + '14' : colors.bg.secondary }}>
+                    style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: rmMaterialType === key ? colors.primary : colors.border, backgroundColor: rmMaterialType === key ? colors.primary + '14' : colors.bg.secondary }}>
                     <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: rmMaterialType === key ? colors.primary : colors.text.secondary }}>{label}</Text>
                   </TouchableOpacity>
                 ))}
@@ -357,7 +357,7 @@ export default function RawMaterialModal({
                     { name: '100ML PET BOTTLE (AMBER)', category: 'Packaging', unit: 'pcs', std: 'House Standard' },
                     { name: 'FRONT BOTTLE LABEL STICKER', category: 'Packaging', unit: 'pcs', std: 'House Standard' },
                     { name: 'FLIP TOP BOTTLE CAP 28MM', category: 'Packaging', unit: 'pcs', std: 'House Standard' }
-                  ].map((preset, idx) => <TouchableOpacity key={idx} onPress={() => applyNonHerbPreset(preset)} style={{ paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.primary + '30' }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary }}> {preset.name}</Text></TouchableOpacity>)}
+                  ].map((preset, idx) => <TouchableOpacity key={idx} onPress={() => applyNonHerbPreset(preset)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.primary + '30' }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary }}> {preset.name}</Text></TouchableOpacity>)}
                 </View>
               </View>
             )}
@@ -371,7 +371,7 @@ export default function RawMaterialModal({
                     { name: 'PURIFIED ROCK SALT (SAINDHAVA)', category: 'Excipient', unit: 'kg', std: 'API' },
                     { name: 'SODIUM BENZOATE (PRESERVATIVE)', category: 'Excipient', unit: 'kg', std: 'IP' },
                     { name: 'LIQUID GLUCOSE', category: 'Excipient', unit: 'kg', std: 'IP' }
-                  ].map((preset, idx) => <TouchableOpacity key={idx} onPress={() => applyNonHerbPreset(preset)} style={{ paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.primary + '30' }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary }}> {preset.name}</Text></TouchableOpacity>)}
+                  ].map((preset, idx) => <TouchableOpacity key={idx} onPress={() => applyNonHerbPreset(preset)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.primary + '30' }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary }}> {preset.name}</Text></TouchableOpacity>)}
                 </View>
               </View>
             )}
@@ -380,10 +380,10 @@ export default function RawMaterialModal({
               <View style={{ marginBottom: 14, padding: 12, borderRadius: 12, backgroundColor: colors.success + '08', borderWidth: 0 }}>
                 <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.success, marginBottom: 7 }}>Suggested Ayurvedic matches</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {suggestions.map((herb, idx) => <TouchableOpacity key={idx} onPress={() => applyHerbData(herb, herb.name)} style={{ paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.success + '30' }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.success }}> {herb.name} <Text style={{ fontStyle: 'italic', fontWeight: '400', color: colors.text.secondary }}>({herb.botanicalName})</Text></Text></TouchableOpacity>)}
+                  {suggestions.map((herb, idx) => <TouchableOpacity key={idx} onPress={() => applyHerbData(herb, herb.name)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.success + '30' }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.success }}> {herb.name} <Text style={{ fontStyle: 'italic', fontWeight: '400', color: colors.text.secondary }}>({herb.botanicalName})</Text></Text></TouchableOpacity>)}
                 </View>
               </View>
-            ) : (rmName.length >= 2 && !isPackaging ? <TouchableOpacity onPress={applyCustomHerbPreset} style={{ marginBottom: 14, padding: 10, borderRadius: 9, backgroundColor: colors.success + '10', borderWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 }}><Ionicons name="sparkles-outline" size={15} color={colors.success} /><Text style={{ ...Typography.caption, fontWeight: '700', color: colors.success }}>Quick-setup “{rmName.toUpperCase()}” as an Ayurvedic herb</Text></TouchableOpacity> : null)}
+            ) : (rmName.length >= 2 && !isPackaging ? <TouchableOpacity onPress={applyCustomHerbPreset} style={{ minHeight: 44, justifyContent: 'center', marginBottom: 14, padding: 10, borderRadius: 9, backgroundColor: colors.success + '10', borderWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 }}><Ionicons name="sparkles-outline" size={15} color={colors.success} /><Text style={{ ...Typography.caption, fontWeight: '700', color: colors.success }}>Quick-setup “{rmName.toUpperCase()}” as an Ayurvedic herb</Text></TouchableOpacity> : null)}
 
             {/* 2. MATERIAL SPECIFICATION */}
             <View style={{ marginBottom: 14, backgroundColor: 'transparent', paddingVertical: 10, borderRadius: Radius.md, borderWidth: 0 }}>
@@ -393,7 +393,7 @@ export default function RawMaterialModal({
               {isPackaging && <>
                 <Text style={styles.inputLabel}>Packaging Sub-type</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginBottom: 10 }}>
-                  {['bottle','cap','label','carton','corrugated_box','pouch','sachet','foil','shrink_wrap','insert','tape','other'].map(type => <TouchableOpacity key={type} onPress={() => setRmPackagingType(type)} style={{ paddingHorizontal: 8, paddingVertical: 6, borderRadius: 7, borderWidth: 1, borderColor: rmPackagingType === type ? colors.primary : colors.border, backgroundColor: rmPackagingType === type ? colors.primary + '12' : colors.bg.secondary }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: rmPackagingType === type ? colors.primary : colors.text.secondary }}>{type.replace('_',' ')}</Text></TouchableOpacity>)}
+                  {['bottle','cap','label','carton','corrugated_box','pouch','sachet','foil','shrink_wrap','insert','tape','other'].map(type => <TouchableOpacity key={type} onPress={() => setRmPackagingType(type)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 6, borderRadius: 7, borderWidth: 1, borderColor: rmPackagingType === type ? colors.primary : colors.border, backgroundColor: rmPackagingType === type ? colors.primary + '12' : colors.bg.secondary }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: rmPackagingType === type ? colors.primary : colors.text.secondary }}>{type.replace('_',' ')}</Text></TouchableOpacity>)}
                 </View>
                 <FormField label="Grade / Specification">
                   <TextInput style={styles.input} placeholder="e.g. Amber PET, 300 GSM Duplex Board, Food Grade HDPE" placeholderTextColor={colors.text.muted} value={rmMaterialGrade} onChangeText={setRmMaterialGrade} />
@@ -409,7 +409,7 @@ export default function RawMaterialModal({
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: -6, marginBottom: 10 }}>{isPackaging ? 'Physical material grade or thickness specification.' : 'Latin botanical binomial or mineral / chemical identity.'}</Text>
 
               <Text style={styles.inputLabel}>{isPackaging ? 'Form Factor / Part' : 'Plant Part Used'}</Text>
-              {isHerb && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>{PLANT_PARTS.map(part => { const selected = rmPartUsed === part.key; return <TouchableOpacity key={part.key} onPress={() => setRmPartUsed(part.key)} style={{ paddingHorizontal: 9, paddingVertical: 5, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? '#fff' : colors.text.secondary }}>{part.label}</Text></TouchableOpacity>; })}</View>}
+              {isHerb && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>{PLANT_PARTS.map(part => { const selected = rmPartUsed === part.key; return <TouchableOpacity key={part.key} onPress={() => setRmPartUsed(part.key)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? '#fff' : colors.text.secondary }}>{part.label}</Text></TouchableOpacity>; })}</View>}
               <TextInput style={styles.input} placeholder={isPackaging ? 'e.g. Outer Box, Bottle Cap, Sticker Label...' : 'Or enter plant part (e.g. Bark & Leaves)...'} placeholderTextColor={colors.text.muted} value={rmPartUsed} onChangeText={setRmPartUsed} />
             </View>
 
@@ -418,9 +418,9 @@ export default function RawMaterialModal({
               <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary, marginBottom: 2 }}>Quality & AYUSH compliance</Text>
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: 12 }}>Standards and safety information used during procurement and quality review.</Text>
               <Text style={styles.inputLabel}>Material Category / AYUSH Type</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>{CATEGORIES.map(c => { const selected = rmCategory === c.key; return <TouchableOpacity key={c.key} onPress={() => setRmCategory(c.key)} style={{ paddingHorizontal: 9, paddingVertical: 6, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? '#fff' : colors.text.secondary }}>{c.label}</Text></TouchableOpacity>; })}</View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>{CATEGORIES.map(c => { const selected = rmCategory === c.key; return <TouchableOpacity key={c.key} onPress={() => setRmCategory(c.key)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 9, paddingVertical: 6, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? '#fff' : colors.text.secondary }}>{c.label}</Text></TouchableOpacity>; })}</View>
               <Text style={styles.inputLabel}>Pharmacopoeial Standard</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>{STANDARDS.map(s => { const selected = rmPharmacopoeialStandard === s.key; return <TouchableOpacity key={s.key} onPress={() => setRmPharmacopoeialStandard(s.key)} style={{ paddingHorizontal: 9, paddingVertical: 6, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary + '14' : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? colors.primary : colors.text.secondary }}>{s.label}</Text></TouchableOpacity>; })}</View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>{STANDARDS.map(s => { const selected = rmPharmacopoeialStandard === s.key; return <TouchableOpacity key={s.key} onPress={() => setRmPharmacopoeialStandard(s.key)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 9, paddingVertical: 6, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary + '14' : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? colors.primary : colors.text.secondary }}>{s.label}</Text></TouchableOpacity>; })}</View>
               <FormField label="Monograph Reference / Page">
                 <TextInput style={styles.input} placeholder="e.g. API Part I, Vol II, Page 45" placeholderTextColor={colors.text.muted} value={rmMonographRef} onChangeText={setRmMonographRef} />
               </FormField>
@@ -432,7 +432,7 @@ export default function RawMaterialModal({
               <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary, marginBottom: 2 }}>Inventory settings</Text>
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: 12 }}>Define the unit and stock controls used by inventory.</Text>
               <Text style={styles.inputLabel}>Unit of Measurement *</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>{UNITS.map(u => { const selected = rmUnit === u; return <TouchableOpacity key={u} onPress={() => setRmUnit(u)} style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? '#fff' : colors.text.secondary }}>{u}</Text></TouchableOpacity>; })}</View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>{UNITS.map(u => { const selected = rmUnit === u; return <TouchableOpacity key={u} onPress={() => setRmUnit(u)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 7, borderWidth: 1, backgroundColor: selected ? colors.primary : colors.bg.secondary, borderColor: selected ? colors.primary : colors.border }}><Text style={{ ...Typography.eyebrow, fontWeight: '700', color: selected ? '#fff' : colors.text.secondary }}>{u}</Text></TouchableOpacity>; })}</View>
               <View style={{ flexDirection: 'row', gap: 10 }}><View style={{ flex: 1 }}><Text style={styles.inputLabel}>Min reorder level ({rmUnit})</Text><TextInput style={styles.input} placeholder="e.g. 10" placeholderTextColor={colors.text.muted} value={rmMinReorder} onChangeText={setRmMinReorder} keyboardType="numeric" /></View><View style={{ flex: 1 }}><Text style={styles.inputLabel}>Cleaning loss %</Text><TextInput style={styles.input} placeholder="e.g. 5" placeholderTextColor={colors.text.muted} value={rmCleaningLossPercent} onChangeText={setRmCleaningLossPercent} keyboardType="numeric" /></View></View>
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: -4 }}>Cleaning loss covers dirt, sorting, sifting, drying, and moisture loss during processing.</Text>
             </View>

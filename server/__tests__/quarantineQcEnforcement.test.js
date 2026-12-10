@@ -25,7 +25,7 @@ jest.mock('../routes/analytics/demandForecasting', () => ({
       productId: 'prod_shortfall_1',
       productName: 'Chyawanprash Special',
       reorderRecommended: true,
-      recommendedReorderQty: 100
+      recommendedReorderQtyBoxes: 100
     }
   ])
 }));

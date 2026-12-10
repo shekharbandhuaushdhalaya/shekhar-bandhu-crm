@@ -59,7 +59,7 @@ describe('Bank reconciliation confirmation', () => {
       .send({ paymentId, reviewNotes: 'Bank reference and amount independently checked' });
     expect(response.status).toBe(200);
     expect(BankStatement.findOneAndUpdate).toHaveBeenCalledWith(
-      { _id: statementId, status: { $in: ['unmatched', 'flagged'] }, matchedPaymentId: null },
+      { _id: statementId, status: { $in: ['unmatched', 'flagged', 'matched'] }, matchedPaymentId: null, reviewStatus: { $ne: 'verified_posted' } },
       { $set: expect.objectContaining({
         status: 'matched', matchedPaymentId: paymentId,
         matchedByUserId: '507f1f77bcf86cd799439099',

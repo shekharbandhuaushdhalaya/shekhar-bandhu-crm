@@ -42,8 +42,8 @@ describe('Task 5 — Proactive AI Anomaly Insights Suite', () => {
 
   it('computes 4 concrete operational signals and returns narrative summary', async () => {
     const now = new Date();
-    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+    const currentMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    const lastMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
 
     // 1. Seed Sale Invoices (Last Month: ₹100,000, Current Month: ₹150,000 => +50% MoM)
     await Invoice.create({
@@ -52,7 +52,8 @@ describe('Task 5 — Proactive AI Anomaly Insights Suite', () => {
       isFinalized: true,
       amount: 100000,
       nettTotal: 100000,
-      date: lastMonthStart
+      date: lastMonthStart,
+      currency: 'INR'
     });
 
     await Invoice.create({
@@ -61,7 +62,34 @@ describe('Task 5 — Proactive AI Anomaly Insights Suite', () => {
       isFinalized: true,
       amount: 150000,
       nettTotal: 150000,
-      date: currentMonthStart
+      date: currentMonthStart,
+      currency: 'INR'
+    });
+
+    await Invoice.create({
+      invoiceNo: 'VP/26-27/LM-USD',
+      type: 'sale',
+      isFinalized: true,
+      amount: 50,
+      date: lastMonthStart,
+      currency: 'USD'
+    });
+    await Invoice.create({
+      invoiceNo: 'VP/26-27/CM-USD',
+      type: 'sale',
+      isFinalized: true,
+      amount: 75,
+      date: currentMonthStart,
+      currency: 'USD'
+    });
+    await Invoice.create({
+      invoiceNo: 'VP/26-27/CANCELLED',
+      type: 'sale',
+      isFinalized: true,
+      amount: 500000,
+      date: currentMonthStart,
+      currency: 'INR',
+      status: 'Cancelled'
     });
 
     // 2. Seed Low Stock Product
@@ -69,7 +97,7 @@ describe('Task 5 — Proactive AI Anomaly Insights Suite', () => {
       name: 'Chyawanprash Special',
       sku: 'CHY-001',
       stockLevel: 3,
-      minReorderLevel: 10,
+      minReorder: 10,
       mrp: 500,
       rate: 350
     });
@@ -123,6 +151,13 @@ describe('Task 5 — Proactive AI Anomaly Insights Suite', () => {
     expect(res.status).toBe(200);
     expect(res.body.signals).toBeDefined();
     expect(res.body.signals.momRevenueChangePct).toBe(50);
+    expect(res.body.signals.revenueCurrency).toBe('INR');
+    expect(res.body.signals.currentMonthRevenue).toBe(150000);
+    expect(res.body.signals.lastMonthRevenue).toBe(100000);
+    expect(res.body.signals.revenueByCurrency).toEqual(expect.arrayContaining([
+      expect.objectContaining({ currency: 'INR', currentMonthToDate: 150000, previousMonthComparablePeriod: 100000 }),
+      expect.objectContaining({ currency: 'USD', currentMonthToDate: 75, previousMonthComparablePeriod: 50 })
+    ]));
     expect(res.body.signals.lowStockProductsCount).toBe(1);
     expect(res.body.signals.lowYieldBatchesCount).toBeGreaterThanOrEqual(1);
     expect(res.body.narrative).toBeDefined();

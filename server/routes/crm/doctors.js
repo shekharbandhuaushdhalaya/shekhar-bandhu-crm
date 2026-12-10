@@ -29,6 +29,7 @@ function parseDoctorUpdate(body) {
   for (const field of ['latitude', 'longitude', 'monthlySampleQuota']) {
     if (body[field] === undefined) continue;
     if (body[field] !== null && (typeof body[field] !== 'number' || !Number.isFinite(body[field]))) return null;
+    if (field === 'monthlySampleQuota' && body[field] !== null && (!Number.isInteger(body[field]) || body[field] < 0)) return null;
     updates[field] = body[field];
   }
   for (const field of ['birthday', 'anniversary']) {
@@ -374,6 +375,10 @@ router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
   try {
     const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
     if (!['admin', 'owner'].includes(role)) return res.status(403).json({ error: 'Doctors added by field staff must be submitted through the superior approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
+    if (req.body?.monthlySampleQuota !== undefined && req.body.monthlySampleQuota !== null &&
+        (!Number.isInteger(req.body.monthlySampleQuota) || req.body.monthlySampleQuota < 0)) {
+      return res.status(400).json({ error: 'Monthly sample quota must be a non-negative whole number', code: 'INVALID_SAMPLE_QUOTA' });
+    }
     const doctor = await Doctor.create({ ...req.body, approvalStatus: 'approved', isActive: true, approvedBy: req.user?.id, approvedAt: new Date() });
     const Customer = require('../../models/Customer');
     const linkedCustomer = new Customer({ name: doctor.name, company: doctor.clinicName || '', phone: doctor.phone || '', customerSegment: 'doctor', partySubType: 'doctor', customerType: 'cash', recordTracking: 'cash_ledger', paymentTerms: 'Not applicable — HCP engagement profile', tradeCategory: 'other', linkedDoctorId: doctor._id, customerLifecycleStatus: 'active' });
@@ -392,6 +397,10 @@ router.put('/:id', authorize('mr:edit'), idempotency, async (req, res) => {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid doctor identifier' });
     const updates = parseDoctorUpdate(req.body);
     if (!updates || Object.keys(updates).length === 0) return res.status(400).json({ error: 'Invalid doctor update fields' });
+    const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(updates, 'monthlySampleQuota') && !['admin', 'owner'].includes(role)) {
+      return res.status(403).json({ error: 'Only an administrator or owner may set a doctor monthly sample quota', code: 'SAMPLE_QUOTA_POLICY_AUTHORITY_REQUIRED' });
+    }
     const doctor = await Doctor.findById(new mongoose.Types.ObjectId(req.params.id));
     if (doctor && !await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
     if (doctor) {

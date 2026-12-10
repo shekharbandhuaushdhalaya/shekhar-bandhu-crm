@@ -401,12 +401,13 @@ router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'),
   try {
     const actorId = String(req.user?.id || req.user?._id || '');
     const actorName = req.user?.name || req.user?.email || '';
-    const { witnessId, method, reason, evidenceRef } = req.body || {};
+    const { witnessId, outcome = 'destroyed', method, reason, evidenceRef } = req.body || {};
     const record = await withTransaction(session => disposeMrSampleReturn({
       returnId: req.params.id,
       actorId,
       actorName,
       witnessId,
+      outcome,
       firmId: String(req.user?.firmId || ''),
       method,
       reason,
@@ -414,8 +415,8 @@ router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'),
       session
     }));
     await logAction({
-      action: 'MR_SAMPLE_RETURN_DESTROYED',
-      description: 'Quality-approved destruction of quarantined MR sample return ' + record.returnNo,
+      action: outcome === 'returned_to_warehouse' ? 'MR_SAMPLE_RETURN_REENTERED' : 'MR_SAMPLE_RETURN_DESTROYED',
+      description: (outcome === 'returned_to_warehouse' ? 'Quality-approved warehouse re-entry of quarantined MR sample return ' : 'Quality-approved destruction of quarantined MR sample return ') + record.returnNo,
       details: { returnId: record._id, returnNo: record.returnNo, method, evidenceRef: String(evidenceRef).trim() },
       req
     });
@@ -424,6 +425,7 @@ router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'),
     const status = err.code === 'SAMPLE_RETURN_NOT_FOUND' ? 404 :
       ['SAMPLE_RETURN_ALREADY_DISPOSED', 'SAMPLE_RETURN_DISPOSITION_CONFLICT'].includes(err.code) ? 409 :
       ['SAMPLE_RETURN_MAKER_CHECKER_REQUIRED', 'SAMPLE_RETURN_WITNESS_REQUIRED', 'SAMPLE_RETURN_WITNESS_NOT_FOUND'].includes(err.code) ? 403 :
+      ['SAMPLE_RETURN_SOURCE_LINEAGE_REQUIRED', 'SAMPLE_RETURN_REENTRY_CONDITION_BLOCKED', 'SAMPLE_RETURN_SOURCE_LOT_NOT_ELIGIBLE', 'SAMPLE_RETURN_RECALLED_LOT_BLOCKED', 'SAMPLE_RETURN_SOURCE_BATCH_NOT_RELEASED'].includes(err.code) ? 409 :
       err.code === 'INVALID_SAMPLE_RETURN_DISPOSITION' ? 400 : 500;
     res.status(status).json({ error: err.message, code: err.code || 'SAMPLE_RETURN_DISPOSITION_FAILED' });
   }

@@ -70,4 +70,34 @@ describe('system route error responses', () => {
     expect(res.body.error).toBe('Unable to retrieve audit logs');
     expect(res.body.error).not.toContain('audit store endpoint');
   });
+
+  it('escapes audit search text and applies bounded pagination', async () => {
+    const lean = jest.fn().mockResolvedValue([]);
+    const limit = jest.fn(() => ({ lean }));
+    const skip = jest.fn(() => ({ limit }));
+    const sort = jest.fn(() => ({ skip }));
+    jest.spyOn(AuditLog, 'find').mockReturnValue({ sort });
+    jest.spyOn(AuditLog, 'countDocuments').mockResolvedValue(0);
+
+    const res = await request(app)
+      .get('/api/system/audit-logs?search=%2E%2A&page=2&limit=200');
+
+    expect(res.status).toBe(200);
+    const filter = AuditLog.find.mock.calls[0][0];
+    expect(filter.$or[0].userName.$regex).toBe('\\.\\*');
+    expect(sort).toHaveBeenCalledWith({ createdAt: -1 });
+    expect(skip).toHaveBeenCalledWith(100);
+    expect(limit).toHaveBeenCalledWith(100);
+    expect(res.body).toMatchObject({ total: 0, currentPage: 2, pages: 0 });
+  });
+
+  it('rejects invalid audit date filters without querying the audit store', async () => {
+    const findSpy = jest.spyOn(AuditLog, 'find');
+
+    const res = await request(app).get('/api/system/audit-logs?dateFrom=not-a-date');
+
+    expect(res.status).toBe(400);
+    expect(findSpy).not.toHaveBeenCalled();
+  });
+
 });

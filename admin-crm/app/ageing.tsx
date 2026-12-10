@@ -434,6 +434,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: Spacing.md,
+    minHeight: 44,
     paddingVertical: 6,
     borderRadius: Radius.md,
     borderWidth: 1,
@@ -445,10 +446,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexWrap: 'wrap'
   },
   card: {
-    backgroundColor: 'transparent',
-    borderRadius: Radius.md,
-    padding: 12,
-    borderWidth: 0, },
+    backgroundColor: colors.bg.card,
+    borderRadius: Radius.lg,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border, },
   cardLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
   cardValue: { ...Typography.h2, fontWeight: '700', marginTop: 4, marginBottom: 8 },
   progressBg: {

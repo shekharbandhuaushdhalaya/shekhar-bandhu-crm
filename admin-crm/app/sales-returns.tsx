@@ -12,12 +12,14 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { useToast } from '../utils/ToastContext';
+import { useLocalSearchParams } from 'expo-router';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
 
 export default function SalesReturnsPage() {
   const { showToast } = useToast();
+  const params = useLocalSearchParams<{ returnId?: string }>();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [returns, setReturns] = useState<any[]>([]);
@@ -45,7 +47,7 @@ export default function SalesReturnsPage() {
     try {
       if (page === 1) setLoading(true); else setLoadingMore(true);
       setError('');
-      const [result, challanRows] = await Promise.all([api.getSalesReturns('all', page, 25), api.getChallans()]);
+      const [result, challanRows] = await Promise.all([params.returnId ? api.requestJson(`/sales-returns?returnId=${encodeURIComponent(params.returnId)}&page=${page}&limit=25`) : api.getSalesReturns('all', page, 25), api.getChallans()]);
       if (requestId !== loadRequestSequence.current) return;
       // Accept both the paginated shape and a plain array (older API deployments).
       const rows = Array.isArray(result) ? result : (result?.items || []);
@@ -59,7 +61,7 @@ export default function SalesReturnsPage() {
     } finally {
       if (requestId === loadRequestSequence.current) { setLoading(false); setLoadingMore(false); }
     }
-  }, [page]);
+  }, [page, params.returnId]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -171,7 +173,7 @@ export default function SalesReturnsPage() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {!loading && returns.length === 0 ? <Text style={styles.empty}>No sales returns recorded yet.</Text> : null}
         {returns.map(row => (
-          <View key={row._id} style={styles.card}>
+          <View key={row._id} style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardTitle}>{row.returnNo}</Text>
@@ -306,8 +308,8 @@ export default function SalesReturnsPage() {
 
 const createStyles = (colors: any) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
-  content: { padding: Spacing.lg, paddingBottom: 40, gap: 12 },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
+  content: { padding: Spacing.md, paddingBottom: 40, gap: Spacing.md },
   card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.md, gap: 10 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   cardTitle: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
@@ -318,13 +320,13 @@ const createStyles = (colors: any) => StyleSheet.create({
   itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 },
   itemTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   primaryButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  secondaryButton: { borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: 6 },
   secondaryButtonText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  smallButton: { backgroundColor: colors.primaryLight, paddingHorizontal: 10, paddingVertical: 7, borderRadius: Radius.sm },
+  smallButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, paddingHorizontal: 10, paddingVertical: 7, borderRadius: Radius.sm },
   smallButtonText: { ...Typography.caption, color: colors.primary, fontWeight: '700' },
-  actionButton: { backgroundColor: colors.primaryLight, borderRadius: Radius.md, padding: 12, alignItems: 'center' },
+  actionButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, borderRadius: Radius.md, padding: 12, alignItems: 'center' },
   actionText: { ...Typography.bodySm, color: colors.primary, fontWeight: '700' },
-  dangerButton: { borderWidth: 1, borderColor: colors.danger, borderRadius: Radius.md, padding: 10, alignItems: 'center' },
+  dangerButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.danger, borderRadius: Radius.md, padding: 10, alignItems: 'center' },
   dangerText: { ...Typography.bodySm, color: colors.danger, fontWeight: '700' },
   empty: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: 20 },
   error: { ...Typography.bodySm, color: colors.danger },
@@ -332,12 +334,12 @@ const createStyles = (colors: any) => StyleSheet.create({
   modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, padding: Spacing.lg, gap: 12 },
   modalTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '700' },
   fieldLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700', marginTop: 12, marginBottom: 6 },
-  choice: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 10, marginBottom: 8 },
+  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 10, marginBottom: 8 },
   choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   choiceTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
   linkText: { ...Typography.bodySm, color: colors.primary, marginBottom: 10 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 },
+  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 8 },
   chipSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   chipText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
   chipTextSelected: { color: colors.primary, fontWeight: '700' },

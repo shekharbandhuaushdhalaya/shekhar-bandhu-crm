@@ -17,6 +17,12 @@ const bankStatementSchema = new mongoose.Schema({
   matchedAt: { type: Date, default: null },
   matchBasis: { type: String, enum: ['reference_amount_direction', 'amount_direction_date', ''], default: '' },
   matchNotes: { type: String, default: '', trim: true },
+  reviewStatus: { type: String, enum: ['pending', 'verified_posted', 'exception'], default: 'pending', index: true },
+  reviewDecision: { type: String, enum: ['posted_in_ledger', 'not_posted', ''], default: '' },
+  reviewNotes: { type: String, default: '', trim: true },
+  reviewedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  reviewedByName: { type: String, default: '' },
+  reviewedAt: { type: Date, default: null },
   status: { type: String, enum: ['unmatched', 'matched', 'flagged'], default: 'unmatched' },
   uploadedAt: { type: Date, default: Date.now }
 }, { timestamps: true });

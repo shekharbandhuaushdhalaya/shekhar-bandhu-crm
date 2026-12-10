@@ -22,18 +22,28 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { FormField } from '../../components/FormField';
 import { PageHeader } from '../../components/PageHeader';
 import { useListState } from '../../utils/useListState';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 
 function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const router = useRouter();
   const { user } = useAuth();
   const perm = usePermission();
   const canAccessCash = user?.canAccessCash ?? false;
   const [scorecard, setScorecard] = useState<any>(null);
   const [scorecardLoading, setScorecardLoading] = useState(false);
   const [scorecardError, setScorecardError] = useState('');
+  const [supplierLedger, setSupplierLedger] = useState<any>(null);
+  const [supplierLedgerLoading, setSupplierLedgerLoading] = useState(false);
+  const [supplierLedgerError, setSupplierLedgerError] = useState('');
+  const [supplierActivity, setSupplierActivity] = useState<any[]>([]);
+  const [supplierActivityLoading, setSupplierActivityLoading] = useState(false);
+  const [supplierActivityError, setSupplierActivityError] = useState('');
+  const [supplierActivityRetry, setSupplierActivityRetry] = useState(0);
+  const canViewSupplierLedger = perm.can('payment:view');
+  const canViewSupplierActivity = perm.can('vendor:view');
 
   useEffect(() => {
     if (!visible || !vendor?._id) return;
@@ -49,6 +59,40 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
     });
     return () => { active = false; };
   }, [visible, vendor?._id]);
+
+  useEffect(() => {
+    if (!visible || !vendor?._id || !canViewSupplierLedger) {
+      setSupplierLedger(null);
+      setSupplierLedgerError('');
+      setSupplierLedgerLoading(false);
+      return;
+    }
+    let active = true;
+    setSupplierLedgerLoading(true);
+    setSupplierLedgerError('');
+    api.requestJson(`/payments/ledger/Vendor/${encodeURIComponent(vendor._id)}?page=1&limit=20`)
+      .then((result: any) => { if (active) setSupplierLedger(result); })
+      .catch(() => { if (active) setSupplierLedgerError('Supplier financial activity could not be loaded.'); })
+      .finally(() => { if (active) setSupplierLedgerLoading(false); });
+    return () => { active = false; };
+  }, [visible, vendor?._id, canViewSupplierLedger]);
+
+  useEffect(() => {
+    if (!visible || !vendor?._id || !canViewSupplierActivity) {
+      setSupplierActivity([]);
+      setSupplierActivityError('');
+      setSupplierActivityLoading(false);
+      return;
+    }
+    let active = true;
+    setSupplierActivityLoading(true);
+    setSupplierActivityError('');
+    api.getVendorActivityTimeline(vendor._id)
+      .then((result: any) => { if (active) setSupplierActivity(result?.events || []); })
+      .catch(() => { if (active) setSupplierActivityError('Supplier procurement history could not be loaded.'); })
+      .finally(() => { if (active) setSupplierActivityLoading(false); });
+    return () => { active = false; };
+  }, [visible, vendor?._id, canViewSupplierActivity, supplierActivityRetry]);
 
   if (!vendor) return null;
 
@@ -268,6 +312,86 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
           ) : (
             <Text style={styles.infoLabel}>Supplier performance data is not available.</Text>
           )}
+
+          {canViewSupplierActivity ? (
+            <View style={{ marginTop: 20 }}>
+              <View style={styles.infoSectionHeader}>
+                <Text style={styles.infoSectionTitle}>Procurement & Receipt Timeline</Text>
+              </View>
+              {supplierActivityLoading ? (
+                <ActivityIndicator color={colors.primary} style={{ marginVertical: 12 }} />
+              ) : supplierActivityError ? (
+                <View style={{ gap: 8 }}>
+                  <Text style={styles.infoValue}>{supplierActivityError}</Text>
+                  <TouchableOpacity
+                    onPress={() => setSupplierActivityRetry(value => value + 1)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Retry supplier procurement history"
+                    style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
+                  >
+                    <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry procurement history</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : supplierActivity.length === 0 ? (
+                <Text style={styles.infoLabel}>No purchase orders, goods receipts or supplier returns are recorded for this vendor.</Text>
+              ) : (
+                <View style={{ gap: 9, marginTop: 8 }}>
+                  {supplierActivity.slice(0, 15).map((event: any) => (
+                    <TouchableOpacity
+                      key={`${event.type}-${event.id}`}
+                      disabled={!event.sourceRoute}
+                      onPress={() => event.sourceRoute && router.push(event.sourceRoute as any)}
+                      accessibilityRole={event.sourceRoute ? 'button' : undefined}
+                      accessibilityLabel={event.sourceRoute ? `Open source record for ${event.reference}` : undefined}
+                      style={{ flexDirection: 'row', gap: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.infoValue}>{event.type} · {event.reference || 'Reference unavailable'}</Text>
+                        <Text style={styles.infoLabel}>{event.detail || 'Status unavailable'} · {event.date ? new Date(event.date).toLocaleDateString('en-IN') : 'Date unavailable'}</Text>
+                        {event.sourceRoute ? <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 3 }}>Open source GRN →</Text> : null}
+                      </View>
+                      {event.amount != null ? (
+                        <Text style={[styles.infoValue, { textAlign: 'right' }]}>₹{Number(event.amount).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text>
+                      ) : null}
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+          ) : null}
+
+          {canViewSupplierLedger ? (
+            <View style={{ marginTop: 20 }}>
+              <View style={styles.infoSectionHeader}>
+                <Text style={styles.infoSectionTitle}>Recent Financial Activity</Text>
+              </View>
+              {supplierLedgerLoading ? (
+                <ActivityIndicator color={colors.primary} style={{ marginVertical: 12 }} />
+              ) : supplierLedgerError ? (
+                <Text style={styles.infoValue}>{supplierLedgerError}</Text>
+              ) : (supplierLedger?.entries || []).length === 0 ? (
+                <Text style={styles.infoLabel}>No posted supplier ledger activity is available.</Text>
+              ) : (
+                <View style={{ gap: 9, marginTop: 8 }}>
+                  {(supplierLedger.entries || []).slice(0, 10).map((entry: any) => (
+                    <TouchableOpacity key={entry.id} onPress={() => {
+                      if (entry.sourceType === 'payment') router.push(`/payments?paymentId=${encodeURIComponent(entry.id)}`);
+                      else if (entry.sourceType === 'credit-note' || entry.sourceType === 'debit-note') router.push(`/credit-notes?noteId=${encodeURIComponent(entry.id)}`);
+                      else if (entry.sourceType === 'invoice' && entry.documentNo) router.push(`/invoices/purchase?search=${encodeURIComponent(entry.documentNo)}`);
+                    }} style={{ flexDirection: 'row', gap: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.infoValue}>{entry.documentType || 'Ledger entry'} · {entry.documentNo || 'Reference unavailable'}</Text>
+                        <Text style={styles.infoLabel}>{entry.date ? new Date(entry.date).toLocaleDateString('en-IN') : 'Date unavailable'} · View source</Text>
+                      </View>
+                      <Text style={[styles.infoValue, { textAlign: 'right' }]}>
+                        {entry.debit > 0 ? `Debit ₹${Number(entry.debit).toLocaleString('en-IN')}` : `Credit ₹${Number(entry.credit || 0).toLocaleString('en-IN')}`}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+          ) : null}
 
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: 16 }}>
             <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
@@ -1561,8 +1685,8 @@ export default function VendorsScreen() {
               <EmptyState 
                 title={search ? <>No vendors found for "{search}"</> : <>No vendors registered</>} 
                 message={!search ? <>Add your first vendor to manage purchases and accounts.</> : undefined}
-                actionLabel={!search ? 'Create Vendor' : 'Clear Search'}
-                onAction={!search ? () => { setSelectedVend(null); setIsEditing(false); setAddVisible(true); } : () => setSearch('')}
+                actionLabel={search ? 'Clear Search' : perm.can('vendor:create') ? 'Create Vendor' : undefined}
+                onAction={search ? () => setSearch('') : perm.can('vendor:create') ? () => { setSelectedVend(null); setIsEditing(false); setAddVisible(true); } : undefined}
               />
             }
           />

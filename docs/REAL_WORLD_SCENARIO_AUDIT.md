@@ -1,8 +1,62 @@
+## 2026-12-09 — Phase 3 manufacturing lifecycle cockpit kickoff
+
+- Added a bounded read-only batch cockpit joining BMR approval, production-stage progress, QC specification and mandatory-test evidence, independent QA disposition, market release, QR state, line clearances, material dispensing, retention samples, open deviations/CAPA, recall records, finished-stock market-release flags and linked challan documents.
+- The cockpit validates ObjectId input, uses existing tenant-scoped models, bounds related reads, returns 404 for a batch not visible in the active firm and does not mutate source records. Its release assessment is explicitly an evidence snapshot only; the transactional release route remains the authority.
+- Added a manufacturing-workspace entry point, lifecycle evidence modal, route regression tests and a Phase 3 acceptance checklist.
+- Remaining Phase 3 audit items include production-like formula/lot genealogy reconciliation, operator training and equipment calibration evidence at execution time, QC invalidation/retest behavior, complete recall recovery reconciliation, physical BMR/QR inspection and quality-owner staging sign-off.
+
+## 2026-12-09 — Phase 2 customer timeline deep-link safety
+
+- Customer timeline sales-order events now link with a dedicated `viewOrderId` parameter. Sales Workspace selects the Orders tab and visually highlights that exact order.
+- Challan events now use `viewChallanId`; Sales Workspace loads the tenant-authorised record by ID if it is not on the first list page, then highlights the record. Dispatch events carry the dispatch number into the existing tenant-scoped dispatch search and use `viewDispatchId` to highlight the exact matching record. Sales-return events use a validated `returnId` filter to load and highlight the exact return record without opening posting or QC actions. All four links are read-only.
+- The customer-history link no longer uses the existing `orderId` website-order fulfilment deep link, which prepares a draft challan. Viewing historical activity is therefore read-only and does not initiate fulfilment.
+- Added a source-level regression test for the distinct read-only route and retained the website fulfilment route separately.
+- The Approval Centre's `/workspace/approval-summary` route counts only queues allowed by the caller's role permissions. Authenticated request middleware establishes the active firm AsyncLocalStorage context; the tenant plugin scopes each model count query to that firm. Regression coverage now checks the firm context and permission-based queue inclusion.
+- Exact customer/vendor ledger navigation now carries source type and source ID: payments open their exact payment details, credit/debit notes open the exact note record, and invoice entries open the corresponding invoice list search. Cash visibility remains enforced by the server-side exact payment lookup. MR My Day now shows actual posted customer receipts for currently assigned approved doctors with explicit Doctor-to-Customer links; receipts are permission-filtered for cash and open the exact payment record. Collection promises remain a separate commitment state. Remaining work is validating attribution for non-doctor MR account types, focused route/UI regression coverage, and role-based mobile/web acceptance.
+
+## 2026-12-08 — Phase 2 Unified Business Workspaces
+
+- Expanded customer details into a permission-aware 360 view with orders, the existing posted party ledger, customer-filtered sales returns and a recent activity timeline. Ledger access remains read-only and honours server-side cash visibility.
+- Added a permission-filtered Approval Centre that routes users to existing doctor, MR, procurement, GRN/QC, manufacturing, sales-return, bank-verification and compliance review modules. Source modules retain all decision authority and audit controls; live aggregate queue counts are not yet implemented.
+- Replaced the web-only MR My Day selector with the shared responsive selector so manager users can select representatives on mobile as well as web.
+- Kept the existing inventory control workspace and reconciliation view; no duplicate stock-control screen was introduced.
+- Phase 2 remains in progress. The Approval Centre summary API is permission-scoped and runs inside the authenticated firm tenant context; Customer 360 has exact read-only order, challan, dispatch and sales-return drilldowns; supplier procurement events link to their source records; MR My Day and inventory movement timelines are implemented. Exact customer/vendor ledger source navigation is now implemented. MR My Day now includes exact posted receipts for assigned doctor-linked customer accounts, separately from promises. Remaining engineering work is validating other assigned-account types and focused regression coverage, followed by role-specific mobile/web acceptance.
+
+## Phase 1 verification update — 2026-12-08
+
+Engineering CI passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`: Project Quality, CodeQL, and Dependency/Secret Security all completed successfully. The bank review queue now independently fetches pending and exception entries so a large exception backlog cannot starve pending reviews; both queues remain bounded and partial results are explicit. Bank verification confirms an existing ledger payment only and never creates a payment. Sealed MR sample re-entry is implemented against the exact source lot with independent QC and a separate witness. These engineering results do not close staging, finance-owner, quality-SOP, legacy-data, field/mobile or settlement acceptance gates.
+
+
+### Phase 1 — explicit quota authority and commission safety
+- Removed category-derived MR doctor sample quotas from both visit and direct handover routes. A configured whole-unit quota is required; only firm administrators/owners can set it. MR nominations and resubmissions cannot set quota policy, and the doctor form hides the setting from field users.
+- Removed the legacy sales-target report's hard-coded 5% commission fallback and caller-supplied rate override. It reports gross finalized invoice activity while clearly marking commission as unavailable until approved policy and payout reconciliation are implemented.
+- Added regression coverage for unconfigured sample quota blocking and the legacy commission report's no-invented-payout contract. The implementation commit `60710bc328fb4e4c208dc46037d0132ec89654f0` passed all required CI workflows; the latest documentation-only commit is undergoing fresh validation.
+
+### Phase 1 — require an approved MR sample quota
+- Removed category-based sample quota defaults (A/B/C) from both visit-linked and direct doctor handover paths. A doctor must have an explicit whole-unit monthly quota configured before any sample handover can consume stock. Missing policy returns a conflict without consuming field-bag stock or creating an issuance.
+- Only firm administrators/owners can change the quota; assigned MRs cannot self-authorise a higher sample allowance. Negative and fractional quota values are rejected. The doctor form now makes the required explicit limit clear.
+
+### Phase 1 — remove legacy invented commission payout
+- The legacy sales-target commission report no longer defaults to 5% or accepts a caller-supplied rate. It reports finalized invoice activity separately and returns commission as unavailable until an approved effective-dated policy and reconciled payout workflow exist.
+- Invalid/incomplete month-year filters are rejected; the report groups by stable agent identity where available and does not expose raw internal errors.
+### Bank statement authority verification gate
+- Every imported bank statement line is visible in a bounded review queue with pending, verified-posted, or exception status.
+- Finance authorities with `payment:create` permission must verify a line against an existing active ledger payment before it is marked posted/reconciled; the reviewer, timestamp, match basis, and notes are retained.
+- Lines not found in the ledger can be marked as exceptions with a substantive reason. This does not create a payment or ledger entry; the normal finance posting workflow remains responsible for posting after party/source-document details and approvals exist.
+- Previously matched legacy lines remain visible for explicit verification. Suggestions remain non-posting and never satisfy the verification gate by themselves.
+## 2026-12-08 — Finance reconciliation scenario update
+
+Bank reconciliation now has a bounded, suggestion-only review path. It analyses up to 2,000 unmatched/flagged bank lines and 2,000 active ledger payments in deterministic order; a response explicitly reports partial coverage when either side exceeds the cap. Candidate matching is indexed by direction and cents, accepts at most one-cent amount variance, prioritises an exact reference, and otherwise requires the configured date window. Ambiguous candidates are not auto-selected.
+
+A finance reviewer can confirm a proposed match only after the server independently revalidates the statement/payment evidence. The confirmation records reviewer identity, timestamp, match basis and review notes, runs in a transaction, and conditionally updates only an unmatched/flagged statement. A payment already reconciled elsewhere or a concurrent update returns a conflict. The endpoint is not a journal-entry or cash-posting operation; it only links bank evidence to an existing payment.
+
+Automated API coverage now includes bounded/partial scans, successful manual confirmation, evidence mismatch, duplicate payment assignment, missing review notes and conditional-update race handling. Production-like MongoDB transaction/unique-index behaviour, statement import quality, bank-feed completeness and finance-owner UAT remain required before operational acceptance.
+
 # Real-World Scenario Audit
 
-**Working branch:** `audit/production-readiness`  
+**Working branch:** `project/production-readiness`  
 **Started:** 2026-12-07  
-**Status (2026-12-08):** Repository hardening continues across the three business phases. MR hierarchy/doctor approvals, currency-safe KPIs, sample expiry/recall gates, operator reconciliation, invoice-to-dispatch/collection exception reporting, raw-material expiry checks and public batch expiry verification are integrated on `audit/production-readiness`. PR #143 passed backend ESLint/Jest, frontend typecheck/tests/web build, CodeQL zero-alert enforcement, dependency audits and Gitleaks. Physical BMR label inspection, legacy expiry reconciliation, staging/field/finance UAT, and external backup/restore/monitoring evidence remain outstanding.  
+**Status (2026-12-08):** Phase 1 engineering verification is green on `project/production-readiness` at `60710bc328fb4e4c208dc46037d0132ec89654f0`. Project Quality, CodeQL, and Dependency/Secret Security workflows all completed successfully, including backend lint/Jest, frontend typecheck/unit tests/web export, both npm audits and Gitleaks. The bank-statement verification queue now fairly surfaces pending and exception records independently within bounded scans. Controlled sealed-sample re-entry to the exact source lot is implemented with independent QC and witness approval. Staging, physical quality, finance-owner and field acceptance remain open; CI is not treated as proof of operational acceptance. Physical BMR label inspection, legacy expiry and field-bag lineage reconciliation, staging/field/finance UAT, quality-owner re-entry SOP approval, and external backup/restore/monitoring evidence remain outstanding.  
 **Rule:** A feature is not considered production-ready merely because its route or UI exists. Each scenario needs a defined expected outcome, automated regression coverage where practical, and staging evidence for environment-dependent behavior.
 
 ## Objective
@@ -15,19 +69,19 @@ This review does not claim AYUSH/GMP/legal compliance. Product configuration, st
 
 | Domain | Real-world scenario | Expected system behaviour | Current review status |
 |---|---|---|---|
-| Identity and tenancy | A user switches firms, is removed from a firm, or submits another firm's record ID | Every read, write, assignment, notification and reference remains scoped to an active firm membership | Quality-audit firm references and MR record self-scope hardened; broader cross-domain tenant review remains |
-| Roles and separation of duties | The same person attempts to create, approve and release a controlled record | Enforce configured permissions and required independent approvals; preserve actor and timestamp evidence | Existing QC/release gates identified; end-to-end role matrix and negative tests pending |
-| CRM and field operations | Two reps update the same doctor/contact; an offline rep retries a visit | No silent overwrite or duplicate activity; stale requests are ignored; retry is safe and visible | MR self-scope, audit-preserving edits, atomic quota reservation and invoice-backed reporting hardened; witnessed sample destruction and finance-referenced expense claim reversal implemented; batch re-entry, offline replay and field UAT remain |
-| Procurement and GRN | Partial delivery, excess delivery, damaged goods, supplier return, duplicate invoice/GRN | Accepted, quarantined and rejected quantities reconcile; duplicate posting is prevented; supplier and lot evidence is retained | Workflow inventory and exception-path tests pending |
-| Inventory and warehouses | Two users issue the last available stock; a transfer is interrupted; a lot expires or is recalled | No negative/duplicated stock; ledger and balance update atomically; FEFO and blocked-lot rules are enforced | Ledger/idempotency foundations identified; concurrency, rollback and high-volume reconciliation tests pending |
-| Manufacturing planning | BOM changes after planning; a raw-material lot is short, rejected or expired; a plan is cancelled | Batch uses an immutable approved BOM snapshot; reservations are released/reallocated correctly; rejected lots cannot be consumed | Existing reservation and BOM snapshot mechanisms identified; adversarial lifecycle tests pending |
-| BMR and process execution | Operator skips a stage, records abnormal loss, uses overdue equipment or lacks current training | Required stages, line clearance, equipment status, operator qualification and deviations block inappropriate progression | Existing BMR/equipment/training controls identified; full state-transition and evidence audit pending |
-| QC and market release | A test fails, a retest is entered, QC approves but QA/market release is incomplete | Failed/invalid tests cannot be bypassed; retests retain history; QC approval and independent market release remain distinct | QR path and release gate present; role-separation and staging rehearsal pending |
+| Identity and tenancy | A user switches firms, is removed from a firm, or submits another firm's record ID | Every read, write, assignment, notification and reference remains scoped to an active firm membership | Quality-audit firm references, MR self-scope and tenant-scoped finance/bank review references hardened; a complete cross-domain tenant/role matrix and negative-test review remains |
+| Roles and separation of duties | The same person attempts to create, approve and release a controlled record | Enforce configured permissions and required independent approvals; preserve actor and timestamp evidence | Bank review and sample re-entry enforce independent authority/witness separation; end-to-end manufacturing, finance and cross-domain role matrix validation remains |
+| CRM and field operations | Two reps update the same doctor/contact; an offline rep retries a visit | No silent overwrite or duplicate activity; stale requests are ignored; retry is safe and visible | MR self-scope, audit-preserving edits, atomic explicit-quota reservation, invoice-backed reporting, source-lot sample cost/return/re-entry, witnessed destruction and finance-referenced expense claim reversal implemented; offline replay and field UAT remain |
+| Procurement and GRN | Partial delivery, excess delivery, damaged goods, supplier return, duplicate invoice/GRN | Accepted, quarantined and rejected quantities reconcile; duplicate posting is prevented; supplier and lot evidence is retained | Accepted-stock supplier returns now revalidate QC/expiry/recall/release evidence and atomically deduct the exact source lot on approved dispatch; supplier-return and GRN partial/excess/damaged/duplicate scenarios still require full staging reconciliation |
+| Inventory and warehouses | Two users issue the last available stock; a transfer is interrupted; a lot expires or is recalled | No negative/duplicated stock; ledger and balance update atomically; FEFO and blocked-lot rules are enforced | Source-lot dispatch/supplier-return mutations, bounded database-side reconciliation and explicit truncation indicators are implemented; broader warehouse transfer/issue concurrency, rollback and production-volume query-plan rehearsal remain |
+| Manufacturing planning | BOM changes after planning; a raw-material lot is short, rejected or expired; a plan is cancelled | Batch uses an immutable approved BOM snapshot; reservations are released/reallocated correctly; rejected lots cannot be consumed | Raw-material expiry is revalidated at reservation, batch creation, dispensing and independent verification; full BOM/reservation/cancellation adversarial lifecycle rehearsal remains |
+| BMR and process execution | Operator skips a stage, records abnormal loss, uses overdue equipment or lacks current training | Required stages, line clearance, equipment status, operator qualification and deviations block inappropriate progression | BMR label QR generation after QC signoff and separate market-release verification are implemented; physical label inspection and full stage/equipment/training/deviation evidence audit remain |
+| QC and market release | A test fails, a retest is entered, QC approves but QA/market release is incomplete | Failed/invalid tests cannot be bypassed; retests retain history; QC approval and independent market release remain distinct | QR is generated after QC signoff while public verification remains NOT_RELEASED until separate market release; role-separation, physical label and end-to-end staging rehearsal remain |
 | Batch and pack traceability | Customer scans a QR for a valid, expired, recalled, revoked, wrong-firm, unknown batch or batch without expiry evidence | Only the intended consumer allowlist is disclosed; status is accurate and no private supplier/manufacturing data leaks; missing/invalid expiry never verifies | Public QR verification now fails closed as `EXPIRY_UNKNOWN` when expiry is missing/invalid; privacy regression coverage exists; full cross-firm and physical-label UAT pending |
-| Sales, dispatch and returns | Order is partially fulfilled, dispatch is retried, goods are returned or a complaint triggers a recall | Reserved, dispatched, returned and saleable quantities reconcile; affected batches can be located and blocked | Workflow-by-workflow code review and scenario tests pending |
-| Finance and GST | Payment webhook is duplicated or delayed; gateway is unavailable; credit note is reversed | Settlement is idempotent; ledger postings balance; provider errors do not leak secrets; reconciliation is auditable | Gateway error handling and tests present; approved MR expense claim reversal is now maker-checker controlled with an external adjustment reference; full duplicate/out-of-order settlement, paid reimbursement/ledger integration and accounting UAT remain pending |
-| Reliability and recovery | Browser loses network during save; API times out after database commit; process restarts mid-request | User sees an actionable state; retries do not duplicate business actions; stale processing locks recover safely | Existing idempotency/offline mechanisms identified; crash-window and replay tests pending |
-| Operations and security | Database becomes unavailable; backup is corrupt; deployment has bad configuration; credentials are exposed | Readiness fails closed; backups are independently verified and restorable; secrets are not logged; rollback is documented | Repository runbooks and CI gates present; live restore, monitoring and deployment drills pending |
+| Sales, dispatch and returns | Order is partially fulfilled, dispatch is retried, goods are returned or a complaint triggers a recall | Reserved, dispatched, returned and saleable quantities reconcile; affected batches can be located and blocked | Invoice-to-dispatch/collection/return reconciliation, exact challan source-lot snapshots, QC-held sales returns and restricted refund/replacement resolution are implemented; partial fulfilment, duplicate dispatch, recall and credit-note/stock reconciliation still require full staging scenario acceptance |
+| Finance and GST | Payment webhook is duplicated or delayed; gateway is unavailable; credit note is reversed | Settlement is idempotent; ledger postings balance; provider errors do not leak secrets; reconciliation is auditable | Captured Razorpay payments require provider-side exact INR capture evidence; stale webhook claims recover safely; bank statement lines require authority verification against existing ledger payments; approver identity is retained in payment details; expense reversals require finance references. Refund/chargeback settlement, duplicate/out-of-order settlement UAT, paid reimbursement/GL integration and accounting acceptance remain open |
+| Reliability and recovery | Browser loses network during save; API times out after database commit; process restarts mid-request | User sees an actionable state; retries do not duplicate business actions; stale processing locks recover safely | Stale idempotency records move to `needs_review` and can be resolved by firm-scoped admin/owner operators without replay; invoice-to-dispatch/collection exceptions are reportable. Offline mobile replay, crash-window field rehearsal and end-to-end exception closure remain open |
+| Operations and security | Database becomes unavailable; backup is corrupt; deployment has bad configuration; credentials are exposed | Readiness fails closed; backups are independently verified and restorable; secrets are not logged; rollback is documented | Repository backup/restore and rollback runbooks plus CI security gates are present; live restore, monitoring/alert routing, deployment and operational drills remain open |
 
 ## Confirmed findings from the first code pass
 
@@ -37,7 +91,7 @@ The internal-audit creation route accepted auditor IDs without checking active m
 
 **Change made:** Added `server/utils/qualityAuditScope.js` and regression tests. Internal audit creation now verifies the location through the tenant-scoped Warehouse model and verifies every auditor against active `UserFirm` membership. Training-record creation resolves the operator only after active membership in the current firm is confirmed. Route responses preserve intentional 403/404 validation statuses.
 
-**Verification:** The earlier implementation passed all three required workflows on `8013164`; latest branch-head changes are undergoing a fresh run. Production-like query-plan measurement remains a staging task.
+**Verification:** The earlier implementation passed all three required workflows on `8013164`; the implementation passed all required workflows on `60710bc328fb4e4c208dc46037d0132ec89654f0`; staging validation remains separate. Production-like query-plan measurement remains a staging task.
 
 ### RWA-002 — Inventory reconciliation workload was not bounded by the requested result limit
 
@@ -47,7 +101,7 @@ The internal-audit creation route accepted auditor IDs without checking active m
 
 **Regression coverage added:** Matching and mismatching finished-goods slots, stored-only and ledger-only lots, raw-material-only lots, cross-firm isolation, bounded result behavior, and rejection outside a firm context.
 
-**Verification:** The earlier implementation passed all three required workflows on `8013164`; latest branch-head changes are undergoing a fresh run. The large-tenant query plan and runtime must still be measured against production-like data before go-live.
+**Verification:** The earlier implementation passed all three required workflows on `8013164`; the implementation passed all required workflows on `60710bc328fb4e4c208dc46037d0132ec89654f0`; staging validation remains separate. The large-tenant query plan and runtime must still be measured against production-like data before go-live.
 ### RWA-003 — Interrupted idempotent requests and provider webhooks needed explicit recovery states
 
 `server/middleware/idempotency.js` creates a processing record before the business handler runs. The TTL index expires only records with a non-null `completedAt`, which remains null if the process exits before the response is completed.
@@ -68,7 +122,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Provider-confirmed captured payment, rejection of authorised-but-uncaptured payment, retryable webhook claim conditions, and incomplete `order.paid` payload handling.
 
-**Verification:** The gateway changes passed the required checks on `8013164`; the current branch head is being revalidated. Live Razorpay credentials, sandbox webhook delivery, refund/chargeback handling, settlement reconciliation and finance-team UAT remain outstanding.
+**Verification:** The gateway changes passed the required checks on `8013164`; the implementation passed all required workflows on `60710bc328fb4e4c208dc46037d0132ec89654f0`; staging validation remains separate. Live Razorpay credentials, sandbox webhook delivery, refund/chargeback handling, settlement reconciliation and finance-team UAT remain outstanding.
 
 ### RWA-005 — Medical Representative field operations need an end-to-end control review
 
@@ -93,16 +147,16 @@ The original checkout verification accepted a valid signature and immediately po
 **Findings from code inspection:**
 1. The original verifyMrAccess helper failed open for users without an MR mapping. This has been corrected: unmapped users are denied, privileged roles are explicitly allowlisted, and conflicting MR/email identity signals are rejected. A shared middleware now applies this check after authentication to all 24 routes carrying an :mrId parameter. Routes addressed by visit/expense/assignment IDs or query-based MR selectors still need a complete scope matrix and regression coverage.
 2. The MR master delete route permanently deleted the MR and cascaded deletion of attendance, visits, expenses, tour plans and sample-bag rows. This destroyed operational and audit evidence. **Corrected:** the delete action now deactivates the MR, records deactivation time/actor, disables the linked user and clears active sessions, ends active assignments, and retains all operational/sample/financial history. The UI now describes deactivation accurately. Corrections must use reversal/adjustment records.
-3. **Corrected:** Doctor monthly sample quota is now reserved with one conditional atomic increment on the tenant-scoped Doctor record inside the same MongoDB transaction as MR field-bag consumption and visit creation. Concurrent requests contend on the same doctor/month usage field; a request that no longer fits the remaining allowance is rejected and the transaction does not consume sample stock or create a visit. A single request larger than the full monthly allowance is rejected before the update. On first use of a month, the counter is conditionally seeded from legacy visit sample details for that doctor/date range, preventing pre-deployment handovers from being ignored. The category defaults (A=10, B=5, C=2, other=5) remain legacy fallback policy values and require business/quality owner confirmation or replacement with configured effective-dated policy.
+3. **Corrected:** Doctor monthly sample quota is now reserved with one conditional atomic increment on the tenant-scoped Doctor record inside the same MongoDB transaction as MR field-bag consumption and visit creation. Concurrent requests contend on the same doctor/month usage field; a request that no longer fits the remaining allowance is rejected and the transaction does not consume sample stock or create a visit. A single request larger than the full monthly allowance is rejected before the update. On first use of a month, the counter is conditionally seeded from legacy visit sample details for that doctor/date range, preventing pre-deployment handovers from being ignored. Category-derived defaults (A=10, B=5, C=2, other=5) have been removed. An explicit whole-unit monthly quota set by an authorised administrator/owner is required; missing policy blocks handover.
 4. **Corrected in RWA-007:** visit sample handovers are immutable through ordinary edits; visits with sample handovers cannot be cancelled before reconciliation; visits without samples use reasoned soft cancellation and reverse PJP adherence transactionally. Pending expenses use reasoned cancellation; approved expenses cannot be deleted, and new claims enforce maker-checker approval. Approved-expense claim reversal is implemented in RWA-013; it requires an external finance adjustment reference and does not itself move funds. Legacy claims without maker-checker identity remain blocked pending migration policy.
 5. The current geofence trusts client-provided coordinates and treats them as a verification signal. It needs accuracy/source metadata and anti-spoofing/exception policy; distance alone is not proof of a physical visit.
 6. Sample issue/consumption needs full lifecycle coverage for returns, damaged stock, expiry, recalls and batch traceability, not only positive allocation and visit consumption.
 7. **Corrected in RWA-008:** MR DCR, dashboard, leaderboard, scorecard, sales-performance and incentive reports now use finalized invoice sales less finalized customer credit notes; visit-entered amounts remain order enquiries, not sales. Dispatch, collections, chargebacks and full return reconciliation remain open.
-8. `server/services/medicalRepService.js` previously derived daily order value, leaderboard target achievement and MR profitability from visit-level `orderAmount`/`orderTaken` fields, fallback targets/commission rates and a fallback sample unit cost. **Corrected in RWA-008:** sales reports use posted invoices and customer credit notes, targets require explicit configuration, and commission/ROI remain unavailable rather than using invented rates or costs. Verified issuance unit costs are used only where present; visit handover cost remains unrecorded until the sample workflow captures it.
+8. `server/services/medicalRepService.js` previously derived daily order value, leaderboard target achievement and MR profitability from visit-level `orderAmount`/`orderTaken` fields, fallback targets/commission rates and a fallback sample unit cost. **Corrected in RWA-008/RWA-014:** sales reports use posted invoices and customer credit notes, targets require explicit configuration, and commission/ROI remain unavailable rather than using invented rates or costs. Verified per-box/per-piece source costs now flow through field-bag allocations and visit/direct handover issuance records; legacy unknown-cost inventory remains uncosted pending reconciliation.
 
 **Code fixes made in this pass:** Corrected tour-plan approval status persistence and GPS coordinate edge cases. Closed fail-open MR self-scope and applied authenticated self-scope middleware to all 24 :mrId routes, plus visit/expense/assignment record IDs and MR body/query selectors including doctor matrix and event views. Added regression coverage for identity scope. Replaced destructive MR deletion with auditable deactivation. Doctor monthly sample quota is now an atomic transaction reservation, with first-use seeding from legacy visit handovers and concurrent quota tests. Visit sample handovers are immutable; no-sample visits can be cancelled with reason and retained history, with transactional PJP adherence reversal. Pending expenses can be cancelled with reason, approved expenses cannot be deleted, and new expense claims enforce maker-checker approval. MR financial metrics now use net invoiced sales, configured targets and no invented commission/ROI values. Frontend labels now distinguish order enquiries from invoiced sales and describe MR deactivation accurately. Focused middleware, quota, audit-history, invoice-attribution and UI regression tests have been added. CI verification for RWA-012/013 passed: 217 backend Jest suites, 1,144 tests, backend ESLint, frontend TypeScript/unit tests/web export, CodeQL, dependency audits and Gitleaks.
 
-**Still open:** Complete the cross-domain tenant/role review; complete safe MR sample return-to-warehouse/reissue, damaged/expired/recall disposition, migration of legacy inventory entries without explicit purchase-rate basis and paid-reimbursement/ledger integration through allocation, MR bag and handover; configure owner-approved effective-dated sample quota and commission policies; harden attendance/visit evidence privacy and anti-spoofing; reconcile invoiced sales with dispatch, collections, refunds and chargebacks; provide an operator workflow for `needs_review`; complete production-like reconciliation query measurement, mobile/offline UAT, Razorpay sandbox/settlement UAT and staging restore/operational drills. These items are not safe to infer or waive. Do not describe Phase 1 as production-ready until the applicable code, CI and staging/owner evidence is complete.
+**Still open:** Complete the cross-domain tenant/role review; reconcile damaged/expired/recalled and legacy-untraceable sample returns; migrate legacy inventory entries without explicit purchase-rate basis; integrate paid reimbursements with the ledger; obtain owner-approved effective-dated sample quota and commission policies and connect commission payout to reconciled source ledgers; harden attendance/visit evidence privacy and anti-spoofing; complete refund/chargeback settlement; finish production-like reconciliation query measurement, mobile/offline UAT, Razorpay sandbox/settlement UAT and staging restore/operational drills. These items are not safe to infer or waive. Do not describe Phase 1 as production-ready until the applicable code, CI and staging/owner evidence is complete.
 
 ### RWA-006 — MR record-ID and selector routes needed consistent self-scope enforcement
 
@@ -112,7 +166,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** New middleware tests cover own-record access, cross-MR denial, missing and malformed records, body/query selector validation, manager-only unfiltered reporting and organisation-wide report restrictions.
 
-**Verification:** MR selector and record-scope work is covered by focused regression tests. A later green baseline exists on `8013164`; current master-record scope regressions are included in the fresh branch-head CI run.
+**Verification:** MR selector and record-scope work is covered by focused regression tests. A later green baseline exists on `8013164`; the implementation passed all required workflows on `60710bc328fb4e4c208dc46037d0132ec89654f0`; staging validation remains separate.
 
 **Remaining:** Review ID-based mutations for immutable history/reversal semantics, verify all query/body selector routes in the full route matrix, and run mobile/offline field UAT. The new middleware enforces MR ownership; it does not replace tenant-plugin firm isolation or route-specific permission checks.
 
@@ -124,7 +178,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Integration tests verify visit cancellation history, sample-handover cancellation/edit blocks, pending-expense cancellation, approved-expense reversal protection and expense maker-checker enforcement.
 
-**Remaining:** RWA-012 implements witnessed destruction for quarantined sample returns; RWA-013 implements finance-referenced expense claim reversal. Safe sample re-entry, source-batch cost propagation, damage/expiry/recall reconciliation, the remaining cost/commission policy and mobile/offline UAT remain open. Existing legacy expenses without submitter metadata need a controlled transition policy.
+**Remaining:** RWA-012 implements witnessed destruction and controlled sealed-sample re-entry to the exact source lot after independent QC and witness approval; RWA-013 implements finance-referenced expense claim reversal. Damaged/expired/recalled and legacy-untraceable sample reconciliation, legacy unknown-cost migration, approved quota/commission policy and payout, mobile/offline UAT, and the controlled transition policy for legacy expenses without submitter metadata remain open.
 
 ### RWA-009 — Direct MR-to-doctor sample issuance bypassed the monthly quota and used unverified cost
 
@@ -134,7 +188,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Direct issuance must reserve quota before consumption, zero/fractional quantities are rejected without quota or stock mutation, and unknown sample cost is persisted rather than fabricated.
 
-**Verification:** The MR self-scope and sample-hand-over follow-up changes are included in the current branch-head CI run; do not treat them as verified until all required workflows pass.
+**Verification:** MR self-scope and sample-hand-over implementation passed all required workflows on `60710bc328fb4e4c208dc46037d0132ec89654f0`; the later consolidated documentation state also passed all required workflows on `566a67423837c158246a3e542eaf722d42d3b88b`.
 
 ### RWA-010 — MR master detail and mutation routes did not apply self-scope
 
@@ -144,7 +198,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** An MR identity attempting another representative's detail, update and deactivation endpoints receives 403, and no target record lookup is performed.
 
-**Verification:** Fresh branch-head CI is running; do not treat this finding as CI-verified until all required workflows pass.
+**Verification:** All required CI workflows passed on `566a67423837c158246a3e542eaf722d42d3b88b`.
 
 ### RWA-008 — MR sales, target, commission and ROI metrics were not grounded in the commercial ledger
 
@@ -154,7 +208,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Invoice attribution tests cover source-MR precedence, assigned-MR attribution, customer credit-note subtraction and empty scopes. Incentive route tests cover missing target configuration, null commission payout, invoice-backed sales and manager-only leaderboard access. Frontend assertions protect the distinction between order enquiries and invoiced sales and prevent the old arithmetic ROI label from returning.
 
-**Remaining:** Configure an effective-dated and approved commission policy; record verified cost for every sample handover and product COGS; reconcile invoice sales with dispatch, collections, returns and chargebacks; update any remaining legacy analytics consumers; complete business-owner approval and field UAT. Invoiced sales are not the same as cash collected.
+**Remaining:** Finance must approve and activate the effective-dated commission policy and its payout semantics; commission remains unavailable until the payout workflow reconciles to source ledgers. Reconcile legacy inventory entries with unknown purchase-rate basis and product COGS against source invoices; complete business-owner approval and field UAT. Invoice sales are not the same as cash collected; dispatch/collection/refund/chargeback acceptance remains separate.
 
 
 ### RWA-011 — MR sample handovers needed strict batch and recall controls
@@ -165,9 +219,9 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Invalid allocation and consumption lines, empty allocations, fractional legacy balances, exact batch-split handover, recalled-batch rejection before stock mutation, batch-specific quarantined returns and server-derived expiry, QR issuance after QC signoff, and public `NOT_RELEASED` status before independent market release.
 
-**Remaining:** Quality review and controlled release/rejection of quarantined MR returns, damaged/expired/recall disposition reconciliation and warehouse re-entry remain required. Existing legacy MR bag rows with missing batch identifiers are deliberately excluded from doctor handover until they are reconciled. Source-batch cost is not yet carried through the bag and ROI remains unavailable when cost evidence is missing.
+**Remaining:** Damaged/expired/recalled returns require their approved disposition and reconciliation; legacy MR bag rows with missing batch identifiers/lineage remain excluded from doctor handover until reconciled. Source-batch cost is carried through verified allocations; legacy unknown-cost records remain uncosted. Staging field-operations UAT remains separate.
 
-**Verification:** Awaiting all required CI workflows on the latest branch commit; staging field-operations UAT remains separate.
+**Verification:** All required CI workflows passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`; the implementation passed all required workflows on `60710bc328fb4e4c208dc46037d0132ec89654f0`; staging validation remains separate.
 
 ### RWA-012 — Quarantined MR sample returns needed an independent, witnessed final disposition
 
@@ -177,7 +231,7 @@ The original checkout verification accepted a valid signature and immediately po
 
 **Regression coverage added:** Invalid evidence/transaction rejection, approver/witness separation, return-recorder maker-checker rejection, same-firm active witness membership, immutable terminal state and optimistic-concurrency update contract.
 
-**Remaining:** Physical destruction evidence must be checked in staging against the organisation's approved waste-disposal SOP and retained evidence repository. Safe return-to-warehouse/reissue is deliberately not supported until source inventory-entry lineage, packing/cost metadata and independent reinspection can be proven end to end. Damaged, expired and recalled items require their corresponding approved disposition and recall reconciliation; this destruction workflow is not a substitute for those controls.
+**Remaining:** Physical destruction evidence must be checked in staging against the organisation's approved waste-disposal SOP and retained evidence repository. Controlled return-to-warehouse/re-entry is now implemented only for sealed, unexpired, non-recalled samples with exact source inventory-entry lineage, matching batch/packing/expiry and market-release evidence, independent QC approval and a separate same-firm witness. Damaged, expired, recalled or legacy-untraceable items remain blocked from re-entry and require their corresponding approved disposition and reconciliation.
 
 ### RWA-013 — Approved MR expense claims lacked a controlled correction path
 
@@ -235,7 +289,7 @@ A scenario is complete only when:
 
 **Regression coverage added:** Doctor approval, hierarchy, SLA/delegation, duplicate review and assignment-audit model contracts; multi-level superior access tests; legacy assignment rejection for pending doctors, cross-MR moves and missing reasons; firm-role administrator scope. Existing MR self-scope tests remain in place.
 
-**Remaining / release gate:** Configure real organisation users and reporting seats; validate manager territory scopes and approval policy with the business; test transaction behavior on the production MongoDB replica-set topology; add staging UAT for MR nomination, rejection/return, duplicate resolution, manager transfer and doctor-book handover. CI and deployment evidence for this branch are pending. Historical doctor records default to approved for compatibility and require an administrator-reviewed data migration if the organisation wants to reclassify legacy ownership.
+**Remaining / release gate:** Configure real organisation users and reporting seats; validate manager territory scopes and approval policy with the business; test transaction behavior on the production MongoDB replica-set topology; add staging UAT for MR nomination, rejection/return, duplicate resolution, manager transfer and doctor-book handover. CI passed on `566a67423837c158246a3e542eaf722d42d3b88b`; production deployment and manager/field staging UAT remain pending. Historical doctor records default to approved for compatibility and require an administrator-reviewed data migration if the organisation wants to reclassify legacy ownership.
 
 
 ### RWA-015 — Sales invoices, dispatches, returns and collections needed one reconciliation view
@@ -273,7 +327,7 @@ A scenario is complete only when:
 
 **Regression coverage added:** Tests assert that unknown-expiry stock is excluded from eligible field-bag queries and that recall lookup uses the exact product plus batch pair before stock mutation.
 
-**Limitations:** This closes the MR handover eligibility gap, not the full stock reconciliation requirement. A bounded, firm-scoped exception view spanning warehouse inventory, MR field bags and quarantined returns—with damage, near-expiry, expired, recalled and missing-lineage classifications—remains to be implemented and tested. No returned promotional stock is eligible for re-entry; the existing witnessed-destruction workflow remains in force.
+**Limitations:** The bounded firm-scoped exception queue surfaces the implemented MR custody and batch/expiry/recall exceptions, but its completeness and usability must be validated against production-like stock volumes and source-data quality. Damaged, expired, recalled and missing-lineage returns remain blocked from re-entry and require the applicable approved disposition. Sealed, traceable, unexpired and non-recalled samples may re-enter only the exact source lot after independent QC and witness approval.
 
 
 ### RWA-020 — Raw-material expiry eligibility at production reservation
@@ -308,10 +362,106 @@ A scenario is complete only when:
 
 ### Repository consolidation and branch governance — 2026-12-08
 
-**Canonical working branch:** `project/production-readiness`, created from `audit/production-readiness` after PR #144 merged successfully.
+**Historical canonical branch note:** `project/production-readiness` was originally created from `audit/production-readiness`; PR #145 later promoted the consolidated state to `main`. The current working branch is recreated from that merged `main` baseline.
 
 **Consolidation review:** The canonical branch contains the current implementations for MR hierarchy/doctor governance, sample COGS/expiry/recall controls, sample stock exception reporting, expense claim reversal, currency-safe MR sales, CodeQL quarantine hardening, interrupted idempotency reconciliation, invoice-to-dispatch/collection reconciliation, raw-material expiry reservations, public QR expiry verification and MR location evidence safeguards. Stale duplicate PRs #131–#135 were closed; their old branch snapshots were not merged over newer code.
 
 **Outstanding branch review:** `feat/ui-gaps-qa-colours` is divergent and contains older snapshots of screens and UI-conformance files. It is not considered merged as a whole. Its remaining candidate changes must be reviewed and selectively ported against current UI implementations and standards.
 
 **Future workflow:** All remaining Phase 1/2/3 implementation, tests and documentation must be committed directly to `project/production-readiness`. Do not create more feature branches or target `main` until the full release and operational acceptance gates are complete.
+
+
+## Phase 1 — new finding RWA-014: sales-return source-lot lineage and release eligibility
+
+**Severity:** High — stock integrity and batch traceability.
+
+**Observed discrepancy:** The sales-return workflow correctly places returned goods into the `under_test` inventory bucket. However, posted sale Challans did not consistently snapshot the exact InventoryEntry actually deducted, and the SalesReturn line schema did not retain source lot, production batch, manufacture/expiry dates, market-release evidence or explicit purchase-rate basis. Posting the return therefore created a new QC-hold entry without enough source metadata to prove that it represented the original lot. The independent QC disposition path also set `marketReleased=true` whenever a reviewer selected `approved`, without rechecking source expiry and original market-release evidence.
+
+**Change in progress on `project/production-readiness`:**
+- Persist the exact InventoryEntry selected by the stock deduction on each posted Challan line, with production batch, manufacturing unit, manufacture/expiry dates, market-release state and purchase-rate basis.
+- Snapshot the exact source InventoryEntry reference and lot metadata onto each return line when the source Challan identifies that entry.
+- Preserve production-batch/manufacturing-unit references, manufacture/expiry dates, source market-release state and purchase-rate basis when creating the QC-hold stock entry.
+- Fail closed on saleable QC approval when source lineage is missing, expiry is missing/invalid/expired, or the original lot was not market-released.
+- For manufactured lots, recheck the current BatchProduction completion, QC approval and independent release evidence before moving returned stock to approved inventory.
+- Preserve rejection/destruction pathways; do not make unknown-lineage stock saleable.
+
+**Migration/legacy handling:** Existing return records without source-lot evidence remain non-releasable through this path. They require a controlled physical/source-document reconciliation; no batch or expiry data may be inferred from a text label.
+
+**Verification required:** Add regression tests for missing lineage, missing/expired expiry, unreleased source, incomplete production release and valid lineage preservation. Run backend lint/Jest, frontend checks, CodeQL and dependency/secret scans on the exact phase commit. Staging UAT must verify original lot and expiry remain visible after return, quarantine, QC disposition and subsequent stock selection.
+
+
+## Phase 1 — new finding RWA-015: unsupported sales-return resolutions
+
+**Severity:** High — customer credit and fulfilment correctness.
+
+**Observed discrepancy:** The SalesReturn model allowed `replacement` and `refund` resolutions, but the posting service only created a credit note for `credit_note`. A `replacement` return could therefore be posted without generating or linking a replacement Sales Order. A cash/bank refund was also intentionally unsupported and must not be confused with reversing an erroneous receipt.
+
+**Change made on `project/production-readiness`:**
+- Reject replacement resolution at draft creation and again at posting, until a separately approved replacement Sales Order and its fulfilment linkage are implemented.
+- Keep refund resolution blocked and explicitly direct it to a dedicated authorised refund-payment workflow.
+- Add regression tests to prevent either unsupported path from being silently recorded as completed.
+
+**Remaining:** Implement replacement-order linkage and authorised refund execution/reconciliation as separate controlled workflows; do not treat this guard as completion of those workflows.
+
+
+## Phase 1 — RWA-016: preserve source-lot allocations through MR field-bag movements
+
+**Severity:** High — field sample genealogy and stock valuation.
+
+**Observed discrepancy:** MR field bags were aggregated by product and batch label. When the same batch label had stock from multiple warehouse entries, the bag did not retain which source inventory entry contributed each unit. Doctor handovers and returns therefore preserved batch text but not a provable source-lot split.
+
+**Change made on `project/production-readiness`:**
+- Field-bag records now store source inventory entry, warehouse, batch, packing, expiry, manufacturing batch/unit, release and purchase-rate-basis allocations, together with source-specific unit cost and cost status.
+- Weighted field-bag cost is recomputed from the remaining source allocations after issue/return so a partial movement does not leave a stale weighted average.
+- New warehouse allocations append quantities to the exact source-entry allocation. Legacy field-bag balances with missing/incomplete lineage fail closed rather than being silently merged.
+- Doctor handovers consume the source allocations FIFO and carry source-entry, warehouse and expiry references into issuance batch allocations.
+- MR returns consume the same source-allocation split and persist it on quarantined return lines; legacy bags without complete source lineage cannot be returned as reusable stock.
+
+**Safety boundary:** Returned samples remain quarantined until a quality approver and independent witness complete disposition. A controlled `returned_to_warehouse` disposition is now available only for sealed stock with complete source lineage; it revalidates the original inventory entry, warehouse, packing, expiry, release state, recall state and linked manufacturing batch, then posts the receipt to the exact original lot in the same transaction. Damaged/expired/recalled/untraceable stock remains ineligible for re-entry.
+
+**Verification:** Focused cost/lineage regression and full CI passed on `60710bc328fb4e4c208dc46037d0132ec89654f0`. Existing field-bag records still require source-document reconciliation; this change does not fabricate lineage for historical stock.
+
+
+## Phase 1 — RWA-017: controlled warehouse re-entry for sealed MR sample returns
+
+**Change made:** Extended the existing independent quality disposition to support `returned_to_warehouse` in addition to witnessed destruction. Re-entry requires sealed condition, complete source allocation quantities, exact source inventory-entry/warehouse/batch/packing/expiry evidence, original market release, current manufacturing batch release (where applicable), no matching recall, independent quality approver, a third-party same-firm witness and an evidence reference. The transaction increments the original InventoryEntry and Product stock balances and writes a deterministic IN StockLedger movement against that exact source lot. Legacy or incomplete lineage fails closed. Regression coverage verifies that missing lineage cannot trigger any inventory or ledger mutation.
+
+**Operational acceptance:** The quality owner must approve the physical seal/reinspection SOP, test source-lot re-entry in staging and confirm the warehouse's FEFO selection and ledger balance after the receipt. The feature is not a substitute for physical inspection or owner signoff.
+
+
+## Phase 1 — RWA-018: accepted-stock supplier return did not adjust inventory
+
+**Severity:** High — procurement and stock ledger integrity.
+
+**Observed discrepancy:** The existing supplier-return workflow correctly limited rejected-quantity returns to goods that were never inwarded. It had no separate path for accepted stock later found defective after QC release, so such a return could not decrement the original warehouse lot or product stock balance.
+
+**Change made on `project/production-readiness`:** GRN lines now persist the exact source inventory entry. Supplier returns identify whether the quantity is rejected (not inwarded) or accepted stock. Accepted-stock dispatch revalidates source QC, expiry, recall/market-release and available quantity, then atomically decrements the exact source entry and product balance (or raw-material entry), posts the corresponding OUT ledger movement and records dispatch evidence. The rejected-quantity path remains non-stock-moving.
+
+**Verification:** Regression coverage checks accepted finished-goods and raw-material dispatch, reservation protection and exact stock-ledger movement. Full CI passed; staging supplier-handover rehearsal remains an acceptance check.
+
+
+## Phase 1 — RWA-016: effective-dated commission policy governance
+
+**Change implemented:** The existing commission-rule record now supports an immutable approval lifecycle: draft/pending approval, approved, rejected and superseded. New API endpoints let users with explicit commission permissions list, submit, independently approve and reject policies. Proposals are inactive until approval; creator self-approval is blocked; invalid effective periods, invalid percentage/slab definitions and overlapping approved policies for the same scope are rejected. Policy creation records creator/submission evidence; approval/rejection records reviewer identity, timestamp and decision evidence.
+
+**Important financial boundary:** This establishes controlled policy configuration, not an automatic commission payable. Existing reporting continues to show commission as unavailable until the policy calculation, collection-basis source, payroll/finance reconciliation and owner-approved policy values are connected and tested. No rate or target is invented. Finance/business owners must still supply the actual rates, thresholds, scope and effective dates and complete staging signoff.
+
+
+## Phase 1 — RWA-023: bank reconciliation suggestions needed bounded scans
+
+**Severity:** Medium — finance reporting reliability and availability.
+
+**Observed discrepancy:** The bank reconciliation suggestion endpoint loaded every unmatched/flagged bank statement and every active payment into application memory before matching. As the ledger grows, a routine review request could become an unbounded scan and memory workload. If a future cap were added without completeness metadata, a partial result could also be mistaken for a complete reconciliation.
+
+**Change implemented:** Both source queries now use stable date/ID ordering and a 2,001-row lookahead, then analyze no more than 2,000 rows from each source. The API returns source scan counts, hasMoreBankLines, hasMoreLedgerPayments, and an explicit complete flag. If either side exceeds the limit, a warning states that the suggestions are partial. No automatic match confirmation or ledger posting is performed. Regression tests cover both truncated and complete scans.
+
+**Remaining:** Add date-window/pagination controls for operators who need to reconcile more than the bounded page; validate indexes and query plans against production-like tenant volumes; confirm finance users understand that complete=false requires another scoped scan.
+
+## 2026-12-09 — Phase 3 release/recall race hardening
+
+- Review found that a recall could be initiated independently of the batch release route. A release preflight that only read recall records could be vulnerable to a concurrent recall/release race.
+- Added BatchProduction.recallHold and writes it in the same MongoDB transaction as recall creation and inventory containment. The release transaction writes the same batch document, checks the permanent hold and re-reads recall records, so concurrent operations conflict on the shared batch record rather than allowing saleable stock to be restored after recall.
+- Market release now revalidates effective product specification, line-clearance approvals, material dispensing/genealogy, packaging reconciliation, retention-sample evidence, equipment calibration and deviations within the transaction that records release and updates finished-stock saleability.
+- Added server/__tests__/batchRecallReleaseRace.test.js to guard the transactional source boundary. Existing stage qualification, equipment calibration, lifecycle cockpit, genealogy, QR issuance/public verification and recall tests remain relevant regression suites.
+- The cockpit's challan, dispatch and invoice detail queries remain separately permission-gated. BMR QR generation remains tied to independent QC sign-off; public verification remains blocked until separate market release.
+- Required CI was triggered on the final code commit; repository CI/security outcomes and dependency audit findings must be checked on the final branch head. Staging transaction rehearsal, physical QR scan, full mock recall reconciliation and quality-owner sign-off remain outstanding.

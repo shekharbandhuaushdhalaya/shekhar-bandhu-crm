@@ -4,6 +4,7 @@ const mrIncentivesRouter = require('../routes/crm/mrIncentives');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Doctor = require('../models/Doctor');
 const MrVisit = require('../models/MrVisit');
+const CommissionRule = require('../models/CommissionRule');
 const {
   getMRInvoicedSalesSummary,
   calculateMRLeaderboard
@@ -12,6 +13,7 @@ const {
 jest.mock('../models/MedicalRepresentative');
 jest.mock('../models/Doctor');
 jest.mock('../models/MrVisit');
+jest.mock('../models/CommissionRule');
 jest.mock('../services/medicalRepService', () => ({
   getMRInvoicedSalesSummary: jest.fn(),
   calculateMRLeaderboard: jest.fn()
@@ -19,7 +21,7 @@ jest.mock('../services/medicalRepService', () => ({
 
 jest.mock('../middleware/authorize', () => ({
   authorize: () => (req, res, next) => {
-    req.user = { id: '507f1f77bcf86cd799439099', name: 'Sales Director', role: 'admin', permissions: ['mr:view'] };
+    req.user = { id: '507f1f77bcf86cd799439099', _id: '507f1f77bcf86cd799439099', name: 'Sales Director', role: 'admin', permissions: ['mr:view', 'commission:view', 'commission:manage', 'commission:approve'] };
     next();
   },
 }));
@@ -140,4 +142,29 @@ describe('MR invoice-backed achievement and incentive reporting', () => {
     });
     expect(res.body[1].badge).toBe('Silver MR');
   });
+
+  test('creates commission policy as inactive pending approval', async () => {
+    const created = { _id: '507f1f77bcf86cd799439055', approvalStatus: 'pending_approval', active: false };
+    CommissionRule.create.mockResolvedValue(created);
+    const res = await request(app).post('/api/mr-incentives/commission-policies').send({
+      name: 'North Zone FY27', appliesTo: 'all', basis: 'net_sales',
+      percent: 2.5, validFrom: '2027-04-01T00:00:00.000Z', validUntil: '2028-03-31T23:59:59.999Z'
+    });
+    expect(res.status).toBe(201);
+    expect(CommissionRule.create).toHaveBeenCalledWith(expect.objectContaining({
+      approvalStatus: 'pending_approval', active: false, percent: 2.5
+    }));
+  });
+
+  test('rejects self-approval of a commission policy', async () => {
+    CommissionRule.findById.mockResolvedValue({
+      _id: '507f1f77bcf86cd799439055', approvalStatus: 'pending_approval',
+      createdByUserId: '507f1f77bcf86cd799439099', validFrom: new Date('2027-04-01')
+    });
+    const res = await request(app).post('/api/mr-incentives/commission-policies/507f1f77bcf86cd799439055/approve');
+    expect(res.status).toBe(403);
+    expect(res.body.error).toMatch(/cannot approve their own/i);
+    expect(CommissionRule.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
 });

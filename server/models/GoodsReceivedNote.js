@@ -5,6 +5,8 @@ const grnItemSchema = new mongoose.Schema({
   poItemId: { type: String, default: '' },
   rawMaterialId: { type: mongoose.Schema.Types.ObjectId, ref: 'RawMaterial' },
   productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+  rawMaterialEntryId: { type: mongoose.Schema.Types.ObjectId, ref: 'RawMaterialEntry', default: null },
+  inventoryEntryId: { type: mongoose.Schema.Types.ObjectId, ref: 'InventoryEntry', default: null },
   name: { type: String, required: true, trim: true },
   qtyReceived: { type: Number, required: true, min: 1 },
   qtyAccepted: { type: Number, required: true, min: 0 },

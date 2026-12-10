@@ -50,7 +50,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
 
   describe('1. GET /api/analytics/material-requirements-plan', () => {
     test('1a. Shortfall product correctly computes required raw material qty using formulationBasis scaling', async () => {
-      // Setup Product with currentStockLevel = 0, past 3M sales = 300 (avg 100, projected 110, shortfall 110)
+      // Setup Product with currentStockLevel = 0, past 3M sales = 300 boxes (average 100, forecast 100, shortfall 100)
       Product.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
@@ -59,11 +59,11 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
         })
       });
 
-      // 300 units sold over past 3 months -> avgMonthlyDemand = 100, projectedNextMonthDemandUnits = 110, shortfall = 110
+      // 300 boxes sold over three completed months -> 100-box monthly average and 100-box shortfall
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300 }] }
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] }
           ])
         })
       });
@@ -107,11 +107,11 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       expect(res.body.suggestions).toHaveLength(1);
       const sug = res.body.suggestions[0];
       expect(sug.rawMaterialName).toBe('Ashwagandha Extract');
-      // shortfall = 110. required = 5 * (110 / 100) = 5.5 kg
-      expect(sug.requiredForProduction).toBe(5.5);
-      expect(sug.suggestedPurchaseQty).toBe(5.5);
+      // Shortfall = 100 boxes. Required = 5 * (100 / 100) = 5 kg
+      expect(sug.requiredForProduction).toBe(5);
+      expect(sug.suggestedPurchaseQty).toBe(5);
       expect(sug.drivenByProducts[0].productName).toBe('Ashwagandha Syrup');
-      expect(sug.drivenByProducts[0].shortfallUnits).toBe(110);
+      expect(sug.drivenByProducts[0].shortfallUnits).toBe(100);
     });
 
     test('1b. Stock aggregation sums available stock across lots, excluding reserved and expired lots', async () => {
@@ -126,7 +126,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300 }] } // 110 shortfall
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
           ])
         })
       });
@@ -137,7 +137,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
           productId: 'prod_1',
           isDefault: true,
           formulationBasis: 100,
-          ingredients: [{ rawMaterialId: 'rm_amla', qtyRequired: 10, itemType: 'formulation' }] // 11 kg needed
+          ingredients: [{ rawMaterialId: 'rm_amla', qtyRequired: 10, itemType: 'formulation' }] // 10 kg needed
         })
       });
 
@@ -166,10 +166,10 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       const sug = res.body.suggestions[0];
       // Total valid available stock = 4 + 3 = 7
       expect(sug.currentAvailableStock).toBe(7);
-      // Required = 10 * (110 / 100) = 11 kg.
-      expect(sug.requiredForProduction).toBe(11);
-      // Suggested = 11 - 7 = 4 kg.
-      expect(sug.suggestedPurchaseQty).toBe(4);
+      // Required = 10 * (100 / 100) = 10 kg.
+      expect(sug.requiredForProduction).toBe(10);
+      // Suggested = 10 - 7 = 3 kg.
+      expect(sug.suggestedPurchaseQty).toBe(3);
       expect(sug.preferredVendor.vendorName).toBe('Herb Traders');
     });
 
@@ -183,11 +183,11 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
         })
       });
 
-      // Syrup A: 300 sales -> 110 shortfall. Tablet B: 600 sales -> 220 shortfall.
+      // Three-month average: 100 boxes for Syrup A and 200 for Tablet B.
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300 }, { productId: 'prod_2', qty: 600 }] }
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }, { productId: 'prod_2', qty: 600, boxes: 600, packing: 1 }] }
           ])
         })
       });
@@ -197,7 +197,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
           return {
             lean: jest.fn().mockResolvedValue({
               formulationBasis: 100,
-              ingredients: [{ rawMaterialId: 'rm_honey', qtyRequired: 2, itemType: 'formulation' }] // 2 * 1.1 = 2.2 kg
+              ingredients: [{ rawMaterialId: 'rm_honey', qtyRequired: 2, itemType: 'formulation' }] // 2 * 1 = 2 kg
             })
           };
         }
@@ -205,7 +205,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
           return {
             lean: jest.fn().mockResolvedValue({
               formulationBasis: 100,
-              ingredients: [{ rawMaterialId: 'rm_honey', qtyRequired: 4, itemType: 'formulation' }] // 4 * 2.2 = 8.8 kg
+              ingredients: [{ rawMaterialId: 'rm_honey', qtyRequired: 4, itemType: 'formulation' }] // 4 * 2 = 8 kg
             })
           };
         }
@@ -228,8 +228,8 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
 
       expect(res.status).toBe(200);
       const sug = res.body.suggestions[0];
-      // Total required = 2.2 + 8.8 = 11 kg
-      expect(sug.requiredForProduction).toBe(11);
+      // Total required = 2 + 8 = 10 kg
+      expect(sug.requiredForProduction).toBe(10);
       expect(sug.drivenByProducts).toHaveLength(2);
     });
 
@@ -287,13 +287,24 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       Invoice.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
-            { items: [{ productId: 'prod_1', qty: 300 }] } // 110 shortfall
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
           ])
         })
       });
 
       Warehouse.findOne.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ _id: 'wh_main', name: 'Varanasi Main Factory' })
+      });
+      BillOfMaterials.findOne.mockReturnValue({
+        lean: jest.fn().mockResolvedValue({
+          _id: 'bom_1',
+          recipeName: 'Brahmi Vati Standard',
+          updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+          formulationBasis: 100,
+          formulationBasisUnit: 'pcs',
+          ingredients: [{ rawMaterialId: 'rm_1', qtyRequired: 5, itemType: 'formulation' }],
+          stages: []
+        })
       });
 
       ProductionPlan.create.mockImplementation(async (data) => ({
@@ -316,10 +327,47 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
           expect.objectContaining({
             productId: 'prod_1',
             productName: 'Brahmi Vati',
-            plannedQty: 110
+            plannedQty: 100,
+            bomId: 'bom_1',
+            bomSnapshot: expect.objectContaining({
+              recipeName: 'Brahmi Vati Standard',
+              formulationBasis: 100,
+              ingredients: [expect.objectContaining({ rawMaterialId: 'rm_1', qtyRequired: 5 })]
+            })
           })
         ]
       }));
     });
+    test('2b. Refuses to create plans when an active BOM is missing', async () => {
+      Product.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([
+            { _id: 'prod_1', name: 'Brahmi Vati', stockLevel: 0 }
+          ])
+        })
+      });
+      Invoice.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([
+            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] }
+          ])
+        })
+      });
+      Warehouse.findOne.mockReturnValue({
+        lean: jest.fn().mockResolvedValue({ _id: 'wh_main', name: 'Varanasi Main Factory' })
+      });
+      BillOfMaterials.findOne.mockReturnValue({
+        lean: jest.fn().mockResolvedValue(null)
+      });
+
+      const res = await request(app)
+        .post('/api/analytics/material-requirements-plan/create-production-plans')
+        .send({ productIds: ['prod_1'] });
+
+      expect(res.status).toBe(422);
+      expect(res.body.code).toBe('MRP_BOM_REQUIRED');
+      expect(ProductionPlan.create).not.toHaveBeenCalled();
+    });
+
   });
 });

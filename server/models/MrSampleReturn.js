@@ -12,8 +12,8 @@ const mrSampleReturnSchema = new mongoose.Schema({
   // authorised quality disposition workflow accepts or rejects it.
   status: { type: String, enum: ['quarantined', 'disposed'], default: 'quarantined' },
   disposition: {
-    outcome: { type: String, enum: ['destroyed'] },
-    method: { type: String, enum: ['incineration', 'authorized_waste_contractor', 'other'] },
+    outcome: { type: String, enum: ['destroyed', 'returned_to_warehouse'] },
+    method: { type: String, enum: ['incineration', 'authorized_waste_contractor', 'other', 'independent_qc_reinspection'] },
     reason: { type: String, trim: true, minlength: 10, maxlength: 1000 },
     evidenceRef: { type: String, trim: true, maxlength: 500 },
     disposedAt: { type: Date },
@@ -29,6 +29,21 @@ const mrSampleReturnSchema = new mongoose.Schema({
     unitCostPerBox: { type: Number, default: 0, min: 0 },
     costStatus: { type: String, enum: ['verified', 'missing'], default: 'missing' },
     expiryDate: { type: Date, default: null },
+    sourceAllocations: [{
+      sourceInventoryEntryId: { type: mongoose.Schema.Types.ObjectId, ref: 'InventoryEntry', required: true },
+      warehouseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Warehouse', required: true },
+      batchNo: { type: String, required: true, trim: true },
+      qty: { type: Number, required: true, min: 1, validate: Number.isInteger },
+      packing: { type: Number, required: true, min: 1 },
+      expiryDate: { type: Date, required: true },
+      mfgDate: { type: Date, default: null },
+      productionBatchId: { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', default: null },
+      manufacturingUnitId: { type: mongoose.Schema.Types.ObjectId, ref: 'ManufacturingUnit', default: null },
+      manufacturingUnitName: { type: String, default: '' },
+      marketReleased: { type: Boolean, default: false },
+      unitCostPerBox: { type: Number, default: 0, min: 0 },
+      costStatus: { type: String, enum: ['verified', 'missing'], default: 'missing' }
+    }],
     condition: { type: String, enum: ['sealed', 'damaged', 'expired', 'recalled', 'other'], required: true },
     notes: { type: String, default: '', trim: true, maxlength: 500 }
   }]

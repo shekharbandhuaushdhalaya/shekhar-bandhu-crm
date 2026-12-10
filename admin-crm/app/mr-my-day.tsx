@@ -1,11 +1,13 @@
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useRef, useState } from 'react';
-import { View, ScrollView, StyleSheet, Alert, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceLoading, WorkspaceError } from '../components/WorkspacePrimitives';
+import { ResponsiveSelect } from '../components/ResponsiveSelect';
 
 const req = <T = any,>(path: string) => api.requestJson<T>(path);
 
@@ -73,7 +75,15 @@ export default function MrMyDay() {
 
   const selectedMr = mrs.find((m) => m._id === id);
   const summary = day?.summary || {};
-  const mrSelectStyle = { ...Typography.bodySm, minHeight: 40, padding: '0 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, minWidth: 220, outline: 'none' } as any;
+  const recentActivity = [
+    ...(day?.visits || []).map((item: any) => ({ id: `visit-${item._id}`, date: item.date, title: 'Doctor / account visit', reference: item.doctorName || item.clinicName || 'Visit', detail: item.status || item.outcome || 'Field visit recorded', kind: 'Visit' })),
+    ...(day?.paymentPromises || []).map((item: any) => ({ id: `promise-${item._id}`, date: item.promisedDate || item.createdAt, title: 'Collection commitment', reference: item.customerName || 'Customer', detail: `${money(item.amount)} · ${item.status || 'Pending'}`, kind: 'Commitment' })),
+    ...(day?.postedCollections || []).map((item: any) => ({ id: `collection-${item._id}`, date: item.date, title: 'Posted collection receipt', reference: item.partyName || 'Customer', detail: `${money(item.amount)} · ${item.paymentMethod || 'Payment'} · ${item.referenceNo || 'No reference'}`, kind: 'Collection', route: `/payments?paymentId=${encodeURIComponent(item._id)}` })),
+    ...(day?.orders || []).map((item: any) => ({ id: `order-${item._id}`, date: item.createdAt, title: 'Sales order', reference: item.orderNo || String(item._id || '').slice(-8).toUpperCase(), detail: `${item.status || 'Status unavailable'} · ${money(item.totalAmount)}`, kind: 'Order' })),
+  ].filter((event: any) => event.date && Number.isFinite(new Date(event.date).getTime()))
+    .sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 15);
+  const representativeOptions = mrs.map((mr) => ({ value: mr._id, label: mr.name || mr.code || 'Unnamed representative', description: mr.territory || undefined }));
 
   return (
     <View style={styles.screen}>
@@ -83,11 +93,16 @@ export default function MrMyDay() {
           <Ionicons name="person-outline" size={16} color={colors.primary} />
           <Text style={styles.selectorLabel}>Medical Representative</Text>
         </View>
-        {Platform.OS === 'web' ? (
-          <select value={id} onChange={(e: any) => load(e.target.value)} style={mrSelectStyle}>
-            {mrs.map((m) => <option key={m._id} value={m._id}>{m.name}</option>)}
-          </select>
-        ) : null}
+        <ResponsiveSelect
+          options={representativeOptions}
+          value={id || null}
+          onChange={(nextId) => { void load(nextId); }}
+          placeholder="Select medical representative"
+          searchable
+          searchPlaceholder="Search representatives or territory"
+          disabled={loading || representativeOptions.length === 0}
+          style={{ minWidth: 220, flex: 1, maxWidth: 380 }}
+        />
       </View>
 
       {loading ? <WorkspaceLoading title="Loading MR workboard…" message="Fetching today’s visits, coverage, focus products and attribution." /> : null}
@@ -96,7 +111,7 @@ export default function MrMyDay() {
         <View style={styles.metrics}>
           <MetricTile label="Visits today" value={String(summary.visits || summary.calls || 0)} icon="medkit-outline" tone="info" />
           <MetricTile label="Follow-ups" value={String(summary.followups || summary.followUps || 0)} icon="repeat-outline" tone={Number(summary.followups || summary.followUps || 0) ? 'warning' : 'success'} />
-          <MetricTile label="Collections" value={String(summary.collections || summary.paymentPromises || 0)} icon="wallet-outline" tone="success" />
+          <MetricTile label="Posted collections" value={String(summary.postedCollections || 0)} icon="wallet-outline" tone="success" />
           <MetricTile label="Orders" value={String(summary.pendingOrders || summary.orders || 0)} icon="cart-outline" tone="primary" />
         </View>
 
@@ -113,12 +128,26 @@ export default function MrMyDay() {
           </Panel>
         ) : null}
 
+        <Panel title="Today's field activity" subtitle="Visits, collection commitments and sales orders from their source records. Commitments are not treated as posted payments.">
+          {recentActivity.length ? recentActivity.map((event: any) => (
+            <Pressable key={event.id} accessibilityRole={event.route ? 'button' : undefined} accessibilityLabel={event.route ? `Open ${event.title} for ${event.reference}` : undefined} onPress={event.route ? () => router.push(event.route as any) : undefined} style={styles.line}>
+              <View style={styles.lineIcon}><Ionicons name={event.kind === 'Visit' ? 'medkit-outline' : event.kind === 'Commitment' || event.kind === 'Collection' ? 'wallet-outline' : 'cart-outline'} size={15} color={colors.text.muted} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.lineA}>{event.title} · {event.reference}</Text>
+                <Text style={styles.muted}>{event.detail} · {new Date(event.date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</Text>
+              </View>
+              <StatusPill label={event.kind} tone={event.kind === 'Commitment' ? 'warning' : event.kind === 'Order' ? 'info' : 'success'} />
+            </Pressable>
+          )) : <EmptyState icon="time-outline" title="No field activity recorded today" message="Visits, collection commitments and active orders will appear here when available." />}
+        </Panel>
+
         <View style={styles.twoColumn}>
           <Panel title="Follow-ups due" subtitle="Conversations that need a response today." style={styles.columnPanel}>
             {(day?.followups || []).length ? (day.followups || []).map((x: any) => <Line key={x._id} a={x.doctorName} b={x.outcome || x.purpose || 'Follow-up due'} icon="repeat-outline" />) : <EmptyState icon="checkmark-circle-outline" title="No follow-ups due" />}
           </Panel>
-          <Panel title="Collections" subtitle="Payment promises and collection commitments." style={styles.columnPanel}>
+          <Panel title="Collection commitments" subtitle="Promises and due follow-ups; these are not posted receipts." style={styles.columnPanel}>
             {(day?.paymentPromises || []).length ? (day.paymentPromises || []).map((x: any) => <Line key={x._id} a={x.customerName} b={`${money(x.amount)} • ${x.status}`} icon="wallet-outline" />) : <EmptyState icon="checkmark-circle-outline" title="No collections due" />}
+            <Text style={styles.muted}>Posted receipts today: {money(summary.totalPostedCollectionAmount || 0)} ({summary.postedCollections || 0} entries)</Text>
           </Panel>
         </View>
 
@@ -160,10 +189,10 @@ export default function MrMyDay() {
 
 const createStyles = (c: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.bg.primary },
-  selectorRow: { marginHorizontal: Spacing.lg, marginBottom: Spacing.sm, padding: 10, paddingLeft: 13, borderRadius: Radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.bg.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
+  selectorRow: { minHeight: 44, marginHorizontal: Spacing.md, marginBottom: Spacing.sm, padding: 10, paddingLeft: 13, borderRadius: Radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.bg.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   selectorLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   selectorLabel: { ...Typography.bodySm, fontWeight: '700', color: c.text.secondary },
-  content: { padding: Spacing.lg, paddingTop: Spacing.sm, gap: Spacing.md, paddingBottom: 64, maxWidth: 1240, width: '100%', alignSelf: 'center' },
+  content: { padding: Spacing.md, paddingTop: Spacing.sm, gap: Spacing.md, paddingBottom: 64, maxWidth: 1240, width: '100%', alignSelf: 'center' },
   metrics: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },

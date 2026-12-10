@@ -103,10 +103,6 @@ function validateDoctor(body) {
     snapshot.category = body.category;
   }
   if (body.preferredVisitDay !== undefined && !['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', ''].includes(body.preferredVisitDay)) return null;
-  if (body.monthlySampleQuota !== undefined) {
-    if (body.monthlySampleQuota !== null && (typeof body.monthlySampleQuota !== 'number' || !Number.isFinite(body.monthlySampleQuota) || body.monthlySampleQuota < 0)) return null;
-    snapshot.monthlySampleQuota = body.monthlySampleQuota;
-  }
   for (const field of ['birthday', 'anniversary']) {
     if (body[field] !== undefined) {
       if (body[field] !== null && (typeof body[field] !== 'string' && !(body[field] instanceof Date) || Number.isNaN(Date.parse(body[field])))) return null;
@@ -255,6 +251,9 @@ router.post('/doctors', authorize('mr:create'), idempotency, async (req, res) =>
   try {
     const mr = await getActorMr(req);
     if (!mr || !mr.isActive) return res.status(403).json({ error: 'Active medical representative profile not found' });
+    if (req.body?.monthlySampleQuota !== undefined && req.body.monthlySampleQuota !== null && req.body.monthlySampleQuota !== '') {
+      return res.status(403).json({ error: 'Only an administrator or owner may configure a doctor monthly sample quota', code: 'SAMPLE_QUOTA_POLICY_AUTHORITY_REQUIRED' });
+    }
     const snapshot = validateDoctor(req.body);
     if (!snapshot) return res.status(400).json({ error: 'Valid doctor name and details are required' });
     const chain = await buildApprovalChain(mr);
@@ -344,7 +343,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
         request.events.push({ action: 'admin_override', actorId: actorId(req), actorName: actorName(req), roleTitle: 'Administrator', comments: note || 'Final approval override', at });
         const doctor = await Doctor.findById(request.doctorId).session(session);
         if (!doctor) throw new Error('Doctor record not found');
-        doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req);
+        doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req); doctor.monthlySampleQuota = null;
         await doctor.save({ session });
         await ensureDoctorCustomer(doctor, session);
       } else {
@@ -357,7 +356,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
           request.status = 'approved'; request.completedAt = at;
           const doctor = await Doctor.findById(request.doctorId).session(session);
           if (!doctor) throw new Error('Doctor record not found');
-          doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req);
+          doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req); doctor.monthlySampleQuota = null;
           await doctor.save({ session });
           await ensureDoctorCustomer(doctor, session);
         }
@@ -376,13 +375,16 @@ router.post('/approvals/:requestId/resubmit', authorize('mr:create'), idempotenc
     const mr = await getActorMr(req);
     const request = await DoctorApprovalRequest.findById(req.params.requestId);
     if (!mr || !request || String(request.mrId) !== String(mr._id) || request.status !== 'returned_for_correction') return res.status(404).json({ error: 'Correctable doctor request not found' });
+    if (req.body?.monthlySampleQuota !== undefined && req.body.monthlySampleQuota !== null && req.body.monthlySampleQuota !== '') {
+      return res.status(403).json({ error: 'Only an administrator or owner may configure a doctor monthly sample quota', code: 'SAMPLE_QUOTA_POLICY_AUTHORITY_REQUIRED' });
+    }
     const snapshot = validateDoctor(req.body);
     if (!snapshot) return res.status(400).json({ error: 'Valid doctor name and details are required' });
     const chain = await buildApprovalChain(mr);
     const duplicates = await findDuplicateDoctors(snapshot, request.doctorId);
     const doctor = await Doctor.findById(request.doctorId);
     if (!doctor) return res.status(404).json({ error: 'Doctor record not found' });
-    Object.assign(doctor, snapshot, { approvalStatus: 'pending', isActive: false });
+    Object.assign(doctor, snapshot, { approvalStatus: 'pending', isActive: false, monthlySampleQuota: null });
     await doctor.save();
     request.doctorSnapshot = snapshot; request.approvalChain = chain; request.currentApprovalIndex = 0;
     request.status = 'pending'; request.completedAt = null; request.rejectionReason = '';

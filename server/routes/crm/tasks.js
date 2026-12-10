@@ -4,6 +4,8 @@ const Task = require('../../models/Task');
 const Contact = require('../../models/Contact');
 const Lead = require('../../models/Lead');
 const Notification = require('../../models/Notification');
+const Firm = require('../../models/Firm');
+const { resolveTaskOverduePolicy } = require('../../services/taskOverduePolicy');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
@@ -12,6 +14,13 @@ const idempotency = require('../../middleware/idempotency');
 const router = express.Router();
 const TASK_STATUSES = ['pending', 'in_progress', 'completed'];
 const MAX_PAGE_SIZE = 100;
+
+function resetOverdueReminderState(task) {
+  task.overdueNotifiedAt = null;
+  task.overdueReminderPolicyVersion = null;
+  task.overdueEscalatedAt = null;
+  task.overdueEscalationPolicyVersion = null;
+}
 
 function validOptionalObjectId(value) {
   return value === null || value === undefined || value === '' || mongoose.Types.ObjectId.isValid(value);
@@ -48,6 +57,67 @@ function taskPayload(body, currentUserId, isCreate = false) {
   }
   return payload;
 }
+
+// Firm-owned reminder policy. Only RBAC managers can change the policy for their active firm.
+router.get('/reminder-policy', authorize('task:view'), async (req, res) => {
+  try {
+    if (!req.user?.firmId) return res.status(403).json({ error: 'Firm context is required' });
+    const firm = await Firm.findById(req.user.firmId).select('settings').lean();
+    if (!firm) return res.status(404).json({ error: 'Firm not found' });
+    const policy = resolveTaskOverduePolicy(firm.settings || {});
+    res.json({
+      enabled: policy.enabled,
+      escalationAfterHours: policy.escalationAfterHours,
+      escalationRecipient: policy.escalationRecipient,
+      version: policy.version
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Unable to retrieve reminder policy' });
+  }
+});
+
+router.put('/reminder-policy', authorize('rbac:manage'), idempotency, async (req, res) => {
+  try {
+    if (!req.user?.firmId) return res.status(403).json({ error: 'Firm context is required' });
+    const body = req.body || {};
+    if (Object.keys(body).some(key => !['enabled', 'escalationAfterHours'].includes(key)) ||
+        typeof body.enabled !== 'boolean' ||
+        !Number.isSafeInteger(body.escalationAfterHours) ||
+        body.escalationAfterHours < 24 || body.escalationAfterHours > 720) {
+      return res.status(400).json({
+        error: 'enabled must be boolean and escalationAfterHours must be an integer from 24 to 720'
+      });
+    }
+    const firm = await Firm.findById(req.user.firmId);
+    if (!firm) return res.status(404).json({ error: 'Firm not found' });
+    const settings = firm.settings && typeof firm.settings === 'object' ? { ...firm.settings } : {};
+    const current = settings.taskOverduePolicy && typeof settings.taskOverduePolicy === 'object'
+      ? settings.taskOverduePolicy : {};
+    settings.taskOverduePolicy = {
+      enabled: body.enabled,
+      escalationAfterHours: body.escalationAfterHours,
+      revision: (Number.isSafeInteger(current.revision) && current.revision > 0 ? current.revision : 0) + 1
+    };
+    firm.settings = settings;
+    firm.markModified('settings');
+    await firm.save();
+    const policy = resolveTaskOverduePolicy(settings);
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      action: 'UPDATE_TASK_REMINDER_POLICY',
+      description: `Updated task reminder policy (enabled: ${policy.enabled}, escalation: ${policy.escalationAfterHours} hours)`,
+      req
+    });
+    res.json({
+      enabled: policy.enabled,
+      escalationAfterHours: policy.escalationAfterHours,
+      escalationRecipient: policy.escalationRecipient,
+      version: policy.version
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Unable to update reminder policy' });
+  }
+});
 
 // GET /api/tasks — bounded task list with legacy filters and lead/contact context.
 router.get('/', authorize('task:view'), async (req, res) => {
@@ -138,7 +208,7 @@ router.post('/', authorize('task:create'), validate(schemas.taskSchema), idempot
         title: 'New task assigned to you', message: task.title, type: 'info',
         userId: task.assignedTo, link: '/tasks'
       });
-      if (req.io) req.io.emit('notification_updated', notif);
+      if (req.io?.toUser) req.io.toUser(task.assignedTo, 'notification_updated', notif);
     }
     if (req.io) req.io.emit('task_updated', { type: 'created', id: task._id, leadId: task.leadId || null });
     res.status(201).json({ ...task.toObject(), status: task.status || 'pending', description: task.desc || '' });
@@ -161,13 +231,14 @@ router.put('/:id/assign', authorize('task:edit'), idempotency, async (req, res) 
       const currentUserId = req.user?.id || req.user?._id || null;
       task.assignedTo = newAssignee;
       task.assignedBy = newAssignee ? currentUserId : null;
+      resetOverdueReminderState(task);
       await task.save();
       if (newAssignee && String(newAssignee) !== String(currentUserId)) {
         const notif = await Notification.create({
           title: 'Task assigned to you', message: task.title, type: 'info',
           userId: task.assignedTo, link: '/tasks'
         });
-        if (req.io) req.io.emit('notification_updated', notif);
+        if (req.io?.toUser) req.io.toUser(newAssignee, 'notification_updated', notif);
       }
       if (req.io) req.io.emit('task_updated', { type: 'assigned', id: task._id, assignedTo: task.assignedTo });
     }
@@ -187,6 +258,7 @@ router.patch('/:id/status', authorize('task:edit'), idempotency, async (req, res
     }
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ error: 'Task not found' });
+    if (task.completed && status !== 'completed') resetOverdueReminderState(task);
     task.status = status;
     task.completed = status === 'completed';
     task.completedAt = task.completed ? (task.completedAt || new Date()) : null;
@@ -204,6 +276,7 @@ router.put('/:id/toggle', authorize('task:edit'), idempotency, async (req, res) 
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid task identifier' });
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ error: 'Task not found' });
+    if (task.completed) resetOverdueReminderState(task);
     task.status = task.completed ? 'pending' : 'completed';
     task.completed = task.status === 'completed';
     task.completedAt = task.completed ? (task.completedAt || new Date()) : null;
@@ -226,8 +299,17 @@ router.put('/:id', authorize('task:edit'), validate(schemas.taskSchema.partial()
     await validateTaskLinks(body);
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ error: 'Task not found' });
-    const payload = taskPayload(body, req.user?.id || req.user?._id || null);
+    const previousDueDate = task.dueDate ? new Date(task.dueDate).getTime() : null;
+    const previousAssignee = task.assignedTo ? String(task.assignedTo) : null;
+    const currentUserId = req.user?.id || req.user?._id || null;
+    const payload = taskPayload(body, currentUserId);
     Object.assign(task, payload);
+    const nextDueDate = task.dueDate ? new Date(task.dueDate).getTime() : null;
+    const nextAssignee = task.assignedTo ? String(task.assignedTo) : null;
+    if (previousAssignee !== nextAssignee) task.assignedBy = nextAssignee ? currentUserId : null;
+    if (previousDueDate !== nextDueDate || previousAssignee !== nextAssignee) {
+      resetOverdueReminderState(task);
+    }
     await task.save();
     if (req.io) req.io.emit('task_updated', { type: 'updated', id: task._id, leadId: task.leadId || null });
     res.json({ ...task.toObject(), status: task.status || 'pending', description: task.desc || '' });

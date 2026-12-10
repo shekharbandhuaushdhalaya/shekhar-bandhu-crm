@@ -20,6 +20,7 @@ import type {
 
 export * from './api/types';
 
+import { ApprovalAction, ApprovalQueue, ApprovalQueueItem, buildDecisionBody } from './approvalDecision';
 import Constants from 'expo-constants';
 
 // Dynamically determine the backend URL based on the environment
@@ -635,6 +636,10 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/vendors/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`vendor-delete-${id}`) } });
     return res.ok;
   }
+  async getVendorActivityTimeline(vendorId: string): Promise<{ events: Array<{ id: string; type: string; date: string; reference: string; detail: string; amount: number | null }>; counts: Record<string, number> }> {
+    const res = await this.request(`${API_BASE}/purchase-orders/vendor-activity/${encodeURIComponent(vendorId)}`);
+    return res.json();
+  }
   async getSupplierScorecard(id: string): Promise<any> {
     const res = await this.request(`${API_BASE}/purchase-orders/supplier-scorecards/${id}`);
     return res.json();
@@ -959,6 +964,17 @@ class ApiClient {
   }
 
 
+  // --- Purchase orders ---
+  async getPurchaseOrders(search: string = '', limit: number = 100): Promise<any[]> {
+    const query = new URLSearchParams({ limit: String(limit) });
+    if (search.trim()) query.set('search', search.trim());
+    return this.requestJson(`/purchase-orders${query.toString() ? `?${query.toString()}` : ''}`);
+  }
+
+  async getPurchaseOrder(id: string): Promise<any> {
+    return this.requestJson(`/purchase-orders/${encodeURIComponent(id)}`);
+  }
+
   // --- Procurement requisitions and supplier quotations ---
   async getPurchaseRequisitions(params: { status?: string; department?: string; mine?: boolean; page?: number; limit?: number } = {}): Promise<any> {
     const query = new URLSearchParams();
@@ -1195,9 +1211,10 @@ class ApiClient {
   }
 
   // --- Sales Returns ---
-  async getSalesReturns(status = 'all', page = 1, limit = 25): Promise<any> {
+  async getSalesReturns(status = 'all', page = 1, limit = 25, search?: string): Promise<any> {
     const params = new URLSearchParams();
     if (status !== 'all') params.set('status', status);
+    if (search?.trim()) params.set('search', search.trim());
     params.set('page', String(page));
     params.set('limit', String(limit));
     const res = await this.request(`${API_BASE}/sales-returns?${params.toString()}`);
@@ -1306,6 +1323,15 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/inventory-entries`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('inventory-entry') }, body: JSON.stringify(data) });
     return res.json();
   }
+  async getRecentStockMovements(filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<{ items: StockLedger[]; total: number; limit: number }> {
+    const params = new URLSearchParams();
+    if (filters.warehouseId) params.set('warehouseId', filters.warehouseId);
+    if (filters.productId) params.set('productId', filters.productId);
+    if (filters.limit) params.set('limit', String(filters.limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await this.request(`${API_BASE}/inventory-entries/recent-movements${query}`);
+    return res.json();
+  }
   async getStockLedger(productId: string, warehouseId?: string, packing?: number, vendorId?: string, startDate?: string, endDate?: string): Promise<StockLedger[]> {
     let url = `${API_BASE}/inventory-entries/ledger/${productId}?`;
     const params = new URLSearchParams();
@@ -1341,6 +1367,26 @@ class ApiClient {
       return totals;
     }, { receive: 0, make: 0 });
     return { ...normalizePaginatedArray(payload, page, limit || 50), summary };
+  }
+  async getBankReconciliationReview(): Promise<any> {
+    const res = await this.request(`${API_BASE}/bank-reconciliations`);
+    return res.json();
+  }
+  async verifyBankStatementLine(statementId: string, paymentId: string, reviewNotes: string): Promise<any> {
+    const res = await this.request(`${API_BASE}/bank-reconciliations/${encodeURIComponent(statementId)}/match`, {
+      method: 'PATCH',
+      headers: { 'Idempotency-Key': createMutationKey('bank-statement-review') },
+      body: JSON.stringify({ paymentId, reviewNotes }),
+    });
+    return res.json();
+  }
+  async markBankStatementException(statementId: string, reviewNotes: string): Promise<any> {
+    const res = await this.request(`${API_BASE}/bank-reconciliations/${encodeURIComponent(statementId)}/review`, {
+      method: 'PATCH',
+      headers: { 'Idempotency-Key': createMutationKey('bank-statement-exception') },
+      body: JSON.stringify({ decision: 'not_posted', reviewNotes }),
+    });
+    return res.json();
   }
   async getPaymentSummary(startDate: string, endDate: string): Promise<{ received: number; made: number }> {
     const params = new URLSearchParams({ startDate, endDate });
@@ -1523,12 +1569,13 @@ class ApiClient {
   }
 
   // --- Batch Production ---
-  async getBatchProductions(page?: number, limit?: number): Promise<any> {
+  async getBatchProductions(page?: number, limit?: number, search?: string): Promise<any> {
     const params = new URLSearchParams();
     if (page !== undefined && limit !== undefined) {
       params.append('limit', limit.toString());
       params.append('skip', ((page - 1) * limit).toString());
     }
+    if (search?.trim()) params.append('search', search.trim());
     const qs = params.toString();
     const url = qs ? `${API_BASE}/batch-productions?${qs}` : `${API_BASE}/batch-productions`;
     const res = await this.request(url);
@@ -1636,6 +1683,10 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/payments/gateway/verify`, {
       method: 'POST', headers: { 'Idempotency-Key': `gateway-verify-${data.razorpay_payment_id}` }, body: JSON.stringify(data)
     });
+    return res.json();
+  }
+  async getBatchLifecycleCockpit(id: string): Promise<any> {
+    const res = await this.request(`${API_BASE}/batch-productions/${encodeURIComponent(id)}/cockpit`);
     return res.json();
   }
   async getBMRReport(id: string): Promise<BMRReport> {
@@ -2406,6 +2457,29 @@ class ApiClient {
   }
   async deleteCampaign(id: string): Promise<void> {
     await this.request(`${API_BASE}/campaigns/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`campaign-delete-${id}`) } });
+  }
+
+  async getWorkspaceApprovalSummary(): Promise<{ counts: Record<string, number>; generatedAt: string; partial: boolean }> {
+    const res = await this.request(`${API_BASE}/workspace/approval-summary`);
+    return res.json();
+  }
+
+  async getWorkspaceApprovals(options: { type?: string; limit?: number } = {}): Promise<ApprovalQueue> {
+    const params = new URLSearchParams();
+    if (options.type) params.set('type', options.type);
+    if (options.limit) params.set('limit', String(options.limit));
+    params.set('_cb', String(Date.now()));
+    return (await this.request(`${API_BASE}/workspace/approvals?${params.toString()}`)).json();
+  }
+
+  /** Sends a decision to the owning domain endpoint; that endpoint enforces authority, maker-checker and audit. */
+  async decideApproval(item: ApprovalQueueItem, action: ApprovalAction, reason: string): Promise<any> {
+    const res = await this.request(`${API_BASE}${action.path}`, {
+      method: action.method,
+      headers: { 'Idempotency-Key': createMutationKey(`approval-${item.sourceType}-${item.id}-${action.key}`) },
+      body: JSON.stringify(buildDecisionBody(action, reason)),
+    });
+    return res.json();
   }
 
   // ─── Stock Transfers ───

@@ -119,6 +119,37 @@ router.get('/consolidated', authorize('inventory:view'), async (req, res) => {
   }
 });
 
+// GET /api/inventory-entries/recent-movements — read-only inventory activity feed.
+router.get('/recent-movements', authorize('inventory:view'), async (req, res) => {
+  try {
+    const allowedKeys = new Set(['warehouseId', 'productId', 'limit']);
+    const unsupportedKey = Object.keys(req.query).find(key => !allowedKeys.has(key));
+    if (unsupportedKey) return res.status(400).json({ error: `Unsupported movement filter: ${unsupportedKey}` });
+    const { warehouseId, productId } = req.query;
+    for (const [field, value] of [['warehouseId', warehouseId], ['productId', productId]]) {
+      if (value !== undefined && (typeof value !== 'string' || !/^[a-fA-F0-9]{24}$/.test(value))) {
+        return res.status(400).json({ error: `Invalid ${field} filter` });
+      }
+    }
+    const limitValue = req.query.limit === undefined ? '20' : req.query.limit;
+    if (typeof limitValue !== 'string' || !/^[1-9]\d*$/.test(limitValue)) {
+      return res.status(400).json({ error: 'limit must be a positive integer' });
+    }
+    const limit = Math.min(50, Number(limitValue));
+    const filter = {};
+    if (warehouseId) filter.warehouseId = { $eq: warehouseId };
+    if (productId) filter.productId = { $eq: productId };
+    const [items, total] = await Promise.all([
+      StockLedger.find(filter).sort({ createdAt: -1 }).limit(limit)
+        .populate('productId', 'productType size colour shape').lean(),
+      StockLedger.countDocuments(filter),
+    ]);
+    res.json({ items, total, limit });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // POST /api/inventory-entries — Manual stock receipt. Inventory slot, aggregate stock and ledger post atomically.
 router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntrySchema), idempotency, async (req, res) => {
   try {

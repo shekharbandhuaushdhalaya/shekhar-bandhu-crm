@@ -79,6 +79,6 @@ describe('market-release calibration transaction guard', () => {
     expect(releaseHandler).toContain('Equipment.findById(stage.equipmentId).session(session).lean()');
     expect(releaseHandler).toContain('hasCurrentVerifiedCalibration(equipment, releasedAt)');
     expect(releaseHandler).toContain("code: 'EQUIPMENT_CALIBRATION_STALE'");
-    expect(releaseHandler).toContain("'EQUIPMENT_CALIBRATION_STALE'].includes(err.code)");
+    expect(releaseHandler).toContain("'BATCH_RELEASE_EVIDENCE_STALE'].includes(err.code)");
   });
 });

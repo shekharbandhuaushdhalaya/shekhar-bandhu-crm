@@ -25,6 +25,8 @@ const inventoryEntrySchema = new mongoose.Schema({
   manufacturingUnitId:   { type: mongoose.Schema.Types.ObjectId, ref: 'ManufacturingUnit' },
   manufacturingUnitName: { type: String, default: '', trim: true },
   productionBatchId: { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', default: null },
+  // For returned stock, retain the exact source stock entry rather than relying on a batch label alone.
+  sourceInventoryEntryId: { type: mongoose.Schema.Types.ObjectId, ref: 'InventoryEntry', default: null },
   marketReleased: { type: Boolean, default: true },
   marketReleasedAt: { type: Date, default: null },
   marketReleasedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

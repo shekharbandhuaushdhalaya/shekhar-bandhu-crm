@@ -23,41 +23,62 @@ router.get('/', authorize('report:view'), async (req, res) => {
   }
 });
 
-// GET commission report — aggregates sales by agentName from invoices
+// GET commission report — report invoice activity, never invent a payable rate.
 router.get('/commission', authorize('report:view'), async (req, res) => {
   try {
-    const { month, year, commissionRate } = req.query;
-    const rate = parseFloat(commissionRate) || 5; // default 5%
-
+    const { month, year } = req.query;
     const filter = { type: 'sale', isFinalized: true };
-    if (month && year) {
-      const m = parseInt(month) - 1;
-      const y = parseInt(year);
+    if (month !== undefined || year !== undefined) {
+      const m = Number.parseInt(month, 10);
+      const y = Number.parseInt(year, 10);
+      if (!Number.isInteger(m) || m < 1 || m > 12 ||
+          !Number.isInteger(y) || y < 2000 || y > 2199) {
+        return res.status(400).json({ error: 'A valid month and year are required together' });
+      }
       filter.date = {
-        $gte: new Date(y, m, 1),
-        $lt: new Date(y, m + 1, 1),
+        $gte: new Date(y, m - 1, 1),
+        $lt: new Date(y, m, 1),
       };
     }
 
-    const invoices = await Invoice.find(filter).select('amount agentName agentId customerName date');
-
-    // Group by agentName
-    const agentMap = {};
+    const invoices = await Invoice.find(filter).select('amount agentName agentId date');
+    const agentMap = new Map();
     invoices.forEach(inv => {
-      const agent = inv.agentName || inv.agentId || 'Unassigned';
-      if (!agentMap[agent]) agentMap[agent] = { agentName: agent, totalSales: 0, invoiceCount: 0, commission: 0 };
-      agentMap[agent].totalSales += inv.amount || 0;
-      agentMap[agent].invoiceCount += 1;
+      const agentId = inv.agentId ? String(inv.agentId) : null;
+      const agentName = String(inv.agentName || '').trim() || 'Unassigned';
+      const key = agentId || `name:${agentName.toLocaleLowerCase('en-IN')}`;
+      if (!agentMap.has(key)) {
+        agentMap.set(key, {
+          agentId,
+          agentName,
+          totalSales: 0,
+          grossInvoicedSales: 0,
+          invoiceCount: 0,
+          commission: null,
+          commissionStatus: 'policy_not_configured'
+        });
+      }
+      const row = agentMap.get(key);
+      const amount = Number(inv.amount || 0);
+      if (Number.isFinite(amount) && amount >= 0) {
+        row.totalSales += amount;
+        row.grossInvoicedSales += amount;
+      }
+      row.invoiceCount += 1;
     });
 
-    const result = Object.values(agentMap).map(a => ({
-      ...a,
-      commission: parseFloat((a.totalSales * rate / 100).toFixed(2)),
-    })).sort((a, b) => b.totalSales - a.totalSales);
-
-    res.json({ commissionRate: rate, agents: result });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
+    const agents = Array.from(agentMap.values())
+      .sort((a, b) => b.grossInvoicedSales - a.grossInvoicedSales);
+    res.json({
+      commissionPolicyConfigured: false,
+      commissionRate: null,
+      commissionStatus: 'policy_not_configured',
+      salesMetric: 'gross_finalized_invoice_value_before_credit_notes',
+      message: 'Commission is not payable from this report. An approved effective-dated commission policy and reconciled payout workflow are required.',
+      agents
+    });
+  } catch (_err) {
+    res.status(500).json({ error: 'Commission report is temporarily unavailable' });
   }
 });
 

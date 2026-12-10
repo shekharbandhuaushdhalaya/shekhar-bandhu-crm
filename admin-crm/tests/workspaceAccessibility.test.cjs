@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
+const buttonSource = fs.readFileSync(path.join(__dirname, '../components/WorkspaceButton.tsx'), 'utf8');
 
 test('workspace tabs expose tab semantics, readable labels and selected state', () => {
   assert.match(source, /accessibilityRole="tablist"/);
@@ -12,7 +13,8 @@ test('workspace tabs expose tab semantics, readable labels and selected state', 
 
 test('workspace breadcrumbs and empty-state actions expose accessible names and roles', () => {
   assert.match(source, /accessibilityRole={item\.onPress \? 'link' : 'text'} accessibilityLabel={item\.label}/);
-  assert.match(source, /accessibilityRole="button" accessibilityLabel={actionLabel}/);
+  assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction}/);
+  assert.match(buttonSource, /accessibilityRole="button" accessibilityLabel={label}/);
 });
 
 test('workspace loading state exposes a labelled busy progress indicator', () => {
@@ -105,7 +107,8 @@ test('global header dashboard and profile actions expose accessible names', () =
 
 test('workspace tabs, breadcrumbs and empty-state actions provide 44-point touch targets', () => {
   assert.match(source, /tab: \{ minHeight: 44, minWidth: 44,/);
-  assert.match(source, /minHeight: 44, justifyContent: 'center', backgroundColor: colors\.primary/);
+  assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction} style=\{\{ marginTop: Spacing\.md, minHeight: 44 \}\}/);
+  assert.match(buttonSource, /minHeight: 44/);
   assert.match(source, /style=\{\{ minHeight: 44, justifyContent: 'center' \}\} onPress=\{item\.onPress\}/);
 });
 
@@ -137,4 +140,109 @@ test('workspace tab overflow exposes accessible previous and next controls', () 
   assert.match(source, /accessibilityLabel="Scroll navigation tabs right"/);
   assert.match(source, /onContentSizeChange=\{\(width\) => setContentWidth\(width\)\}/);
   assert.match(source, /scrollRef\.current\?\.scrollTo\(\{ x: nextOffset, animated: true \}\)/);
+});
+
+
+test('supplier GRN workspace accepts bounded deep-link search and status filters', () => {
+  const grn = fs.readFileSync(path.join(__dirname, '../app/grn.tsx'), 'utf8');
+  assert.match(grn, /useLocalSearchParams<{ search\?: string; status\?: string }>/);
+  assert.match(grn, /params\.search !== search/);
+  assert.match(grn, /STATUS_OPTIONS\.some\(option => option\.value === params\.status\)/);
+});
+
+
+test('customer timeline order links open a read-only exact-order highlight without triggering fulfilment', () => {
+  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const sales = fs.readFileSync(path.join(__dirname, '../app/sales-workspace.tsx'), 'utf8');
+  assert.match(customers, /tab=orders&viewOrderId=\$\{encodeURIComponent\(row\._id\)\}/);
+  assert.match(sales, /viewOrderId\?: string/);
+  assert.match(sales, /if \(params\.viewOrderId\) setTab\('orders'\)/);
+  assert.match(sales, /String\(params\.viewOrderId \|\| ''\) === String\(order\._id\)/);
+  assert.match(sales, /const orderId = String\(params\.orderId \|\| ''\)/);
+});
+
+
+test('customer timeline challan links open and highlight the exact read-only challan record', () => {
+  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const sales = fs.readFileSync(path.join(__dirname, '../app/sales-workspace.tsx'), 'utf8');
+  assert.match(customers, /tab=challans&viewChallanId=\$\{encodeURIComponent\(challan\._id\)\}/);
+  assert.match(sales, /viewChallanId\?: string/);
+  assert.match(sales, /request\(`\/challans\/\$\{encodeURIComponent\(challanId\)\}`\)/);
+  assert.match(sales, /String\(params\.viewChallanId \|\| ''\) === String\(ch\._id\)/);
+});
+
+
+test('customer timeline dispatch links search for and highlight the exact read-only dispatch', () => {
+  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const dispatch = fs.readFileSync(path.join(__dirname, '../app/inventorydispatch.tsx'), 'utf8');
+  assert.match(customers, /search=\$\{encodeURIComponent\(dispatch\.dispatchNo \|\| ''\)\}&viewDispatchId=/);
+  assert.match(dispatch, /useLocalSearchParams<{ search\?: string; viewDispatchId\?: string; allDates\?: string }>/);
+  assert.match(dispatch, /params\.allDates === '1' \? \{\} : getDashboardDateBounds\(dispatchDateRange\)/);
+  assert.match(dispatch, /if \(params\.search && params\.search !== dispSearch\) setDispSearch\(params\.search\)/);
+  assert.match(dispatch, /String\(params\.viewDispatchId \|\| ''\) === String\(disp\._id\)/);
+});
+
+
+test('customer timeline sales-return links open and highlight the exact return record', () => {
+  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const returns = fs.readFileSync(path.join(__dirname, '../app/sales-returns.tsx'), 'utf8');
+  assert.match(customers, /returnId=\$\{encodeURIComponent\(row\._id\)\}/);
+  assert.match(returns, /useLocalSearchParams<{ returnId\?: string }>/);
+  assert.match(returns, /sales-returns\?returnId=\$\{encodeURIComponent\(params\.returnId\)\}/);
+  assert.match(returns, /String\(params\.returnId \|\| ''\) === String\(row\._id\)/);
+});
+
+test('customer and supplier ledger entries navigate to exact payment and credit/debit-note sources', () => {
+  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const vendors = fs.readFileSync(path.join(__dirname, '../app/parties/vendors.tsx'), 'utf8');
+  const payments = fs.readFileSync(path.join(__dirname, '../app/payments.tsx'), 'utf8');
+  const creditNotes = fs.readFileSync(path.join(__dirname, '../app/credit-notes.tsx'), 'utf8');
+  const paymentRoute = fs.readFileSync(path.join(__dirname, '../../server/routes/finance/payments.js'), 'utf8');
+  assert.match(customers, /sourceType === 'payment'.*paymentId=/);
+  assert.match(customers, /sourceType === 'credit-note' \|\| row\.sourceType === 'debit-note'/);
+  assert.match(vendors, /sourceType === 'payment'.*paymentId=/);
+  assert.match(vendors, /sourceType === 'credit-note' \|\| entry\.sourceType === 'debit-note'/);
+  assert.match(payments, /paymentId\?: string/);
+  assert.match(payments, /api\.requestJson/);
+  assert.match(creditNotes, /noteId\?: string/);
+  assert.match(creditNotes, /api\.requestJson/);
+  assert.match(paymentRoute, /router\.get\('\/:id', authorize\('payment:view'\)/);
+  assert.match(paymentRoute, /payment\.mode === 'cash' && \(!req\.user \|\| !req\.user\.canAccessCash\)/);
+});
+
+test('MR My Day separates posted receipts from collection promises and links exact receipts', () => {
+  const route = fs.readFileSync(path.join(__dirname, '../../server/routes/crm/mrFieldIntelligence.js'), 'utf8');
+  const screen = fs.readFileSync(path.join(__dirname, '../app/mr-my-day.tsx'), 'utf8');
+  assert.match(route, /MrAssignment\.find/);
+  assert.match(route, /Doctor\.find\(\{_id:\{\$in:assignedDoctorIds\},isActive:true,approvalStatus:'approved'\}\)/);
+  assert.match(route, /Customer\.find\(\{\$or:/);
+  assert.match(route, /linkedDoctorId:\{\$in:assignedDoctorIds\}/);
+  assert.match(route, /\['chemist','stockist','institution','distributor'\]/);
+  assert.match(route, /Payment\.find\(paymentFilter\)/);
+  assert.match(route, /hasPermission\(rolePermissions,'payment:view'\)/);
+  assert.match(route, /paymentFilter\.mode='regular'/);
+  assert.match(route, /totalPostedCollectionAmount:money\(postedCollections\.reduce/);
+  assert.match(screen, /label="Posted collections"/);
+  assert.match(screen, /Posted collection receipt/);
+  assert.match(screen, /\/payments\?paymentId=/);
+  assert.match(screen, /Promises and due follow-ups; these are not posted receipts/);
+});
+
+
+test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () => {
+  const screen = fs.readFileSync(path.join(__dirname, '../app/manufacturing.tsx'), 'utf8');
+  const tab = fs.readFileSync(path.join(__dirname, '../app/manufacturing/components/BatchProductionsTab.tsx'), 'utf8');
+  const modal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BatchLifecycleCockpitModal.tsx'), 'utf8');
+  const route = fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8');
+  const api = fs.readFileSync(path.join(__dirname, '../utils/api.ts'), 'utf8');
+  assert.match(tab, /onOpenCockpit\(batch\._id\)/);
+  assert.match(screen, /api\.getBatchLifecycleCockpit\(batchId\)/);
+  assert.match(api, /batch-productions\/\$\{encodeURIComponent\(id\)\}\/cockpit/);
+  assert.match(route, /router\.get\('\/:id\/cockpit', authorize\('manufacturing:view'\)/);
+  assert.match(route, /EVIDENCE_SNAPSHOT_ONLY/);
+  assert.match(route, /does not authorise release/);
+  assert.match(modal, /This is a read-only evidence snapshot/);
+  const bmrModal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BMRReportModal.tsx'), 'utf8');
+  assert.match(bmrModal, /generated after independent QC disposition approval/);
+  assert.match(bmrModal, /scans remain NOT_RELEASED/);
 });

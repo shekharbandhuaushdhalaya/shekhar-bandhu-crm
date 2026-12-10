@@ -352,7 +352,13 @@ export default function ProductsScreen() {
                 hasMore={hasMore}
                 isLoadingMore={loadingMore}
                 ListEmptyComponent={
-                  <EmptyState title={<>No products found</>} actionLabel="Add Product" onAction={() => { setSelectedProd(null); setIsEditing(false); setAddVisible(true); }} />
+                  <EmptyState
+                     icon="pricetag-outline"
+                     title={search ? 'No products match your search' : 'No products found'}
+                     message={search ? 'Try another product name or clear the search.' : 'Products available to your role will appear here.'}
+                     actionLabel={search ? 'Clear Search' : perm.can('product:create') ? 'Add Product' : undefined}
+                     onAction={search ? () => setSearch('') : perm.can('product:create') ? () => { setSelectedProd(null); setIsEditing(false); setAddVisible(true); } : undefined}
+                   />
                 }
               />
             </View>

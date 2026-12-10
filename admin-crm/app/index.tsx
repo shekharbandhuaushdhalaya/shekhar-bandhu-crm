@@ -14,7 +14,7 @@ import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
 import { sumPartyBalances } from '../utils/dashboardFinancials';
-import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition } from './../components/WorkspacePrimitives';
+import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 import DashboardPulseMetric from './../components/dashboard/DashboardPulseMetric';
 import { PipelineChart, ActivityFeed, LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
@@ -695,7 +695,7 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
 export default function DashboardScreen() {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
-  const chartWidth = isDesktop ? (Math.min(winWidth, 1200) - 240 - 64) * 0.5 - 20 : winWidth - 64;
+  const chartWidth = isDesktop ? (Math.min(winWidth, 1440) - 240 - 64) * 0.5 - 20 : winWidth - 64;
   const [activeTab, setActiveTab] = useState<'overview' | 'mr_analytics' | 'manufacturing_analytics' | 'marketing_analytics'>('overview');
   const [mfgAnalytics, setMfgAnalytics] = useState<any>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -1021,7 +1021,7 @@ export default function DashboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
-          <View style={{ gap: 28, paddingBottom: 40 }}>
+          <View style={{ gap: 22, paddingBottom: 32 }}>
             {!hasLoadedInitialData && !dashboardLoadError ? (
               <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
                 <ActivityIndicator size="small" color={colors.primary} />
@@ -1030,16 +1030,12 @@ export default function DashboardScreen() {
             ) : null}
             {dashboardLoadError ? (
               <Panel title="Dashboard data unavailable" subtitle={dashboardLoadError}>
-                <TouchableOpacity onPress={() => { void load(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
-                  <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry loading dashboard</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Retry loading dashboard" variant="secondary" onPress={() => { void load(); }} style={{ alignSelf: 'flex-start' }} />
               </Panel>
             ) : null}
             {workspaceSetupError ? (
               <Panel title="Some dashboard summaries are unavailable" subtitle={workspaceSetupError}>
-                <TouchableOpacity onPress={() => { void load(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
-                  <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry summaries</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void load(); }} style={{ alignSelf: 'flex-start' }} />
               </Panel>
             ) : null}
             {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
@@ -1209,7 +1205,7 @@ export default function DashboardScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, width: '100%', maxWidth: 1200, alignSelf: 'center' },
+  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.lg, width: '100%', maxWidth: 1440, alignSelf: 'center' },
   heading: { ...Typography.display, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
   subheading: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.lg },
   chartLegend: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: Spacing.md },
@@ -1217,7 +1213,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   legendDot: { width: 10, height: 10, borderRadius: 5 },
   legendText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   legendVal: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700', marginTop: 2 },
-  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0, marginBottom: Spacing.lg },
+  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   chartTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: Spacing.lg },
   sectionTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: Spacing.md },
   activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 14 },
@@ -1229,7 +1225,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   pulseValue: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
   pulseLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 3 },
   pulseDivider: { width: 1, minHeight: 38, backgroundColor: colors.border, alignSelf: 'center' },
-  quickActionsBar: { gap: 8 },
+  quickActionsBar: { gap: 8, padding: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
   quickActionsLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   chartsFeedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, width: '100%' },
   chartWrapper: { flexGrow: 2, flexShrink: 1, flexBasis: 500 },

@@ -19,6 +19,7 @@ import { AppModal } from '../components/AppModal';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { FormField } from '../components/FormField';
 import { escapePrintHtml, getSafePrintImageUrl } from '../utils/printHtmlSecurity';
+import { useLocalSearchParams } from 'expo-router';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote) => {
@@ -165,6 +166,7 @@ export default function CreditNotesPage() {
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
   const perm = usePermission();
+  const params = useLocalSearchParams<{ noteId?: string }>();
 
   const [notes, setNotes] = useState<CreditNote[]>([]);
   const [loading, setLoading] = useState(true);
@@ -177,6 +179,8 @@ export default function CreditNotesPage() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const [filterType, setFilterType] = useState('all');
   const [showModal, setShowModal] = useState(false);
+  const [focusedNoteId, setFocusedNoteId] = useState('');
+  const focusedNoteRef = useRef<CreditNote | null>(null);
 
   const fetchNotes = useCallback(async (requestedPage = 1) => {
     const requestId = ++fetchRequestRef.current;
@@ -188,10 +192,14 @@ export default function CreditNotesPage() {
       const result = Array.isArray(response)
         ? { items: response, total: response.length, totalPages: 1 }
         : response;
-      setNotes(current => requestedPage === 1 ? result.items : [
-        ...current,
-        ...result.items.filter(item => !current.some(existing => existing._id === item._id)),
-      ]);
+      setNotes(current => {
+        const rows = requestedPage === 1 ? result.items : [
+          ...current,
+          ...result.items.filter(item => !current.some(existing => existing._id === item._id)),
+        ];
+        const focused = focusedNoteRef.current;
+        return focused && !rows.some(item => String(item._id) === String(focused._id)) ? [focused, ...rows] : rows;
+      });
       setPage(requestedPage);
       setHasMore(requestedPage < result.totalPages);
       setLoadError('');
@@ -207,6 +215,25 @@ export default function CreditNotesPage() {
       }
     }
   }, [debouncedSearch, filterType]);
+
+  useEffect(() => {
+    const noteId = typeof params.noteId === 'string' ? params.noteId : '';
+    if (!noteId) return;
+    let active = true;
+    api.requestJson(`/credit-notes/${encodeURIComponent(noteId)}`)
+      .then((note: CreditNote) => {
+        if (!active) return;
+        focusedNoteRef.current = note;
+        setFocusedNoteId(String(note._id));
+        setNotes(current => current.some(item => String(item._id) === String(note._id)) ? current : [note, ...current]);
+        setSearch('');
+        setFilterType('all');
+      })
+      .catch((error: any) => {
+        if (active) setLoadError(error?.message || 'Unable to open the selected credit/debit note.');
+      });
+    return () => { active = false; };
+  }, [params.noteId]);
 
   const loadMoreNotes = useCallback(() => {
     if (!loadingMore && hasMore && !loading) fetchNotes(page + 1);
@@ -318,7 +345,7 @@ export default function CreditNotesPage() {
           renderItem={({ item: note }) => {
             const isCredit = note.type === 'credit_note';
             return (
-              <View style={[styles.card, { borderLeftColor: isCredit ? colors.success : colors.danger }]}>
+              <View style={[styles.card, { borderLeftColor: isCredit ? colors.success : colors.danger, ...(String(note._id) === focusedNoteId ? { borderWidth: 2, borderColor: colors.primary } : {}) }]}>
                 <View style={styles.cardHeader}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Text style={styles.cardTitle}>{note.noteNo}</Text>
@@ -762,11 +789,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
   summaryRow: { flexDirection: 'row', gap: 16, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
-  statCard: { flex: 1, backgroundColor: 'transparent', borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 0 },
+  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow, fontWeight: '700' },
   statValue: { ...Typography.h2, fontWeight: '800', marginTop: 2 },
 
-  card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 0 },
+  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   cardTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
   cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: 4 },
@@ -774,7 +801,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardAmount: { ...Typography.h2, fontWeight: '800', marginBottom: 4 },
   cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: 6 },
   cardActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.sm },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6, paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.sm },
   actionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
   badgeText: { ...Typography.eyebrow, fontWeight: '800' },

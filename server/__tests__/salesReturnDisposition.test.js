@@ -44,7 +44,9 @@ describe('Returned-stock QA disposition transaction', () => {
       _id: 'return-1', returnNo: 'SR-00001', status: 'posted', postedBy: '507f191e810c19729de860eb',
       warehouseId: 'warehouse-1',
       items: [{ productId: 'product-1', name: 'Herbal Tablets', qty: 2, batchNo: 'B-RETURN-01',
-        packing: 1, vendorId: 'vendor-1', vendorName: 'Supplier', qcDisposition: 'pending' }],
+        packing: 1, vendorId: 'vendor-1', vendorName: 'Supplier', qcDisposition: 'pending',
+        sourceInventoryEntryId: 'source-entry-1', sourceLotLineageVerified: true,
+        sourceMarketReleased: true, expiryDate: new Date('2027-12-31') }],
       save: jest.fn().mockResolvedValue(true)
     };
     SalesReturn.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(returned) });
@@ -73,6 +75,25 @@ describe('Returned-stock QA disposition transaction', () => {
       expect.objectContaining({ type: 'ADJUSTMENT', qtyBoxes: -2 }),
       expect.objectContaining({ type: 'ADJUSTMENT', qtyBoxes: 2 })
     ]), { session: { id: 'session-qc' } });
+  });
+
+  test('refuses saleable release when original stock-lot lineage is missing', async () => {
+    returned.items[0].sourceLotLineageVerified = false;
+    returned.items[0].sourceInventoryEntryId = null;
+    await expect(dispositionSalesReturnItem('return-1', 0, {
+      disposition: 'approved', actor, notes: 'Independent physical inspection completed'
+    })).rejects.toMatchObject({ code: 'RETURN_SOURCE_LINEAGE_UNVERIFIED' });
+    expect(InventoryEntry.findOne).not.toHaveBeenCalled();
+    expect(StockLedger.create).not.toHaveBeenCalled();
+  });
+
+  test('refuses saleable release when source-lot expiry is missing', async () => {
+    returned.items[0].expiryDate = null;
+    await expect(dispositionSalesReturnItem('return-1', 0, {
+      disposition: 'approved', actor, notes: 'Independent physical inspection completed'
+    })).rejects.toMatchObject({ code: 'RETURN_EXPIRY_NOT_ELIGIBLE' });
+    expect(InventoryEntry.findOne).not.toHaveBeenCalled();
+    expect(StockLedger.create).not.toHaveBeenCalled();
   });
 
   test('keeps rejected returned stock outside market-released inventory', async () => {

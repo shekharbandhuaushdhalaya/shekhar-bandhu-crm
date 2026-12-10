@@ -1,4 +1,4 @@
-import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceError, WorkspaceButton } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
@@ -23,7 +23,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { FormField } from '../../components/FormField';
 import { PageHeader } from '../../components/PageHeader';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 
 const GST_STATE_CODES: { [key: string]: string } = {
@@ -72,29 +72,83 @@ function CustomerDetailModal({
 }: { customer: Customer | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const router = useRouter();
   const { user } = useAuth();
   const perm = usePermission();
   const canAccessCash = user?.canAccessCash ?? false;
+  const canViewCustomerLedger = perm.can('payment:view');
+  const canViewCustomerReturns = perm.can('salesreturn:view');
 
   const [customerOrders, setCustomerOrders] = React.useState<any[]>([]);
-  const [loadingOrders, setLoadingOrders] = React.useState(false);
+  const [customerLedger, setCustomerLedger] = React.useState<any>(null);
+  const [customerReturns, setCustomerReturns] = React.useState<any[]>([]);
+  const [loadingCustomer360, setLoadingCustomer360] = React.useState(false);
+  const [customer360Error, setCustomer360Error] = React.useState('');
+  const [customer360RefreshKey, setCustomer360RefreshKey] = React.useState(0);
+  const customer360Request = React.useRef(0);
 
   React.useEffect(() => {
-    if (visible && customer) {
-      const fetchOrders = async () => {
-        setLoadingOrders(true);
-        try {
-          const result = await api.getOrders(1, 100, customer._id);
-          setCustomerOrders(Array.isArray(result) ? result : (result?.data || []));
-        } catch (err) {
-          console.error('Failed to load customer orders:', err);
-        } finally {
-          setLoadingOrders(false);
-        }
-      };
-      fetchOrders();
+    const requestId = ++customer360Request.current;
+    let active = true;
+    if (!visible || !customer) {
+      setCustomerOrders([]);
+      setCustomerLedger(null);
+      setCustomerReturns([]);
+      setCustomer360Error('');
+      setLoadingCustomer360(false);
+      return () => { active = false; };
     }
-  }, [visible, customer]);
+
+    const fetchCustomer360 = async () => {
+      setLoadingCustomer360(true);
+      setCustomer360Error('');
+      const jobs: Promise<any>[] = [
+        api.getOrders(1, 25, customer._id),
+        canViewCustomerLedger
+          ? api.requestJson(`/payments/ledger/Customer/${encodeURIComponent(customer._id)}?page=1&limit=25`)
+          : Promise.resolve(null),
+        canViewCustomerReturns
+          ? api.requestJson(`/sales-returns?customerId=${encodeURIComponent(customer._id)}&page=1&limit=25`)
+          : Promise.resolve(null),
+      ];
+      const results = await Promise.allSettled(jobs);
+      if (!active || requestId !== customer360Request.current) return;
+
+      const failures: string[] = [];
+      if (results[0].status === 'fulfilled') {
+        const result = results[0].value;
+        setCustomerOrders(Array.isArray(result) ? result : (result?.data || []));
+      } else {
+        failures.push('orders');
+      }
+      if (results[1].status === 'fulfilled') {
+        setCustomerLedger(results[1].value);
+      } else {
+        setCustomerLedger(null);
+        failures.push('financial ledger');
+      }
+      if (results[2].status === 'fulfilled') {
+        const result = results[2].value;
+        setCustomerReturns(Array.isArray(result) ? result : (result?.items || []));
+      } else {
+        setCustomerReturns([]);
+        failures.push('sales returns');
+      }
+      setCustomer360Error(failures.length ? `Some customer records could not be loaded: ${failures.join(', ')}. Refresh the customer record and try again.` : '');
+      setLoadingCustomer360(false);
+    };
+
+    void fetchCustomer360().catch(() => {
+      if (active && requestId === customer360Request.current) {
+        setCustomer360Error('Customer activity could not be loaded. Please retry.');
+        setLoadingCustomer360(false);
+      }
+    });
+    return () => {
+      active = false;
+      customer360Request.current += 1;
+    };
+  }, [visible, customer?._id, canViewCustomerLedger, canViewCustomerReturns, customer360RefreshKey]);
 
   const getOrderStatusColor = (status: string) => {
     switch (status) {
@@ -123,6 +177,19 @@ function CustomerDetailModal({
   const isCash = !customer.gstin || !customer.gstin.trim();
   const billing = customer.billingAddress || { street: '', city: '', pin: '', state: '' };
   const shipping = customer.shippingAddress || { street: '', city: '', pin: '', state: '' };
+  const customerTimeline = [
+    ...customerOrders.flatMap((row: any) => [
+      { id: `order-${row._id}`, date: row.createdAt, title: 'Sales order', reference: row.orderNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0), route: row._id ? `/sales-workspace?tab=orders&viewOrderId=${encodeURIComponent(row._id)}` : null },
+      ...(row.challans || []).map((challan: any) => ({ id: `challan-${challan._id}`, date: challan.date || challan.createdAt, title: 'Sale challan', reference: challan.challanNo || String(challan._id || '').slice(-8).toUpperCase(), detail: challan.inventoryPostingStatus || challan.status || 'Status unavailable', amount: Number(challan.totalAmount || 0), route: challan._id ? `/sales-workspace?tab=challans&viewChallanId=${encodeURIComponent(challan._id)}` : '/sales-workspace?tab=challans' })),
+      ...(row.invoices || []).map((invoice: any) => ({ id: `invoice-${invoice._id}`, date: invoice.date || invoice.createdAt, title: 'Sales invoice', reference: invoice.invoiceNo || String(invoice._id || '').slice(-8).toUpperCase(), detail: invoice.isFinalized ? (invoice.status || 'Finalized') : 'Draft', amount: Number(invoice.nettTotal || invoice.amount || 0), route: invoice.invoiceNo ? `/invoices/sale?search=${encodeURIComponent(invoice.invoiceNo)}` : '/invoices/sale' })),
+      ...(row.dispatches || []).map((dispatch: any) => ({ id: `dispatch-${dispatch._id}`, date: dispatch.deliveredAt || dispatch.createdAt, title: 'Dispatch', reference: dispatch.dispatchNo || String(dispatch._id || '').slice(-8).toUpperCase(), detail: dispatch.status || 'Status unavailable', amount: 0, route: dispatch._id ? `/inventorydispatch?search=${encodeURIComponent(dispatch.dispatchNo || '')}&viewDispatchId=${encodeURIComponent(dispatch._id)}` : '/inventorydispatch' })),
+    ]),
+    ...(customerLedger?.entries || []).map((row: any) => ({ id: `ledger-${row.id}`, date: row.date, title: row.documentType || 'Ledger entry', reference: row.documentNo || '', detail: row.debit > 0 ? 'Debit' : 'Credit', amount: Number(row.debit || row.credit || 0), route: row.sourceType === 'payment' ? `/payments?paymentId=${encodeURIComponent(row.id)}` : row.sourceType === 'credit-note' || row.sourceType === 'debit-note' ? `/credit-notes?noteId=${encodeURIComponent(row.id)}` : row.sourceType === 'invoice' && row.documentNo ? `/invoices/sale?search=${encodeURIComponent(row.documentNo)}` : '/payments' })),
+    ...customerReturns.map((row: any) => ({ id: `return-${row._id}`, date: row.createdAt, title: 'Sales return', reference: row.returnNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0), route: row._id ? `/sales-returns?returnId=${encodeURIComponent(row._id)}` : '/sales-returns' })),
+  ].filter((event: any) => event.date && Number.isFinite(new Date(event.date).getTime()))
+    .filter((event: any, index: number, events: any[]) => events.findIndex(candidate => candidate.id === event.id) === index)
+    .sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 20);
 
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
@@ -294,7 +361,7 @@ function CustomerDetailModal({
               <Text style={styles.infoSectionTitle}>Sales Order History</Text>
             </View>
 
-            {loadingOrders ? (
+            {loadingCustomer360 ? (
               <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
             ) : customerOrders.length === 0 ? (
               <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8, fontStyle: 'italic' }}>
@@ -338,6 +405,121 @@ function CustomerDetailModal({
               </View>
             )}
           </View>
+
+          {customer360Error ? (
+            <View style={{ marginTop: 12, gap: 8 }}>
+              <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger }}>{customer360Error}</Text>
+              <TouchableOpacity
+                onPress={() => setCustomer360RefreshKey(value => value + 1)}
+                accessibilityRole="button"
+                accessibilityLabel="Retry loading customer activity"
+                style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
+              >
+                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry customer activity</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
+          {canViewCustomerLedger ? (
+            <View style={{ marginTop: 20 }}>
+              <View style={styles.infoSectionHeader}>
+                <Text style={styles.infoSectionTitle}>Financial Position</Text>
+              </View>
+              {loadingCustomer360 ? (
+                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+              ) : customerLedger ? (
+                <View style={{ backgroundColor: colors.bg.secondary, borderRadius: 10, padding: 14, marginTop: 8, gap: 8 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Opening balance</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>₹{Number(customerLedger.openingBalance || 0).toLocaleString('en-IN')}</Text>
+                  </View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Finalized invoices (debit)</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>₹{Number(customerLedger.periodDebit || 0).toLocaleString('en-IN')}</Text>
+                  </View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Receipts / credits</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '700' }}>₹{Number(customerLedger.periodCredit || 0).toLocaleString('en-IN')}</Text>
+                  </View>
+                  <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' }}>Closing balance</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '800' }}>₹{Number(customerLedger.closingBalance || 0).toLocaleString('en-IN')}</Text>
+                  </View>
+                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>Read-only posted ledger. Cash entries follow the user's existing cash-access permission.</Text>
+                  {(customerLedger.entries || []).slice(-8).reverse().map((entry: any) => (
+                    <View key={entry.id} style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 7, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{entry.documentType} · {entry.documentNo || '—'}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{entry.date ? new Date(entry.date).toLocaleDateString() : 'Date unavailable'}</Text>
+                      </View>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>₹{Number(entry.debit || entry.credit || 0).toLocaleString('en-IN')}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8 }}>Financial ledger is unavailable or has no posted activity.</Text>
+              )}
+            </View>
+          ) : null}
+
+          <View style={{ marginTop: 20 }}>
+            <View style={styles.infoSectionHeader}>
+              <Text style={styles.infoSectionTitle}>Recent Activity Timeline</Text>
+            </View>
+            {loadingCustomer360 ? (
+              <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+            ) : customerTimeline.length === 0 ? (
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8 }}>No dated customer activity is available in the records you can access.</Text>
+            ) : (
+              <View style={{ marginTop: 8, gap: 10 }}>
+                {customerTimeline.map((event: any) => (
+                  <TouchableOpacity
+                    key={event.id}
+                    disabled={!event.route}
+                    onPress={() => event.route && router.push(event.route as any)}
+                    accessibilityRole={event.route ? 'button' : undefined}
+                    accessibilityLabel={event.route ? `Open ${event.title} workspace for ${event.reference}` : undefined}
+                    style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', opacity: event.route ? 1 : 0.82 }}
+                  >
+                    <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: colors.primary }} />
+                    <View style={{ flex: 1, paddingBottom: 9, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                        <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{event.title} · {event.reference}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{new Date(event.date).toLocaleDateString('en-IN')}</Text>
+                      </View>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>{event.detail}{event.amount > 0 ? ` · ₹${event.amount.toLocaleString('en-IN')}` : ''}</Text>
+                      {event.route ? <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 3 }}>Open source workspace →</Text> : null}
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {canViewCustomerReturns ? (
+            <View style={{ marginTop: 20 }}>
+              <View style={styles.infoSectionHeader}>
+                <Text style={styles.infoSectionTitle}>Sales Return History</Text>
+              </View>
+              {loadingCustomer360 ? (
+                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+              ) : customerReturns.length === 0 ? (
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8, fontStyle: 'italic' }}>No sales returns found for this customer.</Text>
+              ) : (
+                <View style={{ gap: 8, marginTop: 8 }}>
+                  {customerReturns.map((row: any) => (
+                    <View key={row._id} style={{ backgroundColor: colors.bg.secondary, borderRadius: 8, padding: 12, flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }}>{row.returnNo || `Return ${String(row._id || '').slice(-8).toUpperCase()}`}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{row.createdAt ? new Date(row.createdAt).toLocaleDateString() : 'Date unavailable'}</Text>
+                      </View>
+                      <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '800' }}>{String(row.status || 'unknown').toUpperCase()}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          ) : null}
 
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: 16 }}>
             <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
@@ -1575,6 +1757,7 @@ export default function CustomersScreen() {
   const [refreshing, setRefreshing] = useState(false);
   // Initial-load flag so DataTable shows its skeleton instead of an empty table.
   const [listLoading, setListLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [loadingMore, setLoadingMore] = useState(false);
   const [selectedCust, setSelectedCust] = useState<Customer | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
@@ -1597,6 +1780,7 @@ export default function CustomersScreen() {
   const load = useCallback(async () => {
     if (page === 1) setListLoading(true);
     else setLoadingMore(true);
+    setLoadError('');
     try {
       const res = await api.getCustomers(debouncedSearch, customerSegmentFilter === 'doctor' ? 'all' : customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter);
       if (res && res.data) {
@@ -1611,7 +1795,7 @@ export default function CustomersScreen() {
         setTotalPages(1);
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to load customers. Please retry.');
+      setLoadError(err?.message || 'Failed to load customers. Please retry.');
     } finally {
       setListLoading(false);
       setLoadingMore(false);
@@ -1829,25 +2013,37 @@ export default function CustomersScreen() {
         </View>
 
         <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
-          <DataTable
-            data={customers}
-            columns={columns}
-            keyExtractor={item => item._id}
-            isLoading={listLoading}
-            isRefreshing={refreshing}
-            onRefresh={onRefresh}
-            onLoadMore={page < totalPages ? () => {
-              if (!loadingMore) setPage(p => p + 1);
-            } : undefined}
-            hasMore={page < totalPages}
-            isLoadingMore={loadingMore}
-            onRowPress={(c) => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}
-            ListEmptyComponent={
-              <EmptyState title={<>
-                No {customerSegmentFilter === 'b2c' ? 'B2C' : customerSegmentFilter === 'doctor' ? 'Doctor / HCP' : 'B2B'} records registered
-              </>} />
-            }
-          />
+          {loadError && customers.length === 0 && !listLoading ? (
+            <WorkspaceError message={loadError} onRetry={load} />
+          ) : (
+            <>
+              {loadError && customers.length > 0 ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs }}>
+                  <Text style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }} numberOfLines={2}>{loadError}</Text>
+                  <WorkspaceButton label="Retry" variant="secondary" onPress={load} />
+                </View>
+              ) : null}
+              <DataTable
+                data={customers}
+                columns={columns}
+                keyExtractor={item => item._id}
+                isLoading={listLoading}
+                isRefreshing={refreshing}
+                onRefresh={onRefresh}
+                onLoadMore={page < totalPages ? () => {
+                  if (!loadingMore) setPage(p => p + 1);
+                } : undefined}
+                hasMore={page < totalPages}
+                isLoadingMore={loadingMore}
+                onRowPress={(c) => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}
+                ListEmptyComponent={
+                  <EmptyState title={<>
+                    {search.trim() ? 'No matching customers found' : `No ${customerSegmentFilter === 'b2c' ? 'B2C' : customerSegmentFilter === 'doctor' ? 'Doctor / HCP' : 'B2B'} records registered`}
+                  </>} message={search.trim() ? 'Try another search or clear the current query.' : undefined} actionLabel={search.trim() ? 'Clear Search' : undefined} onAction={search.trim() ? () => setSearch('') : undefined} />
+                }
+              />
+            </>
+          )}
         </View>
       </View>
 

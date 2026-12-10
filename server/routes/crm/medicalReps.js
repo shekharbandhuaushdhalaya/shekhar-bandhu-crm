@@ -523,16 +523,14 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
       requestedQty = data.sampleDetails.reduce((sum, sample) => sum + (Number(sample.qty) || 0), 0);
       if (requestedQty > 0) {
         if (!doctorObj?._id) return res.status(400).json({ error: 'A valid doctor record is required for sample quota enforcement' });
-        monthlyQuota = doctorObj.monthlySampleQuota;
-        if (monthlyQuota === null || monthlyQuota === undefined || !Number.isFinite(Number(monthlyQuota))) {
-          const category = String(doctorObj.category || '').toUpperCase();
-          if (category === 'A') monthlyQuota = 10;
-          else if (category === 'B') monthlyQuota = 5;
-          else if (category === 'C') monthlyQuota = 2;
-          else monthlyQuota = 5;
-        } else {
-          monthlyQuota = Number(monthlyQuota);
+        if (doctorObj.monthlySampleQuota === null || doctorObj.monthlySampleQuota === undefined ||
+            !Number.isInteger(Number(doctorObj.monthlySampleQuota)) || Number(doctorObj.monthlySampleQuota) < 0) {
+          return res.status(409).json({
+            error: 'An administrator must configure an approved whole-unit monthly sample quota for this doctor before sample handover.',
+            code: 'SAMPLE_QUOTA_POLICY_REQUIRED'
+          });
         }
+        monthlyQuota = Number(doctorObj.monthlySampleQuota);
       }
     }
 
@@ -594,8 +592,8 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
     try {
       const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
       const visitDate = new Date(data.date || Date.now());
-      const startOfDay = new Date(visitDate); startOfDay.setHours(0,0,0,0);
-      const endOfDay = new Date(visitDate); endOfDay.setHours(23,59,59,999);
+      const startOfDay = new Date(Date.UTC(visitDate.getUTCFullYear(), visitDate.getUTCMonth(), visitDate.getUTCDate()));
+      const endOfDay = new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000 - 1);
 
       const pjp = await PermanentJourneyPlan.findOne({
         mrId: req.params.mrId,
@@ -1401,13 +1399,13 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
         error.code = 'SAMPLE_DOCTOR_NOT_FOUND';
         throw error;
       }
-      let monthlyQuota = doctor.monthlySampleQuota;
-      if (monthlyQuota === null || monthlyQuota === undefined || !Number.isFinite(Number(monthlyQuota))) {
-        const category = String(doctor.category || '').toUpperCase();
-        monthlyQuota = category === 'A' ? 10 : category === 'B' ? 5 : category === 'C' ? 2 : 5;
-      } else {
-        monthlyQuota = Number(monthlyQuota);
+      if (doctor.monthlySampleQuota === null || doctor.monthlySampleQuota === undefined ||
+          !Number.isInteger(Number(doctor.monthlySampleQuota)) || Number(doctor.monthlySampleQuota) < 0) {
+        const error = new Error('An administrator must configure an approved whole-unit monthly sample quota for this doctor before sample handover.');
+        error.code = 'SAMPLE_QUOTA_POLICY_REQUIRED';
+        throw error;
       }
+      const monthlyQuota = Number(doctor.monthlySampleQuota);
       await reserveDoctorMonthlySampleQuota({
         doctorId,
         doctorName: doctor.name,
@@ -1445,7 +1443,10 @@ router.post(['/sample-stock/issue-to-doctor', '/issue-to-doctor'], authorize('mr
     });
     if (req.io) req.io.emit('medrep_updated', { type: 'sample_given_to_doctor', mrId, doctorId, productId });
     res.status(201).json(issuance);
-  } catch (err) { res.status(400).json({ error: err.message, code: err.code || 'SAMPLE_CONSUME_FAILED' }); }
+  } catch (err) {
+    const status = err.code === 'SAMPLE_QUOTA_POLICY_REQUIRED' ? 409 : 400;
+    res.status(status).json({ error: err.message, code: err.code || 'SAMPLE_CONSUME_FAILED' });
+  }
 });
 
 // ─── DCR & Performance Leaderboard ───
@@ -1940,8 +1941,9 @@ router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idem
     }
 
     const d = new Date(plannedDate);
-    const startOfDay = new Date(d); startOfDay.setHours(0,0,0,0);
-    const endOfDay = new Date(d); endOfDay.setHours(23,59,59,999);
+    if (Number.isNaN(d.getTime())) return res.status(400).json({ error: 'plannedDate must be a valid date' });
+    const startOfDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const endOfDay = new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000 - 1);
 
     let pjp = await PermanentJourneyPlan.findOne({ mrId, plannedDate: { $gte: startOfDay, $lte: endOfDay } });
     if (pjp) {
@@ -1973,8 +1975,9 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (
     const filter = { mrId };
     if (date) {
       const d = new Date(date);
-      const startOfDay = new Date(d); startOfDay.setHours(0,0,0,0);
-      const endOfDay = new Date(d); endOfDay.setHours(23,59,59,999);
+      if (Number.isNaN(d.getTime())) return res.status(400).json({ error: 'date must be a valid date' });
+      const startOfDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+      const endOfDay = new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000 - 1);
       filter.plannedDate = { $gte: startOfDay, $lte: endOfDay };
     }
 

@@ -475,13 +475,13 @@ function InfoRow({ label, value, isBold }: { label: string; value: string; isBol
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  tabBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.sm },
+  tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.md },
   tabBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   label: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' },
   value: { ...Typography.h2, fontWeight: '800', color: colors.text.primary, marginTop: 4 },
   sectionTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary, marginBottom: 12 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 0 },
+  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow, fontWeight: '700' },
   statValue: { ...Typography.h2, fontWeight: '800', marginTop: 4 },
   table: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },

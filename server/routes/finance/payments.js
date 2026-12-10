@@ -244,7 +244,14 @@ router.post('/', authorize('payment:create'), validate(schemas.paymentSchema), i
     const actorName = req.user?.name || req.user?.email;
     if (!actorId || !actorName) return res.status(403).json({ error: 'Authenticated payment creator identity is required' });
     const { payment } = await createPaymentAndAllocate({
-      paymentData: { ...req.body, createdByUserId: actorId, createdByName: actorName },
+      paymentData: {
+        ...req.body,
+        createdByUserId: actorId,
+        createdByName: actorName,
+        approvedByUserId: actorId,
+        approvedByName: actorName,
+        approvedAt: new Date(),
+      },
       allocations
     });
     if (req.io) {
@@ -376,6 +383,22 @@ router.post('/allocate', authorize('payment:create'), validate(schemas.paymentAl
   } catch (err) {
     const status = ['PAYMENT_NOT_FOUND','INVOICE_NOT_FOUND'].includes(err.code) ? 404 : 400;
     res.status(status).json({ error: err.message, code: err.code || 'PAYMENT_ALLOCATION_FAILED' });
+  }
+});
+// GET /api/payments/:id — exact, read-only payment drilldown for source-ledger navigation.
+router.get('/:id', authorize('payment:view'), async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ error: 'A valid payment ID is required', code: 'INVALID_PAYMENT_ID' });
+    }
+    const payment = await Payment.findById(req.params.id).lean();
+    if (!payment) return res.status(404).json({ error: 'Payment not found', code: 'PAYMENT_NOT_FOUND' });
+    if (payment.mode === 'cash' && (!req.user || !req.user.canAccessCash)) {
+      return res.status(404).json({ error: 'Payment not found', code: 'PAYMENT_NOT_FOUND' });
+    }
+    return res.json(payment);
+  } catch (error) {
+    return res.status(500).json({ error: 'Unable to load payment details' });
   }
 });
 

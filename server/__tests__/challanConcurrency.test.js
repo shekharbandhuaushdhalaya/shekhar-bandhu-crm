@@ -49,6 +49,10 @@ describe('Challan concurrent posting', () => {
         qtyBoxes: 10,
         packing: 1,
         batchNo: 'B-001',
+        mfgDate: new Date('2026-01-01'),
+        expiryDate: new Date('2027-12-31'),
+        purchaseRate: 25,
+        purchaseRateBasis: 'per_box',
         qcStatus: 'approved'
       });
       const customer = await Customer.create({ name: 'Concurrency Customer' });
@@ -90,6 +94,11 @@ describe('Challan concurrent posting', () => {
       expect(inventory.qtyBoxes).toBe(6);
       expect(refreshedProduct.stockLevel).toBe(6);
       expect(refreshedChallan.inventoryPostingStatus).toBe('posted');
+      expect(String(refreshedChallan.items[0].inventoryEntryId)).toBe(String(inventory._id));
+      expect(refreshedChallan.items[0].mfgDate).toEqual(new Date('2026-01-01'));
+      expect(refreshedChallan.items[0].expiryDate).toEqual(new Date('2027-12-31'));
+      expect(refreshedChallan.items[0].purchaseRate).toBe(25);
+      expect(refreshedChallan.items[0].purchaseRateBasis).toBe('per_box');
       expect(ledgers).toHaveLength(1);
       expect(ledgers[0].qtyBoxes).toBe(-4);
     });

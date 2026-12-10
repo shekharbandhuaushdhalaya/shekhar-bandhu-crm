@@ -9,8 +9,8 @@ import { getMonthlySalesByFinancialYear } from '../../utils/dashboardFinancials'
 import type { Invoice } from '../../utils/api';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
-  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0, marginBottom: Spacing.lg },
-  chartTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: Spacing.lg },
+  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
+  chartTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: Spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
   legendText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },

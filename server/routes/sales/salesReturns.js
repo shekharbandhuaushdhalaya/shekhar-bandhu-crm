@@ -10,6 +10,10 @@ const { logAction } = require('../../utils/auditLogger');
 
 const router = express.Router();
 
+function escapeRegex(value) {
+  return value.split('').map(character => '.^$*+?()[]{}|\\'.includes(character) ? '\\' + character : character).join('');
+}
+
 function actorFrom(req) {
   return { id: req.user?.id || req.user?._id || null, name: req.user?.name || req.user?.email || '' };
 }
@@ -18,7 +22,7 @@ function statusFor(error) {
   if (['RETURN_NOT_FOUND', 'PRODUCT_NOT_FOUND', 'WAREHOUSE_NOT_FOUND', 'CUSTOMER_NOT_FOUND'].includes(error.code)) return 404;
   if (['RETURN_NOT_POSTABLE','RETURN_NOT_REVERSIBLE','RETURN_NOT_POSTED','RETURN_QC_MAKER_CHECKER_REQUIRED',
     'RETURN_QC_ALREADY_DISPOSITIONED','RETURN_QC_HOLD_STOCK_MISSING','RETURN_REVERSAL_MAKER_CHECKER_REQUIRED',
-    'ORIGINAL_CHALLAN_REQUIRED','FINALIZED_INVOICE_REQUIRED','REFUND_WORKFLOW_REQUIRED'].includes(error.code) ||
+    'ORIGINAL_CHALLAN_REQUIRED','FINALIZED_INVOICE_REQUIRED','REFUND_WORKFLOW_REQUIRED','REPLACEMENT_WORKFLOW_REQUIRED'].includes(error.code) ||
     String(error.code || '').includes('EXCEEDS') || String(error.code || '').includes('CONFLICT')) return 409;
   return 400;
 }
@@ -27,6 +31,12 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
   try {
     const filter = {};
     const allowedStatuses = ['draft', 'posted', 'reversed', 'cancelled'];
+    if (req.query.search !== undefined) {
+      if (typeof req.query.search !== 'string' || !req.query.search.trim() || req.query.search.trim().length > 80) {
+        return res.status(400).json({ error: 'Sales return search must be 1–80 characters' });
+      }
+      filter.returnNo = { $regex: escapeRegex(req.query.search.trim()), $options: 'i' };
+    }
     const status = typeof req.query.status === 'string' ? req.query.status : '';
     if (status && status !== 'all') {
       if (!allowedStatuses.includes(status)) {
@@ -37,13 +47,14 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
 
     // Convert user-supplied identifiers to validated ObjectIds before they enter
     // the MongoDB filter. This prevents query operators or objects being supplied.
-    for (const field of ['challanId', 'customerId']) {
-      const value = req.query[field];
+    const identifierFilters = { challanId: 'challanId', customerId: 'customerId', returnId: '_id' };
+    for (const [queryField, modelField] of Object.entries(identifierFilters)) {
+      const value = req.query[queryField];
       if (value !== undefined && value !== '') {
         if (typeof value !== 'string' || !/^[a-fA-F0-9]{24}$/.test(value) || !mongoose.Types.ObjectId.isValid(value)) {
-          return res.status(400).json({ error: `Invalid ${field} filter` });
+          return res.status(400).json({ error: `Invalid ${queryField} filter` });
         }
-        filter[field] = new mongoose.Types.ObjectId(value);
+        filter[modelField] = new mongoose.Types.ObjectId(value);
       }
     }
     // Callers that do not ask for a page keep getting the plain array (backwards compatible).

@@ -153,12 +153,19 @@ app.use((req, res, next) => {
       io.to(`firm:${String(firmId)}`).emit(event, payload);
       return true;
     },
+    toUser(userId, event, payload) {
+      if (!userId) return false;
+      io.to(`user:${String(userId)}`).emit(event, payload);
+      return true;
+    },
   };
   next();
 });
 
 io.on('connection', (socket) => {
   socket.join(`firm:${socket.firmId}`);
+  // User rooms allow private notifications without exposing recipient content to the whole firm.
+  socket.join(`user:${String(socket.user.id)}`);
   if (config.isDevelopment) {
     console.log('⚡ Authenticated client connected via WebSocket:', socket.id, `(Firm: ${socket.firmId})`);
     socket.on('disconnect', () => console.log('🔌 Client disconnected:', socket.id));
@@ -247,6 +254,8 @@ const authLimiter = rateLimit({
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/auth/mfa', authLimiter, mfaRoutes);
 app.use('/api/system', systemRoutes);
+const workspaceSummaryRoutes = require('./routes/system/workspaceSummary');
+app.use('/api/workspace', authenticateJWT, workspaceSummaryRoutes);
 app.use('/api/system/idempotency-reconciliation', authenticateJWT, idempotencyReconciliationRoutes);
 
 app.use('/api/contacts', authenticateJWT, contactRoutes);

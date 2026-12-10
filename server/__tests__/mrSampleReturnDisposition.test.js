@@ -1,10 +1,20 @@
 jest.mock('../models/MrSampleReturn', () => ({ findById: jest.fn(), findOneAndUpdate: jest.fn() }));
 jest.mock('../models/User', () => ({ findById: jest.fn() }));
 jest.mock('../models/UserFirm', () => ({ findOne: jest.fn() }));
+jest.mock('../models/InventoryEntry', () => ({ findById: jest.fn() }));
+jest.mock('../models/Product', () => ({ findById: jest.fn() }));
+jest.mock('../models/Recall', () => ({ findOne: jest.fn() }));
+jest.mock('../models/StockLedger', () => ({ create: jest.fn() }));
+jest.mock('../models/BatchProduction', () => ({ findById: jest.fn() }));
 
 const MrSampleReturn = require('../models/MrSampleReturn');
 const User = require('../models/User');
 const UserFirm = require('../models/UserFirm');
+const InventoryEntry = require('../models/InventoryEntry');
+const Product = require('../models/Product');
+const Recall = require('../models/Recall');
+const StockLedger = require('../models/StockLedger');
+const BatchProduction = require('../models/BatchProduction');
 const { disposeMrSampleReturn } = require('../services/mrSampleInventoryService');
 
 const RETURN_ID = '507f1f77bcf86cd799439011';
@@ -98,6 +108,65 @@ describe('MR sample return quality disposition', () => {
       }) } },
       { new: true, session, runValidators: true }
     );
+  });
+
+  test('returns sealed samples to the exact original released lot after independent QC', async () => {
+    const expiryDate = new Date('2027-12-31T00:00:00.000Z');
+    const sourceEntry = {
+      _id: '507f1f77bcf86cd799439021',
+      productId: '507f1f77bcf86cd799439020',
+      warehouseId: '507f1f77bcf86cd799439022',
+      warehouseName: 'Main Warehouse',
+      batchNo: 'BATCH-RETURN-1',
+      packing: 10,
+      expiryDate,
+      qcStatus: 'approved',
+      marketReleased: true,
+      qtyBoxes: 4,
+      save: jest.fn().mockResolvedValue(true)
+    };
+    const product = { _id: '507f1f77bcf86cd799439020', stockLevel: 8, save: jest.fn().mockResolvedValue(true) };
+    existing.items = [{
+      productId: product._id, qty: 2, condition: 'sealed',
+      sourceAllocations: [{
+        sourceInventoryEntryId: sourceEntry._id, warehouseId: sourceEntry.warehouseId,
+        batchNo: sourceEntry.batchNo, qty: 2, packing: 10, expiryDate,
+        marketReleased: true, unitCostPerBox: 25, costStatus: 'verified'
+      }]
+    }];
+    InventoryEntry.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(sourceEntry) });
+    Product.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(product) });
+    Recall.findOne.mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    MrSampleReturn.findOneAndUpdate.mockResolvedValue({
+      ...existing, status: 'disposed',
+      disposition: { outcome: 'returned_to_warehouse', method: 'independent_qc_reinspection' }
+    });
+
+    const result = await disposeMrSampleReturn({
+      ...validInput, outcome: 'returned_to_warehouse', method: 'independent_qc_reinspection',
+      reason: 'Seal and packaging independently inspected and accepted.'
+    });
+
+    expect(result.disposition.outcome).toBe('returned_to_warehouse');
+    expect(sourceEntry.qtyBoxes).toBe(6);
+    expect(sourceEntry.save).toHaveBeenCalledWith({ session });
+    expect(product.stockLevel).toBe(10);
+    expect(product.save).toHaveBeenCalledWith({ session });
+    expect(StockLedger.create).toHaveBeenCalledWith([expect.objectContaining({
+      type: 'IN', qtyBoxes: 2, balanceBoxes: 6, reference: existing.returnNo,
+      warehouseId: sourceEntry.warehouseId, batchNo: sourceEntry.batchNo,
+      costStatus: 'verified', unitCostPerBox: 25
+    })], { session });
+    existing.items = undefined;
+  });
+
+  test('blocks warehouse re-entry when original source-lot lineage is absent', async () => {
+    existing.items = [{ productId: '507f1f77bcf86cd799439020', qty: 1, condition: 'sealed', sourceAllocations: [] }];
+    await expect(disposeMrSampleReturn({ ...validInput, outcome: 'returned_to_warehouse', method: 'independent_qc_reinspection' }))
+      .rejects.toMatchObject({ code: 'SAMPLE_RETURN_SOURCE_LINEAGE_REQUIRED' });
+    expect(InventoryEntry.findById).not.toHaveBeenCalled();
+    expect(StockLedger.create).not.toHaveBeenCalled();
+    existing.items = undefined;
   });
 
   test('does not permit a second disposition after the record leaves quarantine', async () => {

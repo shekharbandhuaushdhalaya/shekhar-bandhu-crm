@@ -39,6 +39,9 @@ const mrSampleIssuanceSchema = new mongoose.Schema({
   // Preserve the exact source-batch split when a handover consumes more than one lot.
   batchAllocations: [{
     batchNo: { type: String, default: '' },
+    sourceInventoryEntryId: { type: mongoose.Schema.Types.ObjectId, ref: 'InventoryEntry', default: null },
+    warehouseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Warehouse', default: null },
+    expiryDate: { type: Date, default: null },
     qty: { type: Number, required: true, min: 1 },
     unitCostPerBox: { type: Number, default: 0, min: 0 },
     costStatus: { type: String, enum: ['verified', 'missing'], default: 'missing' }

@@ -39,6 +39,8 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const [sections, setSections] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState('');
+  const MAX_SEARCH_LENGTH = 100;
+  const MAX_RESULTS_PER_CATEGORY = 20;
   const requestSequence = useRef(0);
   const canViewCustomers = perm.can('customer:view');
   const canViewProducts = perm.can('product:view');
@@ -47,6 +49,11 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const canViewPayments = perm.can('payment:view');
   const canViewVendors = perm.can('vendor:view');
   const canViewMedicalReps = perm.can('mr:view');
+  const canViewManufacturing = perm.can('manufacturing:view');
+  const canViewProcurement = perm.can('vendor:view');
+  const canViewDispatches = perm.can('dispatch:view');
+  const canViewSalesReturns = perm.can('salesreturn:view');
+  const canViewAudit = perm.can('audit:view');
 
   useEffect(() => {
     if (visible) {
@@ -87,19 +94,27 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       });
 
       try {
-        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs] = await Promise.all([
-          canViewCustomers ? safe(api.getCustomers(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewProducts ? safe(api.getProducts(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewSalesInvoices ? safe(api.getSaleInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewPurchaseInvoices ? safe(api.getPurchaseInvoices(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewPayments ? safe(api.getPayments(undefined, undefined, undefined, undefined, debouncedQuery), []) : Promise.resolve([]),
-          canViewVendors ? safe(api.getVendors(debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
-          canViewMedicalReps ? safe(api.getMRs(debouncedQuery), []) : Promise.resolve([])
+        const [customers, products, salesInvoices, purchaseInvoices, payments, vendors, mrs, batches, grns, dispatches, salesReturns, auditLogs, purchaseOrders] = await Promise.all([
+          canViewCustomers ? safe(api.getCustomers(debouncedQuery, 'all', 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewProducts ? safe(api.getProducts(debouncedQuery, 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewSalesInvoices ? safe(api.getSaleInvoices(debouncedQuery, 'all', 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewPurchaseInvoices ? safe(api.getPurchaseInvoices(debouncedQuery, 'all', 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewPayments ? safe(api.getPayments(undefined, undefined, undefined, undefined, debouncedQuery, 1, MAX_RESULTS_PER_CATEGORY), []) : Promise.resolve([]),
+          canViewVendors ? safe(api.getVendors(debouncedQuery, 1, MAX_RESULTS_PER_CATEGORY), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewMedicalReps ? safe(api.getMRs(debouncedQuery, undefined, 1, MAX_RESULTS_PER_CATEGORY), []) : Promise.resolve([]),
+          canViewManufacturing ? safe(api.getBatchProductions(1, 20, debouncedQuery), { data: [] }) : Promise.resolve({ data: [] }),
+          canViewProcurement ? safe(api.getGoodsReceivedNotes({ search: debouncedQuery, status: 'all', page: 1, limit: 20 }), { items: [] }) : Promise.resolve({ items: [] }),
+          canViewDispatches ? safe(api.getDispatches('all', debouncedQuery, 1, 20), { items: [] }) : Promise.resolve({ items: [] }),
+          canViewSalesReturns ? safe(api.getSalesReturns('all', 1, 20, debouncedQuery), { items: [] }) : Promise.resolve({ items: [] }),
+          canViewAudit ? safe(api.getAuditLogs(debouncedQuery, 1, 10), { logs: [] }) : Promise.resolve({ logs: [] }),
+          canViewProcurement ? safe(api.getPurchaseOrders(debouncedQuery, 20), []) : Promise.resolve([])
         ]);
 
         if (!active || requestId !== requestSequence.current) return;
 
-        const extract = (res: any) => (Array.isArray(res) ? res : res?.data || []);
+        // Keep the rendered result set bounded even when a legacy endpoint returns
+        // more rows than the newer paginated search endpoints.
+        const extract = (res: any) => (Array.isArray(res) ? res : res?.data || res?.items || res?.logs || []).slice(0, MAX_RESULTS_PER_CATEGORY);
         const routes = APP_ROUTES.filter(r =>
           r.title.toLowerCase().includes(debouncedQuery.toLowerCase()) &&
           (!r.permission || perm.can(r.permission))
@@ -129,6 +144,24 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
         const mrList = extract(mrs).map((mr: any) => ({ ...mr, _type: 'mr' }));
         if (mrList.length > 0) newSections.push({ title: 'MEDICAL REPRESENTATIVES', data: mrList });
 
+        const batchList = extract(batches).map((batch: any) => ({ ...batch, _type: 'batch' }));
+        if (batchList.length > 0) newSections.push({ title: 'MANUFACTURING BATCHES', data: batchList });
+
+        const grnList = extract(grns).map((grn: any) => ({ ...grn, _type: 'grn' }));
+        if (grnList.length > 0) newSections.push({ title: 'GOODS RECEIVED NOTES', data: grnList });
+
+        const dispatchList = extract(dispatches).map((dispatch: any) => ({ ...dispatch, _type: 'dispatch' }));
+        if (dispatchList.length > 0) newSections.push({ title: 'DISPATCHES', data: dispatchList });
+
+        const salesReturnList = extract(salesReturns).map((salesReturn: any) => ({ ...salesReturn, _type: 'salesReturn' }));
+        if (salesReturnList.length > 0) newSections.push({ title: 'SALES RETURNS', data: salesReturnList });
+
+        const auditList = extract(auditLogs).map((log: any) => ({ ...log, _type: 'audit' }));
+        if (auditList.length > 0) newSections.push({ title: 'AUDIT RECORDS', data: auditList });
+
+        const purchaseOrderList = extract(purchaseOrders).map((purchaseOrder: any) => ({ ...purchaseOrder, _type: 'purchaseOrder' }));
+        if (purchaseOrderList.length > 0) newSections.push({ title: 'PURCHASE ORDERS', data: purchaseOrderList });
+
         setSections(newSections);
         if (failedRequests > 0) {
           setSearchError('Some search categories could not be loaded. Showing the results that are available.');
@@ -149,7 +182,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       active = false;
       if (requestSequence.current === requestId) requestSequence.current += 1;
     };
-  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, perm.permissions]);
+  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, canViewManufacturing, canViewProcurement, canViewDispatches, canViewSalesReturns, canViewAudit, perm.permissions]);
 
   const handleSelect = (item: any) => {
     onClose();
@@ -161,6 +194,12 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
     else if (item._type === 'purchase_invoice') router.push({ pathname: '/invoices/purchase', params: { search: item.invoiceNumber || item.invoiceNo } });
     else if (item._type === 'payment') router.push({ pathname: '/payments', params: { search: item.receiptNo || item.receiptNumber } });
     else if (item._type === 'mr') router.push({ pathname: '/medicalreps', params: { search: item.name } });
+    else if (item._type === 'batch') router.push({ pathname: '/manufacturing', params: { tab: 'batches', search: item.batchNo } });
+    else if (item._type === 'grn') router.push({ pathname: '/grn', params: { search: item.grnNo, status: 'all' } });
+    else if (item._type === 'dispatch') router.push({ pathname: '/inventorydispatch', params: { search: item.dispatchNo, allDates: '1' } });
+    else if (item._type === 'salesReturn') router.push({ pathname: '/sales-returns', params: { returnId: item._id } });
+    else if (item._type === 'audit') router.push({ pathname: '/audit', params: { search: item.description || item.action } });
+    else if (item._type === 'purchaseOrder') router.push({ pathname: '/purchase-orders', params: { search: item.poNo, poId: item._id } });
   };
 
   return (
@@ -175,11 +214,15 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
             <Ionicons name="search" size={20} color={colors.text.muted} />
             <TextInput
               style={{ flex: 1, marginLeft: 10, ...Typography.body, color: colors.text.primary, height: 40, borderWidth: 0, backgroundColor: 'transparent' }}
-              placeholder="Search customers, products..."
+              placeholder="Search customers, products, invoices, batches, GRNs, dispatches, returns, purchase orders, audit..."
               accessibilityLabel="Search workspace"
               placeholderTextColor={colors.text.muted}
               value={query}
-              onChangeText={setQuery}
+              onChangeText={(value: string) => {
+                if (value.length <= MAX_SEARCH_LENGTH) setQuery(value);
+                else setSearchError(`Search is limited to ${MAX_SEARCH_LENGTH} characters.`);
+              }}
+              maxLength={MAX_SEARCH_LENGTH}
               autoFocus
             />
             {query.length > 0 && (
@@ -212,7 +255,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 query.trim() ? (
                   <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
                     <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600' }}>No results found for "{query}"</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer name, product, invoice number, payment, or page name.</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, purchase order, audit event, or page name.</Text>
                   </View>
                 ) : null
               }
@@ -224,7 +267,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
               renderItem={({ item }) => {
                 let icon = 'cube';
                 let label = 'Result';
-                let title = item.name || item.companyName || item.invoiceNumber || item.invoiceNo || item.receiptNo;
+                let title = item.name || item.companyName || item.invoiceNumber || item.invoiceNo || item.receiptNo || item.action || item.poNo;
                 
                 if (item._type === 'route') { icon = item.icon; label = 'Navigation'; title = item.name; }
                 else if (item._type === 'customer') { icon = 'people'; label = 'Customer'; }
@@ -234,6 +277,12 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 else if (item._type === 'purchase_invoice') { icon = 'document-text'; label = 'Purchase Invoice'; }
                 else if (item._type === 'payment') { icon = 'cash'; label = 'Payment'; }
                 else if (item._type === 'mr') { icon = 'people-circle'; label = 'Medical Rep'; }
+                else if (item._type === 'batch') { icon = 'hammer'; label = 'Manufacturing Batch'; title = item.batchNo; }
+                else if (item._type === 'grn') { icon = 'receipt'; label = 'Goods Received Note'; title = item.grnNo; }
+                else if (item._type === 'dispatch') { icon = 'cube'; label = 'Dispatch'; title = item.dispatchNo; }
+                else if (item._type === 'salesReturn') { icon = 'return-up-back'; label = 'Sales Return'; title = item.returnNo; }
+                else if (item._type === 'audit') { icon = 'shield-checkmark'; label = 'Audit Record'; title = item.action; }
+                else if (item._type === 'purchaseOrder') { icon = 'cart'; label = 'Purchase Order'; title = item.poNo; }
                 
                 return (
                   <TouchableOpacity

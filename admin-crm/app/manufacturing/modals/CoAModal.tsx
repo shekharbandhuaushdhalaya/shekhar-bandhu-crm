@@ -148,7 +148,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                 AYUSH & Pharmacopoeial (API) Quality Control Laboratory Certificate
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog">
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close dialog" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="close" size={20} color={colors.text.primary} />
             </TouchableOpacity>
           </View>

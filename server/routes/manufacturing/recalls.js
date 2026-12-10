@@ -174,6 +174,23 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
         initiatedBy: actorName,
         initiatedByUserId: actorId
       }], { session });
+      // Persist the hold on the batch itself in the same transaction as recall
+      // creation and inventory containment. Market release writes this same batch
+      // document, so a concurrent recall/release cannot silently win by snapshot race.
+      const batchHold = await BatchProduction.updateOne(
+        { _id: productionBatch._id, 'recallHold.active': { $ne: true } },
+        { $set: {
+          'recallHold.active': true,
+          'recallHold.recallId': createdRecall._id,
+          'recallHold.initiatedAt': createdRecall.createdAt || new Date(),
+          'recallHold.initiatedBy': actorId,
+          'recallHold.reason': String(reason).trim()
+        } },
+        { session }
+      );
+      if (Number(batchHold.modifiedCount ?? batchHold.nModified ?? 0) !== 1) {
+        throw Object.assign(new Error('Batch already has a recall hold; review the existing recall record'), { code: 'BATCH_RECALL_ALREADY_HELD' });
+      }
       const relatedComplaints = await Complaint.find({ batchNo: normalizedBatchNo })
         .select('_id capaId').session(session).lean();
       if (relatedComplaints.length) {

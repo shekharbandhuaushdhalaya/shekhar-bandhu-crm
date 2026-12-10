@@ -124,7 +124,7 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
     </>
   );
   return onPress ? (
-    <TouchableOpacity style={styles.metric} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}>
+    <TouchableOpacity style={styles.metric} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ busy: loading }}>
       {content}
     </TouchableOpacity>
   ) : (
@@ -159,9 +159,7 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
       <Text style={styles.emptyTitle}>{title}</Text>
       {message ? <Text style={styles.emptyMessage}>{message}</Text> : null}
       {actionLabel && onAction ? (
-        <TouchableOpacity style={{ marginTop: 16, minHeight: 44, justifyContent: 'center', backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 }} onPress={onAction} accessibilityRole="button" accessibilityLabel={actionLabel}>
-          <Text style={{ ...Typography.bodySm, color: '#FFFFFF', fontWeight: '600' }}>{actionLabel}</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label={actionLabel} onPress={onAction} style={{ marginTop: Spacing.md, minHeight: 44 }} />
       ) : null}
     </View>
   );
@@ -258,13 +256,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBadgeActive: { backgroundColor: colors.primaryLight },
   tabBadgeText: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   tabBadgeTextActive: { color: colors.primary },
-  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: 14, paddingHorizontal: 14 },
+  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 0, paddingVertical: 12, paddingHorizontal: 14 },
   metricTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   metricLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   metricIcon: { width: 24, height: 24, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   metricValue: { ...Typography.h2, fontWeight: '700', color: colors.text.primary, marginTop: 8 },
   metricHelper: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
-  panel: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: 16 },
+  panel: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16 },
   panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 12 },
   panelTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
   panelSubtitle: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },

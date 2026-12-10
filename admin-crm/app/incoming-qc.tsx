@@ -5,7 +5,7 @@ import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
-import { WorkspaceLoading, StatusPill } from '../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceError, StatusPill } from '../components/WorkspacePrimitives';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -70,6 +70,8 @@ export default function IncomingQcScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [lotsPageError, setLotsPageError] = useState('');
+  const [entriesPageError, setEntriesPageError] = useState('');
   const [inspectionLot, setInspectionLot] = useState<QuarantineLot | null>(null);
   const [inspection, setInspection] = useState<Record<string, InspectionValue>>({});
   const [dispositionLot, setDispositionLot] = useState<QuarantineLot | null>(null);
@@ -122,8 +124,9 @@ export default function IncomingQcScreen() {
       const result = await api.getQuarantineLots(undefined, nextPage, 50);
       if (requestId !== loadRequestRef.current) return;
       setLots(previous => { const ids = new Set(previous.map(item => item._id)); return [...previous, ...(result.items || []).filter((item: QuarantineLot) => !ids.has(item._id))]; });
+      setLotsPageError('');
       setLotsPage(nextPage); setLotsTotal(result.total || lotsTotal); setLotsHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: any) { if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more quarantine lots', 'error'); }
+    } catch (err: any) { if (requestId === loadRequestRef.current) setLotsPageError(err?.message || 'Unable to load more quarantine lots. Please retry.'); }
     finally { if (requestId === loadRequestRef.current) setLotsLoadingMore(false); }
   }, [lotsHasMore, lotsLoadingMore, loading, lotsPage, lotsTotal, showToast]);
 
@@ -136,8 +139,9 @@ export default function IncomingQcScreen() {
       const result = await api.getRawMaterialEntries(nextPage, 50, true);
       if (requestId !== loadRequestRef.current) return;
       setEntries(previous => { const ids = new Set(previous.map(item => item._id)); return [...previous, ...(result.items || []).filter((item: RawEntry) => !ids.has(item._id))]; });
+      setEntriesPageError('');
       setEntriesPage(nextPage); setEntriesTotal(result.total || entriesTotal); setEntriesHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: any) { if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more eligible entries', 'error'); }
+    } catch (err: any) { if (requestId === loadRequestRef.current) setEntriesPageError(err?.message || 'Unable to load more eligible entries. Please retry.'); }
     finally { if (requestId === loadRequestRef.current) setEntriesLoadingMore(false); }
   }, [entriesHasMore, entriesLoadingMore, loading, entriesPage, entriesTotal, showToast]);
 
@@ -305,7 +309,7 @@ export default function IncomingQcScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} scrollEventThrottle={300} onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) { handleLoadMoreEntries(); handleLoadMoreLots(); } }}>
-        {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
+        {error ? <WorkspaceError message={error} onRetry={() => load(true)} /> : null}
         <View style={styles.sectionHeader}>
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
@@ -343,6 +347,7 @@ export default function IncomingQcScreen() {
           <Text style={styles.sectionTitle}>Stock awaiting quarantine registration ({entriesTotal})</Text>
           <Text style={styles.muted}>Only unreserved stock under test with supplier and expiry evidence is eligible.</Text>
         </View>
+        {entriesPageError ? <WorkspaceError message={entriesPageError} onRetry={loadMoreEntries} /> : null}
         {loading ? <WorkspaceLoading /> : eligibleEntries.length ? eligibleEntries.map(entry => {
           const material = valueOf(entry.rawMaterialId);
           return (
@@ -359,12 +364,13 @@ export default function IncomingQcScreen() {
               </View>
             </View>
           );
-        }) : !loading ? <Text style={styles.muted}>No eligible raw-material entries are waiting for quarantine registration.</Text> : null}
+        }) : !loading && !error ? <Text style={styles.muted}>No eligible raw-material entries are waiting for quarantine registration.</Text> : null}
 
         <View style={[styles.sectionHeader, { marginTop: Spacing.lg }]}>
           <Text style={styles.sectionTitle}>Quarantine lots ({lotsTotal})</Text>
           <Text style={styles.muted}>Each lot is tied to its approved incoming specification version.</Text>
         </View>
+        {lotsPageError ? <WorkspaceError message={lotsPageError} onRetry={loadMoreLots} /> : null}
         {loading ? null : lots.length ? lots.map(lot => {
           const hasResults = Boolean(lot.inspectionRecordedAt || lot.inspectionResults?.length);
           const failed = (lot.inspectionResults || []).some(result => result.outcome === 'fail');
@@ -394,7 +400,7 @@ export default function IncomingQcScreen() {
               {sameAnalyst && hasResults && lot.quarantineStatus === 'under_testing' ? <Text style={styles.warning}>The analyst who recorded these results cannot approve the disposition.</Text> : null}
             </View>
           );
-        }) : <Text style={styles.muted}>No quarantine lots found.</Text>}
+        }) : !error ? <Text style={styles.muted}>No quarantine lots found.</Text> : null}
         {entriesLoadingMore || lotsLoadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><Text style={styles.muted}>Loading more QC records…</Text></View> : null}
       </ScrollView>
 

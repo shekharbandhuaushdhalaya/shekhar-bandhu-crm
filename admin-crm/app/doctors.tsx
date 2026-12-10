@@ -1,4 +1,4 @@
-import { WorkspaceLoading, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -35,6 +35,8 @@ export default function DoctorsScreen() {
   const [activeTab, setActiveTab] = useState<ViewTab>('directory');
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [directoryError, setDirectoryError] = useState('');
+  const [tabErrors, setTabErrors] = useState<Partial<Record<'matrix' | 'events' | 'approvals' | 'my-requests', string>>>({});
 
   // Doctors & Search / Filter
   const [doctors, setDoctors] = useState<Doctor[]>([]);
@@ -106,6 +108,7 @@ export default function DoctorsScreen() {
       const catParam = selectedCategory !== 'all' ? selectedCategory : undefined;
       const res = await api.getDoctors(debouncedSearch, catParam, undefined, targetPage, 25);
       if (requestId !== requestSequence.current) return;
+      setDirectoryError('');
       
       if (Array.isArray(res)) {
         setDoctors(res);
@@ -127,7 +130,7 @@ export default function DoctorsScreen() {
         setPage(res?.page ?? targetPage);
       }
     } catch (err: any) {
-      if (requestId === requestSequence.current) showToast(err.message || 'Failed to load doctors', 'error');
+      if (requestId === requestSequence.current) setDirectoryError(err.message || 'Failed to load doctors. Please retry.');
     } finally {
       if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); }
     }
@@ -136,18 +139,24 @@ export default function DoctorsScreen() {
   const loadMatrix = useCallback(async () => {
     try {
       const data = await api.getDoctorMatrix();
-      setMatrixReport(data);
+      setMatrixReport(Array.isArray(data) ? data : []);
+      setTabErrors(prev => ({ ...prev, matrix: undefined }));
     } catch (err: any) {
-      showToast(err?.message || 'Unable to load doctor classification. Please retry.', 'error');
+      const message = err?.message || 'Unable to load doctor classification. Please retry.';
+      setTabErrors(prev => ({ ...prev, matrix: message }));
+      showToast(message, 'error');
     }
   }, [showToast]);
 
   const loadEvents = useCallback(async () => {
     try {
       const data = await api.getDoctorEvents();
-      setEventsList(data);
+      setEventsList(Array.isArray(data) ? data : []);
+      setTabErrors(prev => ({ ...prev, events: undefined }));
     } catch (err: any) {
-      showToast(err?.message || 'Unable to load doctor events. Please retry.', 'error');
+      const message = err?.message || 'Unable to load doctor events. Please retry.';
+      setTabErrors(prev => ({ ...prev, events: message }));
+      showToast(message, 'error');
     }
   }, [showToast]);
 
@@ -155,8 +164,11 @@ export default function DoctorsScreen() {
     try {
       const data = await api.getDoctorApprovalInbox();
       setApprovalInbox(Array.isArray(data) ? data : []);
+      setTabErrors(prev => ({ ...prev, approvals: undefined }));
     } catch (err: any) {
-      showToast(err?.message || 'Unable to load doctor approval inbox.', 'error');
+      const message = err?.message || 'Unable to load doctor approval inbox.';
+      setTabErrors(prev => ({ ...prev, approvals: message }));
+      showToast(message, 'error');
     }
   }, [showToast]);
 
@@ -164,8 +176,11 @@ export default function DoctorsScreen() {
     try {
       const data = await api.getMyDoctorRequests();
       setMyDoctorRequests(Array.isArray(data) ? data : []);
+      setTabErrors(prev => ({ ...prev, 'my-requests': undefined }));
     } catch (err: any) {
-      showToast(err?.message || 'Unable to load your doctor nominations.', 'error');
+      const message = err?.message || 'Unable to load your doctor nominations.';
+      setTabErrors(prev => ({ ...prev, 'my-requests': message }));
+      showToast(message, 'error');
     }
   }, [showToast]);
 
@@ -315,6 +330,8 @@ export default function DoctorsScreen() {
         anniversary: doctorForm.anniversary ? new Date(doctorForm.anniversary) : undefined,
         notes: doctorForm.notes.trim()
       };
+      // Monthly sample quota is an administrator-owned policy field.
+      if (!isOrgAdmin) delete payload.monthlySampleQuota;
 
       if (editingDoctor) {
         await api.updateDoctor(editingDoctor._id, payload);
@@ -414,13 +431,20 @@ export default function DoctorsScreen() {
             )}
           />
 
-          {loading ? (
+          {loading && doctors.length === 0 ? (
             <View style={styles.centerLoading}>
-              <WorkspaceLoading />
+              <WorkspaceLoading title="Loading doctor directory…" />
             </View>
-          ) : doctors.length === 0 ? (
-            <EmptyState title={<>No Doctor Records Found</>} message={<>Add doctors to your field force directory to manage MR promotions and sample quotas.</>} />
           ) : (
+            <>
+              {directoryError ? <WorkspaceError message={directoryError} onRetry={() => loadDoctors(1, false)} /> : null}
+              {!directoryError && doctors.length === 0 ? (
+                search.trim() || selectedCategory !== 'all' ? (
+                  <EmptyState title={<>No matching doctors found</>} message="Try a different search or category." actionLabel="Clear filters" onAction={() => { setSearch(''); setSelectedCategory('all'); }} />
+                ) : (
+                  <EmptyState title={<>No Doctor Records Found</>} message={<>Add doctors to your field force directory to manage MR promotions and sample quotas.</>} />
+                )
+              ) : (
             <ScrollView
               contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
@@ -524,6 +548,8 @@ export default function DoctorsScreen() {
 
               {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.loadMoreText}>Loading more doctors…</Text></View> : null}
             </ScrollView>
+              )}
+            </>
           )}
         </View>
       )}
@@ -534,6 +560,8 @@ export default function DoctorsScreen() {
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Doctor Classification & Monthly Call Compliance</Text>
             <Text style={styles.sectionSub}>Required visits by tier: Category A = 4 calls/mo, B = 2 calls/mo, C = 1 call/mo</Text>
+            {tabErrors.matrix ? <WorkspaceError message={tabErrors.matrix} onRetry={loadMatrix} /> : null}
+            {!tabErrors.matrix && matrixReport.length === 0 ? <EmptyState title="No classification data available" message="Doctor call-compliance data will appear here when records are available." /> : null}
 
             {matrixReport.map(item => (
               <View key={item._id} style={styles.matrixRow}>
@@ -564,7 +592,8 @@ export default function DoctorsScreen() {
         <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Upcoming Birthdays & Anniversaries</Text>
-            {eventsList.length === 0 ? (
+            {tabErrors.events ? <WorkspaceError message={tabErrors.events} onRetry={loadEvents} /> : null}
+            {!tabErrors.events && eventsList.length === 0 ? (
               <Text style={{ marginTop: 8, color: colors.text.muted }}>No upcoming events recorded for doctors.</Text>
             ) : (
               eventsList.map((evt, idx) => (
@@ -591,7 +620,9 @@ export default function DoctorsScreen() {
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Doctor Onboarding Approval Queue</Text>
             <Text style={styles.sectionSub}>Review only the requests assigned to your current hierarchy level. Approval advances to the next configured superior.</Text>
-            {approvalInbox.length === 0 ? <EmptyState title="No doctor nominations awaiting your approval" /> : approvalInbox.map(request => {
+            {tabErrors.approvals ? <WorkspaceError message={tabErrors.approvals} onRetry={loadApprovalInbox} /> : null}
+            {!tabErrors.approvals && approvalInbox.length === 0 ? <EmptyState title="No doctor nominations awaiting your approval" /> : null}
+            {!tabErrors.approvals ? approvalInbox.map(request => {
               const step = request.approvalChain?.[request.currentApprovalIndex];
               const doctor = request.doctorId || {};
               return (
@@ -623,7 +654,7 @@ export default function DoctorsScreen() {
                   )}
                 </View>
               );
-            })}
+            }) : null}
           </View>
         </ScrollView>
       )}
@@ -632,7 +663,9 @@ export default function DoctorsScreen() {
         <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>My Doctor Nominations</Text>
-            {myDoctorRequests.length === 0 ? <EmptyState title="No doctor nominations submitted yet" /> : myDoctorRequests.map(request => (
+            {tabErrors['my-requests'] ? <WorkspaceError message={tabErrors['my-requests']} onRetry={loadMyDoctorRequests} /> : null}
+            {!tabErrors['my-requests'] && myDoctorRequests.length === 0 ? <EmptyState title="No doctor nominations submitted yet" /> : null}
+            {!tabErrors['my-requests'] ? myDoctorRequests.map(request => (
               <View key={request._id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 12, gap: 5 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Text style={styles.doctorName}>{request.doctorId?.name || request.doctorSnapshot?.name}</Text>
@@ -644,7 +677,7 @@ export default function DoctorsScreen() {
                   <WorkspaceButton label="Correct & resubmit" icon="create-outline" onPress={() => handleOpenResubmitModal(request)} />
                 ) : null}
               </View>
-            ))}
+            )) : null}
           </View>
         </ScrollView>
       )}
@@ -711,17 +744,20 @@ export default function DoctorsScreen() {
                   </View>
                 </View>
 
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <FormField label="Monthly Sample Quota (Units)">
+                {isOrgAdmin && <View style={[styles.formGroup, { flex: 1 }]}>
+                  <FormField
+                    label="Monthly Sample Quota (Units)"
+                    description="Required before sample handover. Set the approved whole-unit limit; no category-based default is applied."
+                  >
                     <TextInput
-                      placeholder="e.g. 10 (Defaults by Tier)"
+                      placeholder="Enter approved monthly limit"
                       placeholderTextColor={colors.text.muted}
                       keyboardType="numeric"
                       value={doctorForm.monthlySampleQuota}
                       onChangeText={v => setDoctorForm({ ...doctorForm, monthlySampleQuota: v })}
                     />
                   </FormField>
-                </View>
+                </View>}
               </View>
 
               <View style={styles.rowForm}>
@@ -857,7 +893,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.sm,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -878,7 +914,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: Spacing.md,
-    gap: Spacing.md,
+    gap: Spacing.sm,
     flexWrap: 'wrap',
   },
   searchBox: {

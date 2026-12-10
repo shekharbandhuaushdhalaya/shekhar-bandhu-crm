@@ -239,6 +239,17 @@ async function postChallanInventory(challan, options = {}) {
         );
       }
 
+      // Persist the exact stock lot selected by the transactional deduction.
+      // This makes the posted Challan the durable source for later returns and recalls.
+      item.inventoryEntryId = sourceEntry._id;
+      item.productionBatchId = sourceEntry.productionBatchId || null;
+      item.manufacturingUnitId = sourceEntry.manufacturingUnitId || null;
+      item.manufacturingUnitName = sourceEntry.manufacturingUnitName || '';
+      item.mfgDate = sourceEntry.mfgDate || null;
+      item.expiryDate = sourceEntry.expiryDate || null;
+      item.marketReleased = sourceEntry.marketReleased === true;
+      item.purchaseRate = Number(sourceEntry.purchaseRate || 0);
+      item.purchaseRateBasis = sourceEntry.purchaseRateBasis || 'unknown';
       item.qcStatus = sourceEntry?.qcStatus || item.qcStatus || 'approved';
 
       ledgerWrites.push({
