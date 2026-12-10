@@ -1032,7 +1032,7 @@ export default function ReportsScreen() {
                             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                               {run.batchNo}
                             </Text>
-                            <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, fontWeight: '600', color: statusColor }} />
+                            <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
                           </View>
                           <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 }}>{run.productName}</Text>
                           <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{start} → {end}</Text>
@@ -1271,7 +1271,7 @@ export default function ReportsScreen() {
                             </Text>
                             <View style={{ width: 56, alignItems: 'center' }}>
                               {isLow ? (
-                                <StatusPill  label={<>LOW</>} textStyle={{ ...Typography.eyebrow, fontWeight: '600', color: colors.danger }} />
+                                <StatusPill  label={<>LOW</>} textStyle={{ ...Typography.eyebrow, color: colors.danger }} />
                               ) : (
                                 <Ionicons name="checkmark-circle" size={18} color={colors.success} />
                               )}
@@ -1345,7 +1345,7 @@ export default function ReportsScreen() {
                               <View style={{ flex: 2 }}>
                                 <Text style={styles.rmMaterialName} numberOfLines={1}>{rmName}</Text>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                                  <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }} />
+                                  <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.eyebrow, color: colors.primary }} />
                                   {entry.vendorName ? (
                                     <Text style={styles.rmSkuLabel}>{entry.vendorName}</Text>
                                   ) : null}
@@ -1367,7 +1367,7 @@ export default function ReportsScreen() {
                                       {expDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' })}
                                     </Text>
                                     {daysLeft !== null && isNearExpiry && (
-                                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: isCritical ? colors.danger : colors.warning }}>
+                                      <Text style={{ ...Typography.eyebrow, color: isCritical ? colors.danger : colors.warning }}>
                                         {daysLeft <= 0 ? 'EXPIRED' : `${daysLeft}d left`}
                                       </Text>
                                     )}
@@ -1549,7 +1549,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  previewCellLabel: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 6 },
+  previewCellLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: 6 },
   previewCellValue: { ...Typography.h2, fontWeight: '600' },
 
   // GST
@@ -1596,7 +1596,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'flex-end',
     minWidth: 80,
   },
-  gstMonthChipLabel: { ...Typography.eyebrow, fontWeight: '600' },
+  gstMonthChipLabel: { ...Typography.eyebrow },
   gstMonthChipValue: { ...Typography.bodySm, fontWeight: '600', marginTop: 2 },
 
   // Aging
@@ -1615,7 +1615,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  agingCardLabel: { ...Typography.eyebrow, fontWeight: '600', marginBottom: Spacing.sm },
+  agingCardLabel: { ...Typography.eyebrow, marginBottom: Spacing.sm },
   agingCardValue: { ...Typography.h2, fontWeight: '600' },
   overdueAlert: {
     flexDirection: 'row',
@@ -1637,7 +1637,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overdueRowParty: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   overdueRowInvNo: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   overdueRowAmt: { ...Typography.body, fontWeight: '600' },
-  overdueRowDays: { ...Typography.eyebrow, fontWeight: '600', marginTop: 2 },
+  overdueRowDays: { ...Typography.eyebrow, marginTop: 2 },
 
   // Manufacturing
   mfgValGrid: {
@@ -1661,7 +1661,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     marginBottom: Spacing.xs,
   },
-  mfgValLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  mfgValLabel: { ...Typography.caption, color: colors.text.muted },
   mfgValValue: { ...Typography.h1, fontWeight: '600' },
   mfgValSub: { ...Typography.caption, color: colors.text.secondary },
   efficiencyBadge: {
@@ -1702,7 +1702,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   expiryMaterialName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   expiryBatchInfo: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
   expiryDate: { ...Typography.bodySm, fontWeight: '600' },
-  expiryDaysLeft: { ...Typography.eyebrow, fontWeight: '600', marginTop: 2 as const },
+  expiryDaysLeft: { ...Typography.eyebrow, marginTop: 2 as const },
   toggleGroup: {
     flexDirection: 'row',
     gap: 6,
@@ -1748,7 +1748,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     marginBottom: Spacing.xs,
   },
-  rmTh: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
+  rmTh: { ...Typography.eyebrow, color: colors.text.muted },
   rmSummaryRow: {
     flexDirection: 'row',
     alignItems: 'center',

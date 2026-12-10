@@ -396,7 +396,7 @@ function CustomerDetailModal({
                       borderWidth: 1,
                       borderColor: getOrderStatusColor(o.status)
                     }}>
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: getOrderStatusColor(o.status) }}>
+                      <Text style={{ ...Typography.eyebrow, color: getOrderStatusColor(o.status) }}>
                         {o.status}
                       </Text>
                     </View>
@@ -887,7 +887,7 @@ function AddEditCustomerModal({
                   ['clinic', 'Clinic'], ['institution', 'Institution'], ['other', 'Other']
                 ] as const).map(([value, label]) => (
                   <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: 10, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? colors.primary + '14' : colors.bg.card }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: partySubType === value ? colors.primary : colors.text.secondary }}>{label}</Text>
+                    <Text style={{ ...Typography.caption, color: partySubType === value ? colors.primary : colors.text.secondary }}>{label}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -1178,7 +1178,7 @@ function AddEditCustomerModal({
                       onPress={handleAutoFillGst}
                       style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, backgroundColor: colors.primary + '15', borderRadius: Radius.xs, marginLeft: Spacing.sm }}
                     >
-                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Auto-Fill</Text>
+                      <Text style={{ ...Typography.caption, color: colors.primary }}>Auto-Fill</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -1590,7 +1590,7 @@ function CustomerLedgerModal({
           {/* Date Filter */}
           <View style={{ flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: 10, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs }}>From Date</Text>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs }}>From Date</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
@@ -1604,7 +1604,7 @@ function CustomerLedgerModal({
               </View>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs }}>To Date</Text>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs }}>To Date</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
@@ -1949,7 +1949,7 @@ export default function CustomersScreen() {
         <View style={{ flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm }}>
           {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
             <TouchableOpacity key={item.value} onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: Radius.md, borderWidth: 1, borderColor: customerSegmentFilter === item.value ? colors.primary : colors.border, backgroundColor: customerSegmentFilter === item.value ? colors.primary + '14' : colors.bg.card }}>
-              <Text style={{ ...Typography.caption, fontWeight: '600', color: customerSegmentFilter === item.value ? colors.primary : colors.text.secondary }}>{item.label}</Text>
+              <Text style={{ ...Typography.caption, color: customerSegmentFilter === item.value ? colors.primary : colors.text.secondary }}>{item.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -2085,7 +2085,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   table: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start', marginVertical: Spacing.md, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
@@ -2101,7 +2101,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Balance Pill Badge
   balanceBadge: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.md },
-  balanceBadgeLabel: { ...Typography.eyebrow, fontWeight: '600' },
+  balanceBadgeLabel: { ...Typography.eyebrow },
 
   // Text styles
   primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -2169,7 +2169,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   ledgerTable: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 10, marginTop: 12 },
-  ledgerHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted, paddingRight: Spacing.sm },
+  ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '80', paddingVertical: 10, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
   ledgerFooter: { padding: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary },

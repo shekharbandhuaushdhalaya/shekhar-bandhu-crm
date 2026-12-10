@@ -83,7 +83,7 @@ export default function QCSignoffModal({
             {/* Planned Sizes summary (multi-size batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 0 && (
               <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: 10, marginBottom: 10 }}>
-                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginBottom: 6 }}>Planned Sizes at Launch:</Text>
+                <Text style={{ ...Typography.caption, color: colors.text.primary, marginBottom: 6 }}>Planned Sizes at Launch:</Text>
                 <View style={{ gap: Spacing.xs }}>
                   {((selectedBatchRun as any).plannedYields as any[]).map((py: any, idx: number) => {
                     const prodId = typeof py.productId === 'object' ? (py.productId as any)._id : py.productId;
@@ -91,7 +91,7 @@ export default function QCSignoffModal({
                     return (
                       <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Spacing.xs }}>
                         <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{prod ? `${prod.name} (${prod.size || 'Std'})` : prodId}</Text>
-                        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>{py.plannedQty} units</Text>
+                        <Text style={{ ...Typography.caption, color: colors.text.primary }}>{py.plannedQty} units</Text>
                       </View>
                     );
                   })}
@@ -115,7 +115,7 @@ export default function QCSignoffModal({
                           borderColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.border
                         }}
                       >
-                        <Text style={{ ...Typography.caption, fontWeight: '600', color: qcEnableSplit === val ? '#fff' : colors.text.secondary }}>{label}</Text>
+                        <Text style={{ ...Typography.caption, color: qcEnableSplit === val ? '#fff' : colors.text.secondary }}>{label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>

@@ -383,7 +383,7 @@ export default function AgeingScreen() {
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>2. Distribute Receipt Amount</Text>
                   <TouchableOpacity style={styles.autoBtn} onPress={autoDistributePayment}>
                     <Ionicons name="flash-outline" size={12} color={colors.primary} />
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>Auto-Distribute (FIFO)</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.primary }}>Auto-Distribute (FIFO)</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -451,7 +451,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: 14,
     borderWidth: 1,
     borderColor: colors.border, },
-  cardLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  cardLabel: { ...Typography.caption, color: colors.text.muted },
   cardValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xs, marginBottom: Spacing.sm },
   progressBg: {
     height: 4,

@@ -215,7 +215,7 @@ export default function ProductsScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
             {allVariants.map((v, idx) => (
               <View key={idx} style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2 }}>
-                <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.primary }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.primary }}>
                   {v.size || 'N/A'}{v.price !== undefined ? ` (₹${v.price})` : ''}
                 </Text>
               </View>

@@ -315,7 +315,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary },
   amount: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
-  status: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
+  status: { ...Typography.caption, color: colors.text.secondary },
   statusPosted: { color: colors.success || colors.primary },
   itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
   itemTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },

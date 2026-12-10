@@ -214,7 +214,7 @@ export default function MRPPlanTab({
                     {/* Expandable Accordion: Driven-By Products */}
                     {isExpanded && item.drivenByProducts.length > 0 && (
                       <View style={[styles.expandPanel, { backgroundColor: colors.bg.primary + '80', borderColor: colors.border }]}>
-                        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 }}>
+                        <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 6 }}>
                           PRODUCTS DRIVING THIS RAW MATERIAL SHORTFALL:
                         </Text>
 
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderBottomWidth: 1,
   },
-  th: { ...Typography.caption, fontWeight: '600', color: LightColors.text.muted },
+  th: { ...Typography.caption, color: LightColors.text.muted },
   tableRow: {
     flexDirection: 'row',
     alignItems: 'center',

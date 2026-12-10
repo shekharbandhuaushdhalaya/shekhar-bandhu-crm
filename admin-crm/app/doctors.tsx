@@ -537,7 +537,7 @@ export default function DoctorsScreen() {
                             }}
                           >
                             <Ionicons name="trending-up-outline" size={13} color={colors.primary} />
-                            <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Sample ROI</Text>
+                            <Text style={{ ...Typography.caption, color: colors.primary }}>Sample ROI</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -1000,7 +1000,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: 1,
     borderRadius: Radius.xs,
   },
-  catBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  catBadgeText: { ...Typography.eyebrow },
   specText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   iconBtn: {
     width: 28,
@@ -1049,7 +1049,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  complianceText: { ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
+  complianceText: { ...Typography.caption, color: colors.text.primary, marginBottom: Spacing.xs },
   progressBarTrack: {
     width: '100%',
     height: 6,
@@ -1098,7 +1098,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.primary + '15',
     borderColor: colors.primary,
   },
-  catSelectText: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  catSelectText: { ...Typography.caption, color: colors.text.muted },
   catSelectTextActive: {
     color: colors.primary,
   },
@@ -1114,7 +1114,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.primary + '15',
     borderColor: colors.primary,
   },
-  mrChipText: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  mrChipText: { ...Typography.caption, color: colors.text.muted },
   mrChipTextActive: {
     color: colors.primary,
     fontWeight: '600',

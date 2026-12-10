@@ -98,10 +98,10 @@ export default function ConfirmDeleteModal({
               ) : null}
               
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: Spacing.sm }}>
-                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>
+                <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
                   Category: <Text style={{ color: colors.text.primary }}>{rawMaterial.category || 'Herb'}</Text>
                 </Text>
-                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>
+                <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
                   Stock Qty: <Text style={{ fontWeight: '600', color: isBlocked ? colors.danger : colors.success }}>
                     {stock} {rawMaterial.unit || 'kg'}
                   </Text>

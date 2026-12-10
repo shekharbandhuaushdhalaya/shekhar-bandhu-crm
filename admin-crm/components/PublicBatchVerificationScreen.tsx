@@ -42,7 +42,7 @@ export default function PublicBatchVerificationScreen({ token: suppliedToken }: 
     <ScrollView contentContainerStyle={{ flexGrow: 1, padding: Spacing.md, backgroundColor: colors.bg.primary }}>
       <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
         <View style={{ gap: Spacing.xs }}>
-          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, letterSpacing: 1 }}>SHEKHAR BANDHU AYUSHADHALAYA</Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.primary, letterSpacing: 1 }}>SHEKHAR BANDHU AYUSHADHALAYA</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary }}>Medicine & Batch Verification</Text>
           <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Public manufacturer verification record</Text>
         </View>

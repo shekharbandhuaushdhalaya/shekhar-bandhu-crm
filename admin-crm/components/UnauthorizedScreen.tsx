@@ -63,7 +63,7 @@ export default function UnauthorizedScreen({
         {requiredPermission && (
           <View style={[styles.permPill, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
             <Text style={{ ...Typography.caption, color: colors.text.muted }}>Required Permission Badge:</Text>
-            <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>{requiredPermission}</Text>
+            <Text style={{ ...Typography.caption, color: colors.primary }}>{requiredPermission}</Text>
           </View>
         )}
 
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
     marginBottom: 10,
   },
-  badgeText: { ...Typography.caption, fontWeight: '600' },
+  badgeText: { ...Typography.caption },
   title: { ...Typography.h1, fontWeight: '600', textAlign: 'center', marginBottom: Spacing.sm },
   description: { ...Typography.bodySm, textAlign: 'center', maxWidth: 420, marginBottom: Spacing.md },
   permPill: {

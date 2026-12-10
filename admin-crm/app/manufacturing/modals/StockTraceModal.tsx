@@ -71,7 +71,7 @@ export default function StockTraceModal({
                     </Text>
                     {(traceResult?.materialSku || traceResult?.rawMaterialEntries?.[0]?.materialSku) && (
                       <View style={{ backgroundColor: colors.primary + '20', paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 1, borderColor: colors.primary + '40' }}>
-                        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                        <Text style={{ ...Typography.caption, color: colors.primary }}>
                           SKU: {traceResult?.materialSku || traceResult?.rawMaterialEntries?.[0]?.materialSku}
                         </Text>
                       </View>
@@ -159,7 +159,7 @@ export default function StockTraceModal({
                                 {parseDate(row.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                               </Text>
                               <View style={{ width: 125 }}>
-                                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>
+                                <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                                   {row.batchNo}
                                 </Text>
                                 {row.cleaningNotes ? (
@@ -178,7 +178,7 @@ export default function StockTraceModal({
                                 {row.vendorName || 'Direct'}
                               </Text>
                               <View style={{ width: 130, paddingLeft: Spacing.sm }}>
-                                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.success }}>
+                                <Text style={{ ...Typography.caption, color: colors.success }}>
                                   {(() => {
                                     const val = row.initialQty !== undefined ? row.initialQty : row.qty;
                                     return isIntegerQty(row.unit, row.category) ? val.toFixed(0) : val.toFixed(1);

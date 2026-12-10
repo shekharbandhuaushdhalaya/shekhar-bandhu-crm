@@ -368,7 +368,7 @@ export default function CampaignsScreen() {
                   gap: 6,
                 }}
               >
-                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>
+                <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
                   {statusFilter ? statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1) : 'All Statuses'}
                 </Text>
                 <Ionicons name={isStatusDropdownOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.secondary} />
@@ -540,7 +540,7 @@ export default function CampaignsScreen() {
                   return (
                     <View key={p} style={[styles.feedPlatformBadge, { backgroundColor: details.color + '15' }]}>
                       <Ionicons name={details.icon} size={12} color={details.color} />
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: details.color }}>{details.name}</Text>
+                      <Text style={{ ...Typography.eyebrow, color: details.color }}>{details.name}</Text>
                     </View>
                   );
                 })}
@@ -993,7 +993,7 @@ const createStyles = (colors: typeof LightColors) =>
     searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, color: colors.text.primary, marginLeft: 6 },
     filterGroup: { flexDirection: 'row', gap: Spacing.xs },
     filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-    filterChipText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, textTransform: 'capitalize' },
+    filterChipText: { ...Typography.eyebrow, color: colors.text.secondary, textTransform: 'capitalize' },
     addBtn: { width: 40, height: 40, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
     scrollContent: { padding: Spacing.md, gap: 12 },
     card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, position: 'relative' },
@@ -1001,7 +1001,7 @@ const createStyles = (colors: typeof LightColors) =>
     cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, flex: 1 },
     statusBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 1.5 },
-    statusText: { ...Typography.eyebrow, fontWeight: '600' },
+    statusText: { ...Typography.eyebrow },
     cardPlatform: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
     cardMeta: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.sm },
     metaItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
@@ -1029,11 +1029,11 @@ const createStyles = (colors: typeof LightColors) =>
     modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, flex: 1 },
     modalCloseBtn: { padding: Spacing.xs },
     modalForm: { padding: Spacing.lg },
-    inputLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
+    inputLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: 6 },
     input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 14 },
     platformRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 },
     platformChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary },
-    platformChipText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
+    platformChipText: { ...Typography.eyebrow, color: colors.text.secondary },
     modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, gap: Spacing.sm, backgroundColor: colors.bg.card },
     cancelBtn: { paddingHorizontal: Spacing.md, paddingVertical: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
     cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
@@ -1059,7 +1059,7 @@ const createStyles = (colors: typeof LightColors) =>
     // Social platforms select row
     platformSelectorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginBottom: 14 },
     platformSelectorChip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: colors.bg.primary },
-    platformSelectorText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
+    platformSelectorText: { ...Typography.caption, color: colors.text.secondary },
 
     // Live preview styles
     previewToggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: Spacing.sm },
@@ -1067,7 +1067,7 @@ const createStyles = (colors: typeof LightColors) =>
     previewPills: { flexDirection: 'row', gap: 6, backgroundColor: colors.bg.secondary, padding: 3, borderRadius: Radius.sm },
     previewPill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
     previewPillActive: { backgroundColor: colors.bg.card, ...Shadows.card, },
-    previewPillText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
+    previewPillText: { ...Typography.eyebrow, color: colors.text.secondary },
 
     // Facebook mock styles
     fbMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#e4e6eb', padding: 12, width: '100%' },
@@ -1098,7 +1098,7 @@ const createStyles = (colors: typeof LightColors) =>
     googleMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#dadce0', padding: Spacing.md, width: '100%', gap: 6 },
     googleMockHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     googleAdBadge: { backgroundColor: '#f1f3f4', borderWidth: 1, borderColor: '#dadce0', borderRadius: Radius.xs, paddingHorizontal: Spacing.xs, paddingVertical: 1 },
-    googleAdBadgeText: { ...Typography.eyebrow, fontWeight: '600', color: '#202124' },
+    googleAdBadgeText: { ...Typography.eyebrow, color: '#202124' },
     googleMockUrl: { ...Typography.caption, color: '#202124', flex: 1 },
     googleMockTitle: { ...Typography.h3, color: '#1a0dab', fontWeight: '500' },
     googleMockDesc: { ...Typography.bodySm, color: '#4d5156' },
@@ -1118,7 +1118,7 @@ const createStyles = (colors: typeof LightColors) =>
     smsMockCard: { backgroundColor: '#f4f4f7', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#d1d1d6', padding: 12, width: '100%', gap: 10 },
     smsHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, alignSelf: 'center', marginBottom: Spacing.xs },
     smsAvatar: { width: 22, height: 22, borderRadius: Radius.md, backgroundColor: '#e5e5ea', alignItems: 'center', justifyContent: 'center' },
-    smsSender: { ...Typography.eyebrow, fontWeight: '600', color: '#8e8e93' },
+    smsSender: { ...Typography.eyebrow, color: '#8e8e93' },
     smsBubble: { backgroundColor: '#e5e5ea', borderRadius: Radius.lg, paddingHorizontal: 12, paddingVertical: Spacing.sm, maxWidth: '85%', alignSelf: 'flex-start', position: 'relative' },
     smsText: { ...Typography.bodySm, color: '#000000' },
     smsTime: { ...Typography.eyebrow, color: '#8e8e93', marginTop: Spacing.xs, alignSelf: 'flex-end' },

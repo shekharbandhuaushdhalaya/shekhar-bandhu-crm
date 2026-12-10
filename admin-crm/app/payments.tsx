@@ -228,7 +228,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                     }
                   }}
                 >
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Fill Due</Text>
+                  <Text style={{ ...Typography.caption, color: colors.primary }}>Fill Due</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -542,7 +542,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
             </View>
 
             <View style={{ backgroundColor: colors.success + '12', borderRadius: Radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: colors.success + '30' }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}>Net Bank Deposit</Text>
+              <Text style={{ ...Typography.eyebrow, color: colors.success }}>Net Bank Deposit</Text>
               <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.success, marginTop: 2 }}>
                 ₹{netDeposited.toLocaleString('en-IN')}
               </Text>
@@ -1063,18 +1063,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   tableCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeader: { flexDirection: 'row', alignItems: 'stretch', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  th: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  th: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableRow: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1, borderBottomColor: colors.border },
   td: { ...Typography.bodySm, color: colors.text.primary },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   badge: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs },
-  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  badgeText: { ...Typography.eyebrow },
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border },
-  statLabel: { ...Typography.eyebrow, fontWeight: '600' },
+  statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h3, fontWeight: '600', marginTop: 2 },
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
-  actionPillText: { ...Typography.caption, fontWeight: '600' },
+  actionPillText: { ...Typography.caption },
   iconBtn: { padding: 6 },
   emptyContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10, color: colors.text.muted },

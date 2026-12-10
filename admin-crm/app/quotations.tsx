@@ -586,7 +586,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
                     {(it as any).batchNo ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 3 }}>
                         <Ionicons name="barcode-outline" size={11} color={colors.primary} />
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>
+                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                           Batch: {(it as any).batchNo}
                         </Text>
                       </View>
@@ -1463,7 +1463,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                       <Ionicons name="barcode-outline" size={11} color={colors.primary} />
                       <TextInput
-                        style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.primary + '50', minWidth: 80, paddingVertical: 1 }}
+                        style={{ ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.primary + '50', minWidth: 80, paddingVertical: 1 }}
                         placeholder="Batch No."
                         placeholderTextColor={colors.text.muted}
                         value={it.batchNo || ''}
@@ -1771,7 +1771,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   table: { flex: 1, width: '100%', minWidth: 950, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginVertical: Spacing.md, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
@@ -1783,7 +1783,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyTableContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
 
   statusBadge: { paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
-  statusText: { ...Typography.eyebrow, fontWeight: '600' },
+  statusText: { ...Typography.eyebrow },
 
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center' },
   modalBackdropDesktop: { backgroundColor: colors.bg.primary },
@@ -1809,10 +1809,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formInputText: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   statusSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   statusBtn: { paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  statusBtnText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
+  statusBtnText: { ...Typography.caption, color: colors.text.secondary },
 
   modeBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.sm, borderWidth: 1, alignSelf: 'flex-start' },
-  modeText: { ...Typography.eyebrow, fontWeight: '600' },
+  modeText: { ...Typography.eyebrow },
   modeSelector: { flexDirection: 'row', gap: 10, marginTop: Spacing.xs, marginBottom: Spacing.md },
   modeBtn: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   modeBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
@@ -1833,7 +1833,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customSelectItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   customSelectItemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
   itemCardForm: { backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: 12 },
-  itemSublabel: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.xs },
+  itemSublabel: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.xs },
   grandTotalContainer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginVertical: 12 },
   grandTotalLabel: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   grandTotalValue: { ...Typography.h3, fontWeight: '600', color: colors.success },
@@ -1849,7 +1849,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: Spacing.sm },
   printBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '40', backgroundColor: colors.primary + '10' },
-  actionBtnText: { ...Typography.caption, fontWeight: '600' },
+  actionBtnText: { ...Typography.caption },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, height: 40, color: colors.text.primary },
   itemRemoveBtn: { width: 40, height: 40, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.danger + '30', backgroundColor: colors.danger + '08', alignItems: 'center', justifyContent: 'center' }
 });

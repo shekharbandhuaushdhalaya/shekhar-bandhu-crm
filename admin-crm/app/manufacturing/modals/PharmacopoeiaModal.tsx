@@ -217,7 +217,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                  Pending Review
               </Text>
               <View style={{ backgroundColor: colors.warning + '20', paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.md }}>
-                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.warning }}>
+                <Text style={{ ...Typography.caption, color: colors.warning }}>
                   {unverifiedCount}
                 </Text>
               </View>
@@ -294,7 +294,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                         borderColor: active ? colors.primary : colors.border
                       }}
                     >
-                      <Text style={{ ...Typography.caption, fontWeight: '600', color: active ? '#fff' : colors.text.secondary }}>
+                      <Text style={{ ...Typography.caption, color: active ? '#fff' : colors.text.secondary }}>
                         {std === 'all' ? 'All Standards' : std}
                       </Text>
                     </TouchableOpacity>
@@ -331,26 +331,26 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                              {m.ayurvedicName}
                           </Text>
                           <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
-                            <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>
+                            <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                               {m.pharmacopoeialStandard || 'API'} Monograph
                             </Text>
                           </View>
                           {m.verified === false ? (
                             <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning + '50' }}>
-                              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.warning }}>
+                              <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
                                  Pending Review (AI-generated)
                               </Text>
                             </View>
                           ) : (
                             <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success + '40' }}>
-                              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}>
+                              <Text style={{ ...Typography.eyebrow, color: colors.success }}>
                                  Verified Official
                               </Text>
                             </View>
                           )}
                           {m.isScheduleE1 && (
                             <View style={{ backgroundColor: colors.danger + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.danger + '40' }}>
-                              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.danger }}>
+                              <Text style={{ ...Typography.eyebrow, color: colors.danger }}>
                                  Schedule E1 Toxic Herb
                               </Text>
                             </View>
@@ -378,7 +378,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                             ) : (
                               <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
                             )}
-                            <Text style={{ ...Typography.caption, fontWeight: '600', color: '#fff' }}>
+                            <Text style={{ ...Typography.caption, color: '#fff' }}>
                               Approve & Verify
                             </Text>
                           </TouchableOpacity>
@@ -398,7 +398,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                           ) : (
                             <Ionicons name="add-circle-outline" size={16} color={colors.success} />
                           )}
-                          <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.success }}>
+                          <Text style={{ ...Typography.caption, color: colors.success }}>
                             Import to Raw Materials
                           </Text>
                         </TouchableOpacity>
@@ -419,7 +419,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                             onChangeText={setRefText}
                           />
                           <TouchableOpacity onPress={() => handleVerify(m)} style={{ minHeight: 44, justifyContent: 'center', backgroundColor: colors.success, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.md }}>
-                            <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: '#fff' }}>Save</Text>
+                            <Text style={{ ...Typography.eyebrow, color: '#fff' }}>Save</Text>
                           </TouchableOpacity>
                         </View>
                       ) : (
@@ -460,10 +460,10 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
 
                     {m.therapeuticUses?.length > 0 && (
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, alignItems: 'center' }}>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>Therapeutic Uses:</Text>
+                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>Therapeutic Uses:</Text>
                         {m.therapeuticUses.map((use: string, uIdx: number) => (
                           <View key={uIdx} style={{ backgroundColor: colors.primary + '10', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs }}>
-                            <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>{use}</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{use}</Text>
                           </View>
                         ))}
                       </View>

@@ -711,7 +711,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 
             {/* Amount & Tax Breakdown */}
             <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
-              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary, marginBottom: Spacing.sm }}>
+              <Text style={{ ...Typography.caption, color: colors.primary, marginBottom: Spacing.sm }}>
                  GST Tax & Value Adjustment (Rule 53)
               </Text>
               
@@ -790,7 +790,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   summaryRow: { flexDirection: 'row', gap: Spacing.md, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
   statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
-  statLabel: { ...Typography.eyebrow, fontWeight: '600' },
+  statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h2, fontWeight: '600', marginTop: 2 },
 
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
@@ -804,7 +804,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6, paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.sm },
   actionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
   badge: { paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.md },
-  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  badgeText: { ...Typography.eyebrow },
   emptyContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10, color: colors.text.muted },
 
@@ -812,7 +812,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   modalBody: { padding: Spacing.lg },
   modalError: { ...Typography.bodySm, padding: 10, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.md },
-  label: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
+  label: { ...Typography.caption, color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
   
   toggleBtn: { flex: 1, height: 40, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.sm },

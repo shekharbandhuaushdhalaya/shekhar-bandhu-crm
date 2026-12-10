@@ -760,7 +760,7 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
                   onPress={handleAutoFillGst}
                   style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, backgroundColor: colors.primary + '15', borderRadius: Radius.xs, marginLeft: Spacing.sm }}
                 >
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Auto-Fill</Text>
+                  <Text style={{ ...Typography.caption, color: colors.primary }}>Auto-Fill</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -1299,7 +1299,7 @@ function VendorLedgerModal({
           {/* Date Filter */}
           <View style={{ flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: 10, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs }}>From Date</Text>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs }}>From Date</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
@@ -1313,7 +1313,7 @@ function VendorLedgerModal({
               </View>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs }}>To Date</Text>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs }}>To Date</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
@@ -1731,7 +1731,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   table: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start', marginVertical: Spacing.md, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
@@ -1787,7 +1787,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   ledgerTable: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 10, marginTop: 12 },
-  ledgerHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted, paddingRight: Spacing.sm },
+  ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '80', paddingVertical: 10, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
   ledgerFooter: { padding: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary },
@@ -1805,7 +1805,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Balance Pill Badge
   balanceBadge: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.md },
-  balanceBadgeLabel: { ...Typography.eyebrow, fontWeight: '600' },
+  balanceBadgeLabel: { ...Typography.eyebrow },
 
   customSelectPanel: {
     position: 'absolute',

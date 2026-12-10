@@ -168,7 +168,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                 contentContainerStyle={{ padding: Spacing.md, gap: Spacing.xs }}
                 renderItem={({ item }) => {
                   if (item._type === 'header') {
-                    return <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.muted, marginTop: Spacing.sm, marginBottom: 2 }}>{item.title.toUpperCase()}</Text>;
+                    return <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm, marginBottom: 2 }}>{item.title.toUpperCase()}</Text>;
                   }
                   const opt = item as any;
                   const isSelected = opt.value === value;

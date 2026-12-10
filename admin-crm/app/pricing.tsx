@@ -457,7 +457,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: colors.border,
   },
-  thCell: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
+  thCell: { ...Typography.eyebrow, color: colors.text.muted },
 
   tableRow: {
     flexDirection: 'row',
@@ -481,7 +481,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 1,
   },
-  catBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  catBadgeText: { ...Typography.eyebrow },
 
   numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 6, fontWeight: '600', color: colors.text.primary, textAlign: 'center' },
   discountActive: {

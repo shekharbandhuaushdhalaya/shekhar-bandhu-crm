@@ -49,13 +49,13 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
                 </View>
 
                 <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.sm }}>
-                  <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}>Operational</Text>
+                  <Text style={{ ...Typography.eyebrow, color: colors.success }}>Operational</Text>
                 </View>
               </View>
 
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.md, marginTop: Spacing.sm }}>
                 <View style={{ flex: 1, minWidth: 140 }}>
-                  <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Location / address</Text>
+                  <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Location / address</Text>
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
                     {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                   </Text>
@@ -63,7 +63,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
 
                 {unit.contactPerson ? (
                   <View style={{ flex: 1, minWidth: 120 }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Facility contact</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Facility contact</Text>
                     <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
                        {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                     </Text>

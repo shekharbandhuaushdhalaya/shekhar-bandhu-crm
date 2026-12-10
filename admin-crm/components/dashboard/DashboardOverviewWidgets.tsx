@@ -182,7 +182,7 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
                     <Text style={{ ...Typography.caption, color: colors.text.muted }}>Exp: {expDate} • {a.qtyBoxes} boxes</Text>
                   </View>
                   <View style={{ backgroundColor: isExpired ? colors.danger + '20' : colors.warning + '20', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: isExpired ? colors.danger : colors.warning }}>
+                    <Text style={{ ...Typography.caption, color: isExpired ? colors.danger : colors.warning }}>
                       {isExpired ? `EXPIRED` : `${a.daysToExpiry}d left`}
                     </Text>
                   </View>

@@ -1097,11 +1097,11 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                             <Text style={styles.customSelectItemText}>{vName}</Text>
                             {isNonGst ? (
                               <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning }}>
-                                <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.warning }}> Non-GST</Text>
+                                <Text style={{ ...Typography.eyebrow, color: colors.warning }}> Non-GST</Text>
                               </View>
                             ) : (
                               <View style={{ backgroundColor: colors.success + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success }}>
-                                <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}> GST Vendor</Text>
+                                <Text style={{ ...Typography.eyebrow, color: colors.success }}> GST Vendor</Text>
                               </View>
                             )}
                           </View>
@@ -1274,7 +1274,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                 <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Items Breakdown *</Text>
               </View>
               <View style={{ backgroundColor: colors.primary + '12', paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '25' }}>
-                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
+                <Text style={{ ...Typography.caption, color: colors.primary }}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
               </View>
             </View>
             
@@ -1418,7 +1418,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                         />
                         {row.unit ? (
                           <View style={{ position: 'absolute', right: 5, backgroundColor: colors.primary + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '30' }}>
-                            <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>{row.unit}</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{row.unit}</Text>
                           </View>
                         ) : null}
                       </View>
@@ -1995,7 +1995,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   table: { flex: 1, width: '100%', minWidth: 950, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginVertical: Spacing.md, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
@@ -2008,7 +2008,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
 
   statusBadge: { paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
-  statusText: { ...Typography.eyebrow, fontWeight: '600' },
+  statusText: { ...Typography.eyebrow },
 
   modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 950, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
@@ -2031,10 +2031,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formInputText: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, minHeight: 44, color: colors.text.primary },
   statusSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   statusBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  statusBtnText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
+  statusBtnText: { ...Typography.caption, color: colors.text.secondary },
 
   modeBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.sm, borderWidth: 1, alignSelf: 'flex-start' },
-  modeText: { ...Typography.eyebrow, fontWeight: '600' },
+  modeText: { ...Typography.eyebrow },
   modeSelector: { flexDirection: 'row', gap: 10, marginTop: 0, marginBottom: 0 },
   modeBtn: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   modeBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
@@ -2061,7 +2061,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   addItemBtnText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   
   tableHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.sm },
-  tableHeaderLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  tableHeaderLabel: { ...Typography.caption, color: colors.text.muted },
   tableRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border + '50', paddingHorizontal: Spacing.xs },
   tableInput: { ...Typography.bodySm, minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, color: colors.text.primary },
   tableInputLocked: { height: 36, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
@@ -2081,7 +2081,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   detailTable: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   detailTableHeader: { flexDirection: 'row', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 10, paddingHorizontal: 12 },
-  detailTableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  detailTableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '50', paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' },
   detailTableCell: { ...Typography.bodySm, color: colors.text.primary },
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: Spacing.sm },

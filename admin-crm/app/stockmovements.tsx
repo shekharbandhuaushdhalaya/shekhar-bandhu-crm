@@ -145,5 +145,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   text: { ...Typography.bodySm, color: colors.text.secondary },
   strong: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   status: { alignSelf: 'flex-start', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-  statusText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, textTransform: 'capitalize' },
+  statusText: { ...Typography.eyebrow, color: colors.text.secondary, textTransform: 'capitalize' },
 });

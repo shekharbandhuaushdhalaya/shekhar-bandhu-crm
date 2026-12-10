@@ -241,17 +241,17 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 {/* Configured licence references only; missing values remain explicit. */}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm, justifyContent: 'center' }}>
                   <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                        AYUSH Mfg Lic No: {header.manufacturingLicenseNo || 'Not recorded'}
                     </Text>
                   </View>
                   <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success + '40' }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.success }}>
                        AYUSH GMP Cert: {header.gmpCertificateNo || 'Not recorded'}
                     </Text>
                   </View>
                   <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.border }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>
                        Dosage Category: {bmrReport.productCategory || bmrReport.productDetails?.category || 'Not recorded'}
                     </Text>
                   </View>
@@ -270,7 +270,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               {/* Section I: Batch Identification & Pre-Execution Approvals */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.primary }}>
                     SECTION I: BATCH IDENTIFICATION, PRE-EXECUTION APPROVAL & LINE CLEARANCE
                   </Text>
                 </View>
@@ -312,7 +312,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               {/* Section II: Raw Material Master Recipe & Botanical Compliance */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.primary }}>
                     SECTION II: BOTANICAL RAW MATERIALS & MASTER RECIPE TRACEABILITY
                   </Text>
                 </View>
@@ -331,7 +331,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                           <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{ing.name}</Text>
                           {ing.isScheduleE1 && (
                             <View style={{ backgroundColor: colors.danger + '15', paddingHorizontal: Spacing.xs, paddingVertical: 1, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.danger }}>
-                              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.danger }}> E1 Poison</Text>
+                              <Text style={{ ...Typography.eyebrow, color: colors.danger }}> E1 Poison</Text>
                             </View>
                           )}
                         </View>
@@ -347,7 +347,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                         {ing.qtyConsumed} {ing.unit}
                       </Text>
                       <View style={{ flex: 1.2, alignItems: 'flex-end' }}>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>
+                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                           {ing.pharmacopoeialStandard || 'API'}
                         </Text>
                         {ing.monographRef ? (
@@ -362,7 +362,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               {/* Section III: Manufacturing Stage Process Operations Log */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.primary }}>
                     SECTION III: STAGE-BY-STAGE MANUFACTURING OPERATIONS LOG
                   </Text>
                 </View>
@@ -380,7 +380,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                       <View key={idx} style={{ flexDirection: 'row', paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: colors.border, paddingHorizontal: Spacing.xs, alignItems: 'center' }}>
                         <Text style={{ ...Typography.caption, width: 28, fontWeight: '600', color: colors.text.muted }}>{idx + 1}</Text>
                         <View style={{ flex: 2 }}>
-                          <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>{s.name}</Text>
+                          <Text style={{ ...Typography.caption, color: colors.text.primary }}>{s.name}</Text>
                           {s.notes ? <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 }}>{s.notes}</Text> : null}
                         </View>
                         <View style={{ flex: 1 }}>
@@ -388,7 +388,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                             backgroundColor: isDone ? colors.success + '15' : colors.warning + '15',
                             paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, alignSelf: 'flex-start'
                           }}>
-                            <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: isDone ? colors.success : colors.warning }}>
+                            <Text style={{ ...Typography.eyebrow, color: isDone ? colors.success : colors.warning }}>
                               {(s.status || 'pending').toUpperCase()}
                             </Text>
                           </View>
@@ -404,7 +404,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               {/* Section IV: Material Balance & Yield Variance */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.primary }}>
                     SECTION IV: MATERIAL BALANCE & YIELD VARIANCE LOG
                   </Text>
                 </View>
@@ -439,7 +439,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               {bmrReport.labelReconciliation && bmrReport.labelReconciliation.length > 0 && (
                 <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                   <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                    <Text style={{ ...Typography.caption, color: colors.primary }}>
                       SECTION V: PRINTED PACKAGING & LABEL RECONCILIATION
                     </Text>
                   </View>
@@ -469,7 +469,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               {bmrReport.retentionSamples && bmrReport.retentionSamples.length > 0 && (
                 <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                   <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                    <Text style={{ ...Typography.caption, color: colors.primary }}>
                       SECTION VI: RETENTION (REFERENCE) SAMPLES ROOM RECORD
                     </Text>
                   </View>
@@ -497,11 +497,11 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               {/* Section VII: QC Specifications & Analytical Testing Limits */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.primary }}>
                     SECTION VII: QC LABORATORY PHYSICOCHEMICAL TESTING & LIMITS
                   </Text>
                   <View style={{ backgroundColor: bmrReport.qcStatus === 'rejected' ? colors.danger : (bmrReport.qcStatus === 'approved' ? colors.success : colors.warning), paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.xs }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: '#fff' }}>
+                    <Text style={{ ...Typography.eyebrow, color: '#fff' }}>
                       {bmrReport.qcStatus === 'rejected' ? 'REJECTED' : (bmrReport.qcStatus === 'approved' ? 'APPROVED — REVIEW EVIDENCE' : 'PENDING / NOT RELEASED')}
                     </Text>
                   </View>
@@ -511,7 +511,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     <View style={{ gap: 6 }}>
                       {(bmrReport.qcTests || []).map((test: any, idx: number) => (
                         <View key={test.code || idx} style={{ paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
-                          <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>{test.name || test.code || 'Unnamed test'}</Text>
+                          <Text style={{ ...Typography.caption, color: colors.text.primary }}>{test.name || test.code || 'Unnamed test'}</Text>
                           <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Specification: {test.specification || 'Not recorded'} · Result: {test.result ?? test.numericResult ?? 'Not recorded'} {test.unit || ''}</Text>
                           <Text style={{ ...Typography.eyebrow, color: test.status === 'pass' ? colors.success : (test.status === 'fail' ? colors.danger : colors.warning) }}>Status: {String(test.status || 'not_tested').replace('_', ' ').toUpperCase()} · Analyst: {test.testedByName || 'Not recorded'} · Tested: {fmtDateTime(test.testedAt)}</Text>
                         </View>
@@ -529,26 +529,26 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               {/* Section VIII: Statutory Maker-Checker Signatures */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.primary }}>
                     SECTION VIII: CONTROLLED REVIEW & MARKET RELEASE SIGNATURES
                   </Text>
                 </View>
                 <View style={{ padding: 12, gap: 10 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 6, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Manufacturing Chemist Sign-Off:</Text>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                       {bmrReport.bmrApprovedByName || 'Not recorded'}
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 6, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Analytical Chemist (QC Inspection):</Text>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                       {bmrReport.qcPassedBy || 'Not recorded'}
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Authorized QA Market Releaser:</Text>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: bmrReport.releasedByName ? colors.success : colors.warning }}>
+                    <Text style={{ ...Typography.caption, color: bmrReport.releasedByName ? colors.success : colors.warning }}>
                       {bmrReport.releasedByName ? `${bmrReport.releasedByName} (${fmtDateTime(bmrReport.releasedAt)})` : 'Pending Market Release'}
                     </Text>
                   </View>

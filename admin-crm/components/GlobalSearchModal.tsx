@@ -231,7 +231,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={onClose} style={{ marginLeft: Spacing.md, padding: Spacing.xs }} accessibilityRole="button" accessibilityLabel="Close search">
-              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>ESC</Text>
+              <Text style={{ ...Typography.caption, color: colors.text.secondary }}>ESC</Text>
             </TouchableOpacity>
           </View>
 
@@ -261,7 +261,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
               }
               renderSectionHeader={({ section: { title } }) => (
                 <View style={{ paddingHorizontal: Spacing.md, paddingTop: Spacing.md, paddingBottom: Spacing.xs, marginTop: Spacing.xs }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.muted }}>{title.toLowerCase().replace(/(^|\s)\S/g, (c: string) => c.toUpperCase())}</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>{title.toLowerCase().replace(/(^|\s)\S/g, (c: string) => c.toUpperCase())}</Text>
                 </View>
               )}
               renderItem={({ item }) => {

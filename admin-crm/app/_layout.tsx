@@ -431,7 +431,7 @@ function MainLayout() {
             <Image source={require('../assets/logo.png')} style={{ width: 36, height: 36, borderRadius: Radius.xs }} resizeMode="contain" />
             <View style={{ flexDirection: 'column', justifyContent: 'center' }}>
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>SHEKHAR BANDHU</Text>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, marginTop: 1 }}>AUSHADHALAYA</Text>
+              <Text style={{ ...Typography.eyebrow, color: colors.primary, marginTop: 1 }}>AUSHADHALAYA</Text>
             </View>
           </TouchableOpacity>
           <View style={{ flex: 1, minHeight: 0 }}>
@@ -482,7 +482,7 @@ function MainLayout() {
               tabBarShowLabel: true,
               tabBarActiveTintColor: colors.primary,
               tabBarInactiveTintColor: colors.text.secondary,
-              tabBarLabelStyle: { ...Typography.caption, fontWeight: '600' },
+              tabBarLabelStyle: { ...Typography.caption },
               // Keep visited routes mounted and pause inactive screens. This avoids
               // rebuilding expensive workspaces every time users switch pages.
               lazy: true,
@@ -562,11 +562,9 @@ export default function RootLayout() {
     Manrope_500: require('../assets/fonts/Manrope_500.ttf'),
     Manrope_600: require('../assets/fonts/Manrope_600.ttf'),
     Manrope_700: require('../assets/fonts/Manrope_700.ttf'),
-    Manrope_800: require('../assets/fonts/Manrope_800.ttf'),
     Inter_500: require('../assets/fonts/Inter_500.ttf'),
     Inter_600: require('../assets/fonts/Inter_600.ttf'),
     Inter_700: require('../assets/fonts/Inter_700.ttf'),
-    Inter_800: require('../assets/fonts/Inter_800.ttf'),
     NotoSansDevanagari_400: require('../assets/fonts/NotoSansDevanagari_Regular.ttf'),
     NotoSansDevanagari_700: require('../assets/fonts/NotoSansDevanagari_Bold.ttf'),
   });
@@ -717,7 +715,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignSelf: 'flex-start',
     paddingVertical: 1,
   },
-  roleText: { ...Typography.caption, fontWeight: '600' },
+  roleText: { ...Typography.caption },
   headerBtn: {
     width: 44,
     height: 44,
@@ -741,7 +739,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 6,
     borderRadius: Radius.xs,
   },
-  badgeText: { ...Typography.caption, fontWeight: '600', marginLeft: 6 },
+  badgeText: { ...Typography.caption, marginLeft: 6 },
   logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -751,7 +749,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'transparent',
     borderRadius: Radius.sm,
   },
-  logoutBtnText: { ...Typography.caption, fontWeight: '600', color: colors.danger },
+  logoutBtnText: { ...Typography.caption, color: colors.danger },
   hamburgerBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,

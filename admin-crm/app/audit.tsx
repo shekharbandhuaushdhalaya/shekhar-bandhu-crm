@@ -297,15 +297,15 @@ export default function AuditLogsScreen() {
                 renderTableHeader={() => (
                   <View style={styles.tableHeader}>
                     <TouchableOpacity style={{ flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>Timestamp</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Timestamp</Text>
                       {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
                     </TouchableOpacity>
                     <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>User</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>User</Text>
                       {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
                     </TouchableOpacity>
                     <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>Action</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Action</Text>
                       {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
                     </TouchableOpacity>
                     <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: 12 }]}>Description</Text>
@@ -462,7 +462,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: Spacing.md,
   },
-  headerCell: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
+  headerCell: { ...Typography.caption, color: colors.text.secondary },
   tableRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
@@ -480,7 +480,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     paddingVertical: 3,
   },
-  actionBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  actionBadgeText: { ...Typography.eyebrow },
   logCard: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -546,7 +546,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   jsonContainer: {
     marginTop: 20,
   },
-  jsonLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
+  jsonLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
   jsonBox: {
     backgroundColor: colors.bg.primary,
     borderRadius: Radius.md,

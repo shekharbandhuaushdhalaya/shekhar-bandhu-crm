@@ -145,7 +145,7 @@ const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle = {} 
   const color = isNegative ? colors.danger : (totalPcs === 0 ? colors.text.muted : colors.success);
   return (
     <Text style={[textStyle, { color, fontWeight: '600' }]}>
-      {sign}{totalPcs} <Text style={{ ...Typography.caption, fontWeight: '600' }}>Pcs</Text>
+      {sign}{totalPcs} <Text style={{ ...Typography.caption }}>Pcs</Text>
     </Text>
   );
 };
@@ -1043,7 +1043,7 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
                   backgroundColor: basis === option.value ? colors.primary + '12' : colors.bg.card
                 }}
               >
-                <Text style={{ ...Typography.caption, fontWeight: '600', color: basis === option.value ? colors.primary : colors.text.secondary }}>
+                <Text style={{ ...Typography.caption, color: basis === option.value ? colors.primary : colors.text.secondary }}>
                   {option.label}
                 </Text>
               </TouchableOpacity>
@@ -1214,7 +1214,7 @@ function StockLedgerModal({ visible, productInfo, warehouseId, onClose }: { visi
                         {log.reference ? <Text style={styles.ledgerRefText}>Ref: {log.reference}</Text> : null}
                         {log.note ? <Text style={styles.ledgerNoteText}>{log.note}</Text> : null}
                         {log.manufacturingUnitName ? (
-                          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, marginTop: 1 }}>
+                          <Text style={{ ...Typography.eyebrow, color: colors.primary, marginTop: 1 }}>
                              {log.manufacturingUnitName}
                           </Text>
                         ) : null}
@@ -2121,7 +2121,7 @@ export default function InventoriesScreen() {
                     flex: 1.5,
                     render: (item: any) => (
                       <View>
-                        <Text style={[styles.tableCell, { ...Typography.caption, fontWeight: '600' }]}>{item.fromWarehouseName}</Text>
+                        <Text style={[styles.tableCell, { ...Typography.caption }]}>{item.fromWarehouseName}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}> {item.toWarehouseName}</Text>
                       </View>
                     )
@@ -2276,7 +2276,7 @@ export default function InventoriesScreen() {
                       <StatusPill  label={<>{item.status.toUpperCase()}</>} status={item.status} />
                     </View>
                     <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, gap: Spacing.xs }}>
-                      <Text style={[styles.tableCell, { ...Typography.caption, fontWeight: '600', paddingLeft: 0 }]}>{item.fromWarehouseName} → {item.toWarehouseName}</Text>
+                      <Text style={[styles.tableCell, { ...Typography.caption, paddingLeft: 0 }]}>{item.fromWarehouseName} → {item.toWarehouseName}</Text>
                       <View>
                         {(item.items || []).map((it: any, i: number) => (
                           <Text key={i} style={{ ...Typography.eyebrow, color: colors.text.primary }} numberOfLines={1}>
@@ -2951,7 +2951,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
 
           {isLowStock && (
             <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: 6, paddingVertical: Spacing.xs, borderRadius: Radius.xs, marginTop: Spacing.sm, alignSelf: 'flex-start' }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.warning }}>
+              <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
                  LOW STOCK ({item.totalBoxes}/{minReorderVal})
               </Text>
             </View>
@@ -3020,7 +3020,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
             <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>HSN: {item.hsnCode}</Text>
             {isLowStock && (
               <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
-                <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.warning }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
                    LOW STOCK ({item.totalBoxes}/{minReorderVal})
                 </Text>
               </View>
@@ -3115,7 +3115,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                       </Text>
                       {vd.manufacturingUnitName ? (
                         <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
-                          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>
+                          <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                              {vd.manufacturingUnitName}
                           </Text>
                         </View>
@@ -3230,7 +3230,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: Spacing.md },
   summaryItem: { alignItems: 'center' },
-  summaryLabel: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs },
+  summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   summaryValue: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   summaryDivider: { width: 1, height: 26, backgroundColor: colors.border },
   
@@ -3250,7 +3250,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   table: { width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginVertical: Spacing.md, overflow: 'hidden', flex: 1 },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, alignItems: 'center', borderLeftWidth: 4, borderLeftColor: 'transparent' },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
@@ -3272,7 +3272,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   breakdownVendorText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   breakdownPackingText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
   breakdownActionBadge: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: 6, paddingVertical: 3, backgroundColor: colors.bg.secondary, gap: Spacing.xs },
-  breakdownActionText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
+  breakdownActionText: { ...Typography.eyebrow, color: colors.text.secondary },
 
   // Modals Styling
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
@@ -3283,7 +3283,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   
   formGroup: { marginBottom: 14 },
   formRow: { flexDirection: 'row' },
-  formLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.xs },
+  formLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
   formInput: { ...Typography.body, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, height: 42, color: colors.text.primary },
   errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', marginBottom: 12, backgroundColor: colors.danger + '10', padding: Spacing.sm, borderRadius: Radius.sm, borderLeftWidth: 3, borderLeftColor: colors.danger },
 
@@ -3303,20 +3303,20 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Adjustment Type
   adjustmentTypeContainer: { flexDirection: 'row', gap: Spacing.sm, marginTop: 2 },
   adjustmentTypeBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.sm, gap: Spacing.xs },
-  adjustmentTypeBtnText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
+  adjustmentTypeBtnText: { ...Typography.caption, color: colors.text.secondary },
 
   // Ledger sheets (Wider modal for ledger logs)
   ledgerSheet: { width: '98%', maxWidth: 1200, height: '88%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, ...Shadows.modal },
   ledgerTable: { width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingVertical: 10, paddingHorizontal: 10, alignItems: 'center' },
-  ledgerHeaderCell: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
+  ledgerHeaderCell: { ...Typography.eyebrow, color: colors.text.muted },
   ledgerBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 10, paddingHorizontal: 10, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: 6 },
   
   typeBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, alignSelf: 'flex-start' },
-  typeBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  typeBadgeText: { ...Typography.eyebrow },
   
-  ledgerRefText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
+  ledgerRefText: { ...Typography.caption, color: colors.text.secondary },
   ledgerNoteText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
 
   // Transfers Layout Overrides

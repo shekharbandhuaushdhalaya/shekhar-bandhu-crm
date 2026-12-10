@@ -72,12 +72,12 @@ export function LeadPipelineColumn({
                 {stageIdx > 0 ? (
                   <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx - 1])}>
                     <Ionicons name="arrow-back" size={14} color={colors.text.muted} />
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
                   </TouchableOpacity>
                 ) : <View />}
                 {stageIdx < STAGES.length - 1 ? (
                   <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx + 1])}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: stageColors[STAGES[stageIdx + 1]] }}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
+                    <Text style={{ ...Typography.eyebrow, color: stageColors[STAGES[stageIdx + 1]] }}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
                     <Ionicons name="arrow-forward" size={14} color={stageColors[STAGES[stageIdx + 1]]} />
                   </TouchableOpacity>
                 ) : null}

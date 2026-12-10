@@ -155,23 +155,23 @@ function FullMrAnalyticsTab() {
       {/* KPI Cards */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.primary + '30' }}>
-          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Doctor visits</Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Doctor visits</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>{totals.visits}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.success + '30' }}>
-          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Booked orders</Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Booked orders</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.success, marginTop: Spacing.xs }}>{totals.orders}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.warning + '30' }}>
-          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Total order value</Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Total order value</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: Spacing.xs }}>₹{(totals.orderValue || 0).toLocaleString('en-IN')}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.danger + '30' }}>
-          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Expenses submitted</Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Expenses submitted</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.danger, marginTop: Spacing.xs }}>₹{(totals.expenses || 0).toLocaleString('en-IN')}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.info + '30' }}>
-          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Distance covered</Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Distance covered</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.info, marginTop: Spacing.xs }}>{(totals.distance || 0).toFixed(0)} <Text style={{ ...Typography.body }}>km</Text></Text>
         </View>
       </View>
@@ -199,7 +199,7 @@ function FullMrAnalyticsTab() {
                   </View>
                 </View>
                 <View style={{ backgroundColor: Number(roi) > 0 ? colors.success + '18' : colors.warning + '18', paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: 12 }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: Number(roi) > 0 ? colors.success : colors.warning }}>
+                  <Text style={{ ...Typography.caption, color: Number(roi) > 0 ? colors.success : colors.warning }}>
                     ROI: {roi}%
                   </Text>
                 </View>
@@ -208,8 +208,8 @@ function FullMrAnalyticsTab() {
               {/* Progress Bar */}
               <View style={{ marginBottom: 12 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs }}>
-                  <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Monthly target progress</Text>
-                  <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>{targetAchievement}% Achieved</Text>
+                  <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Monthly target progress</Text>
+                  <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{targetAchievement}% Achieved</Text>
                 </View>
                 <View style={{ height: 6, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' }}>
                   <View style={{ width: `${targetAchievement}%`, height: '100%', backgroundColor: targetAchievement >= 100 ? colors.success : colors.primary }} />
@@ -580,15 +580,15 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
       {/* ROI Cards */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.primary }}>
-          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Total Budget</Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Total Budget</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs }}>{formatCurrency(totalBudget)}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.warning }}>
-          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Total Spent</Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Total Spent</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: Spacing.xs }}>{formatCurrency(totalSpent)}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.success }}>
-          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Revenue Yield</Text>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Revenue Yield</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.success, marginTop: Spacing.xs }}>{formatCurrency(totalRevenue)}</Text>
         </View>
       </View>
@@ -680,7 +680,7 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>+{formatCurrency(c.analytics.revenue)}</Text>
-                <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: profit >= 0 ? colors.success : colors.danger, marginTop: 2 }}>
+                <Text style={{ ...Typography.eyebrow, color: profit >= 0 ? colors.success : colors.danger, marginTop: 2 }}>
                   ROI: {roi.toFixed(0)}%
                 </Text>
               </View>
@@ -1145,7 +1145,7 @@ export default function DashboardScreen() {
                               accessibilityState={{ selected: expiryAlertDays === days }}
                               style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
                             >
-                              <Text style={{ ...Typography.caption, fontWeight: '600', color: expiryAlertDays === days ? '#fff' : colors.text.secondary }}>{days} days</Text>
+                              <Text style={{ ...Typography.caption, color: expiryAlertDays === days ? '#fff' : colors.text.secondary }}>{days} days</Text>
                             </TouchableOpacity>
                           ))}
                         </View>
@@ -1212,7 +1212,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   pulseLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 3 },
   pulseDivider: { width: 1, minHeight: 38, backgroundColor: colors.border, alignSelf: 'center' },
   quickActionsBar: { gap: Spacing.sm, padding: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
-  quickActionsLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  quickActionsLabel: { ...Typography.caption, color: colors.text.muted },
   chartsFeedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, width: '100%' },
   chartWrapper: { flexGrow: 2, flexShrink: 1, flexBasis: 500 },
   feedWrapper: { flexGrow: 1, flexShrink: 1, flexBasis: 350 },

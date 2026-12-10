@@ -1294,13 +1294,13 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                     onPress={() => setBomIsActive(true)}
                     style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderWidth: 1, borderColor: bomIsActive ? colors.success : colors.border }}
                   >
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: bomIsActive ? '#fff' : colors.text.secondary }}>Active</Text>
+                    <Text style={{ ...Typography.caption, color: bomIsActive ? '#fff' : colors.text.secondary }}>Active</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => setBomIsActive(false)}
                     style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderWidth: 1, borderColor: !bomIsActive ? colors.danger : colors.border }}
                   >
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: !bomIsActive ? '#fff' : colors.text.secondary }}>Inactive</Text>
+                    <Text style={{ ...Typography.caption, color: !bomIsActive ? '#fff' : colors.text.secondary }}>Inactive</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1455,7 +1455,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                   borderWidth: 1,
                   borderColor: colors.primary + '40'
                 }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.primary }}>
                     Total: {totalFormulaQty.toFixed(3)} {formulaStd.unit}
                   </Text>
                 </View>

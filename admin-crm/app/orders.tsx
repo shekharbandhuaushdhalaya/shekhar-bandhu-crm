@@ -705,7 +705,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Table styles
   table: { flex: 1, width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, justifyContent: 'center' },
@@ -716,15 +716,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   orderDate: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 
   statusBadge: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 3, alignItems: 'center' },
-  statusBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  statusBadgeText: { ...Typography.eyebrow },
   
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1 },
-  actionPillText: { ...Typography.caption, fontWeight: '600' },
+  actionPillText: { ...Typography.caption },
 
   customerBox: { backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.sm, marginBottom: Spacing.xs },
-  boxTitle: { ...Typography.caption, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs },
+  boxTitle: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
-  editBtnText: { ...Typography.caption, fontWeight: '600', color: colors.primary },
+  editBtnText: { ...Typography.caption, color: colors.primary },
   customerName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   customerContact: { ...Typography.bodySm, color: colors.text.secondary, marginVertical: 3 },
   customerAddress: { ...Typography.bodySm, color: colors.text.secondary },

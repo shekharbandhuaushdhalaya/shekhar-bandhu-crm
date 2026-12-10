@@ -46,7 +46,7 @@ export default function AyurvedicLoader({ message, inline = false }: { message?:
     <View style={[styles.fullContainer, { backgroundColor: 'rgba(0, 0, 0, 0.45)' }]}>
       <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.primary + '40' }]}>
         {message ? (
-          <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.sm }}>
+          <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm }}>
             {message}
           </Text>
         ) : null}
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     ...Shadows.header,
   },
   heading: { ...Typography.body, fontWeight: '600', textAlign: 'center' },
-  subheading: { ...Typography.caption, fontWeight: '600', textAlign: 'center', marginTop: 6 },
+  subheading: { ...Typography.caption, textAlign: 'center', marginTop: 6 },
   inlineContainer: {
     flexDirection: 'row',
     alignItems: 'center',

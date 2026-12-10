@@ -231,7 +231,7 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: Spacing.md },
   headerCopy: { flex: 1, maxWidth: 760 },
-  eyebrow: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 5 },
+  eyebrow: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: 5 },
   title: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 5, maxWidth: 680 },
   headerActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', justifyContent: 'flex-end' },
@@ -254,7 +254,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabTextActive: { color: colors.text.primary, fontWeight: '600' },
   tabBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   tabBadgeActive: { backgroundColor: colors.primaryLight },
-  tabBadgeText: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  tabBadgeText: { ...Typography.caption, color: colors.text.muted },
   tabBadgeTextActive: { color: colors.primary },
   metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, minHeight: 132, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 18, paddingHorizontal: 18 },
   metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, minHeight: 32 },
@@ -276,5 +276,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   retryButton: { marginTop: 14, minHeight: 44, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   retryText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
   statusPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: Radius.md, alignSelf: 'flex-start' },
-  statusText: { ...Typography.caption, fontWeight: '600' },
+  statusText: { ...Typography.caption },
 });

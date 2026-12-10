@@ -72,7 +72,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                   return (
                     <View style={{ padding: 10, backgroundColor: isOverdue ? colors.danger + '08' : colors.primary + '08', borderRadius: Radius.sm, borderWidth: 1, borderColor: isOverdue ? colors.danger : colors.primary + '20', marginBottom: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <View style={{ flex: 1, marginRight: Spacing.sm }}>
-                        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>
+                        <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
                           Active Stage: <Text style={{ color: colors.text.primary }}>{activeStage.name}</Text>
                         </Text>
                         {targetDate && (
@@ -84,7 +84,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                       {targetDate && (
                         <StatusPill  label={<>
                             {isOverdue ? `OVERDUE BY ${daysDiff} DAYS` : 'ON TRACK'}
-                          </>} textStyle={{ ...Typography.eyebrow, fontWeight: '600', color: isOverdue ? colors.danger : colors.success }} />
+                          </>} textStyle={{ ...Typography.eyebrow, color: isOverdue ? colors.danger : colors.success }} />
                       )}
                     </View>
                   );
@@ -93,7 +93,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                 {/* Mini Visual Process Flow Stepper */}
                 {run.stages && run.stages.length > 0 && (
                   <View style={{ marginTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 }}>PROCESS FLOW STAGES:</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: 6 }}>PROCESS FLOW STAGES:</Text>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.xs }}>
                       {run.stages.map((st: any, idx: number) => {
                         const isDone = st.status === 'completed' || st.status === 'skipped';

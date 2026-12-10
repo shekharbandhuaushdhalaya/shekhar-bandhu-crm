@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
   },
-  headerText: { ...Typography.caption, fontWeight: '600' },
+  headerText: { ...Typography.caption },
   row: {
     flexDirection: 'row',
     minHeight: 44,

@@ -730,7 +730,7 @@ export default function ProfileScreen() {
                         <ActivityIndicator size="small" color={colors.primary} />
                       ) : isSelected ? (
                         <View style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.primary }}>
-                          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: '#ffffff' }}>Active</Text>
+                          <Text style={{ ...Typography.eyebrow, color: '#ffffff' }}>Active</Text>
                         </View>
                       ) : null}
                     </TouchableOpacity>
@@ -845,7 +845,7 @@ export default function ProfileScreen() {
                         <View style={{ height: 4, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' }}>
                           <View style={{ width: `${passStrength.score}%`, height: '100%', backgroundColor: passStrength.color }} />
                         </View>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: passStrength.color }}>
+                        <Text style={{ ...Typography.eyebrow, color: passStrength.color }}>
                           Strength: {passStrength.label}
                         </Text>
                       </View>
@@ -878,7 +878,7 @@ export default function ProfileScreen() {
                           size={14}
                           color={isMatching ? colors.success : colors.danger}
                         />
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: isMatching ? colors.success : colors.danger }}>
+                        <Text style={{ ...Typography.eyebrow, color: isMatching ? colors.success : colors.danger }}>
                           {isMatching ? ' Passwords Match' : ' Passwords do not match'}
                         </Text>
                       </View>
@@ -1306,7 +1306,7 @@ export default function ProfileScreen() {
                     {/* Right sub-column: QR Code Preview */}
                     {(qrImageUrl || qrImageBase64) ? (
                       <View style={{ alignItems: 'flex-start' }}>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs }}>
+                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs }}>
                           Invoice QR Preview
                         </Text>
 
@@ -1473,12 +1473,12 @@ export default function ProfileScreen() {
                         style={Platform.OS === 'web' ? { transform: [{ scale: 0.8 }] } : { transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
                       />
                     </View>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }} numberOfLines={1}>{acc.name}</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary }} numberOfLines={1}>{acc.name}</Text>
                     <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }} numberOfLines={1}>
                       {acc.connected ? acc.page : 'Not Connected'}
                     </Text>
                     {acc.connected && (
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, marginTop: 1 }} numberOfLines={1}>
+                      <Text style={{ ...Typography.eyebrow, color: colors.primary, marginTop: 1 }} numberOfLines={1}>
                         {acc.followers}
                       </Text>
                     )}
@@ -1706,13 +1706,13 @@ export default function ProfileScreen() {
                     <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{unit.name}</Text>
                     {unit.code ? (
                       <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs }}>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>{unit.code}</Text>
+                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{unit.code}</Text>
                       </View>
                     ) : null}
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                     <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm }}>
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}>Operational</Text>
+                      <Text style={{ ...Typography.eyebrow, color: colors.success }}>Operational</Text>
                     </View>
                     {canEdit && (
                       <TouchableOpacity
@@ -1720,7 +1720,7 @@ export default function ProfileScreen() {
                         onPress={() => handleOpenEditUnit(unit)}
                       >
                         <Ionicons name="pencil" size={12} color={colors.primary} />
-                        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Edit Unit</Text>
+                        <Text style={{ ...Typography.caption, color: colors.primary }}>Edit Unit</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -1728,15 +1728,15 @@ export default function ProfileScreen() {
 
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6 }}>
                   <View style={{ flex: 1, minWidth: 120 }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Location</Text>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Location</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: 2 }}>
                       {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                     </Text>
                   </View>
                   {unit.contactPerson ? (
                     <View style={{ flex: 1, minWidth: 120 }}>
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Contact</Text>
-                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
+                      <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Contact</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: 2 }}>
                          {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                       </Text>
                     </View>
@@ -2034,7 +2034,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardContent: {
     gap: 12,
   },
-  label: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 2 },
+  label: { ...Typography.caption, color: colors.text.secondary, marginBottom: 2 },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: Spacing.xs },
   rowInputs: {
     flexDirection: 'row',
@@ -2100,7 +2100,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  badgeText: { ...Typography.eyebrow },
   divider: {
     height: 1,
     backgroundColor: colors.border,

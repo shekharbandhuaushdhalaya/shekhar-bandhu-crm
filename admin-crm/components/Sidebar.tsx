@@ -256,7 +256,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       height: 6,
       borderRadius: Radius.xs,
     },
-    badgeText: { ...Typography.caption, fontWeight: '600', marginLeft: 6 },
+    badgeText: { ...Typography.caption, marginLeft: 6 },
     section: { marginTop: 6 },
     sectionLabel: {
       ...Typography.caption,
@@ -301,7 +301,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderWidth: 1,
       borderColor: colors.border,
     },
-    userInitials: { ...Typography.caption, fontWeight: '600', color: colors.primary },
+    userInitials: { ...Typography.caption, color: colors.primary },
     userName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
     userRole: { ...Typography.caption, fontWeight: '500', color: colors.text.muted, letterSpacing: 0.6, marginTop: 1 },
   });

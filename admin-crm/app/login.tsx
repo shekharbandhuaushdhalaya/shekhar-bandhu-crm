@@ -474,7 +474,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: 6,
   },
   mobileTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
-  mobileSubtitle: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, marginTop: 2 },
+  mobileSubtitle: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
@@ -496,7 +496,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formGroup: {
     marginBottom: Spacing.lg,
   },
-  label: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
+  label: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.sm },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',

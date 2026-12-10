@@ -2501,7 +2501,7 @@ export default function ManufacturingScreen() {
                               / {availableMl} ml available
                             </Text>
                             {overVolume && (
-                              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.danger }}>
+                              <Text style={{ ...Typography.caption, color: colors.danger }}>
                                  Over by {(totalVolumeMl - availableMl).toFixed(0)} ml
                               </Text>
                             )}
@@ -2594,7 +2594,7 @@ export default function ManufacturingScreen() {
                             {si.stockAvailable !== undefined && (
                               <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 2 }}>
                                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Reserved:</Text>
-                                <Text style={{ ...Typography.caption, fontWeight: '600', color: (si.stockAvailable || 0) >= theoretical ? colors.success : colors.danger }}>
+                                <Text style={{ ...Typography.caption, color: (si.stockAvailable || 0) >= theoretical ? colors.success : colors.danger }}>
                                   {si.stockAvailable} {si.unit}
                                 </Text>
                                 {(si.stockAvailable || 0) < theoretical && (
@@ -2605,11 +2605,11 @@ export default function ManufacturingScreen() {
                           </View>
                           {isLoss ? (
                             <View style={{ backgroundColor: colors.warning + '20', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs }}>
-                              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.warning }}>{wastePct}% process loss</Text>
+                              <Text style={{ ...Typography.caption, color: colors.warning }}>{wastePct}% process loss</Text>
                             </View>
                           ) : (
                             <View style={{ backgroundColor: colors.success + '20', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs }}>
-                              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.success }}>No loss</Text>
+                              <Text style={{ ...Typography.caption, color: colors.success }}>No loss</Text>
                             </View>
                           )}
                         </View>

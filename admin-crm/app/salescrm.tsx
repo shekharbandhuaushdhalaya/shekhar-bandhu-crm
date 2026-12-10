@@ -366,7 +366,7 @@ export default function SalesCRMScreen() {
                 <Text style={styles.descriptionText}>{cmp.description}</Text>
                 {cmp.resolution ? (
                   <View style={[styles.resolutionBox, { backgroundColor: colors.success + '10', borderColor: colors.success }]}>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.success }}>Resolution</Text>
+                    <Text style={{ ...Typography.caption, color: colors.success }}>Resolution</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, marginTop: 2 }}>{cmp.resolution}</Text>
                     {cmp.resolvedBy ? <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>By: {cmp.resolvedBy}</Text> : null}
                   </View>
@@ -769,13 +769,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
   filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
-  filterChipText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
+  filterChipText: { ...Typography.caption, color: colors.text.secondary },
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   cardSubTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   descriptionText: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
   badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: Radius.md, borderWidth: 1 },
-  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
+  badgeText: { ...Typography.eyebrow },
   dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.sm },
   resolutionBox: { padding: 10, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm },
   iconBtn: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
@@ -783,7 +783,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyText: { ...Typography.bodySm, color: colors.text.muted },
   sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm },
   tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
-  th: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
+  th: { ...Typography.eyebrow, color: colors.text.muted },
   tableRow: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
   td: { ...Typography.bodySm, color: colors.text.secondary },
   smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, color: colors.text.primary, width: 100 },

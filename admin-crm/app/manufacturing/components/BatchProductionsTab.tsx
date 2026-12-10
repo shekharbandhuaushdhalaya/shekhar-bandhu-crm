@@ -96,7 +96,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                   const prod = products.find(p => p._id === pId);
                   return (
                     <View key={idx} style={{ backgroundColor: colors.primary + '15', borderRadius: Radius.xs, paddingHorizontal: Spacing.sm, paddingVertical: 3 }}>
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>
+                      <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                         {prod ? `${prod.size || prod.name}` : '?'}: {py.plannedQty}
                       </Text>
                     </View>
@@ -272,7 +272,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.border, marginTop: 6 }}
               onPress={() => toggleBatchExpanded(batch._id)}
             >
-              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
+              <Text style={{ ...Typography.caption, color: colors.primary }}>
                 {expandedBatchIds[batch._id] ? 'Hide Materials & Operator Logs' : `View Materials Consumed (${(batch.ingredientsConsumed || []).length}) & Logs`}
               </Text>
               <Ionicons name={expandedBatchIds[batch._id] ? 'chevron-up' : 'chevron-down'} size={14} color={colors.primary} />
@@ -283,7 +283,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               <View style={{ backgroundColor: colors.bg.secondary, padding: 10, borderRadius: Radius.sm, marginTop: Spacing.xs, gap: Spacing.sm }}>
                 {batch.stages.some((s: any) => s.status === 'completed' || s.status === 'skipped') && (
                   <View style={{ gap: Spacing.xs }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>Operator Audit Log:</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary }}>Operator Audit Log:</Text>
                     {batch.stages
                       .filter((s: any) => s.status === 'completed' || s.status === 'skipped')
                       .map((s: any, idx: number) => (
@@ -297,7 +297,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
                 {(batch.ingredientsConsumed || []).length > 0 && (
                   <View style={{ gap: 3 }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>Raw Materials Consumed (FIFO):</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary }}>Raw Materials Consumed (FIFO):</Text>
                     {(batch.ingredientsConsumed || []).map((ing: any, idx: number) => (
                       <Text key={idx} style={{ ...Typography.eyebrow, color: colors.text.secondary }}>
                         • {ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.name : 'Material'} (Batch: {ing.batchNo}) — {(() => {
@@ -312,7 +312,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {/* QC Parameters Log */}
                 {batch.qcParameters && (
                   <View style={{ gap: Spacing.xs, marginTop: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}> QC Testing Parameters Log:</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary }}> QC Testing Parameters Log:</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: Spacing.xs }}>
                       {batch.qcParameters.organoleptic ? (
                         <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Organoleptic: <Text style={{ color: colors.text.primary, fontWeight: '600' }}>{batch.qcParameters.organoleptic}</Text></Text></View>
@@ -344,7 +344,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
                 {/* Supporting Documents Vault */}
                 <View style={{ gap: 6, marginTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}> Supporting Documents & Certification:</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}> Supporting Documents & Certification:</Text>
 
                   {batch.supportingDocuments && batch.supportingDocuments.length > 0 ? (
                     <View style={{ gap: Spacing.xs, marginTop: 2 }}>

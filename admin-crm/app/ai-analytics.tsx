@@ -317,11 +317,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   msgBubble: { maxWidth: '85%', padding: Spacing.md, borderRadius: Radius.lg },
   userBubble: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomRightRadius: 2 },
   aiBubble: { alignSelf: 'flex-start', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderBottomLeftRadius: 2 },
-  msgSender: { ...Typography.caption, fontWeight: '600' },
+  msgSender: { ...Typography.caption },
   msgText: { ...Typography.bodySm },
   
   dataContainer: { marginTop: 10, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border + '60' },
-  dataTitle: { ...Typography.caption, fontWeight: '600', color: colors.primary, marginBottom: Spacing.xs },
+  dataTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.xs },
   dataRow: { paddingVertical: 2 },
   dataRowText: { ...Typography.caption, color: colors.text.muted },
 

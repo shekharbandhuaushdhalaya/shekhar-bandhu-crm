@@ -171,17 +171,17 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
 
                 <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
                   <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                        AYUSH Mfg Lic: {coaData.manufacturingLicenseNo || coaData.firmDetails?.licenseNo || 'AYUSH-1983-UP'}
                     </Text>
                   </View>
                   <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success + '40' }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.success }}>
                        AYUSH GMP Cert: {coaData.gmpCertificateNo || coaData.firmDetails?.gmpCertNo || 'GMP-AYUSH-2026-VNS'}
                     </Text>
                   </View>
                   <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.border }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>
                        Standard: {coaData.pharmacopoeialStandard || 'API (Ayurvedic Pharmacopoeia)'}
                     </Text>
                   </View>
@@ -198,7 +198,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
               {/* Sample & Batch Identification */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     Sample & Batch Identification Metadata
                   </Text>
                 </View>
@@ -222,7 +222,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
               {/* Organoleptic & Physicochemical Parameters */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     I & II. Organoleptic Evaluation & Physicochemical Parameters
                   </Text>
                 </View>
@@ -246,11 +246,11 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
               {/* Heavy Metals Safety Analysis (AYUSH Gazette Limits) */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     III. Heavy Metals Safety Limits (AYUSH Statutory Limits)
                   </Text>
                   <View style={{ backgroundColor: (hm.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: '#fff' }}>{(hm.passed !== false) ? 'PASS' : 'FAIL'}</Text>
+                    <Text style={{ ...Typography.eyebrow, color: '#fff' }}>{(hm.passed !== false) ? 'PASS' : 'FAIL'}</Text>
                   </View>
                 </View>
                 <View style={{ padding: 10, gap: 6 }}>
@@ -272,11 +272,11 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
               {/* Microbial Limits & Aflatoxins */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     IV & V. Microbial Limit Test (MLT) & Safety Parameters
                   </Text>
                   <View style={{ backgroundColor: (mb.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: '#fff' }}>{(mb.passed !== false) ? 'PASS' : 'FAIL'}</Text>
+                    <Text style={{ ...Typography.eyebrow, color: '#fff' }}>{(mb.passed !== false) ? 'PASS' : 'FAIL'}</Text>
                   </View>
                 </View>
                 <View style={{ padding: 10, gap: 6 }}>
@@ -309,18 +309,18 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
               {/* Signatures */}
               <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>Statutory Signatures</Text>
+                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>Statutory Signatures</Text>
                 </View>
                 <View style={{ padding: 12, gap: Spacing.sm }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Analytical Chemist (QC Analyst):</Text>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                       {coaData.testedBy || coaData.inspectorSignature?.name || 'QC Analyst'}
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Quality Assurance Manager (QA Head):</Text>
-                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.success }}>
+                    <Text style={{ ...Typography.caption, color: colors.success }}>
                       {coaData.approvedBy || coaData.marketReleaserSignature?.name || 'Chief Pharmacist'}
                     </Text>
                   </View>

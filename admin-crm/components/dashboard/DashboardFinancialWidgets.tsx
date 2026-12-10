@@ -122,7 +122,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
               gap: 6,
             }}
           >
-            <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>
+            <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
               {activeFY}
             </Text>
             <Ionicons name={isDropdownOpen ? "chevron-up" : "chevron-down"} size={14} color={colors.text.secondary} />

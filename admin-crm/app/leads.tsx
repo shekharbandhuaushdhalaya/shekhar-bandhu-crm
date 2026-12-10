@@ -177,7 +177,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
   summaryItem: { alignItems: 'center' },
-  summaryLabel: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs },
+  summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   summaryValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   summaryDivider: { width: 1, height: 30, backgroundColor: colors.border },
   column: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.md, marginTop: Spacing.sm },
@@ -196,7 +196,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dealValue: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
   moveRow: { flexDirection: 'row', justifyContent: 'space-between' },
   moveBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  moveBtnText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
+  moveBtnText: { ...Typography.eyebrow, color: colors.text.muted },
   emptyColumn: { alignItems: 'center', paddingTop: 30 },
   emptyColText: { ...Typography.bodySm, color: colors.text.muted, marginTop: 6 },
   
