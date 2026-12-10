@@ -6,7 +6,7 @@ import { AppText as Text } from './../components/AppText';
 import { Tabs, useRouter, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight } from '../constants/theme';
+import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight, Motion } from '../constants/theme';
 import { View, StyleSheet, ActivityIndicator, useWindowDimensions, Modal, Pressable, ScrollView, Image, DeviceEventEmitter, Platform } from 'react-native';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
@@ -355,7 +355,7 @@ function MainLayout() {
   const drawerProgress = useSharedValue(0);
   useEffect(() => {
     drawerProgress.value = withTiming(isSidebarOpen ? 1 : 0, {
-      duration: 220,
+      duration: Motion.base,
       easing: Easing.out(Easing.cubic),
     });
   }, [drawerProgress, isSidebarOpen]);
@@ -430,8 +430,8 @@ function MainLayout() {
           >
             <Image source={require('../assets/logo.png')} style={{ width: 36, height: 36, borderRadius: 4 }} resizeMode="contain" />
             <View style={{ flexDirection: 'column', justifyContent: 'center' }}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary }}>SHEKHAR BANDHU</Text>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary, marginTop: 1 }}>AUSHADHALAYA</Text>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>SHEKHAR BANDHU</Text>
+              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, marginTop: 1 }}>AUSHADHALAYA</Text>
             </View>
           </TouchableOpacity>
           <View style={{ flex: 1, minHeight: 0 }}>
@@ -681,7 +681,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     width: 60,
     height: 28,
   },
-  headerBrandText: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
+  headerBrandText: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   headerControls: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -702,17 +702,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerAvatar: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 20,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.04)',
   },
-  headerAvatarText: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  headerAvatarText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   headerUserInfo: {
     justifyContent: 'center',
   },
-  headerUserName: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 2 },
+  headerUserName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 2 },
   roleBadge: {
     alignSelf: 'flex-start',
     paddingVertical: 1,
@@ -734,7 +734,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 10,
   },
   dot: {
     width: 6,
@@ -751,7 +751,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'transparent',
     borderRadius: Radius.sm,
   },
-  logoutBtnText: { ...Typography.caption, fontWeight: '700', color: colors.danger },
+  logoutBtnText: { ...Typography.caption, fontWeight: '600', color: colors.danger },
   hamburgerBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,
@@ -801,7 +801,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   submenuText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 10 },
   submenuTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 
   // Mobile Drawer Overlay
@@ -834,7 +834,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  drawerTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  drawerTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   drawerCloseBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,

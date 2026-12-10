@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View, Platform, useWindowDimensions, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
-import { Radius, Spacing, Shadows, Typography } from '../constants/theme';
+import { Radius, Spacing, Shadows, Typography, Motion } from '../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -27,7 +27,7 @@ export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps
       Animated.parallel([
         Animated.timing(opacity, {
           toValue: 1,
-          duration: 300,
+          duration: Motion.base,
           useNativeDriver: true,
         }),
         Animated.spring(translateY, {
@@ -48,12 +48,12 @@ export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps
     Animated.parallel([
       Animated.timing(opacity, {
         toValue: 0,
-        duration: 200,
+        duration: Motion.fast,
         useNativeDriver: true,
       }),
       Animated.timing(translateY, {
         toValue: -50,
-        duration: 200,
+        duration: Motion.fast,
         useNativeDriver: true,
       })
     ]).start(() => {

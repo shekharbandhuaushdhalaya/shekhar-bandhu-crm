@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Circle, Text as SvgText, Line, Defs, LinearGradient, Stop, Rect, G } from 'react-native-svg';
+import Svg, { Circle, Text as SvgText, Line, Rect, G } from 'react-native-svg';
 import { AppText as Text } from '../AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { Spacing, Radius, Shadows, Typography, LightColors } from '../../constants/theme';
@@ -10,11 +10,11 @@ import type { Invoice } from '../../utils/api';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
-  chartTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: Spacing.md },
+  chartTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
   legendText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
-  legendVal: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700', marginTop: 2 },
+  legendVal: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: 2 },
 });
 
 export function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] }) {
@@ -115,14 +115,14 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
               alignItems: 'center',
               paddingHorizontal: 12,
               paddingVertical: 6,
-              borderRadius: 6,
+              borderRadius: 8,
               backgroundColor: colors.bg.cardHover,
               borderWidth: 1,
               borderColor: colors.border,
               gap: 6,
             }}
           >
-            <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.secondary }}>
+            <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>
               {activeFY}
             </Text>
             <Ionicons name={isDropdownOpen ? "chevron-up" : "chevron-down"} size={14} color={colors.text.secondary} />
@@ -136,7 +136,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
               backgroundColor: colors.bg.card,
               borderWidth: 1,
               borderColor: colors.border,
-              borderRadius: 6,
+              borderRadius: 8,
               width: 110,
               zIndex: 9999,
               ...Shadows.floating,
@@ -174,13 +174,6 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ width: '100%' }}>
         <Svg width={chartWidth} height={height}>
-        <Defs>
-          <LinearGradient id="invoiceGrad" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0%" stopColor={colors.primary} />
-            <Stop offset="100%" stopColor={colors.primary + '40'} />
-          </LinearGradient>
-        </Defs>
-
         {/* Y Axis Grid lines */}
         {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
           const y = padY + gH - (ratio * gH);
@@ -213,7 +206,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
                   y={invY}
                   width={barWidth}
                   height={invH}
-                  fill="url(#invoiceGrad)"
+                  fill={colors.primary}
                   rx={2}
                 />
               )}
