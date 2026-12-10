@@ -104,6 +104,9 @@ export type Vendor = {
   bankIfsc?: string;
   bankName?: string;
   bankBranch?: string;
+  recordTracking?: 'invoice_ledger' | 'cash_ledger';
+  manufacturingLicenseNo?: string;
+  manufacturingLicenseExpiry?: string | null;
 };
 
 export type Product = {

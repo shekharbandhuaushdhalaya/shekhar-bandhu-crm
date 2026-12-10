@@ -5,9 +5,7 @@
   "bare-alert": {},
   "inline-locale-format": {},
   "alert-alert": {},
-  "screen-too-long": {
-    "app/products/modals/AddEditProductModal.tsx": 1
-  },
+  "screen-too-long": {},
   "unlabelled-icon-control": {},
   "stray-console-log": {},
   "hand-tabs": {},

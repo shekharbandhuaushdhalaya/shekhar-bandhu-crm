@@ -162,7 +162,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
               <Ionicons name="ribbon" size={16} color={colors.primary} style={styles.infoIcon} />
               <View>
                 <Text style={styles.infoLabel}>Manufacturing License (GMP)</Text>
-                <Text style={styles.infoValue}>{(vendor as any).manufacturingLicenseNo || 'N/A'}</Text>
+                <Text style={styles.infoValue}>{vendor.manufacturingLicenseNo || 'N/A'}</Text>
               </View>
             </View>
             {(vendor as any).manufacturingLicenseExpiry ? (

@@ -95,8 +95,8 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       setBankIfsc(vendor.bankIfsc || '');
       setBankName(vendor.bankName || '');
       setBankBranch(vendor.bankBranch || '');
-      setManufacturingLicenseNo((vendor as any).manufacturingLicenseNo || '');
-      setManufacturingLicenseExpiry((vendor as any).manufacturingLicenseExpiry ? new Date((vendor as any).manufacturingLicenseExpiry).toISOString().slice(0, 10) : '');
+      setManufacturingLicenseNo(vendor.manufacturingLicenseNo || '');
+      setManufacturingLicenseExpiry(vendor.manufacturingLicenseExpiry ? new Date(vendor.manufacturingLicenseExpiry).toISOString().slice(0, 10) : '');
     } else {
       setRegisteredName('');
       setDisplayName('');
@@ -243,7 +243,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
         bankName: bankName.trim(),
         bankBranch: bankBranch.trim(),
         manufacturingLicenseNo: manufacturingLicenseNo.trim(),
-        manufacturingLicenseExpiry: manufacturingLicenseExpiry ? new Date(manufacturingLicenseExpiry) : null
+        manufacturingLicenseExpiry: manufacturingLicenseExpiry ? new Date(manufacturingLicenseExpiry).toISOString() : null
       };
 
       if (vendor) {
