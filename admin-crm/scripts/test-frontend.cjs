@@ -36,6 +36,7 @@ try {
     'utils/dashboardFinancialSummary.ts',
     'utils/avatar.ts',
     'utils/api.ts',
+    'utils/socket.ts',
     'utils/format.ts',
     'utils/lookup.ts',
     'utils/approvalDecision.ts',
@@ -80,6 +81,8 @@ try {
       'tests/pageHeader.test.cjs',
       'tests/apiCache.test.cjs',
       'tests/apiErrors.test.cjs',
+      'tests/apiBaseUrl.test.cjs',
+      'tests/socketUrl.test.cjs',
       'tests/lookup.test.cjs'
     ]);
   }

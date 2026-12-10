@@ -557,12 +557,12 @@ export default function ProfileScreen() {
       return;
     }
     try {
-      await authStorage.setItem('vp_crm_api_url', serverUrl.trim());
       setApiBaseUrl(serverUrl.trim());
+      await authStorage.setItem('vp_crm_api_url', getApiBaseUrl());
       showToast('Server connection URL saved!', 'success');
       loadSessionDetails();
     } catch (err: any) {
-      showToast('Failed to save Server URL.', 'error');
+      showToast(err?.message || 'Failed to save Server URL.', 'error');
     }
   };
 
