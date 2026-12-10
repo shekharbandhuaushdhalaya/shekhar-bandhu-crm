@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View,
@@ -72,7 +72,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md,
   },
   toolbar: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  body: { flexShrink: 1 },
+  body: { flexShrink: 1, minHeight: 0 },
   bodyContent: { flexGrow: 1 },
   footer: {
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md,
@@ -108,8 +108,9 @@ export function AppModal({
 }: AppModalProps) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const isNarrow = width < 768;
+  const bodyRef = useRef<ScrollView>(null);
 
   const handleClose = useCallback(() => {
     if (!loading) onClose();
@@ -126,6 +127,10 @@ export function AppModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [visible, handleClose]);
+
+  useEffect(() => {
+    if (visible) bodyRef.current?.scrollTo({ y: 0, animated: false });
+  }, [visible]);
 
   const renderAction = (action: AppModalAction, index: number) => {
     const isPrimary = action.primary ?? (action.variant === 'primary' || action.variant === 'danger');
@@ -162,12 +167,13 @@ export function AppModal({
     );
   };
 
+  // Percentage max-height resolves against an auto-height parent on web, so bound by pixels.
   const panelStyle = StyleSheet.flatten<ViewStyle>([
     styles.panel,
-    { maxWidth: MAX_WIDTH[size] },
+    { maxWidth: MAX_WIDTH[size], maxHeight: Math.round(height * (isNarrow ? 0.92 : 0.9)) },
     isNarrow ? styles.mobilePanel : undefined,
-    isNarrow && size === 'full' ? styles.fullMobilePanel : undefined,
-    !isNarrow && size === 'full' ? styles.fullDesktopPanel : undefined,
+    isNarrow && size === 'full' ? { ...styles.fullMobilePanel, height, maxHeight: height } : undefined,
+    !isNarrow && size === 'full' ? { height: Math.round(height * 0.92) } : undefined,
   ]);
 
   return (
@@ -189,7 +195,7 @@ export function AppModal({
           </View>
           {toolbar ? <View style={styles.toolbar}>{toolbar}</View> : null}
           {scrollable
-            ? <ScrollView style={styles.body} contentContainerStyle={[styles.bodyContent, bodyStyle]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+            ? <ScrollView ref={bodyRef} style={styles.body} contentContainerStyle={[styles.bodyContent, bodyStyle]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
             : <View style={[styles.body, bodyStyle]}>{children}</View>}
           {renderFooter()}
         </PanelWrapper>
