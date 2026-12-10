@@ -51,10 +51,10 @@ router.get('/', authorize('customer:view'), async (req, res) => {
       filter.$text = mongoose.trusted({ $search: safeSearch });
     }
     if (segment && segment !== 'all') filter.customerSegment = segment === 'b2b' ? mongoose.trusted({ $in: ['b2b', null] }) : segment;
-    if (mode === 'cash') {
-      filter.gstin = mongoose.trusted({ $in: [null, ''] });
-    } else if (mode === 'gst') {
-      filter.gstin = mongoose.trusted({ $nin: [null, ''] });
+    if (mode === 'cash' || mode === 'gst') {
+      // customerType is the stored registration mode; gstin presence is only a fallback for rows created before it existed.
+      const legacyGstin = mode === 'cash' ? { $in: [null, ''] } : { $nin: [null, ''] };
+      filter.$or = [{ customerType: mode }, { customerType: null, gstin: mongoose.trusted(legacyGstin) }];
     }
 
     // Mongoose sanitizes any untrusted nested filter values; only the explicit server-authored operators above are marked trusted.
