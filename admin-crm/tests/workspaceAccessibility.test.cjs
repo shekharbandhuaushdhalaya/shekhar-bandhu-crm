@@ -3,6 +3,22 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const readScreen = routeFile => {
+  const abs = path.join(__dirname, '..', routeFile);
+  const sections = [fs.readFileSync(abs, 'utf8')];
+  const dir = abs.replace(/\.tsx$/, '');
+  if (fs.existsSync(dir)) {
+    const walk = current => fs.readdirSync(current, { withFileTypes: true }).forEach(entry => {
+      const entryPath = path.join(current, entry.name);
+      if (entry.isDirectory()) walk(entryPath);
+      else if (/\.tsx?$/.test(entry.name)) sections.push(fs.readFileSync(entryPath, 'utf8'));
+    });
+    walk(dir);
+  }
+  return sections.join('\n');
+};
+
+
 const source = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
 const appModalSource = fs.readFileSync(path.join(__dirname, '../components/AppModal.tsx'), 'utf8');
 
@@ -179,7 +195,7 @@ test('supplier GRN workspace accepts bounded deep-link search and status filters
 
 
 test('customer timeline order links open a read-only exact-order highlight without triggering fulfilment', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
   const sales = fs.readFileSync(path.join(__dirname, '../app/sales-workspace.tsx'), 'utf8');
   assert.match(customers, /tab=orders&viewOrderId=\$\{encodeURIComponent\(row\._id\)\}/);
   assert.match(sales, /viewOrderId\?: string/);
@@ -190,7 +206,7 @@ test('customer timeline order links open a read-only exact-order highlight witho
 
 
 test('customer timeline challan links open and highlight the exact read-only challan record', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
   const sales = fs.readFileSync(path.join(__dirname, '../app/sales-workspace.tsx'), 'utf8');
   assert.match(customers, /tab=challans&viewChallanId=\$\{encodeURIComponent\(challan\._id\)\}/);
   assert.match(sales, /viewChallanId\?: string/);
@@ -200,7 +216,7 @@ test('customer timeline challan links open and highlight the exact read-only cha
 
 
 test('customer timeline dispatch links search for and highlight the exact read-only dispatch', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
   const dispatch = fs.readFileSync(path.join(__dirname, '../app/inventorydispatch.tsx'), 'utf8');
   assert.match(customers, /search=\$\{encodeURIComponent\(dispatch\.dispatchNo \|\| ''\)\}&viewDispatchId=/);
   assert.match(dispatch, /useLocalSearchParams<{ search\?: string; viewDispatchId\?: string; allDates\?: string }>/);
@@ -211,7 +227,7 @@ test('customer timeline dispatch links search for and highlight the exact read-o
 
 
 test('customer timeline sales-return links open and highlight the exact return record', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
   const returns = fs.readFileSync(path.join(__dirname, '../app/sales-returns.tsx'), 'utf8');
   assert.match(customers, /returnId=\$\{encodeURIComponent\(row\._id\)\}/);
   assert.match(returns, /useLocalSearchParams<{ returnId\?: string }>/);
@@ -220,8 +236,8 @@ test('customer timeline sales-return links open and highlight the exact return r
 });
 
 test('customer and supplier ledger entries navigate to exact payment and credit/debit-note sources', () => {
-  const customers = fs.readFileSync(path.join(__dirname, '../app/parties/customers.tsx'), 'utf8');
-  const vendors = fs.readFileSync(path.join(__dirname, '../app/parties/vendors.tsx'), 'utf8');
+  const customers = readScreen('app/parties/customers.tsx');
+  const vendors = readScreen('app/parties/vendors.tsx');
   const payments = fs.readFileSync(path.join(__dirname, '../app/payments.tsx'), 'utf8');
   const creditNotes = fs.readFileSync(path.join(__dirname, '../app/credit-notes.tsx'), 'utf8');
   const paymentRoute = fs.readFileSync(path.join(__dirname, '../../server/routes/finance/payments.js'), 'utf8');

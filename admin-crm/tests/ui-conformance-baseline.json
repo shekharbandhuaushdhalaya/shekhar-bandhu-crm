@@ -6,17 +6,11 @@
   "inline-locale-format": {},
   "alert-alert": {},
   "screen-too-long": {
-    "app/index.tsx": 1,
     "app/inventories.tsx": 1,
-    "app/invoices/purchase.tsx": 1,
-    "app/invoices/sale.tsx": 1,
     "app/manufacturing.tsx": 1,
     "app/medicalreps.tsx": 1,
-    "app/parties/customers.tsx": 1,
-    "app/parties/vendors.tsx": 1,
     "app/products/modals/AddEditProductModal.tsx": 1,
     "app/profile.tsx": 1,
-    "app/quotations.tsx": 1,
     "app/reports.tsx": 1
   },
   "unlabelled-icon-control": {},
