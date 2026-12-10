@@ -4,7 +4,7 @@ import { PressableOpacity as TouchableOpacity } from './../../components/Pressab
 import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, Pressable, StyleSheet, RefreshControl, Modal, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet, RefreshControl, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography , Shadows} from '../../constants/theme';
 import { api, Vendor, Invoice } from '../../utils/api';
@@ -22,7 +22,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { FormField } from '../../components/FormField';
-import { PageHeader } from '../../components/PageHeader';
+import { AppModal } from '../../components/AppModal';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -112,15 +112,14 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
   };
 
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
-      <View style={styles.modalContainer}>
-        <PageHeader
-          title="Vendor Details"
-          backButton={onClose}
-          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
-        />
-
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Vendor Details"
+      subtitle={vendor.displayName || vendor.name || undefined}
+      size="full"
+      bodyStyle={{ padding: Spacing.lg }}
+    >
           <View style={styles.profileHeader}>
             <View style={styles.profileAvatar}>
               <Text style={styles.profileAvatarText}>{(vendor.displayName || vendor.name || 'V').charAt(0)}</Text>
@@ -408,9 +407,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
               </TouchableOpacity>
             )}
           </View>
-        </ScrollView>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -661,25 +658,20 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
   };
 
   return (
-    <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
-        <PageHeader
-          title={vendor ? 'Edit Vendor' : 'New Vendor'}
-          backButton={onClose}
-          backDisabled={saving}
-          renderActions={() => (
-            <TouchableOpacity onPress={handleSave} disabled={saving} accessibilityRole="button" accessibilityLabel="Save vendor">
-              {saving ? (
-                <ActivityIndicator size="small" color={colors.success} />
-              ) : (
-                <Ionicons name="checkmark-circle" size={26} color={colors.success} />
-              )}
-            </TouchableOpacity>
-          )}
-          style={{ paddingHorizontal: Spacing.lg, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}
-        />
-
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title={vendor ? 'Edit Vendor' : 'New Vendor'}
+      subtitle={vendor ? vendor.displayName || vendor.name || undefined : undefined}
+      size="full"
+      keyboardAvoiding
+      loading={saving}
+      bodyStyle={{ padding: Spacing.lg }}
+      footer={[
+        { label: 'Cancel', onPress: onClose },
+        { label: vendor ? 'Save vendor' : 'Add vendor', primary: true, onPress: handleSave, loading: saving },
+      ]}
+    >
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General Profiles</Text></View>
 
           <FormField label="Registered Business Name" required error={showErrors && !registeredName.trim() && !displayName.trim() ? 'Registered Name or Display Name is required' : undefined}>
@@ -958,9 +950,7 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
               </View>
             </View>
           )}
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -1242,34 +1232,20 @@ function VendorLedgerModal({
   const startBal = drCrOf(initialBalance);
 
   return (
-    <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.ledgerOverlay} onPress={onClose}>
-        <Pressable style={styles.ledgerSheet} onPress={() => { }}>
-          {/* Header */}
-          <View style={styles.ledgerHeader}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.ledgerTitle}>Party Ledger</Text>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginTop: 2 }}>
-                {vendor.company || vendor.displayName || vendor.name}
-              </Text>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md }}>
-              <TouchableOpacity onPress={() => setShowPaymentModal(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.danger + '1A', paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.danger }}>
-                <Ionicons name="card-outline" size={16} color={colors.danger} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger }}>Make Pay</Text>
-              </TouchableOpacity>
-              {Platform.OS === 'web' && (
-                <TouchableOpacity onPress={printLedger} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.bg.card, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                  <Ionicons name="print-outline" size={16} color={colors.text.primary} />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Print</Text>
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
-                <Ionicons name="close" size={24} color={colors.text.muted} />
-              </TouchableOpacity>
-            </View>
-          </View>
-
+    <>
+      <AppModal
+        visible={visible}
+        onClose={onClose}
+        title="Party Ledger"
+        subtitle={vendor.company || vendor.displayName || vendor.name}
+        size="xl"
+        bodyStyle={{ padding: 0 }}
+        footer={[
+          ...(Platform.OS === 'web' ? [{ label: 'Print', onPress: printLedger }] : []),
+          { label: 'Make payment', primary: true, onPress: () => setShowPaymentModal(true) },
+        ]}
+        toolbar={(
+          <>
           {canAccessCash && (
             <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.lg }}>
               <TouchableOpacity
@@ -1327,7 +1303,9 @@ function VendorLedgerModal({
             </View>
           </View>
 
-          <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator>
+          </>
+        )}
+      >
             <ScrollView horizontal showsHorizontalScrollIndicator style={{ flex: 1 }}>
               <View style={styles.ledgerTable}>
                 {/* Column headers */}
@@ -1427,15 +1405,7 @@ function VendorLedgerModal({
                 </View>
               </View>
             </ScrollView>
-          </ScrollView>
-
-          <View style={styles.ledgerFooter}>
-            <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <Text style={{ ...Typography.body, color: colors.text.secondary, fontWeight: '600' }}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </Pressable>
-      </Pressable>
+      </AppModal>
 
       <AddPaymentModal
         visible={showPaymentModal}
@@ -1448,7 +1418,7 @@ function VendorLedgerModal({
         fixedPartyId={vendor._id}
         fixedPartyName={vendor.displayName || vendor.name || vendor.company}
       />
-    </Modal>
+    </>
   );
 }
 
@@ -1751,7 +1721,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyTableContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
 
   // Modals
-  modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 650, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
   profileHeader: { alignItems: 'center', marginBottom: 20, marginTop: 10 },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: colors.purple + '15', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   profileAvatarText: { ...Typography.display, fontWeight: '600', color: colors.purple },
@@ -1781,17 +1750,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   typeSelectorText: { ...Typography.bodySm, fontWeight: '600' },
 
   // Ledger modal
-  ledgerOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end', alignItems: 'center' },
-  ledgerSheet: { backgroundColor: colors.bg.primary, borderTopLeftRadius: 20, borderTopRightRadius: 20, height: '80%', borderTopWidth: 1, borderColor: colors.border, width: '100%' },
-  ledgerHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingTop: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
-  ledgerTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   ledgerTable: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 10, marginTop: 12 },
   ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '80', paddingVertical: 10, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
-  ledgerFooter: { padding: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary },
-  closeBtn: { alignItems: 'center', padding: 12, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   tabBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
