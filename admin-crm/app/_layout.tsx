@@ -22,7 +22,7 @@ import Sidebar, { SIDEBAR_WIDTH } from '../components/Sidebar';
 import WorkspaceSwitcher from '../components/WorkspaceSwitcher';
 import AyurvedicLoader from '../components/AyurvedicLoader';
 import { ErrorBoundary } from '../components/ErrorBoundary';
-import { getSocket } from '../utils/socket';
+import { getSocket, resetSocket } from '../utils/socket';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
 import { getRouteTitle } from '../constants/routes';
@@ -239,8 +239,7 @@ function MainLayout() {
       window.addEventListener('keydown', handleGlobalKeyDown);
     }
 
-    // Initialize Socket.io real-time connection
-    const socket = getSocket();
+    // Initialize Socket.io only when an absolute API endpoint is available.
 
     // Define all socket events and their corresponding DeviceEventEmitter events
     const socketEvents = [
@@ -308,7 +307,10 @@ function MainLayout() {
 
     const socketHandlers: Record<string, (data: unknown) => void> = {};
     const cacheInvalidationTimers: Record<string, ReturnType<typeof setTimeout>> = {};
-    socketEvents.forEach(eventName => {
+    const attachSocketHandlers = () => {
+      const activeSocket = getSocket();
+      if (!activeSocket) return;
+      socketEvents.forEach(eventName => {
       const handler = (data: unknown) => {
         const pattern = socketEventCachePatterns[eventName];
         const cacheKey = pattern || '__all__';
@@ -320,7 +322,22 @@ function MainLayout() {
         DeviceEventEmitter.emit(`${eventName}_event`, data);
       };
       socketHandlers[eventName] = handler;
-      socket.on(eventName, handler);
+      activeSocket.on(eventName, handler);
+      });
+    };
+    const detachSocketHandlers = () => {
+      socketEvents.forEach(eventName => {
+        const handler = socketHandlers[eventName];
+        if (handler) {
+          // resetSocket removes all listeners from the previous socket after this cleanup.
+        }
+      });
+    };
+    attachSocketHandlers();
+    const apiUrlSub = DeviceEventEmitter.addListener('api_base_url_changed', () => {
+      detachSocketHandlers();
+      resetSocket();
+      attachSocketHandlers();
     });
 
     return () => {
@@ -334,9 +351,9 @@ function MainLayout() {
       }
       if (drawerCloseTimer.current) clearTimeout(drawerCloseTimer.current);
       Object.values(cacheInvalidationTimers).forEach(timer => clearTimeout(timer));
-      socketEvents.forEach(eventName => {
-        socket.off(eventName, socketHandlers[eventName]);
-      });
+      apiUrlSub.remove();
+      detachSocketHandlers();
+      resetSocket();
     };
   }, []);
 
