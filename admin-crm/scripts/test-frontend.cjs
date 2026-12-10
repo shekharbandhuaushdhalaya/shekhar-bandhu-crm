@@ -37,6 +37,7 @@ try {
     'utils/avatar.ts',
     'utils/api.ts',
     'utils/format.ts',
+    'utils/lookup.ts',
     'utils/approvalDecision.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
@@ -76,7 +77,8 @@ try {
       'tests/bmrPrintSecurity.test.cjs',
       'tests/pageHeader.test.cjs',
       'tests/apiCache.test.cjs',
-      'tests/apiErrors.test.cjs'
+      'tests/apiErrors.test.cjs',
+      'tests/lookup.test.cjs'
     ]);
   }
 } finally {

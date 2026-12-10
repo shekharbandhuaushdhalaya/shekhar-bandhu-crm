@@ -12,6 +12,7 @@ import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { getAvatarColor } from '../../utils/avatar';
+import { isCompleteIfsc, isCompletePincode, lookupIfsc, lookupPincode } from '../../utils/lookup';
 
 import { FIRM_DETAILS } from '../../constants/firm';
 import { AddPaymentModal } from '../payments';
@@ -564,42 +565,36 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
   // PIN changes -> Auto fetch state/city
   const handlePinChange = async (val: string) => {
     setAddressPin(val);
-    if (val.length === 6 && /^\d+$/.test(val)) {
-      setLoadingPin(true);
-      try {
-        const res = await fetch(`https://api.postalpincode.in/pincode/${val}`);
-        const data = await res.json();
-        if (data && data[0] && data[0].Status === 'Success') {
-          const postOffice = data[0].PostOffice[0];
-          setAddressCity(postOffice.District || postOffice.Name || '');
-          setState(postOffice.State || 'Maharashtra');
-        }
-      } catch (err) {
+    if (!isCompletePincode(val)) return;
+    setLoadingPin(true);
+    try {
+      const result = await lookupPincode(val);
+      if (!result) {
         showToast('Could not look up the city and state for this PIN. Enter them manually.', 'warning');
-      } finally {
-        setLoadingPin(false);
+        return;
       }
+      setAddressCity(result.city);
+      setState(result.state);
+    } finally {
+      setLoadingPin(false);
     }
   };
 
   // IFSC changes -> Auto fetch bank details
   const handleIfscChange = async (val: string) => {
     setBankIfsc(val);
-    const cleaned = val.trim().toUpperCase();
-    if (cleaned.length === 11) {
-      setLoadingIfsc(true);
-      try {
-        const res = await fetch(`https://ifsc.razorpay.com/${cleaned}`);
-        if (res.ok) {
-          const data = await res.json();
-          setBankName(data.BANK || '');
-          setBankBranch(data.BRANCH || '');
-        }
-      } catch (err) {
+    if (!isCompleteIfsc(val)) return;
+    setLoadingIfsc(true);
+    try {
+      const result = await lookupIfsc(val);
+      if (!result) {
         showToast('Could not look up this IFSC. Enter the bank details manually.', 'warning');
-      } finally {
-        setLoadingIfsc(false);
+        return;
       }
+      setBankName(result.bankName);
+      setBankBranch(result.branch);
+    } finally {
+      setLoadingIfsc(false);
     }
   };
 

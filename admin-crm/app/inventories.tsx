@@ -13,6 +13,7 @@ import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pr
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
 import { useToast } from '../utils/ToastContext';
+import { isCompletePincode, lookupPincode } from '../utils/lookup';
 import { useConfirm } from '../utils/ConfirmContext';
 import { api, Warehouse, InventoryEntry, ConsolidatedInventory, StockLedger, Product, DeadStockItem } from '../utils/api';
 import { useAuth } from '../utils/auth';
@@ -189,19 +190,13 @@ function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: 
   const handlePinChange = async (val: string) => {
     setPincode(val);
     const requestId = ++pinLookupSequence.current;
-    if (val.length !== 6 || !/^\d+$/.test(val)) return;
-    try {
-      const res = await fetch(`https://api.postalpincode.in/pincode/${val}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (requestId !== pinLookupSequence.current || !visible) return;
-      if (data && data[0] && data[0].Status === 'Success' && data[0].PostOffice?.[0]) {
-        const postOffice = data[0].PostOffice[0];
-        setCity(postOffice.District || postOffice.Name || '');
-        setState(postOffice.State || '');
-      }
-    } catch {
-      // PIN lookup is an optional convenience; keep manual address entry available.
+    if (!isCompletePincode(val)) return;
+    const result = await lookupPincode(val);
+    // A slower earlier lookup must not overwrite a newer PIN's city/state.
+    if (requestId !== pinLookupSequence.current || !visible) return;
+    if (result) {
+      setCity(result.city);
+      setState(result.state);
     }
   };
 

@@ -11,6 +11,7 @@ import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
+import { isCompleteIfsc, lookupIfsc } from '../utils/lookup';
 import { api, getApiBaseUrl, setApiBaseUrl } from '../utils/api';
 import { authStorage } from '../utils/storage';
 import { CustomDatePicker } from '../components/CustomDatePicker';
@@ -222,45 +223,19 @@ export default function ProfileScreen() {
   const [loadingIfsc, setLoadingIfsc] = useState(false);
 
   const handleIfscChange = async (val: string) => {
-    const upper = val.toUpperCase();
-    setBankIfsc(upper);
-
-    const cleaned = upper.trim();
-    if (cleaned.length === 11) {
-      setLoadingIfsc(true);
-      try {
-        const res = await fetch(`https://ifsc.razorpay.com/${cleaned}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.BANK) setBankName(data.BANK);
-          if (data.BRANCH) setBankBranch(data.BRANCH);
-        } else {
-          // Fallback prefix lookup
-          const prefix = cleaned.substring(0, 4);
-          const bankMap: Record<string, string> = {
-            'SBIN': 'State Bank of India',
-            'HDFC': 'HDFC Bank',
-            'ICIC': 'ICICI Bank',
-            'PUNB': 'Punjab National Bank',
-            'BARB': 'Bank of Baroda',
-            'CNRB': 'Canara Bank',
-            'UBIN': 'Union Bank of India',
-            'BKID': 'Bank of India',
-            'IDIB': 'Indian Bank',
-            'KKBK': 'Kotak Mahindra Bank',
-            'UTIB': 'Axis Bank',
-            'YESB': 'Yes Bank',
-            'MAHB': 'Bank of Maharashtra',
-          };
-          if (bankMap[prefix]) {
-            setBankName(bankMap[prefix]);
-          }
-        }
-      } catch (err) {
+    setBankIfsc(val.toUpperCase());
+    if (!isCompleteIfsc(val)) return;
+    setLoadingIfsc(true);
+    try {
+      const result = await lookupIfsc(val);
+      if (!result) {
         showToast('Could not look up this IFSC. Enter the bank details manually.', 'warning');
-      } finally {
-        setLoadingIfsc(false);
+        return;
       }
+      if (result.bankName) setBankName(result.bankName);
+      if (result.branch) setBankBranch(result.branch);
+    } finally {
+      setLoadingIfsc(false);
     }
   };
 

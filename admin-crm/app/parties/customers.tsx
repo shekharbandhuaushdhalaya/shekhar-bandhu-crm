@@ -12,6 +12,7 @@ import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { getAvatarColor } from '../../utils/avatar';
+import { isCompletePincode, lookupPincode } from '../../utils/lookup';
 
 import { FIRM_DETAILS } from '../../constants/firm';
 import { AddPaymentModal } from '../payments';
@@ -727,50 +728,41 @@ function AddEditCustomerModal({
   // Billing Pin Change Handler
   const handleBillingPinChange = async (val: string) => {
     setBillingPin(val);
-    if (val.length === 6 && /^\d+$/.test(val)) {
-      setLoadingBillingPin(true);
-      try {
-        const res = await fetch(`https://api.postalpincode.in/pincode/${val}`);
-        const data = await res.json();
-        if (data && data[0] && data[0].Status === 'Success') {
-          const postOffice = data[0].PostOffice[0];
-          const city = postOffice.District || postOffice.Name || '';
-          const state = postOffice.State || 'Maharashtra';
-          setBillingCity(city);
-          setBillingState(state);
-
-          if (shippingSameAsBilling) {
-            setShippingCity(city);
-            setShippingState(state);
-            setShippingPin(val);
-          }
-        }
-      } catch (err) {
+    if (!isCompletePincode(val)) return;
+    setLoadingBillingPin(true);
+    try {
+      const result = await lookupPincode(val);
+      if (!result) {
         showToast('Could not look up the city and state for this PIN. Enter them manually.', 'warning');
-      } finally {
-        setLoadingBillingPin(false);
+        return;
       }
+      setBillingCity(result.city);
+      setBillingState(result.state);
+      if (shippingSameAsBilling) {
+        setShippingCity(result.city);
+        setShippingState(result.state);
+        setShippingPin(val);
+      }
+    } finally {
+      setLoadingBillingPin(false);
     }
   };
 
   // Shipping Pin Change Handler
   const handleShippingPinChange = async (val: string) => {
     setShippingPin(val);
-    if (val.length === 6 && /^\d+$/.test(val)) {
-      setLoadingShippingPin(true);
-      try {
-        const res = await fetch(`https://api.postalpincode.in/pincode/${val}`);
-        const data = await res.json();
-        if (data && data[0] && data[0].Status === 'Success') {
-          const postOffice = data[0].PostOffice[0];
-          setShippingCity(postOffice.District || postOffice.Name || '');
-          setShippingState(postOffice.State || 'Maharashtra');
-        }
-      } catch (err) {
+    if (!isCompletePincode(val)) return;
+    setLoadingShippingPin(true);
+    try {
+      const result = await lookupPincode(val);
+      if (!result) {
         showToast('Could not look up the city and state for this PIN. Enter them manually.', 'warning');
-      } finally {
-        setLoadingShippingPin(false);
+        return;
       }
+      setShippingCity(result.city);
+      setShippingState(result.state);
+    } finally {
+      setLoadingShippingPin(false);
     }
   };
 
