@@ -37,6 +37,7 @@ try {
     'utils/avatar.ts',
     'utils/api.ts',
     'utils/approvalDecision.ts',
+    'utils/globalSearch.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -49,6 +50,7 @@ try {
       '--test',
       'tests/gst.test.cjs',
       'tests/approvalDecision.test.cjs',
+      'tests/globalSearch.test.cjs',
       'tests/uiConformance.test.cjs',
       'tests/layoutShell.test.cjs',
       'tests/string.test.cjs',

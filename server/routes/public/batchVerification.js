@@ -13,7 +13,7 @@ router.get('/:token', async (req, res) => {
     if (!/^[a-f0-9]{64}$/i.test(token)) return res.status(404).json({ error: 'Batch verification record not found' });
     const tokenHash = hashBatchVerificationToken(token);
     const batch = await BatchProduction.findOne({ 'batchVerification.tokenHash': tokenHash })
-      .select('batchNo productId status qcStatus qcApprovedByUser qcApprovedAt releasedBy releasedAt mfgDate expiryDate batchVerification.revokedAt').lean();
+      .select('batchNo productId status qcStatus qcApprovedByUser qcApprovedAt releasedBy releasedAt mfgDate expiryDate batchVerification.revokedAt recallHold.active').lean();
     if (!batch) return res.status(404).json({ error: 'Batch verification record not found' });
     const [product, settings, recall] = await Promise.all([
       Product.findById(batch.productId).select('name sku category description disease ingredients suggestedDosage benefits size mrp').lean(),
@@ -30,7 +30,7 @@ router.get('/:token', async (req, res) => {
     if (batch.batchVerification && batch.batchVerification.revokedAt) {
       verificationStatus = 'REVOKED';
       message = 'This batch verification QR has been revoked. Do not rely on this label.';
-    } else if (recall) {
+    } else if (recall || (batch.recallHold && batch.recallHold.active)) {
       verificationStatus = 'RECALLED';
       message = 'A recall record exists for this batch. Do not use; contact the manufacturer.';
     } else if (!batch.expiryDate || !Number.isFinite(new Date(batch.expiryDate).getTime())) {

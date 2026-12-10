@@ -59,6 +59,14 @@ const { buildMrSampleStockExceptionReport, REPORT_LIMIT } = require('../../servi
 router.get('/', authorize('mr:view'), async (req, res) => {
   try {
     const { search, active } = req.query;
+    // The simple query parser exposes "search[$ne]" as a literal key rather than a nested object.
+    const nestedSearch = Object.keys(req.query || {}).some(key => key.startsWith('search['));
+    if (nestedSearch || (search !== undefined && (typeof search !== 'string' || search.length > 100))) {
+      return res.status(400).json({ error: 'Medical representative search must be text of at most 100 characters', code: 'INVALID_MR_SEARCH' });
+    }
+    if (active !== undefined && (typeof active !== 'string' || !['true', 'false'].includes(active))) {
+      return res.status(400).json({ error: 'active must be true or false', code: 'INVALID_MR_ACTIVE_FILTER' });
+    }
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
