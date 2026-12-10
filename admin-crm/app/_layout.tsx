@@ -658,7 +658,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   // Global Top Header Styles
   topHeader: {
-    height: 62,
+    height: 64,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,

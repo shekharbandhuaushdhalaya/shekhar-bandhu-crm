@@ -26,15 +26,13 @@ export interface NavigationGroupMetadata {
 }
 
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
-  { key: 'approvals', label: 'Approval Centre', icon: 'checkmark-done-outline', defaultPath: '/approval-centre', routePaths: ['/approval-centre'] },
-  { key: 'sales', label: 'Sales & Orders', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence'] },
-  { key: 'field-team', label: 'CRM & Field Operations', icon: 'people-outline', defaultPath: '/parties/customers', routePaths: ['/parties/customers', '/leads', '/contacts', '/doctors', '/medicalreps', '/mr-my-day', '/campaigns', '/queries', '/salescrm', '/pipeline'] },
-  { key: 'inventory', label: 'Inventory Operations', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing'] },
-  { key: 'purchasing', label: 'Procurement', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/purchase-orders', '/grn', '/invoices/purchase'] },
-  { key: 'finance', label: 'Finance & GST', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/credit-notes', '/gst-returns', '/ageing'] },
-  { key: 'quality', label: 'GMP & Compliance', icon: 'shield-checkmark-outline', defaultPath: '/compliance', routePaths: ['/compliance'] },
-  { key: 'reports', label: 'Reports & Analytics', icon: 'bar-chart-outline', defaultPath: '/reports', routePaths: ['/reports', '/ai-analytics'] },
-  { key: 'administration', label: 'Settings & Users', icon: 'settings-outline', defaultPath: '/profile', routePaths: ['/profile', '/rbac', '/audit', '/pricing'] },
+  { key: 'approvals', label: 'Approvals', icon: 'checkmark-done-outline', defaultPath: '/approval-centre', routePaths: ['/approval-centre'] },
+  { key: 'sales', label: 'Sales & CRM', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence', '/parties/customers', '/leads', '/contacts', '/doctors', '/medicalreps', '/mr-my-day', '/campaigns', '/queries', '/salescrm', '/pipeline'] },
+  { key: 'inventory', label: 'Inventory', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing', '/compliance'] },
+  { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/purchase-orders', '/grn', '/invoices/purchase'] },
+  { key: 'finance', label: 'Finance', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/credit-notes', '/gst-returns', '/ageing'] },
+  { key: 'insights', label: 'Insights', icon: 'bar-chart-outline', defaultPath: '/reports', routePaths: ['/reports', '/ai-analytics'] },
+  { key: 'settings', label: 'Settings', icon: 'settings-outline', defaultPath: '/profile', routePaths: ['/profile', '/rbac', '/audit', '/pricing'] },
 ];
 
 /** Known application routes, with the longest/specific paths listed first. */
@@ -49,14 +47,14 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/sales-intelligence', title: 'Sales Intelligence', icon: 'flash-outline', activeIcon: 'flash', navigationGroup: 'sales' },
 
   // Customers & Field Team
-  { path: '/parties/customers', title: 'Customers', icon: 'people-outline', activeIcon: 'people', permission: 'customer:view', navigationGroup: 'field-team' },
-  { path: '/leads', title: 'Leads', icon: 'git-branch-outline', activeIcon: 'git-branch', permission: 'contact:view', navigationGroup: 'field-team' },
-  { path: '/contacts', title: 'Contacts', icon: 'people-circle-outline', activeIcon: 'people-circle', permission: 'contact:view', navigationGroup: 'field-team' },
-  { path: '/medicalreps', title: 'Medical Representatives', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'mr:view', navigationGroup: 'field-team' },
-  { path: '/mr-my-day', title: 'MR My Day', icon: 'today-outline', activeIcon: 'today', permission: 'mr:view', navigationGroup: 'field-team' },
-  { path: '/doctors', title: 'Doctor Directory', icon: 'medkit-outline', activeIcon: 'medkit', permission: 'mr:view', navigationGroup: 'field-team' },
-  { path: '/campaigns', title: 'Campaigns', icon: 'megaphone-outline', activeIcon: 'megaphone', permission: 'campaign:view', navigationGroup: 'field-team' },
-  { path: '/queries', title: 'Web Queries', icon: 'mail-outline', activeIcon: 'mail', permission: 'contact:view', navigationGroup: 'field-team' },
+  { path: '/parties/customers', title: 'Customers', icon: 'people-outline', activeIcon: 'people', permission: 'customer:view', navigationGroup: 'sales' },
+  { path: '/leads', title: 'Leads', icon: 'git-branch-outline', activeIcon: 'git-branch', permission: 'contact:view', navigationGroup: 'sales' },
+  { path: '/contacts', title: 'Contacts', icon: 'people-circle-outline', activeIcon: 'people-circle', permission: 'contact:view', navigationGroup: 'sales' },
+  { path: '/medicalreps', title: 'Medical Representatives', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'mr:view', navigationGroup: 'sales' },
+  { path: '/mr-my-day', title: 'MR My Day', icon: 'today-outline', activeIcon: 'today', permission: 'mr:view', navigationGroup: 'sales' },
+  { path: '/doctors', title: 'Doctor Directory', icon: 'medkit-outline', activeIcon: 'medkit', permission: 'mr:view', navigationGroup: 'sales' },
+  { path: '/campaigns', title: 'Campaigns', icon: 'megaphone-outline', activeIcon: 'megaphone', permission: 'campaign:view', navigationGroup: 'sales' },
+  { path: '/queries', title: 'Web Queries', icon: 'mail-outline', activeIcon: 'mail', permission: 'contact:view', navigationGroup: 'sales' },
 
   // Inventory & Manufacturing
   { path: '/inventory-reconciliation', title: 'Inventory Reconciliation', icon: 'git-compare-outline', activeIcon: 'git-compare', permission: 'inventory:view', navigationGroup: 'inventory' },
@@ -74,7 +72,7 @@ export const APP_ROUTES: RouteMetadata[] = [
     // Keep deep links and global search, but use the in-page tab bar for navigation.
     params: { tab: tab.id },
   })),
-  { path: '/compliance', title: 'GMP & Compliance', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'quality:view', navigationGroup: 'quality' },
+  { path: '/compliance', title: 'GMP & Compliance', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'quality:view', navigationGroup: 'inventory' },
   { path: '/inventories', title: 'Inventories & Warehouses', icon: 'home-outline', activeIcon: 'home', permission: 'inventory:view', navigationGroup: 'inventory' },
   { path: '/products', title: 'Products', icon: 'pricetag-outline', activeIcon: 'pricetag', permission: 'product:view', navigationGroup: 'inventory' },
 
@@ -92,16 +90,16 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/payments', title: 'Payments', icon: 'cash-outline', activeIcon: 'cash', permission: 'payment:view', navigationGroup: 'finance' },
 
   // Reports & Analytics
-  { path: '/ai-analytics', title: 'AI Business Assistant', icon: 'sparkles-outline', activeIcon: 'sparkles', permission: 'analytics:query', navigationGroup: 'reports' },
-  { path: '/reports', title: 'Reports', icon: 'bar-chart-outline', activeIcon: 'bar-chart', permission: 'report:view', navigationGroup: 'reports' },
+  { path: '/ai-analytics', title: 'AI Business Assistant', icon: 'sparkles-outline', activeIcon: 'sparkles', permission: 'analytics:query', navigationGroup: 'insights' },
+  { path: '/reports', title: 'Reports', icon: 'bar-chart-outline', activeIcon: 'bar-chart', permission: 'report:view', navigationGroup: 'insights' },
 
   // Administration
-  { path: '/rbac', title: 'Access Control', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'rbac:manage', navigationGroup: 'administration' },
-  { path: '/audit', title: 'System Audit Logs', icon: 'shield-outline', activeIcon: 'shield', permission: 'audit:view', navigationGroup: 'administration' },
-  { path: '/profile', title: 'My Details', icon: 'person-outline', activeIcon: 'person', navigationGroup: 'administration' },
-  { path: '/pricing', title: 'Pricing', icon: 'pricetag-outline', activeIcon: 'pricetag', permission: 'pricing:view', navigationGroup: 'administration' },
-  { path: '/salescrm', title: 'Sales CRM', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'contact:view', navigationGroup: 'field-team' },
-  { path: '/pipeline', title: 'Sales Pipeline', icon: 'git-branch-outline', activeIcon: 'git-branch', permission: 'contact:view', navigationGroup: 'field-team' },
+  { path: '/rbac', title: 'Access Control', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'rbac:manage', navigationGroup: 'settings' },
+  { path: '/audit', title: 'System Audit Logs', icon: 'shield-outline', activeIcon: 'shield', permission: 'audit:view', navigationGroup: 'settings' },
+  { path: '/profile', title: 'My Details', icon: 'person-outline', activeIcon: 'person', navigationGroup: 'settings' },
+  { path: '/pricing', title: 'Pricing', icon: 'pricetag-outline', activeIcon: 'pricetag', permission: 'pricing:view', navigationGroup: 'settings' },
+  { path: '/salescrm', title: 'Sales CRM', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'contact:view', navigationGroup: 'sales' },
+  { path: '/pipeline', title: 'Sales Pipeline', icon: 'git-branch-outline', activeIcon: 'git-branch', permission: 'contact:view', navigationGroup: 'sales' },
 ];
 
 /** Navigation groups with routes, derived from the canonical route registry. */

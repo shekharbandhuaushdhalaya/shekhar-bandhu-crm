@@ -38,8 +38,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.md,
     paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.sm,
+    paddingTop: 24,
+    paddingBottom: 16,
     backgroundColor: colors.bg.primary,
   },
   leftGroup: {

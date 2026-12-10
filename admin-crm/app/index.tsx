@@ -1082,7 +1082,6 @@ export default function DashboardScreen() {
               {canViewReports && canViewCustomers && canViewPayments ? <MetricTile label="Receivables" value={`₹${recInvoice.toLocaleString('en-IN')}`} helper="Current outstanding customer balances" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
               {canViewReports && canViewVendors && canViewPayments ? <MetricTile label="Payables" value={`₹${payInvoice.toLocaleString('en-IN')}`} helper="Current outstanding vendor balances" icon="wallet-outline" tone={payInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/parties/vendors')} /> : null}
               {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} /> : null}
-              {canViewProducts ? <MetricTile label="Stock alerts" value={String(lowStockProds.length)} helper="At or below reorder level" icon="alert-circle-outline" tone={lowStockProds.length ? 'danger' : 'success'} onPress={() => router.push('/products')} /> : null}
             </View>
 
             {canQueryAnalytics ? <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
@@ -1118,19 +1117,6 @@ export default function DashboardScreen() {
               </View>
             </Panel> : null}
 
-            <View style={styles.quickActionsBar}>
-              <Text style={styles.quickActionsLabel}>Quick actions</Text>
-              <QuickActionGrid
-                items={[
-                  ...(perm.can('order:view') || perm.can('invoice:view') || perm.can('quotation:view') ? [{ label: 'Sales', icon: 'cart-outline' as const, onPress: () => router.push('/sales-workspace') }] : []),
-                  ...(perm.can('customer:view') ? [{ label: 'Customers', icon: 'people-outline' as const, onPress: () => router.push('/parties/customers') }] : []),
-                  ...(perm.can('inventory:view') ? [{ label: 'Inventory & stock', icon: 'cube-outline' as const, onPress: () => router.push('/inventories') }] : []),
-                  ...(perm.can('manufacturing:view') ? [{ label: 'Manufacturing', icon: 'construct-outline' as const, onPress: () => router.push('/manufacturing') }] : []),
-                  ...(perm.can('mr:view') ? [{ label: 'My field work', icon: 'today-outline' as const, onPress: () => router.push('/mr-my-day') }] : []),
-                  ...(perm.can('report:view') ? [{ label: 'Reports', icon: 'bar-chart-outline' as const, onPress: () => router.push('/reports') }] : []),
-                ]}
-              />
-            </View>
 
             <View style={styles.chartsFeedRow}>
               {canViewReports && canViewInvoices ? (
