@@ -26,6 +26,12 @@ import {
 } from '../utils/api';
 import { Spacing, Radius, Typography } from '../constants/theme';
 import { FIRM_DETAILS } from '../constants/firm';
+import { useBatchStageActions } from './manufacturing/hooks/useBatchStageActions';
+import { useMaterialEditor } from './manufacturing/hooks/useMaterialEditor';
+import { useProductionRunActions } from './manufacturing/hooks/useProductionRunActions';
+import { useTraceAndReports } from './manufacturing/hooks/useTraceAndReports';
+import { useManufacturingData } from './manufacturing/hooks/useManufacturingData';
+import { useManufacturingDerived } from './manufacturing/hooks/useManufacturingDerived';
 
 // ── Extracted Modal Components ─────────────────────────────────────────────
 import RawMaterialModal from './manufacturing/modals/RawMaterialModal';
@@ -38,6 +44,8 @@ import CoAModal from './manufacturing/modals/CoAModal';
 import BatchLifecycleCockpitModal from './manufacturing/modals/BatchLifecycleCockpitModal';
 import PharmacopoeiaModal from './manufacturing/modals/PharmacopoeiaModal';
 import ManufacturingUnitModal from './manufacturing/modals/ManufacturingUnitModal';
+import type { StageIngredient } from './manufacturing/manufacturingTypes';
+import ManufacturingModals from './manufacturing/components/ManufacturingModals';
 import { createStyles } from './manufacturing/manufacturingStyles';
 import { WorkspaceTabs, WorkspaceError } from '../components/WorkspacePrimitives';
 import { MANUFACTURING_TABS, parseManufacturingTab, type ManufacturingTab } from '../constants/manufacturingTabs';
@@ -53,13 +61,7 @@ import StockTraceModal from './manufacturing/modals/StockTraceModal';
 import ConfirmDeleteModal from './manufacturing/modals/ConfirmDeleteModal';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 
-const isPackagingMaterial = (m: any) => m?.materialType === 'packaging' || ['Packaging', 'Packaging Material'].includes(m?.category);
-const isIntegerQty = (unit?: string, category?: string, materialType?: string) => {
-  const u = (unit || '').toLowerCase().trim();
-  const c = (category || '').toLowerCase().trim();
-  return u === 'pcs' && (materialType === 'packaging' || c === 'packing' || c === 'packaging');
-};
-
+import { isIntegerQty, isPackagingMaterial } from './manufacturing/manufacturingHelpers';
 export default function ManufacturingScreen() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -157,7 +159,6 @@ export default function ManufacturingScreen() {
   const [stageNotes, setStageNotes] = useState('');
   const [stageModalVisible, setStageModalVisible] = useState(false);
   const [stageError, setStageError] = useState('');
-  interface StageIngredient { rawMaterialId: string; rawMaterialEntryId?: string; lotNo?: string; qtyReserved?: number; name: string; unit: string; qtyTheoretical: number; actualQty: string; wastage: string; itemType?: string; qtyRequiredPerUnit?: number; stockAvailable?: number; }
   const [stageIngredients, setStageIngredients] = useState<StageIngredient[]>([]);
   const [stageDispensings, setStageDispensings] = useState<any[]>([]);
   const [stageLossReason, setStageLossReason] = useState('');
@@ -379,182 +380,55 @@ export default function ManufacturingScreen() {
   // Track which datasets have been loaded (to avoid redundant fetches)
   const loadedRef = useRef<Set<string>>(new Set());
 
-  const fetchDataset = useCallback(async (key: string) => {
-    if (loadedRef.current.has(key)) return;
-    loadedRef.current.add(key);
-    setDatasetErrors(previous => { const next = { ...previous }; delete next[key]; return next; });
-    let materialsRequestId = 0;
-    try {
-      switch (key) {
-        case 'materials': {
-          materialsRequestId = ++materialsRequestRef.current;
-          const res = await api.getRawMaterials(
-            mfgUnitFilter === 'all' ? undefined : mfgUnitFilter,
-            undefined,
-            materialSearch ? materialSearch.trim() : undefined,
-            1,
-            50
-          );
-          if (materialsRequestId !== materialsRequestRef.current) return;
-          const list = Array.isArray(res) ? res : (res?.data || []);
-          const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
-          setMaterials(list);
-          setMaterialsPage(1);
-          setMaterialsTotalPages(totalP);
-          setHasMoreMaterials(1 < totalP || list.length === 50);
-          break;
-        }
-        case 'entries': {
-          const data = await api.getRawMaterialEntries();
-          setEntries(data);
-          break;
-        }
-        case 'mfgUnits': {
-          const data = await api.getManufacturingUnits();
-          setManufacturingUnits(data);
-          if (data.length > 0) setProdManufacturingUnitId(prev => prev || data[0]._id);
-          break;
-        }
-        case 'batches': {
-          const batchSearch = typeof batchSearchParam === 'string' ? batchSearchParam.trim() : '';
-          const res = await api.getBatchProductions(1, 50, batchSearch || undefined);
-          if (res && res.data) {
-            setBatches(res.data);
-            setBatchesTotalPages(Math.ceil((res.total || 0) / 50) || 1);
-            setBatchesPage(1);
-          } else {
-            setBatches(Array.isArray(res) ? res : []);
-            setBatchesTotalPages(1);
-            setBatchesPage(1);
-          }
-          break;
-        }
-        case 'boms': {
-          const data = await api.getBOMs();
-          setBoms(data);
-          break;
-        }
-        case 'products': {
-          const data = await api.getProducts();
-          setProducts(data);
-          break;
-        }
-        case 'alerts': {
-          const data = await api.getRawMaterialExpiryAlerts();
-          setExpiryAlerts(data);
-          break;
-        }
-        case 'warehouses': {
-          const data = await api.getWarehouses();
-          setWarehouses(data);
-          break;
-        }
-        case 'vendors': {
-          const data = await api.getVendors();
-          setVendors(data);
-          break;
-        }
-        case 'analytics': {
-          const data = await api.getManufacturingAnalytics();
-          setMfgAnalytics(data);
-          break;
-        }
-        case 'mrp': {
-          setMrpLoading(true);
-          try {
-            const data = await api.getMaterialRequirementsPlan();
-            setMrpData(data);
-          } catch (err: any) {
-            showToast(err.message || 'Failed to calculate Material Requirements Plan', 'error');
-          } finally {
-            setMrpLoading(false);
-          }
-          break;
-        }
-      }
-    } catch (err: any) {
-      if (key === 'materials' && materialsRequestId !== materialsRequestRef.current) return;
-      loadedRef.current.delete(key); // allow retry on failure
-      setDatasetErrors(previous => ({ ...previous, [key]: err?.message || `Unable to load manufacturing data: ${key}. Please retry.` }));
-    }
-  }, [mfgUnitFilter, materialSearch, showToast, batchSearchParam]);
+  const { fetchDataset, fetchTabData, loadMoreBatches, handleLoadMoreMaterials, handleLoadMoreBatches, triggerLoadMoreMaterials, fetchTabDataBackground } = useManufacturingData({
+    batchSearchParam,
+    batches,
+    batchesPage,
+    batchesTotalPages,
+    boms,
+    entries,
+    hasMoreMaterials,
+    loadedRef,
+    loading,
+    loadingBatchesRef,
+    loadingMoreMaterials,
+    loadingMoreMaterialsRef,
+    materialSearch,
+    materials,
+    materialsPage,
+    materialsRequestRef,
+    mfgUnitFilter,
+    products,
+    setBatchPageError,
+    setBatches,
+    setBatchesPage,
+    setBatchesTotalPages,
+    setBoms,
+    setDatasetErrors,
+    setEntries,
+    setExpiryAlerts,
+    setHasMoreMaterials,
+    setLoading,
+    setLoadingMoreMaterials,
+    setManufacturingUnits,
+    setMaterialPageError,
+    setMaterials,
+    setMaterialsPage,
+    setMaterialsTotalPages,
+    setMfgAnalytics,
+    setMrpData,
+    setMrpLoading,
+    setProdManufacturingUnitId,
+    setProducts,
+    setRefreshing,
+    setVendors,
+    setWarehouses,
+    showToast,
+    tabDataRequirements,
+    vendors,
+    warehouses
+  });
 
-  const fetchTabData = useCallback(async (tab: string) => {
-    const needs = tabDataRequirements[tab] || [];
-    await Promise.all(needs.map(key => fetchDataset(key)));
-    setLoading(false);
-    setRefreshing(false);
-  }, [fetchDataset]);
-
-  const loadMoreBatches = async () => {
-    if (loadingBatchesRef.current || batchesPage >= batchesTotalPages) return;
-    loadingBatchesRef.current = true;
-    try {
-      const nextPage = batchesPage + 1;
-      const batchSearch = typeof batchSearchParam === 'string' ? batchSearchParam.trim() : '';
-      const res = await api.getBatchProductions(nextPage, 50, batchSearch || undefined);
-      if (res && res.data) {
-        setBatches(prev => {
-          const existingIds = new Set(prev.map(b => b._id));
-          const newBatches = res.data.filter((b: any) => !existingIds.has(b._id));
-          return [...prev, ...newBatches];
-        });
-        setBatchesPage(nextPage);
-        setBatchPageError('');
-      }
-    } catch (err: any) {
-      setBatchPageError(err?.message || 'Unable to load more production batches. Please retry.');
-    } finally {
-      loadingBatchesRef.current = false;
-    }
-  };
-
-  const handleLoadMoreMaterials = async () => {
-    if (loadingMoreMaterialsRef.current || !hasMoreMaterials) return;
-    loadingMoreMaterialsRef.current = true;
-    const requestId = materialsRequestRef.current;
-    setLoadingMoreMaterials(true);
-    try {
-      const nextPage = materialsPage + 1;
-      const res = await api.getRawMaterials(
-        mfgUnitFilter === 'all' ? undefined : mfgUnitFilter,
-        undefined,
-        materialSearch ? materialSearch.trim() : undefined,
-        nextPage,
-        50
-      );
-      if (requestId !== materialsRequestRef.current) return;
-      const list = Array.isArray(res) ? res : (res?.data || []);
-      const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
-      setMaterials(prev => {
-        const existingIds = new Set(prev.map(m => String(m._id)));
-        const nextItems = list.filter((m: any) => m && m._id && !existingIds.has(String(m._id)));
-        return [...prev, ...nextItems];
-      });
-      setMaterialsPage(nextPage);
-      setMaterialsTotalPages(totalP);
-      setHasMoreMaterials(nextPage < totalP || list.length === 50);
-      setMaterialPageError('');
-    } catch (err: any) {
-      if (requestId === materialsRequestRef.current) setMaterialPageError(err?.message || 'Unable to load more raw materials. Please retry.');
-    } finally {
-      loadingMoreMaterialsRef.current = false;
-      setLoadingMoreMaterials(false);
-    }
-  };
-
-  const handleLoadMoreBatches = useInfiniteScrollTrigger(loadMoreBatches, loading, batchesPage < batchesTotalPages);
-  const triggerLoadMoreMaterials = useInfiniteScrollTrigger(handleLoadMoreMaterials, loading || loadingMoreMaterials, hasMoreMaterials);
-  const fetchTabDataBackground = useCallback((tab: string) => {
-    const needs = tabDataRequirements[tab] || [];
-    needs.forEach(key => {
-      if (!loadedRef.current.has(key)) {
-        fetchDataset(key);
-      }
-    });
-  }, [fetchDataset]);
-
-  // On mount: fetch only the active tab
   useEffect(() => {
     fetchTabData(activeTab);
   }, []); // only on mount
@@ -649,1360 +523,500 @@ export default function ManufacturingScreen() {
   const loadData = refreshCurrentTab;
 
   // --- Handlers: Raw Material Definition ---
-  const handleSaveMaterial = async () => {
-    if (!rmName.trim()) {
-      setRmError('Name is required.');
-      return;
-    }
-    const targetStock = parseFloat(rmStockLevel);
-    const isStockChanged = editingMaterialId && !isNaN(targetStock) && targetStock !== rmOriginalStockLevel;
-    
-    if (isStockChanged && !rmAdjustmentReason.trim()) {
-      setRmError('Reason for stock adjustment is required.');
-      return;
-    }
-    
-    setRmError('');
-    try {
-      if (editingMaterialId) {
-        if (isStockChanged) {
-          await api.adjustRawMaterialStock(editingMaterialId, targetStock, rmAdjustmentReason.trim());
-        }
-        await api.updateRawMaterial(editingMaterialId, {
-          name: rmName
-          , materialType: rmMaterialType, packagingType: rmPackagingType, materialGrade: rmMaterialGrade, specification: rmSpecification.trim(),
-          botanicalName: rmBotanicalName.trim(),
-          acceptedScientificName: rmAcceptedScientificName.trim(), family: rmFamily.trim(), genus: rmGenus.trim(), species: rmSpecies.trim(), botanicalAuthority: rmBotanicalAuthority.trim(), taxonomicRank: rmTaxonomicRank.trim(), taxonomicStatus: rmTaxonomicStatus.trim(), botanicalSynonyms: rmBotanicalSynonyms, commonNames: rmCommonNames, taxonomySource: rmTaxonomySource.trim(), therapeuticUses: rmTherapeuticUses, rasa: rmRasa, virya: rmVirya.trim(), vipaka: rmVipaka.trim(), guna: rmGuna, dosage: rmDosage.trim(), botanicalDescription: rmBotanicalDescription.trim(),
-          partUsed: rmPartUsed.trim(),
-          unit: rmUnit,
-          category: rmCategory,
-          pharmacopoeialStandard: rmPharmacopoeialStandard,
-          monographRef: rmMonographRef.trim(),
-          isScheduleE1: rmIsScheduleE1,
-          minReorder: Number(rmMinReorder) || 0,
-          cleaningLossPercent: Number(rmCleaningLossPercent) || 0,
-        });
-      } else {
-        await api.createRawMaterial({
-          name: rmName
-          , materialType: rmMaterialType, packagingType: rmPackagingType, materialGrade: rmMaterialGrade, specification: rmSpecification.trim(),
-          botanicalName: rmBotanicalName.trim(),
-          acceptedScientificName: rmAcceptedScientificName.trim(), family: rmFamily.trim(), genus: rmGenus.trim(), species: rmSpecies.trim(), botanicalAuthority: rmBotanicalAuthority.trim(), taxonomicRank: rmTaxonomicRank.trim(), taxonomicStatus: rmTaxonomicStatus.trim(), botanicalSynonyms: rmBotanicalSynonyms, commonNames: rmCommonNames, taxonomySource: rmTaxonomySource.trim(), therapeuticUses: rmTherapeuticUses, rasa: rmRasa, virya: rmVirya.trim(), vipaka: rmVipaka.trim(), guna: rmGuna, dosage: rmDosage.trim(), botanicalDescription: rmBotanicalDescription.trim(),
-          partUsed: rmPartUsed.trim(),
-          sku: rmSku.trim() || undefined,
-          unit: rmUnit,
-          category: rmCategory,
-          pharmacopoeialStandard: rmPharmacopoeialStandard,
-          monographRef: rmMonographRef.trim(),
-          isScheduleE1: rmIsScheduleE1,
-          minReorder: Number(rmMinReorder) || 0,
-          cleaningLossPercent: Number(rmCleaningLossPercent) || 0,
-        });
-      }
-      handleCloseMaterialModal();
-      loadData();
-    } catch (err: any) {
-      setRmError(err.message || 'Failed to save material definition');
-    }
-  };
-
-  const handleEditMaterial = (rm: RawMaterial) => {
-    setEditingMaterialId(rm._id);
-    setRmName(rm.name);
-    setRmMaterialType((rm as any).materialType || ((isPackagingMaterial(rm) || rm.category === 'Packaging Material') ? 'packaging' : (rm.category === 'Excipient' ? 'excipient' : 'raw_material')));
-    setRmPackagingType((rm as any).packagingType || '');
-    setRmMaterialGrade((rm as any).materialGrade || '');
-    setRmSpecification((rm as any).specification || '');
-    setRmBotanicalName(rm.botanicalName || '');
-    setRmAcceptedScientificName(rm.acceptedScientificName || ''); setRmFamily(rm.family || ''); setRmGenus(rm.genus || ''); setRmSpecies(rm.species || ''); setRmBotanicalAuthority(rm.botanicalAuthority || ''); setRmTaxonomicRank(rm.taxonomicRank || ''); setRmTaxonomicStatus(rm.taxonomicStatus || ''); setRmBotanicalSynonyms(rm.botanicalSynonyms || []); setRmCommonNames(rm.commonNames || []); setRmTaxonomySource(rm.taxonomySource || ''); setRmTherapeuticUses(rm.therapeuticUses || []); setRmRasa(rm.rasa || []); setRmVirya(rm.virya || ''); setRmVipaka(rm.vipaka || ''); setRmGuna(rm.guna || []); setRmDosage(rm.dosage || ''); setRmBotanicalDescription(rm.botanicalDescription || '');
-    setRmPartUsed(rm.partUsed || '');
-    setRmSku(rm.sku || '');
-    setRmUnit(rm.unit);
-    setRmCategory(rm.category || 'Dry Herb');
-    setRmPharmacopoeialStandard(rm.pharmacopoeialStandard || 'API');
-    setRmMonographRef(rm.monographRef || '');
-    setRmIsScheduleE1(!!rm.isScheduleE1);
-    setRmMinReorder(rm.minReorder !== undefined ? rm.minReorder.toString() : '0');
-    setRmCleaningLossPercent(rm.cleaningLossPercent !== undefined ? rm.cleaningLossPercent.toString() : '0');
-    const currentStock = (rm as any).stockLevel || 0;
-    setRmStockLevel(currentStock.toString());
-    setRmOriginalStockLevel(currentStock);
-    setRmAdjustmentReason('');
-    setRmError('');
-    setMaterialModalVisible(true);
-  };
-
-  const handleCloseMaterialModal = () => {
-    setRmName('');
-    setRmMaterialType('raw_material');
-    setRmPackagingType('');
-    setRmMaterialGrade('');
-    setRmSpecification('');
-    setRmBotanicalName('');
-    setRmAcceptedScientificName(''); setRmFamily(''); setRmGenus(''); setRmSpecies(''); setRmBotanicalAuthority(''); setRmTaxonomicRank(''); setRmTaxonomicStatus(''); setRmBotanicalSynonyms([]); setRmCommonNames([]); setRmTaxonomySource(''); setRmTherapeuticUses([]); setRmRasa([]); setRmVirya(''); setRmVipaka(''); setRmGuna([]); setRmDosage(''); setRmBotanicalDescription('');
-    setRmPartUsed('');
-    setRmSku('');
-    setRmUnit('kg');
-    setRmCategory('Dry Herb');
-    setRmPharmacopoeialStandard('API');
-    setRmMonographRef('');
-    setRmIsScheduleE1(false);
-    setRmMinReorder('10');
-    setRmCleaningLossPercent('0');
-    setEditingMaterialId(null);
-    setRmStockLevel('');
-    setRmOriginalStockLevel(0);
-    setRmAdjustmentReason('');
-    setRmError('');
-    setMaterialModalVisible(false);
-  };
-
-
-
-  const handleVoidInward = (entryId: string) => {
-    confirm({
-      title: 'Void Stock Entry',
-      description: 'Are you sure you want to void this stock entry? This will revert the raw stock inventory.',
-      destructive: true,
-      iconName: 'trash',
-      onConfirm: async () => {
-        try {
-          await api.deleteRawMaterialEntry(entryId);
-          loadData();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to void stock entry', 'error');
-        }
-      }
-    });
-  };
-
-  // --- Handlers: BOM Formula ---
-  const handleAddIngredientRow = () => {
-    setBomIngredients([...bomIngredients, { rawMaterialId: '', qtyRequired: '', stageName: '', itemType: 'formulation' }]);
-  };
-
-  const handleRemoveIngredientRow = (index: number) => {
-    setBomIngredients(bomIngredients.filter((_, idx) => idx !== index));
-  };
-
-  const handleIngredientChange = (index: number, key: 'rawMaterialId' | 'qtyRequired' | 'stageName' | 'itemType', value: string) => {
-    const updated = bomIngredients.map((item, idx) => {
-      if (idx === index) {
-        return { ...item, [key]: value };
-      }
-      return item;
-    });
-    setBomIngredients(updated);
-  };
-
-  const handleStageChange = (index: number, key: 'name' | 'targetDurationDays', value: string) => {
-    const updated = [...bomStages];
-    updated[index][key] = value;
-    setBomStages(updated);
-  };
-
-  const handleAddStageRow = () => {
-    setBomStages([...bomStages, { name: '', targetDurationDays: '1' }]);
-  };
-
-  const handleRemoveStageRow = (index: number) => {
-    if (bomStages.length <= 1) return;
-    const updated = bomStages.filter((_, i) => i !== index);
-    setBomStages(updated);
-  };
-
-  const handleSaveBOM = async () => {
-    if (!selectedProdId || !bomYield) {
-      setBomError('Finished product and standard batch size are required.');
-      return;
-    }
-    const invalid = bomIngredients.some(ing => !ing.rawMaterialId || !ing.qtyRequired || isNaN(Number(ing.qtyRequired)));
-    if (invalid) {
-      setBomError('Please enter valid ingredients and quantities.');
-      return;
-    }
-    const stageInvalid = bomStages.some(st => st.name.trim().length > 0 && (isNaN(Number(st.targetDurationDays)) || Number(st.targetDurationDays) <= 0));
-    if (stageInvalid) {
-      setBomError('Please enter valid target durations (in days) for all stages.');
-      return;
-    }
-    setBomError('');
-
-    const filteredStages = bomStages
-      .filter(st => st.name.trim().length > 0)
-      .map(st => ({
-        name: st.name.trim(),
-        targetDurationDays: parseFloat(st.targetDurationDays) || 1
-      }));
-
-    try {
-      await api.configureBOM({
-        productId: selectedProdId,
-        batchYieldSize: Number(bomYield),
-        ingredients: bomIngredients.map(ing => ({
-          rawMaterialId: ing.rawMaterialId,
-          qtyRequired: Number(ing.qtyRequired),
-          itemType: ing.itemType || 'formulation',
-          stageName: ing.stageName || ''
-        })),
-        isActive: bomIsActive,
-        isDefault: bomIsDefault,
-        recipeName: bomRecipeName.trim() || 'Standard Recipe',
-        productionNotes: bomNotes.trim(),
-        overheadCost: parseFloat(bomOverhead) || 0,
-        stages: filteredStages,
-        defaultProductionType: bomDefaultProductionType,
-        defaultJobWorkMode: bomDefaultProductionType === 'job_work' ? bomDefaultJobWorkMode : 'none',
-        defaultPackagingMode: bomDefaultProductionType === 'job_work' ? bomDefaultPackagingMode : 'self_packed',
-        defaultJobWorkerId: bomDefaultProductionType === 'job_work' ? (bomDefaultJobWorkerId || null) : null
-      });
-
-      setSelectedProdId('');
-      setBomYield('100');
-      setBomIngredients([{ rawMaterialId: '', qtyRequired: '', stageName: '', itemType: 'formulation' }]);
-      setBomIsActive(true);
-      setBomIsDefault(true);
-      setBomRecipeName('Standard Recipe');
-      setBomNotes('');
-      setBomOverhead('0');
-      setBomDefaultProductionType('in_house');
-      setBomDefaultJobWorkMode('none');
-      setBomDefaultPackagingMode('self_packed');
-      setBomDefaultJobWorkerId('');
-      setBomStages([{ name: 'Packaging & Labeling', targetDurationDays: '1' }]);
-      setEditingBomId(null);
-      setBomModalVisible(false);
-      loadData();
-    } catch (err: any) {
-      setBomError(err.message || 'Failed to configure recipe');
-    }
-  };
-
-  const handleStartProduction = async () => {
-    if (!prodProductId || !prodPlannedQty || !prodBatchNo.trim() || !prodManufacturingUnitId) {
-      setProdError('Please fill in all launch requirements, including the manufacturing unit.');
-      return;
-    }
-    setProdError('');
-    try {
-      let enabledYields = prodPlannedYields.filter(y => y.enabled && Number(y.plannedQty) > 0);
-      // Deduplicate by productId (take first occurrence)
-      const seenIds = new Set<string>();
-      enabledYields = enabledYields.filter(y => {
-        if (seenIds.has(y.productId)) return false;
-        seenIds.add(y.productId);
-        return true;
-      });
-      const payload: any = {
-        productId: prodProductId,
-        bomId: prodBomId || undefined,
-        plannedQty: Number(prodPlannedQty),
-        batchNo: prodBatchNo.trim().toUpperCase(),
-        manufacturingUnitId: prodManufacturingUnitId,
-        productionType: prodProductionType,
-        jobWorkMode: prodProductionType === 'job_work' ? prodJobWorkMode : 'none',
-        packagingMode: prodProductionType === 'in_house' ? 'self_packed' : prodPackagingMode,
-        jobWorkerId: prodProductionType === 'job_work' ? (prodJobWorkerId || null) : null,
-        jobWorkerName: prodProductionType === 'job_work' ? prodJobWorkerName : '',
-        jobWorkerChallanRef: prodProductionType === 'job_work' ? prodJobWorkerChallanRef : '',
-        shelfLifeMonths: parseInt(prodExpiryMonths, 10) || undefined,
-        expiryDate: (() => {
-          const months = parseInt(prodExpiryMonths, 10);
-          if (!months || months <= 0) return undefined;
-          const d = new Date();
-          d.setMonth(d.getMonth() + months);
-          return d.toISOString();
-        })()
-      };
-      if (enabledYields.length > 0) {
-        payload.plannedYields = enabledYields.map(y => ({
-          productId: y.productId,
-          plannedQty: Number(y.plannedQty),
-          size: y.size
-        }));
-      }
-      await api.startBatchProduction(payload);
-
-      setProdProductId('');
-      setProdBomId('');
-      setProdPlannedQty('');
-      setProdBatchNo('');
-      setProdExpiryMonths('');
-      setProdManufacturingUnitId('');
-      setProdProductionType('in_house');
-      setProdJobWorkMode('none');
-      setProdPackagingMode('packed_by_vendor');
-      setProdJobWorkerId('');
-      setProdJobWorkerName('');
-      setProdJobWorkerChallanRef('');
-      setProdPlannedYields([]);
-      setProductionModalVisible(false);
-      loadData();
-    } catch (err: any) {
-      setProdError(err.message || 'Failed to launch production batch');
-    }
-  };
-
-  const handleSaveUnit = async () => {
-    if (!unitName.trim() || !unitCode.trim()) {
-      setUnitError('Name and Code are required.');
-      return;
-    }
-    setUnitError('');
-    try {
-      await api.createManufacturingUnit({
-        name: unitName.trim(),
-        code: unitCode.trim().toUpperCase(),
-        addressLine1: unitAddress.trim(),
-        city: unitCity.trim(),
-        state: unitState.trim(),
-        pincode: unitPincode.trim(),
-        contactPerson: unitContact.trim(),
-        phone: unitPhone.trim()
-      });
-      setUnitName('');
-      setUnitCode('');
-      setUnitAddress('');
-      setUnitCity('');
-      setUnitState('');
-      setUnitPincode('');
-      setUnitContact('');
-      setUnitPhone('');
-      setUnitModalVisible(false);
-      loadData();
-    } catch (err: any) {
-      setUnitError(err.message || 'Failed to save manufacturing unit');
-    }
-  };
-
-  const handleAddQcYieldRow = () => {
-    setQcYields([...qcYields, { productId: '', actualYieldQty: '', packing: '1' }]);
-  };
-
-  const handleRemoveQcYieldRow = (index: number) => {
-    if (qcYields.length <= 1) return;
-    const updated = qcYields.filter((_, i) => i !== index);
-    setQcYields(updated);
-  };
-
-  const handleQcYieldChange = (index: number, key: 'productId' | 'actualYieldQty' | 'packing', value: string) => {
-    const updated = [...qcYields];
-    updated[index][key] = value;
-    setQcYields(updated);
-    // Auto-calculate total yield from sum of split quantities
-    const sum = updated.reduce((acc, y) => acc + (Number(y.actualYieldQty) || 0), 0);
-    setQcYieldQty(String(sum || ''));
-  };
-  const handleQcYieldQtyChange = (val: string) => {
-    setQcYieldQty(val);
-    if (qcYields.length === 1) {
-      setQcYields(prev => prev.map((y, idx) => idx === 0 ? { ...y, actualYieldQty: val } : y));
-    }
-  };
-
-  const handleCompleteProduction = async () => {
-    if (!selectedBatchRun) {
-      setQcError('No active batch selected.');
-      return;
-    }
-    if (!qcYieldQty || isNaN(Number(qcYieldQty)) || Number(qcYieldQty) <= 0) {
-      setQcError('Please enter a valid positive number for Actual Output Yield Size.');
-      return;
-    }
-    if (!qcWarehouseId) {
-      setQcError('Target Storage Warehouse selection is mandatory.');
-      return;
-    }
-
-    let yieldsPayload = undefined;
-    if (qcEnableSplit) {
-      const invalid = qcYields.some(y => !y.productId || !y.actualYieldQty || isNaN(Number(y.actualYieldQty)) || Number(y.actualYieldQty) < 0);
-      if (invalid) {
-        setQcError('Please enter valid product sizes and quantities for the split.');
-        return;
-      }
-      yieldsPayload = qcYields.map(y => ({
-        productId: y.productId,
-        actualYieldQty: Number(y.actualYieldQty),
-        packing: Number(y.packing) || 1
-      }));
-    }
-
-    setQcError('');
-    try {
-      const payload: any = {
-        actualYieldQty: Number(qcYieldQty),
-        packing: Number(qcPacking) || undefined,
-        qcNotes: qcNotes.trim(),
-        yields: yieldsPayload,
-        warehouseId: qcWarehouseId,
-        jobWorkerCertificateRef: selectedBatchRun.productionType === 'job_work' ? qcJobWorkerCertificateRef.trim() : '',
-        coaDocumentRef: selectedBatchRun.productionType === 'job_work' ? qcCoaDocumentRef.trim() : '',
-        jobWorkCharges: selectedBatchRun.productionType === 'job_work' ? (parseFloat(qcJobWorkCharges) || 0) : 0
-      };
-      if (qcWasteQty) payload.wasteQty = Number(qcWasteQty);
-      if (qcWasteReason.trim()) payload.wasteReason = qcWasteReason.trim();
-
-      const result = await api.completeBatchProduction(selectedBatchRun._id, payload);
-      const transferChallanNo = (result as any)?.challan?.challanNo;
-
-      setSelectedBatchRun(null);
-      showToast(`Batch completed! Transfer Challan (${transferChallanNo || 'N/A'}) created from the production house.`, 'success');
-      setQcYieldQty('');
-      setQcPacking('');
-      setQcWarehouseId('');
-      setQcWasteQty('');
-      setQcWasteReason('');
-      setQcNotes('');
-      setQcJobWorkerCertificateRef('');
-      setQcCoaDocumentRef('');
-      setQcJobWorkCharges('');
-      setQcEnableSplit(false);
-      setQcYields([{ productId: '', actualYieldQty: '', packing: '1' }]);
-      setQcModalVisible(false);
-      loadData();
-    } catch (err: any) {
-      setQcError(err.message || 'Failed to complete batch QC');
-    }
-  };
-
-  const handleCancelProduction = (batchId: string) => {
-    confirm({
-      title: 'Cancel Production Run',
-      description: 'Are you sure you want to cancel this batch run? Consumed raw materials will be returned to stock.',
-      destructive: true,
-      iconName: 'close-circle',
-      onConfirm: async () => {
-        try {
-          await api.cancelBatchProduction(batchId);
-          loadData();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to cancel production run', 'error');
-        }
-      }
-    });
-  };
-
-  const handleAdvanceStage = (batchId: string, idx: number) => {
-    setStageAction('advance');
-    setStageBatchId(batchId);
-    setStageIndex(idx);
-    setStageOperator('Operator');
-    setStageNotes('');
-    setStageError('');
-    setStageLossReason('');
-    setStageDispensings([]);
-    api.getMaterialDispensings(batchId).then(records => {
-      setStageDispensings((records || []).filter((record: any) => Number(record.stageIndex) === idx));
-    }).catch((err: any) => showToast(err?.message || 'Unable to load material dispensing history.', 'error'));
-
-    const batch = batches.find(b => b._id === batchId);
-    if (batch) {
-      const stage = batch.stages[idx];
-      const stageName = stage.name;
-      const isPacking = stageName.trim().toLowerCase().includes('pack') || stageName.trim().toLowerCase().includes('label');
-      setStageOutputYield(isPacking ? (batch.plannedQty ? batch.plannedQty.toString() : '10') : '');
-
-      if (isPacking) {
-        api.getProducts().then(prods => setProductsForYield(prods || [])).catch((err: any) => {
-          showToast(err?.message || 'Unable to load products for yield calculation.', 'error');
-        });
-      } else {
-        setStageYields([]);
-      }
-
-      const formulationBasis = (batch.bomSnapshot as any)?.formulationBasis || 100;
-      const formulationBasisUnit = ((batch.bomSnapshot as any)?.formulationBasisUnit || 'ml').toLowerCase();
-      const initialYields = (() => {
-        if (!isPacking) return [];
-        const mainPid = typeof batch.productId === 'string' ? batch.productId : (batch.productId as any)?._id || '';
-        const allVariantPids = new Set<string>();
-        if (mainPid) {
-          allVariantPids.add(mainPid);
-          (products || []).forEach(p => { if (p.parentId === mainPid) allVariantPids.add(p._id); });
-        }
-        const yieldMap = new Map<string, { actualYieldQty: number; packing: number; size: string }>();
-        if ((batch as any).yields && (batch as any).yields.length > 0) {
-          (batch as any).yields.forEach((y: any) => {
-            const pid = typeof y.productId === 'string' ? y.productId : (y.productId as any)?._id || '';
-            yieldMap.set(pid, { actualYieldQty: y.actualYieldQty || 0, packing: y.packing || 1, size: y.size || '' });
-          });
-        } else if ((batch as any).plannedYields && (batch as any).plannedYields.length > 0) {
-          (batch as any).plannedYields.forEach((y: any) => {
-            const pid = typeof y.productId === 'string' ? y.productId : (y.productId as any)?._id || '';
-            yieldMap.set(pid, { actualYieldQty: y.plannedQty || 0, packing: 1, size: y.size || '' });
-          });
-        }
-        return [...allVariantPids].map(pid => {
-          const existing = yieldMap.get(pid);
-          const prod = products.find(p => p._id === pid);
-          return { productId: pid, actualYieldQty: existing?.actualYieldQty || 0, packing: existing?.packing || 1, size: existing?.size || prod?.size || '' };
-        });
-      })();
-      setStageYields(initialYields);
-
-      let scale = (batch.plannedQty || 0) / formulationBasis;
-      const effectiveYields: any[] = isPacking ? initialYields : ((batch as any).plannedYields || []);
-      if (effectiveYields.length > 0 && !isPacking) {
-        let totalBatchVolume = 0;
-        let allHaveSizes = true;
-        for (const y of effectiveYields) {
-          const sizeMl = parseSizeMl(y.size || '');
-          if (sizeMl > 0) totalBatchVolume += sizeMl * (Number(y.plannedQty || y.actualYieldQty) || 0);
-          else { allHaveSizes = false; break; }
-        }
-        if (allHaveSizes && totalBatchVolume > 0) {
-          const totalInBasisUnit = formulationBasisUnit === 'l' ? totalBatchVolume / 1000 : totalBatchVolume;
-          scale = totalInBasisUnit / formulationBasis;
-        }
-      }
-
-      const ingredients = (batch.bomSnapshot?.ingredients || []).filter((ingredient: any) =>
-        ingredient.stageName && ingredient.stageName.trim().toLowerCase() === stageName.trim().toLowerCase() &&
-        (ingredient.itemType !== 'packaging' || (batch as any).packagingMode === 'self_packed')
-      );
-      const verifiedByMaterial = new Map<string, number>();
-      (batch.ingredientsConsumed || []).forEach((consumed: any) => {
-        if (consumed.stageIndex === null || consumed.stageIndex === undefined || Number(consumed.stageIndex) !== idx) return;
-        const rmId = typeof consumed.rawMaterialId === 'string' ? consumed.rawMaterialId : consumed.rawMaterialId?._id || '';
-        verifiedByMaterial.set(rmId, (verifiedByMaterial.get(rmId) || 0) + Number(consumed.qtyConsumed || 0));
-      });
-      const requiredByMaterial = new Map<string, any>();
-      const totalOutputQty = initialYields.reduce((sum, yieldItem) => sum + Number(yieldItem.actualYieldQty || 0), 0) ||
-        Number((batch as any).actualYieldQty || batch.plannedQty || 0);
-      for (const ingredient of ingredients) {
-        const rawMaterialId = typeof ingredient.rawMaterialId === 'string'
-          ? ingredient.rawMaterialId
-          : ingredient.rawMaterialId?._id || '';
-        if (!rawMaterialId) continue;
-        const itemType = ingredient.itemType || 'formulation';
-        const requiredQty = itemType === 'packaging'
-          ? Number(ingredient.qtyRequired || 0) * totalOutputQty
-          : ((ingredient as any).qtyRequiredForBatch !== undefined && (ingredient as any).qtyRequiredForBatch !== null
-            ? Number((ingredient as any).qtyRequiredForBatch)
-            : Number(ingredient.qtyRequired || 0) * scale);
-        const existing = requiredByMaterial.get(rawMaterialId) || {
-          rawMaterialId, itemType, name: materials.find((material: any) => material._id === rawMaterialId)?.name || 'Unknown',
-          unit: materials.find((material: any) => material._id === rawMaterialId)?.unit || 'kg',
-          qtyRequiredPerUnit: Number(ingredient.qtyRequired || 0), requiredQty: 0
-        };
-        existing.requiredQty += requiredQty;
-        requiredByMaterial.set(rawMaterialId, existing);
-      }
-
-      const computed: StageIngredient[] = [];
-      for (const required of requiredByMaterial.values()) {
-        let remaining = Math.max(0, required.requiredQty - (verifiedByMaterial.get(required.rawMaterialId) || 0));
-        const reservations = ((batch as any).ingredientsReserved || []).filter((reservation: any) => {
-          const reservedMaterialId = typeof reservation.rawMaterialId === 'string'
-            ? reservation.rawMaterialId : reservation.rawMaterialId?._id || '';
-          return reservedMaterialId === required.rawMaterialId &&
-            (!reservation.stageName || reservation.stageName.trim().toLowerCase() === stageName.trim().toLowerCase()) &&
-            Number(reservation.qtyReserved || 0) > 0.0001;
-        });
-        for (const reservation of reservations) {
-          if (remaining <= 0.0001) break;
-          const allocated = Math.min(remaining, Number(reservation.qtyReserved || 0));
-          if (allocated <= 0.0001) continue;
-          computed.push({
-            rawMaterialId: required.rawMaterialId,
-            rawMaterialEntryId: typeof reservation.rawMaterialEntryId === 'string'
-              ? reservation.rawMaterialEntryId : reservation.rawMaterialEntryId?._id || '',
-            lotNo: reservation.batchNo || '',
-            qtyReserved: Number(reservation.qtyReserved || 0),
-            name: required.name, unit: required.unit,
-            qtyTheoretical: Number(allocated.toFixed(3)),
-            actualQty: Number(allocated.toFixed(3)).toString(),
-            wastage: '0', itemType: required.itemType,
-            qtyRequiredPerUnit: required.qtyRequiredPerUnit,
-            stockAvailable: Number(reservation.qtyReserved || 0)
-          });
-          remaining = Number((remaining - allocated).toFixed(3));
-        }
-        if (remaining > 0.0001) {
-          computed.push({
-            rawMaterialId: required.rawMaterialId, rawMaterialEntryId: '',
-            lotNo: 'NO RESERVED LOT', qtyReserved: 0,
-            name: required.name, unit: required.unit,
-            qtyTheoretical: Number(remaining.toFixed(3)),
-            actualQty: Number(remaining.toFixed(3)).toString(),
-            wastage: '0', itemType: required.itemType,
-            qtyRequiredPerUnit: required.qtyRequiredPerUnit,
-            stockAvailable: 0
-          });
-        }
-      }
-      setStageIngredients(computed);
-    } else {
-      setStageIngredients([]);
-    }
-    setStageModalVisible(true);
-  };
-
-  const closeStageModal = () => {
-    setStageModalVisible(false);
-    setStageIngredients([]);
-    setStageDispensings([]);
-    setStageYields([]);
-    setProductsForYield([]);
-    setShowYieldProductPicker(false);
-  };
-
-
-  const handleVerifyMaterialDispensing = async (dispensingId: string) => {
-    if (!stageBatchId) return;
-    try {
-      await api.verifyMaterialDispensing(stageBatchId, dispensingId, stageNotes.trim());
-      showToast('Material dispensing independently verified.', 'success');
-      setStageModalVisible(false);
-      setStageDispensings([]);
-      setStageIngredients([]);
-      await loadData();
-    } catch (err: any) {
-      setStageError(err.message || 'Unable to verify material dispensing. The reviewer must be different from the dispensing operator.');
-    }
-  };
-
-  const handleSkipStage = (batchId: string, idx: number) => {
-    setStageAction('skip');
-    setStageBatchId(batchId);
-    setStageIndex(idx);
-    setStageOperator('Operator');
-    setStageNotes('');
-    setStageError('');
-    setStageIngredients([]);
-    setStageDispensings([]);
-    setStageModalVisible(true);
-  };
-
-  const handleFailStage = (batchId: string, idx: number) => {
-    setStageAction('fail');
-    setStageBatchId(batchId);
-    setStageIndex(idx);
-    setStageOperator('QC Inspector');
-    setStageNotes('');
-    setStageError('');
-    setStageIngredients([]);
-    setStageDispensings([]);
-    setStageModalVisible(true);
-  };
-
-  const handleSaveStageAction = async () => {
-    if (!stageBatchId || stageIndex === null || !stageAction) return;
-    if (!stageOperator.trim()) {
-      setStageError('Operator name is required.');
-      return;
-    }
-    const batch = batches.find(b => b._id === stageBatchId);
-    const stage = batch?.stages[stageIndex || 0];
-    const isPacking = (stage?.name || '').trim().toLowerCase().includes('pack') || (stage?.name || '').trim().toLowerCase().includes('label');
-
-    const hasWastage = stageIngredients.some(si => parseFloat(si.wastage) > 0);
-    if (hasWastage && !stageLossReason.trim()) {
-      setStageError(isPacking 
-        ? 'Please provide a reason for the extra damage / mismatched quantity of packaging materials.'
-        : 'Loss / Wastage reason is required when there is a process loss.'
-      );
-      return;
-    }
-
-    // Check stock sufficiency for packaging materials
-    if (isPacking) {
-      const shortItems = stageIngredients
-        .filter(si => si.itemType === 'packaging')
-        .filter(si => {
-          const needed = parseFloat(si.actualQty) || si.qtyTheoretical || 0;
-          return (si.stockAvailable || 0) < needed;
-        });
-      if (shortItems.length > 0) {
-        const msg = shortItems.map(si => `${si.name}: need ${(parseFloat(si.actualQty) || si.qtyTheoretical).toFixed(1)} ${si.unit}, have ${si.stockAvailable}`).join('\n');
-        setStageError(`Insufficient packaging stock:\n${msg}`);
-        return;
-      }
-    }
-
-    // Volume validation: total yield volume must not exceed available batch volume
-    if (isPacking && stageYields.length > 0) {
-      const totalVolumeMl = stageYields.reduce((s, y) => {
-        const prod = productsForYield.find(p => p._id === y.productId);
-        return s + parseSizeMl(y.size || prod?.size || '') * (y.actualYieldQty || 0);
-      }, 0);
-      const availableMl = (() => {
-        if (!batch) return 0;
-        const py = (batch as any).plannedYields;
-        if (py && py.length > 0) {
-          return py.reduce((s: number, y: any) => {
-            return s + parseSizeMl(y.size || '') * (y.plannedQty || 0);
-          }, 0);
-        }
-        const qty = batch.plannedQty || 0;
-        const unit = ((batch.bomSnapshot as any)?.formulationBasisUnit || 'ml').toLowerCase();
-        const basisVolMl = unit === 'l' ? qty * 1000 : qty;
-        const basis = (batch.bomSnapshot as any)?.formulationBasis || 100;
-        return basis > 0 ? (basisVolMl / basis) * basis : 0;
-      })();
-      if (availableMl > 0 && totalVolumeMl > availableMl * 1.02) {
-        setStageError(`Volume exceeded! Yield total ${totalVolumeMl} ml exceeds available ${availableMl} ml by ${(totalVolumeMl - availableMl).toFixed(0)} ml. Reduce bottle qty or adjust sizes.`);
-        return;
-      }
-    }
-
-    if ((stageAction === 'skip' || stageAction === 'fail') && !stageNotes.trim()) {
-      setStageError(`Justification / failure reason is required when ${stageAction === 'fail' ? 'rejecting the batch' : 'skipping a stage'}.`);
-      return;
-    }
-    setStageError('');
-
-    try {
-      if (stageAction === 'advance') {
-        setCurrentInProgressStage({ batchId: stageBatchId, stageIndex: stageIndex });
-      }
-      let statusVal = 'completed';
-      if (stageAction === 'skip') statusVal = 'skipped';
-      if (stageAction === 'fail') statusVal = 'failed';
-
-      if (stageAction === 'advance') {
-        const currentRecords = await api.getMaterialDispensings(stageBatchId);
-        const recordsForStage = (currentRecords || []).filter((record: any) => Number(record.stageIndex) === stageIndex);
-        setStageDispensings(recordsForStage);
-        const pendingRecords = recordsForStage.filter((record: any) => record.status === 'pending_verification');
-        if (pendingRecords.length > 0) {
-          setStageError('Material dispensing is awaiting independent verification. A different authorized user must verify the pending record before this stage can be completed.');
-          return;
-        }
-        if (stageIngredients.length > 0) {
-          const issueLines = stageIngredients.filter(si => (parseFloat(si.actualQty) || 0) > 0);
-          if (issueLines.length === 0) {
-            setStageError('Enter a positive weighed quantity for at least one reserved stock lot.');
-            return;
-          }
-          const missingLot = issueLines.find(si => !si.rawMaterialEntryId || !si.lotNo || si.lotNo === 'NO RESERVED LOT');
-          if (missingLot) {
-            setStageError('A required material has no eligible batch reservation. Resolve the reservation before dispensing.');
-            return;
-          }
-          const overReserved = issueLines.find(si => (parseFloat(si.actualQty) || 0) > Number(si.qtyReserved || 0) + 0.0001);
-          if (overReserved) {
-            setStageError('Weighed quantity exceeds the remaining reserved quantity for lot ' + (overReserved.lotNo || '') + '.');
-            return;
-          }
-          const items = issueLines.map(si => ({
-            rawMaterialId: si.rawMaterialId,
-            rawMaterialEntryId: si.rawMaterialEntryId,
-            qtyDispensed: Number((parseFloat(si.actualQty) || 0).toFixed(2)),
-            qtyWasted: Number((parseFloat(si.wastage) || 0).toFixed(2)),
-            wastageReason: (parseFloat(si.wastage) || 0) > 0 ? stageLossReason.trim() : '',
-            unit: si.unit
-          }));
-          await api.createMaterialDispensing(stageBatchId, stageIndex, items);
-          const refreshed = await api.getMaterialDispensings(stageBatchId);
-          setStageDispensings((refreshed || []).filter((record: any) => Number(record.stageIndex) === stageIndex));
-          showToast('Dispensing record submitted. Independent verification is required before stage completion.', 'success');
-          return;
-        }
-      }
-      const yieldsPayload = stageYields.length > 0 ? stageYields.map(y => ({
-        productId: y.productId,
-        actualYieldQty: y.actualYieldQty,
-        packing: y.packing || 1,
-        size: y.size || ''
-      })) : undefined;
-      await api.advanceStage(stageBatchId, stageIndex, {
-        status: statusVal,
-        completedBy: stageOperator.trim(),
-        notes: stageNotes.trim(),
-        lossReason: stageLossReason.trim(),
-        ...(isPacking && stageOutputYield && !yieldsPayload ? { actualYieldQty: parseFloat(stageOutputYield) || 0 } : {}),
-        ...(stageAction === 'advance' && yieldsPayload ? { yields: yieldsPayload } : {}),
-      });
-      setStageAction(null);
-      setStageBatchId(null);
-      setStageIndex(null);
-      setStageOperator('Operator');
-      setStageNotes('');
-      setStageIngredients([]);
-      setStageYields([]);
-      setProductsForYield([]);
-      setCurrentInProgressStage(null);
-      setStageModalVisible(false);
-      loadData();
-    } catch (err: any) {
-      setCurrentInProgressStage(null);
-      setStageError(err.message || 'Failed to update stage');
-    }
-  };
-
-  const handleStageIngredientChange = (index: number, field: 'wastage' | 'actualQty', value: string) => {
-    setStageIngredients(prev => {
-      const updated = [...prev];
-      const item = updated[index];
-      if (field === 'actualQty') {
-        // User is editing "Taken from Stock" — auto-compute wastage as (actual - theoretical)
-        const actualVal = parseFloat(value) || 0;
-        const wastageVal = Math.max(0, actualVal - item.qtyTheoretical);
-        updated[index] = { 
-          ...item, 
-          actualQty: value,
-          wastage: wastageVal > 0 ? wastageVal.toFixed(3) : '0'
-        };
-      } else if (field === 'wastage') {
-        // User is editing "Process Loss" — do NOT change actualQty.
-        // Wastage is tracked independently as loss that occurred during the process.
-        // The "Taken from Stock" remains whatever the user already set.
-        updated[index] = {
-          ...item,
-          wastage: value,
-        };
-      } else {
-        updated[index] = { ...item, [field]: value };
-      }
-      return updated;
-    });
-  };
-
-  // Compute packaging material requirements per yield product using each product's BOM
-  /** Parse a size string out of a material name, e.g. "200 ML Bottle" → 200, "450ML" → 450 */
-  function parseSizeFromName(name: string): number {
-    const s = (name || '').toLowerCase().trim();
-    // Match patterns like "200ml", "200 ml", "200 ML", "200mL" etc.
-    const m = s.match(/(\d+)\s*(ml|l)\b/);
-    if (m) return parseFloat(m[1]) * (m[2] === 'l' ? 1000 : 1);
-    // Also match just a number followed by ml
-    const m2 = s.match(/(\d+)\s*ml/);
-    if (m2) return parseFloat(m2[1]);
-    return 0;
-  }
-
-  function computePackagingFromYields(ylds: { productId: string; actualYieldQty: number; size?: string }[], batch: any, existingPkg: any[]) {
-    const pkgMap: Record<string, { rawMaterialId: string; name: string; unit: string; qtyTheoretical: number; qtyRequiredPerUnit: number; itemType: string; stockAvailable: number }> = {};
-    for (const y of ylds) {
-      if (!y.productId || !y.actualYieldQty) continue;
-      // Determine the yield's size in ml for matching
-      const yieldSizeMl = (() => {
-        const prod = productsForYield.find(p => p._id === y.productId);
-        return parseSizeMl(y.size || prod?.size || '');
-      })();
-      // Find BOM for this yield product
-      let bom = boms.find(b => b.productId === y.productId || (b.productId as any)?._id === y.productId);
-      if (!bom) {
-        continue; // No BOM means no packaging requirement — user needs to set up BOM
-      }
-      const bomIngs = (bom as any).ingredients || [];
-      const pkgIngs = bomIngs.filter((i: any) => i.itemType === 'packaging');
-      for (const ing of pkgIngs) {
-        const rmId = typeof ing.rawMaterialId === 'string' ? ing.rawMaterialId : (ing.rawMaterialId as any)?._id || '';
-        const rm = materials.find(r => r._id === rmId);
-        // Try to match packaging material by size: only apply to yields that match
-        const matSizeMl = parseSizeFromName(rm?.name || '');
-        // If the packaging material has a discernible size and the yield has a different size, skip
-        if (matSizeMl > 0 && yieldSizeMl > 0 && Math.abs(matSizeMl - yieldSizeMl) > 1) {
-          continue;
-        }
-        pkgMap[rmId] = {
-          rawMaterialId: rmId,
-          name: rm?.name || 'Unknown',
-          unit: rm?.unit || 'pcs',
-          qtyTheoretical: (pkgMap[rmId]?.qtyTheoretical || 0) + (ing.qtyRequired || 0) * y.actualYieldQty,
-          qtyRequiredPerUnit: ing.qtyRequired || 0,
-          itemType: 'packaging',
-          stockAvailable: (rm as any)?.stockLevel || 0,
-        };
-      }
-    }
-    // Merge with existing packaging items (preserve user edits to actualQty/wastage)
-    const result = existingPkg.filter(si => si.itemType !== 'packaging');
-    for (const [, pkg] of Object.entries(pkgMap)) {
-      const thStr = pkg.qtyTheoretical.toFixed(3);
-      const th = parseFloat(thStr);
-      const existing = existingPkg.find(si => si.itemType === 'packaging' && si.rawMaterialId === pkg.rawMaterialId);
-      const existingVal = existing ? parseFloat(existing.actualQty) : 0;
-      const preserveEdit = existing && Math.abs(existingVal - th) > 0.001;
-      result.push({
-        ...pkg,
-        qtyTheoretical: th,
-        actualQty: preserveEdit ? existing.actualQty : thStr,
-        wastage: preserveEdit ? (existing.wastage || '0') : '0',
-      });
-    }
-    return result;
-  }
-
-  const recalcPkgFromYields = (ylds: { productId: string; actualYieldQty: number }[], batch: any) => {
-    setStageIngredients(prev => computePackagingFromYields(ylds, batch, prev));
-  };
-
-  const handleYieldQtyChange = (yIdx: number, val: string) => {
-    setStageYields(prev => {
-      const updated = [...prev];
-      updated[yIdx] = { ...updated[yIdx], actualYieldQty: parseFloat(val) || 0 };
-      // Recalculate packaging materials based on new yields
-      const batch = batches.find(b => b._id === stageBatchId);
-      if (batch) recalcPkgFromYields(updated, batch);
-      return updated;
-    });
-  };
-
-  const addYieldRow = () => {
-    setShowYieldProductPicker(true);
-  };
-
-  const selectYieldProduct = (prod: any) => {
-    setShowYieldProductPicker(false);
-    setStageYields(prev => {
-      const updated = [...prev, { productId: prod._id, actualYieldQty: 0, packing: 1, size: prod.size || '', productName: prod.name }];
-      const batch = batches.find(b => b._id === stageBatchId);
-      if (batch) recalcPkgFromYields(updated, batch);
-      return updated;
-    });
-  };
-
-  const removeYieldRow = (yIdx: number) => {
-    setStageYields(prev => {
-      const updated = prev.filter((_, i) => i !== yIdx);
-      const batch = batches.find(b => b._id === stageBatchId);
-      if (batch) recalcPkgFromYields(updated, batch);
-      return updated;
-    });
-  };
-
-  const handleOutputYieldChange = (yieldVal: string) => {
-    setStageOutputYield(yieldVal);
-  };
-
-  const handleOpenGenealogy = async (type: 'batch' | 'material', id: string) => {
-    try {
-      setGenealogySearchQuery('');
-      setGenealogySearchError('');
-      setGenealogyType(type);
-      setGenealogyLoading(true);
-      setGenealogyModalVisible(true);
-      const data = type === 'batch'
-        ? await api.getBatchGenealogy(id)
-        : await api.getRawMaterialGenealogy(id);
-      setGenealogyData(data);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load genealogy data', 'error');
-      setGenealogyModalVisible(false);
-    } finally {
-      setGenealogyLoading(false);
-    }
-  };
-
-  const handleExecuteGenealogySearch = async () => {
-    if (!genealogySearchQuery.trim()) return;
-    try {
-      setGenealogyLoading(true);
-      setGenealogySearchError('');
-      const res = await api.searchGenealogy(genealogySearchQuery.trim());
-      if (res.type === 'batch') {
-        setGenealogyType('batch');
-        setGenealogyData(res.data);
-      } else {
-        setGenealogyType('material');
-        setGenealogyData(res.data);
-      }
-    } catch (err: any) {
-      setGenealogySearchError(err.message || 'No genealogy record found matching that search query');
-    } finally {
-      setGenealogyLoading(false);
-    }
-  };
-
-  const handleUploadBatchDoc = async (batchId: string) => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*,application/pdf';
-      input.onchange = async (e: any) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          const reader = new FileReader();
-          reader.onload = async () => {
-            try {
-              const dataUrl = reader.result as string;
-              // Upload file once to Cloudinary and link it to batch
-              const uploadRes = await api.uploadFile(dataUrl, file.name);
-              await api.addDocument('batch', batchId, {
-                name: uploadRes.name,
-                url: uploadRes.url
-              });
-              loadData();
-            } catch (err: any) {
-              showToast(err.message || 'Failed to upload document', 'error');
-            }
-          };
-          reader.readAsDataURL(file);
-        } catch (err: any) {
-          showToast('Failed to read file', 'error');
-        }
-      };
-      input.click();
-    } else {
-      Alert.prompt(
-        'Attach Document',
-        'Enter document or certificate URL:',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Attach',
-            onPress: async (url?: string) => {
-              if (!url) return;
-              try {
-                await api.addDocument('batch', batchId, { name: 'Attached Certificate', url });
-                loadData();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to attach document', 'error');
-              }
-            }
-          }
-        ]
-      );
-    }
-  };
-
-  const handleDeleteBatchDoc = (batchId: string, url: string) => {
-    confirm({
-      title: 'Delete Document',
-      description: 'Are you sure you want to delete this document?',
-      destructive: true,
-      iconName: 'trash',
-      onConfirm: async () => {
-        try {
-          await api.deleteDocument('batch', batchId, url);
-          loadData();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete document', 'error');
-        }
-      }
-    });
-  };
-
-  const handleTrace = async () => {
-    if (!traceBatchNo.trim()) return;
-    try {
-      setTraceLoading(true);
-      setTraceModalVisible(true);
-      const data = await api.traceBatch(traceBatchNo.trim().toUpperCase());
-      setTraceResult(data);
-    } catch (err: any) {
-      showToast(err.message || 'Trace lookup failed', 'error');
-      setTraceModalVisible(false);
-    } finally {
-      setTraceLoading(false);
-    }
-  };
-
-  const handleOpenBMR = async (batchId: string) => {
-    try {
-      setLoadingBmr(true);
-      const report = await api.getBMRReport(batchId);
-      setBmrReport(report);
-      setBmrModalVisible(true);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to retrieve batch manufacturing record.', 'error');
-    } finally {
-      setLoadingBmr(false);
-    }
-  };
-
-  const handleOpenBatchCockpit = async (batchId: string) => {
-    setBatchCockpitVisible(true);
-    setBatchCockpitLoading(true);
-    setBatchCockpitData(null);
-    try {
-      const data = await api.getBatchLifecycleCockpit(batchId);
-      setBatchCockpitData(data);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load batch lifecycle evidence.', 'error');
-      setBatchCockpitVisible(false);
-    } finally {
-      setBatchCockpitLoading(false);
-    }
-  };
-
-  const handleOpenCoA = async (batchId: string) => {
-    try {
-      setLoadingCoa(true);
-      const coa = await api.getBatchCoA(batchId);
-      setCoaData(coa);
-      setCoaModalVisible(true);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to retrieve Certificate of Analysis.', 'error');
-    } finally {
-      setLoadingCoa(false);
-    }
-  };
-
-  const handlePrintBMR = () => {
-    if (Platform.OS === 'web') {
-      window.print();
-    } else {
-      showToast('BMR Report formatted. Ready for printing!', 'success');
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'in_progress': return colors.primary;
-      case 'qc_hold': return colors.warning;
-      case 'completed': return colors.success;
-      case 'cancelled': return colors.danger;
-      case 'rejected': return colors.danger;
-      default: return colors.text.muted;
-    }
-  };
-  const matchingBom = prodBomId
-    ? boms.find(b => b._id === prodBomId)
-    : boms.find(b => {
-      const bPid = b.productId && typeof b.productId === 'object' ? b.productId._id : b.productId;
-      return bPid === prodProductId;
-    });
-
-  const plannedVal = computedTotalQty;
-  let previewIngredients: { name: string; qtyNeeded: number; unit: string; available: number; ratioLabel: string; itemType: 'formulation' | 'packaging' }[] = [];
-  const isDirectPurchaseJobWork = prodProductionType === 'job_work' && prodJobWorkMode === 'direct_purchase';
-  const showFormulationPreview = !isDirectPurchaseJobWork;
-  const showPackagingPreview = prodPackagingMode === 'self_packed';
-  const enabledYields = prodPlannedYields.filter(y => y.enabled && Number(y.plannedQty) > 0);
-  const isMultiSize = enabledYields.length > 0;
-
-  // Legacy volume helper retained for stage-yield and packaging workflows.
-  const parseSizeMl = (sizeStr: string): number => {
-    const s = (sizeStr || '').toLowerCase().trim();
-    const numMatch = s.match(/([\d.]+)/);
-    if (!numMatch) return 0;
-    const numVal = parseFloat(numMatch[1]);
-    if (isNaN(numVal) || numVal <= 0) return 0;
-    if (s.includes('l') && !s.includes('ml')) return numVal * 1000;
-    return numVal;
-  };
-
-  const normalizeFormulaUnit = (unit: string): string => {
-    const value = String(unit || '').trim().toLowerCase().replace(/\./g, '');
-    const aliases: Record<string, string> = {
-      milliliter: 'ml', milliliters: 'ml', millilitre: 'ml', millilitres: 'ml',
-      litre: 'l', litres: 'l', liter: 'l', liters: 'l',
-      gram: 'g', grams: 'g', gm: 'g', gms: 'g',
-      kilogram: 'kg', kilograms: 'kg', kilo: 'kg', kilos: 'kg',
-      piece: 'pc', pieces: 'pc', unit: 'pc', units: 'pc', each: 'pc', no: 'pc', nos: 'pc',
-      tablet: 'pc', tablets: 'pc', tab: 'pc', tabs: 'pc',
-      capsule: 'pc', capsules: 'pc', cap: 'pc', caps: 'pc', vati: 'pc', pills: 'pc'
-    };
-    return aliases[value] || value;
-  };
-  const parseFormulaSize = (sizeStr: string) => {
-    const match = String(sizeStr || '').trim().toLowerCase().match(/^([0-9]+(?:\.[0-9]+)?)\s*([a-z.]+)$/i);
-    if (!match) return null;
-    const unit = normalizeFormulaUnit(match[2]);
-    const definitions: Record<string, { dimension: string; factor: number }> = {
-      ml: { dimension: 'volume', factor: 1 }, l: { dimension: 'volume', factor: 1000 },
-      g: { dimension: 'mass', factor: 1 }, kg: { dimension: 'mass', factor: 1000 },
-      pc: { dimension: 'count', factor: 1 }, pcs: { dimension: 'count', factor: 1 }
-    };
-    const definition = definitions[unit];
-    const value = Number(match[1]);
-    if (!definition || !Number.isFinite(value) || value <= 0) return null;
-    return { dimension: definition.dimension, baseValue: value * definition.factor };
-  };
-
-  let formulaConversionError = '';
-  let convertedFormulaScale = 0;
-  if (matchingBom && Number.isFinite(plannedVal) && plannedVal > 0) {
-    const basis = Number((matchingBom as any).formulationBasis || 100);
-    const basisUnit = normalizeFormulaUnit((matchingBom as any).formulationBasisUnit || 'ml');
-    const definitions: Record<string, { dimension: string; factor: number }> = {
-      ml: { dimension: 'volume', factor: 1 }, l: { dimension: 'volume', factor: 1000 },
-      g: { dimension: 'mass', factor: 1 }, kg: { dimension: 'mass', factor: 1000 },
-      pc: { dimension: 'count', factor: 1 }, pcs: { dimension: 'count', factor: 1 }
-    };
-    const basisDefinition = definitions[basisUnit];
-    if (!Number.isFinite(basis) || basis <= 0 || !basisDefinition) {
-      formulaConversionError = 'The selected BOM has an invalid formulation basis unit.';
-    } else if (basisDefinition.dimension === 'count') {
-      convertedFormulaScale = plannedVal / basis;
-    } else {
-      let totalOutputBase = 0;
-      let conversionValid = true;
-      if (isMultiSize) {
-        for (const y of enabledYields) {
-          const parsed = parseFormulaSize(y.size || '');
-          if (!parsed || parsed.dimension !== basisDefinition.dimension) {
-            conversionValid = false;
-            break;
-          }
-          totalOutputBase += parsed.baseValue * Number(y.plannedQty);
-        }
-      } else {
-        const selectedProduct = products.find(p => p._id === prodProductId);
-        const parsed = parseFormulaSize(selectedProduct?.size || '');
-        if (!parsed || parsed.dimension !== basisDefinition.dimension) conversionValid = false;
-        else totalOutputBase = parsed.baseValue * plannedVal;
-      }
-      if (!conversionValid || totalOutputBase <= 0) {
-        formulaConversionError = 'Selected product size must have a valid unit compatible with the BOM basis (' + basisUnit + ').';
-      } else {
-        convertedFormulaScale = totalOutputBase / (basis * basisDefinition.factor);
-      }
-    }
-  }
-  const formulaConversionValid = !formulaConversionError && convertedFormulaScale > 0;
-
-  if (matchingBom && !isNaN(plannedVal) && plannedVal > 0 && (showFormulationPreview || showPackagingPreview)) {
-    const FORMULATION_BASIS = (matchingBom as any).formulationBasis || 100;
-    const FORMULATION_BASIS_UNIT = ((matchingBom as any).formulationBasisUnit || 'ml').toLowerCase();
-    const scale = convertedFormulaScale;
-
-    const getAvailable = (ingId: string) => {
-      if (prodManufacturingUnitId) {
-        return entries
-          .filter(e => {
-            const eRmId = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any)._id || (e.rawMaterialId as any) : e.rawMaterialId;
-            const eWhId = typeof (e as any).warehouseId === 'object' ? (e as any).warehouseId?._id : (e as any).warehouseId;
-            return String(eRmId) === String(ingId) && String(eWhId) === String(prodManufacturingUnitId);
-          })
-          .reduce((sum, e) => sum + (e.qty || 0), 0);
-      }
-      const mat = materials.find(m => m._id === ingId);
-      return mat ? (mat.stockLevel || 0) : 0;
-    };
-
-    if (isMultiSize) {
-      // Use the same converted output-to-BOM-basis ratio as the server.
-      const overallScale = convertedFormulaScale;
-
-      // Formulation preview (when user provides raw materials)
-      const formulationItems: typeof previewIngredients = [];
-      if (showFormulationPreview && formulaConversionValid) {
-        const formulationMap = new Map<string, { name: string; qtyNeeded: number; unit: string; available: number; ratioLabel: string; itemType: 'formulation' }>();
-        for (const ing of matchingBom.ingredients) {
-          const ingId = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId._id : ing.rawMaterialId;
-          const mat = materials.find(m => m._id === ingId);
-          const isPkg = ing.itemType === 'packaging' || (mat && isPackagingMaterial(mat));
-          if (isPkg) continue;
-          
-          const qtyNeeded = ing.qtyRequired * overallScale;
-          const key = ingId || ing.rawMaterialId.toString();
-          const ingName = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.name : 'Unknown';
-          const ingUnit = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.unit : 'kg';
-          const ratioLabel = `${ing.qtyRequired} ${ingUnit} per ${FORMULATION_BASIS} ${FORMULATION_BASIS_UNIT.toUpperCase()}`;
-          
-          formulationMap.set(key, { name: ingName, qtyNeeded, unit: ingUnit, available: getAvailable(ingId), ratioLabel, itemType: 'formulation' });
-        }
-        formulationItems.push(...formulationMap.values());
-      }
-
-      // Packaging preview (when self-packed)
-      const packagingItems: typeof previewIngredients = [];
-      if (showPackagingPreview) {
-        const packagingMap = new Map<string, { name: string; qtyNeeded: number; unit: string; available: number; ratioLabel: string; itemType: 'packaging' }>();
-        for (const yieldItem of enabledYields) {
-          const childBom = boms.find(b => {
-            const bPid = b.productId && typeof b.productId === 'object' ? (b.productId as any)._id : b.productId;
-            return bPid === yieldItem.productId;
-          });
-          if (!childBom) continue;
-          for (const ing of childBom.ingredients) {
-            const ingId = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId._id : ing.rawMaterialId;
-            const mat = materials.find(m => m._id === ingId);
-            const isPkg = ing.itemType === 'packaging' || (mat && isPackagingMaterial(mat));
-            if (!isPkg) continue;
-            const qtyNeeded = ing.qtyRequired * Number(yieldItem.plannedQty);
-            const key = ingId || ing.rawMaterialId.toString();
-            if (packagingMap.has(key)) {
-              packagingMap.get(key)!.qtyNeeded += qtyNeeded;
-            } else {
-              const ingName = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.name : 'Unknown';
-              const ingUnit = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.unit : 'pcs';
-              const ratioLabel = `${ing.qtyRequired} ${ingUnit}/unit`;
-              packagingMap.set(key, { name: ingName, qtyNeeded, unit: ingUnit, available: getAvailable(ingId), ratioLabel, itemType: 'packaging' });
-            }
-          }
-        }
-        packagingItems.push(...packagingMap.values());
-      }
-
-      previewIngredients = [...formulationItems, ...packagingItems];
-    } else {
-      // Single-size: ingredients from the parent BOM, filtered by preview flags
-      previewIngredients = matchingBom.ingredients
-        .filter(ing => {
-          const ingId = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId._id : ing.rawMaterialId;
-          const mat = materials.find(m => m._id === ingId);
-          const isPkg = ing.itemType === 'packaging' || (mat && isPackagingMaterial(mat));
-          if (isPkg) return showPackagingPreview;
-          return showFormulationPreview && formulaConversionValid;
-        })
-        .map(ing => {
-          const ingId = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId._id : ing.rawMaterialId;
-          const ingName = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.name : 'Unknown Raw Material';
-          const ingUnit = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.unit : 'kg';
-          const mat = materials.find(m => m._id === ingId);
-          const isPkg = ing.itemType === 'packaging' || (mat && isPackagingMaterial(mat));
-          const qtyNeeded = isPkg ? ing.qtyRequired * plannedVal : ing.qtyRequired * scale;
-          const ratioLabel = isPkg 
-            ? `${ing.qtyRequired} ${ingUnit}/unit`
-            : `${ing.qtyRequired} ${ingUnit} per ${FORMULATION_BASIS} ${FORMULATION_BASIS_UNIT.toUpperCase()}`;
-          return {
-            name: ingName,
-            qtyNeeded,
-            unit: ingUnit,
-            available: getAvailable(ingId),
-            ratioLabel,
-            itemType: isPkg ? 'packaging' : 'formulation'
-          };
-        });
-    }
-  }
   if (loading) {
     return <View style={styles.screen} />;
   }
 
-  const materialQuery = materialSearch.trim().toLowerCase();
-  const filteredMaterials = materials.filter(rm => {
-    const searchableValues = [
-      rm.name,
-      rm.sku,
-      rm.category,
-      rm.materialType,
-      rm.botanicalName,
-      rm.acceptedScientificName,
-      rm.partUsed,
-      ...(Array.isArray(rm.commonNames) ? rm.commonNames : []),
-      ...(Array.isArray(rm.botanicalSynonyms) ? rm.botanicalSynonyms : [])
-    ];
-    const matchText = !materialQuery || searchableValues.some(value =>
-      String(value || '').toLowerCase().includes(materialQuery)
-    );
-    if (!matchText) return false;
-    if (stockFilter === 'low') {
-      return (rm.stockLevel || 0) < (Number(rm.minReorder) || 0);
-    }
-    if (stockFilter === 'in_stock') {
-      return (rm.stockLevel || 0) > 0;
-    }
-    return true;
+  const { previewIngredients, formulaConversionError, getStatusColor, matchingBom, plannedVal, isDirectPurchaseJobWork, showFormulationPreview, showPackagingPreview, enabledYields, isMultiSize, parseSizeMl, normalizeFormulaUnit, parseFormulaSize, formulaConversionValid, materialQuery, filteredMaterials, filteredEntries, handleCreateProductionPlansFromMRP } = useManufacturingDerived({
+    batches,
+    bomDefaultJobWorkMode,
+    bomDefaultJobWorkerId,
+    bomDefaultPackagingMode,
+    bomDefaultProductionType,
+    bomIngredients,
+    bomIsActive,
+    bomIsDefault,
+    bomNotes,
+    bomOverhead,
+    bomRecipeName,
+    bomStages,
+    bomYield,
+    boms,
+    colors,
+    computedTotalQty,
+    confirm,
+    editingMaterialId,
+    entries,
+    genealogySearchQuery,
+    loadData,
+    loadedRef,
+    loading,
+    materialSearch,
+    materials,
+    prodBatchNo,
+    prodBomId,
+    prodExpiryMonths,
+    prodJobWorkMode,
+    prodJobWorkerChallanRef,
+    prodJobWorkerId,
+    prodJobWorkerName,
+    prodManufacturingUnitId,
+    prodPackagingMode,
+    prodPlannedQty,
+    prodPlannedYields,
+    prodProductId,
+    prodProductionType,
+    products,
+    productsForYield,
+    qcCoaDocumentRef,
+    qcEnableSplit,
+    qcJobWorkCharges,
+    qcJobWorkerCertificateRef,
+    qcNotes,
+    qcPacking,
+    qcWarehouseId,
+    qcWasteQty,
+    qcWasteReason,
+    qcYieldQty,
+    qcYields,
+    rmAcceptedScientificName,
+    rmAdjustmentReason,
+    rmBotanicalAuthority,
+    rmBotanicalDescription,
+    rmBotanicalName,
+    rmBotanicalSynonyms,
+    rmCategory,
+    rmCleaningLossPercent,
+    rmCommonNames,
+    rmDosage,
+    rmFamily,
+    rmGenus,
+    rmGuna,
+    rmIsScheduleE1,
+    rmMaterialGrade,
+    rmMaterialType,
+    rmMinReorder,
+    rmMonographRef,
+    rmName,
+    rmOriginalStockLevel,
+    rmPackagingType,
+    rmPartUsed,
+    rmPharmacopoeialStandard,
+    rmRasa,
+    rmSku,
+    rmSpecies,
+    rmSpecification,
+    rmStockLevel,
+    rmTaxonomicRank,
+    rmTaxonomicStatus,
+    rmTaxonomySource,
+    rmTherapeuticUses,
+    rmUnit,
+    rmVipaka,
+    rmVirya,
+    selectedBatchRun,
+    selectedProdId,
+    setBatchCockpitData,
+    setBatchCockpitLoading,
+    setBatchCockpitVisible,
+    setBmrModalVisible,
+    setBmrReport,
+    setBomDefaultJobWorkMode,
+    setBomDefaultJobWorkerId,
+    setBomDefaultPackagingMode,
+    setBomDefaultProductionType,
+    setBomError,
+    setBomIngredients,
+    setBomIsActive,
+    setBomIsDefault,
+    setBomModalVisible,
+    setBomNotes,
+    setBomOverhead,
+    setBomRecipeName,
+    setBomStages,
+    setBomYield,
+    setCoaData,
+    setCoaModalVisible,
+    setCurrentInProgressStage,
+    setEditingBomId,
+    setEditingMaterialId,
+    setGenealogyData,
+    setGenealogyLoading,
+    setGenealogyModalVisible,
+    setGenealogySearchError,
+    setGenealogySearchQuery,
+    setGenealogyType,
+    setLoadingBmr,
+    setLoadingCoa,
+    setMaterialModalVisible,
+    setMrpCreatingPlan,
+    setProdBatchNo,
+    setProdBomId,
+    setProdError,
+    setProdExpiryMonths,
+    setProdJobWorkMode,
+    setProdJobWorkerChallanRef,
+    setProdJobWorkerId,
+    setProdJobWorkerName,
+    setProdManufacturingUnitId,
+    setProdPackagingMode,
+    setProdPlannedQty,
+    setProdPlannedYields,
+    setProdProductId,
+    setProdProductionType,
+    setProductionModalVisible,
+    setProductsForYield,
+    setQcCoaDocumentRef,
+    setQcEnableSplit,
+    setQcError,
+    setQcJobWorkCharges,
+    setQcJobWorkerCertificateRef,
+    setQcModalVisible,
+    setQcNotes,
+    setQcPacking,
+    setQcWarehouseId,
+    setQcWasteQty,
+    setQcWasteReason,
+    setQcYieldQty,
+    setQcYields,
+    setRmAcceptedScientificName,
+    setRmAdjustmentReason,
+    setRmBotanicalAuthority,
+    setRmBotanicalDescription,
+    setRmBotanicalName,
+    setRmBotanicalSynonyms,
+    setRmCategory,
+    setRmCleaningLossPercent,
+    setRmCommonNames,
+    setRmDosage,
+    setRmError,
+    setRmFamily,
+    setRmGenus,
+    setRmGuna,
+    setRmIsScheduleE1,
+    setRmMaterialGrade,
+    setRmMaterialType,
+    setRmMinReorder,
+    setRmMonographRef,
+    setRmName,
+    setRmOriginalStockLevel,
+    setRmPackagingType,
+    setRmPartUsed,
+    setRmPharmacopoeialStandard,
+    setRmRasa,
+    setRmSku,
+    setRmSpecies,
+    setRmSpecification,
+    setRmStockLevel,
+    setRmTaxonomicRank,
+    setRmTaxonomicStatus,
+    setRmTaxonomySource,
+    setRmTherapeuticUses,
+    setRmUnit,
+    setRmVipaka,
+    setRmVirya,
+    setSelectedBatchRun,
+    setSelectedProdId,
+    setShowYieldProductPicker,
+    setStageAction,
+    setStageBatchId,
+    setStageDispensings,
+    setStageError,
+    setStageIndex,
+    setStageIngredients,
+    setStageLossReason,
+    setStageModalVisible,
+    setStageNotes,
+    setStageOperator,
+    setStageOutputYield,
+    setStageYields,
+    setTraceLoading,
+    setTraceModalVisible,
+    setTraceResult,
+    setUnitAddress,
+    setUnitCity,
+    setUnitCode,
+    setUnitContact,
+    setUnitError,
+    setUnitModalVisible,
+    setUnitName,
+    setUnitPhone,
+    setUnitPincode,
+    setUnitState,
+    showToast,
+    stageAction,
+    stageBatchId,
+    stageIndex,
+    stageIngredients,
+    stageLossReason,
+    stageNotes,
+    stageOperator,
+    stageOutputYield,
+    stageYields,
+    stockFilter,
+    styles,
+    traceBatchNo,
+    unitAddress,
+    unitCity,
+    unitCode,
+    unitContact,
+    unitName,
+    unitPhone,
+    unitPincode,
+    unitState
   });
 
-  const filteredEntries = entries.filter(e => {
-    const name = e.rawMaterialId && typeof e.rawMaterialId === 'object' ? e.rawMaterialId.name : '';
-    const matchText = name.toLowerCase().includes(materialSearch.toLowerCase()) ||
-      (e.batchNo || '').toLowerCase().includes(materialSearch.toLowerCase());
-    return matchText;
+  const { handleAdvanceStage, closeStageModal, handleVerifyMaterialDispensing, handleSkipStage, handleFailStage, handleSaveStageAction, handleStageIngredientChange, recalcPkgFromYields, handleYieldQtyChange, addYieldRow, selectYieldProduct, removeYieldRow, handleOutputYieldChange } = useBatchStageActions({
+    batches,
+    boms,
+    entries,
+    loadData,
+    materials,
+    parseSizeMl,
+    products,
+    productsForYield,
+    setCurrentInProgressStage,
+    setProductsForYield,
+    setShowYieldProductPicker,
+    setStageAction,
+    setStageBatchId,
+    setStageDispensings,
+    setStageError,
+    setStageIndex,
+    setStageIngredients,
+    setStageLossReason,
+    setStageModalVisible,
+    setStageNotes,
+    setStageOperator,
+    setStageOutputYield,
+    setStageYields,
+    showToast,
+    stageAction,
+    stageBatchId,
+    stageIndex,
+    stageIngredients,
+    stageLossReason,
+    stageNotes,
+    stageOperator,
+    stageOutputYield,
+    stageYields
   });
-
-  const handleCreateProductionPlansFromMRP = async (productIds?: string[]) => {
-    try {
-      setMrpCreatingPlan(true);
-      const res = await api.createProductionPlansFromMRP(productIds);
-      showToast(res.message || 'Draft production plan created successfully!', 'success');
-      loadedRef.current.delete('batches');
-    } catch (err: any) {
-      showToast(err.message || 'Failed to create production plan', 'error');
-    } finally {
-      setMrpCreatingPlan(false);
-    }
-  };
+  const { handleSaveMaterial, handleEditMaterial, handleCloseMaterialModal, handleVoidInward, handleAddIngredientRow, handleRemoveIngredientRow, handleIngredientChange, handleStageChange, handleAddStageRow, handleRemoveStageRow } = useMaterialEditor({
+    bomIngredients,
+    bomStages,
+    confirm,
+    editingMaterialId,
+    loadData,
+    rmAcceptedScientificName,
+    rmAdjustmentReason,
+    rmBotanicalAuthority,
+    rmBotanicalDescription,
+    rmBotanicalName,
+    rmBotanicalSynonyms,
+    rmCategory,
+    rmCleaningLossPercent,
+    rmCommonNames,
+    rmDosage,
+    rmFamily,
+    rmGenus,
+    rmGuna,
+    rmIsScheduleE1,
+    rmMaterialGrade,
+    rmMaterialType,
+    rmMinReorder,
+    rmMonographRef,
+    rmName,
+    rmOriginalStockLevel,
+    rmPackagingType,
+    rmPartUsed,
+    rmPharmacopoeialStandard,
+    rmRasa,
+    rmSku,
+    rmSpecies,
+    rmSpecification,
+    rmStockLevel,
+    rmTaxonomicRank,
+    rmTaxonomicStatus,
+    rmTaxonomySource,
+    rmTherapeuticUses,
+    rmUnit,
+    rmVipaka,
+    rmVirya,
+    setBomIngredients,
+    setBomStages,
+    setEditingMaterialId,
+    setMaterialModalVisible,
+    setRmAcceptedScientificName,
+    setRmAdjustmentReason,
+    setRmBotanicalAuthority,
+    setRmBotanicalDescription,
+    setRmBotanicalName,
+    setRmBotanicalSynonyms,
+    setRmCategory,
+    setRmCleaningLossPercent,
+    setRmCommonNames,
+    setRmDosage,
+    setRmError,
+    setRmFamily,
+    setRmGenus,
+    setRmGuna,
+    setRmIsScheduleE1,
+    setRmMaterialGrade,
+    setRmMaterialType,
+    setRmMinReorder,
+    setRmMonographRef,
+    setRmName,
+    setRmOriginalStockLevel,
+    setRmPackagingType,
+    setRmPartUsed,
+    setRmPharmacopoeialStandard,
+    setRmRasa,
+    setRmSku,
+    setRmSpecies,
+    setRmSpecification,
+    setRmStockLevel,
+    setRmTaxonomicRank,
+    setRmTaxonomicStatus,
+    setRmTaxonomySource,
+    setRmTherapeuticUses,
+    setRmUnit,
+    setRmVipaka,
+    setRmVirya,
+    showToast
+  });
+  const { handleSaveBOM, handleStartProduction, handleSaveUnit, handleAddQcYieldRow, handleRemoveQcYieldRow, handleQcYieldChange, handleQcYieldQtyChange, handleCompleteProduction, handleCancelProduction } = useProductionRunActions({
+    bomDefaultJobWorkMode,
+    bomDefaultJobWorkerId,
+    bomDefaultPackagingMode,
+    bomDefaultProductionType,
+    bomIngredients,
+    bomIsActive,
+    bomIsDefault,
+    bomNotes,
+    bomOverhead,
+    bomRecipeName,
+    bomStages,
+    bomYield,
+    confirm,
+    enabledYields,
+    loadData,
+    materials,
+    prodBatchNo,
+    prodBomId,
+    prodExpiryMonths,
+    prodJobWorkMode,
+    prodJobWorkerChallanRef,
+    prodJobWorkerId,
+    prodJobWorkerName,
+    prodManufacturingUnitId,
+    prodPackagingMode,
+    prodPlannedQty,
+    prodPlannedYields,
+    prodProductId,
+    prodProductionType,
+    qcCoaDocumentRef,
+    qcEnableSplit,
+    qcJobWorkCharges,
+    qcJobWorkerCertificateRef,
+    qcNotes,
+    qcPacking,
+    qcWarehouseId,
+    qcWasteQty,
+    qcWasteReason,
+    qcYieldQty,
+    qcYields,
+    selectedBatchRun,
+    selectedProdId,
+    setBomDefaultJobWorkMode,
+    setBomDefaultJobWorkerId,
+    setBomDefaultPackagingMode,
+    setBomDefaultProductionType,
+    setBomError,
+    setBomIngredients,
+    setBomIsActive,
+    setBomIsDefault,
+    setBomModalVisible,
+    setBomNotes,
+    setBomOverhead,
+    setBomRecipeName,
+    setBomStages,
+    setBomYield,
+    setEditingBomId,
+    setProdBatchNo,
+    setProdBomId,
+    setProdError,
+    setProdExpiryMonths,
+    setProdJobWorkMode,
+    setProdJobWorkerChallanRef,
+    setProdJobWorkerId,
+    setProdJobWorkerName,
+    setProdManufacturingUnitId,
+    setProdPackagingMode,
+    setProdPlannedQty,
+    setProdPlannedYields,
+    setProdProductId,
+    setProdProductionType,
+    setProductionModalVisible,
+    setQcCoaDocumentRef,
+    setQcEnableSplit,
+    setQcError,
+    setQcJobWorkCharges,
+    setQcJobWorkerCertificateRef,
+    setQcModalVisible,
+    setQcNotes,
+    setQcPacking,
+    setQcWarehouseId,
+    setQcWasteQty,
+    setQcWasteReason,
+    setQcYieldQty,
+    setQcYields,
+    setSelectedBatchRun,
+    setSelectedProdId,
+    setUnitAddress,
+    setUnitCity,
+    setUnitCode,
+    setUnitContact,
+    setUnitError,
+    setUnitModalVisible,
+    setUnitName,
+    setUnitPhone,
+    setUnitPincode,
+    setUnitState,
+    showToast,
+    unitAddress,
+    unitCity,
+    unitCode,
+    unitContact,
+    unitName,
+    unitPhone,
+    unitPincode,
+    unitState
+  });
+  const { handleOpenGenealogy, handleExecuteGenealogySearch, handleUploadBatchDoc, handleDeleteBatchDoc, handleTrace, handleOpenBMR, handleOpenBatchCockpit, handleOpenCoA, handlePrintBMR } = useTraceAndReports({
+    confirm,
+    genealogySearchQuery,
+    loadData,
+    setBatchCockpitData,
+    setBatchCockpitLoading,
+    setBatchCockpitVisible,
+    setBmrModalVisible,
+    setBmrReport,
+    setCoaData,
+    setCoaModalVisible,
+    setGenealogyData,
+    setGenealogyLoading,
+    setGenealogyModalVisible,
+    setGenealogySearchError,
+    setGenealogySearchQuery,
+    setGenealogyType,
+    setLoadingBmr,
+    setLoadingCoa,
+    setTraceLoading,
+    setTraceModalVisible,
+    setTraceResult,
+    showToast,
+    traceBatchNo
+  });
 
   return (
     <View style={styles.screen}>
@@ -2194,546 +1208,270 @@ export default function ManufacturingScreen() {
         )}
       </ScrollView>
 
-      {/* ── Modals (extracted into focused components) ─────────────────────────── */}
-
-      <ManufacturingUnitModal
-        visible={unitModalVisible}
-        unitName={unitName} setUnitName={setUnitName}
-        unitCode={unitCode} setUnitCode={setUnitCode}
-        unitAddress={unitAddress} setUnitAddress={setUnitAddress}
-        unitCity={unitCity} setUnitCity={setUnitCity}
-        unitState={unitState} setUnitState={setUnitState}
-        unitPincode={unitPincode} setUnitPincode={setUnitPincode}
-        unitContact={unitContact} setUnitContact={setUnitContact}
-        unitPhone={unitPhone} setUnitPhone={setUnitPhone}
-        unitError={unitError}
-        onClose={() => setUnitModalVisible(false)}
-        onSave={handleSaveUnit}
-      />
-
-      <RawMaterialModal
-        visible={materialModalVisible}
-        editingMaterialId={editingMaterialId}
-        rmName={rmName} setRmName={setRmName}
-        rmMaterialType={rmMaterialType} setRmMaterialType={setRmMaterialType}
-        rmPackagingType={rmPackagingType} setRmPackagingType={setRmPackagingType}
-        rmMaterialGrade={rmMaterialGrade} setRmMaterialGrade={setRmMaterialGrade}
-        rmSpecification={rmSpecification} setRmSpecification={setRmSpecification}
-        rmBotanicalName={rmBotanicalName} setRmBotanicalName={setRmBotanicalName}
-        rmAcceptedScientificName={rmAcceptedScientificName} setRmAcceptedScientificName={setRmAcceptedScientificName}
-        rmFamily={rmFamily} setRmFamily={setRmFamily}
-        rmGenus={rmGenus} setRmGenus={setRmGenus}
-        rmSpecies={rmSpecies} setRmSpecies={setRmSpecies}
-        rmBotanicalAuthority={rmBotanicalAuthority} setRmBotanicalAuthority={setRmBotanicalAuthority}
-        rmTaxonomicRank={rmTaxonomicRank} setRmTaxonomicRank={setRmTaxonomicRank}
-        rmTaxonomicStatus={rmTaxonomicStatus} setRmTaxonomicStatus={setRmTaxonomicStatus}
-        rmBotanicalSynonyms={rmBotanicalSynonyms} setRmBotanicalSynonyms={setRmBotanicalSynonyms}
-        rmCommonNames={rmCommonNames} setRmCommonNames={setRmCommonNames}
-        rmTaxonomySource={rmTaxonomySource} setRmTaxonomySource={setRmTaxonomySource}
-        rmTherapeuticUses={rmTherapeuticUses} setRmTherapeuticUses={setRmTherapeuticUses}
-        rmRasa={rmRasa} setRmRasa={setRmRasa}
-        rmVirya={rmVirya} setRmVirya={setRmVirya}
-        rmVipaka={rmVipaka} setRmVipaka={setRmVipaka}
-        rmGuna={rmGuna} setRmGuna={setRmGuna}
-        rmDosage={rmDosage} setRmDosage={setRmDosage}
-        rmBotanicalDescription={rmBotanicalDescription} setRmBotanicalDescription={setRmBotanicalDescription}
-        rmPartUsed={rmPartUsed} setRmPartUsed={setRmPartUsed}
-        rmSku={rmSku}
-        rmUnit={rmUnit} setRmUnit={setRmUnit}
-        rmCategory={rmCategory} setRmCategory={setRmCategory}
-        rmPharmacopoeialStandard={rmPharmacopoeialStandard} setRmPharmacopoeialStandard={setRmPharmacopoeialStandard}
-        rmMonographRef={rmMonographRef} setRmMonographRef={setRmMonographRef}
-        rmIsScheduleE1={rmIsScheduleE1} setRmIsScheduleE1={setRmIsScheduleE1}
-        rmMinReorder={rmMinReorder} setRmMinReorder={setRmMinReorder}
-        rmCleaningLossPercent={rmCleaningLossPercent} setRmCleaningLossPercent={setRmCleaningLossPercent}
-        rmError={rmError}
-        rmStockLevel={rmStockLevel} setRmStockLevel={setRmStockLevel}
-        rmOriginalStockLevel={rmOriginalStockLevel}
-        rmAdjustmentReason={rmAdjustmentReason} setRmAdjustmentReason={setRmAdjustmentReason}
-        onClose={handleCloseMaterialModal}
-        onSave={handleSaveMaterial}
-      />
-
-      <BOMModal
-        visible={bomModalVisible}
-        editingBomId={editingBomId}
-        selectedProdId={selectedProdId} setSelectedProdId={setSelectedProdId}
-        bomYield={bomYield} setBomYield={setBomYield}
-        bomIngredients={bomIngredients}
-        bomError={bomError}
-        bomIsActive={bomIsActive} setBomIsActive={setBomIsActive}
-        bomIsDefault={bomIsDefault} setBomIsDefault={setBomIsDefault}
-        bomRecipeName={bomRecipeName} setBomRecipeName={setBomRecipeName}
-        bomNotes={bomNotes} setBomNotes={setBomNotes}
-        bomOverhead={bomOverhead} setBomOverhead={setBomOverhead}
-        bomDefaultProductionType={bomDefaultProductionType} setBomDefaultProductionType={setBomDefaultProductionType}
-        bomDefaultJobWorkMode={bomDefaultJobWorkMode} setBomDefaultJobWorkMode={setBomDefaultJobWorkMode}
-        bomDefaultPackagingMode={bomDefaultPackagingMode} setBomDefaultPackagingMode={setBomDefaultPackagingMode}
-        bomDefaultJobWorkerId={bomDefaultJobWorkerId} setBomDefaultJobWorkerId={setBomDefaultJobWorkerId}
-        bomStages={bomStages}
-        products={products}
-        materials={materials}
-        vendors={vendors}
-        onClose={() => setBomModalVisible(false)}
-        onSave={handleSaveBOM}
-        onAddIngredient={handleAddIngredientRow}
-        onRemoveIngredient={handleRemoveIngredientRow}
-        onIngredientChange={handleIngredientChange}
-        onAddStage={handleAddStageRow}
-        onRemoveStage={handleRemoveStageRow}
-        onStageChange={handleStageChange}
-      />
-
-      <LaunchBatchModal
-        visible={productionModalVisible}
-        products={products}
-        vendors={vendors}
-        manufacturingUnits={manufacturingUnits}
-        boms={boms}
-        materials={materials}
-        prodProductId={prodProductId} setProdProductId={setProdProductId}
-        prodBomId={prodBomId} setProdBomId={setProdBomId}
-        prodPlannedQty={prodPlannedQty} setProdPlannedQty={setProdPlannedQty}
-        prodBatchNo={prodBatchNo} setProdBatchNo={setProdBatchNo}
-        prodExpiryMonths={prodExpiryMonths} setProdExpiryMonths={setProdExpiryMonths}
-        prodProductionType={prodProductionType} setProdProductionType={setProdProductionType}
-        prodJobWorkMode={prodJobWorkMode} setProdJobWorkMode={setProdJobWorkMode}
-        prodPackagingMode={prodPackagingMode} setProdPackagingMode={setProdPackagingMode}
-        prodJobWorkerId={prodJobWorkerId} setProdJobWorkerId={setProdJobWorkerId}
-        prodJobWorkerName={prodJobWorkerName} setProdJobWorkerName={setProdJobWorkerName}
-        prodJobWorkerChallanRef={prodJobWorkerChallanRef} setProdJobWorkerChallanRef={setProdJobWorkerChallanRef}
-        prodManufacturingUnitId={prodManufacturingUnitId} setProdManufacturingUnitId={setProdManufacturingUnitId}
-        prodError={prodError}
-        formulaConversionError={formulaConversionError}
-        computedTotalQty={computedTotalQty}
-        prodPlannedYields={prodPlannedYields} setProdPlannedYields={setProdPlannedYields}
-        previewIngredients={previewIngredients}
-        onClose={() => setProductionModalVisible(false)}
-        onLaunch={handleStartProduction}
-      />
-
-      <QCSignoffModal
-        visible={qcModalVisible}
-        selectedBatchRun={selectedBatchRun}
-        warehouses={warehouses}
-        products={products}
-        qcYieldQty={qcYieldQty} setQcYieldQty={handleQcYieldQtyChange}
-        qcPacking={qcPacking} setQcPacking={setQcPacking}
-        qcWasteQty={qcWasteQty} setQcWasteQty={setQcWasteQty}
-        qcWasteReason={qcWasteReason} setQcWasteReason={setQcWasteReason}
-        qcNotes={qcNotes} setQcNotes={setQcNotes}
-        qcJobWorkerCertificateRef={qcJobWorkerCertificateRef} setQcJobWorkerCertificateRef={setQcJobWorkerCertificateRef}
-        qcCoaDocumentRef={qcCoaDocumentRef} setQcCoaDocumentRef={setQcCoaDocumentRef}
-        qcJobWorkCharges={qcJobWorkCharges} setQcJobWorkCharges={setQcJobWorkCharges}
-        qcWarehouseId={qcWarehouseId} setQcWarehouseId={setQcWarehouseId}
-        qcError={qcError}
-        qcEnableSplit={qcEnableSplit} setQcEnableSplit={setQcEnableSplit}
-        qcYields={qcYields}
-        onClose={() => setQcModalVisible(false)}
-        onComplete={handleCompleteProduction}
-        onAddQcYieldRow={handleAddQcYieldRow}
-        onRemoveQcYieldRow={handleRemoveQcYieldRow}
-        onQcYieldChange={handleQcYieldChange}
-      />
-
-      <FinishedProductQcModal
-        visible={qcWorkflowVisible}
-        batch={qcWorkflowBatch}
-        onClose={() => setQcWorkflowVisible(false)}
-        onCompleted={() => {
-          setQcWorkflowVisible(false);
-          setQcWorkflowBatch(null);
-          loadedRef.current.delete('batches');
-          fetchDataset('batches');
-        }}
-      />
-
-      <BatchLifecycleCockpitModal
-        visible={batchCockpitVisible}
-        loading={batchCockpitLoading}
-        data={batchCockpitData}
-        onClose={() => setBatchCockpitVisible(false)}
-      />
-      <BMRReportModal
-        visible={bmrModalVisible}
-        loadingBmr={loadingBmr}
+      <ManufacturingModals
+        addYieldRow={addYieldRow}
+        batchCockpitData={batchCockpitData}
+        batchCockpitLoading={batchCockpitLoading}
+        batchCockpitVisible={batchCockpitVisible}
+        batches={batches}
+        bmrModalVisible={bmrModalVisible}
         bmrReport={bmrReport}
-        onClose={() => setBmrModalVisible(false)}
-        onPrint={handlePrintBMR}
-      />
-
-      <CoAModal
-        visible={coaModalVisible}
-        loadingCoa={loadingCoa}
+        bomDefaultJobWorkMode={bomDefaultJobWorkMode}
+        bomDefaultJobWorkerId={bomDefaultJobWorkerId}
+        bomDefaultPackagingMode={bomDefaultPackagingMode}
+        bomDefaultProductionType={bomDefaultProductionType}
+        bomError={bomError}
+        bomIngredients={bomIngredients}
+        bomIsActive={bomIsActive}
+        bomIsDefault={bomIsDefault}
+        bomModalVisible={bomModalVisible}
+        bomNotes={bomNotes}
+        bomOverhead={bomOverhead}
+        bomRecipeName={bomRecipeName}
+        bomStages={bomStages}
+        bomYield={bomYield}
+        boms={boms}
+        closeStageModal={closeStageModal}
         coaData={coaData}
-        onClose={() => setCoaModalVisible(false)}
-      />
-
-      <PharmacopoeiaModal
-        visible={pharmacopoeiaModalVisible}
-        onClose={() => setPharmacopoeiaModalVisible(false)}
-        onRefreshMaterials={() => fetchDataset('materials')}
-        showToast={showToast}
-      />
-
-      {/* ── Genealogy / Trace / Stage Modals ────────────────── */}
-      <StockTraceModal
-        visible={traceModalVisible}
-        traceLoading={traceLoading}
-        traceResult={traceResult}
-        traceBatchNo={traceBatchNo}
-        traceSearch={traceSearch}
-        setTraceSearch={setTraceSearch}
-        traceSubTab={traceSubTab}
-        setTraceSubTab={setTraceSubTab}
+        coaModalVisible={coaModalVisible}
+        computedTotalQty={computedTotalQty}
+        deleteConfirmModalVisible={deleteConfirmModalVisible}
+        editingBomId={editingBomId}
+        editingMaterialId={editingMaterialId}
+        fetchDataset={fetchDataset}
+        formulaConversionError={formulaConversionError}
+        handleAddIngredientRow={handleAddIngredientRow}
+        handleAddQcYieldRow={handleAddQcYieldRow}
+        handleAddStageRow={handleAddStageRow}
+        handleCloseMaterialModal={handleCloseMaterialModal}
+        handleCompleteProduction={handleCompleteProduction}
+        handleConfirmDeleteMaterial={handleConfirmDeleteMaterial}
+        handleIngredientChange={handleIngredientChange}
+        handlePrintBMR={handlePrintBMR}
+        handleQcYieldChange={handleQcYieldChange}
+        handleQcYieldQtyChange={handleQcYieldQtyChange}
+        handleRemoveIngredientRow={handleRemoveIngredientRow}
+        handleRemoveQcYieldRow={handleRemoveQcYieldRow}
+        handleRemoveStageRow={handleRemoveStageRow}
+        handleSaveBOM={handleSaveBOM}
+        handleSaveMaterial={handleSaveMaterial}
+        handleSaveStageAction={handleSaveStageAction}
+        handleSaveUnit={handleSaveUnit}
+        handleStageChange={handleStageChange}
+        handleStageIngredientChange={handleStageIngredientChange}
+        handleStartProduction={handleStartProduction}
+        handleVerifyMaterialDispensing={handleVerifyMaterialDispensing}
+        handleYieldQtyChange={handleYieldQtyChange}
         isDesktop={isDesktop}
-        onClose={() => setTraceModalVisible(false)}
         isIntegerQty={isIntegerQty}
+        loadedRef={loadedRef}
+        loadingBmr={loadingBmr}
+        loadingCoa={loadingCoa}
+        manufacturingUnits={manufacturingUnits}
+        materialModalVisible={materialModalVisible}
+        materialToDelete={materialToDelete}
+        materials={materials}
+        parseSizeMl={parseSizeMl}
+        pharmacopoeiaModalVisible={pharmacopoeiaModalVisible}
+        previewIngredients={previewIngredients}
+        prodBatchNo={prodBatchNo}
+        prodBomId={prodBomId}
+        prodError={prodError}
+        prodExpiryMonths={prodExpiryMonths}
+        prodJobWorkMode={prodJobWorkMode}
+        prodJobWorkerChallanRef={prodJobWorkerChallanRef}
+        prodJobWorkerId={prodJobWorkerId}
+        prodJobWorkerName={prodJobWorkerName}
+        prodManufacturingUnitId={prodManufacturingUnitId}
+        prodPackagingMode={prodPackagingMode}
+        prodPlannedQty={prodPlannedQty}
+        prodPlannedYields={prodPlannedYields}
+        prodProductId={prodProductId}
+        prodProductionType={prodProductionType}
+        productionModalVisible={productionModalVisible}
+        products={products}
+        productsForYield={productsForYield}
+        qcCoaDocumentRef={qcCoaDocumentRef}
+        qcEnableSplit={qcEnableSplit}
+        qcError={qcError}
+        qcJobWorkCharges={qcJobWorkCharges}
+        qcJobWorkerCertificateRef={qcJobWorkerCertificateRef}
+        qcModalVisible={qcModalVisible}
+        qcNotes={qcNotes}
+        qcPacking={qcPacking}
+        qcWarehouseId={qcWarehouseId}
+        qcWasteQty={qcWasteQty}
+        qcWasteReason={qcWasteReason}
+        qcWorkflowBatch={qcWorkflowBatch}
+        qcWorkflowVisible={qcWorkflowVisible}
+        qcYieldQty={qcYieldQty}
+        qcYields={qcYields}
+        removeYieldRow={removeYieldRow}
+        rmAcceptedScientificName={rmAcceptedScientificName}
+        rmAdjustmentReason={rmAdjustmentReason}
+        rmBotanicalAuthority={rmBotanicalAuthority}
+        rmBotanicalDescription={rmBotanicalDescription}
+        rmBotanicalName={rmBotanicalName}
+        rmBotanicalSynonyms={rmBotanicalSynonyms}
+        rmCategory={rmCategory}
+        rmCleaningLossPercent={rmCleaningLossPercent}
+        rmCommonNames={rmCommonNames}
+        rmDosage={rmDosage}
+        rmError={rmError}
+        rmFamily={rmFamily}
+        rmGenus={rmGenus}
+        rmGuna={rmGuna}
+        rmIsScheduleE1={rmIsScheduleE1}
+        rmMaterialGrade={rmMaterialGrade}
+        rmMaterialType={rmMaterialType}
+        rmMinReorder={rmMinReorder}
+        rmMonographRef={rmMonographRef}
+        rmName={rmName}
+        rmOriginalStockLevel={rmOriginalStockLevel}
+        rmPackagingType={rmPackagingType}
+        rmPartUsed={rmPartUsed}
+        rmPharmacopoeialStandard={rmPharmacopoeialStandard}
+        rmRasa={rmRasa}
+        rmSku={rmSku}
+        rmSpecies={rmSpecies}
+        rmSpecification={rmSpecification}
+        rmStockLevel={rmStockLevel}
+        rmTaxonomicRank={rmTaxonomicRank}
+        rmTaxonomicStatus={rmTaxonomicStatus}
+        rmTaxonomySource={rmTaxonomySource}
+        rmTherapeuticUses={rmTherapeuticUses}
+        rmUnit={rmUnit}
+        rmVipaka={rmVipaka}
+        rmVirya={rmVirya}
+        selectYieldProduct={selectYieldProduct}
+        selectedBatchRun={selectedBatchRun}
+        selectedProdId={selectedProdId}
+        setBatchCockpitVisible={setBatchCockpitVisible}
+        setBmrModalVisible={setBmrModalVisible}
+        setBomDefaultJobWorkMode={setBomDefaultJobWorkMode}
+        setBomDefaultJobWorkerId={setBomDefaultJobWorkerId}
+        setBomDefaultPackagingMode={setBomDefaultPackagingMode}
+        setBomDefaultProductionType={setBomDefaultProductionType}
+        setBomIsActive={setBomIsActive}
+        setBomIsDefault={setBomIsDefault}
+        setBomModalVisible={setBomModalVisible}
+        setBomNotes={setBomNotes}
+        setBomOverhead={setBomOverhead}
+        setBomRecipeName={setBomRecipeName}
+        setBomYield={setBomYield}
+        setCoaModalVisible={setCoaModalVisible}
+        setDeleteConfirmModalVisible={setDeleteConfirmModalVisible}
+        setMaterialToDelete={setMaterialToDelete}
+        setPharmacopoeiaModalVisible={setPharmacopoeiaModalVisible}
+        setProdBatchNo={setProdBatchNo}
+        setProdBomId={setProdBomId}
+        setProdExpiryMonths={setProdExpiryMonths}
+        setProdJobWorkMode={setProdJobWorkMode}
+        setProdJobWorkerChallanRef={setProdJobWorkerChallanRef}
+        setProdJobWorkerId={setProdJobWorkerId}
+        setProdJobWorkerName={setProdJobWorkerName}
+        setProdManufacturingUnitId={setProdManufacturingUnitId}
+        setProdPackagingMode={setProdPackagingMode}
+        setProdPlannedQty={setProdPlannedQty}
+        setProdPlannedYields={setProdPlannedYields}
+        setProdProductId={setProdProductId}
+        setProdProductionType={setProdProductionType}
+        setProductionModalVisible={setProductionModalVisible}
+        setQcCoaDocumentRef={setQcCoaDocumentRef}
+        setQcEnableSplit={setQcEnableSplit}
+        setQcJobWorkCharges={setQcJobWorkCharges}
+        setQcJobWorkerCertificateRef={setQcJobWorkerCertificateRef}
+        setQcModalVisible={setQcModalVisible}
+        setQcNotes={setQcNotes}
+        setQcPacking={setQcPacking}
+        setQcWarehouseId={setQcWarehouseId}
+        setQcWasteQty={setQcWasteQty}
+        setQcWasteReason={setQcWasteReason}
+        setQcWorkflowBatch={setQcWorkflowBatch}
+        setQcWorkflowVisible={setQcWorkflowVisible}
+        setRmAcceptedScientificName={setRmAcceptedScientificName}
+        setRmAdjustmentReason={setRmAdjustmentReason}
+        setRmBotanicalAuthority={setRmBotanicalAuthority}
+        setRmBotanicalDescription={setRmBotanicalDescription}
+        setRmBotanicalName={setRmBotanicalName}
+        setRmBotanicalSynonyms={setRmBotanicalSynonyms}
+        setRmCategory={setRmCategory}
+        setRmCleaningLossPercent={setRmCleaningLossPercent}
+        setRmCommonNames={setRmCommonNames}
+        setRmDosage={setRmDosage}
+        setRmFamily={setRmFamily}
+        setRmGenus={setRmGenus}
+        setRmGuna={setRmGuna}
+        setRmIsScheduleE1={setRmIsScheduleE1}
+        setRmMaterialGrade={setRmMaterialGrade}
+        setRmMaterialType={setRmMaterialType}
+        setRmMinReorder={setRmMinReorder}
+        setRmMonographRef={setRmMonographRef}
+        setRmName={setRmName}
+        setRmPackagingType={setRmPackagingType}
+        setRmPartUsed={setRmPartUsed}
+        setRmPharmacopoeialStandard={setRmPharmacopoeialStandard}
+        setRmRasa={setRmRasa}
+        setRmSpecies={setRmSpecies}
+        setRmSpecification={setRmSpecification}
+        setRmStockLevel={setRmStockLevel}
+        setRmTaxonomicRank={setRmTaxonomicRank}
+        setRmTaxonomicStatus={setRmTaxonomicStatus}
+        setRmTaxonomySource={setRmTaxonomySource}
+        setRmTherapeuticUses={setRmTherapeuticUses}
+        setRmUnit={setRmUnit}
+        setRmVipaka={setRmVipaka}
+        setRmVirya={setRmVirya}
+        setSelectedProdId={setSelectedProdId}
+        setShowYieldProductPicker={setShowYieldProductPicker}
+        setStageLossReason={setStageLossReason}
+        setStageNotes={setStageNotes}
+        setStageOperator={setStageOperator}
+        setTraceModalVisible={setTraceModalVisible}
+        setTraceSearch={setTraceSearch}
+        setTraceSubTab={setTraceSubTab}
+        setUnitAddress={setUnitAddress}
+        setUnitCity={setUnitCity}
+        setUnitCode={setUnitCode}
+        setUnitContact={setUnitContact}
+        setUnitModalVisible={setUnitModalVisible}
+        setUnitName={setUnitName}
+        setUnitPhone={setUnitPhone}
+        setUnitPincode={setUnitPincode}
+        setUnitState={setUnitState}
+        showToast={showToast}
+        showYieldProductPicker={showYieldProductPicker}
+        stageAction={stageAction}
+        stageBatchId={stageBatchId}
+        stageDispensings={stageDispensings}
+        stageError={stageError}
+        stageIndex={stageIndex}
+        stageIngredients={stageIngredients}
+        stageLossReason={stageLossReason}
+        stageModalVisible={stageModalVisible}
+        stageNotes={stageNotes}
+        stageOperator={stageOperator}
+        stageYields={stageYields}
+        traceBatchNo={traceBatchNo}
+        traceLoading={traceLoading}
+        traceModalVisible={traceModalVisible}
+        traceResult={traceResult}
+        traceSearch={traceSearch}
+        traceSubTab={traceSubTab}
+        unitAddress={unitAddress}
+        unitCity={unitCity}
+        unitCode={unitCode}
+        unitContact={unitContact}
+        unitError={unitError}
+        unitModalVisible={unitModalVisible}
+        unitName={unitName}
+        unitPhone={unitPhone}
+        unitPincode={unitPincode}
+        unitState={unitState}
+        vendors={vendors}
+        warehouses={warehouses}
       />
 
-      {/* ======================================================== */}
-      {/* MODAL 9: STAGE ADVANCE / SKIP CONFIRMATION */}
-      {/* ======================================================== */}
-      <AppModal
-        visible={stageModalVisible}
-        onClose={closeStageModal}
-        title={stageAction === 'advance' ? 'Complete manufacturing stage' : 'Skip manufacturing stage'}
-        size="md"
-        keyboardAvoiding
-        bodyStyle={{ padding: Spacing.lg }}
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: closeStageModal },
-          {
-            label: stageAction === 'advance'
-              ? (stageIngredients.length > 0 ? 'Submit dispensing for verification' : 'Complete stage')
-              : 'Skip stage',
-            variant: stageAction === 'skip' ? 'danger' : 'primary',
-            onPress: handleSaveStageAction,
-          },
-        ]}
-      >
-        {stageError ? <Text style={styles.modalError}>{stageError}</Text> : null}
-        <>
-          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: 12 }}>
-            {stageAction === 'advance'
-              ? 'Confirm that this production stage has been successfully processed and completed.'
-              : 'Specify the justification reason for bypassing this manufacturing step.'}
-          </Text>
-
-          <FormField label="Operator / Signoff By" required>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter operator or supervisor name"
-              placeholderTextColor={colors.text.muted}
-              value={stageOperator}
-              onChangeText={setStageOperator}
-            />
-          </FormField>
-
-          <Text style={styles.inputLabel}>
-            {stageAction === 'advance' ? 'Process Notes / Observations (Optional)' : 'Reason for Skipping *'}
-          </Text>
-          <TextInput
-            style={[styles.input, { height: 80, paddingVertical: Spacing.sm }]}
-            placeholder={stageAction === 'advance' ? "e.g. Temperature stable, mixing completed in 40 mins" : "e.g. Stage not required for this specific formulation run"}
-            placeholderTextColor={colors.text.muted}
-            value={stageNotes}
-            onChangeText={setStageNotes}
-            multiline
-            numberOfLines={3}
-          />
-
-          {stageAction === 'advance' && stageBatchId && (() => {
-            const batch = batches.find(b => b._id === stageBatchId);
-            if (!batch) return null;
-            const stage = batch.stages[stageIndex || 0];
-            if (!stage) return null;
-            const isPacking = stage.name.trim().toLowerCase().includes('pack') || stage.name.trim().toLowerCase().includes('label');
-            if (!isPacking) return null;
-            return (
-              <View style={{ marginTop: 12, marginBottom: 12 }}>
-                <Text style={[styles.inputLabel, { color: colors.primary }]}>Production Yields (Bottle Split) *</Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.sm }}>
-                  Set the actual bottle sizes and quantities filled. Packaging material requirements auto-update.
-                </Text>
-                {stageYields.map((y, yIdx) => {
-                  const prod = productsForYield.find(p => p._id === y.productId);
-                  return (
-                    <View key={y.productId + yIdx} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, backgroundColor: colors.bg.card, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{prod?.name || 'Unknown'}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{y.size || prod?.size || ''}</Text>
-                      </View>
-                      <TextInput
-                        style={{ ...Typography.body, width: 80, height: 36, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, fontWeight: '600', color: colors.text.primary, textAlign: 'center', backgroundColor: colors.bg.primary }}
-                        keyboardType="numeric"
-                        value={y.actualYieldQty > 0 ? String(y.actualYieldQty) : ''}
-                        onChangeText={v => handleYieldQtyChange(yIdx, v)}
-                        placeholder="0"
-                        placeholderTextColor={colors.text.muted}
-                      />
-                      <TouchableOpacity onPress={() => removeYieldRow(yIdx)} style={{ padding: Spacing.xs }}>
-                        <Ionicons name="close-circle" size={20} color={colors.danger} />
-                      </TouchableOpacity>
-                    </View>
-                  );
-                })}
-                <WorkspaceButton label="Add Product / Size" icon="add-circle-outline" onPress={addYieldRow} variant="secondary" style={{ marginBottom: Spacing.xs }} />
-                {stageYields.length > 0 && (() => {
-                  const totalUnits = stageYields.reduce((s, y) => s + (y.actualYieldQty || 0), 0);
-                  const totalVolumeMl = stageYields.reduce((s, y) => {
-                    const prod = productsForYield.find(p => p._id === y.productId);
-                    return s + parseSizeMl(y.size || prod?.size || '') * (y.actualYieldQty || 0);
-                  }, 0);
-                  // Available volume = sum of planned yields × sizes
-                  const batch2 = batches.find(b => b._id === stageBatchId);
-                  const availableMl = (() => {
-                    if (!batch2) return 0;
-                    const py = (batch2 as any).plannedYields;
-                    if (py && py.length > 0) {
-                      return py.reduce((s: number, y: any) => {
-                        return s + parseSizeMl(y.size || '') * (y.plannedQty || 0);
-                      }, 0);
-                    }
-                    // Fallback: if single product, use plannedQty converted from basis unit
-                    const qty = batch2.plannedQty || 0;
-                    const unit = ((batch2.bomSnapshot as any)?.formulationBasisUnit || 'ml').toLowerCase();
-                    const basisVolMl = unit === 'l' ? qty * 1000 : qty;
-                    const basis = (batch2.bomSnapshot as any)?.formulationBasis || 100;
-                    return basis > 0 ? (basisVolMl / basis) * basis : 0;
-                  })();
-                  const overVolume = availableMl > 0 && totalVolumeMl > availableMl;
-                  return (
-                    <View style={{ marginBottom: Spacing.xs }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>
-                          Total: <Text style={{ fontWeight: '600', color: colors.primary }}>{totalUnits} units</Text>
-                        </Text>
-                      </View>
-                      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.xs }}>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                          Volume: <Text style={{ fontWeight: '600', color: overVolume ? colors.danger : colors.success }}>{totalVolumeMl} ml</Text>
-                        </Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                          / {availableMl} ml available
-                        </Text>
-                        {overVolume && (
-                          <Text style={{ ...Typography.caption, color: colors.danger }}>
-                             Over by {(totalVolumeMl - availableMl).toFixed(0)} ml
-                          </Text>
-                        )}
-                      </View>
-                    </View>
-                  );
-                })()}
-              </View>
-            );
-          })()}
-
-          {/* Product picker for adding yield items — only show size variants of the batch's main product */}
-          {showYieldProductPicker && (() => {
-            const batchP = batches.find(b => b._id === stageBatchId);
-            const mainProdId = typeof batchP?.productId === 'string' ? batchP.productId : (batchP?.productId as any)?._id || '';
-            const variantIds = new Set<string>();
-            if (mainProdId) {
-              variantIds.add(mainProdId);
-              productsForYield.forEach(p => { if (p.parentId === mainProdId) variantIds.add(p._id); });
-            }
-            const availableVariants = productsForYield.filter(p => variantIds.has(p._id) && !stageYields.some(y => y.productId === p._id));
-            return (
-              <View style={{ marginTop: Spacing.sm, marginBottom: 12, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Select Product / Size</Text>
-                <ScrollView style={{ maxHeight: 200 }} nestedScrollEnabled>
-                  {availableVariants.map(prod => (
-                    <TouchableOpacity
-                      key={prod._id}
-                      onPress={() => selectYieldProduct(prod)}
-                      style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border + '60' }}
-                    >
-                      <View>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{prod.name}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{prod.size || ''}</Text>
-                      </View>
-                      <Ionicons name="add" size={18} color={colors.primary} />
-                    </TouchableOpacity>
-                  ))}
-                  {availableVariants.length === 0 && (
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, padding: Spacing.sm }}>All sizes added</Text>
-                  )}
-                </ScrollView>
-                <TouchableOpacity onPress={() => setShowYieldProductPicker(false)} style={{ alignSelf: 'flex-end', padding: Spacing.xs, marginTop: Spacing.xs }}>
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Close</Text>
-                </TouchableOpacity>
-              </View>
-            );
-          })()}
-
-          {stageAction === 'advance' && stageIngredients.length > 0 && (
-            <View style={{ marginTop: Spacing.md }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.xs }}>
-                <Ionicons name="flask-outline" size={16} color={colors.primary} />
-                <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
-                  Raw Materials Added at This Stage
-                </Text>
-              </View>
-              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 12 }}>
-                Theoretical qty is auto-calculated from your formula. Enter the actual qty used — wastage is computed automatically.
-              </Text>
-              {stageIngredients.map((si, siIdx) => {
-                const actual = parseFloat(si.actualQty) || 0;
-                const theoretical = si.qtyTheoretical || 0;
-                const wastageNum = parseFloat(si.wastage) || 0;
-                const wastePct = theoretical > 0 ? ((wastageNum / theoretical) * 100).toFixed(1) : '0';
-                const isOverUsed = actual > theoretical * 1.01;
-                const isLoss = wastageNum > 0;
-                return (
-                  <View
-                    key={si.rawMaterialId + siIdx}
-                    style={{
-                      backgroundColor: colors.bg.card,
-                      borderRadius: Radius.md,
-                      padding: 12,
-                      marginBottom: 12,
-                      borderWidth: 1,
-                      borderColor: isLoss ? colors.warning + '60' : colors.border,
-                      borderLeftWidth: 4,
-                      borderLeftColor: isLoss ? colors.warning : colors.success,
-                    }}
-                  >
-                    {/* Header */}
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{si.name}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Reserved lot: {si.lotNo || 'No reserved lot'} · Reserved: {si.qtyReserved || 0} {si.unit}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 1 }}>
-                          Formula standard: <Text style={{ fontWeight: '600', color: colors.primary }}>{theoretical.toFixed(3)} {si.unit}</Text>
-                        </Text>
-                        {si.stockAvailable !== undefined && (
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 2 }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Reserved:</Text>
-                            <Text style={{ ...Typography.caption, color: (si.stockAvailable || 0) >= theoretical ? colors.success : colors.danger }}>
-                              {si.stockAvailable} {si.unit}
-                            </Text>
-                            {(si.stockAvailable || 0) < theoretical && (
-                              <Text style={{ ...Typography.eyebrow, color: colors.danger }}> Short by {(theoretical - (si.stockAvailable || 0)).toFixed(2)}</Text>
-                            )}
-                          </View>
-                        )}
-                      </View>
-                      {isLoss ? (
-                        <View style={{ backgroundColor: colors.warning + '20', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs }}>
-                          <Text style={{ ...Typography.caption, color: colors.warning }}>{wastePct}% process loss</Text>
-                        </View>
-                      ) : (
-                        <View style={{ backgroundColor: colors.success + '20', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs }}>
-                          <Text style={{ ...Typography.caption, color: colors.success }}>No loss</Text>
-                        </View>
-                      )}
-                    </View>
-
-                    {/* Two input fields side by side */}
-                    <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>
-                           Weighed / issued ({si.unit})
-                        </Text>
-                        <TextInput
-                          style={[styles.input, { height: 44, marginBottom: 0, borderColor: isOverUsed ? colors.danger : colors.border, fontWeight: '600' }]}
-                          keyboardType="decimal-pad"
-                          value={si.actualQty}
-                          onChangeText={v => handleStageIngredientChange(siIdx, 'actualQty', v)}
-                          placeholderTextColor={colors.text.muted}
-                          placeholder={theoretical.toFixed(3)}
-                        />
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Submitted for independent stock issue</Text>
-                        {isOverUsed && (
-                          <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: 2 }}> More than formula qty</Text>
-                        )}
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ ...Typography.caption, color: colors.warning, marginBottom: Spacing.xs, fontWeight: '600' }}>
-                           Process Loss ({si.unit})
-                        </Text>
-                        <TextInput
-                          style={[styles.input, { height: 44, marginBottom: 0, borderColor: isLoss ? colors.warning + '80' : colors.border }]}
-                          keyboardType="decimal-pad"
-                          value={si.wastage}
-                          onChangeText={v => handleStageIngredientChange(siIdx, 'wastage', v)}
-                          placeholderTextColor={colors.text.muted}
-                          placeholder="0"
-                        />
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Evaporation / spill / cleaning</Text>
-                      </View>
-                    </View>
-
-                    {/* Output preview bar */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border, flexWrap: 'wrap' }}>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>Deducted:</Text>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>{parseFloat(si.actualQty) || 0} {si.unit}</Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>  −  Lost:</Text>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.warning }}>{parseFloat(si.wastage) || 0} {si.unit}</Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>  =  Into product:</Text>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>
-                        {Math.max(0, (parseFloat(si.actualQty) || 0) - (parseFloat(si.wastage) || 0)).toFixed(3)} {si.unit}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })}
-              {stageIngredients.some(si => parseFloat(si.wastage) > 0) && (
-                <View style={{ marginBottom: Spacing.sm }}>
-                  <Text style={[styles.inputLabel, { color: colors.warning }]}>Loss / Wastage Reason *</Text>
-                  <TextInput
-                    style={[styles.input, { height: 70, paddingVertical: Spacing.sm }]}
-                    placeholder="e.g. Boiling evaporation, cleaning loss during Kwath preparation..."
-                    placeholderTextColor={colors.text.muted}
-                    value={stageLossReason}
-                    onChangeText={setStageLossReason}
-                    multiline
-                    numberOfLines={2}
-                  />
-                </View>
-              )}
-            </View>
-          )}
-          {stageAction === 'advance' && stageDispensings.length > 0 && (
-            <View style={{ marginTop: 12, padding: 10, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary }}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Material dispensing history</Text>
-              {stageDispensings.map((record: any) => (
-                <View key={record._id} style={{ paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{record.dispensingNo} · {String(record.status || '').replace('_', ' ').toUpperCase()}</Text>
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{(record.items || []).map((item: any) => item.materialName + ' ' + item.qtyDispensed + ' ' + item.unit + (item.lotNo ? ' · ' + item.lotNo : '')).join(', ')}</Text>
-                  {record.status === 'pending_verification' && (
-                    <TouchableOpacity style={{ marginTop: 6, alignSelf: 'flex-start', backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: Spacing.sm, borderRadius: Radius.sm }} onPress={() => handleVerifyMaterialDispensing(record._id)}>
-                      <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Verify as independent reviewer</Text>
-                    </TouchableOpacity>
-                  )}
-                  {record.status === 'verified' && <Text style={{ ...Typography.caption, color: colors.success, marginTop: Spacing.xs }}>Verified by {record.verifiedByName || 'recorded reviewer'}</Text>}
-                </View>
-              ))}
-            </View>
-          )}
-          {stageAction === 'advance' && stageIngredients.length === 0 && (
-            <View style={{ marginTop: 12, padding: 10, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
-              <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
-              <Text style={{ ...Typography.bodySm, color: colors.text.secondary, flex: 1 }}>
-                All required material quantities are already verified, or no materials are assigned to this stage. You may complete the stage.
-              </Text>
-            </View>
-          )}
-        </>
-      </AppModal>
-
-      {/* Confirm Delete Raw Material / Ingredient Modal */}
-      <ConfirmDeleteModal
-        visible={deleteConfirmModalVisible}
-        rawMaterial={materialToDelete}
-        onClose={() => {
-          setDeleteConfirmModalVisible(false);
-          setMaterialToDelete(null);
-        }}
-        onConfirmDelete={handleConfirmDeleteMaterial}
-      />
     </View>
   );
 }

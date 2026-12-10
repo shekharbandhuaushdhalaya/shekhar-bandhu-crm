@@ -88,7 +88,7 @@ test('remaining route-level dialogs handle native back dismissal', () => {
     // campaigns moved its create/edit sheet onto AppModal, which owns onRequestClose and the busy guard
     ['../app/campaigns.tsx', /<AppModal[\s\S]{0,400}?onClose=\{handleCloseModal\}/],
     // the stage sheet is an AppModal too, so back dismissal is inherited
-    ['../app/manufacturing.tsx', /<AppModal[\s\S]{0,200}?onClose=\{closeStageModal\}/],
+    ['../app/manufacturing/components/ManufacturingModals.tsx', /<AppModal[\s\S]{0,200}?onClose=\{closeStageModal\}/],
     // profile's MFA sheets share AppModal, which owns back dismissal
     ['../app/profile.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
     ['../app/profile.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
@@ -273,7 +273,7 @@ test('MR My Day separates posted receipts from collection promises and links exa
 
 
 test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () => {
-  const screen = fs.readFileSync(path.join(__dirname, '../app/manufacturing.tsx'), 'utf8');
+  const screen = fs.readFileSync(path.join(__dirname, '../app/manufacturing/hooks/useTraceAndReports.ts'), 'utf8');
   const tab = fs.readFileSync(path.join(__dirname, '../app/manufacturing/components/BatchProductionsTab.tsx'), 'utf8');
   const modal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BatchLifecycleCockpitModal.tsx'), 'utf8');
   const route = fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8');
