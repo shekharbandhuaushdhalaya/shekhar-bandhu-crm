@@ -158,4 +158,48 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
     expect(res.body.items[0].finalUnitPrice).toBe(200);
     expect(res.body.items[0].pricingSource).toBe('custom_rate');
   });
+
+  test('GET /api/customer-pricing/trade-matrix fills categories missing from a saved matrix', async () => {
+    SystemSettings.findOne.mockReturnValue({
+      lean: jest.fn().mockResolvedValue({
+        tradeDiscountMatrix: { super_stockist: 45, distributor: 35, retailer: 20, hospital: 15, direct: 0 }
+      })
+    });
+
+    const res = await request(app).get('/api/customer-pricing/trade-matrix');
+    expect(res.status).toBe(200);
+    expect(res.body.other).toBe(0);
+  });
+
+  test('POST /api/customer-pricing/resolve gives an unlisted trade category no trade discount', async () => {
+    Customer.findOne.mockReturnValue({
+      lean: jest.fn().mockResolvedValue({
+        _id: '507f1f77bcf86cd799439036',
+        name: 'HCP Engagement Profile',
+        tradeCategory: 'other'
+      })
+    });
+
+    SystemSettings.findOne.mockReturnValue({
+      lean: jest.fn().mockResolvedValue({
+        tradeDiscountMatrix: { super_stockist: 45, distributor: 35, retailer: 20, hospital: 15, direct: 0 }
+      })
+    });
+
+    CustomerPricing.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue(null) });
+    Product.findOne.mockReturnValue({
+      lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439037', name: 'Chyawanprash 1kg', price: 500, mrp: 500 })
+    });
+
+    const res = await request(app)
+      .post('/api/customer-pricing/resolve')
+      .send({
+        customerId: '507f1f77bcf86cd799439036',
+        items: [{ productId: '507f1f77bcf86cd799439037', qty: 1 }]
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.appliedCategoryDiscount).toBe(0);
+    expect(res.body.items[0].finalUnitPrice).toBe(500);
+  });
 });
