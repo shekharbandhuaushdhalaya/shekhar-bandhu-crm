@@ -291,7 +291,7 @@ export default function CreditNotesPage() {
             onSearchChange={setSearch}
             itemCount={notes.length}
             searchPlaceholder="Search by Note #, Party, Invoice..."
-            primaryAction={perm.can('credit-note:create') ? {
+            primaryAction={perm.can('invoice:create') ? {
               label: 'New Note',
               icon: 'add',
               onPress: () => setShowModal(true)

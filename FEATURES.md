@@ -18,12 +18,12 @@
 - **Payments & Receipts:** Track incoming and outgoing payments against invoices.
 - **Bank Reconciliation:** Match system ledger entries with bank statement uploads.
 - **GST Returns Data Export:** Generate GSTR-1 and GSTR-3B compliant reports.
-- **E-way Bills Integration:** Direct e-way bill generation for dispatches over threshold values.
+- **E-way Bills Workspace:** Capture dispatch e-way bill details. Direct government/API generation is not yet configured and returns `501 EWAY_PROVIDER_NOT_CONFIGURED` until a provider is set.
 - **Payment Gateway Integration:** Collect payments via online links for outstanding invoices.
 
 ## 4. Inventory & Warehousing
 - **Multi-Warehouse Management:** Track stock across manufacturing units, quarantine areas, and finished goods warehouses.
-- **Barcode & QR Scanning:** Scan products for rapid stocktakes and dispatch verification.
+- **QR Labels & Verification:** Generate printable batch and pack QR labels with public verification pages. Camera-based scanning is not yet available.
 - **Stock Movements:** Log stock transfers, raw material entries, and generate stock ledgers.
 - **Reorder & Low Stock Alerts:** Automated warnings for low stock based on historical demand and set minimums.
 - **Expiry Tracking:** Advanced alerts for near-expiry finished goods and raw materials.
@@ -48,4 +48,4 @@
 - **Role-Based Access Control (RBAC):** Granular permissions for admins, managers, QA staff, and field reps.
 - **Audit Logging:** System-wide trace logs for tracking user actions and modifications.
 - **In-App Notifications:** Real-time bell notifications and event-driven alerts.
-- **Data Export/Import:** Comprehensive CSV/Excel import and export capabilities.
+- **Data Export:** CSV and JSON exports for reports and GST filings. Excel import/export is not yet available.

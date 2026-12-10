@@ -1124,7 +1124,7 @@ export default function DashboardScreen() {
                 items={[
                   ...(perm.can('order:view') || perm.can('invoice:view') || perm.can('quotation:view') ? [{ label: 'Sales', icon: 'cart-outline' as const, onPress: () => router.push('/sales-workspace') }] : []),
                   ...(perm.can('customer:view') ? [{ label: 'Customers', icon: 'people-outline' as const, onPress: () => router.push('/parties/customers') }] : []),
-                  ...(perm.can('inventory:view') ? [{ label: 'Products & stock', icon: 'cube-outline' as const, onPress: () => router.push('/inventories') }] : []),
+                  ...(perm.can('inventory:view') ? [{ label: 'Inventory & stock', icon: 'cube-outline' as const, onPress: () => router.push('/inventories') }] : []),
                   ...(perm.can('manufacturing:view') ? [{ label: 'Manufacturing', icon: 'construct-outline' as const, onPress: () => router.push('/manufacturing') }] : []),
                   ...(perm.can('mr:view') ? [{ label: 'My field work', icon: 'today-outline' as const, onPress: () => router.push('/mr-my-day') }] : []),
                   ...(perm.can('report:view') ? [{ label: 'Reports', icon: 'bar-chart-outline' as const, onPress: () => router.push('/reports') }] : []),
