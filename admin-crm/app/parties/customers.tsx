@@ -72,6 +72,7 @@ function CustomerDetailModal({
   customer, visible, onClose, onDeleted, onEdit
 }: { customer: Customer | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const router = useRouter();
   const { user } = useAuth();
@@ -171,7 +172,7 @@ function CustomerDetailModal({
         onClose();
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to delete customer');
+      showToast(err.message || 'Failed to delete customer', 'error');
     }
   };
 
@@ -544,6 +545,7 @@ function AddEditCustomerModal({
   visible, onClose, onSaved, customer
 }: { visible: boolean; onClose: () => void; onSaved: () => void; customer?: Customer | null }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const { user } = useAuth();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
@@ -698,7 +700,7 @@ function AddEditCustomerModal({
 
   const handleAutoFillGst = async () => {
     if (!gstin.trim()) {
-      alert('Please enter a GSTIN first.');
+      showToast('Please enter a GSTIN first.', 'error');
       return;
     }
     setLoadingGst(true);
@@ -714,9 +716,9 @@ function AddEditCustomerModal({
         setPan(gstin.substring(2, 12).toUpperCase());
       }
 
-      alert('GSTIN verified & profile auto-filled!');
+      showToast('GSTIN verified & profile auto-filled!', 'success');
     } catch (err: any) {
-      alert(err.message || 'Verification failed. Please check GSTIN format.');
+      showToast(err.message || 'Verification failed. Please check GSTIN format.', 'error');
     } finally {
       setLoadingGst(false);
     }
@@ -784,13 +786,13 @@ function AddEditCustomerModal({
   };
 
   const handleSave = async () => {
-    if (customerSegment === 'doctor') { alert('Doctor profiles are created and approved through the Medical Representative lifecycle.'); return; }
+    if (customerSegment === 'doctor') { showToast('Doctor profiles are created and approved through the Medical Representative lifecycle.', 'success'); return; }
     const isCash = customerSegment === 'b2c' || customerType === 'cash';
     const primaryName = isCash ? contactPerson.trim() : company.trim();
 
     if (!primaryName) {
       setShowErrors(true);
-      alert(isCash ? 'Customer / Contact Name is required' : 'Company Name is required');
+      showToast(isCash ? 'Customer / Contact Name is required' : 'Company Name is required', 'error');
       return;
     }
     setShowErrors(false);
@@ -799,7 +801,7 @@ function AddEditCustomerModal({
       const targetState = placeOfSupply.trim() || billingState.trim();
       const gstCheck = validateGstinWithState(gstin.trim(), targetState);
       if (!gstCheck.valid) {
-        alert(gstCheck.error);
+        showToast(gstCheck.error ?? 'Unable to verify this GSTIN.', 'error');
         return;
       }
     }
@@ -845,7 +847,7 @@ function AddEditCustomerModal({
       onSaved();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to save customer details');
+      showToast(err.message || 'Failed to save customer details', 'error');
     }
   };
 
@@ -1246,6 +1248,7 @@ function CustomerLedgerModal({
   customer, visible, onClose
 }: { customer: Customer | null; visible: boolean; onClose: () => void }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const { user } = useAuth();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
@@ -1390,7 +1393,7 @@ function CustomerLedgerModal({
     } catch (err: any) {
       console.error("Error loading customer ledger:", err);
       setRows([]);
-      alert(err.message || 'Failed to load customer ledger. Please retry.');
+      showToast(err.message || 'Failed to load customer ledger. Please retry.', 'error');
     } finally {
       setLoading(false);
     }
@@ -1406,7 +1409,7 @@ function CustomerLedgerModal({
 
   const printLedger = () => {
     if (Platform.OS !== 'web') {
-      alert('Print is available on web only.');
+      showToast('Print is available on web only.', 'error');
       return;
     }
 

@@ -34,7 +34,7 @@ const getFinancialYearString = (date: Date): string => {
 };
 
 // ── Share on WhatsApp ──────────────────────────────────────────────────────────
-const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[]) => {
+const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[], notify?: (message: string) => void) => {
   // Find the customer phone number by matching customer name
   const customer = customers.find(c =>
     (c.company || c.name || '').trim().toLowerCase() === (invoice.customerName || '').trim().toLowerCase()
@@ -56,7 +56,7 @@ const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[]) => {
 
   // Then open WhatsApp
   if (!phoneWithCode) {
-    alert(`No phone number found for customer "${invoice.customerName}". Please update the customer record with a phone number.`);
+    notify?.(`No phone number found for customer "${invoice.customerName}". Please update the customer record with a phone number.`);
     return;
   }
   const waUrl = `https://wa.me/${phoneWithCode}?text=${encodeURIComponent(message)}`;
@@ -105,6 +105,7 @@ const formatWeight = (weight?: string) => {
 
 function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const { user } = useAuth();
   const perm = usePermission();
@@ -133,12 +134,12 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
               onDeleted();
               onClose();
             } catch (err: any) {
-              alert(err.message || 'Failed to upload document');
+              showToast(err.message || 'Failed to upload document', 'error');
             }
           };
           reader.readAsDataURL(file);
         } catch (err: any) {
-          alert('Failed to read file');
+          showToast('Failed to read file', 'error');
         }
       };
       input.click();
@@ -157,7 +158,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
                 onDeleted();
                 onClose();
               } catch (err: any) {
-                alert(err.message || 'Failed to attach document');
+                showToast(err.message || 'Failed to attach document', 'error');
               }
             }
           }
@@ -178,7 +179,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
           onDeleted();
           onClose();
         } catch (err: any) {
-          alert(err.message || 'Failed to delete document');
+          showToast(err.message || 'Failed to delete document', 'error');
         }
       }
     });
@@ -198,7 +199,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
             onClose();
           }
         } catch (err: any) {
-          alert(err.message || 'Failed to delete invoice');
+          showToast(err.message || 'Failed to delete invoice', 'error');
         }
       }
     });
@@ -508,14 +509,14 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
                   try {
                     const val = invoice.amount || invoice.baseAmount || 0;
                     if (val > 49999 && !invoice.ewayBillNo) {
-                      alert('GST Compliance Error: E-Way Bill No. is mandatory for invoices exceeding ₹49,999.');
+                      showToast('GST Compliance Error: E-Way Bill No. is mandatory for invoices exceeding ₹49,999.', 'error');
                       return;
                     }
                     await api.finalizeSaleInvoice(invoice._id);
                     onDeleted(); // Reload parent
                     onClose();
                   } catch (err: any) {
-                    alert(err.message || 'Failed to finalize invoice');
+                    showToast(err.message || 'Failed to finalize invoice', 'error');
                   }
                 }}
               >
@@ -566,7 +567,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
                                 razorpay_order_id: response.razorpay_order_id, razorpay_payment_id: response.razorpay_payment_id,
                                 razorpay_signature: response.razorpay_signature, invoiceId: invoice._id,
                               });
-                              if (verify.success) { alert('Payment recorded successfully.'); onDeleted(); onClose(); }
+                              if (verify.success) { showToast('Payment recorded successfully.', 'success'); onDeleted(); onClose(); }
                             },
                             modal: { ondismiss: () => { } },
                           };
@@ -575,9 +576,9 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
                         };
                         document.body.appendChild(script);
                       } else {
-                        alert('Online payment is available on web. Use Record Payment for manual receipts.');
+                        showToast('Online payment is available on web. Use Record Payment for manual receipts.', 'info');
                       }
-                    } catch (err: any) { alert(err.message || 'Failed to initiate payment'); }
+                    } catch (err: any) { showToast(err.message || 'Failed to initiate payment', 'error'); }
                   }}
                 >
                   <Ionicons name="globe-outline" size={18} color="#fff" />
@@ -609,6 +610,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
 
 function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
@@ -723,7 +725,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
           }
         } catch (err: any) {
           console.error('Failed to fetch initial data in Challan modal:', err);
-          alert(err.message || 'Could not load customers, products, and warehouses. Close and retry.');
+          showToast(err.message || 'Could not load customers, products, and warehouses. Close and retry.', 'error');
         }
       };
       loadData();
@@ -739,7 +741,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
           setWarehouseInventory(entries);
         } catch (err: any) {
           console.error('Failed to fetch warehouse inventory:', err);
-          alert(err.message || 'Could not load warehouse inventory. Please select the warehouse again.');
+          showToast(err.message || 'Could not load warehouse inventory. Please select the warehouse again.', 'error');
         }
       };
       loadWarehouseInventory();
@@ -906,7 +908,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
   const handleSave = async () => {
     const validItems = items.filter(it => it.name.trim() !== '' && it.productId);
     if (!customerName.trim() || validItems.length === 0 || !warehouseId) {
-      alert('Please fill party name, select a source warehouse, and add at least one product.');
+      showToast('Please fill party name, select a source warehouse, and add at least one product.', 'error');
       return;
     }
 
@@ -915,7 +917,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
       c => (c.company || c.name || '').trim().toLowerCase() === customerName.trim().toLowerCase()
     );
     if (!selectedCustomer || !selectedCustomer.gstin || !selectedCustomer.gstin.trim()) {
-      alert('Sale invoices can only be created for customers with a valid GSTIN. Create the sale from Sales Workspace and generate the invoice from a posted Sale Challan.');
+      showToast('Sale invoices can only be created for customers with a valid GSTIN. Create the sale from Sales Workspace and generate the invoice from a posted Sale Challan.', 'error');
       return;
     }
 
@@ -961,13 +963,13 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
       if (invoiceToEdit) {
         await api.updateSaleInvoice(invoiceToEdit._id, invoiceData);
       } else {
-        alert('Direct Sale Invoice creation is retired. Create the sale from Sales Workspace and invoice the posted Sale Challan.');
+        showToast('Direct Sale Invoice creation is retired. Create the sale from Sales Workspace and invoice the posted Sale Challan.', 'success');
         return;
       }
       onSaved();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to create sale invoice');
+      showToast(err.message || 'Failed to create sale invoice', 'error');
     }
   };
 
@@ -1746,6 +1748,7 @@ export default function SaleInvoicesScreen() {
   const limit = 50;
 
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
@@ -1774,7 +1777,7 @@ export default function SaleInvoicesScreen() {
       }
       if (page === 1) setCustomers(resCustomers);
     } catch (err: any) {
-      alert(err.message || 'Failed to load sale invoices. Please retry.');
+      showToast(err.message || 'Failed to load sale invoices. Please retry.', 'error');
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -1896,7 +1899,7 @@ export default function SaleInvoicesScreen() {
               paddingVertical: 6,
               borderRadius: Radius.xs
             }}
-            onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers); }}
+            onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}
           >
             <Ionicons name="logo-whatsapp" size={13} color="#fff" />
             <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>Share</Text>

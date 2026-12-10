@@ -1,3 +1,4 @@
+import { useToast } from '../utils/ToastContext';
 import { formatDate, formatNumber } from '../utils/format';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from './../components/WorkspaceButton';
@@ -23,9 +24,9 @@ import { escapePrintHtml, getSafePrintImageUrl } from '../utils/printHtmlSecurit
 import { useLocalSearchParams } from 'expo-router';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
-const printCreditNote = (note: CreditNote) => {
+const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
   if (Platform.OS !== 'web') {
-    alert('Print is available on web only.');
+    notify?.('Print is available on web only.');
     return;
   }
 
@@ -164,6 +165,7 @@ const printCreditNote = (note: CreditNote) => {
 
 export default function CreditNotesPage() {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
   const perm = usePermission();
@@ -256,7 +258,7 @@ export default function CreditNotesPage() {
           await api.finalizeCreditNote(id);
           fetchNotes();
         } catch (err: any) {
-          alert(err.message || 'Failed to finalize note');
+          showToast(err.message || 'Failed to finalize note', 'error');
         }
       }
     });
@@ -273,7 +275,7 @@ export default function CreditNotesPage() {
           await api.cancelCreditNote(id);
           fetchNotes();
         } catch (err: any) {
-          alert(err.message || 'Failed to cancel note');
+          showToast(err.message || 'Failed to cancel note', 'error');
         }
       }
     });
@@ -363,7 +365,7 @@ export default function CreditNotesPage() {
                 </Text>
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
                 <View style={styles.cardActions}>
-                  <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => printCreditNote(note)}>
+                  <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => printCreditNote(note, message => showToast(message, 'info'))}>
                     <Ionicons name="print-outline" size={14} color="#fff" />
                     <Text style={styles.actionBtnText}>Print Document</Text>
                   </TouchableOpacity>

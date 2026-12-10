@@ -1,3 +1,4 @@
+import { useToast } from '../utils/ToastContext';
 import { formatDate as formatDateShared, formatMoneyAuto } from '../utils/format';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { AppModal } from '../components/AppModal';
@@ -39,6 +40,7 @@ const PLATFORM_LABELS: Record<string, string> = {
 
 export default function CampaignsScreen() {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const perm = usePermission();
   const { confirm } = useConfirm();
@@ -232,12 +234,12 @@ export default function CampaignsScreen() {
 
           if (response.errors && response.errors.length > 0) {
             const errDetails = response.errors.map((e: any) => `${e.platform}: ${e.error}`).join('\n');
-            alert(`Campaign created/updated, but social media publishing completed with some errors:\n\n${errDetails}`);
+            showToast(`Campaign created/updated, but social media publishing completed with some errors:\n\n${errDetails}`, 'error');
           } else {
-            alert('Campaign created and promotion successfully posted to your social pages!');
+            showToast('Campaign created and promotion successfully posted to your social pages!', 'success');
           }
         } catch (errSoc: any) {
-          alert(`Campaign created successfully, but social media publishing failed: ${errSoc.message}`);
+          showToast(`Campaign created successfully, but social media publishing failed: ${errSoc.message}`, 'error');
         }
       }
 
@@ -255,7 +257,7 @@ export default function CampaignsScreen() {
       const updated = await api.launchCampaign(id);
       setCampaigns(prev => prev.map(c => c._id === id ? updated : c));
     } catch (err: any) {
-      alert(err.message || 'Failed to launch campaign');
+      showToast(err.message || 'Failed to launch campaign', 'error');
     } finally {
       setActionLoading(null);
     }
@@ -267,7 +269,7 @@ export default function CampaignsScreen() {
       const updated = await api.pauseCampaign(id);
       setCampaigns(prev => prev.map(c => c._id === id ? updated : c));
     } catch (err: any) {
-      alert(err.message || 'Failed to pause campaign');
+      showToast(err.message || 'Failed to pause campaign', 'error');
     } finally {
       setActionLoading(null);
     }
@@ -279,7 +281,7 @@ export default function CampaignsScreen() {
       const updated = await api.completeCampaign(id);
       setCampaigns(prev => prev.map(c => c._id === id ? updated : c));
     } catch (err: any) {
-      alert(err.message || 'Failed to complete campaign');
+      showToast(err.message || 'Failed to complete campaign', 'error');
     } finally {
       setActionLoading(null);
     }
@@ -296,7 +298,7 @@ export default function CampaignsScreen() {
           await api.deleteCampaign(id);
           setCampaigns(prev => prev.filter(c => c._id !== id));
         } catch (err: any) {
-          alert(err.message || 'Failed to delete campaign');
+          showToast(err.message || 'Failed to delete campaign', 'error');
         }
       }
     });

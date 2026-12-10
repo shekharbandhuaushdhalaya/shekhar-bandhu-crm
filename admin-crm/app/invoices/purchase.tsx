@@ -95,12 +95,12 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
               onDeleted();
               onClose();
             } catch (err: any) {
-              alert(err.message || 'Failed to upload document');
+              showToast(err.message || 'Failed to upload document', 'error');
             }
           };
           reader.readAsDataURL(file);
         } catch (err: any) {
-          alert('Failed to read file');
+          showToast('Failed to read file', 'error');
         }
       };
       input.click();
@@ -119,7 +119,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                 onDeleted();
                 onClose();
               } catch (err: any) {
-                alert(err.message || 'Failed to attach document');
+                showToast(err.message || 'Failed to attach document', 'error');
               }
             }
           }
@@ -140,7 +140,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
           onDeleted();
           onClose();
         } catch (err: any) {
-          alert(err.message || 'Failed to delete document');
+          showToast(err.message || 'Failed to delete document', 'error');
         }
       }
     });
@@ -160,7 +160,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
             onClose();
           }
         } catch (err: any) {
-          alert(err.message || 'Failed to delete invoice');
+          showToast(err.message || 'Failed to delete invoice', 'error');
         }
       }
     });
@@ -441,7 +441,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                     onDeleted(); // Reload parent
                     onClose();
                   } catch (err: any) {
-                    alert(err.message || 'Failed to finalize invoice');
+                    showToast(err.message || 'Failed to finalize invoice', 'error');
                   }
                 }}
               >
@@ -486,6 +486,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
 
 function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
@@ -664,7 +665,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
           }
         } catch (err: any) {
           console.error('Failed to load vendors/products/warehouses for purchase invoice:', err);
-          alert(err.message || 'Could not load purchase invoice setup data. Close and retry.');
+          showToast(err.message || 'Could not load purchase invoice setup data. Close and retry.', 'error');
         }
       };
       loadData();
@@ -903,7 +904,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
 
   const handleSave = async () => {
     if (!supplierName.trim()) {
-      alert('Supplier Name is required.');
+      showToast('Supplier Name is required.', 'error');
       return;
     }
 
@@ -912,18 +913,18 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
     const isNonGstVend = targetVend ? (!targetVend.gstin || !targetVend.gstin.trim() || (targetVend as any).recordTracking === 'cash_ledger') : false;
 
     if (isNonGstVend && mode === 'regular') {
-      alert(`Cannot create a "Regular GST Purchase" for ${targetVend?.company || targetVend?.name}. This vendor is not registered for GST (no GSTIN provided). Please switch Billing Mode to "Non-GST / Cash Purchase".`);
+      showToast(`Cannot create a "Regular GST Purchase" for ${targetVend?.company || targetVend?.name}. This vendor is not registered for GST (no GSTIN provided). Please switch Billing Mode to "Non-GST / Cash Purchase".`, 'error');
       setMode('cash');
       return;
     }
 
     if (!warehouseId) {
-      alert('Please select a destination warehouse.');
+      showToast('Please select a destination warehouse.', 'error');
       return;
     }
 
     if (mode === 'regular' && !invoiceNo.trim()) {
-      alert('Invoice Number is mandatory for GST purchases.');
+      showToast('Invoice number is mandatory for GST purchases.', 'warning');
       return;
     }
 
@@ -935,7 +936,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
       return !(r.selectedProduct || r.rawMaterialId || r.productSearch.trim()) || !Number.isFinite(qty) || qty <= 0 || !Number.isFinite(rate) || rate <= 0 || (mode === 'regular' && (!Number.isFinite(Number(r.gstRate)) || Number(r.gstRate) < 0 || Number(r.gstRate) > 100));
     });
     if (hasIncompleteRow) {
-      alert('Complete or remove every started item row. Quantity and rate must be positive and GST must be between 0 and 100%.');
+      showToast('Complete or remove every started item row. Quantity and rate must be positive and GST must be between 0 and 100%.', 'error');
       return;
     }
 
@@ -947,7 +948,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
     });
 
     if (validRows.length === 0) {
-      alert('Please add at least one item with valid quantity and rate.');
+      showToast('Please add at least one item with valid quantity and rate.', 'error');
       return;
     }
 
@@ -1020,7 +1021,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
       onSaved();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to save purchase invoice');
+      showToast(err.message || 'Failed to save purchase invoice', 'error');
     }
   };
 
@@ -1211,7 +1212,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                       ]}
                       onPress={() => {
                         if (isNonGstVendor) {
-                          alert(`"Regular GST Purchase" cannot be selected because ${selectedVend?.company || selectedVend?.name || 'this vendor'} is not registered for GST (no GSTIN provided). Non-GST / Cash Purchase will be used.`);
+                          showToast(`"Regular GST Purchase" cannot be selected because ${selectedVend?.company || selectedVend?.name || 'this vendor'} is not registered for GST (no GSTIN provided). Non-GST / Cash Purchase will be used.`, 'error');
                           setMode('cash');
                           return;
                         }
@@ -1703,6 +1704,7 @@ export default function PurchaseInvoicesScreen() {
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
 
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
@@ -1738,7 +1740,7 @@ export default function PurchaseInvoicesScreen() {
         setRawMaterials(rms);
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to load purchase invoices. Please retry.');
+      showToast(err.message || 'Failed to load purchase invoices. Please retry.', 'error');
     } finally {
       setLoading(false);
       setLoadingMore(false);

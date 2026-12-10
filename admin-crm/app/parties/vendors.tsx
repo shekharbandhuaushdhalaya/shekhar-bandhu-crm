@@ -28,6 +28,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const router = useRouter();
   const { user } = useAuth();
@@ -105,7 +106,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
         onClose();
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to delete vendor');
+      showToast(err.message || 'Failed to delete vendor', 'error');
     }
   };
 
@@ -414,6 +415,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
 
 function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: boolean; onClose: () => void; onSaved: () => void; vendor?: Vendor | null }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const { user } = useAuth();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
@@ -536,7 +538,7 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
 
   const handleAutoFillGst = async () => {
     if (!gstin.trim()) {
-      alert('Please enter a GSTIN first.');
+      showToast('Please enter a GSTIN first.', 'error');
       return;
     }
     setLoadingGst(true);
@@ -551,9 +553,9 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
         setPan(gstin.substring(2, 12).toUpperCase());
       }
 
-      alert('GSTIN verified & profile auto-filled!');
+      showToast('GSTIN verified & profile auto-filled!', 'success');
     } catch (err: any) {
-      alert(err.message || 'Verification failed. Please check GSTIN format.');
+      showToast(err.message || 'Verification failed. Please check GSTIN format.', 'error');
     } finally {
       setLoadingGst(false);
     }
@@ -615,7 +617,7 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
     if (gstin.trim()) {
       const gstCheck = validateGstinWithState(gstin.trim(), state);
       if (!gstCheck.valid) {
-        alert(gstCheck.error);
+        showToast(gstCheck.error ?? 'Unable to verify this GSTIN.', 'error');
         return;
       }
     }
@@ -657,7 +659,7 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
       onSaved();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to save vendor');
+      showToast(err.message || 'Failed to save vendor', 'error');
     } finally {
       setSaving(false);
     }
@@ -972,6 +974,7 @@ function VendorLedgerModal({
   vendor, visible, onClose
 }: { vendor: Vendor | null; visible: boolean; onClose: () => void }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const { user } = useAuth();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
@@ -1085,7 +1088,7 @@ function VendorLedgerModal({
     } catch (err: any) {
       console.error("Error loading vendor ledger:", err);
       setRows([]);
-      alert(err.message || 'Failed to load vendor ledger. Please retry.');
+      showToast(err.message || 'Failed to load vendor ledger. Please retry.', 'error');
     } finally {
       setLoading(false);
     }
@@ -1101,7 +1104,7 @@ function VendorLedgerModal({
 
   const printLedger = () => {
     if (Platform.OS !== 'web') {
-      alert('Print is available on web only.');
+      showToast('Print is available on web only.', 'error');
       return;
     }
 
@@ -1480,6 +1483,7 @@ export default function VendorsScreen() {
   const [isEditing, setIsEditing] = useState(false);
 
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
@@ -1507,7 +1511,7 @@ export default function VendorsScreen() {
         setTotalPages(1);
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to load vendors. Please retry.');
+      showToast(err.message || 'Failed to load vendors. Please retry.', 'error');
     } finally {
       setListLoading(false);
       setLoadingMore(false);

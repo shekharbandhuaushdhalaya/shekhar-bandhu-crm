@@ -1,3 +1,4 @@
+import { useToast } from '../utils/ToastContext';
 import { WorkspaceLoading, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { PageHeader } from './../components/PageHeader';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
@@ -57,6 +58,7 @@ function getRoleColor(role: string, colors: typeof LightColors): string {
 
 export default function RbacScreen() {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
   const { width: winWidth } = useWindowDimensions();
@@ -108,7 +110,7 @@ export default function RbacScreen() {
       setUsers(data);
     } catch (err: any) {
       console.error('Failed to fetch users:', err);
-      alert(err.message || 'Failed to load users. Please retry.');
+      showToast(err.message || 'Failed to load users. Please retry.', 'error');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -130,7 +132,7 @@ export default function RbacScreen() {
       }
     } catch (err: any) {
       console.error('Failed to fetch permissions:', err);
-      alert(err.message || 'Failed to load role permissions. Please retry.');
+      showToast(err.message || 'Failed to load role permissions. Please retry.', 'error');
     } finally {
       setPermLoading(false);
     }
@@ -168,7 +170,7 @@ export default function RbacScreen() {
       const updated = await api.updateUserPermissions(userId, updates);
       setUsers(prev => prev.map(u => u._id === userId ? { ...u, role: updated.role, canAccessCash: updated.canAccessCash } : u));
     } catch (err: any) {
-      alert(err.message || 'Failed to update user role');
+      showToast(err.message || 'Failed to update user role', 'error');
     } finally {
       setActionLoading(null);
     }
@@ -180,7 +182,7 @@ export default function RbacScreen() {
       const updated = await api.updateUserPermissions(userId, { canAccessCash: newValue });
       setUsers(prev => prev.map(u => u._id === userId ? { ...u, canAccessCash: updated.canAccessCash } : u));
     } catch (err: any) {
-      alert(err.message || 'Failed to toggle cash access');
+      showToast(err.message || 'Failed to toggle cash access', 'error');
     } finally {
       setActionLoading(null);
     }
@@ -198,7 +200,7 @@ export default function RbacScreen() {
           await api.deleteUser(userId);
           setUsers(prev => prev.filter(u => u._id !== userId));
         } catch (err: any) {
-          alert(err.message || 'Failed to delete user');
+          showToast(err.message || 'Failed to delete user', 'error');
         } finally {
           setActionLoading(null);
         }
@@ -297,9 +299,9 @@ export default function RbacScreen() {
     try {
       const updated = await api.updateRolePermissions(selectedRole, Array.from(editPermissions), Array.from(editMfaPermissions));
       setRoleConfigs(prev => prev.map(r => r.role === selectedRole ? updated : r));
-      alert('Permissions updated successfully!');
+      showToast('Permissions updated successfully!', 'success');
     } catch (err: any) {
-      alert(err.message || 'Failed to save permissions');
+      showToast(err.message || 'Failed to save permissions', 'error');
     } finally {
       setPermSaving(false);
     }
@@ -317,9 +319,9 @@ export default function RbacScreen() {
           const updated = await api.resetRolePermissions(selectedRole);
           setRoleConfigs(prev => prev.map(r => r.role === selectedRole ? updated : r));
           setEditPermissions(new Set(updated.permissions));
-          alert('Permissions reset to defaults!');
+          showToast('Permissions reset to defaults.', 'success');
         } catch (err: any) {
-          alert(err.message || 'Failed to reset permissions');
+          showToast(err.message || 'Failed to reset permissions', 'error');
         } finally {
           setPermSaving(false);
         }
@@ -373,7 +375,7 @@ export default function RbacScreen() {
             setEditPermissions(new Set(next ? next.permissions : []));
           }
         } catch (err: any) {
-          alert(err.message || 'Failed to delete role');
+          showToast(err.message || 'Failed to delete role', 'error');
         } finally {
           setDeletingRole(false);
           setDeleteConfirmRole(null);

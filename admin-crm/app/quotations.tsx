@@ -40,9 +40,9 @@ const numberToWords = (num: number): string => {
   return str.trim();
 };
 
-const printQuotation = (invoice: Quotation) => {
+const printQuotation = (invoice: Quotation, notify?: (message: string) => void) => {
   if (Platform.OS !== 'web') {
-    alert('Print is available on web only.');
+    notify?.('Print is available on web only.');
     return;
   }
 
@@ -438,6 +438,7 @@ const formatWeight = (weight?: string) => {
 
 function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Quotation | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Quotation) => void }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const { user } = useAuth();
   const perm = usePermission();
@@ -454,7 +455,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
         onClose();
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to delete invoice');
+      showToast(err.message || 'Failed to delete invoice', 'error');
     }
   };
 
@@ -658,7 +659,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
                   onDeleted(); // Reload parent
                   onClose();
                 } catch (err: any) {
-                  alert(err.message || 'Failed to finalize invoice');
+                  showToast(err.message || 'Failed to finalize invoice', 'error');
                 }
               }}
             >
@@ -688,11 +689,11 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
               onPress={async () => {
                 try {
                   const res = await api.convertQuotationToChallan(invoice._id);
-                  alert(`Sales Order ${res.order?.orderNo || ''} and draft Sale Challan ${res.challan?.challanNo || ''} created successfully!`);
+                  showToast(`Sales Order ${res.order?.orderNo || ''} and draft Sale Challan ${res.challan?.challanNo || ''} created successfully!`, 'error');
                   onDeleted();
                   onClose();
                 } catch (err: any) {
-                  alert(err.message || 'Failed to convert quotation to a Sales Order and Sale Challan');
+                  showToast(err.message || 'Failed to convert quotation to a Sales Order and Sale Challan', 'error');
                 }
               }}
             >
@@ -703,7 +704,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
 
           <TouchableOpacity
             style={[styles.printBtn, { marginTop: 10, backgroundColor: colors.primary }]}
-            onPress={() => printQuotation(invoice)}
+            onPress={() => printQuotation(invoice, message => showToast(message, 'info'))}
           >
             <Ionicons name="print-outline" size={18} color="#fff" />
             <Text style={styles.printBtnText}>Print Quotation</Text>
@@ -965,7 +966,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
     const validItems = items.filter(it => it.name.trim() !== '' && it.productId);
     const partiallyFilledItems = items.filter(it => (it.name.trim() !== '' || !!it.productId) && !(it.name.trim() !== '' && it.productId));
     if (!customerName.trim() || validItems.length === 0 || !warehouseId || partiallyFilledItems.length > 0) {
-      alert('Please fill party name, select a source warehouse, and complete every started product row.');
+      showToast('Please fill party name, select a source warehouse, and complete every started product row.', 'error');
       return;
     }
     const invalidItem = validItems.find(it =>
@@ -975,12 +976,12 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
       !Number.isFinite(Number(it.gstRate)) || Number(it.gstRate) < 0 || Number(it.gstRate) > 100
     );
     if (invalidItem) {
-      alert('Each product must have a positive quantity and packing, a non-negative rate, and a GST rate between 0 and 100%.');
+      showToast('Each product must have a positive quantity and packing, a non-negative rate, and a GST rate between 0 and 100%.', 'error');
       return;
     }
     const freight = freightAmount.trim() ? Number(freightAmount) : 0;
     if (!Number.isFinite(freight) || freight < 0) {
-      alert('Enter a valid non-negative freight amount.');
+      showToast('Enter a valid non-negative freight amount.', 'error');
       return;
     }
 
@@ -1026,7 +1027,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
       onSaved();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to save quotation.');
+      showToast(err.message || 'Failed to save quotation.', 'error');
     } finally {
       setSaving(false);
     }

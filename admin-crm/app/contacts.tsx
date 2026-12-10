@@ -1,3 +1,4 @@
+import { useToast } from '../utils/ToastContext';
 import { formatNumber } from '../utils/format';
 import { DataTable } from '../components/DataTable';
 import { PageHeader } from './../components/PageHeader';
@@ -19,6 +20,7 @@ import { AppModal } from '../components/AppModal';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
+  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const stageColors = getStageColors(colors);
 
@@ -50,7 +52,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
         onClose();
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to delete contact');
+      showToast(err.message || 'Failed to delete contact', 'error');
     }
   };
 

@@ -234,7 +234,7 @@ function GstReturnsPage() {
             onPress: async () => {
               if (filingSaving) return;
               if (!arnInput.trim()) {
-                alert('Please enter the application reference number (ARN)');
+                showToast('Please enter the application reference number (ARN)', 'error');
                 return;
               }
               setFilingSaving(true);
@@ -251,7 +251,7 @@ function GstReturnsPage() {
                 setArnModalVisible(false);
                 fetchData();
               } catch (err: any) {
-                alert(err.message || 'Failed to save filing details');
+                showToast(err.message || 'Failed to save filing details', 'error');
               } finally {
                 setFilingSaving(false);
               }
@@ -301,10 +301,10 @@ function GstReturnsPage() {
                         try {
                           const uploadRes = await api.uploadFile(reader.result as string, file.name);
                           setAcknowledgementUrl(uploadRes.url);
-                        } catch (err: any) { alert(err.message || 'Upload failed'); }
+                        } catch (err: any) { showToast(err.message || 'Upload failed', 'error'); }
                       };
                       reader.readAsDataURL(file);
-                    } catch { alert('File read failed'); }
+                    } catch { showToast('File read failed', 'error'); }
                   };
                   input.click();
                 } else {

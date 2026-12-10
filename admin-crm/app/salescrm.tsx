@@ -218,7 +218,7 @@ export default function SalesCRMScreen() {
         status: 'resolved', resolution: resolutionText, resolvedBy,
       });
       setShowResolveModal(false); setResolvingCmp(null); setResolutionText(''); setResolvedBy(''); load();
-    } catch (e: any) { alert(e.message); }
+    } catch (e: any) { showToast(e?.message || 'Unable to load the sales target.', 'error'); }
   };
 
   const handleDeleteComplaint = async (id: string) => {
