@@ -99,13 +99,13 @@ function GstReturnsPage() {
 
           {/* Month Navigation */}
           <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, height: 42, gap: 12 }}>
-            <TouchableOpacity onPress={handlePrevMonth} style={{ padding: Spacing.xs }}>
+            <TouchableOpacity onPress={handlePrevMonth} style={{ padding: Spacing.xs }} accessibilityLabel="Back" accessibilityRole="button">
               <Ionicons name="chevron-back" size={18} color={colors.primary} />
             </TouchableOpacity>
             <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, minWidth: 130, textAlign: 'center' }}>
               {months[month - 1]} {year}
             </Text>
-            <TouchableOpacity onPress={handleNextMonth} style={{ padding: Spacing.xs }}>
+            <TouchableOpacity onPress={handleNextMonth} style={{ padding: Spacing.xs }} accessibilityLabel="Next" accessibilityRole="button">
               <Ionicons name="chevron-forward" size={18} color={colors.primary} />
             </TouchableOpacity>
           </View>

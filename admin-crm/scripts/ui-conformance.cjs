@@ -34,6 +34,14 @@ const RULES = {
     count: t => (t.match(/\.toLocale(?:Date|Time)?String\(/g) || []).length,
   },
   'alert-alert': { message: 'Use useConfirm for confirmations and useToast for messages instead of Alert.alert.', count: t => (t.match(/\bAlert\.alert\(/g) || []).length },
+  'screen-too-long': {
+    message: 'Split the screen into sections/components; a screen over 1200 lines cannot be reviewed or modernised safely.',
+    count: t => (t.split('\n').length > 1200 ? 1 : 0),
+  },
+  'unlabelled-icon-control': {
+    message: 'Give icon-only controls an accessibilityLabel (AppModal already labels its close control).',
+    count: t => (t.match(/<(?:TouchableOpacity|Pressable)\b(?![^>]*accessibilityLabel)[^>]*>\s*<Ionicons\b[^>]*\/>\s*<\/(?:TouchableOpacity|Pressable)>/g) || []).length,
+  },
   'hand-tabs': { message: 'Use WorkspaceTabs instead of hand-built tab rows.', count: t => (t.match(/styles\.(?:tabRow|tabButton|tabBar|tabItem)\b/g) || []).length },
   'own-status-badge': { message: 'Use StatusPill instead of a hand-built status badge.', count: t => (t.match(/styles\.\w*(?:statusBadge|statusChip|statusPill)\w*/g) || []).length },
   'hand-built-add-button': {

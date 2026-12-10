@@ -466,7 +466,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
       <View style={[styles.modalBackdrop, isDesktop && styles.modalBackdropDesktop]}>
       <View style={[styles.modalContainer, !isDesktop && styles.modalContainerMobile]}>
         <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
             <Ionicons name="close" size={26} color={colors.text.primary} />
           </TouchableOpacity>
           <Text style={styles.modalTitle}>Sale Quotation</Text>
@@ -1081,7 +1081,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.modalContainer, !isDesktop && styles.modalContainerMobile]}>
 
         <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
             <Ionicons name="close" size={26} color={colors.text.primary} />
           </TouchableOpacity>
           <Text style={styles.modalTitle}>{invoiceToEdit ? 'Edit Sale Quotation' : 'New Sale Quotation'}</Text>

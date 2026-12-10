@@ -1030,11 +1030,11 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
 
         <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
             <Ionicons name="close" size={26} color={colors.text.primary} />
           </TouchableOpacity>
           <Text style={styles.modalTitle}>{invoiceToEdit ? 'Edit Purchase Invoice' : 'New Purchase Invoice'}</Text>
-          <TouchableOpacity onPress={handleSave}>
+          <TouchableOpacity onPress={handleSave} accessibilityLabel="Checkmark circle" accessibilityRole="button">
             <Ionicons name="checkmark-circle" size={26} color={colors.success} />
           </TouchableOpacity>
         </View>

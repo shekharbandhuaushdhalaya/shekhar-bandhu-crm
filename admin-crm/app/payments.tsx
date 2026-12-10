@@ -161,7 +161,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         <View style={[styles.modalContent, Platform.OS === 'web' ? { overflow: 'visible' } as any : {}]}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{type === 'receive' ? 'Receive Payment' : 'Make Payment'}</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button">
               <Ionicons name="close" size={24} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
@@ -367,7 +367,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
         <View style={[styles.modalContent, { maxWidth: 400 }]}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Payment Details</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button">
               <Ionicons name="close" size={24} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
@@ -481,7 +481,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
               <Ionicons name="card-outline" size={20} color={colors.primary} />
               <Text style={styles.modalTitle}>Lump-Sum Gateway Settlement</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button">
               <Ionicons name="close" size={24} color={colors.text.primary} />
             </TouchableOpacity>
           </View>

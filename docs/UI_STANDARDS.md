@@ -61,17 +61,28 @@ Never invent a fifth style, and never show several toasts for one action.
 - Compact type scale only (`Typography.*`); do not set ad-hoc font sizes.
 
 ## Known exceptions (tracked, not hidden)
-- Quality-approval forms (`grn`, `incoming-qc`, finished-product QC) are intentionally not yet migrated; their
-  footer buttons depend on approval rules and need a reviewed, hand-made conversion.
 - Large full-screen sheets (invoices, products, customers, vendors) and the BMR print preview still use a raw
-  `Modal`. 50 raw-dialog deviations remain in `tests/ui-conformance-baseline.json` and may only go down; the
-  manufacturing dialogs (BOM, CoA, LaunchBatch, Pharmacopoeia, QC sign-off, Raw material, Stock trace) and the
-  orders detail/edit dialogs are converted. Converting one is mechanical: keep the body, move the title to
-  `title`, the header subtitle to `subtitle`, the footer buttons to `footer`, and delete the local
-  `modalOverlay`/`modalContent`/`modalHeader` markup.
+  `Modal`. 43 raw-dialog deviations remain in `tests/ui-conformance-baseline.json` and may only go down; the
+  manufacturing dialogs (BOM, CoA, LaunchBatch, Pharmacopoeia, QC sign-off, Raw material, Stock trace), the
+  orders detail/edit dialogs and the quality-approval dialogs (`grn` four, `incoming-qc` three) are converted.
+- Twelve screens are over 1200 lines; `screen-too-long` records them so the number cannot grow. Split one screen
+  per change, starting with the largest (`inventories`, `medicalreps`, `manufacturing`), rather than editing the
+  monolith in place.
+
+Converting a dialog is mechanical: keep the body, move the title to `title`, the header subtitle to `subtitle`,
+the footer buttons to `footer`, pass `bodyStyle={{ gap: Spacing.md }}` instead of a local wrapper `View`, and
+delete the local `modalOverlay`/`modalContent`/`modalHeader` markup together with the now-unused styles.
+
+## Accessibility
+- Icon-only controls carry `accessibilityLabel` (and `accessibilityRole="button"`). The label names the action,
+  not the glyph: `Close`, `Delete`, `Edit`, `More actions`. Controls with visible text do not need a label.
+- `AppModal` labels its own close control; a converted dialog inherits that for free.
 
 ## How it is enforced
 `tests/uiConformance.test.cjs` compares each screen with `tests/ui-conformance-baseline.json`.
+Rules: `raw-modal`, `raw-textinput`, `hand-label`, `bare-alert`, `alert-alert`, `inline-locale-format`,
+`hand-tabs`, `own-status-badge`, `hand-built-add-button`, `hard-coded-colour`, `screen-too-long`,
+`unlabelled-icon-control`.
 - A **new** deviation fails the test with a message saying which shared component to use.
 - Fixing a deviation lowers the count: run `node scripts/ui-conformance.cjs --update` to shrink the baseline
   (the test also fails if a fixed item is left in the baseline, so it can only ever go down).

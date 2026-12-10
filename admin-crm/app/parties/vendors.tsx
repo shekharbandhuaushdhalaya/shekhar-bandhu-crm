@@ -1269,7 +1269,7 @@ function VendorLedgerModal({
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Print</Text>
                 </TouchableOpacity>
               )}
-              <TouchableOpacity onPress={onClose}>
+              <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
                 <Ionicons name="close" size={24} color={colors.text.muted} />
               </TouchableOpacity>
             </View>

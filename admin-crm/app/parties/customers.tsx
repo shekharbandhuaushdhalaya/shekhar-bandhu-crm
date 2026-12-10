@@ -859,7 +859,7 @@ function AddEditCustomerModal({
           breadcrumbs={[{ label: 'Customers', onPress: onClose }, { label: customer ? 'Edit Customer' : 'New Customer' }]}
           backButton={onClose}
           renderActions={() => (
-            <TouchableOpacity onPress={handleSave}>
+            <TouchableOpacity onPress={handleSave} accessibilityLabel="Checkmark circle" accessibilityRole="button">
               <Ionicons name="checkmark-circle" size={26} color={colors.success} />
             </TouchableOpacity>
           )}

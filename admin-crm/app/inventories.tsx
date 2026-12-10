@@ -459,7 +459,7 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
           <Pressable style={styles.dialogContainer}>
             <View style={styles.dialogHeader}>
               <Text style={styles.dialogTitle}>Add Stock (IN)</Text>
-              <TouchableOpacity onPress={onClose}>
+              <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
                 <Ionicons name="close" size={24} color={colors.text.muted} />
               </TouchableOpacity>
             </View>
@@ -832,7 +832,7 @@ function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visi
                 <Text style={styles.dialogTitle}>Adjust Stock Level</Text>
                 <Text style={{ ...Typography.caption, color: colors.text.muted }}>{entry.warehouseName} | {getDisplayName(entry, products)} (Current: {formatStock(entry.qtyBoxes, entry.packing)})</Text>
               </View>
-              <TouchableOpacity onPress={onClose}>
+              <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
                 <Ionicons name="close" size={24} color={colors.text.muted} />
               </TouchableOpacity>
             </View>
@@ -1102,7 +1102,7 @@ function StockLedgerModal({ visible, productInfo, warehouseId, onClose }: { visi
                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 }}>Godown Filter: Active</Text>
               ) : null}
             </View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
               <Ionicons name="close" size={24} color={colors.text.muted} />
             </TouchableOpacity>
           </View>
@@ -2781,7 +2781,7 @@ function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: {
           <Pressable style={styles.dialogContainer}>
             <View style={styles.dialogHeader}>
               <Text style={styles.dialogTitle}>Initiate Inter-Warehouse Transfer</Text>
-              <TouchableOpacity onPress={onClose}>
+              <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
                 <Ionicons name="close" size={24} color={colors.text.muted} />
               </TouchableOpacity>
             </View>

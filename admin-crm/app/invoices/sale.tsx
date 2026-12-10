@@ -1027,7 +1027,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
       <Modal animationType="slide" presentationStyle="pageSheet" visible={visible} onRequestClose={onClose}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <TouchableOpacity onPress={onClose}><Ionicons name="close" size={26} color={colors.text.primary} /></TouchableOpacity>
+            <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button"><Ionicons name="close" size={26} color={colors.text.primary} /></TouchableOpacity>
             <Text style={styles.modalTitle}>Create Sale Invoice</Text>
             <View style={{ width: 26 }} />
           </View>
@@ -1052,11 +1052,11 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalContainer}>
 
         <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
             <Ionicons name="close" size={26} color={colors.text.primary} />
           </TouchableOpacity>
           <Text style={styles.modalTitle}>{invoiceToEdit ? 'Edit Sale Invoice' : 'New Sale Invoice'}</Text>
-          <TouchableOpacity onPress={handleSave}>
+          <TouchableOpacity onPress={handleSave} accessibilityLabel="Checkmark circle" accessibilityRole="button">
             <Ionicons name="checkmark-circle" size={26} color={colors.success} />
           </TouchableOpacity>
         </View>
