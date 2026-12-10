@@ -571,6 +571,8 @@ export default function RootLayout() {
     Inter_600: require('../assets/fonts/Inter_600.ttf'),
     Inter_700: require('../assets/fonts/Inter_700.ttf'),
     Inter_800: require('../assets/fonts/Inter_800.ttf'),
+    NotoSansDevanagari_400: require('../assets/fonts/NotoSansDevanagari_Regular.ttf'),
+    NotoSansDevanagari_700: require('../assets/fonts/NotoSansDevanagari_Bold.ttf'),
   });
   useEffect(() => {
     if (fontsLoaded || fontError) void SplashScreen.hideAsync();

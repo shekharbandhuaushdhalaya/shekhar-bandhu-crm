@@ -30,7 +30,6 @@ const debitNoteSchema = new mongoose.Schema({
   notes: { type: String, default: '' }
 }, { timestamps: true });
 
-debitNoteSchema.index({ debitNoteNo: 1 });
 debitNoteSchema.index({ partyId: 1, date: -1 });
 
 debitNoteSchema.plugin(tenantPlugin);

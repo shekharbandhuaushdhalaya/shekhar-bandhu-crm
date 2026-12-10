@@ -26,7 +26,6 @@ const stockTransferSchema = new mongoose.Schema({
   cancelledAt:        { type: Date, default: null },
 }, { timestamps: true });
 
-stockTransferSchema.index({ transferNo: 1 });
 stockTransferSchema.index({ createdAt: -1 });
 stockTransferSchema.index({ firmId: 1, challanId: 1 }, { sparse: true });
 

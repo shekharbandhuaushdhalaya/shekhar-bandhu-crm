@@ -8,7 +8,5 @@ const inventorySnapshotSchema = new mongoose.Schema({
   totalValuation: { type: Number, required: true },
 }, { timestamps: true });
 
-inventorySnapshotSchema.index({ dateString: 1 }, { unique: true });
-
 inventorySnapshotSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('InventorySnapshot', inventorySnapshotSchema);

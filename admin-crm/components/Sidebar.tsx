@@ -10,7 +10,7 @@ import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../cons
 import { APP_NAV_GROUPS } from '../constants/routes';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
 
-export const SIDEBAR_WIDTH = 232;
+export const SIDEBAR_WIDTH = 264;
 
 type NavItem = {
   label: string;

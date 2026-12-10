@@ -202,7 +202,7 @@ export default function LoginScreen() {
                 </View>
                 <Text style={styles.artSubtitle}>{theme.subtitle}</Text>
                 <View style={styles.artDivider} />
-                <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.warning, fontStyle: 'italic', marginBottom: 12 }}>
+                <Text style={{ ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', fontWeight: '700', color: colors.warning, fontStyle: 'italic', marginBottom: 12 }}>
                   {theme.quote}
                 </Text>
                 <Text style={styles.artDescription}>
@@ -443,8 +443,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: 60,
     maxWidth: 440,
   },
-  artTitle: { ...Typography.display, fontWeight: '900', color: '#ffffff' },
-  artSubtitle: { ...Typography.bodySm, fontWeight: '800', color: '#ffffff', opacity: 0.8, marginTop: 4 },
+  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', fontWeight: '900', color: '#ffffff' },
+  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', fontWeight: '800', color: '#ffffff', opacity: 0.8, marginTop: 4 },
   artDivider: {
     width: 50,
     height: 3,
@@ -452,7 +452,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginVertical: 20,
     borderRadius: 2,
   },
-  artDescription: { ...Typography.body, color: '#ffffff', opacity: 0.9, fontWeight: '500' },
+  artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: '#ffffff', opacity: 0.9, fontWeight: '500' },
   artFooter: { ...Typography.caption, color: '#ffffff', opacity: 0.7, fontWeight: '500' },
   formPanel: {
     flex: 1,
