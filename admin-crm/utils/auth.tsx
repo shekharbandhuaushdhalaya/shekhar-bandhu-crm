@@ -40,7 +40,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const storedApiUrl = await authStorage.getItem('vp_crm_api_url');
         if (storedApiUrl) {
-          setApiBaseUrl(storedApiUrl);
+          try {
+            setApiBaseUrl(storedApiUrl);
+          } catch (apiUrlError) {
+            console.warn('Ignoring invalid saved server URL:', apiUrlError);
+            await authStorage.removeItem('vp_crm_api_url');
+          }
         }
 
         // Restore last-known firm details immediately (fast, works offline)
