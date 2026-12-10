@@ -15,6 +15,7 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - `utils/tenantPlugin.js` rewrites unique indexes to `firmId + fields`; `__tests__/tenantIndexScope.test.js` fails if a global unique business index reappears.
 - All money/date formatting goes through `admin-crm/utils/format.ts`; a `toLocale*` call in a screen fails the conformance test.
 - UI conventions (page anatomy, dialogs, toasts, tokens) are in `docs/UI_STANDARDS.md`. Read it before touching a screen's chrome.
+- `ui-conformance.cjs` fails any screen over 1,200 lines. Splitting one: `scripts/extract-step.cjs` lifts an `{activeStep === 'stepN' && (...)}` block out, `scripts/wire-props.cjs <screen> <component> <Name>` then fills the new component's Props from tsc diagnostics and rewrites the call site. wire-props types setters as `(value: T) => void`; widen to `Dispatch<SetStateAction<T>>` when the JSX uses updater functions, and check any prop whose name collides with a DOM global (`name`, `title`, `status`) — it silently resolves to the global instead of erroring.
 
 ## Known drift (audited 2026-12-10)
 - `Customer.tradeCategory` is derived from `partySubType` by a `pre('validate')` hook (`utils/partyTaxonomy.js`) and must not be set by callers; `npm run migrate:trade-categories` backfills documents written before that hook existed.
