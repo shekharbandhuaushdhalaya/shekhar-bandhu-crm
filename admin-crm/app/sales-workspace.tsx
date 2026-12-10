@@ -335,7 +335,7 @@ export default function SalesWorkspace() {
           <Text style={styles.fulfillmentText}>Fulfilled {fulfilled} of {ordered}</Text>
           <View style={styles.rowActions}>
             {pendingApproval ? <TouchableOpacity style={styles.secondaryButton} onPress={() => approve(order._id)}><Text style={styles.secondaryButtonText}>Approve</Text></TouchableOpacity> : null}
-            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <TouchableOpacity style={styles.primarySmallButton} onPress={() => prepareRemainingChallan(order)}><Ionicons name="document-text-outline" size={14} color="#fff" /><Text style={styles.primarySmallButtonText}>Prepare Challan</Text></TouchableOpacity> : null}
+            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <TouchableOpacity style={styles.primarySmallButton} onPress={() => prepareRemainingChallan(order)}><Ionicons name="document-text-outline" size={14} color={colors.onPrimary} /><Text style={styles.primarySmallButtonText}>Prepare Challan</Text></TouchableOpacity> : null}
           </View>
         </View>
       </View>
@@ -455,7 +455,7 @@ export default function SalesWorkspace() {
               <TextInput style={styles.input} placeholder="Quantity" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qsQty} onChangeText={setQsQty} />
               <TextInput style={styles.input} placeholder="Batch (optional — blank uses FEFO)" placeholderTextColor={colors.text.muted} value={qsBatch} onChangeText={setQsBatch} />
               <TouchableOpacity style={styles.primaryButton} onPress={createQuickSale} activeOpacity={0.8}>
-                <Ionicons name="document-text-outline" size={16} color="#fff" />
+                <Ionicons name="document-text-outline" size={16} color={colors.onPrimary} />
                 <Text style={styles.primaryButtonText}>Prepare sale</Text>
               </TouchableOpacity>
             </View>
@@ -610,7 +610,7 @@ export default function SalesWorkspace() {
                 <TextInput style={styles.input} placeholder="Free qty" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeFree} onChangeText={setSchemeFree} />
                 <TextInput style={styles.input} placeholder="Discount %" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeDiscount} onChangeText={setSchemeDiscount} />
               </View>
-              <TouchableOpacity style={styles.primaryButton} onPress={createScheme}><Ionicons name="save-outline" size={16} color="#fff" /><Text style={styles.primaryButtonText}>Save scheme</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.primaryButton} onPress={createScheme}><Ionicons name="save-outline" size={16} color={colors.onPrimary} /><Text style={styles.primaryButtonText}>Save scheme</Text></TouchableOpacity>
             </Panel>
             <Panel title="Active schemes" subtitle="Current promotional rules." style={styles.columnPanel}>
               {!schemes.length ? <EmptyState icon="pricetags-outline" title="No schemes configured" /> : schemes.map((scheme) => (

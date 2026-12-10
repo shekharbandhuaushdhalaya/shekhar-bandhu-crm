@@ -1,3 +1,4 @@
+import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../components/WorkspacePrimitives';
 import { formatDate, formatNumber } from '../utils/format';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -8,11 +9,10 @@ import { AppModal } from '../components/AppModal';
 import { ListToolbar } from '../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { AppText as Text } from '../components/AppText';
-import { EmptyState, StatusPill, WorkspaceError } from '../components/WorkspacePrimitives';
 import UnauthorizedScreen from '../components/UnauthorizedScreen';
 import { api } from '../utils/api';
 import { usePermission } from '../utils/permissions';
-import { useTheme, useStyles } from '../utils/themeContext';
+import { useStyles, useTheme } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 
@@ -87,7 +87,7 @@ export default function PurchaseOrdersScreen() {
       <ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />
       {items.length === 100 ? <Text style={styles.meta}>Showing the first 100 matching records. Refine the search to narrow the result set.</Text> : null}
       {error ? <WorkspaceError message={error} onRetry={refresh} /> : null}
-      {loading && items.length === 0 ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
+      {loading && items.length === 0 ? <WorkspaceLoading /> : (
         <ScrollView contentContainerStyle={styles.list} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
           {!error && items.length === 0 ? <EmptyState title="No purchase orders found" message={search.trim() ? 'Try another PO number or supplier name.' : 'Purchase orders will appear here when available.'} /> :
             items.map(item => (

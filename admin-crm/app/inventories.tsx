@@ -2968,7 +2968,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 </View>
                 <View style={{ flexDirection: 'row', gap: 6, marginTop: Spacing.sm }}>
                   <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.primary, flex: 1 }]} onPress={() => onAdjustStock(vd)}>
-                    <Ionicons name="create-outline" size={14} color="#fff" />
+                    <Ionicons name="create-outline" size={14} color={colors.onPrimary} />
                     <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600', textAlign: 'center' }}>Adjust</Text>
                   </TouchableOpacity>
                   {perm.can('inventory:edit') && vd._id && (

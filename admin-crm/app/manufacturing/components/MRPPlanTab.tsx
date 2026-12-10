@@ -73,10 +73,10 @@ export default function MRPPlanTab({
               disabled={creatingPlan || loading}
             >
               {creatingPlan ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
                 <>
-                  <Ionicons name="hammer-outline" size={15} color="#fff" />
+                  <Ionicons name="hammer-outline" size={15} color={colors.onPrimary} />
                   <Text style={styles.btnPrimaryText}>Create All Draft Plans</Text>
                 </>
               )}

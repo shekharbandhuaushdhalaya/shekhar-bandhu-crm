@@ -315,7 +315,7 @@ export default function AgeingScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Text style={styles.customerOutstanding}>DR. {formatNumber(Math.round(cust.totalOutstanding))}</Text>
               <TouchableOpacity style={styles.allocateBtn} onPress={() => openAllocationModal(cust)}>
-                <Ionicons name="link-outline" size={12} color="#fff" />
+                <Ionicons name="link-outline" size={12} color={colors.onPrimary} />
                 <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Match Bill</Text>
               </TouchableOpacity>
             </View>

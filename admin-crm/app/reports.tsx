@@ -695,7 +695,7 @@ export default function ReportsScreen() {
 
                   {/* Generate Button */}
                   <TouchableOpacity style={styles.generateBtn} onPress={handlePrintReport}>
-                    <Ionicons name="print" size={16} color="#fff" />
+                    <Ionicons name="print" size={16} color={colors.onPrimary} />
                     <Text style={styles.generateBtnText}>Generate & Print PDF</Text>
                   </TouchableOpacity>
                 </View>
@@ -1089,7 +1089,7 @@ export default function ReportsScreen() {
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' }}>
                     <TouchableOpacity style={styles.generateBtn} onPress={handlePrintRawMaterialReport} activeOpacity={0.8}>
-                      <Ionicons name="print" size={15} color="#fff" />
+                      <Ionicons name="print" size={15} color={colors.onPrimary} />
                       <Text style={styles.generateBtnText}>Print PDF</Text>
                     </TouchableOpacity>
                     {renderReportSelector()}

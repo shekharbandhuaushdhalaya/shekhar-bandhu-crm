@@ -360,7 +360,7 @@ export default function IncomingQcScreen() {
                   <Text style={styles.muted}>{entry.qty} {material?.unit || ''} · Expires {formatDate(entry.expiryDate!)}</Text>
                 </View>
                 {canRegister ? <TouchableOpacity disabled={busy} onPress={() => registerEntry(entry)} style={styles.primaryButton}>
-                  {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Register QC</Text>}
+                  {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Register QC</Text>}
                 </TouchableOpacity> : null}
               </View>
             </View>
@@ -452,7 +452,7 @@ export default function IncomingQcScreen() {
           </ScrollView>
           <View style={styles.row}>
             <TouchableOpacity onPress={() => setSpecModal(false)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy || !materials.length} onPress={createSpecification} style={styles.primaryButton}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Save draft</Text>}</TouchableOpacity>
+            <TouchableOpacity disabled={busy || !materials.length} onPress={createSpecification} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Save draft</Text>}</TouchableOpacity>
           </View>
         </View></View>
       </Modal>
@@ -478,7 +478,7 @@ export default function IncomingQcScreen() {
           </ScrollView>
           <View style={styles.row}>
             <TouchableOpacity onPress={() => setInspectionLot(null)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy} onPress={submitInspection} style={styles.primaryButton}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Save results</Text>}</TouchableOpacity>
+            <TouchableOpacity disabled={busy} onPress={submitInspection} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Save results</Text>}</TouchableOpacity>
           </View>
         </View></View>
       </Modal>
@@ -491,7 +491,7 @@ export default function IncomingQcScreen() {
           <FormField label="QA review remarks *"><TextInput value={remarks} onChangeText={setRemarks} placeholder="QA review remarks" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline /></FormField>
           <View style={styles.row}>
             <TouchableOpacity onPress={() => setDispositionLot(null)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy || !reportNo.trim() || !remarks.trim()} onPress={submitDisposition} style={styles.primaryButton}>{busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Confirm disposition</Text>}</TouchableOpacity>
+            <TouchableOpacity disabled={busy || !reportNo.trim() || !remarks.trim()} onPress={submitDisposition} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Confirm disposition</Text>}</TouchableOpacity>
           </View>
         </View></View>
       </Modal>

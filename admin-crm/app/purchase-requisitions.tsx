@@ -1,14 +1,14 @@
+import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../components/WorkspacePrimitives';
 import { formatDate, formatNumber } from '../utils/format';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
-import { StatusPill, EmptyState, WorkspaceError } from '../components/WorkspacePrimitives';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
-import { useTheme, useStyles } from '../utils/themeContext';
+import { useStyles, useTheme } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 
@@ -127,7 +127,7 @@ export default function PurchaseRequisitionsScreen() {
     </ScrollView>
     <Text style={styles.count}>{items.length} requisition{items.length === 1 ? '' : 's'} shown</Text>
     {error && items.length === 0 && !loading ? <WorkspaceError message={error} onRetry={() => load(true)} /> : error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-    {loading && items.length === 0 ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> :
+    {loading && items.length === 0 ? <WorkspaceLoading /> :
       <InfiniteScrollList
         data={items}
         keyExtractor={item => item._id}
@@ -168,7 +168,7 @@ export default function PurchaseRequisitionsScreen() {
           <Text style={styles.section}>Items ({draftLines.length})</Text>
           {draftLines.map((line, index) => <View key={index} style={styles.line}><Text style={styles.body}>{line.name} · {line.qtyRequested} {line.unit}</Text><Pressable onPress={() => setDraftLines(draftLines.filter((_, i) => i !== index))}><Text style={styles.rejectText}>Remove</Text></Pressable></View>)}
           {createError ? <Text style={styles.error}>{createError}</Text> : null}
-          <Pressable disabled={createBusy} onPress={saveDraft} style={styles.primary}>{createBusy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Save draft</Text>}</Pressable>
+          <Pressable disabled={createBusy} onPress={saveDraft} style={styles.primary}>{createBusy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.primaryText}>Save draft</Text>}</Pressable>
           <Text style={styles.meta}>A saved requisition remains a draft. Only the requester can submit it; a different authorised reviewer must approve it.</Text>
         </ScrollView>
       </View>

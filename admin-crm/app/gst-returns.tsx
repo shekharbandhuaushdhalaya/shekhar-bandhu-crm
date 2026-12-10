@@ -199,7 +199,7 @@ function GstReturnsPage() {
                 setArnModalVisible(true);
               }}
             >
-              <Ionicons name="checkmark-done" size={13} color="#fff" />
+              <Ionicons name="checkmark-done" size={13} color={colors.onPrimary} />
               <Text style={{ ...Typography.caption, color: colors.onPrimary }}>Record ARN</Text>
             </TouchableOpacity>
           )}

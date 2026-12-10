@@ -257,19 +257,19 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: Spacing.md, flexWrap: 'wrap' }}>
             {!product.parentId && perm.can('product:editPricing') && (
               <TouchableOpacity style={[styles.editBtn, { backgroundColor: colors.info }]} onPress={() => onAddSizeVariant(product._id)}>
-                <Ionicons name="git-branch-outline" size={16} color="#fff" />
+                <Ionicons name="git-branch-outline" size={16} color={colors.onPrimary} />
                 <Text style={styles.editBtnText}>Add Size</Text>
               </TouchableOpacity>
             )}
             {perm.can('product:editPricing') && (
               <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
-                <Ionicons name="create-outline" size={16} color="#fff" />
+                <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
                 <Text style={styles.editBtnText}>Edit Details</Text>
               </TouchableOpacity>
             )}
             {perm.can('product:delete') && (
               <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color="#fff" />
+                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
                 <Text style={styles.deleteBtnText}>Delete</Text>
               </TouchableOpacity>
             )}

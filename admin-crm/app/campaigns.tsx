@@ -479,25 +479,25 @@ export default function CampaignsScreen() {
               <View style={styles.cardActions}>
                 {c.status === 'draft' && (
                   <TouchableOpacity style={styles.actionBtnLaunch} onPress={() => handleLaunch(c._id)} disabled={actionLoading === c._id}>
-                    <Ionicons name="play" size={14} color="#fff" />
+                    <Ionicons name="play" size={14} color={colors.onPrimary} />
                     <Text style={styles.actionBtnText}>Launch</Text>
                   </TouchableOpacity>
                 )}
                 {c.status === 'running' && (
                   <>
                     <TouchableOpacity style={styles.actionBtnPause} onPress={() => handlePause(c._id)} disabled={actionLoading === c._id}>
-                      <Ionicons name="pause" size={14} color="#fff" />
+                      <Ionicons name="pause" size={14} color={colors.onPrimary} />
                       <Text style={styles.actionBtnText}>Pause</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.actionBtnComplete} onPress={() => handleComplete(c._id)} disabled={actionLoading === c._id}>
-                      <Ionicons name="checkmark" size={14} color="#fff" />
+                      <Ionicons name="checkmark" size={14} color={colors.onPrimary} />
                       <Text style={styles.actionBtnText}>Complete</Text>
                     </TouchableOpacity>
                   </>
                 )}
                 {c.status === 'paused' && (
                   <TouchableOpacity style={styles.actionBtnLaunch} onPress={() => handleLaunch(c._id)} disabled={actionLoading === c._id}>
-                    <Ionicons name="play" size={14} color="#fff" />
+                    <Ionicons name="play" size={14} color={colors.onPrimary} />
                     <Text style={styles.actionBtnText}>Resume</Text>
                   </TouchableOpacity>
                 )}
@@ -776,7 +776,7 @@ export default function CampaignsScreen() {
                     <View style={styles.mockStatsRow}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                         <View style={{ backgroundColor: '#1877f2', borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
-                          <Ionicons name="thumbs-up" size={10} color="#fff" />
+                          <Ionicons name="thumbs-up" size={10} color={colors.onPrimary} />
                         </View>
                         <Text style={styles.mockStatsText}>1</Text>
                       </View>
@@ -905,7 +905,7 @@ export default function CampaignsScreen() {
                 <Text style={styles.cancelBtnText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.submitBtn} onPress={handleSave} disabled={modalSubmitting}>
-                {modalSubmitting ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.submitBtnText}>{editingId ? 'Update' : 'Create Campaign'}</Text>}
+                {modalSubmitting ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.submitBtnText}>{editingId ? 'Update' : 'Create Campaign'}</Text>}
               </TouchableOpacity>
             </View>
           </View>

@@ -71,10 +71,10 @@ export default function ConfirmDeleteModal({
               style={[styles.btnDelete, { backgroundColor: colors.danger }]}
             >
               {submitting ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
                 <>
-                  <Ionicons name="trash" size={14} color="#fff" style={{ marginRight: Spacing.xs }} />
+                  <Ionicons name="trash" size={14} color={colors.onPrimary} style={{ marginRight: Spacing.xs }} />
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary }}>
                     Yes, Delete Material
                   </Text>

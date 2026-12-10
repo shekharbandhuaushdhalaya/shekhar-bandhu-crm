@@ -436,7 +436,7 @@ export default function RbacScreen() {
                 onPress={() => { setModalError(''); setIsUserModalOpen(true); }}
                 activeOpacity={0.8}
               >
-                <Ionicons name="person-add-outline" size={15} color="#fff" />
+                <Ionicons name="person-add-outline" size={15} color={colors.onPrimary} />
                 {isDesktop && <Text style={styles.addButtonText}>Add User</Text>}
               </TouchableOpacity>
             </View>
@@ -541,7 +541,7 @@ export default function RbacScreen() {
                     onPress={() => { setRoleModalError(''); setIsRoleModalOpen(true); }}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="add-outline" size={15} color="#fff" />
+                    <Ionicons name="add-outline" size={15} color={colors.onPrimary} />
                     {isDesktop && <Text style={styles.addButtonText}>New Role</Text>}
                   </TouchableOpacity>
                 </View>
@@ -689,10 +689,10 @@ export default function RbacScreen() {
                 disabled={permSaving}
               >
                 {permSaving ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <>
-                    <Ionicons name="cloud-upload-outline" size={16} color="#fff" />
+                    <Ionicons name="cloud-upload-outline" size={16} color={colors.onPrimary} />
                     <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Save Permissions for {selectedRole.toUpperCase()}</Text>
                   </>
                 )}

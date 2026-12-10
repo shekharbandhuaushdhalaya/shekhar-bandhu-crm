@@ -258,7 +258,7 @@ export default function QueriesScreen() {
                     resizeMode="cover"
                   />
                   <View style={styles.zoomOverlay}>
-                    <Ionicons name="search-outline" size={20} color="#fff" />
+                    <Ionicons name="search-outline" size={20} color={colors.onPrimary} />
                     <Text style={styles.zoomText}>View Photo</Text>
                   </View>
                 </TouchableOpacity>
@@ -307,7 +307,7 @@ export default function QueriesScreen() {
       <Modal visible={!!selectedImage} transparent animationType="fade" onRequestClose={() => setSelectedImage(null)}>
         <View style={styles.overlayContainer}>
           <TouchableOpacity style={styles.overlayCloseBtn} onPress={() => setSelectedImage(null)} accessibilityRole="button" accessibilityLabel="Close image preview">
-            <Ionicons name="close" size={32} color="#fff" />
+            <Ionicons name="close" size={32} color={colors.onPrimary} />
           </TouchableOpacity>
           {selectedImage && (
             <Image 

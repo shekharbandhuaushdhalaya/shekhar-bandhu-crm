@@ -525,12 +525,12 @@ function CustomerDetailModal({
 
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: Spacing.md }}>
             <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
-              <Ionicons name="create-outline" size={16} color="#fff" />
+              <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
               <Text style={styles.editBtnText}>Edit Details</Text>
             </TouchableOpacity>
             {perm.can('customer:delete') && (
               <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color="#fff" />
+                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
                 <Text style={styles.deleteBtnText}>Delete</Text>
               </TouchableOpacity>
             )}

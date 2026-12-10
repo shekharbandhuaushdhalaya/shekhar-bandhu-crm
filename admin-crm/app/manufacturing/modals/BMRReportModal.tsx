@@ -568,7 +568,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             </TouchableOpacity>
             {bmrReport && (
               <TouchableOpacity style={styles.submitBtn} onPress={handlePrintPdf}>
-                <Ionicons name="print-outline" size={16} color="#fff" style={{ marginRight: 6 }} />
+                <Ionicons name="print-outline" size={16} color={colors.onPrimary} style={{ marginRight: 6 }} />
                 <Text style={styles.submitBtnText}>Print Internal BMR Record</Text>
               </TouchableOpacity>
             )}

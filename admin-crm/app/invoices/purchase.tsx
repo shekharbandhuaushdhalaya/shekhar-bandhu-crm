@@ -445,7 +445,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                   }
                 }}
               >
-                <Ionicons name="checkmark-done-circle" size={18} color="#fff" />
+                <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
                 <Text style={styles.printBtnText}>Finalize Invoice</Text>
               </TouchableOpacity>
             )}
@@ -459,7 +459,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                   onEdit(invoice);
                 }}
               >
-                <Ionicons name="create-outline" size={18} color="#fff" />
+                <Ionicons name="create-outline" size={18} color={colors.onPrimary} />
                 <Text style={styles.printBtnText}>Edit Draft</Text>
               </TouchableOpacity>
             )}
@@ -473,7 +473,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
 
             {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
               <TouchableOpacity style={[styles.deleteBtn, { flex: 1, minWidth: 140, marginTop: 0, marginBottom: 0 }]} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color="#fff" />
+                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
                 <Text style={styles.deleteBtnText}>Delete</Text>
               </TouchableOpacity>
             )}

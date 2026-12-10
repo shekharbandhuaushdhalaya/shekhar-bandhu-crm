@@ -1,15 +1,16 @@
 import { formatDate, formatNumber } from '../utils/format';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppModal } from '../components/AppModal';
+import { ListToolbar } from '../components/ListToolbar';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { AppText as Text } from '../components/AppText';
-import { Spacing, Radius, Typography } from '../constants/theme';
+import { Radius, Spacing, Typography } from '../constants/theme';
 import { api } from '../utils/api';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
-import { useTheme, useStyles } from '../utils/themeContext';
+import { useStyles, useTheme } from '../utils/themeContext';
 import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { useToast } from '../utils/ToastContext';
@@ -24,6 +25,7 @@ export default function SalesReturnsPage() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [returns, setReturns] = useState<any[]>([]);
+  const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -156,24 +158,42 @@ export default function SalesReturnsPage() {
 
   const postedChallans = useMemo(() => challans.slice(0, 100), [challans]);
 
+  const visibleReturns = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return returns;
+    return returns.filter(row =>
+      [row.returnNo, row.customerName, row.challanNo]
+        .some(value => String(value || '').toLowerCase().includes(term)),
+    );
+  }, [returns, search]);
+
   return (
     <View style={styles.screen}>
 
-      <View style={styles.toolbar}>
-        <WorkspaceButton label="New return" icon="add" onPress={startCreate} />
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => { if (page === 1) load(); else setPage(1); }}>
-          <Ionicons name="refresh" size={17} color={colors.text.primary} />
-          <Text style={styles.secondaryButtonText}>Refresh</Text>
-        </TouchableOpacity>
-      </View>
+      <ListToolbar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by return, customer or challan"
+        itemCount={visibleReturns.length}
+        totalCount={returns.length}
+        primaryAction={{ label: 'New return', icon: 'add', onPress: startCreate }}
+        renderActions={() => (
+          <WorkspaceButton
+            label="Refresh"
+            icon="refresh"
+            variant="secondary"
+            onPress={() => { if (page === 1) load(); else setPage(1); }}
+          />
+        )}
+      />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { if (page === 1) load(); else setPage(1); }} tintColor={colors.primary} />}
         scrollEventThrottle={300}
         onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore(); }}>
         {loading && returns.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
-        {!loading && returns.length === 0 ? <Text style={styles.empty}>No sales returns recorded yet.</Text> : null}
-        {returns.map(row => (
+        {!loading && visibleReturns.length === 0 ? <Text style={styles.empty}>{returns.length === 0 ? 'No sales returns recorded yet.' : 'No returns match this search.'}</Text> : null}
+        {visibleReturns.map(row => (
           <View key={row._id} style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
             <View style={styles.row}>
               <View style={{ flex: 1 }}>

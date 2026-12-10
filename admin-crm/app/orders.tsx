@@ -506,7 +506,7 @@ export default function OrdersScreen() {
                       style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
                       onPress={() => handleCreateChallan(selectedOrder)}
                     >
-                      <Ionicons name="document-attach-outline" size={14} color="#fff" />
+                      <Ionicons name="document-attach-outline" size={14} color={colors.onPrimary} />
                       <Text style={styles.primaryActionBtnText}>Create Challan</Text>
                     </TouchableOpacity>
                   )}
@@ -521,7 +521,7 @@ export default function OrdersScreen() {
                       style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
                       onPress={() => { setSelectedOrder(null); router.push('/sales-workspace?tab=challans'); }}
                     >
-                      <Ionicons name="document-text-outline" size={14} color="#fff" />
+                      <Ionicons name="document-text-outline" size={14} color={colors.onPrimary} />
                       <Text style={styles.primaryActionBtnText}>{selectedOrder.hasChallan ? 'Create Invoice from Challan' : 'Invoice follows Challan'}</Text>
                     </TouchableOpacity>
                   )}
@@ -531,7 +531,7 @@ export default function OrdersScreen() {
                       style={[styles.primaryActionBtn, { backgroundColor: colors.warning, flex: 1 }]}
                       onPress={() => handleUpdateStatus(selectedOrder._id, 'processing')}
                     >
-                      <Ionicons name="cog-outline" size={14} color="#fff" />
+                      <Ionicons name="cog-outline" size={14} color={colors.onPrimary} />
                       <Text style={styles.primaryActionBtnText}>Start Processing</Text>
                     </TouchableOpacity>
                   )}
@@ -687,7 +687,7 @@ export default function OrdersScreen() {
                 disabled={savingEdit}
               >
                 {savingEdit ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <Text style={styles.saveBtnText}>Save Changes</Text>
                 )}

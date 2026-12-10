@@ -331,8 +331,8 @@ export default function PricingScreen() {
             activeOpacity={0.8}
           >
             {saveAllLoading
-              ? <ActivityIndicator size="small" color="#fff" />
-              : <Ionicons name="save-outline" size={16} color="#fff" />}
+              ? <ActivityIndicator size="small" color={colors.onPrimary} />
+              : <Ionicons name="save-outline" size={16} color={colors.onPrimary} />}
             <Text style={styles.saveAllBtnText}>
               {saveAllLoading ? 'Saving...' : `Save All${dirtyCount > 0 ? ` (${dirtyCount})` : ''}`}
             </Text>

@@ -52,7 +52,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
       <View style={styles.sectionHeaderRow}>
         <Text style={styles.sectionTitle}>Active & Finished Production Runs</Text>
         <TouchableOpacity style={styles.primaryBtn} onPress={onStartProductionBatch}>
-          <Ionicons name="play-outline" size={16} color="#fff" />
+          <Ionicons name="play-outline" size={16} color={colors.onPrimary} />
           <Text style={styles.primaryBtnText}>Start Production Batch</Text>
         </TouchableOpacity>
       </View>
@@ -212,11 +212,11 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                             elevation: isActive ? 3 : 0
                           }}>
                             {isStageCompleted ? (
-                              <Ionicons name="checkmark" size={12} color="#fff" />
+                              <Ionicons name="checkmark" size={12} color={colors.onPrimary} />
                             ) : isSkipped ? (
-                              <Ionicons name="play-forward" size={10} color="#fff" />
+                              <Ionicons name="play-forward" size={10} color={colors.onPrimary} />
                             ) : isFailed ? (
-                              <Ionicons name="close" size={12} color="#fff" />
+                              <Ionicons name="close" size={12} color={colors.onPrimary} />
                             ) : isActive ? (
                               <View style={{ width: 8, height: 8, borderRadius: Radius.xs, backgroundColor: colors.onPrimary }} />
                             ) : null}
@@ -243,7 +243,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                         style={{ flex: 2, minWidth: 140, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: Radius.sm, backgroundColor: colors.success }}
                         onPress={() => onAdvanceStage(batch._id, activeIdx)}
                       >
-                        <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
+                        <Ionicons name="checkmark-circle-outline" size={16} color={colors.onPrimary} />
                         <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }} numberOfLines={1}>
                           Complete: {activeStageName}
                         </Text>
@@ -456,7 +456,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                       <Text style={styles.cancelBatchBtnText}>Cancel & Revert Stock</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.completeBatchBtn} onPress={() => onQcSignOff(batch)}>
-                      <Ionicons name="checkmark-done-circle-outline" size={15} color="#fff" />
+                      <Ionicons name="checkmark-done-circle-outline" size={15} color={colors.onPrimary} />
                       <Text style={styles.completeBatchBtnText}>Complete Manufacturing & Transfer</Text>
                     </TouchableOpacity>
                   </>
@@ -466,7 +466,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     style={[styles.completeBatchBtn, { backgroundColor: batch.qcStatus === 'approved' ? colors.success : batch.qcStatus === 'pending_qa_review' ? colors.primary : batch.qcStatus === 'rejected' ? colors.warning : colors.primary }]}
                     onPress={() => onOpenQcWorkflow(batch)}
                   >
-                    <Ionicons name={batch.qcStatus === 'approved' ? 'shield-checkmark-outline' : batch.qcStatus === 'pending_qa_review' ? 'clipboard-outline' : 'flask-outline'} size={15} color="#fff" />
+                    <Ionicons name={batch.qcStatus === 'approved' ? 'shield-checkmark-outline' : batch.qcStatus === 'pending_qa_review' ? 'clipboard-outline' : 'flask-outline'} size={15} color={colors.onPrimary} />
                     <Text style={styles.completeBatchBtnText}>
                       {batch.qcStatus === 'approved' ? 'Independent Market Release' :
                         batch.qcStatus === 'pending_qa_review' ? 'Independent QA Review' :

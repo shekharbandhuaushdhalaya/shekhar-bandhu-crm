@@ -170,7 +170,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
 
           {perm.can('contact:delete') && (
             <TouchableOpacity style={styles.deleteContactBtn} onPress={handleDelete}>
-              <Ionicons name="trash-outline" size={16} color="#fff" />
+              <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
               <Text style={styles.deleteContactBtnText}>Delete Contact</Text>
             </TouchableOpacity>
           )}

@@ -520,7 +520,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
                   }
                 }}
               >
-                <Ionicons name="checkmark-done-circle" size={18} color="#fff" />
+                <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
                 <Text style={styles.printBtnText}>Finalize Invoice</Text>
               </TouchableOpacity>
             )}
@@ -534,7 +534,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
                   onEdit(invoice);
                 }}
               >
-                <Ionicons name="create-outline" size={18} color="#fff" />
+                <Ionicons name="create-outline" size={18} color={colors.onPrimary} />
                 <Text style={styles.printBtnText}>Edit Draft</Text>
               </TouchableOpacity>
             )}
@@ -546,7 +546,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
                   style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.success }]}
                   onPress={() => { onClose(); router.push('/payments'); }}
                 >
-                  <Ionicons name="cash-outline" size={18} color="#fff" />
+                  <Ionicons name="cash-outline" size={18} color={colors.onPrimary} />
                   <Text style={styles.printBtnText}>Record Payment</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -581,7 +581,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
                     } catch (err: any) { showToast(err.message || 'Failed to initiate payment', 'error'); }
                   }}
                 >
-                  <Ionicons name="globe-outline" size={18} color="#fff" />
+                  <Ionicons name="globe-outline" size={18} color={colors.onPrimary} />
                   <Text style={styles.printBtnText}>Pay Online</Text>
                 </TouchableOpacity>
               </>
@@ -591,13 +591,13 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { 
               style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.primary }]}
               onPress={() => printInvoice(invoice)}
             >
-              <Ionicons name="print-outline" size={18} color="#fff" />
+              <Ionicons name="print-outline" size={18} color={colors.onPrimary} />
               <Text style={styles.printBtnText}>Print Invoice</Text>
             </TouchableOpacity>
 
             {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
               <TouchableOpacity style={[styles.deleteBtn, { flex: 1, minWidth: 140, marginTop: 0, marginBottom: 0 }]} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color="#fff" />
+                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
                 <Text style={styles.deleteBtnText}>Delete</Text>
               </TouchableOpacity>
             )}
@@ -1038,7 +1038,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
               Stock and billing must stay linked. Prepare and finalize the Sale Challan in Sales Workspace, then convert it to an invoice.
             </Text>
             <TouchableOpacity style={[styles.addBtn, { width: 'auto', height: 44, paddingHorizontal: Spacing.md, flexDirection: 'row', gap: Spacing.sm }]} onPress={() => { onClose(); router.push('/sales-workspace?tab=challans'); }}>
-              <Ionicons name="arrow-forward-circle-outline" size={18} color="#fff" />
+              <Ionicons name="arrow-forward-circle-outline" size={18} color={colors.onPrimary} />
               <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Open Sales Workspace</Text>
             </TouchableOpacity>
           </View>
@@ -1886,7 +1886,7 @@ export default function SaleInvoicesScreen() {
             }}
             onPress={(e) => { e.stopPropagation?.(); printInvoice(item); }}
           >
-            <Ionicons name="print-outline" size={13} color="#fff" />
+            <Ionicons name="print-outline" size={13} color={colors.onPrimary} />
             <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>Print</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -1901,7 +1901,7 @@ export default function SaleInvoicesScreen() {
             }}
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}
           >
-            <Ionicons name="logo-whatsapp" size={13} color="#fff" />
+            <Ionicons name="logo-whatsapp" size={13} color={colors.onPrimary} />
             <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>Share</Text>
           </TouchableOpacity>
         </View>

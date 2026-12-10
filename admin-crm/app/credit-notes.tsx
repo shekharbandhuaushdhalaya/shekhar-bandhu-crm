@@ -366,18 +366,18 @@ export default function CreditNotesPage() {
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
                 <View style={styles.cardActions}>
                   <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => printCreditNote(note, message => showToast(message, 'info'))}>
-                    <Ionicons name="print-outline" size={14} color="#fff" />
+                    <Ionicons name="print-outline" size={14} color={colors.onPrimary} />
                     <Text style={styles.actionBtnText}>Print Document</Text>
                   </TouchableOpacity>
                   {note.status === 'draft' && (
                     <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.success }]} onPress={() => handleFinalize(note._id)}>
-                      <Ionicons name="checkmark-done" size={14} color="#fff" />
+                      <Ionicons name="checkmark-done" size={14} color={colors.onPrimary} />
                       <Text style={styles.actionBtnText}>Finalize & Post Balance</Text>
                     </TouchableOpacity>
                   )}
                   {note.status === 'finalized' && (
                     <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.danger }]} onPress={() => handleCancel(note._id)}>
-                      <Ionicons name="close-circle-outline" size={14} color="#fff" />
+                      <Ionicons name="close-circle-outline" size={14} color={colors.onPrimary} />
                       <Text style={styles.actionBtnText}>Cancel Note</Text>
                     </TouchableOpacity>
                   )}

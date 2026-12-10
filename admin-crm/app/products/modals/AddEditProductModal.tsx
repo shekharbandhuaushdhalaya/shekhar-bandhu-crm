@@ -897,7 +897,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                   <View key={stepKey} style={{ flexDirection: 'row', alignItems: 'flex-start', flex: i < 3 ? 1 : 0, height: 28 }}>
                     <View style={{ alignItems: 'center' }}>
                       <View style={{ width: 28, height: 28, borderRadius: Radius.lg, backgroundColor: isActive || isPast ? colors.primary : colors.bg.secondary, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: isActive || isPast ? colors.primary : colors.border }}>
-                        {isPast ? <Ionicons name="checkmark" size={16} color="#fff" /> : <Text style={{ color: isActive ? colors.onPrimary : colors.text.muted, fontSize: 12, fontWeight: 'bold' }}>{i + 1}</Text>}
+                        {isPast ? <Ionicons name="checkmark" size={16} color={colors.onPrimary} /> : <Text style={{ color: isActive ? colors.onPrimary : colors.text.muted, fontSize: 12, fontWeight: 'bold' }}>{i + 1}</Text>}
                       </View>
                       <Text style={{ position: 'absolute', top: 32, ...Typography.caption, color: isActive ? colors.primary : isPast ? colors.text.primary : colors.text.muted, fontWeight: isActive || isPast ? '700' : '500', width: 120, textAlign: 'center', marginLeft: -46 }}>{labels[i]}</Text>
                     </View>
@@ -1738,7 +1738,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
             }}
           >
             {isSaving ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary }}>
                 {activeStep === 'step4' ? 'Save Product' : 'Next Step'}

@@ -74,7 +74,7 @@ export default function UnauthorizedScreen({
             onPress={() => router.replace('/')}
             activeOpacity={0.8}
           >
-            <Ionicons name="arrow-back" size={18} color="#fff" />
+            <Ionicons name="arrow-back" size={18} color={colors.onPrimary} />
             <Text style={styles.primaryBtnText}>Return to Safe Sanctuary</Text>
           </TouchableOpacity>
 

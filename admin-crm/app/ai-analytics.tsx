@@ -268,9 +268,9 @@ export default function AiAnalyticsPage() {
           disabled={loading || !prompt.trim()}
         >
           {loading ? (
-            <ActivityIndicator size="small" color="#fff" />
+            <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
-            <Ionicons name="send" size={18} color="#fff" />
+            <Ionicons name="send" size={18} color={colors.onPrimary} />
           )}
         </TouchableOpacity>
       </View>

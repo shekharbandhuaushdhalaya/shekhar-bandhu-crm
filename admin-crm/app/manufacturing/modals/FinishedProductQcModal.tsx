@@ -159,7 +159,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
               }) : null}
               {availableTests.length === 0 && specification ? <Text style={styles.muted}>No unrecorded or failed test parameters remain for this specification.</Text> : null}
               <TouchableOpacity disabled={busy || !specification || availableTests.length === 0} onPress={submitTests} style={styles.primaryButton}>
-                {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>{batch?.qcStatus === 'rejected' ? 'Submit controlled retest' : 'Save QC results'}</Text>}
+                {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.primaryText}>{batch?.qcStatus === 'rejected' ? 'Submit controlled retest' : 'Save QC results'}</Text>}
               </TouchableOpacity>
             </>
           ) : null}
@@ -171,7 +171,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
             <TextInput value={qaNotes} onChangeText={setQaNotes} placeholder="Independent QA review notes (required)" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline />
             {sameAnalyst ? <Text style={styles.error}>The QC analyst cannot approve their own disposition. Use a different QA account.</Text> : null}
             <TouchableOpacity disabled={busy || sameAnalyst || !qaNotes.trim()} onPress={approveQc} style={styles.primaryButton}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Approve QC disposition</Text>}
+              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.primaryText}>Approve QC disposition</Text>}
             </TouchableOpacity>
           </> : null}
 
@@ -181,7 +181,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
             <Text style={styles.muted}>Market release rechecks BMR approval, line clearance, retention samples, packaging reconciliation, material genealogy and closed QC CAPAs. This action is separately authorised.</Text>
             {sameAnalyst ? <Text style={styles.error}>The QC analyst cannot release the same batch.</Text> : null}
             <TouchableOpacity disabled={busy || sameAnalyst} onPress={releaseBatch} style={styles.primaryButton}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Confirm independent market release</Text>}
+              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.primaryText}>Confirm independent market release</Text>}
             </TouchableOpacity>
           </> : null}
           <View style={styles.footer}><TouchableOpacity onPress={onClose} style={styles.secondaryButton}><Text style={styles.secondaryText}>Close</Text></TouchableOpacity></View>

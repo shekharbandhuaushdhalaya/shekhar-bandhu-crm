@@ -318,7 +318,7 @@ export default function ComplianceScreen() {
                               setCalibrateModal(true);
                             }}
                           >
-                            <Ionicons name="checkmark-done-circle-outline" size={14} color="#fff" />
+                            <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.onPrimary} />
                             <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Log Calibration</Text>
                           </TouchableOpacity>
                         </View>
@@ -347,7 +347,7 @@ export default function ComplianceScreen() {
                             style={[styles.miniActionBtn, { backgroundColor: colors.primary, alignSelf: 'flex-start', marginTop: 10 }]}
                             onPress={() => openDeviationAction(item, item.status === 'resolved' ? 'close' : 'resolve')}
                           >
-                            <Ionicons name={item.status === 'resolved' ? 'shield-checkmark-outline' : 'clipboard-outline'} size={14} color="#fff" />
+                            <Ionicons name={item.status === 'resolved' ? 'shield-checkmark-outline' : 'clipboard-outline'} size={14} color={colors.onPrimary} />
                             <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>
                               {item.status === 'resolved' ? 'Verify effectiveness & close' : 'Record CAPA resolution'}
                             </Text>

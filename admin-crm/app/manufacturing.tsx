@@ -2016,7 +2016,7 @@ export default function ManufacturingScreen() {
           returnKeyType="search"
         />
         <TouchableOpacity style={[styles.primaryBtn, { opacity: traceBatchNo.trim() ? 1 : 0.5 }]} disabled={!traceBatchNo.trim()} onPress={handleTrace}>
-          <Ionicons name="search-outline" size={14} color="#fff" />
+          <Ionicons name="search-outline" size={14} color={colors.onPrimary} />
           <Text style={styles.primaryBtnText}>Trace</Text>
         </TouchableOpacity>
 

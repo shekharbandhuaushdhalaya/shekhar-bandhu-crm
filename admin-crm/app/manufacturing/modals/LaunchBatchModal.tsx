@@ -213,7 +213,7 @@ export default function LaunchBatchModal({
                         }}
                         style={{ width: 22, height: 22, borderRadius: Radius.xs, borderWidth: 1.5, borderColor: yieldItem.enabled ? colors.primary : colors.border, backgroundColor: yieldItem.enabled ? colors.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}
                       >
-                        {yieldItem.enabled && <Ionicons name="checkmark" size={14} color="#fff" />}
+                        {yieldItem.enabled && <Ionicons name="checkmark" size={14} color={colors.onPrimary} />}
                       </TouchableOpacity>
                       <Text style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary }}>
                         {childProduct?.size || yieldItem.size || 'Size'}

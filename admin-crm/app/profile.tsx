@@ -779,10 +779,10 @@ export default function ProfileScreen() {
                 activeOpacity={0.8}
               >
                 {profileLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <>
-                    <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
+                    <Ionicons name="checkmark-circle-outline" size={16} color={colors.onPrimary} />
                     <Text style={styles.btnText}>Save Profile Details</Text>
                   </>
                 )}
@@ -892,10 +892,10 @@ export default function ProfileScreen() {
                 activeOpacity={0.8}
               >
                 {passwordLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <>
-                    <Ionicons name="lock-closed-outline" size={16} color="#fff" />
+                    <Ionicons name="lock-closed-outline" size={16} color={colors.onPrimary} />
                     <Text style={styles.btnText}>Update Password</Text>
                   </>
                 )}
@@ -926,7 +926,7 @@ export default function ProfileScreen() {
                   onPress={() => setMfaDisableModalVisible(true)}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="shield-half-outline" size={16} color="#fff" />
+                  <Ionicons name="shield-half-outline" size={16} color={colors.onPrimary} />
                   <Text style={styles.btnText}>Disable 2FA</Text>
                 </TouchableOpacity>
               ) : (
@@ -937,10 +937,10 @@ export default function ProfileScreen() {
                   activeOpacity={0.8}
                 >
                   {mfaLoading ? (
-                    <ActivityIndicator size="small" color="#fff" />
+                    <ActivityIndicator size="small" color={colors.onPrimary} />
                   ) : (
                     <>
-                      <Ionicons name="shield-checkmark-outline" size={16} color="#fff" />
+                      <Ionicons name="shield-checkmark-outline" size={16} color={colors.onPrimary} />
                       <Text style={styles.btnText}>Enable 2FA</Text>
                     </>
                   )}
@@ -1537,7 +1537,7 @@ export default function ProfileScreen() {
                   onPress={handleSaveServerUrl}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="save-outline" size={16} color="#fff" />
+                  <Ionicons name="save-outline" size={16} color={colors.onPrimary} />
                   <Text style={styles.btnText}>Save Link</Text>
                 </TouchableOpacity>
               </View>
@@ -1630,10 +1630,10 @@ export default function ProfileScreen() {
             activeOpacity={0.8}
           >
             {companyLoading ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
               <>
-                <Ionicons name="cloud-upload-outline" size={16} color="#fff" />
+                <Ionicons name="cloud-upload-outline" size={16} color={colors.onPrimary} />
                 <Text style={styles.btnText}>Update Global Settings</Text>
               </>
             )}
@@ -1863,7 +1863,7 @@ export default function ProfileScreen() {
                   <Text style={[styles.btnText, { color: colors.text.primary }]}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.btnPrimary, { flex: 1 }]} onPress={handleSaveUnit} disabled={savingUnit}>
-                  {savingUnit ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.btnText}>Save Unit</Text>}
+                  {savingUnit ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.btnText}>Save Unit</Text>}
                 </TouchableOpacity>
               </View>
             </View>
@@ -1924,7 +1924,7 @@ export default function ProfileScreen() {
                 onPress={handleVerifyMfa}
                 disabled={mfaLoading || mfaCode.length !== 6}
               >
-                {mfaLoading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Verify & Enable</Text>}
+                {mfaLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.btnText}>Verify & Enable</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -1983,7 +1983,7 @@ export default function ProfileScreen() {
                   onPress={handleDisableMfa}
                   disabled={mfaLoading || !mfaPassword || mfaCode.length !== 6}
                 >
-                  {mfaLoading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Disable 2FA</Text>}
+                  {mfaLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.btnText}>Disable 2FA</Text>}
                 </TouchableOpacity>
               </View>
             </View>

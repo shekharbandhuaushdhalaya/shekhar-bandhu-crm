@@ -1465,14 +1465,14 @@ export default function MedicalRepsScreen() {
                     style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: 10, backgroundColor: colors.success }]}
                     onPress={handleOpenCheckInModal}
                   >
-                    <Ionicons name="enter-outline" size={15} color="#fff" />
+                    <Ionicons name="enter-outline" size={15} color={colors.onPrimary} />
                     <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Check-In</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: 10, backgroundColor: colors.warning }]}
                     onPress={handleOpenCheckOutModal}
                   >
-                    <Ionicons name="exit-outline" size={15} color="#fff" />
+                    <Ionicons name="exit-outline" size={15} color={colors.onPrimary} />
                     <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Check-Out</Text>
                   </TouchableOpacity>
                 </>
@@ -1859,7 +1859,7 @@ export default function MedicalRepsScreen() {
               <Ionicons
                 name={(visitForm.latitude && visitForm.longitude) ? "checkmark-circle" : "location-outline"}
                 size={18}
-                color="#fff"
+                color={colors.onPrimary}
               />
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary }}>
                 {(visitForm.latitude && visitForm.longitude)
@@ -2183,18 +2183,18 @@ export default function MedicalRepsScreen() {
                           setExpenseReversalReference('');
                         }}
                       >
-                        <Ionicons name="repeat" size={14} color="#fff" />
+                        <Ionicons name="repeat" size={14} color={colors.onPrimary} />
                         <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Reverse</Text>
                       </TouchableOpacity>
                     )}
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
                       <View style={{ flexDirection: 'row', gap: 6 }}>
                         <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.success }]} onPress={() => handleApproveExpense(e._id, 'approved')}>
-                          <Ionicons name="checkmark" size={14} color="#fff" />
+                          <Ionicons name="checkmark" size={14} color={colors.onPrimary} />
                           <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Approve</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.danger }]} onPress={() => handleApproveExpense(e._id, 'rejected')}>
-                          <Ionicons name="close" size={14} color="#fff" />
+                          <Ionicons name="close" size={14} color={colors.onPrimary} />
                           <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Reject</Text>
                         </TouchableOpacity>
                       </View>

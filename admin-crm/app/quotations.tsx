@@ -663,7 +663,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
                 }
               }}
             >
-              <Ionicons name="checkmark-done-circle" size={18} color="#fff" />
+              <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
               <Text style={styles.printBtnText}>Finalize Quotation</Text>
             </TouchableOpacity>
           )}
@@ -677,7 +677,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
                 onEdit(invoice);
               }}
             >
-              <Ionicons name="create-outline" size={18} color="#fff" />
+              <Ionicons name="create-outline" size={18} color={colors.onPrimary} />
               <Text style={styles.printBtnText}>Edit Draft Details</Text>
             </TouchableOpacity>
           )}
@@ -697,7 +697,7 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
                 }
               }}
             >
-              <Ionicons name="cart-outline" size={18} color="#fff" />
+              <Ionicons name="cart-outline" size={18} color={colors.onPrimary} />
               <Text style={styles.printBtnText}>Create Sales Order & Sale Challan</Text>
             </TouchableOpacity>
           )}
@@ -706,13 +706,13 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
             style={[styles.printBtn, { marginTop: 10, backgroundColor: colors.primary }]}
             onPress={() => printQuotation(invoice, message => showToast(message, 'info'))}
           >
-            <Ionicons name="print-outline" size={18} color="#fff" />
+            <Ionicons name="print-outline" size={18} color={colors.onPrimary} />
             <Text style={styles.printBtnText}>Print Quotation</Text>
           </TouchableOpacity>
 
           {perm.can('quotation:delete') && (
             <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-              <Ionicons name="trash-outline" size={16} color="#fff" />
+              <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
               <Text style={styles.deleteBtnText}>Delete Quotation</Text>
             </TouchableOpacity>
           )}

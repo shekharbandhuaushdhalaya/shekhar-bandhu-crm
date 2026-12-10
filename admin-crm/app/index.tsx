@@ -94,7 +94,7 @@ function FullMrAnalyticsTab() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30', flexWrap: 'wrap', gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 240 }}>
           <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="location" size={20} color="#fff" />
+            <Ionicons name="location" size={20} color={colors.onPrimary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>MR Daily Attendance & GPS Logs</Text>
@@ -115,7 +115,7 @@ function FullMrAnalyticsTab() {
           onPress={() => router.push('/medicalreps')}
           activeOpacity={0.8}
         >
-          <Ionicons name="footsteps-outline" size={16} color="#fff" />
+          <Ionicons name="footsteps-outline" size={16} color={colors.onPrimary} />
           <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>View GPS Attendance</Text>
         </TouchableOpacity>
       </View>
@@ -569,7 +569,7 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
           <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="pie-chart" size={20} color="#fff" />
+            <Ionicons name="pie-chart" size={20} color={colors.onPrimary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Marketing Financial ROI Analysis</Text>

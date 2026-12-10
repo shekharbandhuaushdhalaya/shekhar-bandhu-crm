@@ -242,9 +242,9 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 onPress={handleImportAll}
               >
                 {importingAll ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
-                  <Ionicons name="cloud-download-outline" size={16} color="#fff" />
+                  <Ionicons name="cloud-download-outline" size={16} color={colors.onPrimary} />
                 )}
                 <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>
                   {importingAll ? 'Importing All...' : 'Import All Monograph Ingredients'}
@@ -372,9 +372,9 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                             onPress={() => handleVerify(m)}
                           >
                             {verifyingId === m._id ? (
-                              <ActivityIndicator size="small" color="#fff" />
+                              <ActivityIndicator size="small" color={colors.onPrimary} />
                             ) : (
-                              <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
+                              <Ionicons name="checkmark-circle-outline" size={16} color={colors.onPrimary} />
                             )}
                             <Text style={{ ...Typography.caption, color: colors.onPrimary }}>
                               Approve & Verify

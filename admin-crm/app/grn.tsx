@@ -1,3 +1,4 @@
+import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../components/WorkspacePrimitives';
 import { formatDate as formatDateShared, formatNumber } from '../utils/format';
 import { FormField } from '../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
@@ -9,11 +10,10 @@ import { AppText as Text } from '../components/AppText';
 import { PageHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
-import { StatusPill, EmptyState, WorkspaceError } from '../components/WorkspacePrimitives';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
-import { useTheme, useStyles } from '../utils/themeContext';
+import { useStyles, useTheme } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 
 type SupplierReturnAction = 'approve' | 'reject' | 'dispatch' | 'resolve';
@@ -260,7 +260,7 @@ export default function GoodsReceivedNotesScreen() {
       />
       {listLoadError ? <WorkspaceError message={listLoadError} onRetry={() => load(true)} /> : null}
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
-      {loading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View> : (
+      {loading ? <WorkspaceLoading /> : (
         <InfiniteScrollList
           data={items}
           keyExtractor={item => item._id}
@@ -381,7 +381,7 @@ export default function GoodsReceivedNotesScreen() {
           <View style={styles.actionRow}>
             <Pressable disabled={busy} onPress={() => setReturnOpen(false)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>
             <Pressable disabled={busy || !returnQty.trim() || !returnReason.trim()} onPress={submitSupplierReturn} style={[styles.actionButton, styles.approveButton, (busy || !returnQty.trim() || !returnReason.trim()) && styles.disabled]}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.actionText}>Submit request</Text>}
+              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>Submit request</Text>}
             </Pressable>
           </View>
         </View></View>
@@ -406,7 +406,7 @@ export default function GoodsReceivedNotesScreen() {
           <View style={styles.actionRow}>
             <Pressable disabled={busy} onPress={() => setSupplierReturnAction(null)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>
             <Pressable disabled={busy || ((supplierReturnAction === 'approve' || supplierReturnAction === 'reject') ? !supplierReturnNotes.trim() || (supplierReturnAction === 'reject' && !supplierReturnReason.trim()) : !supplierReturnReference.trim() || (supplierReturnAction === 'resolve' && activeSupplierReturn?.resolutionType === 'replacement_requested' && !replacementBatchNo.trim()))} onPress={submitSupplierReturnAction} style={[styles.actionButton, styles.approveButton]}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.actionText}>Save workflow step</Text>}
+              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>Save workflow step</Text>}
             </Pressable>
           </View>
         </View></View>
@@ -428,7 +428,7 @@ export default function GoodsReceivedNotesScreen() {
             <View style={styles.actionRow}>
               <Pressable disabled={busy} onPress={() => setReviewOpen(false)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>
               <Pressable disabled={busy || !notes.trim() || (decision === 'rejected' && !rejectionReason.trim())} onPress={submitReview} style={[styles.actionButton, decision === 'verified' ? styles.approveButton : styles.rejectButton, (busy || !notes.trim() || (decision === 'rejected' && !rejectionReason.trim())) && styles.disabled]}>
-                {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.actionText}>{decision === 'verified' ? 'Confirm verification' : 'Confirm rejection'}</Text>}
+                {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>{decision === 'verified' ? 'Confirm verification' : 'Confirm rejection'}</Text>}
               </Pressable>
             </View>
           </View>
