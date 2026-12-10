@@ -23,13 +23,38 @@ export * from './api/types';
 import { ApprovalAction, ApprovalQueue, ApprovalQueueItem, buildDecisionBody } from './approvalDecision';
 import Constants from 'expo-constants';
 
+// Runtime override lets an operator repoint a build without rebuilding: the host page
+// can set `window.__CRM_CONFIG__ = { apiUrl: 'https://crm.example.com/api' }`.
+const getRuntimeApiUrl = (): string | undefined => {
+  if (Platform.OS !== 'web') return undefined;
+  const config = (globalThis as { __CRM_CONFIG__?: { apiUrl?: unknown } }).__CRM_CONFIG__;
+  return typeof config?.apiUrl === 'string' && config.apiUrl ? config.apiUrl : undefined;
+};
+
+// Web builds are served from the installation's own origin, so the API defaults to the
+// same host. A vendor hostname must never be baked in: a missing build variable would
+// then send this customer's credentials to a server they do not own.
+const getWebApiUrl = (): string => {
+  const location = (globalThis as { location?: { origin?: string; hostname?: string } }).location;
+  const origin = location?.origin;
+  // No page origin (server-side render, unit test): leave the base unset and let the
+  // request path fail with an actionable message instead of guessing a host.
+  if (!origin) return '';
+  const hostname = location?.hostname || '';
+  if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http://localhost:5000/api';
+  return `${origin}/api`;
+};
+
 // Dynamically determine the backend URL based on the environment
 const getBaseUrl = () => {
   // Check if a hosted API URL is defined in the environment (useful for Vercel/production)
   const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
   if (envApiUrl) return envApiUrl;
 
-  if (Platform.OS === 'web') { return 'https://shekhar-bandhu-crm-api.onrender.com/api'; }
+  const runtimeApiUrl = getRuntimeApiUrl();
+  if (runtimeApiUrl) return runtimeApiUrl;
+
+  if (Platform.OS === 'web') return getWebApiUrl();
 
   // Try to use the Expo Host URI if running in Expo Go
   const hostUri = Constants?.expoConfig?.hostUri;
@@ -188,6 +213,9 @@ class ApiClient {
   }
 
   private async request(url: string, options: RequestInit = {}): Promise<Response> {
+    if (!API_BASE) {
+      throw new Error('API URL is not configured. Set EXPO_PUBLIC_API_URL, window.__CRM_CONFIG__.apiUrl, or the server URL under Profile > Server URL.');
+    }
     const method = options.method || 'GET';
     const isGet = method.toUpperCase() === 'GET';
     const isMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method.toUpperCase());

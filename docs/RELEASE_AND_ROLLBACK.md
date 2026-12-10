@@ -31,6 +31,20 @@ This procedure applies to the Render API and Vercel admin frontend described by 
 6. Confirm the scheduled production-health workflow can open a deduplicated alert for a failed probe and close it after recovery. Verify the on-call account receives repository notifications; configure provider-native paging separately if required.
 7. Record deployment IDs, app version, SHA, migration IDs, health responses, smoke-test evidence and approver.
 
+## Frontend API endpoint resolution
+
+The admin web build resolves its API origin in this order:
+
+1. `EXPO_PUBLIC_API_URL` at build time — the normal setting for a hosted deployment.
+2. `window.__CRM_CONFIG__.apiUrl` at runtime, for repointing an installed build without rebuilding it.
+3. The origin that served the page, plus `/api` — the default for an installation where the
+   web app and the API share a hostname behind one reverse proxy.
+
+No vendor hostname is compiled into the bundle. If a build has no value and the page has no
+origin (for example a server-side render), the client throws immediately with an actionable
+message instead of silently calling someone else's server. Confirm the resolved origin in the
+browser console before signing in to a new installation.
+
 ## Rollback triggers
 
 Initiate rollback for sustained readiness failure, material increase in 5xx/latency, authentication or tenant-isolation regression, incorrect financial posting, QC/release gate bypass, corrupted manufacturing genealogy, or a critical security exposure. The incident owner may choose rollback sooner when customer or product safety is at risk.

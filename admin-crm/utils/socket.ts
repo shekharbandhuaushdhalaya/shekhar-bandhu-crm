@@ -4,10 +4,10 @@ import { authStorage } from './storage';
 
 const getSocketUrl = () => {
   const baseUrl = getApiBaseUrl();
-  if (baseUrl && typeof baseUrl === 'string' && baseUrl.startsWith('http')) {
-    return baseUrl.replace(/\/api\/?$/, '');
+  if (!baseUrl || !baseUrl.startsWith('http')) {
+    throw new Error('Socket URL requires an absolute API base URL. Configure the server URL before connecting.');
   }
-  return 'https://shekhar-bandhu-crm.onrender.com';
+  return baseUrl.replace(/\/api\/?$/, '');
 };
 
 let socket: Socket | null = null;
