@@ -2,7 +2,7 @@ import { AppText as Text } from './AppText';
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Animated } from 'react-native';
 import { useTheme } from '../utils/themeContext';
-import { LightColors, Radius, Shadows, Typography, Motion } from '../constants/theme';
+import { LightColors, Radius, Shadows, Typography, Motion, Spacing } from '../constants/theme';
 
 const AYURVEDIC_PHRASES = [
   { text: 'सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः', subtext: 'सभी जीव स्वस्थ एवं रोगमुक्त रहें...', icon: '•' },
@@ -46,7 +46,7 @@ export default function AyurvedicLoader({ message, inline = false }: { message?:
     <View style={[styles.fullContainer, { backgroundColor: 'rgba(0, 0, 0, 0.45)' }]}>
       <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.primary + '40' }]}>
         {message ? (
-          <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.muted, marginBottom: 8 }}>
+          <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.sm }}>
             {message}
           </Text>
         ) : null}
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   card: {
-    paddingVertical: 28,
+    paddingVertical: Spacing.lg,
     paddingHorizontal: 24,
     borderRadius: Radius.lg,
     alignItems: 'center',
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: Spacing.sm,
     padding: 12,
   },
   inlineText: { ...Typography.bodySm, fontWeight: '600' },

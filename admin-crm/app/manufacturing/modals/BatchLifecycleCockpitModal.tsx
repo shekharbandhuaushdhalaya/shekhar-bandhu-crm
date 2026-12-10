@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { AppModal } from '../../../components/AppModal';
 import { AppText as Text } from '../../../components/AppText';
-import { Typography } from '../../../constants/theme';
+import { Typography, Radius, Spacing } from '../../../constants/theme';
 import { useTheme } from '../../../utils/themeContext';
 
 interface Props {
@@ -15,13 +15,13 @@ interface Props {
 const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) => {
   const { colors } = useTheme();
   const Section = ({ title, children }: any) => (
-    <View style={{ marginTop: 14, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
-      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 }}>{title}</Text>
+    <View style={{ marginTop: 14, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
+      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>{title}</Text>
       {children}
     </View>
   );
   const Line = ({ label, value }: { label: string; value: any }) => (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 4 }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: Spacing.xs }}>
       <Text style={{ ...Typography.caption, color: colors.text.secondary, flex: 1 }}>{label}</Text>
       <Text style={{ ...Typography.caption, color: colors.text.primary, fontWeight: '600', flex: 1, textAlign: 'right' }}>{String(value ?? '—')}</Text>
     </View>
@@ -81,7 +81,7 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
             {(trace.saleInvoices || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.invoiceNo} · {item.status} · {item.customerName} · ₹{Number(item.amount || 0).toFixed(2)}</Text>)}
           </Section>
           <Section title="Release evidence review">
-            <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 8 }}>This is a read-only evidence snapshot. It does not authorise release; the controlled release workflow revalidates all requirements.</Text>
+            <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm }}>This is a read-only evidence snapshot. It does not authorise release; the controlled release workflow revalidates all requirements.</Text>
             {blockers.length ? blockers.map((item: string) => <Text key={item} style={{ ...Typography.caption, color: colors.danger, marginTop: 3 }}>• {item.replace(/_/g, ' ')}</Text>) : <Text style={{ ...Typography.caption, color: colors.success }}>No snapshot blockers were returned. Complete the controlled QA release workflow.</Text>}
           </Section>
         </View>

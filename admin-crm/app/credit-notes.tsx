@@ -309,7 +309,7 @@ export default function CreditNotesPage() {
                   style={{
                     backgroundColor: colors.bg.secondary,
                     borderColor: colors.border,
-                    borderRadius: 8,
+                    borderRadius: Radius.sm,
                     height: 34,
                     paddingHorizontal: 10,
                   }}
@@ -347,7 +347,7 @@ export default function CreditNotesPage() {
             return (
               <View style={[styles.card, { borderLeftColor: isCredit ? colors.success : colors.danger, ...(String(note._id) === focusedNoteId ? { borderWidth: 2, borderColor: colors.primary } : {}) }]}>
                 <View style={styles.cardHeader}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                     <Text style={styles.cardTitle}>{note.noteNo}</Text>
                     <StatusPill label={isCredit ? 'CREDIT NOTE' : 'DEBIT NOTE'} tone={isCredit ? 'success' : 'danger'} />
                   </View>
@@ -651,7 +651,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                 <select
                   value={reason}
                   onChange={(e: any) => setReason(e.target.value)}
-                  style={{ ...Typography.bodySm, width: '100%', padding: '10px 12px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, outline: 'none' }}
+                  style={{ ...Typography.bodySm, width: '100%', padding: '10px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, outline: 'none' }}
                 >
                   <option value="01 - Sales Return / Goods Rejection">01 - Sales Return / Goods Rejection</option>
                   <option value="02 - Post Sale Discount / Rate Difference">02 - Post Sale Discount / Rate Difference</option>
@@ -674,7 +674,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
             <View style={{ marginBottom: Spacing.md }}>
               <Text style={styles.label}>Linked Original Invoice No. (Rule 53 Mandate)</Text>
               {loadingInvoices ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, height: 44 }}>
                   <ActivityIndicator size="small" color={colors.primary} />
                   <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Fetching customer invoices...</Text>
                 </View>
@@ -689,7 +689,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                       setTotalAmount((selected.baseAmount || selected.amount || 0).toString());
                     }
                   }}
-                  style={{ ...Typography.bodySm, width: '100%', padding: '10px 12px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, outline: 'none', height: 44 }}
+                  style={{ ...Typography.bodySm, width: '100%', padding: '10px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, outline: 'none', height: 44 }}
                 >
                   <option value="">-- Select Linked Invoice --</option>
                   {customerInvoices.map((inv) => (
@@ -711,11 +711,11 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 
             {/* Amount & Tax Breakdown */}
             <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
-              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary, marginBottom: 8 }}>
+              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary, marginBottom: Spacing.sm }}>
                  GST Tax & Value Adjustment (Rule 53)
               </Text>
               
-              <View style={{ flexDirection: 'row', gap: 10, marginBottom: 8 }}>
+              <View style={{ flexDirection: 'row', gap: 10, marginBottom: Spacing.sm }}>
                 <View style={{ flex: 1 }}>
                   <FormField label="Taxable Base Amount (₹)" required>
                     <TextInput
@@ -734,7 +734,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                     <select
                       value={gstRate}
                       onChange={(e: any) => setGstRate(e.target.value)}
-                      style={{ ...Typography.bodySm, width: '100%', padding: '10px 12px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.card, color: colors.text.primary, outline: 'none', height: 44 }}
+                      style={{ ...Typography.bodySm, width: '100%', padding: '10px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.card, color: colors.text.primary, outline: 'none', height: 44 }}
                     >
                       <option value="0">0% (Nil / Exempt)</option>
                       <option value="5">5% GST</option>
@@ -761,7 +761,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                 const tax = (base * rate) / 100;
                 const total = base + tax;
                 return (
-                  <View style={{ marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <View style={{ marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={{ ...Typography.caption, color: colors.text.muted }}>
                       Tax: ₹{tax.toFixed(2)} ({rate > 0 ? `CGST: ₹${(tax/2).toFixed(2)} | SGST: ₹${(tax/2).toFixed(2)}` : 'Nil'})
                     </Text>
@@ -781,31 +781,31 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%' },
   header: { marginBottom: Spacing.md, gap: 10 },
-  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, height: 44, gap: 8 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, height: 44, gap: Spacing.sm },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary },
-  filterRow: { flexDirection: 'row', gap: 8 },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
+  filterRow: { flexDirection: 'row', gap: Spacing.sm },
+  filterChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: Radius.lg, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   filterChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
-  summaryRow: { flexDirection: 'row', gap: 16, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
-  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, borderColor: colors.border },
+  summaryRow: { flexDirection: 'row', gap: Spacing.md, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
+  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow, fontWeight: '600' },
   statValue: { ...Typography.h2, fontWeight: '600', marginTop: 2 },
 
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: 4 },
-  metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: 4 },
-  cardAmount: { ...Typography.h2, fontWeight: '600', marginBottom: 4 },
+  cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.xs },
+  metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
+  cardAmount: { ...Typography.h2, fontWeight: '600', marginBottom: Spacing.xs },
   cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: 6 },
-  cardActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6, paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.sm },
   actionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
-  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  badge: { paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.md },
   badgeText: { ...Typography.eyebrow, fontWeight: '600' },
-  emptyContainer: { padding: 40, alignItems: 'center', justifyContent: 'center' },
+  emptyContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10, color: colors.text.muted },
 
   fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
@@ -815,10 +815,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   label: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
   
-  toggleBtn: { flex: 1, height: 40, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 },
+  toggleBtn: { flex: 1, height: 40, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.sm },
   toggleText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, textAlign: 'center' },
   
-  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: 4, maxHeight: 150, zIndex: 9999, ...Shadows.floating },
+  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 150, zIndex: 9999, ...Shadows.floating },
   dropdownItem: { padding: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },

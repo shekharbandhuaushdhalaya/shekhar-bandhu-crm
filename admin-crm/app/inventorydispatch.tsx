@@ -238,7 +238,7 @@ export default function InventoryDispatchScreen() {
     pending: colors.warning,
     dispatched: colors.primary,
     in_transit: colors.info,
-    out_for_delivery: colors.purple || '#8e44ad',
+    out_for_delivery: colors.purple,
     delivered: colors.success,
     returned: colors.danger,
   };
@@ -279,15 +279,15 @@ export default function InventoryDispatchScreen() {
               searchPlaceholder="Search dispatch, challan or transporter..."
               itemCount={dispatches.length}
               renderFilters={() => (
-                <View style={{ gap: 8 }}>
-                  <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                <View style={{ gap: Spacing.sm }}>
+                  <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }}>
                     {(['all', 'dispatched', 'in_transit', 'delivered', 'returned'] as const).map(s => (
                       <TouchableOpacity key={s} accessibilityRole="button" accessibilityLabel={`Filter dispatch status: ${s.replace('_', ' ')}`} accessibilityState={{ selected: dispStatusFilter === s }} style={[styles.filterChip, { minHeight: 44, justifyContent: 'center' }, dispStatusFilter === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispStatusFilter(s)}>
                         <Text style={[styles.filterChipText, dispStatusFilter === s && { color: '#fff' }]}>{s.replace('_',' ').toUpperCase()}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
-                  <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityLabel="Dispatch event date range">
+                  <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }} accessibilityLabel="Dispatch event date range">
                     {([
                       { id: 'thisMonth', label: 'This Month' },
                       { id: 'lastMonth', label: 'Last Month' },
@@ -298,7 +298,7 @@ export default function InventoryDispatchScreen() {
                       </TouchableOpacity>
                     ))}
                   </View>
-                  <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityLabel="Dispatch date basis">
+                  <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }} accessibilityLabel="Dispatch date basis">
                     {([
                       { id: 'dispatch', label: 'Shipment date' },
                       { id: 'delivery', label: 'Delivery date' },
@@ -326,7 +326,7 @@ export default function InventoryDispatchScreen() {
               <View key={disp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: dispatchStatusColors[disp.status] || colors.primary }, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primary + '08' } : null]}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
+                    <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
                       <Text style={styles.cardTitle}>{disp.dispatchNo}</Text>
                       <StatusPill  label={<>{disp.status.toUpperCase()}</>} textStyle={[styles.badgeText, { color: dispatchStatusColors[disp.status] }]} />
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>
@@ -365,7 +365,7 @@ export default function InventoryDispatchScreen() {
               </View>
             ))}
           </View>
-          {dispatchLoadingMore ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: 16 }}>Loading more dispatches…</Text> : null}
+          {dispatchLoadingMore ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.md }}>Loading more dispatches…</Text> : null}
 
         <View style={{ height: 40 }} />
       </ScrollView> : null}
@@ -385,7 +385,7 @@ export default function InventoryDispatchScreen() {
         {dispError ? <Text style={styles.modalError}>{dispError}</Text> : null}
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Posted Sale Challan *</Text>
-          <Text style={[styles.metaText, { marginBottom: 8 }]}>Dispatch can only be created from an authoritative posted Sale Challan.</Text>
+          <Text style={[styles.metaText, { marginBottom: Spacing.sm }]}>Dispatch can only be created from an authoritative posted Sale Challan.</Text>
           <TextInput
             style={styles.input}
             value={challanSearch}
@@ -394,7 +394,7 @@ export default function InventoryDispatchScreen() {
             placeholderTextColor={colors.text.muted}
           />
           {selectedChallan ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, marginBottom: 8, borderRadius: 8, backgroundColor: colors.primary + '12' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 10, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary + '12' }}>
               <Text style={{ ...Typography.bodySm, color: colors.text.primary, flex: 1 }}>
                 Selected: {selectedChallan.challanNo} — {selectedChallan.partyName}
               </Text>
@@ -403,7 +403,7 @@ export default function InventoryDispatchScreen() {
               </TouchableOpacity>
             </View>
           ) : null}
-          <View style={{ maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginBottom: 12 }}>
+          <View style={{ maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginBottom: 12 }}>
             <ScrollView
               keyboardShouldPersistTaps="handled"
               scrollEventThrottle={250}
@@ -431,9 +431,9 @@ export default function InventoryDispatchScreen() {
               ) : null}
             </ScrollView>
           </View>
-          {challanLoading ? <Text style={{ ...Typography.caption, color: colors.text.secondary, paddingBottom: 8 }}>Loading Challans…</Text> : null}
+          {challanLoading ? <Text style={{ ...Typography.caption, color: colors.text.secondary, paddingBottom: Spacing.sm }}>Loading Challans…</Text> : null}
           {challanHasMore ? (
-            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12, borderRadius: 8, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
+            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: 12, marginBottom: 12, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
               <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Load more Challans</Text>
             </TouchableOpacity>
           ) : null}
@@ -500,7 +500,7 @@ export default function InventoryDispatchScreen() {
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Status *</Text>
           {Platform.OS === 'web' ? (
-            <select value={statusVal} onChange={(e: any) => setStatusVal(e.target.value)} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, width: '100%' }}>
+            <select value={statusVal} onChange={(e: any) => setStatusVal(e.target.value)} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, width: '100%' }}>
               {(['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'] as const).map(s => (
                 <option key={s} value={s}>{s.replace('_',' ').toUpperCase()}</option>
               ))}
@@ -520,8 +520,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  tabBarContent: { paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: 8, flexDirection: 'row' },
-  tabPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
+  tabBarContent: { paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: Spacing.sm, flexDirection: 'row' },
+  tabPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabPillTextActive: { color: '#fff', fontWeight: '600' },
@@ -530,29 +530,29 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: 12, borderWidth: 0, alignItems: 'center' },
   statValue: { ...Typography.h1, fontWeight: '600' },
-  statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 4, textAlign: 'center' },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.md },
+  statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.md },
   addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
-  filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
+  filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   cardSubTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-  dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 8 },
-  detailsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8, padding: 10, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm },
+  dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.sm },
+  detailsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: Spacing.sm, padding: 10, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm },
   detailsItem: { ...Typography.bodySm, color: colors.text.secondary, width: '45%' },
-  iconBtn: { width: 30, height: 30, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  emptyBox: { alignItems: 'center', padding: 40, gap: 8 },
+  iconBtn: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
+  emptyBox: { alignItems: 'center', padding: Spacing.xl, gap: Spacing.sm },
   emptyText: { ...Typography.bodySm, color: colors.text.muted },
-  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 8 },
-  tableHeader: { flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 4, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: 4 },
+  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm },
+  tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   th: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
-  tableRow: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', borderRadius: Radius.sm },
+  tableRow: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
   td: { ...Typography.bodySm, color: colors.text.secondary },
-  modalForm: { padding: 16, maxHeight: 420 },
+  modalForm: { padding: Spacing.md, maxHeight: 420 },
   modalError: { ...Typography.bodySm, margin: 12, padding: 10, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
   inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 12 },
-  badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, borderWidth: 1 },
+  badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: Radius.md, borderWidth: 1 },
   badgeText: { ...Typography.eyebrow, fontWeight: '600' },
 });

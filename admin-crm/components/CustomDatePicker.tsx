@@ -4,7 +4,7 @@ import React, { useState, useRef } from 'react';
 import { View, Pressable, Modal, Platform, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
-import { Radius, Typography , Shadows} from '../constants/theme';
+import { Radius, Typography, Shadows, Spacing } from '../constants/theme';
 
 interface CustomDatePickerProps {
   value: string; // ISO date string "YYYY-MM-DD"
@@ -135,7 +135,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   return (
     <View style={{ width: compact ? undefined : '100%' }}>
       {label ? (
-        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 4 }}>
+        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.xs }}>
           {label}
         </Text>
       ) : null}
@@ -196,13 +196,13 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
           >
             {/* Calendar Header */}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <TouchableOpacity onPress={() => handleMonthChange(-1)} style={{ padding: 6, borderRadius: 8, backgroundColor: colors.bg.secondary }}>
+              <TouchableOpacity onPress={() => handleMonthChange(-1)} style={{ padding: 6, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary }}>
                 <Ionicons name="chevron-back" size={16} color={colors.text.primary} />
               </TouchableOpacity>
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                 {monthNames[viewMonth]} {viewYear}
               </Text>
-              <TouchableOpacity onPress={() => handleMonthChange(1)} style={{ padding: 6, borderRadius: 8, backgroundColor: colors.bg.secondary }}>
+              <TouchableOpacity onPress={() => handleMonthChange(1)} style={{ padding: 6, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary }}>
                 <Ionicons name="chevron-forward" size={16} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
@@ -235,7 +235,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                       height: 32,
                       justifyContent: 'center',
                       alignItems: 'center',
-                      borderRadius: 8
+                      borderRadius: Radius.sm
                     }, isSelected && { backgroundColor: colors.primary }, isToday && !isSelected && { borderWidth: 1, borderColor: colors.primary }]}
                     onPress={() => handleSelectDay(dayNum)}
                   >
@@ -248,7 +248,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
             </View>
 
             {/* Footer */}
-            <View style={{ borderTopWidth: 1, borderTopColor: colors.border, marginTop: 10, paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ borderTopWidth: 1, borderTopColor: colors.border, marginTop: 10, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <TouchableOpacity onPress={() => { onChange(new Date().toISOString().split('T')[0]); setOpen(false); }}>
                 <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Today</Text>
               </TouchableOpacity>

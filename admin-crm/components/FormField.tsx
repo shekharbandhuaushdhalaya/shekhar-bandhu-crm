@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   },
   description: {
     ...Typography.caption,
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   inputWrapper: {
     // The inner input component will handle its own border/focus states.

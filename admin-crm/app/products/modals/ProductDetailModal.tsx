@@ -3,7 +3,7 @@ import { AppText as Text } from './../../../components/AppText';
 import React from 'react';
 import { View, ScrollView, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography } from '../../../constants/theme';
+import { Spacing, Typography, Radius } from '../../../constants/theme';
 import { api, Product, getImageUrl } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
@@ -72,7 +72,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexDirection: 'row', gap: 10, alignSelf: 'center', paddingVertical: 5 }}>
               {product.image ? (
                 product.image.split(',').map((img, idx) => (
-                  <View key={idx} style={{ width: 120, height: 120, borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.bg.secondary }}>
+                  <View key={idx} style={{ width: 120, height: 120, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.bg.secondary }}>
                     <Image source={{ uri: getImageUrl(img.trim()) }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                   </View>
                 ))
@@ -152,7 +152,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             {product.shape ? (
               <View style={styles.infoItem}>
                 <View style={[styles.infoIcon, { backgroundColor: colors.purple ? colors.purple + '15' : '#8a2be215' }]}>
-                  <Ionicons name="shapes" size={16} color={colors.purple || '#8a2be2'} />
+                  <Ionicons name="shapes" size={16} color={colors.purple} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.infoLabel}>Shape</Text>
@@ -233,16 +233,16 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           </View>
 
           <View style={{ marginTop: 20 }}>
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 }}>Available Sizes & Pricing:</Text>
-            <View style={{ borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
-              <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, padding: 8 }}>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Available Sizes & Pricing:</Text>
+            <View style={{ borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+              <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, padding: Spacing.sm }}>
                 <Text style={{ ...Typography.caption, flex: 1.5, fontWeight: '600', color: colors.text.muted }}>Size</Text>
                 <Text style={{ ...Typography.caption, flex: 1.2, fontWeight: '600', color: colors.text.muted }}>B2B Price</Text>
                 <Text style={{ ...Typography.caption, flex: 1.2, fontWeight: '600', color: colors.text.muted }}>MRP</Text>
                 <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.muted }}>Stock</Text>
               </View>
               {allVariants.map((v, idx) => (
-                <View key={idx} style={{ flexDirection: 'row', padding: 8, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'center' }}>
+                <View key={idx} style={{ flexDirection: 'row', padding: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'center' }}>
                   <Text style={{ ...Typography.bodySm, flex: 1.5, color: colors.text.primary, fontWeight: '600' }}>{v.size || 'N/A'}</Text>
                   <Text style={{ ...Typography.bodySm, flex: 1.2, color: colors.text.primary }}>₹{v.price}</Text>
                   <Text style={{ ...Typography.bodySm, flex: 1.2, color: colors.text.primary }}>{v.mrp ? `₹${v.mrp}` : '—'}</Text>
@@ -254,7 +254,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             </View>
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: 16, flexWrap: 'wrap' }}>
+          <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: Spacing.md, flexWrap: 'wrap' }}>
             {!product.parentId && perm.can('product:editPricing') && (
               <TouchableOpacity style={[styles.editBtn, { backgroundColor: colors.info }]} onPress={() => onAddSizeVariant(product._id)}>
                 <Ionicons name="git-branch-outline" size={16} color="#fff" />

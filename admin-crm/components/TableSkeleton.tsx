@@ -70,13 +70,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
   },
   cell: {
     flex: 1,
-    paddingHorizontal: 8,
+    paddingHorizontal: Spacing.sm,
     justifyContent: 'center',
   }
 });

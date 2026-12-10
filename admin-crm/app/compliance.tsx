@@ -2,7 +2,7 @@ import { StatusPill, WorkspaceLoading } from './../components/WorkspacePrimitive
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { Typography, Spacing, Shadows, Radius, LightColors } from './../constants/theme';
+import { Typography, Spacing, Shadows, Radius, LightColors } from '../constants/theme';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ScrollView, View, StyleSheet, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -262,7 +262,7 @@ export default function ComplianceScreen() {
               </View>
             </View>
 
-            <ScrollView style={{ flex: 1, padding: 16 }}>
+            <ScrollView style={{ flex: 1, padding: Spacing.md }}>
               {items.length === 0 ? (
                 <View style={styles.emptyCard}>
                   <Ionicons name="documents-outline" size={36} color={colors.text.secondary} />
@@ -282,7 +282,7 @@ export default function ComplianceScreen() {
                     {activeCategory === 'equipment' && (
                       <View>
                         <View style={styles.detailHeader}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                             <Text style={styles.codePill}>{item.code || `EQ-${idx + 1}`}</Text>
                             <Text style={[styles.itemTitle, { color: colors.text.primary }]}>{item.name}</Text>
                           </View>
@@ -298,7 +298,7 @@ export default function ComplianceScreen() {
                         </Text>
 
                         {item.calibrationDueDate && (
-                          <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
+                          <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
                              Next Calibration Due: <Text style={{ fontWeight: '600', color: colors.primary }}>{new Date(item.calibrationDueDate).toLocaleDateString()}</Text>
                           </Text>
                         )}
@@ -330,17 +330,17 @@ export default function ComplianceScreen() {
                           <Text style={[styles.itemTitle, { color: colors.text.primary }]}>{item.deviationNo || `Deviation #${idx + 1}`}</Text>
                           <StatusPill label={<>{String(item.status || 'open').replace('_', ' ').toUpperCase()}</>} color={item.status === 'closed' ? colors.success : item.status === 'resolved' ? colors.primary : colors.warning} />
                         </View>
-                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
+                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
                           Batch: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.batchNo || 'Not linked'}</Text>
                           {item.stageName ? ` · Stage: ${item.stageName}` : ''}
                         </Text>
-                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>{item.description || 'No deviation description recorded'}</Text>
-                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
+                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>{item.description || 'No deviation description recorded'}</Text>
+                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
                           Reported by: {item.reportedBy || 'Not recorded'}{item.signedOffByName ? ` · Resolved by: ${item.signedOffByName}` : ''}
                         </Text>
-                        {item.rootCause ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>Root cause: {item.rootCause}</Text> : null}
-                        {item.correctiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>Corrective: {item.correctiveAction}</Text> : null}
-                        {item.preventiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>Preventive: {item.preventiveAction}</Text> : null}
+                        {item.rootCause ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Root cause: {item.rootCause}</Text> : null}
+                        {item.correctiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Corrective: {item.correctiveAction}</Text> : null}
+                        {item.preventiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Preventive: {item.preventiveAction}</Text> : null}
                         {item.status !== 'closed' && (
                           <TouchableOpacity
                             style={[styles.miniActionBtn, { backgroundColor: colors.primary, alignSelf: 'flex-start', marginTop: 10 }]}
@@ -353,7 +353,7 @@ export default function ComplianceScreen() {
                           </TouchableOpacity>
                         )}
                         {item.status === 'closed' && (
-                          <Text style={{ ...Typography.caption, color: colors.success, marginTop: 8 }}>
+                          <Text style={{ ...Typography.caption, color: colors.success, marginTop: Spacing.sm }}>
                             Closed by independent verifier: {item.closureVerifiedByName || 'Identity not available'}
                           </Text>
                         )}
@@ -363,7 +363,7 @@ export default function ComplianceScreen() {
                         <Text style={[styles.itemTitle, { color: colors.text.primary }]}>
                           {item.name || item.title || item.code || item.productName || `Record #${idx + 1}`}
                         </Text>
-                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
+                        <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
                           {item.notes || item.reason || item.description || item.status || 'Connected GMP Quality Record'}
                         </Text>
                       </View>
@@ -430,7 +430,7 @@ export default function ComplianceScreen() {
                   </Text>
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                 <StatusPill  label={<>Connected</>} textStyle={[styles.badgeText, { color: colors.success }]} />
                 <Ionicons name="chevron-forward" size={18} color={colors.text.secondary} />
               </View>
@@ -464,7 +464,7 @@ export default function ComplianceScreen() {
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={{ padding: 16 }}>
+            <ScrollView style={{ padding: Spacing.md }}>
               <View style={styles.field}>
                 <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Machine Code / Tag ID *</Text>
                 <TextInput
@@ -489,7 +489,7 @@ export default function ComplianceScreen() {
 
               <View style={styles.field}>
                 <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Category</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm, paddingVertical: Spacing.xs }}>
                   {['tableting', 'mixer', 'drier', 'pulverizer', 'filling', 'packaging', 'qc_instrument'].map(cat => (
                     <TouchableOpacity
                       key={cat}
@@ -550,7 +550,7 @@ export default function ComplianceScreen() {
               </TouchableOpacity>
             </View>
 
-            <View style={{ padding: 16 }}>
+            <View style={{ padding: Spacing.md }}>
               <View style={styles.field}>
                 <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Certificate Number</Text>
                 <TextInput
@@ -615,7 +615,7 @@ export default function ComplianceScreen() {
                 <Ionicons name="close" size={22} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
-            <ScrollView style={{ padding: 16 }}>
+            <ScrollView style={{ padding: Spacing.md }}>
               {deviationAction?.mode === 'resolve' ? (
                 <>
                   <View style={styles.field}>
@@ -665,42 +665,42 @@ export default function ComplianceScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { padding: Spacing.md, gap: Spacing.md },
-  headerBanner: { padding: 16, borderRadius: 10, borderWidth: 1, flexDirection: 'row', gap: 12, alignItems: 'center' },
+  headerBanner: { padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, flexDirection: 'row', gap: 12, alignItems: 'center' },
   bannerTitle: { ...Typography.h3, fontWeight: '600' },
   bannerSub: { ...Typography.bodySm, marginTop: 2 },
-  loadingBox: { padding: 40, alignItems: 'center', justifyContent: 'center' },
+  loadingBox: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   card: { padding: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, backgroundColor: colors.bg.card },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconBadge: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   title: { ...Typography.h3, fontWeight: '600' },
   count: { ...Typography.bodySm, marginTop: 2 },
-  badgePill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
+  badgePill: { paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
   badgeText: { ...Typography.caption, fontWeight: '600' },
   note: { ...Typography.bodySm, marginTop: 12 },
   actionBtn: { minHeight: 44, padding: 14, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 16 },
-  modalContent: { width: '100%', maxWidth: 700, maxHeight: '85%', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column' },
-  modalCard: { width: '100%', maxWidth: 500, borderRadius: 14, padding: 16 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: Spacing.md },
+  modalContent: { width: '100%', maxWidth: 700, maxHeight: '85%', borderRadius: Radius.lg, padding: Spacing.md, display: 'flex', flexDirection: 'column' },
+  modalCard: { width: '100%', maxWidth: 500, borderRadius: Radius.lg, padding: Spacing.md },
   modalHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   modalTitle: { ...Typography.h3, fontWeight: '600' },
   modalSub: { ...Typography.bodySm, marginTop: 2 },
-  emptyCard: { padding: 40, alignItems: 'center', justifyContent: 'center' },
+  emptyCard: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10 },
   detailItemCard: { padding: 14, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginBottom: 10, backgroundColor: colors.bg.card },
   detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, fontWeight: '600' },
+  codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.xs, fontWeight: '600' },
   itemTitle: { ...Typography.h3, fontWeight: '600' },
   itemDetailText: { ...Typography.bodySm },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 },
-  miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  statusBadge: { paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.xs },
+  miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   smallAddBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
-  closeBtn: { minHeight: 44, padding: 14, backgroundColor: colors.bg.secondary, borderRadius: 10, alignItems: 'center', marginTop: 10 },
+  closeBtn: { minHeight: 44, padding: 14, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, alignItems: 'center', marginTop: 10 },
   field: { marginBottom: 12 },
-  fieldLabel: { ...Typography.bodySm, fontWeight: '600', marginBottom: 4 },
-  input: { ...Typography.body, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.06)' },
+  fieldLabel: { ...Typography.bodySm, fontWeight: '600', marginBottom: Spacing.xs },
+  input: { ...Typography.body, borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: 12, paddingVertical: Spacing.sm },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.lg, backgroundColor: 'rgba(0,0,0,0.06)' },
   chipText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   modalFooterRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.06)' },
-  modalCancelBtn: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8 },
-  modalSubmitBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8 },
+  modalCancelBtn: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.sm },
+  modalSubmitBtn: { paddingHorizontal: Spacing.md, paddingVertical: 10, borderRadius: Radius.sm },
 });

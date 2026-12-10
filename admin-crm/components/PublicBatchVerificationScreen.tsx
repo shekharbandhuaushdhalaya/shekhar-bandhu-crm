@@ -41,7 +41,7 @@ export default function PublicBatchVerificationScreen({ token: suppliedToken }: 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, padding: Spacing.md, backgroundColor: colors.bg.primary }}>
       <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
-        <View style={{ gap: 4 }}>
+        <View style={{ gap: Spacing.xs }}>
           <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, letterSpacing: 1 }}>SHEKHAR BANDHU AYUSHADHALAYA</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary }}>Medicine & Batch Verification</Text>
           <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Public manufacturer verification record</Text>
@@ -61,10 +61,10 @@ export default function PublicBatchVerificationScreen({ token: suppliedToken }: 
               <Text style={{ ...Typography.caption, color: colors.text.secondary }}>SKU: {record.medicine?.sku || '—'} · {record.medicine?.category || 'Category not recorded'}</Text>
               {record.medicine?.description ? <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{record.medicine.description}</Text> : null}
             </View>
-            {record.medicine?.indications ? <View style={{ gap: 4 }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Indications</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.indications}</Text></View> : null}
-            {record.medicine?.benefits ? <View style={{ gap: 4 }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Product benefits</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.benefits}</Text></View> : null}
-            {record.medicine?.suggestedDosage ? <View style={{ gap: 4 }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Suggested dosage (as recorded by manufacturer)</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.suggestedDosage}</Text></View> : null}
-            <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, gap: 8 }}>
+            {record.medicine?.indications ? <View style={{ gap: Spacing.xs }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Indications</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.indications}</Text></View> : null}
+            {record.medicine?.benefits ? <View style={{ gap: Spacing.xs }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Product benefits</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.benefits}</Text></View> : null}
+            {record.medicine?.suggestedDosage ? <View style={{ gap: Spacing.xs }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Suggested dosage (as recorded by manufacturer)</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.suggestedDosage}</Text></View> : null}
+            <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, gap: Spacing.sm }}>
               <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Batch details</Text>
               <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Batch number: {record.batch.batchNo}</Text>
               <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Manufacturing date: {date(record.batch.manufacturingDate)}</Text>
@@ -72,14 +72,14 @@ export default function PublicBatchVerificationScreen({ token: suppliedToken }: 
               {record.medicine?.packSize ? <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Pack size: {record.medicine.packSize}</Text> : null}
               {record.medicine?.mrp !== null && record.medicine?.mrp !== undefined ? <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>MRP: ₹{record.medicine.mrp}</Text> : null}
             </View>
-            {record.medicine?.ingredients ? <View style={{ gap: 4 }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Ingredients</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.ingredients}</Text></View> : null}
-            <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, gap: 8 }}>
+            {record.medicine?.ingredients ? <View style={{ gap: Spacing.xs }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Ingredients</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.ingredients}</Text></View> : null}
+            <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, gap: Spacing.sm }}>
               <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Manufacturer</Text>
               <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{record.manufacturer?.name || 'Not recorded'}</Text>
               <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.manufacturer?.address || 'Address not recorded'}</Text>
               <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Manufacturing licence: {record.manufacturer?.manufacturingLicenseNo || 'Not recorded'}</Text>
             </View>
-            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>This page verifies the batch record held by the manufacturer. It does not authenticate an individual pack or replace statutory labelling.</Text>
+            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>This page verifies the batch record held by the manufacturer. It does not authenticate an individual pack or replace statutory labelling.</Text>
           </>
         ) : null}
       </View>

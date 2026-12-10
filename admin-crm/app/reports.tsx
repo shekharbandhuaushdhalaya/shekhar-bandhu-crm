@@ -578,9 +578,9 @@ export default function ReportsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
         {dataError ? (
-          <View style={{ padding: 12, borderRadius: 8, backgroundColor: colors.danger + '12', marginBottom: 12 }}>
+          <View style={{ padding: 12, borderRadius: Radius.sm, backgroundColor: colors.danger + '12', marginBottom: 12 }}>
             <Text style={{ color: colors.danger }}>{dataError}</Text>
-            <TouchableOpacity onPress={onRefresh} style={{ marginTop: 8 }}>
+            <TouchableOpacity onPress={onRefresh} style={{ marginTop: Spacing.sm }}>
               <Text style={{ color: colors.primary, fontWeight: '600' }}>Retry loading report data</Text>
             </TouchableOpacity>
           </View>
@@ -789,7 +789,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Embedded Official GSTR-1 & GSTR-3B Return Generator */}
-            <View style={[styles.sectionCard, { marginTop: 16 }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="document-attach" size={20} color={colors.primary} />
@@ -828,9 +828,9 @@ export default function ReportsScreen() {
                 {[
                   { label: 'NOT YET DUE', value: agingData.notDue, color: colors.success },
                   { label: '1–30 DAYS', value: agingData.days0_30, color: colors.warning },
-                  { label: '31–60 DAYS', value: agingData.days31_60, color: '#f97316' },
+                  { label: '31–60 DAYS', value: agingData.days31_60, color: colors.warning },
                   { label: '61–90 DAYS', value: agingData.days61_90, color: colors.danger },
-                  { label: '> 90 DAYS', value: agingData.days90Plus, color: '#7f1d1d' },
+                  { label: '> 90 DAYS', value: agingData.days90Plus, color: colors.danger },
                 ].map(item => (
                   <View key={item.label} style={[styles.agingCard, { borderTopColor: item.color, borderTopWidth: 3 }]}>
                     <Text style={[styles.agingCardLabel, { color: item.color }]}>{item.label}</Text>
@@ -852,7 +852,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Overdue Invoice Detail */}
-            <View style={[styles.sectionCard, { marginTop: 16 }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
               <Text style={styles.sectionCardTitle}>Overdue Invoice Breakdown</Text>
               <View style={styles.divider} />
               {saleInvs.filter(inv => {
@@ -894,7 +894,7 @@ export default function ReportsScreen() {
               }).length === 0 && (
                   <View style={{ alignItems: 'center', padding: 24 }}>
                     <Ionicons name="checkmark-circle-outline" size={32} color={colors.success} />
-                    <Text style={{ color: colors.text.muted, marginTop: 8 }}>No overdue invoices. Great work!</Text>
+                    <Text style={{ color: colors.text.muted, marginTop: Spacing.sm }}>No overdue invoices. Great work!</Text>
                   </View>
                 )}
             </View>
@@ -955,7 +955,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Yield Performance */}
-            <View style={[styles.sectionCard, { marginTop: 16 }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="bar-chart" size={20} color={colors.success} />
@@ -975,7 +975,7 @@ export default function ReportsScreen() {
                     return (
                       <View key={idx}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
-                          <View style={{ flex: 1, marginRight: 8 }}>
+                          <View style={{ flex: 1, marginRight: Spacing.sm }}>
                             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                               Batch {item.batchNo} · {item.productName}
                             </Text>
@@ -985,8 +985,8 @@ export default function ReportsScreen() {
                           </View>
                           <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: barColor }} />
                         </View>
-                        <View style={{ height: 8, backgroundColor: colors.border, borderRadius: 4, overflow: 'hidden' }}>
-                          <View style={{ height: '100%', width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor, borderRadius: 4 }} />
+                        <View style={{ height: 8, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' }}>
+                          <View style={{ height: '100%', width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor, borderRadius: Radius.xs }} />
                         </View>
                       </View>
                     );
@@ -995,13 +995,13 @@ export default function ReportsScreen() {
               ) : (
                 <View style={{ alignItems: 'center', padding: 32 }}>
                   <Ionicons name="bar-chart-outline" size={36} color={colors.text.secondary} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 8 }}>No completed yield batches to analyze yet.</Text>
+                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No completed yield batches to analyze yet.</Text>
                 </View>
               )}
             </View>
 
             {/* Production Timeline Summary */}
-            <View style={[styles.sectionCard, { marginTop: 16 }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="calendar" size={20} color={colors.info || colors.primary} />
@@ -1028,7 +1028,7 @@ export default function ReportsScreen() {
                     return (
                       <View key={run.id || idx} style={[styles.timelineRow, { borderLeftColor: statusColor }]}>
                         <View style={{ flex: 1 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                               {run.batchNo}
                             </Text>
@@ -1048,7 +1048,7 @@ export default function ReportsScreen() {
               ) : (
                 <View style={{ alignItems: 'center', padding: 32 }}>
                   <Ionicons name="calendar-outline" size={36} color={colors.text.secondary} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 8 }}>No production timeline data found.</Text>
+                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No production timeline data found.</Text>
                 </View>
               )}
             </View>
@@ -1086,7 +1086,7 @@ export default function ReportsScreen() {
                       <Text style={styles.sectionCardSubtitle}>Live inventory, batch register & expiry alerts</Text>
                     </View>
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' }}>
                     <TouchableOpacity style={styles.generateBtn} onPress={handlePrintRawMaterialReport} activeOpacity={0.8}>
                       <Ionicons name="print" size={15} color="#fff" />
                       <Text style={styles.generateBtnText}>Print PDF</Text>
@@ -1129,7 +1129,7 @@ export default function ReportsScreen() {
 
               {/* Expiry Alerts */}
               {expiryAlerts.length > 0 && (
-                <View style={[styles.sectionCard, { marginTop: 16, borderColor: colors.danger, borderWidth: 1.5 }]}>
+                <View style={[styles.sectionCard, { marginTop: Spacing.md, borderColor: colors.danger, borderWidth: 1.5 }]}>
                   <View style={styles.sectionCardHeader}>
                     <View style={styles.iconBadge}>
                       <Ionicons name="warning" size={20} color={colors.danger} />
@@ -1182,7 +1182,7 @@ export default function ReportsScreen() {
               )}
 
               {/* View toggle + Search */}
-              <View style={[styles.sectionCard, { marginTop: 16 }]}>
+              <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
                   {/* Toggle */}
                   <View style={styles.toggleGroup}>
@@ -1233,7 +1233,7 @@ export default function ReportsScreen() {
                     {filteredMaterials.length === 0 ? (
                       <View style={{ alignItems: 'center', padding: 24 }}>
                         <Ionicons name="leaf-outline" size={32} color={colors.text.secondary} />
-                        <Text style={{ color: colors.text.muted, marginTop: 8 }}>No raw materials found.</Text>
+                        <Text style={{ color: colors.text.muted, marginTop: Spacing.sm }}>No raw materials found.</Text>
                       </View>
                     ) : (
                       filteredMaterials.map((rm, i) => {
@@ -1320,7 +1320,7 @@ export default function ReportsScreen() {
                       {activeBatches.length === 0 ? (
                         <View style={{ alignItems: 'center', padding: 24 }}>
                           <Ionicons name="layers-outline" size={32} color={colors.text.secondary} />
-                          <Text style={{ color: colors.text.muted, marginTop: 8 }}>No active stock batches.</Text>
+                          <Text style={{ color: colors.text.muted, marginTop: Spacing.sm }}>No active stock batches.</Text>
                         </View>
                       ) : (
                         activeBatches.map((entry, i) => {
@@ -1425,7 +1425,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBarContent: {
     paddingHorizontal: Spacing.lg,
     paddingVertical: 10,
-    gap: 8,
+    gap: Spacing.sm,
     flexDirection: 'row',
   },
   tabPill: {
@@ -1433,8 +1433,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.xl,
     backgroundColor: colors.bg.primary,
     borderWidth: 1,
     borderColor: colors.border,
@@ -1482,7 +1482,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: colors.border,
-    marginBottom: 16,
+    marginBottom: Spacing.md,
   },
 
   // Accounting controls
@@ -1516,7 +1516,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     zIndex: 9999,
   },
   dropdownItem: {
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.md,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -1528,7 +1528,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   generateBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.sm,
     backgroundColor: colors.primary,
     paddingHorizontal: 18,
     height: 40,
@@ -1554,12 +1554,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // GST
   gstGrid: {
-    gap: 16,
+    gap: Spacing.md,
   },
   gstGridItem: {
     flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 4,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
     gap: 6,
   },
   gstLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
@@ -1589,7 +1589,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     flex: 1,
     justifyContent: 'flex-end',
-    gap: 8,
+    gap: Spacing.sm,
     flexWrap: 'wrap',
   },
   gstMonthChip: {
@@ -1604,7 +1604,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
-    marginBottom: 16,
+    marginBottom: Spacing.md,
   },
   agingCard: {
     flexGrow: 1,
@@ -1615,12 +1615,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  agingCardLabel: { ...Typography.eyebrow, fontWeight: '600', marginBottom: 8 },
+  agingCardLabel: { ...Typography.eyebrow, fontWeight: '600', marginBottom: Spacing.sm },
   agingCardValue: { ...Typography.h2, fontWeight: '600' },
   overdueAlert: {
     flexDirection: 'row',
     gap: 12,
-    padding: 16,
+    padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
     alignItems: 'center',
@@ -1642,16 +1642,16 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Manufacturing
   mfgValGrid: {
     gap: 12,
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   mfgValCard: {
     flex: 1,
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.md,
-    padding: 16,
+    padding: Spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    gap: 8,
+    gap: Spacing.sm,
   },
   mfgValIcon: {
     width: 28,
@@ -1659,7 +1659,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   mfgValLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   mfgValValue: { ...Typography.h1, fontWeight: '600' },
@@ -1667,7 +1667,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   efficiencyBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 20,
+    borderRadius: Radius.xl,
     borderWidth: 1,
   },
   timelineRow: {
@@ -1681,9 +1681,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingRight: 14,
   },
   statusPill: {
-    paddingHorizontal: 8,
+    paddingHorizontal: Spacing.sm,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: Radius.md,
     borderWidth: 1,
   },
 
@@ -1697,7 +1697,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   expiryDot: {
     width: 10,
     height: 10,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
   },
   expiryMaterialName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   expiryBatchInfo: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
@@ -1712,7 +1712,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
@@ -1730,11 +1730,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rmSearchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.sm,
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.md,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
     minWidth: 180,
@@ -1742,25 +1742,25 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rmTableHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 4,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.sm,
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   rmTh: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
   rmSummaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
-    paddingHorizontal: 4,
+    paddingHorizontal: Spacing.xs,
     borderRadius: Radius.sm,
   },
   rmBatchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
-    paddingHorizontal: 4,
+    paddingHorizontal: Spacing.xs,
     borderRadius: Radius.sm,
   },
   rmMaterialName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -1769,6 +1769,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   batchPill: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
   },
 });

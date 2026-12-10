@@ -79,11 +79,11 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Go to dashboard"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}
           >
             <Image 
               source={require('../assets/logo.png')} 
-              style={{ width: 36, height: 36, borderRadius: 4 }}
+              style={{ width: 36, height: 36, borderRadius: Radius.xs }}
               resizeMode="contain"
             />
           </TouchableOpacity>
@@ -428,7 +428,7 @@ function MainLayout() {
             accessibilityLabel="Go to dashboard"
             style={styles.sidebarBrand}
           >
-            <Image source={require('../assets/logo.png')} style={{ width: 36, height: 36, borderRadius: 4 }} resizeMode="contain" />
+            <Image source={require('../assets/logo.png')} style={{ width: 36, height: 36, borderRadius: Radius.xs }} resizeMode="contain" />
             <View style={{ flexDirection: 'column', justifyContent: 'center' }}>
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>SHEKHAR BANDHU</Text>
               <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, marginTop: 1 }}>AUSHADHALAYA</Text>
@@ -612,7 +612,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flex: 1,
   },
   offlineBannerDismiss: {
-    padding: 4,
+    padding: Spacing.xs,
   },
   mainContainer: {
     flex: 1,
@@ -634,7 +634,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.md,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -672,7 +672,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   logoIconBg: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -702,7 +702,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerAvatar: {
     width: 34,
     height: 34,
-    borderRadius: 20,
+    borderRadius: Radius.xl,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -732,14 +732,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radius.md,
   },
   dot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: Radius.xs,
   },
   badgeText: { ...Typography.caption, fontWeight: '600', marginLeft: 6 },
   logoutBtn: {
@@ -782,7 +782,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   submenuContainer: {
     paddingLeft: 12,
     marginTop: 2,
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
     borderLeftWidth: 1.5,
     borderLeftColor: colors.border,
     marginLeft: 18,

@@ -323,7 +323,7 @@ export default function CampaignsScreen() {
   return (
     <View style={styles.screen}>
 
-      {loadError && campaigns.length === 0 ? <WorkspaceError message={loadError} onRetry={fetchCampaigns} /> : loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry loading campaigns" onPress={fetchCampaigns}><Text style={{ color: colors.primary, fontWeight: '600', marginTop: 4 }}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError && campaigns.length === 0 ? <WorkspaceError message={loadError} onRetry={fetchCampaigns} /> : loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry loading campaigns" onPress={fetchCampaigns}><Text style={{ color: colors.primary, fontWeight: '600', marginTop: Spacing.xs }}>Retry</Text></TouchableOpacity></View> : null}
       {/* Stats Bar */}
       <View style={styles.statsRow}>
         {[
@@ -404,7 +404,7 @@ export default function CampaignsScreen() {
                       }}
                       style={({ pressed }) => ({
                         paddingHorizontal: 12,
-                        paddingVertical: 8,
+                        paddingVertical: Spacing.sm,
                         backgroundColor: statusFilter === item.val
                           ? colors.primaryLight
                           : (pressed ? colors.bg.secondary : colors.bg.card),
@@ -651,15 +651,15 @@ export default function CampaignsScreen() {
                       <Switch
                         value={publishSocialNow}
                         onValueChange={setPublishSocialNow}
-                        trackColor={{ false: '#767577', true: colors.primary + '80' }}
-                        thumbColor={publishSocialNow ? colors.primary : '#f4f3f4'}
+                        trackColor={{ false: colors.border, true: colors.primary + '80' }}
+                        thumbColor={publishSocialNow ? colors.primary : colors.bg.cardHover}
                       />
                     </View>
                     
                     {publishSocialNow && (
                       <>
                         <Text style={styles.inputLabel}>Social Platforms</Text>
-                        <View style={[styles.platformSelectorRow, { marginBottom: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }]}>
+                        <View style={[styles.platformSelectorRow, { marginBottom: 12, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
                           {[
                             { id: 'facebook', name: 'Facebook', icon: 'logo-facebook' as const, color: '#1877f2', connected: true },
                             { id: 'instagram', name: 'Instagram', icon: 'logo-instagram' as const, color: '#e1306c', connected: true },
@@ -762,7 +762,7 @@ export default function CampaignsScreen() {
                     </Text>
                     {campaignSocialImage ? (
                       imageLoadError ? (
-                        <View style={{ padding: 12, backgroundColor: '#f0f2f5', borderRadius: 4, alignItems: 'center', justifyContent: 'center', marginBottom: 8, gap: 4 }}>
+                        <View style={{ padding: 12, backgroundColor: '#f0f2f5', borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
                           <Ionicons name="warning-outline" size={20} color={colors.warning} />
                           <Text style={{ ...Typography.caption, color: colors.text.secondary, textAlign: 'center' }}>Not a direct image URL</Text>
                         </View>
@@ -771,8 +771,8 @@ export default function CampaignsScreen() {
                       )
                     ) : null}
                     <View style={styles.mockStatsRow}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        <View style={{ backgroundColor: '#1877f2', borderRadius: 8, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                        <View style={{ backgroundColor: '#1877f2', borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
                           <Ionicons name="thumbs-up" size={10} color="#fff" />
                         </View>
                         <Text style={styles.mockStatsText}>1</Text>
@@ -810,7 +810,7 @@ export default function CampaignsScreen() {
                       imageLoadError ? (
                         <View style={[styles.mockImagePlaceholderIg, { gap: 6 }]}>
                           <Ionicons name="warning-outline" size={24} color={colors.warning} />
-                          <Text style={{ ...Typography.caption, color: colors.text.muted, paddingHorizontal: 16, textAlign: 'center' }}>Not a direct image URL</Text>
+                          <Text style={{ ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.md, textAlign: 'center' }}>Not a direct image URL</Text>
                         </View>
                       ) : (
                         <Image source={{ uri: campaignSocialImage }} style={styles.mockImageIg} resizeMode="cover" onError={() => setImageLoadError(true)} />
@@ -931,8 +931,8 @@ export default function CampaignsScreen() {
               {detailCampaign.createdBy ? <DetailRow label="Created By" value={detailCampaign.createdBy.name} /> : null}
               {detailCampaign.launchedAt ? <DetailRow label="Launched At" value={formatDate(detailCampaign.launchedAt)} /> : null}
 
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 16, marginBottom: 8 }}>Analytics</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.md, marginBottom: Spacing.sm }}>Analytics</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
                 {[
                   { label: 'Impressions', value: detailCampaign.analytics.impressions },
                   { label: 'Clicks', value: detailCampaign.analytics.clicks },
@@ -984,36 +984,36 @@ const createStyles = (colors: typeof LightColors) =>
     screen: { flex: 1, backgroundColor: colors.bg.primary },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: 12, color: colors.text.secondary, fontWeight: '600' },
-    statsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: 0 },
+    statsRow: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: 0 },
     statBox: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: 12, alignItems: 'center' },
     statValue: { ...Typography.h1, fontWeight: '600' },
     statLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600', marginTop: 2 },
-    searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: Spacing.lg, paddingBottom: 0 },
+    searchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: Spacing.lg, paddingBottom: 0 },
     searchInputWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, height: 40 },
     searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, color: colors.text.primary, marginLeft: 6 },
-    filterGroup: { flexDirection: 'row', gap: 4 },
+    filterGroup: { flexDirection: 'row', gap: Spacing.xs },
     filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
     filterChipText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, textTransform: 'capitalize' },
-    addBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+    addBtn: { width: 40, height: 40, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
     scrollContent: { padding: Spacing.md, gap: 12 },
     card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, position: 'relative' },
-    cardTop: { marginBottom: 8 },
-    cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    cardTop: { marginBottom: Spacing.sm },
+    cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, flex: 1 },
-    statusBadge: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1.5 },
+    statusBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 1.5 },
     statusText: { ...Typography.eyebrow, fontWeight: '600' },
     cardPlatform: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-    cardMeta: { flexDirection: 'row', gap: 16, marginBottom: 8 },
-    metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    cardMeta: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.sm },
+    metaItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
     metaText: { ...Typography.caption, color: colors.text.secondary },
-    cardAnalytics: { flexDirection: 'row', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.border + '50', borderBottomWidth: 1, borderBottomColor: colors.border + '50' },
+    cardAnalytics: { flexDirection: 'row', gap: 12, paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border + '50', borderBottomWidth: 1, borderBottomColor: colors.border + '50' },
     analyticsItem: { flex: 1, alignItems: 'center' },
     analyticsValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
     analyticsLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
-    cardActions: { flexDirection: 'row', gap: 8, marginTop: 10 },
-    actionBtnLaunch: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#10b981', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm },
-    actionBtnPause: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#f59e0b', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm },
-    actionBtnComplete: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#6366f1', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm },
+    cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: 10 },
+    actionBtnLaunch: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.success, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm },
+    actionBtnPause: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.warning, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm },
+    actionBtnComplete: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.info, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm },
     actionBtnText: { ...Typography.caption, color: '#fff', fontWeight: '600' },
     rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.lg },
     emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
@@ -1027,17 +1027,17 @@ const createStyles = (colors: typeof LightColors) =>
     modalContainer: { width: '90%', maxWidth: 520, maxHeight: '90%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...Shadows.modal },
     modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
     modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, flex: 1 },
-    modalCloseBtn: { padding: 4 },
+    modalCloseBtn: { padding: Spacing.xs },
     modalForm: { padding: Spacing.lg },
     inputLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
     input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 14 },
     platformRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 },
     platformChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary },
     platformChipText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
-    modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, gap: 8, backgroundColor: colors.bg.card },
-    cancelBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
+    modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, gap: Spacing.sm, backgroundColor: colors.bg.card },
+    cancelBtn: { paddingHorizontal: Spacing.md, paddingVertical: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
     cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
-    submitBtn: { backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center', minWidth: 100 },
+    submitBtn: { backgroundColor: colors.primary, paddingHorizontal: Spacing.md, paddingVertical: 10, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center', minWidth: 100 },
     submitBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
     errorAlert: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: 10 },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
@@ -1045,82 +1045,82 @@ const createStyles = (colors: typeof LightColors) =>
     // Social feed card styles
     socialFeedCard: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, gap: 10, marginBottom: 12 },
     feedCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    feedCardImageThumb: { width: 36, height: 36, borderRadius: 4 },
+    feedCardImageThumb: { width: 36, height: 36, borderRadius: Radius.xs },
     feedCardContentTextCol: { marginLeft: 2, justifyContent: 'center' },
     feedCardText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, maxWidth: 200 },
     feedCardTime: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
     feedCardPlatforms: { flexDirection: 'row', gap: 6 },
-    feedPlatformBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radius.sm },
-    feedCardMetrics: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border + '50', paddingTop: 8, gap: 12 },
+    feedPlatformBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
+    feedCardMetrics: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border + '50', paddingTop: Spacing.sm, gap: 12 },
     feedMetricItem: { flex: 1, alignItems: 'center' },
     feedMetricValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
     feedMetricLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
 
     // Social platforms select row
-    platformSelectorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
+    platformSelectorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginBottom: 14 },
     platformSelectorChip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: colors.bg.primary },
     platformSelectorText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
 
     // Live preview styles
-    previewToggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 },
+    previewToggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: Spacing.sm },
     previewTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
     previewPills: { flexDirection: 'row', gap: 6, backgroundColor: colors.bg.secondary, padding: 3, borderRadius: Radius.sm },
-    previewPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radius.sm },
+    previewPill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
     previewPillActive: { backgroundColor: colors.bg.card, ...Shadows.card, },
     previewPillText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
 
     // Facebook mock styles
-    fbMockCard: { backgroundColor: '#ffffff', borderRadius: 8, borderWidth: 1, borderColor: '#e4e6eb', padding: 12, width: '100%' },
+    fbMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#e4e6eb', padding: 12, width: '100%' },
     mockHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
     mockAvatar: { width: 36, height: 36, borderRadius: 18 },
-    mockUserInfo: { flex: 1, marginLeft: 8 },
+    mockUserInfo: { flex: 1, marginLeft: Spacing.sm },
     mockProfileName: { ...Typography.bodySm, fontWeight: '600', color: '#050505' },
     mockLocation: { ...Typography.caption, color: '#65676b', marginTop: 1 },
     mockTimeRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 1 },
     mockTime: { ...Typography.caption, color: '#65676b' },
-    mockText: { ...Typography.bodySm, color: '#050505', marginBottom: 8 },
-    mockImage: { width: '100%', height: 180, borderRadius: 4, marginBottom: 8 },
-    mockStatsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 0.5, borderBottomColor: '#ced0d4' },
+    mockText: { ...Typography.bodySm, color: '#050505', marginBottom: Spacing.sm },
+    mockImage: { width: '100%', height: 180, borderRadius: Radius.xs, marginBottom: Spacing.sm },
+    mockStatsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 0.5, borderBottomColor: '#ced0d4' },
     mockStatsText: { ...Typography.caption, color: '#65676b' },
     mockActionsRow: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: 6 },
-    mockActionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 },
+    mockActionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: Spacing.xs },
     mockActionText: { ...Typography.bodySm, fontWeight: '600', color: '#65676b' },
 
     // Instagram mock styles
-    igMockCard: { backgroundColor: '#ffffff', borderRadius: 8, borderWidth: 1, borderColor: '#dbdbdb', paddingVertical: 10, width: '100%' },
+    igMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#dbdbdb', paddingVertical: 10, width: '100%' },
     mockImageIg: { width: '100%', height: 260 },
     mockImagePlaceholderIg: { width: '100%', height: 260, backgroundColor: '#fafafa', alignItems: 'center', justifyContent: 'center' },
     mockActionsIg: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10 },
-    mockLikesIg: { ...Typography.bodySm, fontWeight: '600', color: '#262626', paddingHorizontal: 12, marginBottom: 4 },
+    mockLikesIg: { ...Typography.bodySm, fontWeight: '600', color: '#262626', paddingHorizontal: 12, marginBottom: Spacing.xs },
     mockCaptionIg: { ...Typography.bodySm, color: '#262626', paddingHorizontal: 12 },
 
     // Google Ad mock styles
-    googleMockCard: { backgroundColor: '#ffffff', borderRadius: 8, borderWidth: 1, borderColor: '#dadce0', padding: 16, width: '100%', gap: 6 },
+    googleMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#dadce0', padding: Spacing.md, width: '100%', gap: 6 },
     googleMockHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    googleAdBadge: { backgroundColor: '#f1f3f4', borderWidth: 1, borderColor: '#dadce0', borderRadius: 3, paddingHorizontal: 4, paddingVertical: 1 },
+    googleAdBadge: { backgroundColor: '#f1f3f4', borderWidth: 1, borderColor: '#dadce0', borderRadius: Radius.xs, paddingHorizontal: Spacing.xs, paddingVertical: 1 },
     googleAdBadgeText: { ...Typography.eyebrow, fontWeight: '600', color: '#202124' },
     googleMockUrl: { ...Typography.caption, color: '#202124', flex: 1 },
     googleMockTitle: { ...Typography.h3, color: '#1a0dab', fontWeight: '500' },
     googleMockDesc: { ...Typography.bodySm, color: '#4d5156' },
 
     // Email mock styles
-    emailMockCard: { backgroundColor: '#ffffff', borderRadius: 8, borderWidth: 1, borderColor: '#e0e0e0', width: '100%', height: 350, overflow: 'hidden' },
-    emailMockHeader: { backgroundColor: '#f5f5f5', padding: 10, borderBottomWidth: 1, borderBottomColor: '#e0e0e0', gap: 4 },
+    emailMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#e0e0e0', width: '100%', height: 350, overflow: 'hidden' },
+    emailMockHeader: { backgroundColor: '#f5f5f5', padding: 10, borderBottomWidth: 1, borderBottomColor: '#e0e0e0', gap: Spacing.xs },
     emailMockLabel: { ...Typography.eyebrow, color: '#444444', fontWeight: '500' },
-    emailMockBody: { padding: 16, backgroundColor: '#ffffff', flex: 1 },
-    emailMockLogo: { ...Typography.h3, fontWeight: '600', color: colors.primary, textAlign: 'center', marginVertical: 8 },
-    emailMockImage: { width: '100%', height: 120, borderRadius: 4, marginBottom: 12 },
-    emailMockContentText: { ...Typography.bodySm, color: '#333333', marginBottom: 16 },
-    emailMockBtn: { backgroundColor: colors.primary, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 4, alignSelf: 'center', marginBottom: 16 },
+    emailMockBody: { padding: Spacing.md, backgroundColor: '#ffffff', flex: 1 },
+    emailMockLogo: { ...Typography.h3, fontWeight: '600', color: colors.primary, textAlign: 'center', marginVertical: Spacing.sm },
+    emailMockImage: { width: '100%', height: 120, borderRadius: Radius.xs, marginBottom: 12 },
+    emailMockContentText: { ...Typography.bodySm, color: '#333333', marginBottom: Spacing.md },
+    emailMockBtn: { backgroundColor: colors.primary, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radius.xs, alignSelf: 'center', marginBottom: Spacing.md },
     emailMockBtnText: { ...Typography.bodySm, color: '#ffffff', fontWeight: '600' },
 
     // SMS mock styles
-    smsMockCard: { backgroundColor: '#f4f4f7', borderRadius: 8, borderWidth: 1, borderColor: '#d1d1d6', padding: 12, width: '100%', gap: 10 },
-    smsHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', marginBottom: 4 },
-    smsAvatar: { width: 22, height: 22, borderRadius: 10, backgroundColor: '#e5e5ea', alignItems: 'center', justifyContent: 'center' },
+    smsMockCard: { backgroundColor: '#f4f4f7', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#d1d1d6', padding: 12, width: '100%', gap: 10 },
+    smsHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, alignSelf: 'center', marginBottom: Spacing.xs },
+    smsAvatar: { width: 22, height: 22, borderRadius: Radius.md, backgroundColor: '#e5e5ea', alignItems: 'center', justifyContent: 'center' },
     smsSender: { ...Typography.eyebrow, fontWeight: '600', color: '#8e8e93' },
-    smsBubble: { backgroundColor: '#e5e5ea', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, maxWidth: '85%', alignSelf: 'flex-start', position: 'relative' },
+    smsBubble: { backgroundColor: '#e5e5ea', borderRadius: Radius.lg, paddingHorizontal: 12, paddingVertical: Spacing.sm, maxWidth: '85%', alignSelf: 'flex-start', position: 'relative' },
     smsText: { ...Typography.bodySm, color: '#000000' },
-    smsTime: { ...Typography.eyebrow, color: '#8e8e93', marginTop: 4, alignSelf: 'flex-end' },
+    smsTime: { ...Typography.eyebrow, color: '#8e8e93', marginTop: Spacing.xs, alignSelf: 'flex-end' },
     sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: 12 },
   });

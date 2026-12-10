@@ -97,14 +97,14 @@ function GstReturnsPage() {
           </View>
 
           {/* Month Navigation */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 8, height: 42, gap: 12 }}>
-            <TouchableOpacity onPress={handlePrevMonth} style={{ padding: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, height: 42, gap: 12 }}>
+            <TouchableOpacity onPress={handlePrevMonth} style={{ padding: Spacing.xs }}>
               <Ionicons name="chevron-back" size={18} color={colors.primary} />
             </TouchableOpacity>
             <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, minWidth: 130, textAlign: 'center' }}>
               {months[month - 1]} {year}
             </Text>
-            <TouchableOpacity onPress={handleNextMonth} style={{ padding: 4 }}>
+            <TouchableOpacity onPress={handleNextMonth} style={{ padding: Spacing.xs }}>
               <Ionicons name="chevron-forward" size={18} color={colors.primary} />
             </TouchableOpacity>
           </View>
@@ -153,7 +153,7 @@ function GstReturnsPage() {
         {/* Filing status card */}
         <View style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, marginBottom: Spacing.lg, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 36, height: 36, borderRadius: 20, backgroundColor: filingStatus?.evidenceRecorded || filingStatus?.filed ? colors.warning + '15' : colors.border, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: filingStatus?.evidenceRecorded || filingStatus?.filed ? colors.warning + '15' : colors.border, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="alert-circle" size={20} color={colors.warning} />
             </View>
             <View style={{ flex: 1 }}>
@@ -178,20 +178,20 @@ function GstReturnsPage() {
           {filingStatus?.evidenceRecorded || filingStatus?.filed ? (
             filingStatus.filing.supportingDocuments?.length > 0 ? (
               <TouchableOpacity 
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary + '15', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary + '15', paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.xs }}
                 onPress={() => Platform.OS === 'web' ? window.open(filingStatus.filing.supportingDocuments[0].url, '_blank') : Linking.openURL(filingStatus.filing.supportingDocuments[0].url).catch(() => showToast('Unable to open the receipt.', 'error'))}
               >
                 <Ionicons name="document-attach" size={13} color={colors.primary} />
                 <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>View Receipt</Text>
               </TouchableOpacity>
             ) : (
-              <View style={{ backgroundColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}>
+              <View style={{ backgroundColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.xs }}>
                 <Text style={{ ...Typography.caption, color: colors.text.muted }}>No Receipt Attached</Text>
               </View>
             )
           ) : (
             <TouchableOpacity 
-              style={{ backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+              style={{ backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
               onPress={() => {
                 setArnInput('');
                 setAcknowledgementUrl('');
@@ -211,7 +211,7 @@ function GstReturnsPage() {
         ) : data && view === 'gstr3b' ? (
           <Gstr3bView data={data} colors={colors} styles={styles} />
         ) : (
-          <View style={{ alignItems: 'center', padding: 40 }}>
+          <View style={{ alignItems: 'center', padding: Spacing.xl }}>
             <Ionicons name="alert-circle-outline" size={40} color={colors.text.muted} />
             <Text style={{ color: colors.text.muted, marginTop: 10 }}>No GST data available for selected period.</Text>
           </View>
@@ -262,22 +262,22 @@ function GstReturnsPage() {
         ]}
       >
         <View style={{ padding: Spacing.lg }}>
-          <View style={{ padding: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.warning + '10', marginBottom: 16 }}>
+          <View style={{ padding: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.warning + '10', marginBottom: Spacing.md }}>
             <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Evidence only — no portal submission or verification</Text>
-            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Complete the return on the GST portal first. Then record the ARN and attach the portal acknowledgement. This CRM stores the operator's evidence and cannot confirm that the portal accepted the return.</Text>
+            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>Complete the return on the GST portal first. Then record the ARN and attach the portal acknowledgement. This CRM stores the operator's evidence and cannot confirm that the portal accepted the return.</Text>
           </View>
-          <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '600', marginBottom: 4 }}>Period</Text>
+          <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '600', marginBottom: Spacing.xs }}>Period</Text>
           <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 14 }}>{months[month - 1]} {year} - {view.toUpperCase()}</Text>
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 4 }}>Portal ARN (as shown on GST portal) *</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs }}>Portal ARN (as shown on GST portal) *</Text>
           <TextInput
-            style={{ ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, color: colors.text.primary, marginBottom: 16 }}
+            style={{ ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: 12, color: colors.text.primary, marginBottom: Spacing.md }}
             placeholder="e.g. AA090726123456F"
             value={arnInput}
             onChangeText={setArnInput}
           />
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 4 }}>Acknowledgement PDF Receipt (Optional)</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs }}>Acknowledgement PDF Receipt (Optional)</Text>
           {acknowledgementUrl ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.border, marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
               <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', flex: 1 }} numberOfLines={1}>Filing_Receipt.pdf</Text>
               <TouchableOpacity onPress={() => setAcknowledgementUrl('')}>
                 <Ionicons name="trash-outline" size={16} color={colors.danger} />
@@ -285,7 +285,7 @@ function GstReturnsPage() {
             </View>
           ) : (
             <TouchableOpacity
-              style={{ height: 45, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '05', marginBottom: 16 }}
+              style={{ height: 45, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '05', marginBottom: Spacing.md }}
               onPress={async () => {
                 if (Platform.OS === 'web') {
                   const input = document.createElement('input');
@@ -360,13 +360,13 @@ function Gstr1View({ data, colors, styles }: { data: any; colors: any; styles: a
 
       {/* Table 9B: Credit / Debit Notes Summary Card */}
       <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, marginBottom: Spacing.lg }]}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm }}>
           <Text style={styles.sectionTitle}>Table 9B: Credit / Debit Notes (Registered & Unregistered)</Text>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: colors.primary + '15' }}>
+          <View style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.primary + '15' }}>
             <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>GSTR-1 Statutory Table 9B</Text>
           </View>
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginTop: 4 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.xs }}>
           <View>
             <Text style={styles.label}>Credit Notes Issued (-)</Text>
             <Text style={[styles.value, { color: colors.danger }]}>- ₹{(table9B_CN.baseAmount || 0).toLocaleString('en-IN')}</Text>
@@ -403,7 +403,7 @@ function Gstr1View({ data, colors, styles }: { data: any; colors: any; styles: a
       {data.b2c && (
         <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg }]}>
           <Text style={styles.sectionTitle}>B2C Unregistered Sales Summary</Text>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginTop: 8 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm }}>
             <View>
               <Text style={styles.label}>B2C Invoices Count</Text>
               <Text style={styles.value}>{data.b2c.count || 0}</Text>
@@ -475,15 +475,15 @@ function InfoRow({ label, value, isBold }: { label: string; value: string; isBol
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.md },
+  tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md },
   tabBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   label: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
-  value: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginTop: 4 },
+  value: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs },
   sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, borderColor: colors.border },
+  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow, fontWeight: '600' },
-  statValue: { ...Typography.h2, fontWeight: '600', marginTop: 4 },
+  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xs },
   table: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
@@ -497,7 +497,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1
   },

@@ -210,7 +210,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {/* Selected Party Balance Preview & Quick Fill */}
             {partyId && (
-              <View style={{ backgroundColor: colors.bg.secondary, borderRadius: 8, padding: 10, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 10, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <View>
                   <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Current due balance</Text>
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
@@ -219,7 +219,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                   </Text>
                 </View>
                 <TouchableOpacity
-                  style={{ backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 }}
+                  style={{ backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.xs }}
                   onPress={() => {
                     const selParty = parties.find(p => p._id === partyId);
                     if (selParty) {
@@ -237,7 +237,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             <View style={{ marginBottom: Spacing.md }}>
               <Text style={styles.label}>Amount *</Text>
               <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 0 }]}>
-                <Text style={{ paddingLeft: 12, paddingRight: 4, color: colors.text.secondary, fontWeight: '600' }}>₹</Text>
+                <Text style={{ paddingLeft: 12, paddingRight: Spacing.xs, color: colors.text.secondary, fontWeight: '600' }}>₹</Text>
                 <TextInput
                   style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
                   placeholder="0.00"
@@ -252,7 +252,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             {/* Date */}
             <View style={{ marginBottom: Spacing.md }}>
               <Text style={styles.label}>Date *</Text>
-              <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }]}>
+              <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: 12 }]}>
                 <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
@@ -296,13 +296,13 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
               
               <View style={{ marginBottom: Spacing.md }}>
                 <Text style={styles.label}>Payment Method</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4 }}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: Spacing.xs }}>
                   {methods.map(m => (
                     <TouchableOpacity
                       key={m}
                       style={[
                         styles.toggleBtn, 
-                        { marginRight: 8, paddingHorizontal: 16, borderRadius: 9999 },
+                        { marginRight: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: 9999 },
                         method === m && { backgroundColor: colors.primary, borderColor: colors.primary }
                       ]}
                       onPress={() => setMethod(m as any)}
@@ -371,39 +371,39 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
             </TouchableOpacity>
           </View>
           <View style={styles.modalBody}>
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Party</Text>
+            <View style={{ marginBottom: Spacing.md }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Party</Text>
               <Text style={{ ...Typography.h3, color: colors.text.primary, fontWeight: '600' }}>{payment.partyName} <Text style={{ ...Typography.bodySm, fontWeight: '400', color: colors.text.muted }}>({payment.partyType})</Text></Text>
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.md }}>
               <View>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Date</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Date</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{new Date(payment.date).toLocaleDateString('en-IN')}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Amount</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Amount</Text>
                 <Text style={{ ...Typography.h3, fontWeight: '600', color: payment.type === 'receive' ? colors.success : colors.danger }}>
                   {payment.type === 'receive' ? '+ ' : '- '}₹{payment.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </Text>
               </View>
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.md }}>
               <View>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Mode & Method</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Mode & Method</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.mode === 'regular' ? 'GST (Regular)' : 'Cash'} - {payment.paymentMethod}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Reference No</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Reference No</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.referenceNo || 'N/A'}</Text>
               </View>
             </View>
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Approving Authority</Text>
+            <View style={{ marginBottom: Spacing.md }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Approving Authority</Text>
               <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.approvedByName || payment.createdByName || 'Not recorded (legacy payment)'}</Text>
               {payment.approvedAt ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Recorded {new Date(payment.approvedAt).toLocaleString('en-IN')}</Text> : null}
             </View>
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Notes</Text>
+            <View style={{ marginBottom: Spacing.md }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Notes</Text>
               <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.notes || 'None'}</Text>
             </View>
           </View>
@@ -476,7 +476,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
         <View style={[styles.modalContent, { maxWidth: 520 }]}>
           <View style={styles.modalHeader}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
               <Ionicons name="card-outline" size={20} color={colors.primary} />
               <Text style={styles.modalTitle}>Lump-Sum Gateway Settlement</Text>
             </View>
@@ -491,7 +491,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
             </Text>
 
             <Text style={styles.label}>Select Gateway / Clearing Account *</Text>
-            <View style={{ gap: 8, marginBottom: 14 }}>
+            <View style={{ gap: Spacing.sm, marginBottom: 14 }}>
               {GATEWAY_CLEARING_ACCOUNTS.map(g => (
                 <TouchableOpacity
                   key={g._id}
@@ -876,7 +876,7 @@ export default function PaymentsScreen() {
             renderFilters={() => (
               <View style={{ position: 'relative', zIndex: showFilterDropdown ? 1000 : 1 }}>
                 <TouchableOpacity
-                  style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 4 }]}
+                  style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
                 >
                   <Text style={styles.filterDropdownButtonText}>
@@ -912,7 +912,7 @@ export default function PaymentsScreen() {
               </View>
             )}
             renderActions={() => (
-              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
                 <WorkspaceButton
                   label="Settle gateway payout"
                   icon="card-outline"
@@ -938,7 +938,7 @@ export default function PaymentsScreen() {
 
         {/* Mandatory bank statement authority verification */}
         <View style={{ marginHorizontal: Spacing.lg, marginTop: Spacing.sm, marginBottom: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
             <View style={{ flex: 1 }}>
               <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Bank Statement Verification</Text>
               <Text style={{ ...Typography.caption, color: colors.text.muted }}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
@@ -947,7 +947,7 @@ export default function PaymentsScreen() {
               <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>{bankReviewLoading ? 'Refreshing…' : 'Refresh'}</Text>
             </TouchableOpacity>
           </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 8, marginBottom: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: Spacing.sm, marginBottom: Spacing.sm }}>
             <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Pending: {bankReviewStats.pending}</Text>
             <Text style={{ ...Typography.caption, color: colors.warning }}>Exceptions: {bankReviewStats.exceptions}</Text>
             <Text style={{ ...Typography.caption, color: colors.success }}>Verified posted: {bankReviewStats.verified}</Text>
@@ -993,7 +993,7 @@ export default function PaymentsScreen() {
           const totalPaid = paymentSummary.make;
           const netFlow = totalReceived - totalPaid;
           return (
-            <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: Spacing.md, marginTop: 4, marginBottom: 8, flexWrap: 'wrap' }}>
+            <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: Spacing.md, marginTop: Spacing.xs, marginBottom: Spacing.sm, flexWrap: 'wrap' }}>
               <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
                 <Text style={[styles.statValue, { color: colors.success }]}>₹{totalReceived.toLocaleString('en-IN')}</Text>
@@ -1068,22 +1068,22 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableRow: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1, borderBottomColor: colors.border },
   td: { ...Typography.bodySm, color: colors.text.primary },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
-  badge: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
+  badge: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs },
   badgeText: { ...Typography.eyebrow, fontWeight: '600' },
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow, fontWeight: '600' },
   statValue: { ...Typography.h3, fontWeight: '600', marginTop: 2 },
-  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
+  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
   actionPillText: { ...Typography.caption, fontWeight: '600' },
   iconBtn: { padding: 6 },
-  emptyContainer: { padding: 40, alignItems: 'center', justifyContent: 'center' },
+  emptyContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10, color: colors.text.muted },
 
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
   modalContent: { width: '90%', maxWidth: 500, backgroundColor: colors.bg.card, borderRadius: Radius.lg, maxHeight: '90%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  closeBtn: { padding: 4 },
+  closeBtn: { padding: Spacing.xs },
   modalBody: { padding: Spacing.lg },
   row: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
   label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
@@ -1094,13 +1094,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   toggleText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   
   dropdownWrap: { position: 'relative' },
-  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: 4, maxHeight: 220, zIndex: 9999, ...Shadows.modal, overflow: 'hidden' },
+  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 220, zIndex: 9999, ...Shadows.modal, overflow: 'hidden' },
   dropdownItem: { padding: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 
-  modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, gap: 8, backgroundColor: colors.bg.card },
-  cancelBtn: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: Radius.md, backgroundColor: colors.bg.secondary },
+  modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, gap: Spacing.sm, backgroundColor: colors.bg.card },
+  cancelBtn: { paddingVertical: 10, paddingHorizontal: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.bg.secondary },
   cancelBtnText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   saveBtn: { paddingVertical: 10, paddingHorizontal: 20, borderRadius: Radius.md, backgroundColor: colors.primary },
   saveBtnText: { ...Typography.body, fontWeight: '600', color: '#fff' }

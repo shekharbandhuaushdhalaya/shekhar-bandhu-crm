@@ -324,8 +324,8 @@ export default function SalesCRMScreen() {
 
             {/* Filters + Add */}
             <View style={styles.card}>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
-                <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center', justifyContent: 'space-between' }}>
+                <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }}>
                   {(['all','open','in_progress','resolved','closed'] as const).map(s => (
                     <TouchableOpacity key={s} style={[styles.filterChip, cmpStatusFilter === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setCmpStatusFilter(s)}>
                       <Text style={[styles.filterChipText, cmpStatusFilter === s && { color: '#fff' }]}>{s === 'all' ? 'All' : s.replace('_',' ')}</Text>
@@ -341,9 +341,9 @@ export default function SalesCRMScreen() {
               <EmptyState title={<>No complaints found.</>}  />
             ) : complaints.map(cmp => (
               <View key={cmp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: statusColors[cmp.status] || colors.border }]}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.sm }}>
                   <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
+                    <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.xs }}>
                       <Text style={styles.cardTitle}>{cmp.complaintNo}</Text>
                       <StatusPill  label={<>{cmp.status.replace('_',' ').toUpperCase()}</>} textStyle={[styles.badgeText, { color: statusColors[cmp.status] }]} />
                       <StatusPill  label={<>{cmp.priority.toUpperCase()}</>} textStyle={[styles.badgeText, { color: priorityColors[cmp.priority] }]} />
@@ -408,7 +408,7 @@ export default function SalesCRMScreen() {
               <View key={smp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: sampleStatusColors[smp.status] || colors.primary }]}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
+                    <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.xs }}>
                       <Text style={styles.cardTitle}>{smp.sampleNo}</Text>
                       <StatusPill  label={<>{smp.status.replace('_',' ').toUpperCase()}</>} textStyle={[styles.badgeText, { color: sampleStatusColors[smp.status] }]} />
                     </View>
@@ -441,16 +441,16 @@ export default function SalesCRMScreen() {
                     </TouchableOpacity>
                   </View>
                 </View>
-                <View style={{ marginTop: 10, gap: 4 }}>
+                <View style={{ marginTop: 10, gap: Spacing.xs }}>
                   {smp.items.map((item, idx) => (
-                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.border }}>
+                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.border }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.primary, flex: 2 }}>{item.productName}{item.size ? ` (${item.size})` : ''}</Text>
                       <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>× {item.qty}</Text>
                       <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{item.mrp}</Text>
                     </View>
                   ))}
                 </View>
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+                <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: 10, flexWrap: 'wrap' }}>
                   {(['given','follow_up_done','converted','no_response'] as const).map(s => (
                     <TouchableOpacity key={s} style={[styles.filterChip, smp.status === s && { backgroundColor: sampleStatusColors[s], borderColor: sampleStatusColors[s] }]}
                       onPress={() => { api.updateSample(smp._id, { status: s }).then(() => load()); }}>
@@ -470,14 +470,14 @@ export default function SalesCRMScreen() {
             {/* Month/Year selector */}
             <View style={styles.card}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
-                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' }}>
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Period:</Text>
                   {Platform.OS === 'web' ? (
                     <>
-                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value))} style={{ ...Typography.bodySm, padding: '6px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary }}>
+                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value))} style={{ ...Typography.bodySm, padding: '6px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary }}>
                         {MONTHS_FULL.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
                       </select>
-                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value))} style={{ ...Typography.bodySm, padding: '6px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary }}>
+                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value))} style={{ ...Typography.bodySm, padding: '6px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary }}>
                         {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
                       </select>
                     </>
@@ -515,8 +515,8 @@ export default function SalesCRMScreen() {
                         {pct !== null && (
                           <View>
                             <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Target: ₹{target!.targetAmount.toLocaleString()} ({pct}%)</Text>
-                            <View style={{ height: 4, backgroundColor: colors.border, borderRadius: 2, marginTop: 4, overflow: 'hidden' }}>
-                              <View style={{ height: '100%', width: `${pct}%`, backgroundColor: pct >= 100 ? colors.success : pct >= 75 ? colors.warning : colors.danger, borderRadius: 2 }} />
+                            <View style={{ height: 4, backgroundColor: colors.border, borderRadius: Radius.xs, marginTop: Spacing.xs, overflow: 'hidden' }}>
+                              <View style={{ height: '100%', width: `${pct}%`, backgroundColor: pct >= 100 ? colors.success : pct >= 75 ? colors.warning : colors.danger, borderRadius: Radius.xs }} />
                             </View>
                           </View>
                         )}
@@ -541,7 +541,7 @@ export default function SalesCRMScreen() {
 
             {/* Targets list */}
             {targets.length > 0 && (
-              <View style={[styles.card, { marginTop: 16 }]}>
+              <View style={[styles.card, { marginTop: Spacing.md }]}>
                 <Text style={styles.sectionTitle}>Targets Set for {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
                 {targets.map((t, i) => (
                   <View key={t._id} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
@@ -560,7 +560,7 @@ export default function SalesCRMScreen() {
         )}
 
         <View style={{ height: 40 }} />
-        {(activeTab === 'complaints' && complaintLoadingMore) || (activeTab === 'samples' && sampleLoadingMore) ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: 16 }}>Loading more…</Text> : null}
+        {(activeTab === 'complaints' && complaintLoadingMore) || (activeTab === 'samples' && sampleLoadingMore) ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.md }}>Loading more…</Text> : null}
       </ScrollView>
 
       {/* ===== MODAL: ADD COMPLAINT ===== */}
@@ -577,7 +577,7 @@ export default function SalesCRMScreen() {
             {cmpError ? <Text style={styles.modalError}>{cmpError}</Text> : null}
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Type *</Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.sm, marginBottom: 12 }}>
             {(['complaint','return','exchange'] as const).map(t => (
               <TouchableOpacity key={t} style={[styles.filterChip, cmpType === t && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setCmpType(t)}>
                 <Text style={[styles.filterChipText, cmpType === t && { color: '#fff' }]}>{t}</Text>
@@ -597,7 +597,7 @@ export default function SalesCRMScreen() {
             <TextInput value={cmpProductName} onChangeText={setCmpProductName} placeholder="Product name" placeholderTextColor={colors.text.muted} />
           </FormField>
           <Text style={styles.inputLabel}>Priority</Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.sm, marginBottom: 12 }}>
             {(['low','medium','high'] as const).map(p => (
               <TouchableOpacity key={p} style={[styles.filterChip, cmpPriority === p && { backgroundColor: priorityColors[p], borderColor: priorityColors[p] }]} onPress={() => setCmpPriority(p)}>
                 <Text style={[styles.filterChipText, cmpPriority === p && { color: '#fff' }]}>{p}</Text>
@@ -671,9 +671,9 @@ export default function SalesCRMScreen() {
           <FormField label="Notes">
             <TextInput style={{ height: 60, textAlignVertical: 'top' }}value={smpNotes} onChangeText={setSmpNotes} placeholder="Additional notes..." placeholderTextColor={colors.text.muted} multiline />
           </FormField>
-          <Text style={[styles.inputLabel, { marginTop: 8 }]}>Products Given:</Text>
+          <Text style={[styles.inputLabel, { marginTop: Spacing.sm }]}>Products Given:</Text>
           {smpItems.map((item, idx) => (
-            <View key={idx} style={{ marginBottom: 8 }}>
+            <View key={idx} style={{ marginBottom: Spacing.sm }}>
               <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
                 <View style={{ flex: 2 }}>
                   <TextInput style={[styles.input, { marginBottom: 0 }]} value={item.productName} onChangeText={v => {
@@ -688,9 +688,9 @@ export default function SalesCRMScreen() {
                     } else { setSmpProductResults([]); setSmpProductDropdownIdx(null); }
                   }} placeholder="Search product..." placeholderTextColor={colors.text.muted} />
                   {smpProductDropdownIdx === idx && smpProductResults.length > 0 && (
-                    <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginTop: 2 }}>
+                    <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginTop: 2 }}>
                       {smpProductResults.slice(0, 8).map(p => (
-                        <TouchableOpacity key={p._id} style={{ paddingHorizontal: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                        <TouchableOpacity key={p._id} style={{ paddingHorizontal: Spacing.sm, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border }}
                           onPress={() => {
                             const n = [...smpItems];
                             n[idx].productName = p.name;
@@ -714,7 +714,7 @@ export default function SalesCRMScreen() {
               </View>
             </View>
           ))}
-          <WorkspaceButton label="Add Product" icon="add-circle-outline" onPress={() => setSmpItems([...smpItems, { productName: '', qty: 1, mrp: 0 }])} variant="secondary" style={{ marginTop: 4 }} />
+          <WorkspaceButton label="Add Product" icon="add-circle-outline" onPress={() => setSmpItems([...smpItems, { productName: '', qty: 1, mrp: 0 }])} variant="secondary" style={{ marginTop: Spacing.xs }} />
         </View>
       </AppModal>
 
@@ -733,7 +733,7 @@ export default function SalesCRMScreen() {
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Select Agent *</Text>
           {Platform.OS === 'web' ? (
-            <select value={tgtAgentId} onChange={(e: any) => { setTgtAgentId(e.target.value); setTgtAgentName(users.find(u => u._id === e.target.value)?.name || ''); }} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: 12, width: '100%' }}>
+            <select value={tgtAgentId} onChange={(e: any) => { setTgtAgentId(e.target.value); setTgtAgentName(users.find(u => u._id === e.target.value)?.name || ''); }} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: 12, width: '100%' }}>
               <option value="">-- Select Agent --</option>
               {users.map(u => <option key={u._id} value={u._id}>{u.name} ({u.role})</option>)}
             </select>
@@ -743,7 +743,7 @@ export default function SalesCRMScreen() {
           <FormField label="Target Amount (₹)" required>
             <TextInput value={tgtAmount} onChangeText={setTgtAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
           </FormField>
-          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Period: {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
+          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>Period: {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
         </View>
       </AppModal>
     </View>
@@ -752,12 +752,12 @@ export default function SalesCRMScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  pageHeader: { paddingHorizontal: Spacing.lg, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
+  pageHeader: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, flexGrow: 0 },
-  tabBarContent: { paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: 8, flexDirection: 'row' },
-  tabPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
+  tabBarContent: { paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: Spacing.sm, flexDirection: 'row' },
+  tabPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabPillTextActive: { color: '#fff', fontWeight: '600' },
@@ -766,29 +766,29 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: 12, borderWidth: 0, alignItems: 'center' },
   statValue: { ...Typography.h1, fontWeight: '600' },
-  statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 4, textAlign: 'center' },
+  statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
-  filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
+  filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   cardSubTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-  descriptionText: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 4 },
-  badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, borderWidth: 1 },
+  descriptionText: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
+  badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: Radius.md, borderWidth: 1 },
   badgeText: { ...Typography.eyebrow, fontWeight: '600' },
-  dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 8 },
-  resolutionBox: { padding: 10, borderRadius: Radius.sm, borderWidth: 1, marginTop: 8 },
-  iconBtn: { width: 30, height: 30, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  emptyBox: { alignItems: 'center', padding: 40, gap: 8 },
+  dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.sm },
+  resolutionBox: { padding: 10, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm },
+  iconBtn: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
+  emptyBox: { alignItems: 'center', padding: Spacing.xl, gap: Spacing.sm },
   emptyText: { ...Typography.bodySm, color: colors.text.muted },
-  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 8 },
-  tableHeader: { flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 4, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: 4 },
+  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm },
+  tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   th: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
-  tableRow: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', borderRadius: Radius.sm },
+  tableRow: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
   td: { ...Typography.bodySm, color: colors.text.secondary },
   smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, color: colors.text.primary, width: 100 },
   // Modal styles
-  modalForm: { padding: 16, maxHeight: 420 },
+  modalForm: { padding: Spacing.md, maxHeight: 420 },
   modalError: { ...Typography.bodySm, margin: 12, padding: 10, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
   inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 12 },

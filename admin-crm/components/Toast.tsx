@@ -143,6 +143,6 @@ const styles = StyleSheet.create({
   message: { ...Typography.body, flex: 1, fontWeight: '600' },
   closeBtn: {
     marginLeft: 12,
-    padding: 4,
+    padding: Spacing.xs,
   }
 });

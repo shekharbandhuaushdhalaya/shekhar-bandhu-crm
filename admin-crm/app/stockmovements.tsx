@@ -134,7 +134,7 @@ export default function StockMovementsArchive() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, flexWrap: 'wrap' },
-  searchBox: { flex: 1, minWidth: 260, maxWidth: 620, minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, paddingHorizontal: 12, backgroundColor: colors.bg.card },
+  searchBox: { flex: 1, minWidth: 260, maxWidth: 620, minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, paddingHorizontal: 12, backgroundColor: colors.bg.card },
   // borderWidth:0 + transparent bg opts this out of AppTextInput's own border/fill,
   // which would otherwise draw a second border inside the bordered `searchBox` wrapper.
   input: { ...Typography.bodySm, flex: 1, minHeight: 40, color: colors.text.primary, borderWidth: 0, backgroundColor: 'transparent' },
@@ -144,6 +144,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   errorWrap: { paddingHorizontal: Spacing.lg },
   text: { ...Typography.bodySm, color: colors.text.secondary },
   strong: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  status: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
+  status: { alignSelf: 'flex-start', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   statusText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, textTransform: 'capitalize' },
 });

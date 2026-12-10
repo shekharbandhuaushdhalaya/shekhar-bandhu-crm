@@ -965,7 +965,7 @@ export default function MedicalRepsScreen() {
           <FormField label="Managed territories (comma separated)">
             <TextInput style={styles.fieldInput} value={hierarchyTerritories} onChangeText={setHierarchyTerritories} placeholder="Varanasi North, Jaunpur, Ghazipur" placeholderTextColor={colors.text.muted} />
           </FormField>
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }}>
             <WorkspaceButton label="Save hierarchy seat" icon="save-outline" onPress={handleSaveHierarchy} loading={hierarchySaving} />
             <WorkspaceButton label="Clear form" icon="refresh-outline" variant="secondary" onPress={resetHierarchyForm} />
           </View>
@@ -1155,7 +1155,7 @@ export default function MedicalRepsScreen() {
 
                   {/* Target Achievement Progress Bar */}
                   <View style={{ marginTop: 12, marginBottom: 12 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs }}>
                       <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.muted }}>Monthly target progress</Text>
                       <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>{targetAchievement === null ? 'Not configured' : `${targetAchievement}% Achieved`}</Text>
                     </View>
@@ -1339,7 +1339,7 @@ export default function MedicalRepsScreen() {
           {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
             <>
               <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 8 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: Spacing.sm }}>
                 {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
                   <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.chipPill, transferTargetMrId === item._id && styles.chipPillActive]}>
                     <Text style={[styles.chipPillText, transferTargetMrId === item._id && styles.chipPillTextActive]}>{item.name}</Text>
@@ -1417,7 +1417,7 @@ export default function MedicalRepsScreen() {
           </FormField>
           <FormField label="Address">
             <TextInput
-              style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]}
+              style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }]}
               value={mrForm.address}
               onChangeText={v => setMrForm({ ...mrForm, address: v })}
               placeholder="Residential address..."
@@ -1427,7 +1427,7 @@ export default function MedicalRepsScreen() {
           </FormField>
           <FormField label="Notes">
             <TextInput
-              style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]}
+              style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }]}
               value={mrForm.notes}
               onChangeText={v => setMrForm({ ...mrForm, notes: v })}
               placeholder="Additional notes..."
@@ -1457,7 +1457,7 @@ export default function MedicalRepsScreen() {
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Field attendance & odometer</Text>
               <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Track daily check-in, check-out times & travel KM</Text>
             </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
               {perm.can('mr:attendance') && (
                 <>
                   <TouchableOpacity
@@ -1486,7 +1486,7 @@ export default function MedicalRepsScreen() {
               return (
                 <View key={log._id} style={styles.attendanceCard}>
                   <View style={styles.attendanceCardHeader}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                       <Ionicons name="calendar-outline" size={16} color={colors.primary} />
                       <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
                         {new Date(log.date).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
@@ -1507,7 +1507,7 @@ export default function MedicalRepsScreen() {
                       {log.checkIn?.location ? <Text style={styles.timeBoxSub}>{log.checkIn.location}</Text> : null}
                       {log.checkIn?.latitude && log.checkIn?.longitude ? (
                         <TouchableOpacity
-                          style={{ marginTop: 4, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                          style={{ marginTop: Spacing.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
                           onPress={() => Platform.OS === 'web' && window.open(`https://www.google.com/maps?q=${log.checkIn?.latitude},${log.checkIn?.longitude}`, '_blank')}
                         >
                           <Ionicons name="location" size={12} color={colors.primary} />
@@ -1529,7 +1529,7 @@ export default function MedicalRepsScreen() {
                       {log.checkOut?.location ? <Text style={styles.timeBoxSub}>{log.checkOut.location}</Text> : null}
                       {log.checkOut?.latitude && log.checkOut?.longitude ? (
                         <TouchableOpacity
-                          style={{ marginTop: 4, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                          style={{ marginTop: Spacing.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
                           onPress={() => Platform.OS === 'web' && window.open(`https://www.google.com/maps?q=${log.checkOut?.latitude},${log.checkOut?.longitude}`, '_blank')}
                         >
                           <Ionicons name="location" size={12} color={colors.warning} />
@@ -1573,7 +1573,7 @@ export default function MedicalRepsScreen() {
                         const pct = (diff / Math.max(log.totalDistance, log.gpsDistance)) * 100;
                         if (pct > 30) {
                           return (
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.warningLight, paddingVertical: 4, paddingHorizontal: 8, borderRadius: Radius.sm }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.warningLight, paddingVertical: Spacing.xs, paddingHorizontal: Spacing.sm, borderRadius: Radius.sm }}>
                               <Ionicons name="warning-outline" size={13} color={colors.warning} />
                               <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.warning }}>
                                 Odometer vs GPS differs by {pct.toFixed(0)}% — please verify
@@ -1703,7 +1703,7 @@ export default function MedicalRepsScreen() {
                     if (gpsDist > 0) {
                       const suggestedEnd = todayLog.startKmReading + gpsDist;
                       return (
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.info, marginTop: 4 }}>
+                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.info, marginTop: Spacing.xs }}>
                            GPS suggests ~{gpsDist} km travelled. Estimated end: {suggestedEnd} km
                         </Text>
                       );
@@ -1764,13 +1764,13 @@ export default function MedicalRepsScreen() {
                 </View>
 
                 <View style={styles.visitCardMetaRow}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                     <Ionicons name="calendar-outline" size={13} color={colors.text.muted} />
                     <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>{new Date(v.date).toLocaleDateString('en-IN')}</Text>
                   </View>
 
                   {v.checkIn?.time ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                       <Ionicons name="time-outline" size={13} color={colors.text.muted} />
                       <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>
                         {new Date(v.checkIn.time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
@@ -1786,13 +1786,13 @@ export default function MedicalRepsScreen() {
                 </View>
 
                 {v.sampleDetails && v.sampleDetails.length > 0 && (
-                  <View style={{ marginTop: 8, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 8, borderWidth: 1, borderColor: colors.border }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, marginBottom: 4 }}>
+                  <View style={{ marginTop: Spacing.sm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
+                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, marginBottom: Spacing.xs }}>
                       Free samples distributed
                     </Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                       {v.sampleDetails.map((s: any, idx: number) => (
-                        <View key={idx} style={{ backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.sm }}>
+                        <View key={idx} style={{ backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm }}>
                           <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>
                             {s.productId?.name || s.name || 'Sample Product'} × {s.qty || 1}
                           </Text>
@@ -1834,8 +1834,8 @@ export default function MedicalRepsScreen() {
       >
         <View style={{ padding: Spacing.lg }}>
           {/* Mandatory GPS Location Capture Section */}
-          <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '10' : colors.primary + '10', padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: 16 }}>
-            <Text style={{ ...Typography.caption, fontWeight: '600', color: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary, marginBottom: 4 }}>
+          <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '10' : colors.primary + '10', padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.md }}>
+            <Text style={{ ...Typography.caption, fontWeight: '600', color: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary, marginBottom: Spacing.xs }}>
               CLINIC GPS LOCATION *
             </Text>
             <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: 10 }}>
@@ -1884,7 +1884,7 @@ export default function MedicalRepsScreen() {
                 borderWidth: 1,
                 borderColor: colors.border,
                 borderRadius: Radius.md,
-                marginTop: 4,
+                marginTop: Spacing.xs,
                 maxHeight: 180,
                 ...Shadows.card, 
               }}>
@@ -1894,7 +1894,7 @@ export default function MedicalRepsScreen() {
                       key={doc._id}
                       style={{
                         paddingHorizontal: 12,
-                        paddingVertical: 8,
+                        paddingVertical: Spacing.sm,
                         borderBottomWidth: 1,
                         borderBottomColor: colors.border,
                       }}
@@ -1939,10 +1939,10 @@ export default function MedicalRepsScreen() {
 
           {/* Free Samples Distribution Dropdown Selector */}
           <View style={[styles.formField, { backgroundColor: colors.bg.secondary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }]}>
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: 8 }}>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.sm }}>
               Add free samples (creates sample challan & deducts inventory)
             </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' }}>
               {Platform.OS === 'web' ? (
                 <select
                   style={{ ...Typography.bodySm, flex: 1, minWidth: 180, height: 38, borderRadius: Radius.md, borderColor: colors.border, borderWidth: 1, backgroundColor: colors.bg.card, color: colors.text.primary, paddingLeft: 10, outline: 'none' }}
@@ -1983,13 +1983,13 @@ export default function MedicalRepsScreen() {
                 {visitForm.sampleDetails.map((s, idx) => (
                   <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm }}>
                     <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, flex: 1 }}>{s.name}</Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                      <TouchableOpacity style={{ width: 24, height: 24, borderRadius: 10, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }} onPress={() => handleUpdateSampleQty(s.productId, -1)}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+                      <TouchableOpacity style={{ width: 24, height: 24, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }} onPress={() => handleUpdateSampleQty(s.productId, -1)}>
                         <Ionicons name="remove" size={14} color={colors.text.primary} />
                       </TouchableOpacity>
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, minWidth: 20, textAlign: 'center' }}>{s.qty}</Text>
                       <TouchableOpacity
-                        style={{ width: 24, height: 24, borderRadius: 10, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}
+                        style={{ width: 24, height: 24, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}
                         onPress={() => handleUpdateSampleQty(s.productId, 1)}
                         accessibilityRole="button"
                         accessibilityLabel={`Increase sample quantity for ${s.name}`}
@@ -2025,7 +2025,7 @@ export default function MedicalRepsScreen() {
 
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Doctor Feedback</Text>
-            <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]} value={visitForm.feedback} onChangeText={v => setVisitForm({ ...visitForm, feedback: v })} placeholder="Doctor response / product feedback..." placeholderTextColor={colors.text.muted} multiline />
+            <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }]} value={visitForm.feedback} onChangeText={v => setVisitForm({ ...visitForm, feedback: v })} placeholder="Doctor response / product feedback..." placeholderTextColor={colors.text.muted} multiline />
           </View>
         </View>
       </AppModal>
@@ -2243,7 +2243,7 @@ export default function MedicalRepsScreen() {
 
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Description / Purpose</Text>
-            <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: 8 }]} value={expenseForm.description} onChangeText={v => setExpenseForm({ ...expenseForm, description: v })} placeholder="Details of expense..." placeholderTextColor={colors.text.muted} multiline />
+            <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }]} value={expenseForm.description} onChangeText={v => setExpenseForm({ ...expenseForm, description: v })} placeholder="Details of expense..." placeholderTextColor={colors.text.muted} multiline />
           </View>
         </View>
       </AppModal>
@@ -2263,7 +2263,7 @@ export default function MedicalRepsScreen() {
             Record a clear reason. The claim and its review history will be retained.
           </Text>
           <TextInput
-            style={[styles.fieldInput, { minHeight: 96, textAlignVertical: 'top', paddingTop: 8 }]}
+            style={[styles.fieldInput, { minHeight: 96, textAlignVertical: 'top', paddingTop: Spacing.sm }]}
             value={expenseRejectionReason}
             onChangeText={setExpenseRejectionReason}
             placeholder="Explain why this claim is rejected (at least 10 characters)…"
@@ -2307,7 +2307,7 @@ export default function MedicalRepsScreen() {
           />
           <Text style={[styles.fieldLabelText, { marginTop: Spacing.md }]}>Reversal reason *</Text>
           <TextInput
-            style={[styles.fieldInput, { minHeight: 96, textAlignVertical: 'top', paddingTop: 8 }]}
+            style={[styles.fieldInput, { minHeight: 96, textAlignVertical: 'top', paddingTop: Spacing.sm }]}
             value={expenseReversalReason}
             onChangeText={setExpenseReversalReason}
             placeholder="Explain why the approved claim is being reversed (at least 10 characters)…"
@@ -2354,8 +2354,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Top Control Bar
   topControlBar: {
     paddingHorizontal: Spacing.lg,
-    marginTop: 8,
-    marginBottom: 4,
+    marginTop: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   topBarContent: {
     flexDirection: 'row',
@@ -2418,7 +2418,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.sm,
     minHeight: 44,
     height: 44,
     paddingHorizontal: 11,
@@ -2440,14 +2440,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'transparent',
     borderRadius: Radius.md,
     borderWidth: 0,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     marginBottom: Spacing.md,
   },
-  selectorLabel: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 8 },
+  selectorLabel: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.sm },
   mrSelectorChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.sm,
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
     borderColor: colors.border,
@@ -2462,7 +2462,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mrSelectorAvatar: {
     width: 26,
     height: 26,
-    borderRadius: 14,
+    borderRadius: Radius.lg,
     backgroundColor: colors.primary + '20',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2492,7 +2492,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.sm,
     padding: 3,
-    gap: 4,
+    gap: Spacing.xs,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -2523,7 +2523,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 0,
     backgroundColor: 'transparent',
     paddingVertical: 10,
-    paddingHorizontal: 8,
+    paddingHorizontal: Spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -2559,7 +2559,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarLarge: {
     width: 44,
     height: 44,
-    borderRadius: 20,
+    borderRadius: Radius.xl,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2567,20 +2567,20 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mrNameText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   mrSubText: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
   roiBadge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: Spacing.sm,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: Radius.md,
   },
   roiBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
   progressBarTrack: {
     height: 6,
-    borderRadius: 3,
+    borderRadius: Radius.xs,
     backgroundColor: colors.bg.secondary,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: Radius.xs,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -2621,18 +2621,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 4,
+    borderRadius: Radius.xs,
   },
   codePillText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
   statusDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: Radius.xs,
   },
   circleActionBtn: {
     width: 30,
     height: 30,
-    borderRadius: 14,
+    borderRadius: Radius.lg,
     backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2646,10 +2646,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   directoryInfoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.sm,
   },
   directoryInfoText: { ...Typography.bodySm, color: colors.text.primary },
-  directoryNotesText: { ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: 8 },
+  directoryNotesText: { ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: Spacing.sm },
 
   // Attendance
   attendanceCard: {
@@ -2675,14 +2675,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: 10,
   },
   timeBoxLabel: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
-  timeBoxValue: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginTop: 4 },
+  timeBoxValue: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs },
   timeBoxSub: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
   distanceFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     marginTop: 10,
-    paddingTop: 8,
+    paddingTop: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
@@ -2698,23 +2698,23 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   visitCardMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
-    gap: 8,
-    paddingTop: 8,
+    gap: Spacing.sm,
+    paddingTop: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
   feedbackBox: {
     backgroundColor: colors.primary + '08',
     borderRadius: Radius.sm,
-    padding: 8,
-    marginTop: 8,
+    padding: Spacing.sm,
+    marginTop: Spacing.sm,
     borderLeftWidth: 3,
     borderLeftColor: colors.primary,
   },
@@ -2722,7 +2722,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Expenses
   filterChipRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: Spacing.sm,
     marginBottom: Spacing.md,
     flexWrap: 'wrap',
   },
@@ -2759,17 +2759,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 10,
-    paddingTop: 8,
+    paddingTop: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
   miniApproveBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radius.sm,
   },
 
   // Empty Containers
@@ -2788,7 +2788,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyInlineCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.sm,
     padding: 12,
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -2822,7 +2822,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formField: {
     marginBottom: 12,
   },
-  fieldLabelText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 4 },
+  fieldLabelText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.xs },
   fieldInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, minHeight: 42, color: colors.text.primary },
   chipPill: {
     paddingHorizontal: 10,
@@ -2860,7 +2860,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  cardTitle: { ...Typography.bodySm, marginBottom: 8, fontWeight: '600', color: colors.text.primary },
+  cardTitle: { ...Typography.bodySm, marginBottom: Spacing.sm, fontWeight: '600', color: colors.text.primary },
   assignmentRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2872,7 +2872,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   assignmentIcon: {
     width: 34,
     height: 34,
-    borderRadius: 20,
+    borderRadius: Radius.xl,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primaryLight,
@@ -2882,13 +2882,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   choiceRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: Spacing.sm,
     marginBottom: Spacing.md,
   },
   choicePill: {
     paddingVertical: 7,
     paddingHorizontal: 11,
-    borderRadius: 14,
+    borderRadius: Radius.lg,
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
     borderColor: colors.border,
@@ -2904,7 +2904,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalFooterRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: 8,
+    gap: Spacing.sm,
     paddingHorizontal: Spacing.lg,
     paddingVertical: 12,
     borderTopWidth: 1,
@@ -2913,7 +2913,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   modalCancelBtn: {
     paddingVertical: 10,
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.sm,
     backgroundColor: colors.bg.cardHover,
     borderWidth: 0,

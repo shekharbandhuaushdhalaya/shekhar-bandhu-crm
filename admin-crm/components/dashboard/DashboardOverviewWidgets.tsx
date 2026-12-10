@@ -13,7 +13,7 @@ const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.c
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
   activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 14 },
-  activityDot: { width: 9, height: 9, borderRadius: 8, marginTop: 4 },
+  activityDot: { width: 9, height: 9, borderRadius: Radius.sm, marginTop: Spacing.xs },
   activityText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' },
   activityTime: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 });
@@ -108,8 +108,8 @@ export function LowStockAlerts({ products }: { products: Product[] }) {
   
   return (
     <View style={styles.chartCard}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-        <Ionicons name="warning" size={18} color={colors.warning} style={{ marginRight: 8 }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.md }}>
+        <Ionicons name="warning" size={18} color={colors.warning} style={{ marginRight: Spacing.sm }} />
         <Text style={styles.sectionTitle}>Reorder Level Alerts</Text>
       </View>
       {products.length === 0 ? (
@@ -118,7 +118,7 @@ export function LowStockAlerts({ products }: { products: Product[] }) {
         <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled>
           {products.map((p, i) => (
             <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: i === products.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
-              <View style={{ flex: 1, paddingRight: 8 }}>
+              <View style={{ flex: 1, paddingRight: Spacing.sm }}>
                 <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{p.name}</Text>
                 <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>SKU: {p.sku}</Text>
               </View>
@@ -142,8 +142,8 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
   if (loading) {
     return (
       <View style={styles.chartCard}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-          <Ionicons name="alarm-outline" size={18} color={colors.danger} style={{ marginRight: 8 }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.md }}>
+          <Ionicons name="alarm-outline" size={18} color={colors.danger} style={{ marginRight: Spacing.sm }} />
           <Text style={styles.sectionTitle}>Finished Goods Expiry Alerts</Text>
         </View>
         <ActivityIndicator size="small" color={colors.primary} />
@@ -154,13 +154,13 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
   return (
     <View style={styles.chartCard}>
       <TouchableOpacity onPress={() => router.push('/inventories')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open finished goods inventory for expiry alerts" style={{ minHeight: 44, justifyContent: 'center' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-          <Ionicons name="alarm-outline" size={18} color={colors.danger} style={{ marginRight: 8 }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.md }}>
+          <Ionicons name="alarm-outline" size={18} color={colors.danger} style={{ marginRight: Spacing.sm }} />
           <Text style={styles.sectionTitle}>Finished Goods Expiry Alerts</Text>
         </View>
       </TouchableOpacity>
       {error ? (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: Spacing.sm }}>
           <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{error}</Text>
           <TouchableOpacity onPress={onRetry} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Retry loading finished goods expiry alerts" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingVertical: 6 }}>
             <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text>
@@ -174,14 +174,14 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
             const isExpired = a.status === 'expired';
             const expDate = new Date(a.expiryDate).toLocaleDateString('en-IN');
             return (
-              <View key={a._id} style={{ paddingVertical: 8, borderBottomWidth: i === alerts.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
+              <View key={a._id} style={{ paddingVertical: Spacing.sm, borderBottomWidth: i === alerts.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <View style={{ flex: 1, paddingRight: 8 }}>
+                  <View style={{ flex: 1, paddingRight: Spacing.sm }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{a.productType} {a.size ? `(${a.size})` : ''}</Text>
                     <Text style={{ ...Typography.caption, color: colors.text.muted }}>Batch: {a.batchNo} • {a.warehouseName}</Text>
                     <Text style={{ ...Typography.caption, color: colors.text.muted }}>Exp: {expDate} • {a.qtyBoxes} boxes</Text>
                   </View>
-                  <View style={{ backgroundColor: isExpired ? colors.danger + '20' : colors.warning + '20', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                  <View style={{ backgroundColor: isExpired ? colors.danger + '20' : colors.warning + '20', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs }}>
                     <Text style={{ ...Typography.caption, fontWeight: '600', color: isExpired ? colors.danger : colors.warning }}>
                       {isExpired ? `EXPIRED` : `${a.daysToExpiry}d left`}
                     </Text>

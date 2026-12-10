@@ -2004,7 +2004,7 @@ export default function ManufacturingScreen() {
       />
 
       {/* Trace Lookup Bar */}
-      <View style={[styles.card, { margin: Spacing.lg, marginBottom: 0, padding: 10, flexDirection: 'row', gap: 8, alignItems: 'center' }]}>
+      <View style={[styles.card, { margin: Spacing.lg, marginBottom: 0, padding: 10, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }]}>
         <Ionicons name="git-network-outline" size={16} color={colors.text.secondary} />
         <TextInput
           style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary, paddingVertical: 6 }}
@@ -2028,14 +2028,14 @@ export default function ManufacturingScreen() {
             alignItems: 'center',
             borderColor: colors.success,
             borderWidth: 1,
-            borderRadius: 8,
+            borderRadius: Radius.sm,
             paddingHorizontal: 12,
-            paddingVertical: 8,
+            paddingVertical: Spacing.sm,
             backgroundColor: colors.success + '12'
           }}
           onPress={() => setPharmacopoeiaModalVisible(true)}
         >
-          <Ionicons name="book-outline" size={15} color={colors.success} style={{ marginRight: 4 }} />
+          <Ionicons name="book-outline" size={15} color={colors.success} style={{ marginRight: Spacing.xs }} />
           <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}> Ayurvedic Library</Text>
         </TouchableOpacity>
       </View>
@@ -2417,7 +2417,7 @@ export default function ManufacturingScreen() {
                 {stageAction === 'advance' ? 'Process Notes / Observations (Optional)' : 'Reason for Skipping *'}
               </Text>
               <TextInput
-                style={[styles.input, { height: 80, paddingVertical: 8 }]}
+                style={[styles.input, { height: 80, paddingVertical: Spacing.sm }]}
                 placeholder={stageAction === 'advance' ? "e.g. Temperature stable, mixing completed in 40 mins" : "e.g. Stage not required for this specific formulation run"}
                 placeholderTextColor={colors.text.muted}
                 value={stageNotes}
@@ -2436,32 +2436,32 @@ export default function ManufacturingScreen() {
                 return (
                   <View style={{ marginTop: 12, marginBottom: 12 }}>
                     <Text style={[styles.inputLabel, { color: colors.primary }]}>Production Yields (Bottle Split) *</Text>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: 8 }}>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.sm }}>
                       Set the actual bottle sizes and quantities filled. Packaging material requirements auto-update.
                     </Text>
                     {stageYields.map((y, yIdx) => {
                       const prod = productsForYield.find(p => p._id === y.productId);
                       return (
-                        <View key={y.productId + yIdx} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, backgroundColor: colors.bg.card, borderRadius: 8, padding: 8, borderWidth: 1, borderColor: colors.border }}>
+                        <View key={y.productId + yIdx} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, backgroundColor: colors.bg.card, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
                           <View style={{ flex: 1 }}>
                             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{prod?.name || 'Unknown'}</Text>
                             <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{y.size || prod?.size || ''}</Text>
                           </View>
                           <TextInput
-                            style={{ ...Typography.body, width: 80, height: 36, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 8, fontWeight: '600', color: colors.text.primary, textAlign: 'center', backgroundColor: colors.bg.primary }}
+                            style={{ ...Typography.body, width: 80, height: 36, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, fontWeight: '600', color: colors.text.primary, textAlign: 'center', backgroundColor: colors.bg.primary }}
                             keyboardType="numeric"
                             value={y.actualYieldQty > 0 ? String(y.actualYieldQty) : ''}
                             onChangeText={v => handleYieldQtyChange(yIdx, v)}
                             placeholder="0"
                             placeholderTextColor={colors.text.muted}
                           />
-                          <TouchableOpacity onPress={() => removeYieldRow(yIdx)} style={{ padding: 4 }}>
+                          <TouchableOpacity onPress={() => removeYieldRow(yIdx)} style={{ padding: Spacing.xs }}>
                             <Ionicons name="close-circle" size={20} color={colors.danger} />
                           </TouchableOpacity>
                         </View>
                       );
                     })}
-                    <WorkspaceButton label="Add Product / Size" icon="add-circle-outline" onPress={addYieldRow} variant="secondary" style={{ marginBottom: 4 }} />
+                    <WorkspaceButton label="Add Product / Size" icon="add-circle-outline" onPress={addYieldRow} variant="secondary" style={{ marginBottom: Spacing.xs }} />
                     {stageYields.length > 0 && (() => {
                       const totalUnits = stageYields.reduce((s, y) => s + (y.actualYieldQty || 0), 0);
                       const totalVolumeMl = stageYields.reduce((s, y) => {
@@ -2487,13 +2487,13 @@ export default function ManufacturingScreen() {
                       })();
                       const overVolume = availableMl > 0 && totalVolumeMl > availableMl;
                       return (
-                        <View style={{ marginBottom: 4 }}>
+                        <View style={{ marginBottom: Spacing.xs }}>
                           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
                             <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>
                               Total: <Text style={{ fontWeight: '600', color: colors.primary }}>{totalUnits} units</Text>
                             </Text>
                           </View>
-                          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 4 }}>
+                          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.xs }}>
                             <Text style={{ ...Typography.caption, color: colors.text.muted }}>
                               Volume: <Text style={{ fontWeight: '600', color: overVolume ? colors.danger : colors.success }}>{totalVolumeMl} ml</Text>
                             </Text>
@@ -2524,14 +2524,14 @@ export default function ManufacturingScreen() {
                 }
                 const availableVariants = productsForYield.filter(p => variantIds.has(p._id) && !stageYields.some(y => y.productId === p._id));
                 return (
-                  <View style={{ marginTop: 8, marginBottom: 12, backgroundColor: colors.bg.card, borderRadius: 10, padding: 8, borderWidth: 1, borderColor: colors.border }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 }}>Select Product / Size</Text>
+                  <View style={{ marginTop: Spacing.sm, marginBottom: 12, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Select Product / Size</Text>
                     <ScrollView style={{ maxHeight: 200 }} nestedScrollEnabled>
                       {availableVariants.map(prod => (
                         <TouchableOpacity
                           key={prod._id}
                           onPress={() => selectYieldProduct(prod)}
-                          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: colors.border + '60' }}
+                          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border + '60' }}
                         >
                           <View>
                             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{prod.name}</Text>
@@ -2541,10 +2541,10 @@ export default function ManufacturingScreen() {
                         </TouchableOpacity>
                       ))}
                       {availableVariants.length === 0 && (
-                        <Text style={{ ...Typography.bodySm, color: colors.text.muted, padding: 8 }}>All sizes added</Text>
+                        <Text style={{ ...Typography.bodySm, color: colors.text.muted, padding: Spacing.sm }}>All sizes added</Text>
                       )}
                     </ScrollView>
-                    <TouchableOpacity onPress={() => setShowYieldProductPicker(false)} style={{ alignSelf: 'flex-end', padding: 4, marginTop: 4 }}>
+                    <TouchableOpacity onPress={() => setShowYieldProductPicker(false)} style={{ alignSelf: 'flex-end', padding: Spacing.xs, marginTop: Spacing.xs }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Close</Text>
                     </TouchableOpacity>
                   </View>
@@ -2552,8 +2552,8 @@ export default function ManufacturingScreen() {
               })()}
 
               {stageAction === 'advance' && stageIngredients.length > 0 && (
-                <View style={{ marginTop: 16 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                <View style={{ marginTop: Spacing.md }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.xs }}>
                     <Ionicons name="flask-outline" size={16} color={colors.primary} />
                     <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
                       Raw Materials Added at This Stage
@@ -2574,7 +2574,7 @@ export default function ManufacturingScreen() {
                         key={si.rawMaterialId + siIdx}
                         style={{
                           backgroundColor: colors.bg.card,
-                          borderRadius: 10,
+                          borderRadius: Radius.md,
                           padding: 12,
                           marginBottom: 12,
                           borderWidth: 1,
@@ -2592,7 +2592,7 @@ export default function ManufacturingScreen() {
                               Formula standard: <Text style={{ fontWeight: '600', color: colors.primary }}>{theoretical.toFixed(3)} {si.unit}</Text>
                             </Text>
                             {si.stockAvailable !== undefined && (
-                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 2 }}>
                                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Reserved:</Text>
                                 <Text style={{ ...Typography.caption, fontWeight: '600', color: (si.stockAvailable || 0) >= theoretical ? colors.success : colors.danger }}>
                                   {si.stockAvailable} {si.unit}
@@ -2604,11 +2604,11 @@ export default function ManufacturingScreen() {
                             )}
                           </View>
                           {isLoss ? (
-                            <View style={{ backgroundColor: colors.warning + '20', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
+                            <View style={{ backgroundColor: colors.warning + '20', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs }}>
                               <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.warning }}>{wastePct}% process loss</Text>
                             </View>
                           ) : (
-                            <View style={{ backgroundColor: colors.success + '20', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
+                            <View style={{ backgroundColor: colors.success + '20', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs }}>
                               <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.success }}>No loss</Text>
                             </View>
                           )}
@@ -2617,7 +2617,7 @@ export default function ManufacturingScreen() {
                         {/* Two input fields side by side */}
                         <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
                           <View style={{ flex: 1 }}>
-                            <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>
+                            <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>
                                Weighed / issued ({si.unit})
                             </Text>
                             <TextInput
@@ -2634,7 +2634,7 @@ export default function ManufacturingScreen() {
                             )}
                           </View>
                           <View style={{ flex: 1 }}>
-                            <Text style={{ ...Typography.caption, color: colors.warning, marginBottom: 4, fontWeight: '600' }}>
+                            <Text style={{ ...Typography.caption, color: colors.warning, marginBottom: Spacing.xs, fontWeight: '600' }}>
                                Process Loss ({si.unit})
                             </Text>
                             <TextInput
@@ -2650,7 +2650,7 @@ export default function ManufacturingScreen() {
                         </View>
 
                         {/* Output preview bar */}
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.bg.secondary, borderRadius: 8, padding: 8, borderWidth: 1, borderColor: colors.border, flexWrap: 'wrap' }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border, flexWrap: 'wrap' }}>
                           <Text style={{ ...Typography.caption, color: colors.text.muted }}>Deducted:</Text>
                           <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>{parseFloat(si.actualQty) || 0} {si.unit}</Text>
                           <Text style={{ ...Typography.caption, color: colors.text.muted }}>  −  Lost:</Text>
@@ -2664,10 +2664,10 @@ export default function ManufacturingScreen() {
                     );
                   })}
                   {stageIngredients.some(si => parseFloat(si.wastage) > 0) && (
-                    <View style={{ marginBottom: 8 }}>
+                    <View style={{ marginBottom: Spacing.sm }}>
                       <Text style={[styles.inputLabel, { color: colors.warning }]}>Loss / Wastage Reason *</Text>
                       <TextInput
-                        style={[styles.input, { height: 70, paddingVertical: 8 }]}
+                        style={[styles.input, { height: 70, paddingVertical: Spacing.sm }]}
                         placeholder="e.g. Boiling evaporation, cleaning loss during Kwath preparation..."
                         placeholderTextColor={colors.text.muted}
                         value={stageLossReason}
@@ -2680,24 +2680,24 @@ export default function ManufacturingScreen() {
                 </View>
               )}
               {stageAction === 'advance' && stageDispensings.length > 0 && (
-                <View style={{ marginTop: 12, padding: 10, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 }}>Material dispensing history</Text>
+                <View style={{ marginTop: 12, padding: 10, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Material dispensing history</Text>
                   {stageDispensings.map((record: any) => (
-                    <View key={record._id} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.border }}>
+                    <View key={record._id} style={{ paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border }}>
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{record.dispensingNo} · {String(record.status || '').replace('_', ' ').toUpperCase()}</Text>
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{(record.items || []).map((item: any) => item.materialName + ' ' + item.qtyDispensed + ' ' + item.unit + (item.lotNo ? ' · ' + item.lotNo : '')).join(', ')}</Text>
                       {record.status === 'pending_verification' && (
-                        <TouchableOpacity style={{ marginTop: 6, alignSelf: 'flex-start', backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 }} onPress={() => handleVerifyMaterialDispensing(record._id)}>
+                        <TouchableOpacity style={{ marginTop: 6, alignSelf: 'flex-start', backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: Spacing.sm, borderRadius: Radius.sm }} onPress={() => handleVerifyMaterialDispensing(record._id)}>
                           <Text style={{ ...Typography.caption, color: '#FFFFFF', fontWeight: '600' }}>Verify as independent reviewer</Text>
                         </TouchableOpacity>
                       )}
-                      {record.status === 'verified' && <Text style={{ ...Typography.caption, color: colors.success, marginTop: 4 }}>Verified by {record.verifiedByName || 'recorded reviewer'}</Text>}
+                      {record.status === 'verified' && <Text style={{ ...Typography.caption, color: colors.success, marginTop: Spacing.xs }}>Verified by {record.verifiedByName || 'recorded reviewer'}</Text>}
                     </View>
                   ))}
                 </View>
               )}
               {stageAction === 'advance' && stageIngredients.length === 0 && (
-                <View style={{ marginTop: 12, padding: 10, backgroundColor: colors.bg.secondary, borderRadius: 8, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                <View style={{ marginTop: 12, padding: 10, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
                   <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
                   <Text style={{ ...Typography.bodySm, color: colors.text.secondary, flex: 1 }}>
                     All required material quantities are already verified, or no materials are assigned to this stage. You may complete the stage.

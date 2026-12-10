@@ -64,7 +64,7 @@ function FullMrAnalyticsTab() {
         {loadError ? (
           <>
             <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>{loadError}</Text>
-            <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ padding: 8 }}>
+            <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ padding: Spacing.sm }}>
               <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text>
             </TouchableOpacity>
           </>
@@ -81,10 +81,10 @@ function FullMrAnalyticsTab() {
   const { mrs: mrData, totals } = mrDashboard;
 
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: Spacing.md }}>
       {loadError ? (
         <Panel title="MR field analytics may be out of date" subtitle={loadError}>
-          <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+          <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: 12 }}>
             <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text>
           </TouchableOpacity>
         </Panel>
@@ -92,7 +92,7 @@ function FullMrAnalyticsTab() {
       {/* Quick Navigation Banner to MR Attendance & Field Logs */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30', flexWrap: 'wrap', gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 240 }}>
-          <View style={{ width: 36, height: 36, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="location" size={20} color="#fff" />
           </View>
           <View style={{ flex: 1 }}>
@@ -125,7 +125,7 @@ function FullMrAnalyticsTab() {
           <Ionicons name="calendar-outline" size={16} color={colors.primary} />
           <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Performance Window:</Text>
         </View>
-        <View style={{ flexDirection: 'row', backgroundColor: colors.bg.primary, padding: 2, borderRadius: Radius.sm, gap: 4 }}>
+        <View style={{ flexDirection: 'row', backgroundColor: colors.bg.primary, padding: 2, borderRadius: Radius.sm, gap: Spacing.xs }}>
           {[
             { id: 'thisMonth', label: 'This Month' },
             { id: 'lastMonth', label: 'Last Month' },
@@ -156,23 +156,23 @@ function FullMrAnalyticsTab() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.primary + '30' }}>
           <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Doctor visits</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.primary, marginTop: 4 }}>{totals.visits}</Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>{totals.visits}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.success + '30' }}>
           <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Booked orders</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.success, marginTop: 4 }}>{totals.orders}</Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.success, marginTop: Spacing.xs }}>{totals.orders}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.warning + '30' }}>
           <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Total order value</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: 4 }}>₹{(totals.orderValue || 0).toLocaleString('en-IN')}</Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: Spacing.xs }}>₹{(totals.orderValue || 0).toLocaleString('en-IN')}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.danger + '30' }}>
           <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Expenses submitted</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.danger, marginTop: 4 }}>₹{(totals.expenses || 0).toLocaleString('en-IN')}</Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.danger, marginTop: Spacing.xs }}>₹{(totals.expenses || 0).toLocaleString('en-IN')}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.info + '30' }}>
           <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Distance covered</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.info, marginTop: 4 }}>{(totals.distance || 0).toFixed(0)} <Text style={{ ...Typography.body }}>km</Text></Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.info, marginTop: Spacing.xs }}>{(totals.distance || 0).toFixed(0)} <Text style={{ ...Typography.body }}>km</Text></Text>
         </View>
       </View>
 
@@ -187,10 +187,10 @@ function FullMrAnalyticsTab() {
           const targetAchievement = m.monthlyTarget > 0 ? Math.min(100, Math.round((m.orderValue / m.monthlyTarget) * 100)) : 0;
 
           return (
-            <View key={m._id} style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border }}>
+            <View key={m._id} style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View style={{ width: 36, height: 36, borderRadius: 20, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ ...Typography.body, fontWeight: '600', color: colors.primary }}>{m.name.charAt(0)}</Text>
                   </View>
                   <View>
@@ -198,7 +198,7 @@ function FullMrAnalyticsTab() {
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{m.territory || 'Headquarters'} • Target: ₹{(m.monthlyTarget || 0).toLocaleString('en-IN')}</Text>
                   </View>
                 </View>
-                <View style={{ backgroundColor: Number(roi) > 0 ? colors.success + '18' : colors.warning + '18', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                <View style={{ backgroundColor: Number(roi) > 0 ? colors.success + '18' : colors.warning + '18', paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: 12 }}>
                   <Text style={{ ...Typography.caption, fontWeight: '600', color: Number(roi) > 0 ? colors.success : colors.warning }}>
                     ROI: {roi}%
                   </Text>
@@ -207,11 +207,11 @@ function FullMrAnalyticsTab() {
 
               {/* Progress Bar */}
               <View style={{ marginBottom: 12 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs }}>
                   <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Monthly target progress</Text>
                   <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>{targetAchievement}% Achieved</Text>
                 </View>
-                <View style={{ height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: 'hidden' }}>
+                <View style={{ height: 6, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' }}>
                   <View style={{ width: `${targetAchievement}%`, height: '100%', backgroundColor: targetAchievement >= 100 ? colors.success : colors.primary }} />
                 </View>
               </View>
@@ -261,7 +261,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
         {error ? (
           <>
             <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>{error}</Text>
-            <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ padding: 8 }}>
+            <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ padding: Spacing.sm }}>
               <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text>
             </TouchableOpacity>
           </>
@@ -276,10 +276,10 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
   }
 
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: Spacing.md }}>
       {error ? (
         <Panel title="Manufacturing analytics may be out of date" subtitle={error}>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: 12 }}>
             <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text>
           </TouchableOpacity>
         </Panel>
@@ -307,7 +307,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
         ))}
       </View>
       <Panel title="Stock valuation history" subtitle="Choose a recorded daily snapshot. Historical values exist only for days when manufacturing analytics captured a snapshot; no historical stock is backfilled.">
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Show current stock valuation" accessibilityState={{ selected: snapshotDate === null }} onPress={() => onSnapshotDateChange(null)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: snapshotDate === null ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === null ? colors.primary : colors.border }}>
             <Text style={{ ...Typography.caption, color: snapshotDate === null ? '#fff' : colors.text.secondary, fontWeight: '600' }}>Current</Text>
           </Pressable>
@@ -317,19 +317,19 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
             </Pressable>
           ))}
         </View>
-        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 8 }}>Valuation date: {mfgAnalytics?.stockSnapshotDate || 'Current live stock'}. Batch counts, yield and waste continue to use the selected batch-start window above.</Text>
+        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm }}>Valuation date: {mfgAnalytics?.stockSnapshotDate || 'Current live stock'}. Batch counts, yield and waste continue to use the selected batch-start window above.</Text>
       </Panel>
 
-      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16 }}>
+      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.md }}>
         {/* Raw Materials Valuation */}
-        <View style={[styles.chartCard, { flex: 1, padding: 16, marginBottom: 0 }]}>
+        <View style={[styles.chartCard, { flex: 1, padding: Spacing.md, marginBottom: 0 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 20, backgroundColor: colors.success + '15', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 44, height: 44, borderRadius: Radius.xl, backgroundColor: colors.success + '15', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="leaf-outline" size={20} color={colors.success} />
             </View>
             <View>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Raw Stock Valuation</Text>
-              <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: 4 }}>
+              <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs }}>
                 ₹{(mfgAnalytics?.netRawMaterialValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </Text>
             </View>
@@ -337,14 +337,14 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
         </View>
 
         {/* Finished Goods Valuation */}
-        <View style={[styles.chartCard, { flex: 1, padding: 16, marginBottom: 0 }]}>
+        <View style={[styles.chartCard, { flex: 1, padding: Spacing.md, marginBottom: 0 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 20, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 44, height: 44, borderRadius: Radius.xl, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="cube-outline" size={20} color={colors.primary} />
             </View>
             <View>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Finished Goods Value</Text>
-              <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: 4 }}>
+              <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs }}>
                 ₹{(mfgAnalytics?.netFinishedGoodsValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </Text>
             </View>
@@ -352,14 +352,14 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
         </View>
 
         {/* Facility Total Value */}
-        <View style={[styles.chartCard, { flex: 1, padding: 16, backgroundColor: colors.primary + '05', marginBottom: 0 }]}>
+        <View style={[styles.chartCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.primary + '05', marginBottom: 0 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 20, backgroundColor: colors.primary + '25', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 44, height: 44, borderRadius: Radius.xl, backgroundColor: colors.primary + '25', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="wallet-outline" size={20} color={colors.primary} />
             </View>
             <View>
               <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '600' }}>Total Facility Assets</Text>
-              <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.primary, marginTop: 4 }}>
+              <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>
                 ₹{((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </Text>
             </View>
@@ -391,7 +391,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
               <MetricTile label="Discrepant batches" value={String(mfgAnalytics?.materialConsumptionReconciliation?.discrepancyBatches || 0)} icon="alert-circle-outline" tone={mfgAnalytics?.materialConsumptionReconciliation?.discrepancyBatches ? 'warning' : 'success'} />
             </View>
             {mfgAnalytics?.materialConsumptionReconciliation?.truncated ? (
-              <Text style={{ ...Typography.caption, color: colors.warning, marginTop: 8 }}>The report reached its 500-batch limit. Narrow the selected period to verify the full cohort.</Text>
+              <Text style={{ ...Typography.caption, color: colors.warning, marginTop: Spacing.sm }}>The report reached its 500-batch limit. Narrow the selected period to verify the full cohort.</Text>
             ) : null}
             {mfgAnalytics?.materialConsumptionReconciliation?.discrepancies?.length ? (
               <View style={{ marginTop: 10, gap: 6 }}>
@@ -403,7 +403,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
                 ))}
               </View>
             ) : (
-              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 8 }}>No material genealogy discrepancies were detected in the checked batch cohort.</Text>
+              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm }}>No material genealogy discrepancies were detected in the checked batch cohort.</Text>
             )}
           </>
         )}
@@ -418,7 +418,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
         </View>
       </Panel>
 
-      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 16 }}>
+      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.md }}>
         <View style={{ flex: 1 }}>
           <Panel title="Product production summary" subtitle="Top products by batch count in the selected batch-start window.">
             {Array.isArray(mfgAnalytics?.productSummary) && mfgAnalytics.productSummary.length ? (
@@ -429,7 +429,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
                     onPress={() => router.push('/products')}
                     accessibilityRole="button"
                     accessibilityLabel={`Open products for ${item.productName}, ${item.batchCount} batches in selected period`}
-                    style={{ minHeight: 48, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                    style={{ minHeight: 48, paddingVertical: Spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
                   >
                     <View style={{ flex: 1 }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{item.productName}</Text>
@@ -454,7 +454,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
                     onPress={() => router.push('/manufacturing')}
                     accessibilityRole="button"
                     accessibilityLabel={`Open manufacturing for ${item.manufacturingUnitName}, ${item.batchCount} batches in selected period`}
-                    style={{ minHeight: 48, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                    style={{ minHeight: 48, paddingVertical: Spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
                   >
                     <View style={{ flex: 1 }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{item.manufacturingUnitName}</Text>
@@ -473,7 +473,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
 
       <Panel title="Recent batches" subtitle={`Latest batch starts in ${manufacturingPeriodLabel.toLowerCase()}.`}>
         {Array.isArray(mfgAnalytics?.timeline) && mfgAnalytics.timeline.length > 0 ? (
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: Spacing.sm }}>
             {mfgAnalytics.timeline.map((run: any) => (
               <TouchableOpacity
                 key={String(run.id || run.batchNo)}
@@ -496,25 +496,25 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
       </Panel>
 
       {/* Yield Efficiencies */}
-      <View style={[styles.chartCard, { padding: 16 }]}>
-        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 16 }}>Yield Performance & Recipe Efficiency</Text>
+      <View style={[styles.chartCard, { padding: Spacing.md }]}>
+        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md }}>Yield Performance & Recipe Efficiency</Text>
         
         {mfgAnalytics?.yieldPerformance && mfgAnalytics.yieldPerformance.length > 0 ? (
-          <View style={{ gap: 16 }}>
+          <View style={{ gap: Spacing.md }}>
             {mfgAnalytics.yieldPerformance.map((item: any, idx: number) => {
               const isLow = item.efficiency < 95;
               const barColor = isLow ? colors.warning : colors.success;
               return (
                 <View key={idx}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
-                    <View style={{ flex: 1, marginRight: 8 }}>
+                    <View style={{ flex: 1, marginRight: Spacing.sm }}>
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Batch: {item.batchNo} · {item.productName}</Text>
                       <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>Yielded {item.actualYieldQty} / {item.plannedQty} planned units</Text>
                     </View>
                     <Text style={{ ...Typography.bodySm, fontWeight: '600', color: barColor }}>{item.efficiency}%</Text>
                   </View>
                   {/* Progress bar */}
-                  <View style={{ height: 8, width: '100%', backgroundColor: colors.border, borderRadius: 4, overflow: 'hidden' }}>
+                  <View style={{ height: 8, width: '100%', backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' }}>
                     <View style={{ height: '100%', width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor }} />
                   </View>
                 </View>
@@ -524,7 +524,7 @@ function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange
         ) : (
           <View style={{ alignItems: 'center', padding: 24 }}>
             <Ionicons name="bar-chart-outline" size={32} color={colors.text.secondary} />
-            <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 8 }}>No completed yield batches to analyze.</Text>
+            <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.sm }}>No completed yield batches to analyze.</Text>
           </View>
         )}
       </View>
@@ -556,10 +556,10 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
   const averageCac = totalLeads > 0 ? totalSpent / totalLeads : 0;
 
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: Spacing.md }}>
       {error ? (
         <Panel title="Marketing analytics may be out of date" subtitle={error}>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 }}>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: 12 }}>
             <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text>
           </TouchableOpacity>
         </Panel>
@@ -567,7 +567,7 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
       {/* Marketing ROI Summary Header */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-          <View style={{ width: 36, height: 36, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="pie-chart" size={20} color="#fff" />
           </View>
           <View style={{ flex: 1 }}>
@@ -581,15 +581,15 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.primary }}>
           <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Total Budget</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: 4 }}>{formatCurrency(totalBudget)}</Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs }}>{formatCurrency(totalBudget)}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.warning }}>
           <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Total Spent</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: 4 }}>{formatCurrency(totalSpent)}</Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: Spacing.xs }}>{formatCurrency(totalSpent)}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.success }}>
           <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Revenue Yield</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.success, marginTop: 4 }}>{formatCurrency(totalRevenue)}</Text>
+          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.success, marginTop: Spacing.xs }}>{formatCurrency(totalRevenue)}</Text>
         </View>
       </View>
 
@@ -612,10 +612,10 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
         </View>
 
         <View style={{ flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 14 }}>
-          <Ionicons name="people" size={24} color="#6366f1" />
+          <Ionicons name="people" size={24} color={colors.info} />
           <View style={{ marginLeft: 10 }}>
             <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Cost Per Lead (CAC)</Text>
-            <Text style={{ ...Typography.h3, fontWeight: '600', color: '#6366f1', marginTop: 2 }}>{formatCurrency(averageCac)}</Text>
+            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.info, marginTop: 2 }}>{formatCurrency(averageCac)}</Text>
           </View>
         </View>
       </View>
@@ -623,7 +623,7 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
       {/* Yield Analysis by Channel */}
       <View style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md }}>
         <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>Yield Analysis by Channel</Text>
-        <View style={{ flexDirection: 'row', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border + '50', marginBottom: 8 }}>
+        <View style={{ flexDirection: 'row', paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border + '50', marginBottom: Spacing.sm }}>
           <Text style={{ ...Typography.caption, flex: 1.5, fontWeight: '600', color: colors.text.secondary }}>Channel</Text>
           <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Spent</Text>
           <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Revenue</Text>
@@ -640,13 +640,13 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
           const roi = spent > 0 ? (profit / spent) * 100 : 0;
           const platformColor = platform === 'social_media' ? '#1877f2' :
                                 platform === 'google' ? '#ea4335' :
-                                platform === 'email' ? '#8a2be2' :
+                                platform === 'email' ? colors.purple :
                                 platform === 'whatsapp' ? '#25d366' : colors.primary;
 
           return (
             <View key={platform} style={{ flexDirection: 'row', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border + '30', alignItems: 'center' }}>
               <View style={{ flex: 1.5, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: platformColor }} />
+                <View style={{ width: 8, height: 8, borderRadius: Radius.xs, backgroundColor: platformColor }} />
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                   {PLATFORM_LABELS[platform] || platform}
                 </Text>
@@ -669,7 +669,7 @@ function DashboardMarketingAnalyticsTab({ campaigns, error, onRetry }: { campaig
           const roi = c.spent > 0 ? (profit / c.spent) * 100 : 0;
           const platformColor = c.platform === 'social_media' ? '#1877f2' :
                                 c.platform === 'google' ? '#ea4335' :
-                                c.platform === 'email' ? '#8a2be2' :
+                                c.platform === 'email' ? colors.purple :
                                 c.platform === 'whatsapp' ? '#25d366' : colors.primary;
 
           return (
@@ -1130,7 +1130,7 @@ export default function DashboardScreen() {
                     {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
                     {canViewInventory ? (
                       <>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingHorizontal: Spacing.md, paddingBottom: Spacing.sm }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingBottom: Spacing.sm }}>
                           <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Expiry window</Text>
                           {([30, 60, 90] as const).map((days) => (
                             <TouchableOpacity
@@ -1192,26 +1192,26 @@ export default function DashboardScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
   content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.lg, width: '100%' },
-  heading: { ...Typography.display, fontWeight: '600', color: colors.text.primary, marginBottom: 4 },
+  heading: { ...Typography.display, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
   subheading: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.lg },
   chartLegend: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: Spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  legendDot: { width: 10, height: 10, borderRadius: Radius.xs },
   legendText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   legendVal: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: 2 },
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   chartTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.lg },
   sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
   activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 14 },
-  activityDot: { width: 9, height: 9, borderRadius: 8, marginTop: 4 },
+  activityDot: { width: 9, height: 9, borderRadius: Radius.sm, marginTop: Spacing.xs },
   activityText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' },
   activityTime: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   pulseRow: { flexDirection: 'row', alignItems: 'stretch', flexWrap: 'wrap', gap: 0 },
-  pulseItem: { minWidth: 135, flexGrow: 1, flexShrink: 1, paddingVertical: 4, paddingHorizontal: 12 },
+  pulseItem: { minWidth: 135, flexGrow: 1, flexShrink: 1, paddingVertical: Spacing.xs, paddingHorizontal: 12 },
   pulseValue: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   pulseLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 3 },
   pulseDivider: { width: 1, minHeight: 38, backgroundColor: colors.border, alignSelf: 'center' },
-  quickActionsBar: { gap: 8, padding: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
+  quickActionsBar: { gap: Spacing.sm, padding: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
   quickActionsLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   chartsFeedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, width: '100%' },
   chartWrapper: { flexGrow: 2, flexShrink: 1, flexBasis: 500 },

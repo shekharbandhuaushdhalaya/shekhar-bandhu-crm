@@ -32,12 +32,12 @@ export default function UnauthorizedScreen({
         <Svg width={100} height={100} viewBox="0 0 100 100" fill="none">
           <Defs>
             <LinearGradient id="shieldGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-              <Stop offset="0%" stopColor="#ef4444" />
-              <Stop offset="100%" stopColor="#991b1b" />
+              <Stop offset="0%" stopColor={colors.danger} />
+              <Stop offset="100%" stopColor={colors.danger + 'B3'} />
             </LinearGradient>
             <LinearGradient id="goldLockGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-              <Stop offset="0%" stopColor="#f59e0b" />
-              <Stop offset="100%" stopColor="#b45309" />
+              <Stop offset="0%" stopColor={colors.warning} />
+              <Stop offset="100%" stopColor={colors.warning + 'B3'} />
             </LinearGradient>
           </Defs>
 
@@ -115,21 +115,21 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 20,
+    borderRadius: Radius.xl,
     borderWidth: 1,
-    marginTop: 16,
+    marginTop: Spacing.md,
     marginBottom: 10,
   },
   badgeText: { ...Typography.caption, fontWeight: '600' },
-  title: { ...Typography.h1, fontWeight: '600', textAlign: 'center', marginBottom: 8 },
-  description: { ...Typography.bodySm, textAlign: 'center', maxWidth: 420, marginBottom: 16 },
+  title: { ...Typography.h1, fontWeight: '600', textAlign: 'center', marginBottom: Spacing.sm },
+  description: { ...Typography.bodySm, textAlign: 'center', maxWidth: 420, marginBottom: Spacing.md },
   permPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     marginBottom: 20,
   },
@@ -144,8 +144,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.md,
   },
   primaryBtnText: { ...Typography.bodySm, color: '#ffffff', fontWeight: '600' },
   secondaryBtn: {
@@ -156,8 +156,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.md,
   },
   secondaryBtnText: { ...Typography.bodySm, fontWeight: '600' },
 });

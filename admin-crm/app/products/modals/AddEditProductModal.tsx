@@ -828,10 +828,10 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
               )}
 
               {imagesList.map((url, idx) => (
-                <View key={`exist-${idx}`} style={{ width: 80, height: 80, borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', position: 'relative' }}>
+                <View key={`exist-${idx}`} style={{ width: 80, height: 80, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', position: 'relative' }}>
                   <Image source={{ uri: getImageUrl(url) }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                   <TouchableOpacity
-                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 10, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
+                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: Radius.md, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
                     onPress={() => handleDeleteImage(url, idx)}
                   >
                     <Ionicons name="trash" size={14} color={colors.danger} />
@@ -840,10 +840,10 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
               ))}
 
               {localNewImages.map((uri, idx) => (
-                <View key={`new-${idx}`} style={{ width: 80, height: 80, borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', position: 'relative' }}>
+                <View key={`new-${idx}`} style={{ width: 80, height: 80, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', position: 'relative' }}>
                   <Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                   <TouchableOpacity
-                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 10, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
+                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: Radius.md, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
                     onPress={() => handleDeleteImage(uri, idx)}
                   >
                     <Ionicons name="trash" size={14} color={colors.danger} />
@@ -853,16 +853,16 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
 
               <TouchableOpacity
                 onPress={triggerFileSelect}
-                style={{ width: 80, height: 80, borderRadius: 8, borderStyle: 'dashed', borderWidth: 1.5, borderColor: colors.primary, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.secondary }}
+                style={{ width: 80, height: 80, borderRadius: Radius.sm, borderStyle: 'dashed', borderWidth: 1.5, borderColor: colors.primary, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.secondary }}
               >
                 <Ionicons name="add" size={24} color={colors.primary} />
-                <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: 4 }}>Add Photo</Text>
+                <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: Spacing.xs }}>Add Photo</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
 
           {isCompactStepper ? (
-            <View style={{ marginBottom: 20, paddingHorizontal: 4 }}>
+            <View style={{ marginBottom: 20, paddingHorizontal: Spacing.xs }}>
               <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '600' }}>
                 Step {parseInt(activeStep.replace('step', ''))} of 4
               </Text>
@@ -879,7 +879,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                       style={{
                         height: 4,
                         flex: 1,
-                        borderRadius: 2,
+                        borderRadius: Radius.xs,
                         backgroundColor: stepNum <= currentNum ? colors.primary : colors.border,
                       }}
                     />
@@ -896,12 +896,12 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 return (
                   <View key={stepKey} style={{ flexDirection: 'row', alignItems: 'flex-start', flex: i < 3 ? 1 : 0, height: 28 }}>
                     <View style={{ alignItems: 'center' }}>
-                      <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: isActive || isPast ? colors.primary : colors.bg.secondary, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: isActive || isPast ? colors.primary : colors.border }}>
+                      <View style={{ width: 28, height: 28, borderRadius: Radius.lg, backgroundColor: isActive || isPast ? colors.primary : colors.bg.secondary, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: isActive || isPast ? colors.primary : colors.border }}>
                         {isPast ? <Ionicons name="checkmark" size={16} color="#fff" /> : <Text style={{ color: isActive ? '#fff' : colors.text.muted, fontSize: 12, fontWeight: 'bold' }}>{i + 1}</Text>}
                       </View>
                       <Text style={{ position: 'absolute', top: 32, ...Typography.caption, color: isActive ? colors.primary : isPast ? colors.text.primary : colors.text.muted, fontWeight: isActive || isPast ? '700' : '500', width: 120, textAlign: 'center', marginLeft: -46 }}>{labels[i]}</Text>
                     </View>
-                    {i < 3 && <View style={{ flex: 1, height: 2, backgroundColor: isPast ? colors.primary : colors.border, marginHorizontal: 8, marginTop: 13 }} />}
+                    {i < 3 && <View style={{ flex: 1, height: 2, backgroundColor: isPast ? colors.primary : colors.border, marginHorizontal: Spacing.sm, marginTop: 13 }} />}
                   </View>
                 );
               })}
@@ -967,9 +967,9 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
               )}
 
               {variantsList.map((variant, index) => (
-                <View key={index} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginBottom: 8, flexWrap: 'wrap' }}>
+                <View key={index} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm, flexWrap: 'wrap' }}>
                   <View style={[styles.formInput, { flex: 1, minWidth: 90 }]}>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginRight: 4 }}>Size:</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginRight: Spacing.xs }}>Size:</Text>
                     <TextInput
                       style={styles.formInputText}
                       placeholder={`e.g. 250`}
@@ -986,7 +986,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                   </View>
 
                   <View style={[styles.formInput, { flex: 1.2, minWidth: 100 }]}>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginRight: 4 }}>B2B ₹:</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginRight: Spacing.xs }}>B2B ₹:</Text>
                     <TextInput
                       style={styles.formInputText}
                       placeholder="Price"
@@ -1002,7 +1002,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                   </View>
 
                   <View style={[styles.formInput, { flex: 1.2, minWidth: 100 }]}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.xs }}>
                       <Text style={{ ...Typography.caption, color: colors.text.muted }}>MRP ₹:</Text>
                       <HelpTooltip title="Maximum Retail Price (MRP)" description="The highest price at which this product can be sold to the end consumer, inclusive of all taxes." />
                     </View>
@@ -1027,7 +1027,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                         list.splice(index, 1);
                         setVariantsList(list);
                       }}
-                      style={{ width: 34, height: 34, borderRadius: 8, backgroundColor: colors.danger + '15', justifyContent: 'center', alignItems: 'center' }}
+                      style={{ width: 34, height: 34, borderRadius: Radius.sm, backgroundColor: colors.danger + '15', justifyContent: 'center', alignItems: 'center' }}
                     >
                       <Ionicons name="trash-outline" size={18} color={colors.danger} />
                     </TouchableOpacity>
@@ -1035,7 +1035,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 </View>
               ))}
 
-              <WorkspaceButton label="Add Size Variant" icon="add-circle-outline" onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])} style={{ alignSelf: 'flex-start', marginTop: 6, marginBottom: 16 }} />
+              <WorkspaceButton label="Add Size Variant" icon="add-circle-outline" onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])} style={{ alignSelf: 'flex-start', marginTop: 6, marginBottom: Spacing.md }} />
 
               <FormField label="HSN Code" required error={showErrors && !hsnCode.trim() ? 'HSN Code is required' : undefined} helpTooltip={{ title: 'HSN Code', description: 'Harmonized System of Nomenclature (HSN) is a 6-8 digit code that classifies goods for GST tax purposes. For pharma/ayurvedic products, this is typically 3004XXXX. It is mandatory on all GST invoices.' }}>
                 <View style={styles.formInput}>
@@ -1051,7 +1051,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                     <select
                       value={gstRate}
                       onChange={(e: any) => setGstRate(e.target.value)}
-                      style={{ ...Typography.body, flex: 1, padding: 8, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
+                      style={{ ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
                     >
                       <option value="0">0% (Exempt)</option>
                       <option value="5">5% (Ayurvedic Classical / Herbs)</option>
@@ -1079,7 +1079,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
             <>
               <View style={styles.formGroup}>
                 <Text style={styles.formLabel}>Description (Website Detail Popup)</Text>
-                <View style={[styles.formInput, { height: 80, alignItems: 'flex-start', paddingTop: 8 }]}>
+                <View style={[styles.formInput, { height: 80, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
                   <TextInput
                     style={[styles.formInputText, { height: '100%', textAlignVertical: 'top' }]}
                     placeholder="Enter therapeutic profile, benefits, dosage..."
@@ -1093,8 +1093,8 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
 
               <View style={styles.formGroup}>
                 <Text style={styles.formLabel}>Health Benefits (Website Detail)</Text>
-                <View style={[styles.formInput, { height: 60, alignItems: 'flex-start', paddingTop: 8 }]}>
-                  <Ionicons name="sparkles-outline" size={16} color={colors.text.muted} style={{ marginTop: 4 }} />
+                <View style={[styles.formInput, { height: 60, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
+                  <Ionicons name="sparkles-outline" size={16} color={colors.text.muted} style={{ marginTop: Spacing.xs }} />
                   <TextInput
                     style={[styles.formInputText, { height: '100%', textAlignVertical: 'top' }]}
                     placeholder="e.g. Improves digestion, cleanses gut, boosts vitality"
@@ -1108,8 +1108,8 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
 
               <View style={styles.formGroup}>
                 <Text style={styles.formLabel}>Suggested Dosage (Website Detail)</Text>
-                <View style={[styles.formInput, { height: 60, alignItems: 'flex-start', paddingTop: 8 }]}>
-                  <Ionicons name="restaurant-outline" size={16} color={colors.text.muted} style={{ marginTop: 4 }} />
+                <View style={[styles.formInput, { height: 60, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
+                  <Ionicons name="restaurant-outline" size={16} color={colors.text.muted} style={{ marginTop: Spacing.xs }} />
                   <TextInput
                     style={[styles.formInputText, { height: '100%', textAlignVertical: 'top' }]}
                     placeholder="e.g. 15-30ml twice daily with equal lukewarm water after meals"
@@ -1137,7 +1137,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
 
               <View style={styles.formGroup}>
                 <Text style={styles.formLabel}>Key Ingredients (Auto-Calculated from BOM)</Text>
-                <View style={[styles.formInput, { height: 60, backgroundColor: colors.bg.secondary, alignItems: 'flex-start', paddingTop: 8 }]}>
+                <View style={[styles.formInput, { height: 60, backgroundColor: colors.bg.secondary, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
                   <TextInput
                     style={[styles.formInputText, { height: '100%', color: colors.text.muted, textAlignVertical: 'top' }]}
                     placeholder="Will be auto-calculated from BOM recipe"
@@ -1292,13 +1292,13 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   <TouchableOpacity
                     onPress={() => setBomIsActive(true)}
-                    style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderWidth: 1, borderColor: bomIsActive ? colors.success : colors.border }}
+                    style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderWidth: 1, borderColor: bomIsActive ? colors.success : colors.border }}
                   >
                     <Text style={{ ...Typography.caption, fontWeight: '600', color: bomIsActive ? '#fff' : colors.text.secondary }}>Active</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => setBomIsActive(false)}
-                    style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderWidth: 1, borderColor: !bomIsActive ? colors.danger : colors.border }}
+                    style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderWidth: 1, borderColor: !bomIsActive ? colors.danger : colors.border }}
                   >
                     <Text style={{ ...Typography.caption, fontWeight: '600', color: !bomIsActive ? '#fff' : colors.text.secondary }}>Inactive</Text>
                   </TouchableOpacity>
@@ -1311,7 +1311,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                     <select
                       value={bomDefaultProductionType}
                       onChange={(e: any) => setBomDefaultProductionType(e.target.value)}
-                      style={{ ...Typography.body, flex: 1, padding: 8, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
+                      style={{ ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
                     >
                       <option value="in_house">In-House Manufacturing</option>
                       <option value="job_work">Third-Party Job Work (Outsourced)</option>
@@ -1330,7 +1330,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                         <select
                           value={bomDefaultJobWorkerId}
                           onChange={(e: any) => setBomDefaultJobWorkerId(e.target.value)}
-                          style={{ ...Typography.body, flex: 1, padding: 8, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
+                          style={{ ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
                         >
                           <option value="">-- Choose Default Contract Manufacturer --</option>
                           {vendors.map(v => (
@@ -1349,7 +1349,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                         <select
                           value={bomDefaultJobWorkMode}
                           onChange={(e: any) => setBomDefaultJobWorkMode(e.target.value)}
-                          style={{ ...Typography.body, flex: 1, padding: 8, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
+                          style={{ ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
                         >
                           <option value="raw_materials_supplied">Raw Materials Supplied (We Provide Ingredients)</option>
                           <option value="direct_purchase">Direct Purchase of Finished Bulk (Vendor Raw Materials)</option>
@@ -1366,7 +1366,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                         <select
                           value={bomDefaultPackagingMode}
                           onChange={(e: any) => setBomDefaultPackagingMode(e.target.value)}
-                          style={{ ...Typography.body, flex: 1, padding: 8, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
+                          style={{ ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
                         >
                           <option value="self_packed">Self-Packed (Deduct Bottles/Labels/Caps from our Stock)</option>
                           <option value="packed_by_vendor">Packed by Vendor (Finished Goods Received fully Boxed)</option>
@@ -1379,12 +1379,12 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 </>
               )}
 
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 20, marginBottom: 4 }}> Step 1: Manufacturing Process Stages:</Text>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 20, marginBottom: Spacing.xs }}> Step 1: Manufacturing Process Stages:</Text>
               <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: 10 }}>
                 Define each stage first (e.g. Kwath, Fermentation, Filtration). Then you can assign each ingredient to the stage where it is added in Step 2.
               </Text>
               {bomStages.map((item, idx) => (
-                <View key={`stage-${idx}`} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+                <View key={`stage-${idx}`} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm }}>
                   <View style={[styles.formInput, { flex: 2, height: 42 }]}>
                     <TextInput
                       style={styles.formInputText}
@@ -1411,8 +1411,8 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
               ))}
               <WorkspaceButton label="Add Stage" icon="add-circle-outline" onPress={handleAddStageRow} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: 20 }} />
 
-              <View style={{ backgroundColor: colors.primary + '10', borderRadius: 8, borderWidth: 1, borderColor: colors.primary + '30', padding: 12, marginBottom: 12 }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: 4 }}>
+              <View style={{ backgroundColor: colors.primary + '10', borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '30', padding: 12, marginBottom: 12 }}>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.xs }}>
                    Formulation Standard
                 </Text>
                 <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 10 }}>
@@ -1429,7 +1429,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                       placeholder="e.g. 10"
                       placeholderTextColor={colors.text.muted}
                     />
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginRight: 8 }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginRight: Spacing.sm }}>
                       {formulaStd.unit}
                     </Text>
                   </View>
@@ -1445,13 +1445,13 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 </View>
               </View>
 
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, marginBottom: 8 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.xs, marginBottom: Spacing.sm }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}> Step 2: Formulation Ingredients:</Text>
                 <View style={{
                   backgroundColor: colors.primary + '15',
-                  paddingHorizontal: 8,
+                  paddingHorizontal: Spacing.sm,
                   paddingVertical: 3,
-                  borderRadius: 8,
+                  borderRadius: Radius.sm,
                   borderWidth: 1,
                   borderColor: colors.primary + '40'
                 }}>
@@ -1460,11 +1460,11 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                   </Text>
                 </View>
               </View>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: -4, marginBottom: 8 }}>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: -4, marginBottom: Spacing.sm }}>
                 Enter each ingredient quantity {formulaStd.label}. When a batch is launched, amounts are scaled automatically to the actual planned yield.
               </Text>
               {bomStages.filter(s => s.name.trim()).length === 0 && (
-                <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: 8, padding: 10, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: Radius.sm, padding: 10, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                   <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
                   <Text style={{ ...Typography.caption, color: colors.warning, flex: 1 }}>
                     Add your process stages above first — then you can assign each ingredient to its stage.
@@ -1472,7 +1472,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 </View>
               )}
 
-              <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 2, marginBottom: 4 }}>
+              <View style={{ flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: 2, marginBottom: Spacing.xs }}>
                 <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.muted }}>Ingredient</Text>
                 <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '600', color: colors.text.muted }}>QTY / {formulationBasis || 1}</Text>
                 {bomStages.filter(s => s.name.trim()).length > 0 && (
@@ -1491,7 +1491,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                     .some(value => String(value || '').toLowerCase().includes(query));
                 }).slice(0, 40);
                 return (
-                  <View key={`ing-${idx}`} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginBottom: 8, flexWrap: 'wrap' }}>
+                  <View key={`ing-${idx}`} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm, flexWrap: 'wrap' }}>
                     <View style={{ flex: 2, minWidth: 180, zIndex: openIngredientRow === idx ? 20 : 1 }}>
                       <View style={[styles.formInput, { height: 42 }]}>
                         <TextInput
@@ -1563,7 +1563,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                         const val = parseFloat(item.qtyRequired) || 0;
                         const pct = (val * 100).toFixed(1);
                         return (
-                          <Text style={{ ...Typography.eyebrow, color: colors.primary, marginRight: 8, fontWeight: '600' }}>
+                          <Text style={{ ...Typography.eyebrow, color: colors.primary, marginRight: Spacing.sm, fontWeight: '600' }}>
                             {pct}%
                           </Text>
                         );
@@ -1575,7 +1575,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                           <select
                             value={(item as any).stageName || ''}
                             onChange={(e: any) => handleIngredientChange(idx, 'stageName', e.target.value)}
-                            style={{ ...Typography.bodySm, flex: 1, padding: 8, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
+                            style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
                           >
                             <option value="">-- At batch start --</option>
                             {bomStages.filter(s => s.name.trim()).map((s, si) => (
@@ -1600,9 +1600,9 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 );
               })}
 
-              <WorkspaceButton label="Add Formulation Raw Material" icon="add-circle-outline" onPress={() => handleAddIngredientRow('formulation')} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: 16 }} />
+              <WorkspaceButton label="Add Formulation Raw Material" icon="add-circle-outline" onPress={() => handleAddIngredientRow('formulation')} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: Spacing.md }} />
 
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 16, marginBottom: 4 }}> Packaging Materials per Size Variant (Per-Unit Pcs):</Text>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.md, marginBottom: Spacing.xs }}> Packaging Materials per Size Variant (Per-Unit Pcs):</Text>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 12 }}>
                 Define container, cap, label, or boxes required for each specific size variant of this formulation.
               </Text>
@@ -1613,19 +1613,19 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 const packagingMaterials = materials.filter(rm => rm.category === 'Packaging' || rm.category === 'General');
 
                 return (
-                  <View key={`var-pkg-${vIdx}`} style={{ marginBottom: 18, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 0, backgroundColor: 'transparent' }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: 8 }}>
+                  <View key={`var-pkg-${vIdx}`} style={{ marginBottom: 18, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 0, backgroundColor: 'transparent' }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.sm }}>
                       Size Variant: {sizeDisplay}
                     </Text>
 
                     {pkgList.map((pkg, pIdx) => (
-                      <View key={`pkg-${vIdx}-${pIdx}`} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginBottom: 8, flexWrap: 'wrap' }}>
+                      <View key={`pkg-${vIdx}-${pIdx}`} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm, flexWrap: 'wrap' }}>
                         <View style={[styles.formInput, { flex: 2, height: 42 }]}>
                           {Platform.OS === 'web' ? (
                             <select
                               value={pkg.rawMaterialId}
                               onChange={(e: any) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', e.target.value)}
-                              style={{ ...Typography.bodySm, flex: 1, padding: 8, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
+                              style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
                             >
                               <option value="">-- Select Packaging Material --</option>
                               {packagingMaterials.map(rm => (
@@ -1659,7 +1659,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                               <select
                                 value={pkg.stageName || ''}
                                 onChange={(e: any) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', e.target.value)}
-                                style={{ ...Typography.bodySm, flex: 1, padding: 8, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
+                                style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
                               >
                                 <option value="">-- At batch start --</option>
                                 {bomStages.filter(s => s.name.trim()).map((s, si) => (
@@ -1690,7 +1690,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
 
               <View style={[styles.formGroup, { marginTop: 12 }]}>
                 <Text style={styles.formLabel}>Manufacturing SOP & Operational Notes</Text>
-                <View style={[styles.formInput, { height: 90, alignItems: 'flex-start', paddingTop: 8 }]}>
+                <View style={[styles.formInput, { height: 90, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
                   <TextInput
                     style={[styles.formInputText, { height: '100%', textAlignVertical: 'top' }]}
                     placeholder="Instructions for processing, boiling time, temperature settings, blending sequence..."
@@ -1705,10 +1705,10 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
             </>
           )}
         </ScrollView>
-        <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
+        <View style={{ flexDirection: 'row', paddingHorizontal: Spacing.md, paddingVertical: 12, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
           {activeStep !== 'step1' && (
             <TouchableOpacity
-              style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 16, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: colors.bg.cardHover, marginRight: 10 }}
+              style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 11, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: colors.bg.cardHover, marginRight: 10 }}
               onPress={() => {
                 if (activeStep === 'step4') setActiveStep('step3');
                 else if (activeStep === 'step3') setActiveStep('step2');

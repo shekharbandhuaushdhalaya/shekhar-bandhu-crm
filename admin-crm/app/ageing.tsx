@@ -209,7 +209,7 @@ export default function AgeingScreen() {
     return (
       <View style={styles.loadingBox}>
         <WorkspaceLoading />
-        <Text style={{ marginTop: 8, color: colors.text.muted }}>Calculating Brackets...</Text>
+        <Text style={{ marginTop: Spacing.sm, color: colors.text.muted }}>Calculating Brackets...</Text>
       </View>
     );
   }
@@ -333,7 +333,7 @@ export default function AgeingScreen() {
       {data.customers.length === 0 && (
         <View style={{ padding: 30, alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: 12 }}>
           <Ionicons name="checkmark-done-circle" size={42} color={colors.success} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 8 }}>All Receivables Settled!</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.sm }}>All Receivables Settled!</Text>
           <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>No outstanding invoices found.</Text>
         </View>
       )}
@@ -358,7 +358,7 @@ export default function AgeingScreen() {
 
             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 6 }}>1. Select Customer Payment Receipt Record</Text>
             {availablePayments.length > 0 ? (
-              <View style={{ gap: 6, marginBottom: 16 }}>
+              <View style={{ gap: 6, marginBottom: Spacing.md }}>
                 {availablePayments.map((p) => (
                   <TouchableOpacity 
                     key={p._id} 
@@ -374,7 +374,7 @@ export default function AgeingScreen() {
                 ))}
               </View>
             ) : (
-              <Text style={{ ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginBottom: 16 }}>No unallocated payment receipt logs available for this customer.</Text>
+              <Text style={{ ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.md }}>No unallocated payment receipt logs available for this customer.</Text>
             )}
 
             {selectedPayment && (
@@ -452,16 +452,16 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border, },
   cardLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
-  cardValue: { ...Typography.h2, fontWeight: '600', marginTop: 4, marginBottom: 8 },
+  cardValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xs, marginBottom: Spacing.sm },
   progressBg: {
     height: 4,
     backgroundColor: colors.border,
-    borderRadius: 2,
+    borderRadius: Radius.xs,
     overflow: 'hidden'
   },
   progressBar: {
     height: '100%',
-    borderRadius: 2
+    borderRadius: Radius.xs
   },
   sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: 10 },
   customerBlock: {
@@ -486,11 +486,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   allocateBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
     backgroundColor: colors.primary,
-    paddingHorizontal: 8,
+    paddingHorizontal: Spacing.sm,
     paddingVertical: 5,
-    borderRadius: 6
+    borderRadius: Radius.xs
   },
   invoiceTable: {
     backgroundColor: colors.bg.primary + '40'
@@ -508,7 +508,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   invoiceOut: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   badge: {
     borderWidth: 1,
-    borderRadius: 4,
+    borderRadius: Radius.xs,
     paddingHorizontal: 6,
     paddingVertical: 2
   },
@@ -516,18 +516,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     padding: 10
   },
   autoBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
     borderWidth: 1,
     borderColor: colors.primary,
     backgroundColor: colors.primary + '10',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.sm
   },
   allocRow: {
@@ -539,15 +539,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     marginBottom: 6
   },
   fullMatchBtn: {
     alignSelf: 'center',
     borderWidth: 1,
     borderColor: colors.primary,
-    paddingHorizontal: 8,
+    paddingHorizontal: Spacing.sm,
     paddingVertical: 3,
-    borderRadius: 4
+    borderRadius: Radius.xs
   }
 });

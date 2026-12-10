@@ -14,7 +14,12 @@ Module._load = function(request, parent, isMain) {
   if (request === './PressableOpacity') return { PressableOpacity: 'PressableOpacity' };
   if (request === './AppText') return { AppText: passthrough('AppText') };
   if (request === './../constants/theme' || request === '../constants/theme') {
-    return { Typography: { h2: {}, bodySm: {}, body: {} } };
+    return {
+      Typography: { h2: {}, bodySm: {}, body: {} },
+      Radius: { xs: 4, sm: 8, md: 10, lg: 14, xl: 20, pill: 999 },
+      Spacing: { xs: 4, sm: 8, md: 16, lg: 28, xl: 40 },
+      LightColors: { bg: { primary: '#FAF9F7' }, text: { primary: '#1C1A18', secondary: '#5A544D' }, primary: '#A33D2E', danger: '#B3402F' },
+    };
   }
   return originalLoad.call(this, request, parent, isMain);
 };

@@ -477,7 +477,7 @@ export default function DoctorsScreen() {
                           ) : null}
                         </View>
 
-                        <View style={{ flexDirection: 'row', gap: 4 }}>
+                        <View style={{ flexDirection: 'row', gap: Spacing.xs }}>
                           {perm.can('mr:edit') && (
                             <TouchableOpacity style={styles.iconBtn} onPress={() => handleOpenEditModal(doc)}>
                               <Ionicons name="pencil-outline" size={15} color={colors.primary} />
@@ -526,7 +526,7 @@ export default function DoctorsScreen() {
                         ) : null}
                         <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                           <TouchableOpacity
-                            style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                            style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
                             onPress={async () => {
                               try {
                                 const roi = await api.getDoctorSampleROI(doc._id);
@@ -594,7 +594,7 @@ export default function DoctorsScreen() {
             <Text style={styles.sectionTitle}>Upcoming Birthdays & Anniversaries</Text>
             {tabErrors.events ? <WorkspaceError message={tabErrors.events} onRetry={loadEvents} /> : null}
             {!tabErrors.events && eventsList.length === 0 ? (
-              <Text style={{ marginTop: 8, color: colors.text.muted }}>No upcoming events recorded for doctors.</Text>
+              <Text style={{ marginTop: Spacing.sm, color: colors.text.muted }}>No upcoming events recorded for doctors.</Text>
             ) : (
               eventsList.map((evt, idx) => (
                 <View key={idx} style={styles.eventRow}>
@@ -626,8 +626,8 @@ export default function DoctorsScreen() {
               const step = request.approvalChain?.[request.currentApprovalIndex];
               const doctor = request.doctorId || {};
               return (
-                <View key={request._id} style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: 8 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <View key={request._id} style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.sm }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm }}>
                     <Text style={styles.doctorName}>{doctor.name || request.doctorSnapshot?.name || 'Doctor nomination'}</Text>
                     <StatusPill tone={request.isOverdue ? 'danger' : 'warning'} label={request.isOverdue ? 'SLA overdue' : 'Pending'} />
                   </View>
@@ -641,12 +641,12 @@ export default function DoctorsScreen() {
                   ) : null}
                   <TextInput value={approvalComments[request._id] || ''} onChangeText={value => setApprovalComments(prev => ({ ...prev, [request._id]: value }))} placeholder="Approval / return / duplicate review comments" placeholderTextColor={colors.text.muted} />
                   {request.duplicateCheckStatus === 'possible_match' ? (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
                       <WorkspaceButton label="Confirmed distinct" icon="checkmark-circle-outline" onPress={() => handleDuplicateReview(request._id, 'distinct')} />
                       <WorkspaceButton label="Confirmed duplicate" icon="alert-circle-outline" variant="secondary" onPress={() => handleDuplicateReview(request._id, 'duplicate')} />
                     </View>
                   ) : (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
                       <WorkspaceButton label="Approve" icon="checkmark-circle-outline" onPress={() => handleApprovalDecision(request._id, 'approve')} />
                       <WorkspaceButton label="Return for correction" icon="return-up-back-outline" variant="secondary" onPress={() => handleApprovalDecision(request._id, 'return')} />
                       <WorkspaceButton label="Reject" icon="close-circle-outline" variant="secondary" onPress={() => handleApprovalDecision(request._id, 'reject')} />
@@ -731,7 +731,7 @@ export default function DoctorsScreen() {
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Tier Category</Text>
-                  <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
+                  <View style={{ flexDirection: 'row', gap: 6, marginTop: Spacing.xs }}>
                     {(['A', 'B', 'C'] as const).map(cat => (
                       <TouchableOpacity
                         key={cat}
@@ -799,7 +799,7 @@ export default function DoctorsScreen() {
                 {isOrgAdmin && (
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 6, marginTop: 4 }}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 6, marginTop: Spacing.xs }}>
                     <TouchableOpacity
                       style={[styles.mrChip, !doctorForm.assignedMrId && styles.mrChipActive]}
                       onPress={() => setDoctorForm({ ...doctorForm, assignedMrId: '' })}
@@ -869,7 +869,7 @@ export default function DoctorsScreen() {
               <View style={styles.formGroup}>
                 <FormField label="Notes & Special Instructions">
                   <TextInput
-                    style={{ height: 60, textAlignVertical: 'top', paddingTop: 8 }}                  placeholder="Notes..."
+                    style={{ height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }}                  placeholder="Notes..."
                     placeholderTextColor={colors.text.muted}
                     multiline
                     value={doctorForm.notes}
@@ -906,7 +906,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: 6,
     backgroundColor: colors.primary,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
   },
   primaryBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
@@ -964,7 +964,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.xl,
   },
   emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: 10 },
-  emptySub: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: 4, maxWidth: 320 },
+  emptySub: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xs, maxWidth: 320 },
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -988,7 +988,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarCircle: {
     width: 36,
     height: 36,
-    borderRadius: 20,
+    borderRadius: Radius.xl,
     backgroundColor: colors.primary + '15',
     alignItems: 'center',
     justifyContent: 'center',
@@ -998,23 +998,23 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   catBadge: {
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderRadius: 4,
+    borderRadius: Radius.xs,
   },
   catBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
   specText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   iconBtn: {
     width: 28,
     height: 28,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
   },
   cardDetails: {
-    gap: 4,
+    gap: Spacing.xs,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    paddingTop: 8,
+    paddingTop: Spacing.sm,
   },
   detailRow: {
     flexDirection: 'row',
@@ -1045,34 +1045,34 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  complianceText: { ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginBottom: 4 },
+  complianceText: { ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
   progressBarTrack: {
     width: '100%',
     height: 6,
-    borderRadius: 3,
+    borderRadius: Radius.xs,
     backgroundColor: colors.border,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: Radius.xs,
   },
   eventRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   eventBadge: {
     width: 34,
     height: 34,
-    borderRadius: 20,
+    borderRadius: Radius.xl,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1083,7 +1083,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 4 },
+  label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
   catSelectBtn: {
     flex: 1,
     height: 34,

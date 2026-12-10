@@ -12,7 +12,7 @@ const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleShee
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   chartTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  legendDot: { width: 10, height: 10, borderRadius: Radius.xs },
   legendText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   legendVal: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: 2 },
 });
@@ -99,7 +99,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
 
   return (
     <View style={[styles.chartCard, { zIndex: 10 }]}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, flexWrap: 'wrap', gap: 8, zIndex: 100 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, flexWrap: 'wrap', gap: Spacing.sm, zIndex: 100 }}>
         <Text style={styles.chartTitle}>Monthly Sales Breakdown</Text>
         
         {/* Dropdown Selector for Financial Year */}
@@ -115,7 +115,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
               alignItems: 'center',
               paddingHorizontal: 12,
               paddingVertical: 6,
-              borderRadius: 8,
+              borderRadius: Radius.sm,
               backgroundColor: colors.bg.cardHover,
               borderWidth: 1,
               borderColor: colors.border,
@@ -136,7 +136,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
               backgroundColor: colors.bg.card,
               borderWidth: 1,
               borderColor: colors.border,
-              borderRadius: 8,
+              borderRadius: Radius.sm,
               width: 110,
               zIndex: 9999,
               ...Shadows.floating,
@@ -154,7 +154,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
                   accessibilityState={{ selected: activeFY === fy }}
                   style={({ pressed }) => ({
                     paddingHorizontal: 12,
-                    paddingVertical: 8,
+                    paddingVertical: Spacing.sm,
                     backgroundColor: activeFY === fy 
                       ? colors.primaryLight 
                       : (pressed ? colors.bg.cardHover : colors.bg.card),

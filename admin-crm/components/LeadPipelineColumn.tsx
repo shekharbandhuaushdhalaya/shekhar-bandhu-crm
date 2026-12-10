@@ -39,7 +39,7 @@ export function LeadPipelineColumn({
           <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
           <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{stageCount} deals · ₹{(stageValue / 1000).toFixed(0)}k</Text>
         </View>
-        <View style={{ width: 30, height: 30, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: stageColor + '25' }}>
+        <View style={{ width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: stageColor + '25' }}>
           <Text style={{ ...Typography.bodySm, fontWeight: '600', color: stageColor }}>{stageCount}</Text>
         </View>
       </View>
@@ -55,8 +55,8 @@ export function LeadPipelineColumn({
         {contacts.map(contact => {
           const card = (
             <View style={{ backgroundColor: colors.bg.primary, borderRadius: Radius.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                <View style={{ width: 34, height: 34, borderRadius: 20, borderWidth: 2, borderColor: stageColor, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: Spacing.sm }}>
+                <View style={{ width: 34, height: 34, borderRadius: Radius.xl, borderWidth: 2, borderColor: stageColor, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary }}>
                   <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{contact.name.charAt(0)}</Text>
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
@@ -64,19 +64,19 @@ export function LeadPipelineColumn({
                   <Text style={{ ...Typography.caption, color: colors.text.secondary }} numberOfLines={1}>{contact.company}</Text>
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm }}>
                 <Ionicons name="cash-outline" size={12} color={colors.success} />
                 <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{contact.dealValue.toLocaleString('en-IN')}</Text>
               </View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 {stageIdx > 0 ? (
-                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx - 1])}>
+                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx - 1])}>
                     <Ionicons name="arrow-back" size={14} color={colors.text.muted} />
                     <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
                   </TouchableOpacity>
                 ) : <View />}
                 {stageIdx < STAGES.length - 1 ? (
-                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx + 1])}>
+                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx + 1])}>
                     <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: stageColors[STAGES[stageIdx + 1]] }}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
                     <Ionicons name="arrow-forward" size={14} color={stageColors[STAGES[stageIdx + 1]]} />
                   </TouchableOpacity>

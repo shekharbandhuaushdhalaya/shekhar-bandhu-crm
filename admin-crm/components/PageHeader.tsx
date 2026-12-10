@@ -39,7 +39,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.md,
     paddingHorizontal: Spacing.lg,
     paddingTop: 24,
-    paddingBottom: 16,
+    paddingBottom: Spacing.md,
     backgroundColor: colors.bg.primary,
   },
   leftGroup: {
@@ -68,7 +68,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     ...Typography.eyebrow,
     color: colors.text.muted,
     fontWeight: '600',
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   breadcrumbsRow: {
     flexDirection: 'row',
@@ -94,7 +94,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   subtitle: {
     ...Typography.bodySm,
     color: colors.text.secondary,
-    marginTop: 4,
+    marginTop: Spacing.xs,
     lineHeight: 19,
   },
   actions: {

@@ -242,7 +242,7 @@ export default function AuditLogsScreen() {
         onSubmitEditing={handleSearchSubmit}
         searchPlaceholder="Search email, action, details..."
         renderFilters={() => (
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
             <TextInput
               style={styles.dateInput}
               placeholder="From date"
@@ -298,15 +298,15 @@ export default function AuditLogsScreen() {
                   <View style={styles.tableHeader}>
                     <TouchableOpacity style={{ flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
                       <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>Timestamp</Text>
-                      {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: 4 }} />}
+                      {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
                     </TouchableOpacity>
                     <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
                       <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>User</Text>
-                      {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: 4 }} />}
+                      {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
                     </TouchableOpacity>
                     <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
                       <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>Action</Text>
-                      {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: 4 }} />}
+                      {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
                     </TouchableOpacity>
                     <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: 12 }]}>Description</Text>
                     <Text style={[styles.headerCell, { flex: 1.5, textAlign: 'right', paddingHorizontal: 12 }]}>IP & Detail</Text>
@@ -384,7 +384,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
   },
   title: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
-  subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 4 },
+  subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
   deniedContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -400,7 +400,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.xl,
     alignItems: 'center',
     maxWidth: 500,
-    gap: 16,
+    gap: Spacing.md,
     ...Platform.select({
       web: {  }
     })
@@ -460,7 +460,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.md,
   },
   headerCell: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   tableRow: {
@@ -468,7 +468,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.md,
     alignItems: 'center',
   },
   cell: { ...Typography.bodySm, color: colors.text.primary },
@@ -476,8 +476,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   logEmail: { ...Typography.caption, color: colors.text.secondary },
   logIp: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '500' },
   actionBadge: {
-    borderRadius: 4,
-    paddingHorizontal: 8,
+    borderRadius: Radius.xs,
+    paddingHorizontal: Spacing.sm,
     paddingVertical: 3,
   },
   actionBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
@@ -488,7 +488,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     padding: Spacing.md,
     marginBottom: 12,
-    gap: 8,
+    gap: Spacing.sm,
   },
   logCardHeader: {
     flexDirection: 'row',
@@ -502,8 +502,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     borderTopWidth: 1,
     borderTopColor: 'rgba(0,0,0,0.02)',
-    paddingTop: 8,
-    marginTop: 4,
+    paddingTop: Spacing.sm,
+    marginTop: Spacing.xs,
   },
   logCardUser: { ...Typography.caption, color: colors.text.secondary },
   logCardIp: { ...Typography.caption, color: colors.text.secondary },
@@ -520,8 +520,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: Radius.md,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
     gap: 6,
   },
   pagerBtnDisabled: {
@@ -546,7 +546,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   jsonContainer: {
     marginTop: 20,
   },
-  jsonLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 8 },
+  jsonLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
   jsonBox: {
     backgroundColor: colors.bg.primary,
     borderRadius: Radius.md,

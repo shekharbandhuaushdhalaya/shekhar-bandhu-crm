@@ -96,7 +96,7 @@ export default function SalesIntelligence() {
   ], [actions]);
 
   const counts = actions?.counts || {};
-  const customerSelectStyle = { ...Typography.bodySm, minHeight: 42, padding: '0 12px', borderRadius: 10, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, minWidth: 280, maxWidth: 440, outline: 'none' } as any;
+  const customerSelectStyle = { ...Typography.bodySm, minHeight: 42, padding: '0 12px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, minWidth: 280, maxWidth: 440, outline: 'none' } as any;
 
   return (
     <View style={styles.screen}>

@@ -230,7 +230,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 <Ionicons name="close-circle" size={20} color={colors.text.muted} />
               </TouchableOpacity>
             )}
-            <TouchableOpacity onPress={onClose} style={{ marginLeft: Spacing.md, padding: 4 }} accessibilityRole="button" accessibilityLabel="Close search">
+            <TouchableOpacity onPress={onClose} style={{ marginLeft: Spacing.md, padding: Spacing.xs }} accessibilityRole="button" accessibilityLabel="Close search">
               <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>ESC</Text>
             </TouchableOpacity>
           </View>
@@ -255,7 +255,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 query.trim() ? (
                   <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
                     <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600' }}>No results found for "{query}"</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, purchase order, audit event, or page name.</Text>
+                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, purchase order, audit event, or page name.</Text>
                   </View>
                 ) : null
               }

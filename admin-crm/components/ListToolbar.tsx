@@ -102,7 +102,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: Radius.md,
     borderWidth: 1,
-    gap: 8,
+    gap: Spacing.sm,
   },
   searchInput: {
     ...Typography.bodySm,
@@ -114,7 +114,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: 0,
   },
   clearBtn: { minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
-  filters: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  filters: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   toolbarSpacer: { flexGrow: 1 },
   countText: {
     ...Typography.caption,

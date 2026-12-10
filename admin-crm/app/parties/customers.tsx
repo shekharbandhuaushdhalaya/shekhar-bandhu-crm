@@ -212,17 +212,17 @@ function CustomerDetailModal({
             ) : null}
 
             {customer.customerSegment === 'doctor' ? (
-              <View style={[styles.gstinBadge, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '30', borderWidth: 1, marginTop: 8, alignSelf: 'center' }]}>
+              <View style={[styles.gstinBadge, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '30', borderWidth: 1, marginTop: Spacing.sm, alignSelf: 'center' }]}>
                 <Ionicons name="medical" size={11} color={colors.primary} />
                 <Text style={[styles.gstinText, { ...Typography.caption, color: colors.primary }]}>Doctor / Healthcare Professional</Text>
               </View>
             ) : isCash ? (
-              <View style={[styles.gstinBadge, { backgroundColor: colors.warning + '18', borderColor: colors.warning + '30', borderWidth: 1, marginTop: 8, alignSelf: 'center' }]}>
+              <View style={[styles.gstinBadge, { backgroundColor: colors.warning + '18', borderColor: colors.warning + '30', borderWidth: 1, marginTop: Spacing.sm, alignSelf: 'center' }]}>
                 <Ionicons name="cash" size={11} color={colors.warning} />
                 <Text style={[styles.gstinText, { ...Typography.caption, color: colors.warning }]}>Cash Customer</Text>
               </View>
             ) : (
-              <View style={[styles.gstinBadge, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '30', borderWidth: 1, marginTop: 8, alignSelf: 'center' }]}>
+              <View style={[styles.gstinBadge, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '30', borderWidth: 1, marginTop: Spacing.sm, alignSelf: 'center' }]}>
                 <Ionicons name="business" size={11} color={colors.primary} />
                 <Text style={[styles.gstinText, { ...Typography.caption, color: colors.primary }]}>GST Customer</Text>
               </View>
@@ -364,15 +364,15 @@ function CustomerDetailModal({
             {loadingCustomer360 ? (
               <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
             ) : customerOrders.length === 0 ? (
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8, fontStyle: 'italic' }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm, fontStyle: 'italic' }}>
                 No Sales Orders found for this customer.
               </Text>
             ) : (
-              <View style={{ gap: 8, marginTop: 8 }}>
+              <View style={{ gap: Spacing.sm, marginTop: Spacing.sm }}>
                 {customerOrders.map((o) => (
                   <View key={o._id} style={{
                     backgroundColor: colors.bg.secondary,
-                    borderRadius: 8,
+                    borderRadius: Radius.sm,
                     padding: 12,
                     borderLeftWidth: 3,
                     borderLeftColor: getOrderStatusColor(o.status),
@@ -380,7 +380,7 @@ function CustomerDetailModal({
                     justifyContent: 'space-between',
                     alignItems: 'center'
                   }}>
-                    <View style={{ flex: 1, paddingRight: 8 }}>
+                    <View style={{ flex: 1, paddingRight: Spacing.sm }}>
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                         #{o._id.substring(o._id.length - 8).toUpperCase()}
                       </Text>
@@ -390,9 +390,9 @@ function CustomerDetailModal({
                     </View>
                     <View style={{
                       backgroundColor: getOrderStatusColor(o.status) + '15',
-                      paddingHorizontal: 8,
-                      paddingVertical: 4,
-                      borderRadius: 4,
+                      paddingHorizontal: Spacing.sm,
+                      paddingVertical: Spacing.xs,
+                      borderRadius: Radius.xs,
                       borderWidth: 1,
                       borderColor: getOrderStatusColor(o.status)
                     }}>
@@ -407,13 +407,13 @@ function CustomerDetailModal({
           </View>
 
           {customer360Error ? (
-            <View style={{ marginTop: 12, gap: 8 }}>
+            <View style={{ marginTop: 12, gap: Spacing.sm }}>
               <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger }}>{customer360Error}</Text>
               <TouchableOpacity
                 onPress={() => setCustomer360RefreshKey(value => value + 1)}
                 accessibilityRole="button"
                 accessibilityLabel="Retry loading customer activity"
-                style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
+                style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
               >
                 <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry customer activity</Text>
               </TouchableOpacity>
@@ -428,7 +428,7 @@ function CustomerDetailModal({
               {loadingCustomer360 ? (
                 <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
               ) : customerLedger ? (
-                <View style={{ backgroundColor: colors.bg.secondary, borderRadius: 10, padding: 14, marginTop: 8, gap: 8 }}>
+                <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 14, marginTop: Spacing.sm, gap: Spacing.sm }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Opening balance</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{Number(customerLedger.openingBalance || 0).toLocaleString('en-IN')}</Text>
@@ -441,7 +441,7 @@ function CustomerDetailModal({
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Receipts / credits</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{Number(customerLedger.periodCredit || 0).toLocaleString('en-IN')}</Text>
                   </View>
-                  <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                  <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Closing balance</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{Number(customerLedger.closingBalance || 0).toLocaleString('en-IN')}</Text>
                   </View>
@@ -457,7 +457,7 @@ function CustomerDetailModal({
                   ))}
                 </View>
               ) : (
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8 }}>Financial ledger is unavailable or has no posted activity.</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm }}>Financial ledger is unavailable or has no posted activity.</Text>
               )}
             </View>
           ) : null}
@@ -469,9 +469,9 @@ function CustomerDetailModal({
             {loadingCustomer360 ? (
               <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
             ) : customerTimeline.length === 0 ? (
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8 }}>No dated customer activity is available in the records you can access.</Text>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm }}>No dated customer activity is available in the records you can access.</Text>
             ) : (
-              <View style={{ marginTop: 8, gap: 10 }}>
+              <View style={{ marginTop: Spacing.sm, gap: 10 }}>
                 {customerTimeline.map((event: any) => (
                   <TouchableOpacity
                     key={event.id}
@@ -481,9 +481,9 @@ function CustomerDetailModal({
                     accessibilityLabel={event.route ? `Open ${event.title} workspace for ${event.reference}` : undefined}
                     style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', opacity: event.route ? 1 : 0.82 }}
                   >
-                    <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: colors.primary }} />
+                    <View style={{ width: 8, height: 8, borderRadius: Radius.xs, marginTop: 6, backgroundColor: colors.primary }} />
                     <View style={{ flex: 1, paddingBottom: 9, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm }}>
                         <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{event.title} · {event.reference}</Text>
                         <Text style={{ ...Typography.caption, color: colors.text.muted }}>{new Date(event.date).toLocaleDateString('en-IN')}</Text>
                       </View>
@@ -504,11 +504,11 @@ function CustomerDetailModal({
               {loadingCustomer360 ? (
                 <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
               ) : customerReturns.length === 0 ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: 8, fontStyle: 'italic' }}>No sales returns found for this customer.</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm, fontStyle: 'italic' }}>No sales returns found for this customer.</Text>
               ) : (
-                <View style={{ gap: 8, marginTop: 8 }}>
+                <View style={{ gap: Spacing.sm, marginTop: Spacing.sm }}>
                   {customerReturns.map((row: any) => (
-                    <View key={row._id} style={{ backgroundColor: colors.bg.secondary, borderRadius: 8, padding: 12, flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+                    <View key={row._id} style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 12, flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{row.returnNo || `Return ${String(row._id || '').slice(-8).toUpperCase()}`}</Text>
                         <Text style={{ ...Typography.caption, color: colors.text.muted }}>{row.createdAt ? new Date(row.createdAt).toLocaleDateString() : 'Date unavailable'}</Text>
@@ -521,7 +521,7 @@ function CustomerDetailModal({
             </View>
           ) : null}
 
-          <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: 16 }}>
+          <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: Spacing.md }}>
             <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
               <Ionicons name="create-outline" size={16} color="#fff" />
               <Text style={styles.editBtnText}>Edit Details</Text>
@@ -880,13 +880,13 @@ function AddEditCustomerModal({
 
           {customerSegment === 'b2b' && (
             <FormField label="Business account subtype">
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
                 {([
                   ['distributor', 'Distributor'], ['super_stockist', 'Super stockist'], ['wholesaler', 'Wholesaler'],
                   ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
                   ['clinic', 'Clinic'], ['institution', 'Institution'], ['other', 'Other']
                 ] as const).map(([value, label]) => (
-                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? colors.primary + '14' : colors.bg.card }}>
+                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: 10, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? colors.primary + '14' : colors.bg.card }}>
                     <Text style={{ ...Typography.caption, fontWeight: '600', color: partySubType === value ? colors.primary : colors.text.secondary }}>{label}</Text>
                   </TouchableOpacity>
                 ))}
@@ -899,7 +899,7 @@ function AddEditCustomerModal({
               <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Tax / Billing Registration</Text></View>
 
               <View style={styles.formGroup}>
-                <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
+                <View style={{ flexDirection: 'row', gap: 12, marginTop: Spacing.xs }}>
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
@@ -936,7 +936,7 @@ function AddEditCustomerModal({
               <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Ledger / Record Tracking style</Text></View>
 
               <View style={styles.formGroup}>
-                <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
+                <View style={{ flexDirection: 'row', gap: 12, marginTop: Spacing.xs }}>
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
@@ -1007,7 +1007,7 @@ function AddEditCustomerModal({
               {Platform.OS === 'web' ? React.createElement('select', {
                 value: selectedDropdownTerm,
                 onChange: (e: any) => handleDropdownTermChange(e.target.value),
-                style: { ...Typography.body, flex: 1, padding: 8, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
+                style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
               }, [
                 React.createElement('option', { value: 'Due on Receipt', key: 'receipt' }, 'Due on Receipt'),
                 React.createElement('option', { value: 'Net 15', key: '15' }, 'Net 15 (15 Days)'),
@@ -1112,7 +1112,7 @@ function AddEditCustomerModal({
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Shipping Address</Text></View>
 
           <TouchableOpacity
-            style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 12, gap: 8 }}
+            style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 12, gap: Spacing.sm }}
             onPress={() => handleCheckboxChange(!shippingSameAsBilling)}
           >
             <Ionicons
@@ -1172,11 +1172,11 @@ function AddEditCustomerModal({
                   <Ionicons name="finger-print" size={16} color={colors.text.muted} />
                   <TextInput style={[styles.formInputText, { flex: 1 }]} placeholder="e.g. 27AAAAA1111A1Z1" placeholderTextColor={colors.text.muted} value={gstin} onChangeText={handleGstinChange} autoCapitalize="characters" />
                   {loadingGst ? (
-                    <ActivityIndicator size="small" color={colors.primary} style={{ marginLeft: 8 }} />
+                    <ActivityIndicator size="small" color={colors.primary} style={{ marginLeft: Spacing.sm }} />
                   ) : (
                     <TouchableOpacity
                       onPress={handleAutoFillGst}
-                      style={{ paddingHorizontal: 10, paddingVertical: 4, backgroundColor: colors.primary + '15', borderRadius: 4, marginLeft: 8 }}
+                      style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, backgroundColor: colors.primary + '15', borderRadius: Radius.xs, marginLeft: Spacing.sm }}
                     >
                       <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Auto-Fill</Text>
                     </TouchableOpacity>
@@ -1590,30 +1590,30 @@ function CustomerLedgerModal({
           {/* Date Filter */}
           <View style={{ flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: 10, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 4 }}>From Date</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: 8, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
+              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs }}>From Date</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
                   value: startDate,
                   onChange: (e: any) => setStartDate(e.target.value),
-                  style: { ...Typography.bodySm, flex: 1, padding: 8, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
+                  style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={{ ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: 8 }} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
+                  <TextInput style={{ ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm }} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
                 )}
               </View>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 4 }}>To Date</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: 8, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
+              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: Spacing.xs }}>To Date</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
                   value: endDate,
                   onChange: (e: any) => setEndDate(e.target.value),
-                  style: { ...Typography.bodySm, flex: 1, padding: 8, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
+                  style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={{ ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: 8 }} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
+                  <TextInput style={{ ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm }} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
                 )}
               </View>
             </View>
@@ -1647,12 +1647,12 @@ function CustomerLedgerModal({
                 {loading ? (
                   <View style={{ padding: 32, alignItems: 'center', width: 670 }}>
                     <ActivityIndicator color={colors.primary} />
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 8 }}>Loading transactions…</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>Loading transactions…</Text>
                   </View>
                 ) : rows.length === 0 ? (
                   <View style={{ padding: 32, alignItems: 'center', width: 670 }}>
                     <Ionicons name="receipt-outline" size={32} color={colors.text.muted} />
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 8 }}>No transactions found for this customer</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No transactions found for this customer</Text>
                   </View>
                 ) : rows.map((row) => {
                   const d = new Date(row.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' });
@@ -1682,7 +1682,7 @@ function CustomerLedgerModal({
                     <View key={row._id} style={styles.ledgerRow}>
                       <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100 }]}>{d}</Text>
                       <Text style={[styles.ledgerCell, { width: 160, fontWeight: '600' }]} numberOfLines={1}>{row.no}</Text>
-                      <View style={{ width: 80, paddingRight: 8, justifyContent: 'center' }}>
+                      <View style={{ width: 80, paddingRight: Spacing.sm, justifyContent: 'center' }}>
                         <StatusPill tone={row.mode === 'regular' ? 'primary' : 'warning'} label={row.mode === 'regular' ? 'GST' : 'Cash'} />
                       </View>
                       <Text style={[styles.ledgerCell, {
@@ -1946,7 +1946,7 @@ export default function CustomersScreen() {
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
 
-        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm }}>
           {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
             <TouchableOpacity key={item.value} onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: Radius.md, borderWidth: 1, borderColor: customerSegmentFilter === item.value ? colors.primary : colors.border, backgroundColor: customerSegmentFilter === item.value ? colors.primary + '14' : colors.bg.card }}>
               <Text style={{ ...Typography.caption, fontWeight: '600', color: customerSegmentFilter === item.value ? colors.primary : colors.text.secondary }}>{item.label}</Text>
@@ -1967,7 +1967,7 @@ export default function CustomersScreen() {
             renderFilters={() => customerSegmentFilter === 'doctor' ? null : (
               <View style={{ position: 'relative', zIndex: 1200 }}>
                 <TouchableOpacity
-                  style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 4 }]}
+                  style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
                 >
                   <Ionicons name={activeTab === 'gst' ? "business" : "cash"} size={14} color={activeTab === 'gst' ? colors.primary : colors.warning} />
@@ -2080,7 +2080,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: 1200, alignSelf: 'center' },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.lg, paddingHorizontal: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: 10 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
-  addBtn: { width: 36, height: 36, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  addBtn: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: 10 },
 
   table: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start', marginVertical: Spacing.md, overflow: 'hidden' },
@@ -2092,15 +2092,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
 
   // Avatar styles
-  avatarCircle: { width: 30, height: 30, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  avatarCircle: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
   avatarCircleText: { ...Typography.bodySm, fontWeight: '600' },
 
   // GSTIN Pill Badge
-  gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary + '0a', paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '20', alignSelf: 'flex-start' },
+  gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.primary + '0a', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '20', alignSelf: 'flex-start' },
   gstinText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
 
   // Balance Pill Badge
-  balanceBadge: { flexDirection: 'row', alignItems: 'baseline', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.md },
+  balanceBadge: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.md },
   balanceBadgeLabel: { ...Typography.eyebrow, fontWeight: '600' },
 
   // Text styles
@@ -2114,33 +2114,33 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   viewBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: 'transparent' },
   viewBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
 
-  emptyTableContainer: { padding: 40, alignItems: 'center', justifyContent: 'center' },
+  emptyTableContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
 
   // Modals
   modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 650, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: 20, marginTop: 10 },
-  profileAvatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.purple + '15', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: colors.purple + '15', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   profileAvatarText: { ...Typography.display, fontWeight: '600', color: colors.purple },
   profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   profileCompany: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: 14 },
-  infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 6, marginTop: 10, marginBottom: 4 },
+  infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 6, marginTop: 10, marginBottom: Spacing.xs },
   infoSectionTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
   infoItem: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   infoIcon: { width: 22, textAlign: 'center' },
   infoLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
   infoValue: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
 
-  editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 12, flex: 1 },
+  editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 12, flex: 1 },
   editBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
-  deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: 12, width: 120 },
+  deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: 12, width: 120 },
   deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
 
   formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 6, marginTop: 20, marginBottom: 12 },
   formSectionTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
-  formGroup: { marginBottom: 16 },
+  formGroup: { marginBottom: Spacing.md },
   formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   formInput: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14 },
   formInputText: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
@@ -2151,7 +2151,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Tab filter styles
   tabContainer: { flexDirection: 'row', gap: 10, marginHorizontal: Spacing.lg, marginBottom: Spacing.sm },
-  tabBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  tabBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
   // Dropdown filter styles
@@ -2169,9 +2169,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   ledgerTable: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 10, marginTop: 12 },
-  ledgerHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted, paddingRight: 8 },
+  ledgerHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted, paddingRight: Spacing.sm },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '80', paddingVertical: 10, alignItems: 'center' },
-  ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: 8 },
+  ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
   ledgerFooter: { padding: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary },
   closeBtn: { alignItems: 'center', padding: 12, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
 

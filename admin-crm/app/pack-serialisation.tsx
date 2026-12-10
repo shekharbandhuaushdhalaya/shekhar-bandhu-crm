@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Print from 'expo-print';
 import { api, getApiBaseUrl } from '../utils/api';
 import { useTheme } from '../utils/themeContext';
+import { Radius, Spacing } from '../constants/theme';
 
 const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, character => {
   const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -125,16 +126,16 @@ export default function PackSerialisationScreen() {
     }
   };
 
-  const card: any = { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 14, marginBottom: 12, backgroundColor: colors.bg.card };
+  const card: any = { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 14, marginBottom: 12, backgroundColor: colors.bg.card };
 
   if (!batchId) return <View style={{ flex: 1, padding: 24, backgroundColor: colors.bg.primary }}><Text style={{ color: colors.text.primary }}>A batch ID is required.</Text></View>;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg.primary }} contentContainerStyle={{ padding: 16, maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg.primary }} contentContainerStyle={{ padding: Spacing.md, maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.text.primary, fontSize: 21, fontWeight: '600' }}>Retail Pack QR Serialisation</Text>
-          <Text style={{ color: colors.text.secondary, marginTop: 4 }}>Batch {data?.batchNo || '—'} · Unique verification identity for each retail unit.</Text>
+          <Text style={{ color: colors.text.secondary, marginTop: Spacing.xs }}>Batch {data?.batchNo || '—'} · Unique verification identity for each retail unit.</Text>
         </View>
         <WorkspaceButton label="Back" variant="ghost" onPress={() => router.back()} />
       </View>
@@ -147,13 +148,13 @@ export default function PackSerialisationScreen() {
       </View>
       {notice ? <Text style={{ color: colors.success, marginBottom: 10 }}>{notice}</Text> : null}
       {error ? <Text accessibilityRole="alert" style={{ color: colors.danger, marginBottom: 10 }}>{error}</Text> : null}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: Spacing.sm }}>
         <Text style={{ color: colors.text.primary, fontWeight: '600' }}>{data ? data.total + ' serials · page ' + page + ' of ' + data.totalPages : 'Pack labels'}</Text>
         <WorkspaceButton label="Print visible labels" variant="secondary" onPress={printLabels} loading={printing} disabled={loading || !data?.items?.length} />
       </View>
       <View style={card}>
         <Text style={{ color: colors.text.primary, fontWeight: '600', marginBottom: 6 }}>QA serial revocation</Text>
-        <Text style={{ color: colors.text.secondary, marginBottom: 8 }}>Use only for a documented QA decision. Revocation is permanent and the public scan will show the revoked status.</Text>
+        <Text style={{ color: colors.text.secondary, marginBottom: Spacing.sm }}>Use only for a documented QA decision. Revocation is permanent and the public scan will show the revoked status.</Text>
         <FormField label="QA revocation reason" description="Enter 10–500 characters documenting the QA decision.">
           <AppTextInput value={revokeReason} onChangeText={setRevokeReason} placeholder="Reason (10–500 characters)"
             multiline style={{ minHeight: 64, padding: 10, textAlignVertical: 'top' }} />
@@ -166,9 +167,9 @@ export default function PackSerialisationScreen() {
             {safeQrDataUrl(item.qrImageDataUrl) ? <Image source={{ uri: safeQrDataUrl(item.qrImageDataUrl) }} accessibilityLabel={`QR code for pack serial ${item.serial}, batch ${item.batchNo}`} style={{ width: 150, height: 150 }} resizeMode="contain" /> : <Text style={{ color: colors.danger }}>QR unavailable</Text>}
             <Text style={{ color: colors.text.primary, fontWeight: '600', marginTop: 6 }}>{item.serial}</Text>
             <Text style={{ color: colors.text.secondary, fontSize: 12 }}>Batch {item.batchNo}</Text>
-            <Text style={{ color: item.status === 'active' ? colors.success : colors.danger, fontWeight: '600', marginTop: 4 }}>{item.status.toUpperCase()}</Text>
+            <Text style={{ color: item.status === 'active' ? colors.success : colors.danger, fontWeight: '600', marginTop: Spacing.xs }}>{item.status.toUpperCase()}</Text>
             <Text style={{ color: colors.text.secondary, fontSize: 11 }}>Scans: {item.scanCount}</Text>
-            {item.status === 'active' ? <WorkspaceButton label="Revoke serial" variant="secondary" color={colors.danger} onPress={() => revokePack(item)} loading={revokingId === item.id} style={{ marginTop: 8 }} /> : null}
+            {item.status === 'active' ? <WorkspaceButton label="Revoke serial" variant="secondary" color={colors.danger} onPress={() => revokePack(item)} loading={revokingId === item.id} style={{ marginTop: Spacing.sm }} /> : null}
           </View>
         ))}
       </View>
