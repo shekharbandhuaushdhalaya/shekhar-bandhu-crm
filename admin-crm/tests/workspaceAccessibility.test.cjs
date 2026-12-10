@@ -95,7 +95,9 @@ test('shared pressable controls expose a visible keyboard focus indicator and pr
   assert.match(pressable, /onFocus, onBlur/);
   assert.match(pressable, /onFocus=\{event => \{ setFocused\(true\); onFocus\?\.\(event\); \}\}/);
   assert.match(pressable, /onBlur=\{event => \{ setFocused\(false\); onBlur\?\.\(event\); \}\}/);
-  assert.match(pressable, /focused \? \{ borderWidth: 2, borderColor: colors\.primary \} : null/);
+  // Web uses an outline so the ring cannot shift layout; native keeps the border.
+  assert.match(pressable, /outlineWidth: 2, outlineColor: colors\.primary/);
+  assert.match(pressable, /\{ borderWidth: 2, borderColor: colors\.primary \}/);
 });
 
 test('global header dashboard and profile actions expose accessible names', () => {

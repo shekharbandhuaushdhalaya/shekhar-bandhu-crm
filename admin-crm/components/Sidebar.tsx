@@ -3,7 +3,7 @@ import { AppText as Text } from './AppText';
 import { useRouter, usePathname, useGlobalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { memo, useEffect, useState } from 'react';
+import { memo, useState } from 'react';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
@@ -84,16 +84,12 @@ function NavItemRow({
   onPress,
   colors,
   styles,
-  onExpand,
-  expanded = false,
 }: {
   item: NavItem;
   isActive: boolean;
   onPress: () => void;
   colors: typeof LightColors;
   styles: ReturnType<typeof createSidebarStyles>;
-  onExpand?: () => void;
-  expanded?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
 
@@ -111,14 +107,14 @@ function NavItemRow({
         accessibilityRole="button"
         accessibilityLabel={item.label}
         accessibilityState={{ selected: isActive }}
-        // @ts-ignore
+        // @ts-ignore - web-only hover events
         onMouseEnter={() => setHovered(true)}
-        // @ts-ignore
+        // @ts-ignore - web-only hover events
         onMouseLeave={() => setHovered(false)}
       >
         <Ionicons
           name={isActive ? item.activeIcon : item.icon}
-          size={16}
+          size={17}
           color={isActive || hovered ? colors.primary : colors.text.secondary}
         />
         <Text
@@ -129,17 +125,6 @@ function NavItemRow({
           {item.label}
         </Text>
       </TouchableOpacity>
-      {onExpand && (
-        <TouchableOpacity
-          onPress={onExpand}
-          style={{ width: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md }}
-          accessibilityRole="button"
-          accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${item.label} navigation`}
-          accessibilityState={{ expanded }}
-        >
-          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.secondary} />
-        </TouchableOpacity>
-      )}
     </View>
   );
 }
@@ -181,61 +166,18 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       color: colors.text.primary,
       fontWeight: '700',
     },
-    // ── Group Headers ──
-    groupHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      minHeight: ControlHeight.buttonMd,
-      justifyContent: 'space-between',
-      paddingVertical: 8,
-      paddingHorizontal: Spacing.sm,
-      marginHorizontal: Spacing.xs,
-      borderRadius: Radius.md,
-      marginTop: 1,
-    },
-    groupHeaderExpanded: {
-      backgroundColor: 'transparent',
-    },
-    groupHeaderLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      flex: 1,
-    },
-    groupIconBox: {
-      width: 24,
-      height: 24,
-      borderRadius: Radius.sm,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'transparent',
-    },
-    groupIconBoxExpanded: { backgroundColor: 'transparent' },
-    groupLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginLeft: 9 },
-    groupLabelExpanded: {
-      color: colors.text.primary,
-    },
-
     // Hover effect style
     itemHovered: {
       backgroundColor: colors.bg.cardHover,
     },
 
-    // ── Child Items ──
-    childGroup: {
-      paddingLeft: 2,
-      marginLeft: 12,
-      marginRight: Spacing.xs,
-      gap: 2,
-      marginBottom: 10,
-      marginTop: 2,
-      overflow: 'hidden',
-    },
     navItem: {
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: ControlHeight.buttonMd,
       paddingVertical: 9,
       paddingHorizontal: 10,
+      marginBottom: 2,
       borderRadius: Radius.md,
       position: 'relative',
       overflow: 'hidden',
@@ -309,12 +251,6 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
     if (params?.tab) return parseManufacturingTab(searchParams.tab) === params.tab;
     return true;
   };
-  const activeGroupKey = NAV_GROUPS.find(group => group.items.some(item => isActive(item.route, item.params)))?.key ?? null;
-  const [expandedGroup, setExpandedGroup] = useState<string | null>(activeGroupKey);
-  useEffect(() => {
-    setExpandedGroup(activeGroupKey);
-  }, [activeGroupKey]);
-
   const navigate = (route: string, params?: Record<string, string>) => {
     if (route === 'index') router.push('/');
     else if (params) router.push({ pathname: `/${route}`, params } as any);
@@ -338,7 +274,8 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           styles={styles}
         />
 
-        {/* Nav Groups */}
+        {/* Nav Groups: one row per workspace. Pages inside a workspace are
+            reached from the workspace switcher in the header. */}
         {NAV_GROUPS.map((group) => {
           const visibleItems = group.items.filter(
             (item) => !item.permission || perm.can(item.permission)
@@ -358,40 +295,14 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           const active = group.items.some((item) => isActive(item.route, item.params));
 
           return (
-            <View key={group.key}>
-              <NavItemRow
-                item={workspaceItem}
-                isActive={active}
-                onPress={() => navigate(destination)}
-                onExpand={() => setExpandedGroup(current => current === group.key ? null : group.key)}
-                expanded={expandedGroup === group.key}
-                colors={colors}
-                styles={styles}
-              />
-              {expandedGroup === group.key && (
-                <View style={styles.childGroup}>
-                  {visibleItems.map(item => {
-                    const itemActive = isActive(item.route, item.params);
-                    return (
-                      <TouchableOpacity
-                        key={`${item.route}-${item.params?.tab || ''}`}
-                        style={[styles.navItem, itemActive && styles.navItemActive]}
-                        onPress={() => navigate(item.route, item.params)}
-                        activeOpacity={0.75}
-                        accessibilityRole="button"
-                        accessibilityLabel={item.label}
-                        accessibilityState={{ selected: itemActive }}
-                      >
-                        <Ionicons name={itemActive ? item.activeIcon : item.icon} size={15} color={itemActive ? colors.primary : colors.text.secondary} />
-                        <Text style={[styles.navItemText, itemActive && styles.navItemTextActive]} numberOfLines={1} ellipsizeMode="tail">
-                          {item.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              )}
-            </View>
+            <NavItemRow
+              key={group.key}
+              item={workspaceItem}
+              isActive={active}
+              onPress={() => navigate(destination)}
+              colors={colors}
+              styles={styles}
+            />
           );
         })}
       </ScrollView>

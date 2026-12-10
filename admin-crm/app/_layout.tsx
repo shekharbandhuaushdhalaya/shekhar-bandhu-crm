@@ -19,7 +19,7 @@ import { ConfirmProvider } from '../utils/ConfirmContext';
 import LoginScreen from './login';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Sidebar, { SIDEBAR_WIDTH } from '../components/Sidebar';
-import WorkspaceNavigation from '../components/WorkspaceNavigation';
+import WorkspaceSwitcher from '../components/WorkspaceSwitcher';
 import AyurvedicLoader from '../components/AyurvedicLoader';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getSocket } from '../utils/socket';
@@ -87,9 +87,9 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
               resizeMode="contain"
             />
             {!isDesktop && pageName ? (
-              <Text style={{ ...Typography.h3, color: colors.text.primary, maxWidth: 150 }} numberOfLines={1}>
-                {pageName}
-              </Text>
+              <View style={{ maxWidth: 190 }}>
+                <WorkspaceSwitcher />
+              </View>
             ) : null}
           </TouchableOpacity>
         </View>
@@ -97,9 +97,7 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
 
         {isDesktop && pageName ? (
           <View style={{ paddingHorizontal: 20 }}>
-            <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary }}>
-              {pageName}
-            </Text>
+            <WorkspaceSwitcher />
           </View>
         ) : null}
       </View>
@@ -445,8 +443,6 @@ function MainLayout() {
       <View style={styles.contentColumn}>
         {/* Top navigation sits above the content, to the right of the fixed sidebar. */}
         <TopHeader user={user} isOnline={isOnline} logout={logout} toggleSidebar={openSidebar} />
-
-        <WorkspaceNavigation />
 
         <View style={styles.mainContainer}>
         {/* Mobile Navigation Drawer Modal */}
