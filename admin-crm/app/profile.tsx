@@ -4,7 +4,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, ActivityIndicator, useWindowDimensions, RefreshControl, Platform, Modal, Linking, Switch } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, useWindowDimensions, RefreshControl, Platform, Linking, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '../utils/auth';
@@ -19,6 +19,7 @@ import { updateActiveFirmDetails } from '../constants/firm';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { PageHeader } from '../components/PageHeader';
 import AyurvedicLoader from '../components/AyurvedicLoader';
+import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { WorkspaceTabs } from '../components/WorkspacePrimitives';
@@ -1796,200 +1797,162 @@ export default function ProfileScreen() {
 
       {/* Modal: Define Manufacturing Unit */}
       {canEdit && (
-        <Modal visible={unitModalVisible} transparent animationType="fade" onRequestClose={() => setUnitModalVisible(false)}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: Spacing.md }}>
-            <View style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, width: '100%', maxWidth: 500, padding: 20, borderWidth: 1, borderColor: colors.border }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md }}>
-                <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>
-                  {editingUnitId ? 'Edit Manufacturing Unit' : 'Define New Manufacturing Unit'}
-                </Text>
-                <TouchableOpacity onPress={() => setUnitModalVisible(false)}>
-                  <Ionicons name="close" size={22} color={colors.text.primary} />
-                </TouchableOpacity>
-              </View>
-
-              {unitError ? (
-                <View style={{ backgroundColor: colors.danger + '15', padding: 10, borderRadius: Radius.sm, marginBottom: 12 }}>
-                  <Text style={{ ...Typography.caption, color: colors.danger, fontWeight: '600' }}>{unitError}</Text>
-                </View>
-              ) : null}
-
-              <ScrollView style={{ maxHeight: 400 }}>
-                <FormField label="Unit Name" required>
-                  <TextInput placeholder="e.g. Varanasi Main Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
-                </FormField>
-
-                <FormField label="Unit Code / Abbreviation" required>
-                  <TextInput placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
-                </FormField>
-
-                <FormField label="Address Line 1">
-                  <TextInput placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
-                </FormField>
-
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <FormField label="City">
-                      <TextInput placeholder="City" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
-                    </FormField>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <FormField label="State">
-                      <TextInput placeholder="State" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
-                    </FormField>
-                  </View>
-                </View>
-
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <FormField label="Pincode">
-                      <TextInput placeholder="Pincode" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
-                    </FormField>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <FormField label="Phone">
-                      <TextInput placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
-                    </FormField>
-                  </View>
-                </View>
-
-                <FormField label="Contact Person">
-                  <TextInput placeholder="Contact Person Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
-                </FormField>
-              </ScrollView>
-
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: Spacing.md }}>
-                <TouchableOpacity style={[styles.btnPrimary, { flex: 1, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]} onPress={() => setUnitModalVisible(false)}>
-                  <Text style={[styles.btnText, { color: colors.text.primary }]}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.btnPrimary, { flex: 1 }]} onPress={handleSaveUnit} disabled={savingUnit}>
-                  {savingUnit ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.btnText}>Save Unit</Text>}
-                </TouchableOpacity>
-              </View>
-            </View>
+        <AppModal
+          visible={unitModalVisible}
+          onClose={() => setUnitModalVisible(false)}
+          title={editingUnitId ? 'Edit Manufacturing Unit' : 'Define New Manufacturing Unit'}
+          size="md"
+          keyboardAvoiding
+          bodyStyle={{ padding: Spacing.lg }}
+          footer={[
+            { label: 'Cancel', variant: 'secondary', onPress: () => setUnitModalVisible(false), disabled: savingUnit },
+            { label: 'Save unit', primary: true, onPress: handleSaveUnit, loading: savingUnit, disabled: savingUnit },
+          ]}
+        >
+        {unitError ? (
+          <View style={{ backgroundColor: colors.danger + '15', padding: 10, borderRadius: Radius.sm, marginBottom: 12 }}>
+          <Text style={{ ...Typography.caption, color: colors.danger, fontWeight: '600' }}>{unitError}</Text>
           </View>
-        </Modal>
+        ) : null}
+
+        <FormField label="Unit Name" required>
+          <TextInput placeholder="e.g. Varanasi Main Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
+        </FormField>
+
+        <FormField label="Unit Code / Abbreviation" required>
+          <TextInput placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
+        </FormField>
+
+        <FormField label="Address Line 1">
+          <TextInput placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
+        </FormField>
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <FormField label="City">
+              <TextInput placeholder="City" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
+            </FormField>
+          </View>
+          <View style={{ flex: 1 }}>
+            <FormField label="State">
+              <TextInput placeholder="State" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
+            </FormField>
+          </View>
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <FormField label="Pincode">
+              <TextInput placeholder="Pincode" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
+            </FormField>
+          </View>
+          <View style={{ flex: 1 }}>
+            <FormField label="Phone">
+              <TextInput placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
+            </FormField>
+          </View>
+        </View>
+
+        <FormField label="Contact Person">
+          <TextInput placeholder="Contact Person Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
+        </FormField>
+        </AppModal>
       )}
 
       {/* MFA Setup Modal */}
-      <Modal visible={mfaSetupModalVisible} animationType="slide" transparent onRequestClose={() => setMfaSetupModalVisible(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { maxWidth: 450 }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Set Up Two-Factor Authentication</Text>
-              <TouchableOpacity onPress={() => setMfaSetupModalVisible(false)} style={styles.closeBtn}>
-                <Ionicons name="close" size={20} color={colors.text.secondary} />
-              </TouchableOpacity>
-            </View>
-            
-            <View style={{ padding: Spacing.xl }}>
-              <View style={{ alignItems: 'center', marginBottom: 20 }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.md }}>
-                  1. Download Google Authenticator or Authy.{'\n'}
-                  2. Scan the QR code below.
-                </Text>
-                {mfaQrCode ? (
-                  <View style={{ padding: 10, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
-                    <img src={mfaQrCode} style={{ width: 180, height: 180 }} alt="QR Code" />
-                  </View>
-                ) : (
-                  <View style={{ width: 180, height: 180, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.sm, marginBottom: Spacing.md }}>
-                    <ActivityIndicator color={colors.primary} />
-                  </View>
-                )}
-                
-                <Text style={{ ...Typography.caption, color: colors.text.muted }}>Can't scan? Use this secret key:</Text>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>
-                  {mfaSecret}
-                </Text>
+      <AppModal
+        visible={mfaSetupModalVisible}
+        onClose={() => setMfaSetupModalVisible(false)}
+        title="Set Up Two-Factor Authentication"
+        size="sm"
+        bodyStyle={{ padding: Spacing.xl }}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setMfaSetupModalVisible(false) },
+          { label: 'Verify & enable', primary: true, onPress: handleVerifyMfa, loading: mfaLoading, disabled: mfaLoading || mfaCode.length !== 6 },
+        ]}
+      >
+          <View style={{ alignItems: 'center', marginBottom: 20 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.md }}>
+              1. Download Google Authenticator or Authy.{'\n'}
+              2. Scan the QR code below.
+            </Text>
+            {mfaQrCode ? (
+              <View style={{ padding: 10, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
+                <img src={mfaQrCode} style={{ width: 180, height: 180 }} alt="QR Code" />
               </View>
-
-              <View style={styles.divider} />
-
-              <View style={{ marginTop: 20 }}>
-                <FormField label="3. Enter 6-Digit Code">
-                  <TextInput
-                    style={{ ...Typography.h2, fontWeight: '600', textAlign: 'center' }}                  placeholder="000000"
-                    placeholderTextColor={colors.text.muted}
-                    value={mfaCode}
-                    onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
-                    keyboardType="number-pad"
-                    maxLength={6}
-                  />
-                </FormField>
+            ) : (
+              <View style={{ width: 180, height: 180, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.sm, marginBottom: Spacing.md }}>
+                <ActivityIndicator color={colors.primary} />
               </View>
+            )}
 
-              <TouchableOpacity
-                style={[styles.btnPrimary, { marginTop: 20 }, mfaCode.length !== 6 && { opacity: 0.5 }]}
-                onPress={handleVerifyMfa}
-                disabled={mfaLoading || mfaCode.length !== 6}
-              >
-                {mfaLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.btnText}>Verify & Enable</Text>}
-              </TouchableOpacity>
-            </View>
+            <Text style={{ ...Typography.caption, color: colors.text.muted }}>Can't scan? Use this secret key:</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>
+              {mfaSecret}
+            </Text>
           </View>
-        </View>
-      </Modal>
+
+          <View style={styles.divider} />
+
+          <View style={{ marginTop: 20 }}>
+            <FormField label="3. Enter 6-Digit Code">
+              <TextInput
+                style={{ ...Typography.h2, fontWeight: '600', textAlign: 'center' }}                  placeholder="000000"
+                placeholderTextColor={colors.text.muted}
+                value={mfaCode}
+                onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
+                keyboardType="number-pad"
+                maxLength={6}
+              />
+            </FormField>
+          </View>
+
+      </AppModal>
 
       {/* MFA Disable Modal */}
-      <Modal visible={mfaDisableModalVisible} animationType="fade" transparent onRequestClose={() => setMfaDisableModalVisible(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { maxWidth: 400 }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Disable Two-Factor Auth</Text>
-              <TouchableOpacity onPress={() => setMfaDisableModalVisible(false)} style={styles.closeBtn}>
-                <Ionicons name="close" size={20} color={colors.text.secondary} />
-              </TouchableOpacity>
+      <AppModal
+        visible={mfaDisableModalVisible}
+        onClose={() => setMfaDisableModalVisible(false)}
+        title="Disable Two-Factor Auth"
+        size="sm"
+        bodyStyle={{ padding: Spacing.lg }}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: () => setMfaDisableModalVisible(false) },
+          { label: 'Disable 2FA', variant: 'danger', onPress: handleDisableMfa, loading: mfaLoading, disabled: mfaLoading || !mfaPassword || mfaCode.length !== 6 },
+        ]}
+      >
+          <View style={{ backgroundColor: colors.warning + '15', padding: 12, borderRadius: Radius.sm, marginBottom: 20 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>
+              Disabling 2FA makes your account less secure.
+            </Text>
+          </View>
+
+          <View style={{ gap: Spacing.md }}>
+            <View>
+              <FormField label="Current Password">
+                <TextInput
+                  placeholder="Enter password"
+                  secureTextEntry
+                  value={mfaPassword}
+                  onChangeText={setMfaPassword}
+                />
+              </FormField>
             </View>
-            
-            <View style={{ padding: Spacing.xl }}>
-              <View style={{ backgroundColor: colors.warning + '15', padding: 12, borderRadius: Radius.sm, marginBottom: 20 }}>
-                <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>
-                  Disabling 2FA makes your account less secure.
-                </Text>
-              </View>
 
-              <View style={{ gap: Spacing.md }}>
-                <View>
-                  <FormField label="Current Password">
-                    <TextInput
-                      placeholder="Enter password"
-                      secureTextEntry
-                      value={mfaPassword}
-                      onChangeText={setMfaPassword}
-                    />
-                  </FormField>
-                </View>
-
-                <View>
-                  <FormField label="Authenticator Code">
-                    <TextInput
-                      style={{ ...Typography.h3, fontWeight: '600' }}                    placeholder="000000"
-                      keyboardType="number-pad"
-                      maxLength={6}
-                      value={mfaCode}
-                      onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
-                    />
-                  </FormField>
-                </View>
-              </View>
-
-              <View style={{ flexDirection: 'row', gap: 12, marginTop: 24 }}>
-                <TouchableOpacity style={[styles.btnSecondary, { flex: 1 }]} onPress={() => setMfaDisableModalVisible(false)}>
-                  <Text style={styles.btnTextSecondary}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.btnPrimary, { flex: 1, backgroundColor: colors.danger }]}
-                  onPress={handleDisableMfa}
-                  disabled={mfaLoading || !mfaPassword || mfaCode.length !== 6}
-                >
-                  {mfaLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.btnText}>Disable 2FA</Text>}
-                </TouchableOpacity>
-              </View>
+            <View>
+              <FormField label="Authenticator Code">
+                <TextInput
+                  style={{ ...Typography.h3, fontWeight: '600' }}                    placeholder="000000"
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  value={mfaCode}
+                  onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
+                />
+              </FormField>
             </View>
           </View>
-        </View>
-      </Modal>
+
+      </AppModal>
 
     </ScrollView>
   );
@@ -2047,20 +2010,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: 12,
     marginTop: Spacing.sm,
   },
-  btnSecondary: {
-    backgroundColor: colors.bg.primary,
-    borderWidth: 1,
-    borderColor: colors.border,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-    borderRadius: Radius.md,
-    paddingVertical: 12,
-    marginTop: Spacing.sm,
-  },
   btnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  btnTextSecondary: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   switchRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -2121,25 +2071,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   metaLabel: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '500' },
   metaValue: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.md,
-  },
-  modalContent: {
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
-    width: '100%',
-    padding: 0,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-  },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  closeBtn: {
-    padding: Spacing.xs,
-  },
 });

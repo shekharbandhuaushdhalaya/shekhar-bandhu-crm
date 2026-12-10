@@ -67,8 +67,9 @@ test('remaining route-level dialogs handle native back dismissal', () => {
     // campaigns moved its create/edit sheet onto AppModal, which owns onRequestClose and the busy guard
     ['../app/campaigns.tsx', /<AppModal[\s\S]{0,400}?onClose=\{handleCloseModal\}/],
     ['../app/manufacturing.tsx', /<Modal[^>]*onRequestClose=\{\(\) => \{ setStageModalVisible\(false\)/],
-    ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
-    ['../app/profile.tsx', /<Modal[^>]*onRequestClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
+    // profile's MFA sheets share AppModal, which owns back dismissal
+    ['../app/profile.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
+    ['../app/profile.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
     ['../app/_layout.tsx', /<Modal transparent visible=\{globalLoading\} animationType="none" onRequestClose=\{\(\) => undefined\}/],
   ];
 
