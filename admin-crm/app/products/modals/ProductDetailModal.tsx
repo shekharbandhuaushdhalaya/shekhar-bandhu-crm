@@ -233,13 +233,13 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           </View>
 
           <View style={{ marginTop: 20 }}>
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 8 }}>Available Sizes & Pricing:</Text>
-            <View style={{ borderRadius: 6, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 }}>Available Sizes & Pricing:</Text>
+            <View style={{ borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
               <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, padding: 8 }}>
-                <Text style={{ ...Typography.caption, flex: 1.5, fontWeight: '700', color: colors.text.muted }}>Size</Text>
-                <Text style={{ ...Typography.caption, flex: 1.2, fontWeight: '700', color: colors.text.muted }}>B2B Price</Text>
-                <Text style={{ ...Typography.caption, flex: 1.2, fontWeight: '700', color: colors.text.muted }}>MRP</Text>
-                <Text style={{ ...Typography.caption, flex: 1, fontWeight: '700', color: colors.text.muted }}>Stock</Text>
+                <Text style={{ ...Typography.caption, flex: 1.5, fontWeight: '600', color: colors.text.muted }}>Size</Text>
+                <Text style={{ ...Typography.caption, flex: 1.2, fontWeight: '600', color: colors.text.muted }}>B2B Price</Text>
+                <Text style={{ ...Typography.caption, flex: 1.2, fontWeight: '600', color: colors.text.muted }}>MRP</Text>
+                <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.muted }}>Stock</Text>
               </View>
               {allVariants.map((v, idx) => (
                 <View key={idx} style={{ flexDirection: 'row', padding: 8, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'center' }}>

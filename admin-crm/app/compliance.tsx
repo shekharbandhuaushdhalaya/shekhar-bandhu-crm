@@ -272,7 +272,7 @@ export default function ComplianceScreen() {
                       style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 12 }]}
                       onPress={() => setAddEquipmentModal(true)}
                     >
-                      <Text style={{ color: '#fff', fontWeight: '700' }}>Register First Machine</Text>
+                      <Text style={{ color: '#fff', fontWeight: '600' }}>Register First Machine</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -292,14 +292,14 @@ export default function ComplianceScreen() {
                         </View>
 
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary }]}>
-                           Category: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{item.category?.toUpperCase() || 'MANUFACTURING'}</Text>
+                           Category: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.category?.toUpperCase() || 'MANUFACTURING'}</Text>
                           {'  |  '}
-                           Unit: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{item.manufacturingUnitId?.name || 'Main Plant'}</Text>
+                           Unit: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.manufacturingUnitId?.name || 'Main Plant'}</Text>
                         </Text>
 
                         {item.calibrationDueDate && (
                           <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
-                             Next Calibration Due: <Text style={{ fontWeight: '700', color: colors.primary }}>{new Date(item.calibrationDueDate).toLocaleDateString()}</Text>
+                             Next Calibration Due: <Text style={{ fontWeight: '600', color: colors.primary }}>{new Date(item.calibrationDueDate).toLocaleDateString()}</Text>
                           </Text>
                         )}
 
@@ -318,7 +318,7 @@ export default function ComplianceScreen() {
                             }}
                           >
                             <Ionicons name="checkmark-done-circle-outline" size={14} color="#fff" />
-                            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Log Calibration</Text>
+                            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>Log Calibration</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -331,7 +331,7 @@ export default function ComplianceScreen() {
                           <StatusPill label={<>{String(item.status || 'open').replace('_', ' ').toUpperCase()}</>} color={item.status === 'closed' ? colors.success : item.status === 'resolved' ? colors.primary : colors.warning} />
                         </View>
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>
-                          Batch: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{item.batchNo || 'Not linked'}</Text>
+                          Batch: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.batchNo || 'Not linked'}</Text>
                           {item.stageName ? ` · Stage: ${item.stageName}` : ''}
                         </Text>
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: 4 }]}>{item.description || 'No deviation description recorded'}</Text>
@@ -347,7 +347,7 @@ export default function ComplianceScreen() {
                             onPress={() => openDeviationAction(item, item.status === 'resolved' ? 'close' : 'resolve')}
                           >
                             <Ionicons name={item.status === 'resolved' ? 'shield-checkmark-outline' : 'clipboard-outline'} size={14} color="#fff" />
-                            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>
+                            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>
                               {item.status === 'resolved' ? 'Verify effectiveness & close' : 'Record CAPA resolution'}
                             </Text>
                           </TouchableOpacity>
@@ -374,7 +374,7 @@ export default function ComplianceScreen() {
             </ScrollView>
 
             <TouchableOpacity style={styles.closeBtn} onPress={() => setActiveCategory(null)}>
-              <Text style={{ color: '#fff', fontWeight: '700' }}>Close Panel</Text>
+              <Text style={{ color: '#fff', fontWeight: '600' }}>Close Panel</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -449,7 +449,7 @@ export default function ComplianceScreen() {
           activeOpacity={0.8}
         >
           <Ionicons name="refresh-outline" size={18} color={colors.text.primary} style={{ marginRight: 6 }} />
-          <Text style={{ color: colors.text.primary, fontWeight: '700' }}>Refresh Data</Text>
+          <Text style={{ color: colors.text.primary, fontWeight: '600' }}>Refresh Data</Text>
         </TouchableOpacity>
       </View>
 
@@ -532,7 +532,7 @@ export default function ComplianceScreen() {
                 <Text style={{ color: colors.text.secondary, fontWeight: '600' }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handleCreateEquipment} disabled={savingEquipment}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{savingEquipment ? 'Registering…' : 'Register Machine'}</Text>
+                <Text style={{ color: '#fff', fontWeight: '600' }}>{savingEquipment ? 'Registering…' : 'Register Machine'}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -597,7 +597,7 @@ export default function ComplianceScreen() {
                 <Text style={{ color: colors.text.secondary, fontWeight: '600' }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={handleCalibrateSubmit} disabled={savingCalibration}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{savingCalibration ? 'Saving…' : 'Save Calibration Log'}</Text>
+                <Text style={{ color: '#fff', fontWeight: '600' }}>{savingCalibration ? 'Saving…' : 'Save Calibration Log'}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -651,7 +651,7 @@ export default function ComplianceScreen() {
                 <Text style={{ color: colors.text.secondary, fontWeight: '600' }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]} onPress={saveDeviationAction} disabled={savingDeviation}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{savingDeviation ? 'Saving…' : deviationAction?.mode === 'close' ? 'Verify & Close' : 'Submit Resolution'}</Text>
+                <Text style={{ color: '#fff', fontWeight: '600' }}>{savingDeviation ? 'Saving…' : deviationAction?.mode === 'close' ? 'Verify & Close' : 'Submit Resolution'}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -665,14 +665,14 @@ export default function ComplianceScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { padding: Spacing.md, gap: Spacing.md },
-  headerBanner: { padding: 16, borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 12, alignItems: 'center' },
-  bannerTitle: { ...Typography.h3, fontWeight: '700' },
+  headerBanner: { padding: 16, borderRadius: 10, borderWidth: 1, flexDirection: 'row', gap: 12, alignItems: 'center' },
+  bannerTitle: { ...Typography.h3, fontWeight: '600' },
   bannerSub: { ...Typography.bodySm, marginTop: 2 },
   loadingBox: { padding: 40, alignItems: 'center', justifyContent: 'center' },
   card: { padding: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, backgroundColor: colors.bg.card },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconBadge: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
-  title: { ...Typography.h3, fontWeight: '700' },
+  title: { ...Typography.h3, fontWeight: '600' },
   count: { ...Typography.bodySm, marginTop: 2 },
   badgePill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
   badgeText: { ...Typography.caption, fontWeight: '600' },
@@ -682,24 +682,24 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalContent: { width: '100%', maxWidth: 700, maxHeight: '85%', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column' },
   modalCard: { width: '100%', maxWidth: 500, borderRadius: 14, padding: 16 },
   modalHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800' },
+  modalTitle: { ...Typography.h3, fontWeight: '600' },
   modalSub: { ...Typography.bodySm, marginTop: 2 },
   emptyCard: { padding: 40, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10 },
   detailItemCard: { padding: 14, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginBottom: 10, backgroundColor: colors.bg.card },
   detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, fontWeight: '800' },
-  itemTitle: { ...Typography.h3, fontWeight: '700' },
+  codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, fontWeight: '600' },
+  itemTitle: { ...Typography.h3, fontWeight: '600' },
   itemDetailText: { ...Typography.bodySm },
   statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 },
-  miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  smallAddBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  miniActionBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  smallAddBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
   closeBtn: { minHeight: 44, padding: 14, backgroundColor: colors.bg.secondary, borderRadius: 10, alignItems: 'center', marginTop: 10 },
   field: { marginBottom: 12 },
-  fieldLabel: { ...Typography.bodySm, fontWeight: '700', marginBottom: 4 },
+  fieldLabel: { ...Typography.bodySm, fontWeight: '600', marginBottom: 4 },
   input: { ...Typography.body, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.06)' },
-  chipText: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.06)' },
+  chipText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   modalFooterRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.06)' },
   modalCancelBtn: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8 },
   modalSubmitBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8 },

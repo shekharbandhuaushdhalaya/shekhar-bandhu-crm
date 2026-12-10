@@ -17,6 +17,6 @@ export function WorkspaceButton({ label, icon, onPress, variant = 'primary', dis
       borderWidth: variant === 'primary' ? 1 : 0, borderColor: variant === 'primary' ? color || colors.primary : 'transparent',
       backgroundColor: variant === 'primary' ? color || colors.primary : variant === 'secondary' ? colors.bg.cardHover : 'transparent', opacity: disabled ? 0.5 : 1 }, style]}>
     {loading ? <ActivityIndicator color={foreground} size="small" /> : icon ? <Ionicons name={icon} size={16} color={foreground} /> : null}
-    <AppText style={[Typography.bodySm, { color: foreground, fontWeight: '700' }]}>{label}</AppText>
+    <AppText style={[Typography.bodySm, { color: foreground, fontWeight: '600' }]}>{label}</AppText>
   </PressableOpacity>;
 }

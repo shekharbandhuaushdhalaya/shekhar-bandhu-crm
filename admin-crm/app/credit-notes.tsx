@@ -309,7 +309,7 @@ export default function CreditNotesPage() {
                   style={{
                     backgroundColor: colors.bg.secondary,
                     borderColor: colors.border,
-                    borderRadius: 6,
+                    borderRadius: 8,
                     height: 34,
                     paddingHorizontal: 10,
                   }}
@@ -334,7 +334,7 @@ export default function CreditNotesPage() {
         {loadError ? (
           <View style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <Text style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-            <TouchableOpacity onPress={() => fetchNotes(1)}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => fetchNotes(1)}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text></TouchableOpacity>
           </View>
         ) : null}
 
@@ -354,7 +354,7 @@ export default function CreditNotesPage() {
                   <StatusPill label={note.status.toUpperCase()} status={note.status} />
                 </View>
                 <Text style={styles.cardSub}>
-                  Party: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{note.partyName}</Text> ({note.partyType})
+                  Party: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{note.partyName}</Text> ({note.partyType})
                 </Text>
                 {!!note.invoiceNo && <Text style={styles.metaText}>Linked Invoice: {note.invoiceNo}</Text>}
                 <Text style={[styles.cardAmount, { color: isCredit ? colors.success : colors.danger }]}>
@@ -711,7 +711,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 
             {/* Amount & Tax Breakdown */}
             <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
-              <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary, marginBottom: 8 }}>
+              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary, marginBottom: 8 }}>
                  GST Tax & Value Adjustment (Rule 53)
               </Text>
               
@@ -765,7 +765,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                     <Text style={{ ...Typography.caption, color: colors.text.muted }}>
                       Tax: ₹{tax.toFixed(2)} ({rate > 0 ? `CGST: ₹${(tax/2).toFixed(2)} | SGST: ₹${(tax/2).toFixed(2)}` : 'Nil'})
                     </Text>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '800', color: type === 'credit_note' ? colors.success : colors.danger }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: type === 'credit_note' ? colors.success : colors.danger }}>
                       Total: ₹{total.toFixed(2)}
                     </Text>
                   </View>
@@ -784,27 +784,27 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, height: 44, gap: 8 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary },
   filterRow: { flexDirection: 'row', gap: 8 },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
+  filterChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   filterChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
   summaryRow: { flexDirection: 'row', gap: 16, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
   statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, borderColor: colors.border },
-  statLabel: { ...Typography.eyebrow, fontWeight: '700' },
-  statValue: { ...Typography.h2, fontWeight: '800', marginTop: 2 },
+  statLabel: { ...Typography.eyebrow, fontWeight: '600' },
+  statValue: { ...Typography.h2, fontWeight: '600', marginTop: 2 },
 
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  cardTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: 4 },
   metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: 4 },
-  cardAmount: { ...Typography.h2, fontWeight: '800', marginBottom: 4 },
+  cardAmount: { ...Typography.h2, fontWeight: '600', marginBottom: 4 },
   cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: 6 },
   cardActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
   actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6, paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.sm },
-  actionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  actionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  badgeText: { ...Typography.eyebrow, fontWeight: '800' },
+  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
   emptyContainer: { padding: 40, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10, color: colors.text.muted },
 
@@ -812,7 +812,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   modalBody: { padding: Spacing.lg },
   modalError: { ...Typography.bodySm, padding: 10, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.md },
-  label: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
+  label: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
   
   toggleBtn: { flex: 1, height: 40, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 },
@@ -823,5 +823,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 
-  saveBtnText: { ...Typography.body, fontWeight: '700', color: '#fff' }
+  saveBtnText: { ...Typography.body, fontWeight: '600', color: '#fff' }
 });

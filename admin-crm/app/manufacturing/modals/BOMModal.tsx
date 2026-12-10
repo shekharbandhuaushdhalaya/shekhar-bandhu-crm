@@ -169,8 +169,8 @@ export default function BOMModal({
             </Text>
             {/* Column headers for stages */}
             <View style={{ flexDirection: 'row', paddingHorizontal: 4, marginBottom: 4, gap: 8 }}>
-              <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '700', color: colors.text.muted }}>STAGE NAME</Text>
-              <Text style={{ ...Typography.eyebrow, flex: 1, fontWeight: '700', color: colors.text.muted }}>DAYS</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.muted }}>STAGE NAME</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 1, fontWeight: '600', color: colors.text.muted }}>DAYS</Text>
               <View style={{ width: 32 }} />
             </View>
             {bomStages.map((stage, idx) => (
@@ -203,7 +203,7 @@ export default function BOMModal({
               Enter each ingredient and the quantity per 100 output units. Then select which process stage it is added in. Unassigned ingredients are deducted at batch start.
             </Text>
             {bomStages.filter(s => s.name.trim()).length === 0 && (
-              <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: 6, padding: 10, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: 8, padding: 10, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
                 <Text style={{ ...Typography.caption, color: colors.warning, flex: 1 }}>
                   Add your process stages above first — then you can assign each ingredient to its stage.
@@ -212,10 +212,10 @@ export default function BOMModal({
             )}
             {/* Column headers for ingredients */}
             <View style={{ flexDirection: 'row', paddingHorizontal: 4, marginBottom: 4, gap: 8 }}>
-              <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '700', color: colors.text.muted }}>INGREDIENT</Text>
-              <Text style={{ ...Typography.eyebrow, flex: 1, fontWeight: '700', color: colors.text.muted }}>QTY/100</Text>
-              <Text style={{ ...Typography.eyebrow, flex: 1, fontWeight: '700', color: colors.text.muted }}>TYPE</Text>
-              <Text style={{ ...Typography.eyebrow, flex: 1.5, fontWeight: '700', color: colors.text.muted }}>USED IN STAGE</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.muted }}>INGREDIENT</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 1, fontWeight: '600', color: colors.text.muted }}>QTY/100</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 1, fontWeight: '600', color: colors.text.muted }}>TYPE</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 1.5, fontWeight: '600', color: colors.text.muted }}>USED IN STAGE</Text>
               <View style={{ width: 32 }} />
             </View>
             {bomIngredients.map((ing, idx) => (
@@ -295,10 +295,10 @@ export default function BOMModal({
               <Text style={styles.inputLabel}>Mark as Active Recipe</Text>
               <TouchableOpacity
                 onPress={() => setBomIsActive(!bomIsActive)}
-                style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6, borderWidth: 1, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderColor: bomIsActive ? colors.success : colors.border }}
+                style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderColor: bomIsActive ? colors.success : colors.border }}
               >
                 <Ionicons name={bomIsActive ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={bomIsActive ? '#fff' : colors.text.muted} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: bomIsActive ? '#fff' : colors.text.secondary }}>{bomIsActive ? 'Active' : 'Inactive'}</Text>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsActive ? '#fff' : colors.text.secondary }}>{bomIsActive ? 'Active' : 'Inactive'}</Text>
               </TouchableOpacity>
             </View>
 
@@ -306,10 +306,10 @@ export default function BOMModal({
               <Text style={styles.inputLabel}>Set as Default Recipe</Text>
               <TouchableOpacity
                 onPress={() => setBomIsDefault(!bomIsDefault)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6, borderWidth: 1, backgroundColor: bomIsDefault ? colors.primary : colors.bg.secondary, borderColor: bomIsDefault ? colors.primary : colors.border }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, backgroundColor: bomIsDefault ? colors.primary : colors.bg.secondary, borderColor: bomIsDefault ? colors.primary : colors.border }}
               >
                 <Ionicons name={bomIsDefault ? 'star' : 'star-outline'} size={16} color={bomIsDefault ? '#fff' : colors.text.muted} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: bomIsDefault ? '#fff' : colors.text.secondary }}>{bomIsDefault ? 'Default' : 'Not Default'}</Text>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsDefault ? '#fff' : colors.text.secondary }}>{bomIsDefault ? 'Default' : 'Not Default'}</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>

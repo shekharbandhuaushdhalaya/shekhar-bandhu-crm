@@ -107,28 +107,28 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             {/* Essential Key Metrics Bar */}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, backgroundColor: colors.bg.secondary, padding: 10, borderRadius: 8, marginVertical: 8 }}>
               <View style={{ flex: 1, minWidth: 90 }}>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' }}>Output qty</Text>
-                <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Output qty</Text>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                   {isFinished ? `${batch.actualYieldQty} / ${batch.plannedQty} Pcs` : `${batch.plannedQty} Pcs`}
                 </Text>
               </View>
               <View style={{ flex: 1, minWidth: 100 }}>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' }}>Total cost</Text>
-                <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.warning }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Total cost</Text>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.warning }}>
                   ₹{((batch.rawMaterialCost || 0) + (batch.overheadCost || 0)).toFixed(2)}
                   {hasUnitCost ? ` (₹${batch.unitProductionCost?.toFixed(2)}/pc)` : ''}
                 </Text>
               </View>
               <View style={{ flex: 1, minWidth: 90 }}>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' }}>Started</Text>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Started</Text>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>
                   {batch.startDate ? new Date(batch.startDate).toLocaleDateString('en-IN') : '—'}
                 </Text>
               </View>
               {batch.qcPassedBy ? (
                 <View style={{ flex: 1, minWidth: 110 }}>
-                  <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' }}>QC inspector</Text>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.success }} numberOfLines={1}>
+                  <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>QC inspector</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }} numberOfLines={1}>
                      {batch.qcPassedBy}
                   </Text>
                 </View>
@@ -201,7 +201,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                           <View style={{
                             width: 22,
                             height: 22,
-                            borderRadius: 11,
+                            borderRadius: 10,
                             backgroundColor: dotBgColor,
                             borderWidth: 2,
                             borderColor: borderColor,
@@ -242,7 +242,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                         onPress={() => onAdvanceStage(batch._id, activeIdx)}
                       >
                         <Ionicons name="checkmark-circle-outline" size={16} color="#fff" />
-                        <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }} numberOfLines={1}>
+                        <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }} numberOfLines={1}>
                           Complete: {activeStageName}
                         </Text>
                       </TouchableOpacity>
@@ -251,14 +251,14 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                         onPress={() => onSkipStage(batch._id, activeIdx)}
                       >
                         <Ionicons name="play-forward-outline" size={14} color={colors.warning} />
-                        <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '700' }}>Skip</Text>
+                        <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>Skip</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={{ flex: 1, minWidth: 70, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 10, borderRadius: 8, backgroundColor: colors.danger + '20', borderWidth: 1, borderColor: colors.danger }}
                         onPress={() => onFailStage(batch._id, activeIdx)}
                       >
                         <Ionicons name="close-circle-outline" size={14} color={colors.danger} />
-                        <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '700' }}>Fail</Text>
+                        <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '600' }}>Fail</Text>
                       </TouchableOpacity>
                     </View>
                   );
@@ -271,7 +271,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.border, marginTop: 6 }}
               onPress={() => toggleBatchExpanded(batch._id)}
             >
-              <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>
+              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
                 {expandedBatchIds[batch._id] ? 'Hide Materials & Operator Logs' : `View Materials Consumed (${(batch.ingredientsConsumed || []).length}) & Logs`}
               </Text>
               <Ionicons name={expandedBatchIds[batch._id] ? 'chevron-up' : 'chevron-down'} size={14} color={colors.primary} />
@@ -279,15 +279,15 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
             {/* Collapsible Drawer Body */}
             {expandedBatchIds[batch._id] && (
-              <View style={{ backgroundColor: colors.bg.secondary, padding: 10, borderRadius: 6, marginTop: 4, gap: 8 }}>
+              <View style={{ backgroundColor: colors.bg.secondary, padding: 10, borderRadius: 8, marginTop: 4, gap: 8 }}>
                 {batch.stages.some((s: any) => s.status === 'completed' || s.status === 'skipped') && (
                   <View style={{ gap: 4 }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}>Operator Audit Log:</Text>
+                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>Operator Audit Log:</Text>
                     {batch.stages
                       .filter((s: any) => s.status === 'completed' || s.status === 'skipped')
                       .map((s: any, idx: number) => (
                         <Text key={idx} style={{ ...Typography.eyebrow, color: colors.text.secondary }}>
-                          • <Text style={{ fontWeight: '700', color: colors.text.primary }}>{s.name}</Text>: {s.status === 'completed' ? 'Completed' : 'Skipped'} by <Text style={{ color: colors.primary, fontWeight: '600' }}>{s.completedBy || 'Operator'}</Text>
+                          • <Text style={{ fontWeight: '600', color: colors.text.primary }}>{s.name}</Text>: {s.status === 'completed' ? 'Completed' : 'Skipped'} by <Text style={{ color: colors.primary, fontWeight: '600' }}>{s.completedBy || 'Operator'}</Text>
                           {s.notes ? ` — "${s.notes}"` : ''}
                         </Text>
                       ))}
@@ -296,7 +296,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
                 {(batch.ingredientsConsumed || []).length > 0 && (
                   <View style={{ gap: 3 }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}>Raw Materials Consumed (FIFO):</Text>
+                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}>Raw Materials Consumed (FIFO):</Text>
                     {(batch.ingredientsConsumed || []).map((ing: any, idx: number) => (
                       <Text key={idx} style={{ ...Typography.eyebrow, color: colors.text.secondary }}>
                         • {ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.name : 'Material'} (Batch: {ing.batchNo}) — {(() => {
@@ -311,7 +311,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {/* QC Parameters Log */}
                 {batch.qcParameters && (
                   <View style={{ gap: 4, marginTop: 4, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 }}>
-                    <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}> QC Testing Parameters Log:</Text>
+                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}> QC Testing Parameters Log:</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
                       {batch.qcParameters.organoleptic ? (
                         <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Organoleptic: <Text style={{ color: colors.text.primary, fontWeight: '600' }}>{batch.qcParameters.organoleptic}</Text></Text></View>
@@ -329,13 +329,13 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                         <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Disintegration: <Text style={{ color: colors.text.primary, fontWeight: '600' }}>{batch.qcParameters.disintegrationTime} mins</Text></Text></View>
                       ) : null}
                       {batch.qcParameters.heavyMetals ? (
-                        <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Heavy Metals: <Text style={{ color: batch.qcParameters.heavyMetals === 'Pass' ? colors.success : colors.danger, fontWeight: '800' }}>{batch.qcParameters.heavyMetals}</Text></Text></View>
+                        <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Heavy Metals: <Text style={{ color: batch.qcParameters.heavyMetals === 'Pass' ? colors.success : colors.danger, fontWeight: '600' }}>{batch.qcParameters.heavyMetals}</Text></Text></View>
                       ) : null}
                       {batch.qcParameters.microbialLimit ? (
-                        <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Microbial: <Text style={{ color: batch.qcParameters.microbialLimit === 'Pass' ? colors.success : colors.danger, fontWeight: '800' }}>{batch.qcParameters.microbialLimit}</Text></Text></View>
+                        <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Microbial: <Text style={{ color: batch.qcParameters.microbialLimit === 'Pass' ? colors.success : colors.danger, fontWeight: '600' }}>{batch.qcParameters.microbialLimit}</Text></Text></View>
                       ) : null}
                       {batch.qcParameters.labReportRef ? (
-                        <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Lab Ref: <Text style={{ color: colors.primary, fontWeight: '700' }}>{batch.qcParameters.labReportRef}</Text></Text></View>
+                        <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Lab Ref: <Text style={{ color: colors.primary, fontWeight: '600' }}>{batch.qcParameters.labReportRef}</Text></Text></View>
                       ) : null}
                     </View>
                   </View>
@@ -343,12 +343,12 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
                 {/* Supporting Documents Vault */}
                 <View style={{ gap: 6, marginTop: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary }}> Supporting Documents & Certification:</Text>
+                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }}> Supporting Documents & Certification:</Text>
 
                   {batch.supportingDocuments && batch.supportingDocuments.length > 0 ? (
                     <View style={{ gap: 4, marginTop: 2 }}>
                       {batch.supportingDocuments.map((doc: any, docIdx: number) => (
-                        <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 6, borderWidth: 1, borderColor: colors.border }}>
+                        <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: colors.border }}>
                           <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the batch document.', 'error'))} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: 8 }}>
                             <Ionicons name="document-attach-outline" size={13} color={colors.primary} />
                             <Text style={{ ...Typography.eyebrow, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
@@ -377,7 +377,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               <View style={{ marginTop: 10, padding: 10, borderRadius: 8, backgroundColor: colors.danger + '12', borderWidth: 1, borderColor: colors.danger, marginBottom: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                   <Ionicons name="alert-circle-outline" size={15} color={colors.danger} />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.danger }}>QC FAILURE — DEVIATION / CAPA HOLD</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger }}>QC FAILURE — DEVIATION / CAPA HOLD</Text>
                 </View>
                 <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Manufacturing is complete. Investigate and independently close every linked QC failure CAPA before submitting a controlled retest. This batch is not market released.</Text>
               </View>

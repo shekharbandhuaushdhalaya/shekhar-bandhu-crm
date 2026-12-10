@@ -135,7 +135,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   return (
     <View style={{ width: compact ? undefined : '100%' }}>
       {label ? (
-        <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 4 }}>
+        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 4 }}>
           {label}
         </Text>
       ) : null}
@@ -196,13 +196,13 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
           >
             {/* Calendar Header */}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <TouchableOpacity onPress={() => handleMonthChange(-1)} style={{ padding: 6, borderRadius: 6, backgroundColor: colors.bg.secondary }}>
+              <TouchableOpacity onPress={() => handleMonthChange(-1)} style={{ padding: 6, borderRadius: 8, backgroundColor: colors.bg.secondary }}>
                 <Ionicons name="chevron-back" size={16} color={colors.text.primary} />
               </TouchableOpacity>
-              <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                 {monthNames[viewMonth]} {viewYear}
               </Text>
-              <TouchableOpacity onPress={() => handleMonthChange(1)} style={{ padding: 6, borderRadius: 6, backgroundColor: colors.bg.secondary }}>
+              <TouchableOpacity onPress={() => handleMonthChange(1)} style={{ padding: 6, borderRadius: 8, backgroundColor: colors.bg.secondary }}>
                 <Ionicons name="chevron-forward" size={16} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
@@ -210,7 +210,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
             {/* Weekday Labels */}
             <View style={{ flexDirection: 'row', marginBottom: 6 }}>
               {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(w => (
-                <Text key={w} style={{ ...Typography.eyebrow, flex: 1, textAlign: 'center', fontWeight: '800', color: colors.text.muted }}>{w}</Text>
+                <Text key={w} style={{ ...Typography.eyebrow, flex: 1, textAlign: 'center', fontWeight: '600', color: colors.text.muted }}>{w}</Text>
               ))}
             </View>
 
@@ -250,10 +250,10 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
             {/* Footer */}
             <View style={{ borderTopWidth: 1, borderTopColor: colors.border, marginTop: 10, paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <TouchableOpacity onPress={() => { onChange(new Date().toISOString().split('T')[0]); setOpen(false); }}>
-                <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.primary }}>Today</Text>
+                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Today</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setOpen(false)}>
-                <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.muted }}>Close</Text>
+                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.muted }}>Close</Text>
               </TouchableOpacity>
             </View>
           </Pressable>

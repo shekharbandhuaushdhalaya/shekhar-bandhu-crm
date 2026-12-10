@@ -182,14 +182,14 @@ export default function LaunchBatchModal({
 
             {productRecipes.length === 1 && (
               <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: 12, marginTop: -4 }}>
-                 Recipe: <Text style={{ fontWeight: '700', color: colors.text.primary }}>{productRecipes[0].recipeName || 'Standard Recipe'}</Text>
+                 Recipe: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{productRecipes[0].recipeName || 'Standard Recipe'}</Text>
               </Text>
             )}
 
             {/* Size Variants — Multi-size batch planning */}
             {prodPlannedYields.length > 0 && (
               <View style={{ marginBottom: 12, padding: 10, backgroundColor: colors.bg.secondary, borderRadius: 8, borderWidth: 1, borderColor: colors.border }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 8 }}>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 }}>
                    Size Variants (Multi-Size Batch)
                 </Text>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: 8 }}>
@@ -231,7 +231,7 @@ export default function LaunchBatchModal({
                   );
                 })}
                 <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingTop: 6, borderTopWidth: 0.5, borderTopColor: colors.border, marginTop: 4 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
                     Total: {computedTotalQty} units{computedVolumeLabel}
                   </Text>
                 </View>
@@ -352,7 +352,7 @@ export default function LaunchBatchModal({
               <>
                 <Text style={styles.inputLabel}>Total Planned Yield {computedVolumeLabel || '(units)'}</Text>
                 <View style={[styles.input, { justifyContent: 'center', backgroundColor: colors.bg.secondary }]}>
-                  <Text style={{ ...Typography.body, fontWeight: '700', color: colors.primary }}>{computedTotalQty}</Text>
+                  <Text style={{ ...Typography.body, fontWeight: '600', color: colors.primary }}>{computedTotalQty}</Text>
                 </View>
               </>
             ) : (
@@ -382,7 +382,7 @@ export default function LaunchBatchModal({
             {computedExpiryDate ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12, paddingHorizontal: 2 }}>
                 <Ionicons name="calendar-outline" size={13} color={colors.success} />
-                <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '700' }}>
+                <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>
                   Expires: {computedExpiryDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                   <Text style={{ fontWeight: '400', color: colors.text.secondary }}>  (MFG date auto-set at batch completion)</Text>
                 </Text>
@@ -415,7 +415,7 @@ export default function LaunchBatchModal({
 
             {previewIngredients.length > 0 && (
               <View style={{ marginTop: 16, padding: 12, backgroundColor: colors.bg.secondary, borderRadius: 8, borderWidth: 1, borderColor: colors.border }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 8 }}>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 }}>
                    Auto-Deduction Ingredients Preview:
                 </Text>
                 {previewIngredients.map((item, idx) => {
@@ -434,12 +434,12 @@ export default function LaunchBatchModal({
                         </Text>
                       </View>
                       <View style={{ alignItems: 'flex-end', justifyContent: 'center' }}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '700', color: isShortage ? colors.danger : colors.text.primary }}>
+                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: isShortage ? colors.danger : colors.text.primary }}>
                           {item.qtyNeeded.toFixed(2)} {item.unit}
                         </Text>
                         {isShortage && (
                           <View style={{ backgroundColor: colors.danger + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, marginTop: 4 }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.danger, fontWeight: '800' }}>Shortage</Text>
+                            <Text style={{ ...Typography.eyebrow, color: colors.danger, fontWeight: '600' }}>Shortage</Text>
                           </View>
                         )}
                       </View>

@@ -8,7 +8,7 @@ export default function DashboardPulseMetric({ value, label, onPress, accessibil
   const { colors } = useTheme();
   const content = (
     <>
-      <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary }}>{value}</Text>
+      <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>{value}</Text>
       <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 3 }}>{label}</Text>
       {helper ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 4 }}>{helper}</Text> : null}
     </>

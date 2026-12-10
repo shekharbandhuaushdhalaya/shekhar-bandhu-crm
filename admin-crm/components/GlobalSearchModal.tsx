@@ -231,7 +231,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={onClose} style={{ marginLeft: Spacing.md, padding: 4 }} accessibilityRole="button" accessibilityLabel="Close search">
-              <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.secondary }}>ESC</Text>
+              <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>ESC</Text>
             </TouchableOpacity>
           </View>
 

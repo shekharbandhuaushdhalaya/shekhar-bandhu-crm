@@ -87,7 +87,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   title: {
     ...Typography.h1,
-    fontWeight: '700',
+    fontWeight: '600',
     color: colors.text.primary,
     letterSpacing: -0.5,
   },

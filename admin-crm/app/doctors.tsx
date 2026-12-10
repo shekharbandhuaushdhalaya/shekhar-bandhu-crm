@@ -537,7 +537,7 @@ export default function DoctorsScreen() {
                             }}
                           >
                             <Ionicons name="trending-up-outline" size={13} color={colors.primary} />
-                            <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Sample ROI</Text>
+                            <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Sample ROI</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -605,7 +605,7 @@ export default function DoctorsScreen() {
                     <Text style={styles.doctorName}>{evt.doctorName}</Text>
                     <Text style={styles.specText}>{evt.clinic || 'Clinic'} | {evt.eventType}</Text>
                   </View>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
                     {new Date(evt.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
                   </Text>
                 </View>
@@ -635,7 +635,7 @@ export default function DoctorsScreen() {
                   <Text style={styles.specText}>Request {request.requestNo} · MR {request.mrId?.name || 'Unknown'} · Current approver: {step?.roleTitle || 'Administrator'}</Text>
                   {request.duplicateCheckStatus === 'possible_match' ? (
                     <View style={{ padding: 10, borderRadius: Radius.sm, backgroundColor: colors.warning + '12' }}>
-                      <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '700' }}>Possible duplicate: {request.duplicateCandidates?.length || 0} matching record(s). Resolve before approval.</Text>
+                      <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>Possible duplicate: {request.duplicateCandidates?.length || 0} matching record(s). Resolve before approval.</Text>
                       {(request.duplicateCandidates || []).map((candidate: any) => <Text key={candidate._id} style={styles.specText}>{candidate.name} · {candidate.clinicName || 'Clinic unknown'} · {candidate.phone || 'No phone'}</Text>)}
                     </View>
                   ) : null}
@@ -898,7 +898,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  screenTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  screenTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   screenSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   primaryBtn: {
     flexDirection: 'row',
@@ -909,7 +909,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: 8,
     borderRadius: Radius.md,
   },
-  primaryBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  primaryBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
   controlsBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -950,7 +950,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
   chipTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   centerLoading: {
     flex: 1,
@@ -963,7 +963,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.xl,
   },
-  emptyTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginTop: 10 },
+  emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: 10 },
   emptySub: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: 4, maxWidth: 320 },
   gridContainer: {
     flexDirection: 'row',
@@ -988,13 +988,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarCircle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 20,
     backgroundColor: colors.primary + '15',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { ...Typography.h3, fontWeight: '800', color: colors.primary },
-  doctorName: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  avatarText: { ...Typography.h3, fontWeight: '600', color: colors.primary },
+  doctorName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   catBadge: {
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -1005,7 +1005,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   iconBtn: {
     width: 28,
     height: 28,
-    borderRadius: 6,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
@@ -1031,7 +1031,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     marginTop: Spacing.md,
   },
-  loadMoreText: { ...Typography.bodySm, fontWeight: '700', color: colors.primary },
+  loadMoreText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
   sectionCard: {
     backgroundColor: 'transparent',
     borderRadius: Radius.md,
@@ -1039,7 +1039,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: Spacing.md,
     gap: Spacing.md,
   },
-  sectionTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
+  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   sectionSub: { ...Typography.bodySm, color: colors.text.muted },
   matrixRow: {
     flexDirection: 'row',
@@ -1049,7 +1049,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  complianceText: { ...Typography.caption, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
+  complianceText: { ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginBottom: 4 },
   progressBarTrack: {
     width: '100%',
     height: 6,
@@ -1072,7 +1072,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   eventBadge: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1083,7 +1083,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  label: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 },
+  label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 4 },
   catSelectBtn: {
     flex: 1,
     height: 34,
@@ -1098,7 +1098,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.primary + '15',
     borderColor: colors.primary,
   },
-  catSelectText: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
+  catSelectText: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   catSelectTextActive: {
     color: colors.primary,
   },
@@ -1117,6 +1117,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mrChipText: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   mrChipTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 });

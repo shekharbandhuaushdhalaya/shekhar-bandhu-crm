@@ -264,7 +264,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center' }}>
-          <Text style={[styles.primaryText, { color: colors.success, fontWeight: '800' }]}>₹{(o.totalAmount || 0).toLocaleString('en-IN')}</Text>
+          <Text style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]}>₹{(o.totalAmount || 0).toLocaleString('en-IN')}</Text>
         </View>
       )
     },
@@ -337,7 +337,7 @@ export default function OrdersScreen() {
               <select
                 value={activeTab}
                 onChange={(e: any) => setActiveTab(e.target.value)}
-                style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: 6, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', minHeight: 38, height: 38, cursor: 'pointer' }}
+                style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', minHeight: 38, height: 38, cursor: 'pointer' }}
               >
                 <option value="all">All Statuses ({orders.length})</option>
                 <option value="pending">Pending ({orders.filter(o => o.status === 'pending').length})</option>
@@ -360,7 +360,7 @@ export default function OrdersScreen() {
                   style={{
                     backgroundColor: colors.bg.secondary,
                     borderColor: colors.border,
-                    borderRadius: 6,
+                    borderRadius: 8,
                     height: 38,
                     paddingHorizontal: 10,
                   }}
@@ -440,10 +440,10 @@ export default function OrdersScreen() {
                 {/* Status Bar */}
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
                   <View>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary }}>Order status</Text>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Order status</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 }}>
                       <Ionicons name="business-outline" size={13} color={colors.primary} />
-                      <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '700' }}>
+                      <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>
                         Routed to: {(selectedOrder as any).paymentMethod === 'COD' ? 'Courier COD Clearing' : 'Razorpay Online Clearing'}
                       </Text>
                     </View>
@@ -471,8 +471,8 @@ export default function OrdersScreen() {
                 {((selectedOrder as any).courierName || (selectedOrder as any).trackingId || (selectedOrder as any).adminNotes) ? (
                   <View style={styles.courierBox}>
                     <Text style={styles.boxTitle}>Courier &amp; Delivery Tracking Details</Text>
-                    {(selectedOrder as any).courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={{ fontWeight: '700' }}>{(selectedOrder as any).courierName}</Text></Text> : null}
-                    {(selectedOrder as any).trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={{ fontWeight: '700', fontFamily: 'monospace' }}>{(selectedOrder as any).trackingId}</Text></Text> : null}
+                    {(selectedOrder as any).courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={{ fontWeight: '600' }}>{(selectedOrder as any).courierName}</Text></Text> : null}
+                    {(selectedOrder as any).trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={{ fontWeight: '600', fontFamily: 'monospace' }}>{(selectedOrder as any).trackingId}</Text></Text> : null}
                     {(selectedOrder as any).courierLink ? <Text style={[styles.courierInfoText, { color: colors.primary }]} numberOfLines={1}>Link: {(selectedOrder as any).courierLink}</Text> : null}
                     {(selectedOrder as any).adminNotes ? <Text style={[styles.courierInfoText, { fontStyle: 'italic', color: colors.text.secondary, marginTop: 4 }]}>Notes: {(selectedOrder as any).adminNotes}</Text> : null}
                   </View>
@@ -705,27 +705,27 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Table styles
   table: { flex: 1, width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '800', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, justifyContent: 'center' },
   
-  primaryText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   subText: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-  orderIdText: { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary },
+  orderIdText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   orderDate: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 
-  statusBadge: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, alignItems: 'center' },
-  statusBadgeText: { ...Typography.eyebrow, fontWeight: '800' },
+  statusBadge: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, alignItems: 'center' },
+  statusBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
   
-  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6, borderWidth: 1 },
-  actionPillText: { ...Typography.caption, fontWeight: '700' },
+  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8, borderWidth: 1 },
+  actionPillText: { ...Typography.caption, fontWeight: '600' },
 
   customerBox: { backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.sm, marginBottom: 4 },
-  boxTitle: { ...Typography.caption, fontWeight: '700', color: colors.text.muted, marginBottom: 4 },
+  boxTitle: { ...Typography.caption, fontWeight: '600', color: colors.text.muted, marginBottom: 4 },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  editBtnText: { ...Typography.caption, fontWeight: '700', color: colors.primary },
-  customerName: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  editBtnText: { ...Typography.caption, fontWeight: '600', color: colors.primary },
+  customerName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   customerContact: { ...Typography.bodySm, color: colors.text.secondary, marginVertical: 3 },
   customerAddress: { ...Typography.bodySm, color: colors.text.secondary },
 
@@ -737,14 +737,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemNameText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
   itemQtyPriceText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: 8 },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, marginTop: 8, paddingTop: 8 },
-  totalLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
-  totalValue: { ...Typography.body, fontWeight: '800', color: colors.primary },
+  totalLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  totalValue: { ...Typography.body, fontWeight: '600', color: colors.primary },
   
   primaryActionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.sm },
-  primaryActionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  primaryActionBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
 
   emptyContainer: { alignItems: 'center', paddingVertical: 60, gap: 10 },
-  emptyTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   emptySubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', paddingHorizontal: 20 },
 
   // Edit Modal Styles
@@ -753,14 +753,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalContent: { backgroundColor: colors.bg.card, width: '100%', maxWidth: 500, maxHeight: '90%', borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...Shadows.hover },
   modalContentMobile: { maxWidth: '100%', maxHeight: '85%', borderTopLeftRadius: Radius.lg, borderTopRightRadius: Radius.lg, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomWidth: 0 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   modalBody: { padding: Spacing.lg, gap: Spacing.md },
-  sectionHeaderTitle: { ...Typography.bodySm, fontWeight: '800', color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 4 },
+  sectionHeaderTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 4 },
   formGroup: { gap: 4 },
   modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingHorizontal: Spacing.lg, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.card },
   modalBtn: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   cancelBtn: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-  cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '700' },
+  cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
   saveBtn: { backgroundColor: colors.primary },
-  saveBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  saveBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
 });

@@ -114,7 +114,7 @@ export default function MRPPlanTab({
       ) : suggestions.length === 0 ? (
         <View style={[styles.card, { padding: 40, alignItems: 'center', backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <Ionicons name="checkmark-circle-outline" size={48} color={colors.success} />
-          <Text style={{ ...Typography.h3, marginTop: 12, fontWeight: '700', color: colors.text.primary }}>Raw Material Stock Sufficient</Text>
+          <Text style={{ ...Typography.h3, marginTop: 12, fontWeight: '600', color: colors.text.primary }}>Raw Material Stock Sufficient</Text>
           <Text style={{ ...Typography.bodySm, marginTop: 4, color: colors.text.muted, textAlign: 'center' }}>
             No raw material purchase recommendations found. All current stocks satisfy projected production demand and safety stock thresholds.
           </Text>
@@ -144,7 +144,7 @@ export default function MRPPlanTab({
                     <View style={[styles.tableRow, idx % 2 === 1 && { backgroundColor: colors.bg.primary + '40' }]}>
                       {/* Raw Material Name & Details */}
                       <View style={{ flex: 2.5, paddingRight: 8 }}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{item.rawMaterialName}</Text>
+                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{item.rawMaterialName}</Text>
                         <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
                           Unit: {item.unit} • Category: {item.category || 'General'}
                         </Text>
@@ -175,7 +175,7 @@ export default function MRPPlanTab({
                       <View style={{ flex: 1.8, alignItems: 'flex-end', paddingHorizontal: 8 }}>
                         <StatusPill  label={<>
                             {item.suggestedPurchaseQty.toFixed(2)} {item.unit}
-                          </>} textStyle={{ ...Typography.bodySm, fontWeight: '700', color: item.suggestedPurchaseQty > 0 ? colors.success : colors.text.muted }} />
+                          </>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: item.suggestedPurchaseQty > 0 ? colors.success : colors.text.muted }} />
                       </View>
 
                       {/* Preferred Vendor */}
@@ -205,7 +205,7 @@ export default function MRPPlanTab({
                             onPress={() => onCreateProductionPlans(productIds)}
                             disabled={creatingPlan}
                           >
-                            <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '700' }}>Plan Production</Text>
+                            <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '600' }}>Plan Production</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -214,7 +214,7 @@ export default function MRPPlanTab({
                     {/* Expandable Accordion: Driven-By Products */}
                     {isExpanded && item.drivenByProducts.length > 0 && (
                       <View style={[styles.expandPanel, { backgroundColor: colors.bg.primary + '80', borderColor: colors.border }]}>
-                        <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 }}>
+                        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 }}>
                           PRODUCTS DRIVING THIS RAW MATERIAL SHORTFALL:
                         </Text>
 
@@ -226,10 +226,10 @@ export default function MRPPlanTab({
                             </View>
                             <View style={{ flexDirection: 'row', gap: 16 }}>
                               <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                                Shortfall: <Text style={{ fontWeight: '700', color: colors.warning }}>{p.shortfallUnits} units</Text>
+                                Shortfall: <Text style={{ fontWeight: '600', color: colors.warning }}>{p.shortfallUnits} units</Text>
                               </Text>
                               <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                                Material Needed: <Text style={{ fontWeight: '700', color: colors.primary }}>{p.requiredQtyForProduct} {item.unit}</Text>
+                                Material Needed: <Text style={{ fontWeight: '600', color: colors.primary }}>{p.requiredQtyForProduct} {item.unit}</Text>
                               </Text>
                             </View>
                           </View>
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { ...Typography.h2, fontWeight: '700' },
+  title: { ...Typography.h2, fontWeight: '600' },
   subtitle: { ...Typography.bodySm, marginTop: 2 },
   btnOutline: {
     flexDirection: 'row',
@@ -282,14 +282,14 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: Radius.sm,
   },
-  btnPrimaryText: { ...Typography.bodySm, fontWeight: '700', color: '#fff' },
+  btnPrimaryText: { ...Typography.bodySm, fontWeight: '600', color: '#fff' },
   metricCard: {
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
   },
   metricLabel: { ...Typography.bodySm, fontWeight: '600' },
-  metricValue: { ...Typography.h1, fontWeight: '800', marginVertical: 4 },
+  metricValue: { ...Typography.h1, fontWeight: '600', marginVertical: 4 },
   metricSub: { ...Typography.caption },
   tableHeader: {
     flexDirection: 'row',
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderBottomWidth: 1,
   },
-  th: { ...Typography.caption, fontWeight: '700', color: '#6E675F' },
+  th: { ...Typography.caption, fontWeight: '600', color: '#6E675F' },
   tableRow: {
     flexDirection: 'row',
     alignItems: 'center',

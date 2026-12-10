@@ -60,7 +60,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary,
   },
   heading: { flex: 1, gap: 3 },
-  title: { ...Typography.h3, color: colors.text.primary, fontWeight: '700' },
+  title: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary },
   closeButton: {
     width: 44, height: 44, minWidth: 44, minHeight: 44,
@@ -83,7 +83,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1,
   },
-  footerButtonText: { ...Typography.bodySm, fontWeight: '700' },
+  footerButtonText: { ...Typography.bodySm, fontWeight: '600' },
 });
 
 export function AppModal({

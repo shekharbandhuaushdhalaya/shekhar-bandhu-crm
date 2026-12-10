@@ -91,11 +91,11 @@ const styles = StyleSheet.create({
   },
   label: {
     ...Typography.bodySm,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   asterisk: {
     ...Typography.bodySm,
-    fontWeight: '700',
+    fontWeight: '600',
     marginLeft: 2,
   },
   description: {

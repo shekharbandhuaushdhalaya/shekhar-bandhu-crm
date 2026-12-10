@@ -139,11 +139,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // which would otherwise draw a second border inside the bordered `searchBox` wrapper.
   input: { ...Typography.bodySm, flex: 1, minHeight: 40, color: colors.text.primary, borderWidth: 0, backgroundColor: 'transparent' },
   notice: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
-  noticeText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '700' },
+  noticeText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   tableWrap: { flex: 1, marginHorizontal: Spacing.md, marginBottom: Spacing.md },
   errorWrap: { paddingHorizontal: Spacing.lg },
   text: { ...Typography.bodySm, color: colors.text.secondary },
-  strong: { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary },
+  strong: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   status: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-  statusText: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary, textTransform: 'capitalize' },
+  statusText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, textTransform: 'capitalize' },
 });

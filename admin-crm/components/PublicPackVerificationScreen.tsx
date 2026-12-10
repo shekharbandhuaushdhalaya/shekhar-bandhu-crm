@@ -27,24 +27,24 @@ export default function PublicPackVerificationScreen({ token }: { token: string 
   const line = (label: string, value: any) => value ? <View style={{ marginBottom: Spacing.sm, gap: 3 }}><Text style={{ ...Typography.caption, color: colors.text.secondary }}>{label}</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{String(value)}</Text></View> : null;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg.primary }} contentContainerStyle={{ flexGrow: 1, padding: Spacing.md, maxWidth: 760, width: '100%', alignSelf: 'center', gap: Spacing.md }}>
-      <Text style={{ color: colors.text.primary, ...Typography.h1, fontWeight: '800', marginBottom: 4 }}>Medicine Pack Verification</Text>
+      <Text style={{ color: colors.text.primary, ...Typography.h1, fontWeight: '600', marginBottom: 4 }}>Medicine Pack Verification</Text>
       <Text style={{ color: colors.text.secondary, marginBottom: 4 }}>Public manufacturer verification record</Text>
       {loading ? <ActivityIndicator color={colors.primary} size="large" /> : null}
       {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
       {data ? <>
         <View style={{ borderWidth: 1, borderColor: statusColor, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: 4, backgroundColor: statusColor + '10' }}>
-          <Text style={{ color: statusColor, ...Typography.h3, fontWeight: '800' }}>{data.verificationStatus}</Text>
+          <Text style={{ color: statusColor, ...Typography.h3, fontWeight: '600' }}>{data.verificationStatus}</Text>
           <Text style={{ color: colors.text.primary, marginTop: 6, lineHeight: 21 }}>{data.message}</Text>
           {data.scanNotice ? <Text style={{ color: colors.warning, marginTop: 8, lineHeight: 20 }}>{data.scanNotice}</Text> : null}
         </View>
         <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: 4, backgroundColor: colors.bg.card }}>
-          <Text style={{ color: colors.text.primary, ...Typography.body, fontWeight: '800', marginBottom: 12 }}>Pack identity</Text>
+          <Text style={{ color: colors.text.primary, ...Typography.body, fontWeight: '600', marginBottom: 12 }}>Pack identity</Text>
           {line('Unique pack serial', data.pack?.serial)}
           {line('Batch number', data.pack?.batchNo)}
           {line('Recorded scans', data.pack?.scanCount)}
         </View>
         <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: 4, backgroundColor: colors.bg.card }}>
-          <Text style={{ color: colors.text.primary, ...Typography.body, fontWeight: '800', marginBottom: 12 }}>Medicine</Text>
+          <Text style={{ color: colors.text.primary, ...Typography.body, fontWeight: '600', marginBottom: 12 }}>Medicine</Text>
           {line('Name', data.medicine?.name)}
           {line('SKU', data.medicine?.sku)}
           {line('Category', data.medicine?.category)}
@@ -54,8 +54,8 @@ export default function PublicPackVerificationScreen({ token }: { token: string 
           {line('Suggested dosage', data.medicine?.suggestedDosage)}
           {line('MRP', data.medicine?.mrp == null ? null : '₹' + data.medicine.mrp)}
         </View>
-        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, marginBottom: 12 }}>
-          <Text style={{ color: colors.text.primary, fontSize: 18, fontWeight: '800', marginBottom: 12 }}>Batch and manufacturer</Text>
+        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, marginBottom: 12 }}>
+          <Text style={{ color: colors.text.primary, fontSize: 18, fontWeight: '600', marginBottom: 12 }}>Batch and manufacturer</Text>
           {line('Manufacturing date', data.batch?.manufacturingDate ? new Date(data.batch.manufacturingDate).toLocaleDateString('en-IN') : null)}
           {line('Expiry date', data.batch?.expiryDate ? new Date(data.batch.expiryDate).toLocaleDateString('en-IN') : null)}
           {line('Manufacturer', data.manufacturer?.name)}

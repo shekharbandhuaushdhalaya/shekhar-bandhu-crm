@@ -144,7 +144,7 @@ const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle = {} 
   const sign = isNegative ? '-' : (showSign ? '+' : '');
   const color = isNegative ? colors.danger : (totalPcs === 0 ? colors.text.muted : colors.success);
   return (
-    <Text style={[textStyle, { color, fontWeight: '800' }]}>
+    <Text style={[textStyle, { color, fontWeight: '600' }]}>
       {sign}{totalPcs} <Text style={{ ...Typography.caption, fontWeight: '600' }}>Pcs</Text>
     </Text>
   );
@@ -645,7 +645,7 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
                       type: 'date',
                       value: mfgDate,
                       onChange: (e: any) => setMfgDate(e.target.value),
-                      style: { ...Typography.body, padding: 8, borderRadius: 6, border: `1px solid ${colors.border}` }
+                      style: { ...Typography.body, padding: 8, borderRadius: 8, border: `1px solid ${colors.border}` }
                     })
                   ) : (
                     <TextInput
@@ -665,7 +665,7 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
                       type: 'date',
                       value: expiryDate,
                       onChange: (e: any) => setExpiryDate(e.target.value),
-                      style: { ...Typography.body, padding: 8, borderRadius: 6, border: `1px solid ${colors.border}` }
+                      style: { ...Typography.body, padding: 8, borderRadius: 8, border: `1px solid ${colors.border}` }
                     })
                   ) : (
                     <TextInput
@@ -686,7 +686,7 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
                     type: 'date',
                     value: date,
                     onChange: (e: any) => setDate(e.target.value),
-                    style: { ...Typography.body, padding: 8, borderRadius: 6, border: `1px solid ${colors.border}` }
+                    style: { ...Typography.body, padding: 8, borderRadius: 8, border: `1px solid ${colors.border}` }
                   })
                 ) : (
                   <TextInput
@@ -727,7 +727,7 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
                 <Text style={{ color: colors.text.secondary }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{loading ? 'Adding...' : 'Add Stock'}</Text>
+                <Text style={{ color: '#fff', fontWeight: '600' }}>{loading ? 'Adding...' : 'Add Stock'}</Text>
               </TouchableOpacity>
             </View>
           </Pressable>
@@ -895,7 +895,7 @@ function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visi
                     type: 'date',
                     value: date,
                     onChange: (e: any) => setDate(e.target.value),
-                    style: { ...Typography.body, padding: 8, borderRadius: 6, border: `1px solid ${colors.border}` }
+                    style: { ...Typography.body, padding: 8, borderRadius: 8, border: `1px solid ${colors.border}` }
                   })
                 ) : (
                   <TextInput
@@ -936,7 +936,7 @@ function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visi
                 <Text style={{ color: colors.text.secondary }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{loading ? 'Updating...' : 'Apply'}</Text>
+                <Text style={{ color: '#fff', fontWeight: '600' }}>{loading ? 'Updating...' : 'Apply'}</Text>
               </TouchableOpacity>
             </View>
           </Pressable>
@@ -1009,7 +1009,7 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
             <Text style={styles.actionBtnSecondaryText}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.dialogSave, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
-            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
+            <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
           </TouchableOpacity>
         </View>
       }
@@ -1043,7 +1043,7 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
                   backgroundColor: basis === option.value ? colors.primary + '12' : colors.bg.card
                 }}
               >
-                <Text style={{ ...Typography.caption, fontWeight: '700', color: basis === option.value ? colors.primary : colors.text.secondary }}>
+                <Text style={{ ...Typography.caption, fontWeight: '600', color: basis === option.value ? colors.primary : colors.text.secondary }}>
                   {option.label}
                 </Text>
               </TouchableOpacity>
@@ -1096,7 +1096,7 @@ function StockLedgerModal({ visible, productInfo, warehouseId, onClose }: { visi
           <View style={styles.dialogHeader}>
             <View>
               <Text style={styles.dialogTitle}>Stock Ledger</Text>
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, marginTop: 2 }}>{productInfo.name}</Text>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginTop: 2 }}>{productInfo.name}</Text>
               {warehouseId && warehouseId !== 'all' ? (
                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 }}>Godown Filter: Active</Text>
               ) : null}
@@ -1204,17 +1204,17 @@ function StockLedgerModal({ visible, productInfo, warehouseId, onClose }: { visi
                       <Text style={[styles.ledgerCell, { width: 90, textAlign: 'center', color: colors.text.secondary }]}>
                         {log.packing || 0} Pcs
                       </Text>
-                      <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '700', color: log.type === 'IN' ? colors.success : log.type === 'OUT' ? colors.danger : colors.text.primary }]}>
+                      <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '600', color: log.type === 'IN' ? colors.success : log.type === 'OUT' ? colors.danger : colors.text.primary }]}>
                         {formatStock(log.qtyBoxes, log.packing || 1, true, true)}
                       </Text>
-                      <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '700' }]}>
+                      <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '600' }]}>
                         {formatStock(log.balanceBoxes, log.packing || 1, false, true)}
                       </Text>
                       <View style={[styles.ledgerCell, { flex: 2.5 }]}>
                         {log.reference ? <Text style={styles.ledgerRefText}>Ref: {log.reference}</Text> : null}
                         {log.note ? <Text style={styles.ledgerNoteText}>{log.note}</Text> : null}
                         {log.manufacturingUnitName ? (
-                          <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary, marginTop: 1 }}>
+                          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, marginTop: 1 }}>
                              {log.manufacturingUnitName}
                           </Text>
                         ) : null}
@@ -1964,7 +1964,7 @@ export default function InventoriesScreen() {
                               setShowVendorFilterDropdown(false);
                             }}
                           >
-                            <Text style={[styles.filterDropdownItemText, selectedVendorId === 'all' && { fontWeight: '700', color: colors.primary }]}>
+                            <Text style={[styles.filterDropdownItemText, selectedVendorId === 'all' && { fontWeight: '600', color: colors.primary }]}>
                               All Vendors
                             </Text>
                           </TouchableOpacity>
@@ -1978,7 +1978,7 @@ export default function InventoriesScreen() {
                                 setShowVendorFilterDropdown(false);
                               }}
                             >
-                              <Text style={[styles.filterDropdownItemText, selectedVendorId === v._id && { fontWeight: '700', color: colors.primary }]}>
+                              <Text style={[styles.filterDropdownItemText, selectedVendorId === v._id && { fontWeight: '600', color: colors.primary }]}>
                                 {toTitleCase(v.displayName || v.name)}
                               </Text>
                               {v.company ? <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{v.company}</Text> : null}
@@ -2015,7 +2015,7 @@ export default function InventoriesScreen() {
                               setShowWarehouseFilterDropdown(false);
                             }}
                           >
-                            <Text style={[styles.filterDropdownItemText, selectedWarehouseId === 'all' && { fontWeight: '700', color: colors.primary }]}>
+                            <Text style={[styles.filterDropdownItemText, selectedWarehouseId === 'all' && { fontWeight: '600', color: colors.primary }]}>
                               All Warehouses (Consolidated)
                             </Text>
                           </TouchableOpacity>
@@ -2029,7 +2029,7 @@ export default function InventoriesScreen() {
                                   setShowWarehouseFilterDropdown(false);
                                 }}
                               >
-                                <Text style={[styles.filterDropdownItemText, selectedWarehouseId === w._id && { fontWeight: '700', color: colors.primary }]}>
+                                <Text style={[styles.filterDropdownItemText, selectedWarehouseId === w._id && { fontWeight: '600', color: colors.primary }]}>
                                   {w.name}
                                 </Text>
                                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{w.city}, {w.state}</Text>
@@ -2108,7 +2108,7 @@ export default function InventoriesScreen() {
                     flex: 1.2,
                     render: (item: any) => (
                       <View>
-                        <Text style={[styles.tableCell, { fontWeight: '700' }]}>{item.transferNo}</Text>
+                        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.transferNo}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>
                           {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN') : ''}
                         </Text>
@@ -2121,7 +2121,7 @@ export default function InventoriesScreen() {
                     flex: 1.5,
                     render: (item: any) => (
                       <View>
-                        <Text style={[styles.tableCell, { ...Typography.caption, fontWeight: '700' }]}>{item.fromWarehouseName}</Text>
+                        <Text style={[styles.tableCell, { ...Typography.caption, fontWeight: '600' }]}>{item.fromWarehouseName}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}> {item.toWarehouseName}</Text>
                       </View>
                     )
@@ -2162,7 +2162,7 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.primary }]}
                             onPress={() => handleShipTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700' }}>Ship</Text>
+                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Ship</Text>
                           </TouchableOpacity>
                         )}
                         {item.status === 'in_transit' && perm.can('inventory:edit') && (
@@ -2170,7 +2170,7 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.success }]}
                             onPress={() => handleReceiveTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700' }}>Receive</Text>
+                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Receive</Text>
                           </TouchableOpacity>
                         )}
                         {(item.status === 'in_transit' || item.status === 'completed') && Platform.OS === 'web' && (
@@ -2249,7 +2249,7 @@ export default function InventoriesScreen() {
                               printTransferChallan(item);
                             }}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700' }}>Print Challan</Text>
+                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Print Challan</Text>
                           </TouchableOpacity>
                         )}
                         {['pending', 'in_transit'].includes(item.status) && perm.can('inventory:edit') && (
@@ -2257,7 +2257,7 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.danger }]}
                             onPress={() => handleCancelTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700' }}>Cancel</Text>
+                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Cancel</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -2268,7 +2268,7 @@ export default function InventoriesScreen() {
                   <View style={{ gap: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <View style={{ flex: 1 }}>
-                        <Text style={[styles.tableCell, { fontWeight: '700', paddingLeft: 0 }]}>{item.transferNo}</Text>
+                        <Text style={[styles.tableCell, { fontWeight: '600', paddingLeft: 0 }]}>{item.transferNo}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>
                           {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN') : ''}
                         </Text>
@@ -2276,7 +2276,7 @@ export default function InventoriesScreen() {
                       <StatusPill  label={<>{item.status.toUpperCase()}</>} status={item.status} />
                     </View>
                     <View style={{ backgroundColor: colors.bg.secondary, padding: 8, borderRadius: Radius.sm, gap: 4 }}>
-                      <Text style={[styles.tableCell, { ...Typography.caption, fontWeight: '700', paddingLeft: 0 }]}>{item.fromWarehouseName} → {item.toWarehouseName}</Text>
+                      <Text style={[styles.tableCell, { ...Typography.caption, fontWeight: '600', paddingLeft: 0 }]}>{item.fromWarehouseName} → {item.toWarehouseName}</Text>
                       <View>
                         {(item.items || []).map((it: any, i: number) => (
                           <Text key={i} style={{ ...Typography.eyebrow, color: colors.text.primary }} numberOfLines={1}>
@@ -2292,7 +2292,7 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.primary }]}
                             onPress={() => handleShipTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700' }}>Dispatch</Text>
+                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Dispatch</Text>
                           </TouchableOpacity>
                         )}
                         {item.status === 'in_transit' && (
@@ -2300,14 +2300,14 @@ export default function InventoriesScreen() {
                             style={[styles.btnSmall, { backgroundColor: colors.success }]}
                             onPress={() => handleReceiveTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700' }}>Receive</Text>
+                            <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Receive</Text>
                           </TouchableOpacity>
                         )}
                         <TouchableOpacity
                           style={[styles.btnSmall, { backgroundColor: colors.danger }]}
                           onPress={() => handleCancelTransfer(item._id)}
                         >
-                          <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700' }}>Cancel</Text>
+                          <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600' }}>Cancel</Text>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -2347,7 +2347,7 @@ export default function InventoriesScreen() {
                     flex: 2.5,
                     render: (item: any) => (
                       <View>
-                        <Text style={[styles.tableCell, { fontWeight: '700' }]}>{item.productName}</Text>
+                        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.productName}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>SKU: {item.productSku} · Size: {item.size}</Text>
                       </View>
                     )
@@ -2366,7 +2366,7 @@ export default function InventoriesScreen() {
                     flex: 1.2,
                     align: 'right',
                     render: (item: any) => (
-                      <Text style={[styles.tableCell, { fontWeight: '700' }]}>{item.qtyBoxes}</Text>
+                      <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.qtyBoxes}</Text>
                     )
                   },
                   {
@@ -2375,7 +2375,7 @@ export default function InventoriesScreen() {
                     flex: 1.5,
                     align: 'right',
                     render: (item: any) => (
-                      <Text style={[styles.tableCell, { color: colors.success, fontWeight: '700' }]}>₹{item.stockValue.toLocaleString('en-IN')}</Text>
+                      <Text style={[styles.tableCell, { color: colors.success, fontWeight: '600' }]}>₹{item.stockValue.toLocaleString('en-IN')}</Text>
                     )
                   },
                   {
@@ -2384,7 +2384,7 @@ export default function InventoriesScreen() {
                     flex: 1.2,
                     align: 'right',
                     render: (item: any) => (
-                      <Text style={[styles.tableCell, { color: colors.danger, fontWeight: '700' }]}>{item.daysSinceMovement} Days</Text>
+                      <Text style={[styles.tableCell, { color: colors.danger, fontWeight: '600' }]}>{item.daysSinceMovement} Days</Text>
                     )
                   }
                 ]}
@@ -2398,16 +2398,16 @@ export default function InventoriesScreen() {
                   ) : (
                     <View style={[styles.tableBodyRow, { backgroundColor: colors.danger + '0d', borderTopWidth: 2, borderTopColor: colors.danger }]}>
                       <View style={[styles.tableCellContainer, { flex: 2.5 }]}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.danger }}>Total dead stock</Text>
+                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger }}>Total dead stock</Text>
                       </View>
                       <View style={[styles.tableCellContainer, { flex: 1.8 }]} />
                       <View style={[styles.tableCellContainer, { flex: 1.2 }]}>
-                        <Text style={[styles.tableCell, { textAlign: 'right', fontWeight: '800', color: colors.danger }]}>
+                        <Text style={[styles.tableCell, { textAlign: 'right', fontWeight: '600', color: colors.danger }]}>
                           {deadStockItems.reduce((s, a) => s + a.qtyBoxes, 0)}
                         </Text>
                       </View>
                       <View style={[styles.tableCellContainer, { flex: 1.5 }]}>
-                        <Text style={[styles.tableCell, { textAlign: 'right', fontWeight: '800', color: colors.danger }]}>
+                        <Text style={[styles.tableCell, { textAlign: 'right', fontWeight: '600', color: colors.danger }]}>
                           ₹{deadStockItems.reduce((s, a) => s + a.stockValue, 0).toLocaleString('en-IN')}
                         </Text>
                       </View>
@@ -2442,7 +2442,7 @@ export default function InventoriesScreen() {
                 renderMobileCard={(item: any) => (
                   <View style={{ gap: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, flex: 1 }} numberOfLines={1}>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, flex: 1 }} numberOfLines={1}>
                         {getDisplayName(item)}
                       </Text>
                       <StockDisplay qtyBoxes={item.totalBoxes} />
@@ -2458,12 +2458,12 @@ export default function InventoriesScreen() {
                     <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
                        {perm.can('inventory:edit') && (
                          <TouchableOpacity onPress={() => { setAddStockInitialProductId(item.productId); setAddStockVisible(true); }} style={{ backgroundColor: colors.primary+'10', padding: 6, borderRadius: Radius.sm }}>
-                           <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '700' }}>+ Add Stock</Text>
+                           <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>+ Add Stock</Text>
                          </TouchableOpacity>
                        )}
                        {perm.can('inventory:viewValue') && (
                          <TouchableOpacity onPress={() => { setSelectedLedgerProduct({ id: item.productId, name: getDisplayName(item) }); setLedgerVisible(true); }} style={{ backgroundColor: colors.bg.secondary, padding: 6, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                           <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '700' }}>Ledger</Text>
+                           <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>Ledger</Text>
                          </TouchableOpacity>
                        )}
                     </View>
@@ -2518,7 +2518,7 @@ export default function InventoriesScreen() {
                 renderMobileCard={(item: any) => (
                   <View style={{ gap: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, flex: 1 }} numberOfLines={1}>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, flex: 1 }} numberOfLines={1}>
                         {getDisplayName(item)}
                       </Text>
                       <StockDisplay qtyBoxes={item.totalBoxes} />
@@ -2534,12 +2534,12 @@ export default function InventoriesScreen() {
                     <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
                        {perm.can('inventory:edit') && (
                          <TouchableOpacity onPress={() => { setAddStockInitialProductId(item.productId); setAddStockVisible(true); }} style={{ backgroundColor: colors.primary+'10', padding: 6, borderRadius: Radius.sm }}>
-                           <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '700' }}>+ Add Stock</Text>
+                           <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>+ Add Stock</Text>
                          </TouchableOpacity>
                        )}
                        {perm.can('inventory:viewValue') && (
                          <TouchableOpacity onPress={() => { setSelectedLedgerProduct({ id: item.productId, name: getDisplayName(item) }); setLedgerVisible(true); }} style={{ backgroundColor: colors.bg.secondary, padding: 6, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                           <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '700' }}>Ledger</Text>
+                           <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>Ledger</Text>
                          </TouchableOpacity>
                        )}
                     </View>
@@ -2584,7 +2584,7 @@ export default function InventoriesScreen() {
                     flex: 2,
                     render: (item: any) => (
                       <View>
-                        <Text style={[styles.tableCell, { fontWeight: '700' }]}>{item.name}</Text>
+                        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.name}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{item.city}, {item.state}</Text>
                       </View>
                     )
@@ -2633,7 +2633,7 @@ export default function InventoriesScreen() {
                 renderMobileCard={(item: any) => (
                   <View style={{ gap: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{item.name}</Text>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{item.name}</Text>
                       {perm.can('inventory:viewValue') && (
                         <TouchableOpacity onPress={() => { setEditingWarehouse(item); setAddWarehouseVisible(true); }}>
                           <Ionicons name="pencil" size={16} color={colors.primary} />
@@ -2657,7 +2657,7 @@ export default function InventoriesScreen() {
                 style={[styles.btnCenter, { marginTop: Spacing.lg }]}
                 onPress={() => setActiveTab('stock')}
               >
-                <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Go to Stock Tab</Text>
+                <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>Go to Stock Tab</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -2897,7 +2897,7 @@ function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: {
                 <Text style={{ color: colors.text.secondary }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{loading ? 'Submitting...' : 'Initiate'}</Text>
+                <Text style={{ color: '#fff', fontWeight: '600' }}>{loading ? 'Submitting...' : 'Initiate'}</Text>
               </TouchableOpacity>
             </View>
           </Pressable>
@@ -2939,7 +2939,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: Spacing.sm, flexWrap: 'wrap', gap: Spacing.sm }}>
             <View>
               <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>STOCK</Text>
-              <StockDisplay qtyBoxes={item.totalBoxes} packing={item.vendorDetails[0]?.packing || 1} textStyle={{ ...Typography.bodySm, fontWeight: '700' }} />
+              <StockDisplay qtyBoxes={item.totalBoxes} packing={item.vendorDetails[0]?.packing || 1} textStyle={{ ...Typography.bodySm, fontWeight: '600' }} />
             </View>
             <View style={{ flex: 1, alignItems: 'flex-end' }}>
               <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Vendors</Text>
@@ -2951,7 +2951,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
 
           {isLowStock && (
             <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 4, marginTop: Spacing.sm, alignSelf: 'flex-start' }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.warning }}>
+              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.warning }}>
                  LOW STOCK ({item.totalBoxes}/{minReorderVal})
               </Text>
             </View>
@@ -2962,7 +2962,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
             {/* Same expanded content but customized for mobile */}
             {item.vendorDetails.map((vd: any, idx: number) => (
               <View key={idx} style={{ marginBottom: Spacing.md, paddingBottom: Spacing.md, borderBottomWidth: idx === item.vendorDetails.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700' }}>{formatVendorDisplay(vd.vendorName)}</Text>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600' }}>{formatVendorDisplay(vd.vendorName)}</Text>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
                   Batch: {vd.batchNo || 'N/A'} • Exp: {vd.expiryDate ? new Date(vd.expiryDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : 'N/A'}
                 </Text>
@@ -2973,12 +2973,12 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 <View style={{ flexDirection: 'row', gap: 6, marginTop: Spacing.sm }}>
                   <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.primary, flex: 1 }]} onPress={() => onAdjustStock(vd)}>
                     <Ionicons name="create-outline" size={14} color="#fff" />
-                    <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '700', textAlign: 'center' }}>Adjust</Text>
+                    <Text style={{ ...Typography.eyebrow, color: '#fff', fontWeight: '600', textAlign: 'center' }}>Adjust</Text>
                   </TouchableOpacity>
                   {perm.can('inventory:edit') && vd._id && (
                     <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]} onPress={() => onEditCost(vd)}>
                       <Ionicons name="calculator-outline" size={14} color={colors.primary} />
-                      <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '700', textAlign: 'center' }}>Cost basis</Text>
+                      <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', textAlign: 'center' }}>Cost basis</Text>
                     </TouchableOpacity>
                   )}
                   {isConsolidated && perm.can('inventory:edit') && idx === 0 && (
@@ -2989,7 +2989,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
             ))}
             <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' }]} onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), packing: item.vendorDetails[0]?.packing, vendorId: item.vendorDetails[0]?.vendorId })}>
               <Ionicons name="list" size={14} color={colors.text.primary} />
-              <Text style={{ ...Typography.eyebrow, color: colors.text.primary, fontWeight: '700' }}>View Ledger</Text>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.primary, fontWeight: '600' }}>View Ledger</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -3020,7 +3020,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
             <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>HSN: {item.hsnCode}</Text>
             {isLowStock && (
               <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4 }}>
-                <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.warning }}>
+                <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.warning }}>
                    LOW STOCK ({item.totalBoxes}/{minReorderVal})
                 </Text>
               </View>
@@ -3057,7 +3057,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           <StockDisplay 
             qtyBoxes={item.totalBoxes} 
             packing={item.vendorDetails[0]?.packing || 1} 
-            textStyle={{ ...Typography.bodySm, fontWeight: '700' }} 
+            textStyle={{ ...Typography.bodySm, fontWeight: '600' }} 
           />
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>
             across {item.vendorDetails.length} batch{item.vendorDetails.length !== 1 ? 'es' : ''}
@@ -3083,7 +3083,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), vendorId: '' })}
               >
                 <View>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>0 Boxes</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>0 Boxes</Text>
                 </View>
                 <View style={styles.breakdownActionBadge}>
                   <Ionicons name="clipboard-outline" size={10} color={colors.text.secondary} />
@@ -3110,12 +3110,12 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                   <Text style={styles.breakdownPackingText}>Packing: {vd.packing} Pcs/Box</Text>
                   {vd.batchNo ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
-                      <Text style={[styles.breakdownPackingText, { color: colors.warning, fontWeight: '700' }]}>
+                      <Text style={[styles.breakdownPackingText, { color: colors.warning, fontWeight: '600' }]}>
                         Batch: {vd.batchNo}
                       </Text>
                       {vd.manufacturingUnitName ? (
                         <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4 }}>
-                          <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.primary }}>
+                          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>
                              {vd.manufacturingUnitName}
                           </Text>
                         </View>
@@ -3197,7 +3197,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                     <StockDisplay 
                       qtyBoxes={vd.qtyBoxes} 
                       packing={vd.packing} 
-                      textStyle={{ ...Typography.bodySm, fontWeight: '700' }} 
+                      textStyle={{ ...Typography.bodySm, fontWeight: '600' }} 
                     />
                     <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Subtotal</Text>
                   </View>
@@ -3223,22 +3223,22 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: 1440, alignSelf: 'center' },
   
   topHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingTop: Spacing.md },
-  topHeaderTitle: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
+  topHeaderTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   headerBtnPrimary: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: 16, height: 40, gap: 8, borderWidth: 1, borderColor: colors.primary },
-  headerBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  headerBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
 
   sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 12, paddingHorizontal: Spacing.md },
   summaryItem: { alignItems: 'center' },
-  summaryLabel: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 4 },
-  summaryValue: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  summaryLabel: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 4 },
+  summaryValue: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   summaryDivider: { width: 1, height: 26, backgroundColor: colors.border },
   
   controlsBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginVertical: Spacing.md, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: 10, zIndex: 1100 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
 
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, height: 36, gap: 6 },
-  filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary },
+  filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', top: 52, right: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 280, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
@@ -3250,42 +3250,42 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   table: { width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginVertical: Spacing.md, overflow: 'hidden', flex: 1 },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, alignItems: 'center', borderLeftWidth: 4, borderLeftColor: 'transparent' },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '800', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
-  primaryText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: 10 },
   emptyTableContainer: { padding: 40, alignItems: 'center', justifyContent: 'center', width: '100%' },
 
-  warehouseBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
+  warehouseBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   warehouseBadgeText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
 
   actionBtnSecondary: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 5, gap: 4, backgroundColor: colors.primary + '08' },
-  actionBtnSecondaryText: { ...Typography.bodySm, color: colors.primary, fontWeight: '700' },
+  actionBtnSecondaryText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
 
   // Grouped and Expandable sub-rows
   expandableGroupContainer: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.card },
   expandedBreakdownArea: { backgroundColor: colors.bg.primary + '30', borderLeftWidth: 3, borderLeftColor: colors.primary, paddingVertical: 4 },
   expandedBreakdownRow: { flexDirection: 'row', paddingVertical: 10, paddingHorizontal: 14, alignItems: 'center' },
-  breakdownVendorText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  breakdownVendorText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   breakdownPackingText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
-  breakdownActionBadge: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, backgroundColor: colors.bg.secondary, gap: 4 },
-  breakdownActionText: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary },
+  breakdownActionBadge: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 3, backgroundColor: colors.bg.secondary, gap: 4 },
+  breakdownActionText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
 
   // Modals Styling
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
   dialogSheet: { width: '90%', maxWidth: 500, maxHeight: '90%', flexDirection: 'column', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, ...Shadows.modal },
   dialogContainer: { width: '100%', flex: 1 },
   dialogHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 10, marginBottom: 8 },
-  dialogTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  dialogTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   
   formGroup: { marginBottom: 14 },
   formRow: { flexDirection: 'row' },
-  formLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 4 },
+  formLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 4 },
   formInput: { ...Typography.body, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, height: 42, color: colors.text.primary },
-  errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '700', marginBottom: 12, backgroundColor: colors.danger + '10', padding: 8, borderRadius: Radius.sm, borderLeftWidth: 3, borderLeftColor: colors.danger },
+  errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', marginBottom: 12, backgroundColor: colors.danger + '10', padding: 8, borderRadius: Radius.sm, borderLeftWidth: 3, borderLeftColor: colors.danger },
 
   dialogActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
   dialogCancel: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' },
@@ -3297,26 +3297,26 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   clearProductSelection: { position: 'absolute', right: 12 },
   customSelectPanel: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginTop: 4, overflow: 'hidden', ...Shadows.floating },
   customSelectItem: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-  customSelectItemText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
+  customSelectItemText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   customSelectItemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
 
   // Adjustment Type
   adjustmentTypeContainer: { flexDirection: 'row', gap: 8, marginTop: 2 },
   adjustmentTypeBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: 8, gap: 4 },
-  adjustmentTypeBtnText: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
+  adjustmentTypeBtnText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
 
   // Ledger sheets (Wider modal for ledger logs)
   ledgerSheet: { width: '98%', maxWidth: 1200, height: '88%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, ...Shadows.modal },
   ledgerTable: { width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingVertical: 10, paddingHorizontal: 10, alignItems: 'center' },
-  ledgerHeaderCell: { ...Typography.eyebrow, fontWeight: '800', color: colors.text.muted },
+  ledgerHeaderCell: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
   ledgerBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 10, paddingHorizontal: 10, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: 6 },
   
   typeBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, alignSelf: 'flex-start' },
-  typeBadgeText: { ...Typography.eyebrow, fontWeight: '800' },
+  typeBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
   
-  ledgerRefText: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
+  ledgerRefText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   ledgerNoteText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
 
   // Transfers Layout Overrides

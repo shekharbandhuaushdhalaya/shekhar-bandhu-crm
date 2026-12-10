@@ -59,7 +59,7 @@ export default function ConfirmDeleteModal({
             disabled={submitting}
             style={[styles.btnCancel, { borderColor: colors.border, backgroundColor: colors.bg.secondary }]}
           >
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
               {isBlocked ? 'Close' : 'Cancel'}
             </Text>
           </TouchableOpacity>
@@ -74,7 +74,7 @@ export default function ConfirmDeleteModal({
               ) : (
                 <>
                   <Ionicons name="trash" size={14} color="#fff" style={{ marginRight: 4 }} />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: '#fff' }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: '#fff' }}>
                     Yes, Delete Material
                   </Text>
                 </>
@@ -87,7 +87,7 @@ export default function ConfirmDeleteModal({
       <View style={{ padding: 16 }}>
             {/* Raw Material Info Summary Card */}
             <View style={[styles.infoCard, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
-              <Text style={{ ...Typography.body, fontWeight: '700', color: colors.text.primary }}>
+              <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
                  {rawMaterial.name}
               </Text>
               {rawMaterial.botanicalName ? (
@@ -101,7 +101,7 @@ export default function ConfirmDeleteModal({
                   Category: <Text style={{ color: colors.text.primary }}>{rawMaterial.category || 'Herb'}</Text>
                 </Text>
                 <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>
-                  Stock Qty: <Text style={{ fontWeight: '800', color: isBlocked ? colors.danger : colors.success }}>
+                  Stock Qty: <Text style={{ fontWeight: '600', color: isBlocked ? colors.danger : colors.success }}>
                     {stock} {rawMaterial.unit || 'kg'}
                   </Text>
                 </Text>
@@ -124,11 +124,11 @@ export default function ConfirmDeleteModal({
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
                   <Ionicons name="shield-half-outline" size={20} color={colors.danger} style={{ marginTop: 2 }} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.danger }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger }}>
                       Stock Quantity &gt; 0 Blocked
                     </Text>
                     <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: 4 }}>
-                      This raw material currently has <Text style={{ fontWeight: '800', color: colors.danger }}>{stock} {rawMaterial.unit}</Text> in inventory.
+                      This raw material currently has <Text style={{ fontWeight: '600', color: colors.danger }}>{stock} {rawMaterial.unit}</Text> in inventory.
                     </Text>
                     <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 6, fontStyle: 'italic' }}>
                       Safety Rule: Materials with stock quantity greater than 0 cannot be deleted from the system list. Please adjust or issue remaining stock to 0 first.
@@ -141,11 +141,11 @@ export default function ConfirmDeleteModal({
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
                   <Ionicons name="alert-circle-outline" size={20} color={colors.warning} style={{ marginTop: 2 }} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.warning }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.warning }}>
                       Are you sure you want to delete this ingredient?
                     </Text>
                     <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: 4 }}>
-                      Double Check: This will remove <Text style={{ fontWeight: '700' }}>{rawMaterial.name}</Text> from your raw material master catalog.
+                      Double Check: This will remove <Text style={{ fontWeight: '600' }}>{rawMaterial.name}</Text> from your raw material master catalog.
                     </Text>
                   </View>
                 </View>
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     padding: 10,
-    borderRadius: 6,
+    borderRadius: 8,
     borderWidth: 1,
     marginBottom: 12
   },
@@ -180,6 +180,6 @@ const styles = StyleSheet.create({
   },
 
   footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
-  btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6, borderWidth: 1 },
+  btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1 },
   btnDelete: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 },
 });

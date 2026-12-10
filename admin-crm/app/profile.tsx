@@ -721,7 +721,7 @@ export default function ProfileScreen() {
                         />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={{ ...Typography.body, fontWeight: '700', color: colors.text.primary }}>{f.name}</Text>
+                        <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{f.name}</Text>
                         <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
                           {f.role || 'Member Entity'} {f.firmGstin ? `• GSTIN: ${f.firmGstin}` : ''}
                         </Text>
@@ -729,8 +729,8 @@ export default function ProfileScreen() {
                       {isLoadingThis ? (
                         <ActivityIndicator size="small" color={colors.primary} />
                       ) : isSelected ? (
-                        <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: colors.primary }}>
-                          <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: '#ffffff' }}>Active</Text>
+                        <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: colors.primary }}>
+                          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: '#ffffff' }}>Active</Text>
                         </View>
                       ) : null}
                     </TouchableOpacity>
@@ -845,7 +845,7 @@ export default function ProfileScreen() {
                         <View style={{ height: 4, backgroundColor: colors.border, borderRadius: 2, overflow: 'hidden' }}>
                           <View style={{ width: `${passStrength.score}%`, height: '100%', backgroundColor: passStrength.color }} />
                         </View>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: passStrength.color }}>
+                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: passStrength.color }}>
                           Strength: {passStrength.label}
                         </Text>
                       </View>
@@ -878,7 +878,7 @@ export default function ProfileScreen() {
                           size={14}
                           color={isMatching ? colors.success : colors.danger}
                         />
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: isMatching ? colors.success : colors.danger }}>
+                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: isMatching ? colors.success : colors.danger }}>
                           {isMatching ? ' Passwords Match' : ' Passwords do not match'}
                         </Text>
                       </View>
@@ -914,7 +914,7 @@ export default function ProfileScreen() {
           </View>
           <View style={[styles.cardContent, { flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: 16 }]}>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 4 }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 4 }}>
                 {user?.mfaEnabled ? '2FA is Currently Enabled' : '2FA is Not Enabled'}
               </Text>
               <Text style={{ ...Typography.caption, color: colors.text.muted }}>
@@ -991,7 +991,7 @@ export default function ProfileScreen() {
             onPress={() => setCompanySubTab(tab.id as any)}
           >
             <Ionicons name={tab.icon as any} size={14} color={companySubTab === tab.id ? colors.primary : colors.text.secondary} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: companySubTab === tab.id ? colors.primary : colors.text.secondary }} numberOfLines={1}>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: companySubTab === tab.id ? colors.primary : colors.text.secondary }} numberOfLines={1}>
               {tab.label}
             </Text>
           </TouchableOpacity>
@@ -1075,7 +1075,7 @@ export default function ProfileScreen() {
               {/* AYUSH Manufacturing License & GMP Section */}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                 <Ionicons name="shield-checkmark-outline" size={16} color={colors.success} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary }}>AYUSH Manufacturing License & GMP</Text>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>AYUSH Manufacturing License & GMP</Text>
               </View>
 
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: 10 }}>
@@ -1150,7 +1150,7 @@ export default function ProfileScreen() {
               <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 24 }}>
                 {/* Left Side: Bank Account Details */}
                 <View style={{ flex: 1.2 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary, marginBottom: 12 }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: 12 }}>
                      Bank Account Details
                   </Text>
 
@@ -1227,7 +1227,7 @@ export default function ProfileScreen() {
 
                 {/* Right Side: UPI & QR Code Details */}
                 <View style={{ flex: 1.2 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary, marginBottom: 12 }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: 12 }}>
                      UPI & QR Code Details
                   </Text>
 
@@ -1297,7 +1297,7 @@ export default function ProfileScreen() {
                         ) : (
                           <Ionicons name="cloud-upload-outline" size={16} color={colors.primary} />
                         )}
-                        <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }} numberOfLines={1}>
+                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }} numberOfLines={1}>
                           {qrUploading ? 'Uploading...' : (qrImageUrl || qrImageBase64) ? 'Change QR' : 'Upload QR Image'}
                         </Text>
                       </TouchableOpacity>
@@ -1306,7 +1306,7 @@ export default function ProfileScreen() {
                     {/* Right sub-column: QR Code Preview */}
                     {(qrImageUrl || qrImageBase64) ? (
                       <View style={{ alignItems: 'flex-start' }}>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 4 }}>
+                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 4 }}>
                           Invoice QR Preview
                         </Text>
 
@@ -1371,7 +1371,7 @@ export default function ProfileScreen() {
               {/* Bottom Section: Payment Gateway Credentials (Razorpay) */}
               <View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
                      Online Payment Gateway Credentials (Razorpay)
                   </Text>
 
@@ -1379,7 +1379,7 @@ export default function ProfileScreen() {
                     style={[styles.toggleBtn, paymentGatewayEnabled && { backgroundColor: colors.success }]}
                     onPress={() => setPaymentGatewayEnabled(!paymentGatewayEnabled)}
                   >
-                    <Text style={{ ...Typography.caption, color: paymentGatewayEnabled ? '#fff' : colors.text.secondary, fontWeight: '700' }}>
+                    <Text style={{ ...Typography.caption, color: paymentGatewayEnabled ? '#fff' : colors.text.secondary, fontWeight: '600' }}>
                       {paymentGatewayEnabled ? 'ENABLED' : 'DISABLED'}
                     </Text>
                   </TouchableOpacity>
@@ -1473,12 +1473,12 @@ export default function ProfileScreen() {
                         style={Platform.OS === 'web' ? { transform: [{ scale: 0.8 }] } : { transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
                       />
                     </View>
-                    <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.text.primary }} numberOfLines={1}>{acc.name}</Text>
+                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary }} numberOfLines={1}>{acc.name}</Text>
                     <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }} numberOfLines={1}>
                       {acc.connected ? acc.page : 'Not Connected'}
                     </Text>
                     {acc.connected && (
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary, marginTop: 1 }} numberOfLines={1}>
+                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary, marginTop: 1 }} numberOfLines={1}>
                         {acc.followers}
                       </Text>
                     )}
@@ -1659,7 +1659,7 @@ export default function ProfileScreen() {
             activeOpacity={0.8}
           >
             <Ionicons name="refresh-outline" size={16} color={colors.text.secondary} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary }}>Revert Changes</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Revert Changes</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -1690,7 +1690,7 @@ export default function ProfileScreen() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Ionicons name="business-outline" size={20} color={colors.primary} />
-            <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>Manufacturing Facilities & Units</Text>
+            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>Manufacturing Facilities & Units</Text>
           </View>
           {canEdit && (
             <WorkspaceButton label="Define Unit" icon="add-circle-outline" onPress={() => setUnitModalVisible(true)} style={{ marginTop: 0, width: 'auto' }} />
@@ -1703,16 +1703,16 @@ export default function ProfileScreen() {
               <View key={unit._id} style={{ backgroundColor: colors.bg.primary, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftColor: colors.primary, borderLeftWidth: 4 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={{ ...Typography.body, fontWeight: '800', color: colors.text.primary }}>{unit.name}</Text>
+                    <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{unit.name}</Text>
                     {unit.code ? (
                       <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.primary }}>{unit.code}</Text>
+                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>{unit.code}</Text>
                       </View>
                     ) : null}
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.sm }}>
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.success }}>Operational</Text>
+                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}>Operational</Text>
                     </View>
                     {canEdit && (
                       <TouchableOpacity
@@ -1720,7 +1720,7 @@ export default function ProfileScreen() {
                         onPress={() => handleOpenEditUnit(unit)}
                       >
                         <Ionicons name="pencil" size={12} color={colors.primary} />
-                        <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Edit Unit</Text>
+                        <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Edit Unit</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -1728,14 +1728,14 @@ export default function ProfileScreen() {
 
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6 }}>
                   <View style={{ flex: 1, minWidth: 120 }}>
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted }}>Location</Text>
+                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Location</Text>
                     <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
                       {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                     </Text>
                   </View>
                   {unit.contactPerson ? (
                     <View style={{ flex: 1, minWidth: 120 }}>
-                      <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted }}>Contact</Text>
+                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted }}>Contact</Text>
                       <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
                          {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                       </Text>
@@ -1748,7 +1748,7 @@ export default function ProfileScreen() {
         ) : (
           <View style={{ padding: 24, alignItems: 'center' }}>
             <Ionicons name="business-outline" size={40} color={colors.text.muted} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, marginTop: 8 }}>No Manufacturing Units Configured</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginTop: 8 }}>No Manufacturing Units Configured</Text>
             {canEdit && (
               <TouchableOpacity
                 style={[styles.btnPrimary, { width: 'auto', paddingHorizontal: 16, marginTop: 12 }]}
@@ -1802,7 +1802,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 16 }}>
             <View style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, width: '100%', maxWidth: 500, padding: 20, borderWidth: 1, borderColor: colors.border }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary }}>
+                <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>
                   {editingUnitId ? 'Edit Manufacturing Unit' : 'Define New Manufacturing Unit'}
                 </Text>
                 <TouchableOpacity onPress={() => setUnitModalVisible(false)}>
@@ -1812,7 +1812,7 @@ export default function ProfileScreen() {
 
               {unitError ? (
                 <View style={{ backgroundColor: colors.danger + '15', padding: 10, borderRadius: Radius.sm, marginBottom: 12 }}>
-                  <Text style={{ ...Typography.caption, color: colors.danger, fontWeight: '700' }}>{unitError}</Text>
+                  <Text style={{ ...Typography.caption, color: colors.danger, fontWeight: '600' }}>{unitError}</Text>
                 </View>
               ) : null}
 
@@ -1901,7 +1901,7 @@ export default function ProfileScreen() {
                 )}
                 
                 <Text style={{ ...Typography.caption, color: colors.text.muted }}>Can't scan? Use this secret key:</Text>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, marginTop: 4 }}>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginTop: 4 }}>
                   {mfaSecret}
                 </Text>
               </View>
@@ -1911,7 +1911,7 @@ export default function ProfileScreen() {
               <View style={{ marginTop: 20 }}>
                 <FormField label="3. Enter 6-Digit Code">
                   <TextInput
-                    style={{ ...Typography.h2, fontWeight: '700', textAlign: 'center' }}                  placeholder="000000"
+                    style={{ ...Typography.h2, fontWeight: '600', textAlign: 'center' }}                  placeholder="000000"
                     placeholderTextColor={colors.text.muted}
                     value={mfaCode}
                     onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
@@ -1966,7 +1966,7 @@ export default function ProfileScreen() {
                 <View>
                   <FormField label="Authenticator Code">
                     <TextInput
-                      style={{ ...Typography.h3, fontWeight: '700' }}                    placeholder="000000"
+                      style={{ ...Typography.h3, fontWeight: '600' }}                    placeholder="000000"
                       keyboardType="number-pad"
                       maxLength={6}
                       value={mfaCode}
@@ -2030,11 +2030,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingBottom: 4,
     marginBottom: 14,
   },
-  cardTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
+  cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   cardContent: {
     gap: 12,
   },
-  label: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 2 },
+  label: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 2 },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 4 },
   rowInputs: {
     flexDirection: 'row',
@@ -2061,8 +2061,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: 12,
     marginTop: 8,
   },
-  btnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  btnTextSecondary: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
+  btnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  btnTextSecondary: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   switchRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -2091,16 +2091,16 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.02)',
     marginBottom: 16,
   },
-  avatarText: { ...Typography.display, fontWeight: '800' },
-  overviewName: { ...Typography.h2, fontWeight: '800', color: colors.text.primary, marginBottom: 4 },
+  avatarText: { ...Typography.display, fontWeight: '600' },
+  overviewName: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginBottom: 4 },
   overviewEmail: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: 12 },
   badge: {
     borderWidth: 1,
-    borderRadius: 6,
+    borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  badgeText: { ...Typography.eyebrow, fontWeight: '800' },
+  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
   divider: {
     height: 1,
     backgroundColor: colors.border,
@@ -2122,7 +2122,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: 'rgba(0,0,0,0.02)',
   },
   metaLabel: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '500' },
-  metaValue: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' },
+  metaValue: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
@@ -2140,7 +2140,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     overflow: 'hidden',
   },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   closeBtn: {
     padding: 4,
   },

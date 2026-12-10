@@ -222,7 +222,7 @@ export default function AuditLogsScreen() {
         <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center', alignItems: 'flex-end' }}>
           <Text style={styles.logIp}>{item.ipAddress || '—'}</Text>
           {item.details && (
-            <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '700', marginTop: 2 }}>
+            <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: 2 }}>
               View detail
             </Text>
           )}
@@ -267,7 +267,7 @@ export default function AuditLogsScreen() {
       />
 
       {/* Log Feed */}
-      {loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={() => fetchLogs(page, activeSearch)}><Text style={{ color: colors.primary, fontWeight: '700', marginTop: 6 }}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={() => fetchLogs(page, activeSearch)}><Text style={{ color: colors.primary, fontWeight: '600', marginTop: 6 }}>Retry</Text></TouchableOpacity></View> : null}
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
           <WorkspaceLoading title="Loading audit records…" message="Fetching the latest activity log." />
@@ -297,15 +297,15 @@ export default function AuditLogsScreen() {
                 renderTableHeader={() => (
                   <View style={styles.tableHeader}>
                     <TouchableOpacity style={{ flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.text.secondary }}>Timestamp</Text>
+                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>Timestamp</Text>
                       {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: 4 }} />}
                     </TouchableOpacity>
                     <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.text.secondary }}>User</Text>
+                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>User</Text>
                       {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: 4 }} />}
                     </TouchableOpacity>
                     <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.text.secondary }}>Action</Text>
+                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.secondary }}>Action</Text>
                       {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: 4 }} />}
                     </TouchableOpacity>
                     <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: 12 }]}>Description</Text>
@@ -332,7 +332,7 @@ export default function AuditLogsScreen() {
                 </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Action Event</Text>
-                  <Text style={[styles.detailVal, { fontWeight: '800', color: colors.primary }]}>
+                  <Text style={[styles.detailVal, { fontWeight: '600', color: colors.primary }]}>
                     {selectedLog.action}
                   </Text>
                 </View>
@@ -383,7 +383,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  title: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
+  title: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 4 },
   deniedContainer: {
     flex: 1,
@@ -405,7 +405,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
       web: {  }
     })
   },
-  deniedTitle: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
+  deniedTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   deniedText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
   searchBar: {
     flexDirection: 'row',
@@ -430,7 +430,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  searchBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  searchBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
   dateInput: { ...Typography.bodySm, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 10 },
   loadingContainer: {
     flex: 1,
@@ -462,7 +462,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
-  headerCell: { ...Typography.caption, fontWeight: '800', color: colors.text.secondary },
+  headerCell: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
   tableRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
@@ -472,7 +472,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
   },
   cell: { ...Typography.bodySm, color: colors.text.primary },
-  logUser: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  logUser: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   logEmail: { ...Typography.caption, color: colors.text.secondary },
   logIp: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '500' },
   actionBadge: {
@@ -480,7 +480,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  actionBadgeText: { ...Typography.eyebrow, fontWeight: '800' },
+  actionBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
   logCard: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -541,12 +541,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: 20,
   },
-  detailLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, width: 120 },
+  detailLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, width: 120 },
   detailVal: { ...Typography.bodySm, flex: 1, color: colors.text.primary, textAlign: 'right' },
   jsonContainer: {
     marginTop: 20,
   },
-  jsonLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 8 },
+  jsonLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 8 },
   jsonBox: {
     backgroundColor: colors.bg.primary,
     borderRadius: Radius.md,

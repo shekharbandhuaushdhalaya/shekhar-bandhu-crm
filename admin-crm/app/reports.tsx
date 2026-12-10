@@ -581,7 +581,7 @@ export default function ReportsScreen() {
           <View style={{ padding: 12, borderRadius: 8, backgroundColor: colors.danger + '12', marginBottom: 12 }}>
             <Text style={{ color: colors.danger }}>{dataError}</Text>
             <TouchableOpacity onPress={onRefresh} style={{ marginTop: 8 }}>
-              <Text style={{ color: colors.primary, fontWeight: '700' }}>Retry loading report data</Text>
+              <Text style={{ color: colors.primary, fontWeight: '600' }}>Retry loading report data</Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -631,7 +631,7 @@ export default function ReportsScreen() {
                             style={[styles.dropdownItem, reportType === type && styles.dropdownItemActive]}
                             onPress={() => { setReportType(type as 'sale' | 'purchase'); setShowReportTypeDropdown(false); }}
                           >
-                            <Text style={[styles.dropdownItemText, reportType === type && { fontWeight: '700', color: colors.primary }]}>
+                            <Text style={[styles.dropdownItemText, reportType === type && { fontWeight: '600', color: colors.primary }]}>
                               {type === 'sale' ? 'Sale Report' : 'Purchase Report'}
                             </Text>
                           </TouchableOpacity>
@@ -658,7 +658,7 @@ export default function ReportsScreen() {
                               style={[styles.dropdownItem, reportMonth === idx && styles.dropdownItemActive]}
                               onPress={() => { setReportMonth(idx); setShowMonthDropdown(false); }}
                             >
-                              <Text style={[styles.dropdownItemText, reportMonth === idx && { fontWeight: '700', color: colors.primary }]}>{m}</Text>
+                              <Text style={[styles.dropdownItemText, reportMonth === idx && { fontWeight: '600', color: colors.primary }]}>{m}</Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -684,7 +684,7 @@ export default function ReportsScreen() {
                               style={[styles.dropdownItem, reportYear === y && styles.dropdownItemActive]}
                               onPress={() => { setReportYear(y); setShowYearDropdown(false); }}
                             >
-                              <Text style={[styles.dropdownItemText, reportYear === y && { fontWeight: '700', color: colors.primary }]}>{y}</Text>
+                              <Text style={[styles.dropdownItemText, reportYear === y && { fontWeight: '600', color: colors.primary }]}>{y}</Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -976,14 +976,14 @@ export default function ReportsScreen() {
                       <View key={idx}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
                           <View style={{ flex: 1, marginRight: 8 }}>
-                            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>
+                            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                               Batch {item.batchNo} · {item.productName}
                             </Text>
                             <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>
                               Yielded {item.actualYieldQty} / {item.plannedQty} planned units
                             </Text>
                           </View>
-                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, fontWeight: '800', color: barColor }} />
+                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: barColor }} />
                         </View>
                         <View style={{ height: 8, backgroundColor: colors.border, borderRadius: 4, overflow: 'hidden' }}>
                           <View style={{ height: '100%', width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor, borderRadius: 4 }} />
@@ -1029,16 +1029,16 @@ export default function ReportsScreen() {
                       <View key={run.id || idx} style={[styles.timelineRow, { borderLeftColor: statusColor }]}>
                         <View style={{ flex: 1 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>
+                            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                               {run.batchNo}
                             </Text>
-                            <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, fontWeight: '800', color: statusColor }} />
+                            <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, fontWeight: '600', color: statusColor }} />
                           </View>
                           <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 }}>{run.productName}</Text>
                           <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{start} → {end}</Text>
                         </View>
                         <View style={{ alignItems: 'flex-end' }}>
-                          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{run.actualYieldQty || run.plannedQty} units</Text>
+                          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{run.actualYieldQty || run.plannedQty} units</Text>
                           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Planned: {run.plannedQty}</Text>
                         </View>
                       </View>
@@ -1161,7 +1161,7 @@ export default function ReportsScreen() {
                         <View style={{ flex: 1 }}>
                           <Text style={styles.expiryMaterialName}> {rmName}</Text>
                           <Text style={styles.expiryBatchInfo}>
-                            Batch: <Text style={{ fontWeight: '700' }}>{alert.batchNo}</Text>
+                            Batch: <Text style={{ fontWeight: '600' }}>{alert.batchNo}</Text>
                             {'  ·  '}Stock: {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' && isIntegerQty(alert.rawMaterialId.unit, alert.rawMaterialId.category) ? alert.qty.toFixed(0) : alert.qty.toFixed(2)} {rmUnit}
                           </Text>
                         </View>
@@ -1260,18 +1260,18 @@ export default function ReportsScreen() {
                               <Text style={styles.rmMaterialName} numberOfLines={1}>{rm.name}</Text>
                               <Text style={styles.rmSkuLabel}>{rm.sku} · {batchCount} batch{batchCount !== 1 ? 'es' : ''}</Text>
                             </View>
-                            <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', color: isLow ? colors.danger : colors.text.primary, fontWeight: '700' }]}>
+                            <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', color: isLow ? colors.danger : colors.text.primary, fontWeight: '600' }]}>
                               {isIntegerQty(rm.unit, rm.category) ? stock.toFixed(0) : stock.toFixed(2)} {rm.unit}
                             </Text>
                             <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
                               {rm.minReorder} {rm.unit}
                             </Text>
-                            <Text style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, fontWeight: '700' }]}>
+                            <Text style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>
                               ₹{value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                             </Text>
                             <View style={{ width: 56, alignItems: 'center' }}>
                               {isLow ? (
-                                <StatusPill  label={<>LOW</>} textStyle={{ ...Typography.eyebrow, fontWeight: '800', color: colors.danger }} />
+                                <StatusPill  label={<>LOW</>} textStyle={{ ...Typography.eyebrow, fontWeight: '600', color: colors.danger }} />
                               ) : (
                                 <Ionicons name="checkmark-circle" size={18} color={colors.success} />
                               )}
@@ -1284,10 +1284,10 @@ export default function ReportsScreen() {
                     {/* Total row */}
                     {filteredMaterials.length > 0 && (
                       <View style={[styles.rmSummaryRow, { backgroundColor: colors.primary + '08', borderTopWidth: 2, borderTopColor: colors.primary }]}>
-                        <Text style={{ ...Typography.bodySm, flex: 2.5, fontWeight: '800', color: colors.primary }}>TOTAL</Text>
+                        <Text style={{ ...Typography.bodySm, flex: 2.5, fontWeight: '600', color: colors.primary }}>TOTAL</Text>
                         <Text style={{ flex: 1 }} />
                         <Text style={{ flex: 1 }} />
-                        <Text style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, fontWeight: '800' }]}>
+                        <Text style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, fontWeight: '600' }]}>
                           ₹{totalStockValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                         </Text>
                         <View style={{ width: 56 }} />
@@ -1345,19 +1345,19 @@ export default function ReportsScreen() {
                               <View style={{ flex: 2 }}>
                                 <Text style={styles.rmMaterialName} numberOfLines={1}>{rmName}</Text>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                                  <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary }} />
+                                  <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }} />
                                   {entry.vendorName ? (
                                     <Text style={styles.rmSkuLabel}>{entry.vendorName}</Text>
                                   ) : null}
                                 </View>
                               </View>
-                              <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', fontWeight: '700', color: colors.text.primary }]}>
+                              <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', fontWeight: '600', color: colors.text.primary }]}>
                                 {entry.rawMaterialId && typeof entry.rawMaterialId === 'object' && isIntegerQty(entry.rawMaterialId.unit, entry.rawMaterialId.category) ? entry.qty.toFixed(0) : entry.qty.toFixed(2)} {rmUnit}
                               </Text>
                               <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
                                 ₹{(entry.purchaseRate || 0).toFixed(2)}
                               </Text>
-                              <Text style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '700' }]}>
+                              <Text style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>
                                 ₹{batchValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                               </Text>
                               <View style={{ flex: 1 }}>
@@ -1367,7 +1367,7 @@ export default function ReportsScreen() {
                                       {expDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' })}
                                     </Text>
                                     {daysLeft !== null && isNearExpiry && (
-                                      <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: isCritical ? colors.danger : colors.warning }}>
+                                      <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: isCritical ? colors.danger : colors.warning }}>
                                         {daysLeft <= 0 ? 'EXPIRED' : `${daysLeft}d left`}
                                       </Text>
                                     )}
@@ -1412,7 +1412,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  pageTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2, fontWeight: '500' },
 
   // Tab bar
@@ -1446,7 +1446,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabPillTextActive: {
     color: '#fff',
-    fontWeight: '700',
+    fontWeight: '600',
   },
 
   // Content
@@ -1470,7 +1470,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: 12,
     marginBottom: 12,
   },
-  sectionCardTitle: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
+  sectionCardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   sectionCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   iconBadge: {
     width: 28,
@@ -1534,7 +1534,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 40,
     borderRadius: Radius.md,
   },
-  generateBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  generateBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
   previewGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1549,8 +1549,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  previewCellLabel: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 6 },
-  previewCellValue: { ...Typography.h2, fontWeight: '800' },
+  previewCellLabel: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 6 },
+  previewCellValue: { ...Typography.h2, fontWeight: '600' },
 
   // GST
   gstGrid: {
@@ -1563,7 +1563,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: 6,
   },
   gstLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
-  gstValue: { ...Typography.display, fontWeight: '800' },
+  gstValue: { ...Typography.display, fontWeight: '600' },
   gstSubtext: { ...Typography.caption, color: colors.text.secondary },
   itcBanner: {
     flexDirection: 'row',
@@ -1573,8 +1573,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
   },
-  itcBannerTitle: { ...Typography.bodySm, fontWeight: '700' },
-  itcBannerValue: { ...Typography.h1, fontWeight: '800', color: '#000', marginVertical: 2 },
+  itcBannerTitle: { ...Typography.bodySm, fontWeight: '600' },
+  itcBannerValue: { ...Typography.h1, fontWeight: '600', color: '#000', marginVertical: 2 },
   itcBannerDesc: { ...Typography.caption, color: colors.text.secondary },
   gstMonthRow: {
     flexDirection: 'row',
@@ -1584,7 +1584,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  gstMonthLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, width: 60 },
+  gstMonthLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, width: 60 },
   gstMonthValues: {
     flexDirection: 'row',
     flex: 1,
@@ -1596,8 +1596,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'flex-end',
     minWidth: 80,
   },
-  gstMonthChipLabel: { ...Typography.eyebrow, fontWeight: '700' },
-  gstMonthChipValue: { ...Typography.bodySm, fontWeight: '700', marginTop: 2 },
+  gstMonthChipLabel: { ...Typography.eyebrow, fontWeight: '600' },
+  gstMonthChipValue: { ...Typography.bodySm, fontWeight: '600', marginTop: 2 },
 
   // Aging
   agingGrid: {
@@ -1615,8 +1615,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  agingCardLabel: { ...Typography.eyebrow, fontWeight: '700', marginBottom: 8 },
-  agingCardValue: { ...Typography.h2, fontWeight: '800' },
+  agingCardLabel: { ...Typography.eyebrow, fontWeight: '600', marginBottom: 8 },
+  agingCardValue: { ...Typography.h2, fontWeight: '600' },
   overdueAlert: {
     flexDirection: 'row',
     gap: 12,
@@ -1625,8 +1625,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
   },
-  overdueAlertTitle: { ...Typography.bodySm, fontWeight: '700' },
-  overdueAlertValue: { ...Typography.h1, fontWeight: '800', marginVertical: 2 },
+  overdueAlertTitle: { ...Typography.bodySm, fontWeight: '600' },
+  overdueAlertValue: { ...Typography.h1, fontWeight: '600', marginVertical: 2 },
   overdueAlertDesc: { ...Typography.caption, color: colors.text.secondary },
   overdueRow: {
     flexDirection: 'row',
@@ -1634,10 +1634,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 12,
   },
-  overdueRowParty: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  overdueRowParty: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   overdueRowInvNo: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-  overdueRowAmt: { ...Typography.body, fontWeight: '800' },
-  overdueRowDays: { ...Typography.eyebrow, fontWeight: '700', marginTop: 2 },
+  overdueRowAmt: { ...Typography.body, fontWeight: '600' },
+  overdueRowDays: { ...Typography.eyebrow, fontWeight: '600', marginTop: 2 },
 
   // Manufacturing
   mfgValGrid: {
@@ -1661,8 +1661,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  mfgValLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
-  mfgValValue: { ...Typography.h1, fontWeight: '800' },
+  mfgValLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  mfgValValue: { ...Typography.h1, fontWeight: '600' },
   mfgValSub: { ...Typography.caption, color: colors.text.secondary },
   efficiencyBadge: {
     paddingHorizontal: 10,
@@ -1683,7 +1683,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: 10,
     borderWidth: 1,
   },
 
@@ -1697,12 +1697,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   expiryDot: {
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: 8,
   },
-  expiryMaterialName: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  expiryMaterialName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   expiryBatchInfo: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
-  expiryDate: { ...Typography.bodySm, fontWeight: '700' },
-  expiryDaysLeft: { ...Typography.eyebrow, fontWeight: '800', marginTop: 2 as const },
+  expiryDate: { ...Typography.bodySm, fontWeight: '600' },
+  expiryDaysLeft: { ...Typography.eyebrow, fontWeight: '600', marginTop: 2 as const },
   toggleGroup: {
     flexDirection: 'row',
     gap: 6,
@@ -1725,7 +1725,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   toggleBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   toggleBtnTextActive: {
     color: '#fff',
-    fontWeight: '700',
+    fontWeight: '600',
   },
   rmSearchBox: {
     flexDirection: 'row',
@@ -1748,7 +1748,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     marginBottom: 4,
   },
-  rmTh: { ...Typography.eyebrow, fontWeight: '800', color: colors.text.muted },
+  rmTh: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
   rmSummaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1763,7 +1763,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: Radius.sm,
   },
-  rmMaterialName: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  rmMaterialName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   rmSkuLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
   rmTd: { ...Typography.bodySm, color: colors.text.secondary },
   batchPill: {

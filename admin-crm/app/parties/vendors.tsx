@@ -329,7 +329,7 @@ function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { ve
                     accessibilityLabel="Retry supplier procurement history"
                     style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
                   >
-                    <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry procurement history</Text>
+                    <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry procurement history</Text>
                   </TouchableOpacity>
                 </View>
               ) : supplierActivity.length === 0 ? (
@@ -760,7 +760,7 @@ function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: bo
                   onPress={handleAutoFillGst}
                   style={{ paddingHorizontal: 10, paddingVertical: 4, backgroundColor: colors.primary + '15', borderRadius: 4, marginLeft: 8 }}
                 >
-                  <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Auto-Fill</Text>
+                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Auto-Fill</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -1250,7 +1250,7 @@ function VendorLedgerModal({
           <View style={styles.ledgerHeader}>
             <View style={{ flex: 1 }}>
               <Text style={styles.ledgerTitle}>Party Ledger</Text>
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, marginTop: 2 }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginTop: 2 }}>
                 {vendor.company || vendor.displayName || vendor.name}
               </Text>
             </View>
@@ -1281,7 +1281,7 @@ function VendorLedgerModal({
                 ]}
               >
                 <Ionicons name="business" size={16} color={activeLedgerMode === 'regular' ? colors.primary : colors.text.muted} />
-                <Text style={[{ ...Typography.bodySm, fontWeight: '700', color: colors.text.muted }, activeLedgerMode === 'regular' && { color: colors.primary }]}>Invoice (GST) Ledger</Text>
+                <Text style={[{ ...Typography.bodySm, fontWeight: '600', color: colors.text.muted }, activeLedgerMode === 'regular' && { color: colors.primary }]}>Invoice (GST) Ledger</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('cash')}
@@ -1291,7 +1291,7 @@ function VendorLedgerModal({
                 ]}
               >
                 <Ionicons name="cash" size={16} color={activeLedgerMode === 'cash' ? colors.warning : colors.text.muted} />
-                <Text style={[{ ...Typography.bodySm, fontWeight: '700', color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash Ledger</Text>
+                <Text style={[{ ...Typography.bodySm, fontWeight: '600', color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash Ledger</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -1299,8 +1299,8 @@ function VendorLedgerModal({
           {/* Date Filter */}
           <View style={{ flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: 10, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 4 }}>From Date</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: 6, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
+              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 4 }}>From Date</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: 8, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
@@ -1313,8 +1313,8 @@ function VendorLedgerModal({
               </View>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted, marginBottom: 4 }}>To Date</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: 6, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
+              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted, marginBottom: 4 }}>To Date</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: 8, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
@@ -1345,11 +1345,11 @@ function VendorLedgerModal({
                 {rows.length > 0 && (
                   <View style={[styles.ledgerRow, { backgroundColor: colors.bg.secondary, borderBottomWidth: 2, borderBottomColor: colors.border }]}>
                     <Text style={[styles.ledgerCell, { width: 100 }]}></Text>
-                    <Text style={[styles.ledgerCell, { width: 160, fontWeight: '800', color: colors.text.primary }]}>Closing Balance</Text>
+                    <Text style={[styles.ledgerCell, { width: 160, fontWeight: '600', color: colors.text.primary }]}>Closing Balance</Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
-                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 130, textAlign: 'right', fontWeight: '800', color: bal.color }]}>
+                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 130, textAlign: 'right', fontWeight: '600', color: bal.color }]}>
                       {bal.label} {fmt(closingBalance)}
                     </Text>
                   </View>
@@ -1405,10 +1405,10 @@ function VendorLedgerModal({
                       }]}>
                         {displayStatus}
                       </Text>
-                      <Text style={[styles.ledgerCell, { width: 120, textAlign: 'right', fontWeight: '700', color: row.amount > 0 ? colors.danger : colors.success }]}>
+                      <Text style={[styles.ledgerCell, { width: 120, textAlign: 'right', fontWeight: '600', color: row.amount > 0 ? colors.danger : colors.success }]}>
                         {row.amount > 0 ? '+' : ''}{fmt(row.amount)}
                       </Text>
-                      <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', fontWeight: '800', color: bDC.color }]}>
+                      <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', fontWeight: '600', color: bDC.color }]}>
                         {bDC.label} {fmt(row.balance)}
                       </Text>
                     </View>
@@ -1422,7 +1422,7 @@ function VendorLedgerModal({
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
-                  <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', fontWeight: '800', color: startBal.color }]}>
+                  <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', fontWeight: '600', color: startBal.color }]}>
                     {startBal.label} {fmt(initialBalance)}
                   </Text>
                 </View>
@@ -1432,7 +1432,7 @@ function VendorLedgerModal({
 
           <View style={styles.ledgerFooter}>
             <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <Text style={{ ...Typography.body, color: colors.text.secondary, fontWeight: '700' }}>Close</Text>
+              <Text style={{ ...Typography.body, color: colors.text.secondary, fontWeight: '600' }}>Close</Text>
             </TouchableOpacity>
           </View>
         </Pressable>
@@ -1528,7 +1528,7 @@ export default function VendorsScreen() {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: 20 }}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginTop: 12 }}>Access Denied</Text>
+        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: 12 }}>Access Denied</Text>
         <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 4, textAlign: 'center' }}>You do not have permission to access vendor data.</Text>
       </View>
     );
@@ -1633,7 +1633,7 @@ export default function VendorsScreen() {
         return (
           <StatusPill label={<>
             {label} {Math.abs(amount).toLocaleString('en-IN')}
-          </>} textStyle={[styles.balanceText, { ...Typography.bodySm, color, fontWeight: '800' }]} />
+          </>} textStyle={[styles.balanceText, { ...Typography.bodySm, color, fontWeight: '600' }]} />
         );
       }
     },
@@ -1726,27 +1726,27 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: 1200, alignSelf: 'center' },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.lg, paddingHorizontal: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: 10 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
-  addBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  addBtn: { width: 36, height: 36, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: 10 },
 
   table: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start', marginVertical: Spacing.md, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '800', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
 
   // Text styles
-  primaryText: { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary },
+  primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   monoText: { ...Typography.bodySm, color: colors.text.secondary },
   naText: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic' },
-  balanceText: { ...Typography.body, fontWeight: '800' },
+  balanceText: { ...Typography.body, fontWeight: '600' },
 
   // Action button (text + icon)
   viewBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: 'transparent' },
-  viewBtnText: { ...Typography.bodySm, fontWeight: '700', color: colors.primary },
+  viewBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
 
   emptyTableContainer: { padding: 40, alignItems: 'center', justifyContent: 'center' },
 
@@ -1754,50 +1754,50 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 650, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
   profileHeader: { alignItems: 'center', marginBottom: 20, marginTop: 10 },
   profileAvatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.purple + '15', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  profileAvatarText: { ...Typography.display, fontWeight: '800', color: colors.purple },
-  profileName: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
+  profileAvatarText: { ...Typography.display, fontWeight: '600', color: colors.purple },
+  profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   profileCompany: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: 14 },
   infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 6, marginTop: 10, marginBottom: 4 },
-  infoSectionTitle: { ...Typography.bodySm, fontWeight: '800', color: colors.text.muted },
+  infoSectionTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
   infoItem: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   infoIcon: { width: 22, textAlign: 'center' },
   infoLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
   infoValue: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
 
   editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 12, flex: 1 },
-  editBtnText: { ...Typography.body, color: '#fff', fontWeight: '700' },
+  editBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: 12, width: 120 },
-  deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '700' },
+  deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
 
   formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 6, marginTop: 20, marginBottom: 12 },
-  formSectionTitle: { ...Typography.bodySm, fontWeight: '800', color: colors.primary },
+  formSectionTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
   formGroup: { marginBottom: 16 },
-  formLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
+  formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   formInput: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14 },
   formInputText: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
 
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  typeSelectorText: { ...Typography.bodySm, fontWeight: '700' },
+  typeSelectorText: { ...Typography.bodySm, fontWeight: '600' },
 
   // Ledger modal
   ledgerOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end', alignItems: 'center' },
   ledgerSheet: { backgroundColor: colors.bg.primary, borderTopLeftRadius: 20, borderTopRightRadius: 20, height: '80%', borderTopWidth: 1, borderColor: colors.border, width: '100%' },
   ledgerHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingTop: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
-  ledgerTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  ledgerTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   ledgerTable: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 10, marginTop: 12 },
-  ledgerHeaderCell: { ...Typography.caption, fontWeight: '800', color: colors.text.muted, paddingRight: 8 },
+  ledgerHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted, paddingRight: 8 },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '80', paddingVertical: 10, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: 8 },
   ledgerFooter: { padding: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary },
   closeBtn: { alignItems: 'center', padding: 12, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   tabBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  tabText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary },
+  tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
   // Avatar styles
-  avatarCircle: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  avatarCircleText: { ...Typography.bodySm, fontWeight: '800' },
+  avatarCircle: { width: 30, height: 30, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  avatarCircleText: { ...Typography.bodySm, fontWeight: '600' },
 
   // GSTIN Pill Badge
   gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary + '0a', paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '20', alignSelf: 'flex-start' },
@@ -1805,7 +1805,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Balance Pill Badge
   balanceBadge: { flexDirection: 'row', alignItems: 'baseline', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.md },
-  balanceBadgeLabel: { ...Typography.eyebrow, fontWeight: '900' },
+  balanceBadgeLabel: { ...Typography.eyebrow, fontWeight: '600' },
 
   customSelectPanel: {
     position: 'absolute',

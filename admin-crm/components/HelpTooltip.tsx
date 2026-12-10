@@ -79,7 +79,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   title: {
     ...Typography.h3,
-    fontWeight: '700',
+    fontWeight: '600',
     flex: 1,
   },
   closeBtn: {

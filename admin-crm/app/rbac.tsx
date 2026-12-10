@@ -485,7 +485,7 @@ export default function RbacScreen() {
                           onPress={() => handleRoleChange(item._id, item.role, roleOption)}
                           disabled={actionLoading === item._id}
                         >
-                          <Text style={[styles.roleOptionText, isSelected && { color: getRoleColor(roleOption, colors), fontWeight: '700' }]}>
+                          <Text style={[styles.roleOptionText, isSelected && { color: getRoleColor(roleOption, colors), fontWeight: '600' }]}>
                             {roleOption.toUpperCase()}
                           </Text>
                         </TouchableOpacity>
@@ -563,7 +563,7 @@ export default function RbacScreen() {
                         <Text style={[
                           styles.roleSelectorText,
                           { color: selectedRole === role ? getRoleColor(role, colors) : colors.text.secondary },
-                          selectedRole === role && { fontWeight: '800' }
+                          selectedRole === role && { fontWeight: '600' }
                         ]}>
                           {config.label || role.toUpperCase()}
                         </Text>
@@ -589,7 +589,7 @@ export default function RbacScreen() {
             {/* Search */}
             <View style={{
               flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.bg.card, 
-              borderRadius: 9999, borderWidth: 1, borderColor: colors.border, 
+              borderRadius: 999, borderWidth: 1, borderColor: colors.border, 
               paddingHorizontal: 16, paddingVertical: 4, marginTop: 20, marginBottom: 16,
               ...Shadows.card, }}>
               <Ionicons name="search-outline" size={18} color={colors.text.muted} />
@@ -639,7 +639,7 @@ export default function RbacScreen() {
                                 onPress={() => handleTogglePermission(perm)}
                               >
                                 <Ionicons name={enabled ? 'checkbox' : 'square-outline'} size={18} color={enabled ? colors.primary : colors.text.muted} />
-                                <Text style={[styles.tdActionText, enabled && { color: colors.primary, fontWeight: '700' }]}>{action}</Text>
+                                <Text style={[styles.tdActionText, enabled && { color: colors.primary, fontWeight: '600' }]}>{action}</Text>
                               </TouchableOpacity>
                               
                               <TouchableOpacity 
@@ -679,7 +679,7 @@ export default function RbacScreen() {
                 disabled={permSaving || BUILTIN_ROLES.includes(selectedRole) === false}
               >
                 <Ionicons name="refresh-outline" size={16} color={colors.danger} />
-                <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '700' }}>Reset to Defaults</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '600' }}>Reset to Defaults</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.savePermBtn, { backgroundColor: colors.primary, borderColor: colors.primary, flex: 1 }]}
@@ -691,7 +691,7 @@ export default function RbacScreen() {
                 ) : (
                   <>
                     <Ionicons name="cloud-upload-outline" size={16} color="#fff" />
-                    <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '700' }}>Save Permissions for {selectedRole.toUpperCase()}</Text>
+                    <Text style={{ ...Typography.bodySm, color: '#fff', fontWeight: '600' }}>Save Permissions for {selectedRole.toUpperCase()}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -742,7 +742,7 @@ export default function RbacScreen() {
                       onPress={() => { setNewUserRole(role); if (role === 'admin') setNewCanAccessCash(true); }}
                     >
                       <View style={[styles.radioDot, isSel && { backgroundColor: getRoleColor(role, colors) }]} />
-                      <Text style={[styles.modalRoleText, isSel && { color: getRoleColor(role, colors), fontWeight: '700' }]}>{role.toUpperCase()}</Text>
+                      <Text style={[styles.modalRoleText, isSel && { color: getRoleColor(role, colors), fontWeight: '600' }]}>{role.toUpperCase()}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -806,19 +806,19 @@ const createStyles = (colors: typeof LightColors) =>
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: 12, color: colors.text.secondary, fontWeight: '600' },
     addButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: 12, minHeight: 44, paddingVertical: 8, borderRadius: Radius.md, gap: 4 },
-    addButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+    addButtonText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
     scrollContent: { padding: Spacing.md },
     card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md },
     cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 10 },
-    cardTitleText: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+    cardTitleText: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
     userRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 16, position: 'relative', gap: 12 },
     userInfoCol: { flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 260, flex: 1 },
     avatar: { width: 42, height: 42, borderRadius: 21, borderWidth: 2, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.02)' },
-    avatarText: { ...Typography.h3, fontWeight: '800' },
+    avatarText: { ...Typography.h3, fontWeight: '600' },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 3 },
-    userName: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+    userName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
     roleBadge: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1.5 },
-    roleBadgeText: { ...Typography.eyebrow, fontWeight: '800' },
+    roleBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
     userEmail: { ...Typography.bodySm, color: colors.text.secondary },
     actionsCol: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 20 },
     roleGroup: { flexDirection: 'row', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', flexWrap: 'wrap' },
@@ -838,15 +838,15 @@ const createStyles = (colors: typeof LightColors) =>
       flexDirection: 'column', alignItems: 'flex-start', paddingVertical: 16, paddingHorizontal: 16, 
       borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, 
       minWidth: 140, ...Shadows.card, },
-    roleSelectorText: { ...Typography.bodySm, fontWeight: '700', marginBottom: 4 },
+    roleSelectorText: { ...Typography.bodySm, fontWeight: '600', marginBottom: 4 },
     roleSelectorCount: { ...Typography.caption, fontWeight: '600' },
     
     // --- Table Permission Styles ---
     tableContainer: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
     tableHeaderRow: { flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-    thText: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
+    thText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
     tableRow: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.primary },
-    tdResourceLabel: { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary, textTransform: 'capitalize', marginBottom: 4 },
+    tdResourceLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, textTransform: 'capitalize', marginBottom: 4 },
     tdCount: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
     tdCheckboxBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 70, paddingVertical: 4 },
     tdActionText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, textTransform: 'capitalize' },
@@ -855,14 +855,14 @@ const createStyles = (colors: typeof LightColors) =>
 
     // --- Modal Styles ---
     modalForm: { padding: Spacing.lg },
-    inputLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
+    inputLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
     input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 16 },
     modalRoleGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 20 },
     modalRoleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderColor: colors.border, borderRadius: Radius.md, paddingVertical: 10, paddingHorizontal: 14 },
     modalRoleText: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
     radioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.1)' },
     modalCashAccessRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, borderWidth: 1, borderColor: colors.border, marginBottom: 10 },
-    modalCashLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 2 },
+    modalCashLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 2 },
     modalCashDesc: { ...Typography.caption, color: colors.text.muted },
     errorAlert: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: 10 },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },

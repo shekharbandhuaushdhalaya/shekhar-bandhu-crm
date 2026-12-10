@@ -33,7 +33,7 @@ export const LightColors = {
     proposal: '#B58A4A',
     negotiation: '#6E5C8C',
     won: '#2B7A4B',
-    lost: '#A33D2E',
+    lost: '#8A7F76',
   },
 };
 
@@ -67,7 +67,7 @@ export const DarkColors = {
     proposal: '#D0AA67',
     negotiation: '#9886B8',
     won: '#5FB37B',
-    lost: '#E27A68',
+    lost: '#9A9188',
   },
 };
 
@@ -75,21 +75,24 @@ export const Spacing = { xs: 4, sm: 8, md: 16, lg: 28, xl: 40 };
 
 export const ControlHeight = { input: 44, buttonSm: 40, buttonMd: 44 };
 
-export const Radius = { sm: 8, md: 10, lg: 14, xl: 20 };
+// Three radii plus a pill. Anything else reads as an accident, not a decision.
+export const Radius = { sm: 8, md: 10, lg: 14, xl: 20, pill: 999 };
 
 // One motion vocabulary: 160ms for state changes, 240ms for surfaces entering.
 export const Motion = {
   fast: 160,
   base: 240,
-  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  shimmer: 1400,
 };
 
 export const Shadows = {
   card: { boxShadow: 'none', elevation: 0 },
   header: { boxShadow: 'none', elevation: 0 },
-  hover: { boxShadow: '0px 2px 4px rgba(43,26,24,0.08), 0px 10px 24px rgba(43,26,24,0.09)', elevation: 3 },
-  floating: { boxShadow: '0px 6px 14px rgba(0,0,0,0.18)', elevation: 12 },
-  modal: { boxShadow: '0px 10px 15px rgba(0,0,0,0.2)', elevation: 10 },
+  // Overlays only. Two warm neutral greys, never one black blur: a black shadow on
+  // a warm canvas reads as dirty rather than deep.
+  hover: { boxShadow: '0px 1px 2px rgba(28,26,24,0.04), 0px 8px 20px rgba(28,26,24,0.06)', elevation: 2 },
+  floating: { boxShadow: '0px 1px 2px rgba(28,26,24,0.04), 0px 12px 32px rgba(28,26,24,0.06)', elevation: 6 },
+  modal: { boxShadow: '0px 2px 4px rgba(28,26,24,0.05), 0px 24px 60px rgba(28,26,24,0.10)', elevation: 10 },
 };
 
 export type Stage = 'lead' | 'contacted' | 'proposal' | 'negotiation' | 'won' | 'lost';

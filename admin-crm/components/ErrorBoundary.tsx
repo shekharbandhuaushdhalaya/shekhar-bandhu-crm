@@ -65,12 +65,12 @@ const styles = StyleSheet.create({
     flex: 1, justifyContent: 'center', alignItems: 'center',
     padding: 24, backgroundColor: '#F7F9F7', gap: 12
   },
-  title: { ...Typography.h2, fontWeight: '800', color: '#26332D' },
+  title: { ...Typography.h2, fontWeight: '600', color: '#26332D' },
   message: { ...Typography.bodySm, color: '#617068', textAlign: 'center', maxWidth: 300 },
   button: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#58796C', paddingHorizontal: 20, paddingVertical: 10,
     borderRadius: 8, marginTop: 8
   },
-  buttonText: { ...Typography.body, color: '#fff', fontWeight: '700' }
+  buttonText: { ...Typography.body, color: '#fff', fontWeight: '600' }
 });

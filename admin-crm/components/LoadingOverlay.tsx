@@ -24,7 +24,7 @@ export default function LoadingOverlay({ visible, message = 'Processing...' }: P
           alignItems: 'center', ...Shadows.floating
         }}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={{ ...Typography.h3, marginTop: 12, color: colors.text.primary, fontWeight: '700' }}>
+          <Text style={{ ...Typography.h3, marginTop: 12, color: colors.text.primary, fontWeight: '600' }}>
             {message}
           </Text>
         </View>

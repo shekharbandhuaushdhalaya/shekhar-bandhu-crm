@@ -101,7 +101,7 @@ export default function WorkspaceSwitcher() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  title: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
+  title: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -133,5 +133,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   panelItemActive: { backgroundColor: colors.primaryLight },
   panelItemText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
-  panelItemTextActive: { color: colors.text.primary, fontWeight: '700' },
+  panelItemTextActive: { color: colors.text.primary, fontWeight: '600' },
 });

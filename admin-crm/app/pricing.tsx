@@ -395,7 +395,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
   },
-  pageTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   saveAllBtn: {
     flexDirection: 'row',
@@ -408,7 +408,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     ...Shadows.header,
   },
-  saveAllBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  saveAllBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
 
   statsStrip: {
     flexDirection: 'row',
@@ -430,7 +430,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: 10,
     borderWidth: 0,
   },
-  statValue: { ...Typography.h3, fontWeight: '700', color: colors.text.primary },
+  statValue: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, flex: 1 },
 
   searchRow: {
@@ -457,7 +457,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: colors.border,
   },
-  thCell: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.muted },
+  thCell: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
 
   tableRow: {
     flexDirection: 'row',
@@ -474,16 +474,16 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderLeftColor: colors.warning,
   },
 
-  productName: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  productName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   skuText: { ...Typography.eyebrow, color: colors.text.muted },
   catBadge: {
     borderRadius: 4,
     paddingHorizontal: 5,
     paddingVertical: 1,
   },
-  catBadgeText: { ...Typography.eyebrow, fontWeight: '700' },
+  catBadgeText: { ...Typography.eyebrow, fontWeight: '600' },
 
-  numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: 8, paddingVertical: 6, fontWeight: '700', color: colors.text.primary, textAlign: 'center' },
+  numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: 8, paddingVertical: 6, fontWeight: '600', color: colors.text.primary, textAlign: 'center' },
   discountActive: {
     borderColor: colors.warning,
     backgroundColor: colors.warning + '10',

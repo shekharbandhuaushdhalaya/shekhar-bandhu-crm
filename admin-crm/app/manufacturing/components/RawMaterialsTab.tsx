@@ -46,20 +46,20 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
         <View style={[styles.card, { borderColor: colors.danger, backgroundColor: colors.danger + '08', marginBottom: 16 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
             <Ionicons name="warning" size={18} color={colors.danger} />
-            <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '800' }}>
+            <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '600' }}>
               Near Expiry Warning ({expiryAlerts.length} Batches)
             </Text>
           </View>
           {expiryAlerts.map(alert => (
             <View key={alert._id} style={{ paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                  {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.name : 'Unknown Material'}
               </Text>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>
-                Batch: <Text style={{ fontWeight: '700' }}>{alert.batchNo}</Text> • Stock: {(() => {
+                Batch: <Text style={{ fontWeight: '600' }}>{alert.batchNo}</Text> • Stock: {(() => {
                   const r = alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId : null;
                   return r && isIntegerQty(r.unit, r.category) ? alert.qty.toFixed(0) : alert.qty.toFixed(2);
-                })()} {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : ''} • Expires on: <Text style={{ color: colors.danger, fontWeight: '700' }}>{new Date(alert.expiryDate!).toLocaleDateString()}</Text>
+                })()} {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : ''} • Expires on: <Text style={{ color: colors.danger, fontWeight: '600' }}>{new Date(alert.expiryDate!).toLocaleDateString()}</Text>
               </Text>
             </View>
           ))}
@@ -77,9 +77,9 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
           <View key={item.label} style={{ flexGrow: 1, flexBasis: isDesktop ? 145 : '42%', minWidth: 125, padding: 12, borderRadius: 10, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Ionicons name={item.icon as any} size={15} color={item.color} />
-              <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '700' }}>{item.label}</Text>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>{item.label}</Text>
             </View>
-            <Text style={{ ...Typography.h2, color: item.color, fontWeight: '800', marginTop: 5 }}>{item.value}</Text>
+            <Text style={{ ...Typography.h2, color: item.color, fontWeight: '600', marginTop: 5 }}>{item.value}</Text>
           </View>
         ))}
       </View>
@@ -90,7 +90,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {/* Manufacturing Unit Filter Dropdown */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 10, minHeight: 44 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10, minHeight: 44 }}>
               <Ionicons name="business" size={14} color={colors.text.muted} style={{ marginRight: 4 }} />
               {Platform.OS === 'web' ? (
                 <select
@@ -121,7 +121,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
             </View>
 
             {/* Search Stocks Box */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 10, height: 38, width: isDesktop ? 220 : undefined }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10, height: 38, width: isDesktop ? 220 : undefined }}>
               <Ionicons name="search-outline" size={14} color={colors.text.muted} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginRight: 6 }} />
               <TextInput
                 style={[{ ...Typography.bodySm, flex: 1, color: colors.text.primary, padding: 0, height: '100%' }, Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}]}
@@ -138,7 +138,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
             </View>
 
             {/* Stock Status Filter Dropdown */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 10, height: 38 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10, height: 38 }}>
               <Ionicons name="funnel-outline" size={12} color={colors.text.muted} style={{ marginRight: 4 }} />
               {Platform.OS === 'web' ? (
                 <select
@@ -171,10 +171,10 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
           {/* Desktop table headings; mobile rows use a stacked layout */}
           {isDesktop && (
             <View style={{ flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 8, backgroundColor: colors.bg.secondary, borderTopLeftRadius: 6, borderTopRightRadius: 6, alignItems: 'center' }}>
-              <Text style={{ ...Typography.eyebrow, flex: 2, minWidth: 0, fontWeight: '700', color: colors.text.secondary }}>Material (SKU)</Text>
-              <Text style={{ ...Typography.eyebrow, flex: 1.2, minWidth: 0, fontWeight: '700', color: colors.text.secondary, textAlign: 'right' }}>Stock</Text>
-              <Text style={{ ...Typography.eyebrow, flex: 1.2, minWidth: 0, fontWeight: '700', color: colors.text.secondary, textAlign: 'right' }}>Min</Text>
-              <Text style={{ ...Typography.eyebrow, width: 224, flexShrink: 0, fontWeight: '700', color: colors.text.secondary, textAlign: 'center' }}>Actions</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 2, minWidth: 0, fontWeight: '600', color: colors.text.secondary }}>Material (SKU)</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 1.2, minWidth: 0, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Stock</Text>
+              <Text style={{ ...Typography.eyebrow, flex: 1.2, minWidth: 0, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Min</Text>
+              <Text style={{ ...Typography.eyebrow, width: 224, flexShrink: 0, fontWeight: '600', color: colors.text.secondary, textAlign: 'center' }}>Actions</Text>
             </View>
           )}
           {/* Body */}
@@ -187,20 +187,20 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                 <View style={{ flexDirection: isDesktop ? 'row' : 'column', alignItems: isDesktop ? 'center' : 'stretch', gap: isDesktop ? 0 : 10, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 8, backgroundColor: idx % 2 === 0 ? colors.bg.secondary + '55' : 'transparent' }}>
                   <View style={{ flex: 2, minWidth: 0, paddingLeft: 4, paddingRight: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <Text numberOfLines={1} ellipsizeMode="tail" style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary, flexShrink: 1, minWidth: 0 }}>{rm.name}</Text>
+                      <Text numberOfLines={1} ellipsizeMode="tail" style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary, flexShrink: 1, minWidth: 0 }}>{rm.name}</Text>
                       <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, borderWidth: 0.5, borderColor: colors.border }}>
-                        <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary }}>
+                        <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary }}>
                           {(rm as any).materialType === 'packaging' || rm.category === 'Packaging' || rm.category === 'Packaging Material' ? ' Pkg' : (rm.category === 'Excipient' ? ' Base' : (rm.category === 'General' ? ' Gen' : ' ' + (rm.category || 'Herb')))}
                         </Text>
                       </View>
                       {rm.pharmacopoeialStandard ? (
                         <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
-                          <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.primary }}>{rm.pharmacopoeialStandard}</Text>
+                          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>{rm.pharmacopoeialStandard}</Text>
                         </View>
                       ) : null}
                       {rm.isScheduleE1 ? (
                         <View style={{ backgroundColor: colors.danger + '15', paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3, borderWidth: 0.5, borderColor: colors.danger }}>
-                          <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.danger }}> Schedule E1 Poison</Text>
+                          <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.danger }}> Schedule E1 Poison</Text>
                         </View>
                       ) : null}
                     </View>
@@ -221,9 +221,9 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                   <View style={{ flex: isDesktop ? 2.4 : undefined, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: isDesktop ? 'flex-end' : 'flex-start', gap: 16, paddingLeft: isDesktop ? 0 : 4 }}>
                     <View style={{ flex: isDesktop ? 1.2 : undefined, alignItems: isDesktop ? 'flex-end' : 'flex-start' }}>
                       {!isDesktop && <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>CURRENT STOCK</Text>}
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: lowStock ? colors.danger + '12' : colors.success + '12' }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: lowStock ? colors.danger + '12' : colors.success + '12' }}>
                         <Ionicons name={lowStock ? 'alert-circle' : 'checkmark-circle'} size={13} color={lowStock ? colors.danger : colors.success} />
-                        <Text style={{ ...Typography.caption, fontWeight: '700', color: lowStock ? colors.danger : colors.success }}>
+                        <Text style={{ ...Typography.caption, fontWeight: '600', color: lowStock ? colors.danger : colors.success }}>
                           {rm.stockLevel !== undefined ? (isIntegerQty(rm.unit, rm.category) ? rm.stockLevel.toFixed(0) : rm.stockLevel.toFixed(1)) : (isIntegerQty(rm.unit, rm.category) ? '0' : '0.0')} {rm.unit}
                         </Text>
                       </View>
@@ -239,21 +239,21 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.primary + '10', borderWidth: 0.5, borderColor: colors.primary + '30' }}
                     >
                       <Ionicons name="pencil-outline" size={13} color={colors.primary} />
-                      <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Edit</Text>
+                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Edit</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => onTraceMaterial(rm)}
                       style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.success + '10', borderWidth: 0.5, borderColor: colors.success + '30' }}
                     >
                       <Ionicons name="list-outline" size={13} color={colors.success} />
-                      <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.success }}>Ledger</Text>
+                      <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.success }}>Ledger</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => onDeleteMaterial(rm)}
                       style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, backgroundColor: hasStock ? colors.border + '30' : colors.danger + '10', borderWidth: 0.5, borderColor: hasStock ? colors.border : colors.danger + '30' }}
                     >
                       <Ionicons name="trash-outline" size={13} color={hasStock ? colors.text.muted : colors.danger} />
-                      <Text style={{ ...Typography.caption, fontWeight: '700', color: hasStock ? colors.text.muted : colors.danger }}>Delete</Text>
+                      <Text style={{ ...Typography.caption, fontWeight: '600', color: hasStock ? colors.text.muted : colors.danger }}>Delete</Text>
                     </TouchableOpacity>
                   </View>
                 </View>

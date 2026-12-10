@@ -212,8 +212,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             {partyId && (
               <View style={{ backgroundColor: colors.bg.secondary, borderRadius: 8, padding: 10, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <View>
-                  <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' }}>Current due balance</Text>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginTop: 2 }}>
+                  <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Current due balance</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
                     GST: ₹{((parties.find(p => p._id === partyId)?.regularBalance) || 0).toLocaleString('en-IN')}
                     {canAccessCash && ` | Cash: ₹${((parties.find(p => p._id === partyId)?.cashBalance) || 0).toLocaleString('en-IN')}`}
                   </Text>
@@ -228,7 +228,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                     }
                   }}
                 >
-                  <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>Fill Due</Text>
+                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>Fill Due</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -237,7 +237,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             <View style={{ marginBottom: Spacing.md }}>
               <Text style={styles.label}>Amount *</Text>
               <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 0 }]}>
-                <Text style={{ paddingLeft: 12, paddingRight: 4, color: colors.text.secondary, fontWeight: '700' }}>₹</Text>
+                <Text style={{ paddingLeft: 12, paddingRight: 4, color: colors.text.secondary, fontWeight: '600' }}>₹</Text>
                 <TextInput
                   style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
                   placeholder="0.00"
@@ -372,38 +372,38 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
           </View>
           <View style={styles.modalBody}>
             <View style={{ marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Party</Text>
-              <Text style={{ ...Typography.h3, color: colors.text.primary, fontWeight: '700' }}>{payment.partyName} <Text style={{ ...Typography.bodySm, fontWeight: '400', color: colors.text.muted }}>({payment.partyType})</Text></Text>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Party</Text>
+              <Text style={{ ...Typography.h3, color: colors.text.primary, fontWeight: '600' }}>{payment.partyName} <Text style={{ ...Typography.bodySm, fontWeight: '400', color: colors.text.muted }}>({payment.partyType})</Text></Text>
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 }}>
               <View>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Date</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Date</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{new Date(payment.date).toLocaleDateString('en-IN')}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Amount</Text>
-                <Text style={{ ...Typography.h3, fontWeight: '800', color: payment.type === 'receive' ? colors.success : colors.danger }}>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Amount</Text>
+                <Text style={{ ...Typography.h3, fontWeight: '600', color: payment.type === 'receive' ? colors.success : colors.danger }}>
                   {payment.type === 'receive' ? '+ ' : '- '}₹{payment.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </Text>
               </View>
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 }}>
               <View>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Mode & Method</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Mode & Method</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.mode === 'regular' ? 'GST (Regular)' : 'Cash'} - {payment.paymentMethod}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Reference No</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Reference No</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.referenceNo || 'N/A'}</Text>
               </View>
             </View>
             <View style={{ marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Approving Authority</Text>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Approving Authority</Text>
               <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.approvedByName || payment.createdByName || 'Not recorded (legacy payment)'}</Text>
               {payment.approvedAt ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Recorded {new Date(payment.approvedAt).toLocaleString('en-IN')}</Text> : null}
             </View>
             <View style={{ marginBottom: 16 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '700' }}>Notes</Text>
+              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: 4, fontWeight: '600' }}>Notes</Text>
               <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.notes || 'None'}</Text>
             </View>
           </View>
@@ -542,8 +542,8 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
             </View>
 
             <View style={{ backgroundColor: colors.success + '12', borderRadius: Radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: colors.success + '30' }}>
-              <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.success }}>Net Bank Deposit</Text>
-              <Text style={{ ...Typography.h2, fontWeight: '800', color: colors.success, marginTop: 2 }}>
+              <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}>Net Bank Deposit</Text>
+              <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.success, marginTop: 2 }}>
                 ₹{netDeposited.toLocaleString('en-IN')}
               </Text>
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>
@@ -814,7 +814,7 @@ export default function PaymentsScreen() {
       width: 200,
       render: (p) => (
         <View>
-          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }} numberOfLines={1}>{p.partyName}</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }} numberOfLines={1}>{p.partyName}</Text>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{p.partyType}</Text>
         </View>
       )
@@ -844,7 +844,7 @@ export default function PaymentsScreen() {
       width: 120,
       align: 'right',
       render: (p) => (
-        <Text style={{ ...Typography.bodySm, fontWeight: '800', color: p.type === 'receive' ? colors.success : colors.danger }}>
+        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: p.type === 'receive' ? colors.success : colors.danger }}>
           {p.type === 'receive' ? '+' : '-'} ₹{p.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
         </Text>
       )
@@ -901,7 +901,7 @@ export default function PaymentsScreen() {
                             setShowFilterDropdown(false);
                           }}
                         >
-                          <Text style={[styles.filterDropdownItemText, filterType === t.id && { fontWeight: '700', color: colors.primary }]}>
+                          <Text style={[styles.filterDropdownItemText, filterType === t.id && { fontWeight: '600', color: colors.primary }]}>
                             {t.label}
                           </Text>
                         </TouchableOpacity>
@@ -940,11 +940,11 @@ export default function PaymentsScreen() {
         <View style={{ marginHorizontal: Spacing.lg, marginTop: Spacing.sm, marginBottom: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.body, fontWeight: '800', color: colors.text.primary }}>Bank Statement Verification</Text>
+              <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Bank Statement Verification</Text>
               <Text style={{ ...Typography.caption, color: colors.text.muted }}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
             </View>
             <TouchableOpacity onPress={loadBankReview} disabled={bankReviewLoading}>
-              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>{bankReviewLoading ? 'Refreshing…' : 'Refresh'}</Text>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>{bankReviewLoading ? 'Refreshing…' : 'Refresh'}</Text>
             </TouchableOpacity>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 8, marginBottom: 8 }}>
@@ -965,7 +965,7 @@ export default function PaymentsScreen() {
                 return (
                   <View key={String(entry.bankStatementId)} style={{ paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
                       <Text style={{ ...Typography.caption, color: colors.text.muted }}>
                         {entry.transactionDate ? new Date(entry.transactionDate).toLocaleDateString('en-IN') : 'Date unavailable'} · ₹{amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
                       </Text>
@@ -977,12 +977,12 @@ export default function PaymentsScreen() {
                       onPress={() => reviewBankLine(entry)}
                       style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: Radius.sm, backgroundColor: colors.primary + '14', borderWidth: 1, borderColor: colors.primary + '35' }}
                     >
-                      <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '800' }}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '600' }}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
                     </TouchableOpacity>
                   </View>
                 );
               })}
-              {bankReviewEntries.length > bankReviewVisibleCount && <TouchableOpacity onPress={() => setBankReviewVisibleCount(count => Math.min(count + 30, bankReviewEntries.length))} style={{ paddingTop: 10 }}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Show next entries ({bankReviewVisibleCount} of {bankReviewEntries.length})</Text></TouchableOpacity>}
+              {bankReviewEntries.length > bankReviewVisibleCount && <TouchableOpacity onPress={() => setBankReviewVisibleCount(count => Math.min(count + 30, bankReviewEntries.length))} style={{ paddingTop: 10 }}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Show next entries ({bankReviewVisibleCount} of {bankReviewEntries.length})</Text></TouchableOpacity>}
             </ScrollView>
           )}
         </View>
@@ -1015,7 +1015,7 @@ export default function PaymentsScreen() {
           {loadError ? (
             <View style={{ padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{loadError}</Text>
-              <TouchableOpacity onPress={load}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Retry</Text></TouchableOpacity>
+              <TouchableOpacity onPress={load}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text></TouchableOpacity>
             </View>
           ) : null}
           <DataTable
@@ -1055,7 +1055,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, minHeight: 44, gap: 6 },
-  filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary },
+  filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 160, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
@@ -1063,18 +1063,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   tableCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeader: { flexDirection: 'row', alignItems: 'stretch', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  th: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
+  th: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableRow: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1, borderBottomColor: colors.border },
   td: { ...Typography.bodySm, color: colors.text.primary },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   badge: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  badgeText: { ...Typography.eyebrow, fontWeight: '700' },
+  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border },
-  statLabel: { ...Typography.eyebrow, fontWeight: '700' },
-  statValue: { ...Typography.h3, fontWeight: '800', marginTop: 2 },
+  statLabel: { ...Typography.eyebrow, fontWeight: '600' },
+  statValue: { ...Typography.h3, fontWeight: '600', marginTop: 2 },
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
-  actionPillText: { ...Typography.caption, fontWeight: '700' },
+  actionPillText: { ...Typography.caption, fontWeight: '600' },
   iconBtn: { padding: 6 },
   emptyContainer: { padding: 40, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10, color: colors.text.muted },
@@ -1082,11 +1082,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
   modalContent: { width: '90%', maxWidth: 500, backgroundColor: colors.bg.card, borderRadius: Radius.lg, maxHeight: '90%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   closeBtn: { padding: 4 },
   modalBody: { padding: Spacing.lg },
   row: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
-  label: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
+  label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
   
   toggleGroup: { flexDirection: 'row', height: 44, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
@@ -1103,5 +1103,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cancelBtn: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: Radius.md, backgroundColor: colors.bg.secondary },
   cancelBtnText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   saveBtn: { paddingVertical: 10, paddingHorizontal: 20, borderRadius: Radius.md, backgroundColor: colors.primary },
-  saveBtnText: { ...Typography.body, fontWeight: '700', color: '#fff' }
+  saveBtnText: { ...Typography.body, fontWeight: '600', color: '#fff' }
 });

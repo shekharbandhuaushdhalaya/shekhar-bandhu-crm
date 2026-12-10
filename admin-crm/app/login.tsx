@@ -202,7 +202,7 @@ export default function LoginScreen() {
                 </View>
                 <Text style={styles.artSubtitle}>{theme.subtitle}</Text>
                 <View style={styles.artDivider} />
-                <Text style={{ ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', fontWeight: '700', color: colors.warning, fontStyle: 'italic', marginBottom: 12 }}>
+                <Text style={{ ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', fontWeight: '600', color: colors.warning, fontStyle: 'italic', marginBottom: 12 }}>
                   {theme.quote}
                 </Text>
                 <Text style={styles.artDescription}>
@@ -311,7 +311,7 @@ export default function LoginScreen() {
                     <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
                       <Ionicons name="shield-checkmark-outline" size={30} color={colors.primary} />
                     </View>
-                    <Text style={{ ...Typography.h3, fontWeight: '800', color: colors.text.primary, marginBottom: 4 }}>Two-Factor Authentication</Text>
+                    <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 4 }}>Two-Factor Authentication</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>
                       Open Google Authenticator and enter the 6-digit code for your account.
                     </Text>
@@ -321,7 +321,7 @@ export default function LoginScreen() {
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="keypad-outline" size={18} color={colors.primary} style={styles.inputIcon} />
                       <TextInput accessibilityLabel="Authenticator Code"
-                        style={[styles.input, { ...Typography.h2, fontWeight: '700' }]}
+                        style={[styles.input, { ...Typography.h2, fontWeight: '600' }]}
                         placeholder="000000"
                         placeholderTextColor={colors.text.muted}
                         value={totpCode}
@@ -443,8 +443,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: 60,
     maxWidth: 440,
   },
-  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', fontWeight: '900', color: '#ffffff' },
-  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', fontWeight: '800', color: '#ffffff', opacity: 0.8, marginTop: 4 },
+  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: '#ffffff' },
+  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: '#ffffff', opacity: 0.8, marginTop: 4 },
   artDivider: {
     width: 50,
     height: 3,
@@ -473,8 +473,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 70,
     marginBottom: 6,
   },
-  mobileTitle: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
-  mobileSubtitle: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary, marginTop: 2 },
+  mobileTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  mobileSubtitle: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, marginTop: 2 },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
@@ -491,12 +491,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  greetingText: { ...Typography.h1, fontWeight: '900', color: colors.text.primary, textAlign: 'center', marginBottom: 4 },
+  greetingText: { ...Typography.h1, fontWeight: '600', color: colors.text.primary, textAlign: 'center', marginBottom: 4 },
   welcomeSub: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', marginBottom: 26 },
   formGroup: {
     marginBottom: Spacing.lg,
   },
-  label: { ...Typography.eyebrow, fontWeight: '700', color: colors.text.secondary, marginBottom: Spacing.sm },
+  label: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -543,7 +543,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     shadowRadius: 6,
     ...Shadows.card
   },
-  loginBtnText: { ...Typography.body, color: '#ffffff', fontWeight: '700' },
+  loginBtnText: { ...Typography.body, color: '#ffffff', fontWeight: '600' },
   errorAlert: {
     flexDirection: 'row',
     alignItems: 'center',

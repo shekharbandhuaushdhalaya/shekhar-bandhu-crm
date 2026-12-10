@@ -190,7 +190,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                   backgroundColor: colors.success + '15',
                   paddingHorizontal: 8,
                   paddingVertical: 4,
-                  borderRadius: 6,
+                  borderRadius: 8,
                   borderWidth: 1,
                   borderColor: colors.success,
                   flexDirection: 'row',
@@ -200,7 +200,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                 onPress={handleUploadInvoiceDoc}
               >
                 <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
-                <Text style={{ ...Typography.eyebrow, color: colors.success, fontWeight: '700' }}>Upload Receipt</Text>
+                <Text style={{ ...Typography.eyebrow, color: colors.success, fontWeight: '600' }}>Upload Receipt</Text>
               </TouchableOpacity>
             </View>
             <Text style={styles.profileSupplier}>{invoice.supplierName}</Text>
@@ -397,7 +397,7 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
                       <Text style={[styles.detailTableCell, { flex: 1.2, textAlign: 'center' }]}>{qty} {unitDisplay}</Text>
                       <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]}>₹{rate.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
                       <Text style={[styles.detailTableCell, { flex: 0.8, textAlign: 'center' }]}>{item.gstRate || 0}%</Text>
-                      <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '700' }]}>₹{itemTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                      <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '600' }]}>₹{itemTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
                     </View>
                   );
                 })}
@@ -407,12 +407,12 @@ function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawM
 
           {/* Supporting Documents Vault */}
           <View style={{ gap: 6, marginVertical: 14, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}> Supporting Documents & Scanned Receipts:</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}> Supporting Documents & Scanned Receipts:</Text>
             
             {invoice.supportingDocuments && invoice.supportingDocuments.length > 0 ? (
               <View style={{ gap: 6, marginTop: 4 }}>
                 {invoice.supportingDocuments.map((doc: any, docIdx: number) => (
-                  <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 6, borderWidth: 1, borderColor: colors.border }}>
+                  <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: colors.border }}>
                     <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: 8 }}>
                       <Ionicons name="document-attach" size={15} color={colors.primary} />
                       <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
@@ -1097,11 +1097,11 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                             <Text style={styles.customSelectItemText}>{vName}</Text>
                             {isNonGst ? (
                               <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, borderWidth: 0.5, borderColor: colors.warning }}>
-                                <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.warning }}> Non-GST</Text>
+                                <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.warning }}> Non-GST</Text>
                               </View>
                             ) : (
                               <View style={{ backgroundColor: colors.success + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, borderWidth: 0.5, borderColor: colors.success }}>
-                                <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.success }}> GST Vendor</Text>
+                                <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.success }}> GST Vendor</Text>
                               </View>
                             )}
                           </View>
@@ -1174,7 +1174,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                           setShowWarehouseDropdown(false);
                         }}
                       >
-                        <Text style={[styles.customSelectItemText, { color: colors.primary, fontWeight: '700' }]}> {m.name}</Text>
+                        <Text style={[styles.customSelectItemText, { color: colors.primary, fontWeight: '600' }]}> {m.name}</Text>
                         <Text style={styles.customSelectItemSubtext}>{m.city ? `${m.city}, ${m.state || ''}` : 'Factory Unit'}</Text>
                       </TouchableOpacity>
                     ))}
@@ -1217,7 +1217,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                         setMode('regular');
                       }}
                     >
-                      <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'regular' && { color: colors.primary, fontWeight: '700' }, isNonGstVendor && { color: colors.text.muted }]} numberOfLines={1}>
+                      <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'regular' && { color: colors.primary, fontWeight: '600' }, isNonGstVendor && { color: colors.text.muted }]} numberOfLines={1}>
                          Regular GST {isNonGstVendor ? '(Off)' : ''}
                       </Text>
                     </TouchableOpacity>
@@ -1228,7 +1228,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                       ]}
                       onPress={() => setMode('cash')}
                     >
-                      <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'cash' && { color: colors.warning, fontWeight: '700' }]} numberOfLines={1}>
+                      <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'cash' && { color: colors.warning, fontWeight: '600' }]} numberOfLines={1}>
                          Non-GST / Cash
                       </Text>
                     </TouchableOpacity>
@@ -1271,10 +1271,10 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Ionicons name="cube-outline" size={18} color={colors.primary} />
-                <Text style={{ ...Typography.body, fontWeight: '800', color: colors.text.primary }}>Items Breakdown *</Text>
+                <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Items Breakdown *</Text>
               </View>
               <View style={{ backgroundColor: colors.primary + '12', paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '25' }}>
-                <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.primary }}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
+                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
               </View>
             </View>
             
@@ -1301,15 +1301,15 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                   borderRadius: Radius.md,
                   marginBottom: 8
                 }}>
-                  <Text style={{ ...Typography.caption, flex: 1, fontWeight: '800', color: colors.text.muted }}>Material / Packaging *</Text>
-                  <Text style={{ ...Typography.caption, width: 110, fontWeight: '800', color: colors.text.muted, textAlign: 'center' }}>Qty / Unit *</Text>
-                  <Text style={{ ...Typography.caption, width: 95, fontWeight: '800', color: colors.text.muted, textAlign: 'right' }}>Rate (₹)</Text>
-                  <Text style={{ ...Typography.caption, width: 100, fontWeight: '800', color: colors.text.muted }}>Batch No</Text>
-                  <Text style={{ ...Typography.caption, width: 44, fontWeight: '800', color: colors.text.muted, textAlign: 'center' }}>Exp</Text>
+                  <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.muted }}>Material / Packaging *</Text>
+                  <Text style={{ ...Typography.caption, width: 110, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>Qty / Unit *</Text>
+                  <Text style={{ ...Typography.caption, width: 95, fontWeight: '600', color: colors.text.muted, textAlign: 'right' }}>Rate (₹)</Text>
+                  <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.text.muted }}>Batch No</Text>
+                  <Text style={{ ...Typography.caption, width: 44, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>Exp</Text>
                   {mode === 'regular' && (
-                    <Text style={{ ...Typography.caption, width: 75, fontWeight: '800', color: colors.text.muted, textAlign: 'center' }}>GST Rate</Text>
+                    <Text style={{ ...Typography.caption, width: 75, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>GST Rate</Text>
                   )}
-                  <Text style={{ ...Typography.caption, width: 120, fontWeight: '800', color: colors.text.muted, textAlign: 'right' }}>Line Total (₹)</Text>
+                  <Text style={{ ...Typography.caption, width: 120, fontWeight: '600', color: colors.text.muted, textAlign: 'right' }}>Line Total (₹)</Text>
                   <View style={{ width: 36 }} />
                 </View>
 
@@ -1397,7 +1397,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                       {/* Qty (Unit) */}
                       <View style={{ width: 110, position: 'relative', justifyContent: 'center' }}>
                         <TextInput
-                          style={[styles.tableInput, { width: '100%', textAlign: 'center', fontWeight: '700', paddingRight: row.unit ? 42 : 8 }]}
+                          style={[styles.tableInput, { width: '100%', textAlign: 'center', fontWeight: '600', paddingRight: row.unit ? 42 : 8 }]}
                           placeholder="0"
                           placeholderTextColor={colors.text.muted}
                           keyboardType="numeric"
@@ -1418,7 +1418,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                         />
                         {row.unit ? (
                           <View style={{ position: 'absolute', right: 5, backgroundColor: colors.primary + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, borderWidth: 0.5, borderColor: colors.primary + '30' }}>
-                            <Text style={{ ...Typography.eyebrow, fontWeight: '800', color: colors.primary }}>{row.unit}</Text>
+                            <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>{row.unit}</Text>
                           </View>
                         ) : null}
                       </View>
@@ -1468,7 +1468,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                               setRows(prev => prev.map(r => r.id === row.id ? { ...r, showGstDropdown: !r.showGstDropdown, showProductDropdown: false } : { ...r, showGstDropdown: false }));
                             }}
                           >
-                            <Text style={[styles.tableInputBtnText, { color: colors.primary, fontWeight: '800' }]}>{row.gstRate}%</Text>
+                            <Text style={[styles.tableInputBtnText, { color: colors.primary, fontWeight: '600' }]}>{row.gstRate}%</Text>
                             <Ionicons name={row.showGstDropdown ? "chevron-up" : "chevron-down"} size={12} color={colors.primary} />
                           </TouchableOpacity>
 
@@ -1494,14 +1494,14 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
 
                       {/* Row Subtotal */}
                       <View style={{ width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: 4 }}>
-                         <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary }]} numberOfLines={1}>
+                         <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }]} numberOfLines={1}>
                            ₹{rowTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                          </Text>
                       </View>
 
                       {/* Delete button */}
                       <TouchableOpacity
-                        style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.danger + '12', alignItems: 'center', justifyContent: 'center' }}
+                        style={{ width: 36, height: 36, borderRadius: 20, backgroundColor: colors.danger + '12', alignItems: 'center', justifyContent: 'center' }}
                         onPress={() => removeRow(row.id)}
                       >
                         <Ionicons name="trash-outline" size={16} color={colors.danger} />
@@ -1517,7 +1517,7 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
 
           {/* Freight & Logistics Details */}
           <View style={{ backgroundColor: colors.bg.secondary, padding: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginTop: 10, marginBottom: 10 }}>
-            <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: 12 }}>
+            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>
               Freight & Logistics Notes
             </Text>
 
@@ -1616,8 +1616,8 @@ function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible
                )}
                <View style={styles.previewDivider} />
                <View style={styles.previewRow}>
-                 <Text style={[styles.previewLabel, { fontWeight: '800' }]}>Grand Total:</Text>
-                 <Text style={[styles.previewValue, { fontWeight: '800', color: colors.success }]}>
+                 <Text style={[styles.previewLabel, { fontWeight: '600' }]}>Grand Total:</Text>
+                 <Text style={[styles.previewValue, { fontWeight: '600', color: colors.success }]}>
                    ₹{computedTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                  </Text>
                </View>
@@ -1763,7 +1763,7 @@ export default function PurchaseInvoicesScreen() {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: 20 }}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginTop: 12 }}>Access Denied</Text>
+        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: 12 }}>Access Denied</Text>
         <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 4, textAlign: 'center' }}>You do not have permission to access purchase invoices.</Text>
       </View>
     );
@@ -1775,7 +1775,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Invoice No',
       width: 160,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '700' }]} numberOfLines={1}>{item.invoiceNo}</Text>
+        <Text style={[styles.tableCell, { fontWeight: '600' }]} numberOfLines={1}>{item.invoiceNo}</Text>
       )
     },
     {
@@ -1801,7 +1801,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '800' }]}>₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+        <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
       )
     },
     {
@@ -1995,27 +1995,27 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   table: { flex: 1, width: '100%', minWidth: 950, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginVertical: Spacing.md, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, fontWeight: '800', color: colors.text.muted },
+  tableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, justifyContent: 'center' },
-  primaryText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
-  outstandingText: { ...Typography.bodySm, fontWeight: '800' },
-  actionIconButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  outstandingText: { ...Typography.bodySm, fontWeight: '600' },
+  actionIconButton: { width: 44, height: 44, borderRadius: 20, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   emptyTableContainer: { padding: 40, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, marginTop: 8 },
 
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, alignSelf: 'flex-start' },
-  statusText: { ...Typography.eyebrow, fontWeight: '800' },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, borderWidth: 1, alignSelf: 'flex-start' },
+  statusText: { ...Typography.eyebrow, fontWeight: '600' },
 
   modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 950, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: 20, marginTop: 10 },
   profileAvatar: { width: 72, height: 72, borderRadius: 20, backgroundColor: colors.purple + '15', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  profileName: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
+  profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   profileSupplier: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: 16 },
   infoItem: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -2023,28 +2023,28 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
   infoValue: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: 12, marginTop: 24, marginBottom: 16 },
-  deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '700' },
+  deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
 
   formGroup: { marginBottom: 16 },
-  formLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
+  formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   formInput: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, minHeight: 44 },
   formInputText: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, minHeight: 44, color: colors.text.primary },
   statusSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   statusBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  statusBtnText: { ...Typography.caption, fontWeight: '700', color: colors.text.secondary },
+  statusBtnText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
 
-  modeBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, borderWidth: 1, alignSelf: 'flex-start' },
-  modeText: { ...Typography.eyebrow, fontWeight: '800' },
+  modeBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, borderWidth: 1, alignSelf: 'flex-start' },
+  modeText: { ...Typography.eyebrow, fontWeight: '600' },
   modeSelector: { flexDirection: 'row', gap: 10, marginTop: 0, marginBottom: 0 },
   modeBtn: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  modeBtnText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary },
+  modeBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
   filterTabContainer: { flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, gap: 8 },
   filterTab: { flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: 8, alignItems: 'center', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   filterTabText: { ...Typography.bodySm, fontWeight: '500' },
 
   gstCalculationPreview: { marginTop: 16, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
-  previewTitle: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 8 },
+  previewTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 },
   previewRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
   previewLabel: { ...Typography.bodySm, color: colors.text.secondary },
   previewValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -2054,14 +2054,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customSearchSelectContainer: { position: 'relative', width: '100%' },
   customSelectPanel: { position: 'absolute', top: 50, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, zIndex: 2000, ...Shadows.floating },
   customSelectItem: { padding: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-  customSelectItemText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  customSelectItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   customSelectItemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 },
 
   // New Tabular Items & Detail table styles
-  addItemBtnText: { ...Typography.bodySm, color: colors.primary, fontWeight: '700' },
+  addItemBtnText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   
   tableHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 8, paddingHorizontal: 4, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: 8 },
-  tableHeaderLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
+  tableHeaderLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   tableRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border + '50', paddingHorizontal: 4 },
   tableInput: { ...Typography.bodySm, minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 8, color: colors.text.primary },
   tableInputLocked: { height: 36, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
@@ -2072,7 +2072,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   
   rowDropdown: { position: 'absolute', top: 40, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, zIndex: 3000, ...Shadows.floating },
   rowDropdownItem: { padding: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowDropdownItemText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  rowDropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   rowDropdownItemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
 
   rowGstDropdown: { position: 'absolute', top: 40, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, zIndex: 3000, ...Shadows.floating },
@@ -2081,9 +2081,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   detailTable: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   detailTableHeader: { flexDirection: 'row', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 10, paddingHorizontal: 12 },
-  detailTableHeaderCell: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
+  detailTableHeaderCell: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
   detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '50', paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' },
   detailTableCell: { ...Typography.bodySm, color: colors.text.primary },
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: 13, marginTop: 24, marginBottom: 8 },
-  printBtnText: { ...Typography.body, color: '#fff', fontWeight: '700' }
+  printBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' }
 });

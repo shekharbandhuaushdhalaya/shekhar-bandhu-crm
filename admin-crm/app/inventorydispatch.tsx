@@ -329,7 +329,7 @@ export default function InventoryDispatchScreen() {
                     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
                       <Text style={styles.cardTitle}>{disp.dispatchNo}</Text>
                       <StatusPill  label={<>{disp.status.toUpperCase()}</>} textStyle={[styles.badgeText, { color: dispatchStatusColors[disp.status] }]} />
-                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary }}>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>
                         {disp.invoiceNo ? `Invoice: ${disp.invoiceNo}` : `Challan: ${disp.challanNo}`}
                       </Text>
                     </View>
@@ -338,14 +338,14 @@ export default function InventoryDispatchScreen() {
 
                     {/* Dispatch Details */}
                     <View style={styles.detailsGrid}>
-                      {disp.transporter ? <Text style={styles.detailsItem}>Transporter: <Text style={{ fontWeight: '700' }}>{disp.transporter}</Text></Text> : null}
-                      {disp.lrNo ? <Text style={styles.detailsItem}>LR/GR No: <Text style={{ fontWeight: '700' }}>{disp.lrNo}</Text></Text> : null}
-                      {disp.vehicleNo ? <Text style={styles.detailsItem}>Vehicle No: <Text style={{ fontWeight: '700' }}>{disp.vehicleNo}</Text></Text> : null}
-                      {disp.courierName ? <Text style={styles.detailsItem}>Courier: <Text style={{ fontWeight: '700' }}>{disp.courierName}</Text></Text> : null}
-                      {disp.trackingId ? <Text style={styles.detailsItem}>Tracking ID: <Text style={{ fontWeight: '700' }}>{disp.trackingId}</Text></Text> : null}
-                      <Text style={styles.detailsItem}>Boxes: <Text style={{ fontWeight: '700' }}>{disp.totalBoxes}</Text></Text>
-                      {disp.totalWeight ? <Text style={styles.detailsItem}>Weight: <Text style={{ fontWeight: '700' }}>{disp.totalWeight}</Text></Text> : null}
-                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={{ fontWeight: '700', color: colors.success }}>₹{disp.freightCharge.toLocaleString()}</Text></Text> : null}
+                      {disp.transporter ? <Text style={styles.detailsItem}>Transporter: <Text style={{ fontWeight: '600' }}>{disp.transporter}</Text></Text> : null}
+                      {disp.lrNo ? <Text style={styles.detailsItem}>LR/GR No: <Text style={{ fontWeight: '600' }}>{disp.lrNo}</Text></Text> : null}
+                      {disp.vehicleNo ? <Text style={styles.detailsItem}>Vehicle No: <Text style={{ fontWeight: '600' }}>{disp.vehicleNo}</Text></Text> : null}
+                      {disp.courierName ? <Text style={styles.detailsItem}>Courier: <Text style={{ fontWeight: '600' }}>{disp.courierName}</Text></Text> : null}
+                      {disp.trackingId ? <Text style={styles.detailsItem}>Tracking ID: <Text style={{ fontWeight: '600' }}>{disp.trackingId}</Text></Text> : null}
+                      <Text style={styles.detailsItem}>Boxes: <Text style={{ fontWeight: '600' }}>{disp.totalBoxes}</Text></Text>
+                      {disp.totalWeight ? <Text style={styles.detailsItem}>Weight: <Text style={{ fontWeight: '600' }}>{disp.totalWeight}</Text></Text> : null}
+                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={{ fontWeight: '600', color: colors.success }}>₹{disp.freightCharge.toLocaleString()}</Text></Text> : null}
                     </View>
 
                     {disp.notes ? <Text style={[styles.metaText, { marginTop: 6, fontStyle: 'italic' }]}>Note: {disp.notes}</Text> : null}
@@ -399,7 +399,7 @@ export default function InventoryDispatchScreen() {
                 Selected: {selectedChallan.challanNo} — {selectedChallan.partyName}
               </Text>
               <TouchableOpacity onPress={() => setSelectedChallan(null)}>
-                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Change</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Change</Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -434,7 +434,7 @@ export default function InventoryDispatchScreen() {
           {challanLoading ? <Text style={{ ...Typography.caption, color: colors.text.secondary, paddingBottom: 8 }}>Loading Challans…</Text> : null}
           {challanHasMore ? (
             <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12, borderRadius: 8, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '700' }}>Load more Challans</Text>
+              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Load more Challans</Text>
             </TouchableOpacity>
           ) : null}
 
@@ -517,42 +517,42 @@ export default function InventoryDispatchScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   pageHeader: { paddingHorizontal: Spacing.lg, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  pageTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
   tabBarContent: { paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: 8, flexDirection: 'row' },
   tabPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabPillTextActive: { color: '#fff', fontWeight: '700' },
+  tabPillTextActive: { color: '#fff', fontWeight: '600' },
   content: { padding: Spacing.md, maxWidth: 1440, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: 12 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: 12, borderWidth: 0, alignItems: 'center' },
-  statValue: { ...Typography.h1, fontWeight: '800' },
+  statValue: { ...Typography.h1, fontWeight: '600' },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 4, textAlign: 'center' },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.md },
-  addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
+  addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
-  cardTitle: { ...Typography.body, fontWeight: '800', color: colors.text.primary },
+  cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   cardSubTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 8 },
   detailsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8, padding: 10, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm },
   detailsItem: { ...Typography.bodySm, color: colors.text.secondary, width: '45%' },
-  iconBtn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 30, height: 30, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   emptyBox: { alignItems: 'center', padding: 40, gap: 8 },
   emptyText: { ...Typography.bodySm, color: colors.text.muted },
-  sectionTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary, marginBottom: 8 },
+  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 8 },
   tableHeader: { flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 4, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: 4 },
-  th: { ...Typography.eyebrow, fontWeight: '800', color: colors.text.muted },
+  th: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
   tableRow: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', borderRadius: Radius.sm },
   td: { ...Typography.bodySm, color: colors.text.secondary },
   modalForm: { padding: 16, maxHeight: 420 },
   modalError: { ...Typography.bodySm, margin: 12, padding: 10, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
-  inputLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
+  inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 12 },
   badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, borderWidth: 1 },
-  badgeText: { ...Typography.eyebrow, fontWeight: '800' },
+  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
 });

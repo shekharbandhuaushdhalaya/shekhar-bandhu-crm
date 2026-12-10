@@ -366,7 +366,7 @@ export default function SalesCRMScreen() {
                 <Text style={styles.descriptionText}>{cmp.description}</Text>
                 {cmp.resolution ? (
                   <View style={[styles.resolutionBox, { backgroundColor: colors.success + '10', borderColor: colors.success }]}>
-                    <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.success }}>Resolution</Text>
+                    <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.success }}>Resolution</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, marginTop: 2 }}>{cmp.resolution}</Text>
                     {cmp.resolvedBy ? <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>By: {cmp.resolvedBy}</Text> : null}
                   </View>
@@ -446,7 +446,7 @@ export default function SalesCRMScreen() {
                     <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.border }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.primary, flex: 2 }}>{item.productName}{item.size ? ` (${item.size})` : ''}</Text>
                       <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>× {item.qty}</Text>
-                      <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '700' }}>₹{item.mrp}</Text>
+                      <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{item.mrp}</Text>
                     </View>
                   ))}
                 </View>
@@ -471,7 +471,7 @@ export default function SalesCRMScreen() {
             <View style={styles.card}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary }}>Period:</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Period:</Text>
                   {Platform.OS === 'web' ? (
                     <>
                       <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value))} style={{ ...Typography.bodySm, padding: '6px 10px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary }}>
@@ -511,7 +511,7 @@ export default function SalesCRMScreen() {
                   return (
                     <View key={i} style={[styles.tableRow, i % 2 === 1 && { backgroundColor: colors.bg.secondary }]}>
                       <View style={{ flex: 2 }}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{ag.agentName}</Text>
+                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{ag.agentName}</Text>
                         {pct !== null && (
                           <View>
                             <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Target: ₹{target!.targetAmount.toLocaleString()} ({pct}%)</Text>
@@ -522,16 +522,16 @@ export default function SalesCRMScreen() {
                         )}
                       </View>
                       <Text style={[styles.td, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
-                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.primary, fontWeight: '700' }]}>₹{ag.totalSales.toLocaleString()}</Text>
-                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '700' }]}>₹{ag.commission.toLocaleString()}</Text>
+                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.primary, fontWeight: '600' }]}>₹{ag.totalSales.toLocaleString()}</Text>
+                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>₹{ag.commission.toLocaleString()}</Text>
                     </View>
                   );
                 })}
                 <View style={[styles.tableRow, { backgroundColor: colors.primary + '08', borderTopWidth: 2, borderTopColor: colors.primary }]}>
-                  <Text style={{ ...Typography.bodySm, flex: 2, fontWeight: '800', color: colors.primary }}>TOTAL</Text>
-                  <Text style={[styles.td, { flex: 1, textAlign: 'right', fontWeight: '800', color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
-                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '800', color: colors.primary }]}>₹{commission.agents.reduce((s, a) => s + a.totalSales, 0).toLocaleString()}</Text>
-                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '800', color: colors.success }]}>₹{commission.agents.reduce((s, a) => s + a.commission, 0).toLocaleString()}</Text>
+                  <Text style={{ ...Typography.bodySm, flex: 2, fontWeight: '600', color: colors.primary }}>TOTAL</Text>
+                  <Text style={[styles.td, { flex: 1, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
+                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>₹{commission.agents.reduce((s, a) => s + a.totalSales, 0).toLocaleString()}</Text>
+                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.success }]}>₹{commission.agents.reduce((s, a) => s + a.commission, 0).toLocaleString()}</Text>
                 </View>
               </View>
             )}
@@ -545,9 +545,9 @@ export default function SalesCRMScreen() {
                 <Text style={styles.sectionTitle}>Targets Set for {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
                 {targets.map((t, i) => (
                   <View key={t._id} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{t.agentName}</Text>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{t.agentName}</Text>
                     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                      <Text style={{ ...Typography.body, fontWeight: '800', color: colors.primary }}>₹{t.targetAmount.toLocaleString()}</Text>
+                      <Text style={{ ...Typography.body, fontWeight: '600', color: colors.primary }}>₹{t.targetAmount.toLocaleString()}</Text>
                       <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }}>
                         <Ionicons name="trash-outline" size={14} color={colors.danger} />
                       </TouchableOpacity>
@@ -688,7 +688,7 @@ export default function SalesCRMScreen() {
                     } else { setSmpProductResults([]); setSmpProductDropdownIdx(null); }
                   }} placeholder="Search product..." placeholderTextColor={colors.text.muted} />
                   {smpProductDropdownIdx === idx && smpProductResults.length > 0 && (
-                    <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 6, marginTop: 2 }}>
+                    <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginTop: 2 }}>
                       {smpProductResults.slice(0, 8).map(p => (
                         <TouchableOpacity key={p._id} style={{ paddingHorizontal: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border }}
                           onPress={() => {
@@ -753,43 +753,43 @@ export default function SalesCRMScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   pageHeader: { paddingHorizontal: Spacing.lg, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  pageTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
   tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, flexGrow: 0 },
   tabBarContent: { paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: 8, flexDirection: 'row' },
   tabPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabPillTextActive: { color: '#fff', fontWeight: '700' },
+  tabPillTextActive: { color: '#fff', fontWeight: '600' },
   content: { padding: Spacing.lg, maxWidth: 1200, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0, marginBottom: 12 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: 12, borderWidth: 0, alignItems: 'center' },
-  statValue: { ...Typography.h1, fontWeight: '800' },
+  statValue: { ...Typography.h1, fontWeight: '600' },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 4, textAlign: 'center' },
-  addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
-  filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
+  addBtnText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
+  filterChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
-  cardTitle: { ...Typography.body, fontWeight: '800', color: colors.text.primary },
+  cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   cardSubTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   descriptionText: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 4 },
   badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, borderWidth: 1 },
-  badgeText: { ...Typography.eyebrow, fontWeight: '800' },
+  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
   dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 8 },
   resolutionBox: { padding: 10, borderRadius: Radius.sm, borderWidth: 1, marginTop: 8 },
-  iconBtn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 30, height: 30, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   emptyBox: { alignItems: 'center', padding: 40, gap: 8 },
   emptyText: { ...Typography.bodySm, color: colors.text.muted },
-  sectionTitle: { ...Typography.h3, fontWeight: '800', color: colors.text.primary, marginBottom: 8 },
+  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 8 },
   tableHeader: { flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 4, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: 4 },
-  th: { ...Typography.eyebrow, fontWeight: '800', color: colors.text.muted },
+  th: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.muted },
   tableRow: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', borderRadius: Radius.sm },
   td: { ...Typography.bodySm, color: colors.text.secondary },
   smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, color: colors.text.primary, width: 100 },
   // Modal styles
   modalForm: { padding: 16, maxHeight: 420 },
   modalError: { ...Typography.bodySm, margin: 12, padding: 10, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
-  inputLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary, marginBottom: 6 },
+  inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: 12 },
 });

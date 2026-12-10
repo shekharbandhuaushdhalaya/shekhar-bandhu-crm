@@ -82,7 +82,7 @@ export default function QCSignoffModal({
             {/* Planned Sizes summary (multi-size batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 0 && (
               <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, marginBottom: 10 }}>
-                <Text style={{ ...Typography.caption, fontWeight: '700', color: colors.text.primary, marginBottom: 6 }}>Planned Sizes at Launch:</Text>
+                <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.text.primary, marginBottom: 6 }}>Planned Sizes at Launch:</Text>
                 <View style={{ gap: 4 }}>
                   {((selectedBatchRun as any).plannedYields as any[]).map((py: any, idx: number) => {
                     const prodId = typeof py.productId === 'object' ? (py.productId as any)._id : py.productId;
@@ -109,12 +109,12 @@ export default function QCSignoffModal({
                         key={label}
                         onPress={() => setQcEnableSplit(val)}
                         style={{
-                          minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 6, borderWidth: 1,
+                          minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, borderWidth: 1,
                           backgroundColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.bg.secondary,
                           borderColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.border
                         }}
                       >
-                        <Text style={{ ...Typography.caption, fontWeight: '700', color: qcEnableSplit === val ? '#fff' : colors.text.secondary }}>{label}</Text>
+                        <Text style={{ ...Typography.caption, fontWeight: '600', color: qcEnableSplit === val ? '#fff' : colors.text.secondary }}>{label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -173,7 +173,7 @@ export default function QCSignoffModal({
 
             {selectedBatchRun && selectedBatchRun.productionType === 'job_work' && (
               <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, marginVertical: 14 }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 8 }}>Job-work completion references</Text>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 }}>Job-work completion references</Text>
                 <FormField label="Job Worker Batch Certificate No. *">
                   <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />
                 </FormField>

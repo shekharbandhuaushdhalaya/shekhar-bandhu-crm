@@ -16,14 +16,14 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
   const { colors } = useTheme();
   const Section = ({ title, children }: any) => (
     <View style={{ marginTop: 14, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
-      <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.text.primary, marginBottom: 8 }}>{title}</Text>
+      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 8 }}>{title}</Text>
       {children}
     </View>
   );
   const Line = ({ label, value }: { label: string; value: any }) => (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 4 }}>
       <Text style={{ ...Typography.caption, color: colors.text.secondary, flex: 1 }}>{label}</Text>
-      <Text style={{ ...Typography.caption, color: colors.text.primary, fontWeight: '700', flex: 1, textAlign: 'right' }}>{String(value ?? '—')}</Text>
+      <Text style={{ ...Typography.caption, color: colors.text.primary, fontWeight: '600', flex: 1, textAlign: 'right' }}>{String(value ?? '—')}</Text>
     </View>
   );
   const lifecycle = data?.lifecycle || {};

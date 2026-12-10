@@ -161,7 +161,7 @@ export default function QueriesScreen() {
             <select
               value={activeTab}
               onChange={(e: any) => setActiveTab(e.target.value)}
-              style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: 6, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', height: 34, cursor: 'pointer' } as any}
+              style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', height: 34, cursor: 'pointer' } as any}
             >
               <option value="all">All Statuses ({statusCounts.all || 0})</option>
               <option value="pending">Pending ({statusCounts.pending || 0})</option>
@@ -331,33 +331,33 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   tabBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabBtnTextActive: { color: '#fff', fontWeight: '700' },
+  tabBtnTextActive: { color: '#fff', fontWeight: '600' },
   badge: { marginLeft: 6, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 10 },
-  badgeText: { ...Typography.eyebrow, fontWeight: '700' },
+  badgeText: { ...Typography.eyebrow, fontWeight: '600' },
   queryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, ...Shadows.card },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
-  submitterName: { ...Typography.h3, fontWeight: '800', color: colors.text.primary },
+  submitterName: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   submissionDate: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   statusBadge: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
   productBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.sm, marginBottom: 12 },
   productBannerText: { ...Typography.bodySm, color: colors.text.secondary },
-  productNameText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  productNameText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginBottom: 12 },
   contactItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   contactText: { ...Typography.bodySm, color: colors.text.secondary },
   messageBox: { backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.sm, borderLeftColor: colors.primary, borderLeftWidth: 2, marginBottom: 12 },
-  messageLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.muted, marginBottom: 4 },
+  messageLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted, marginBottom: 4 },
   messageText: { ...Typography.bodySm, color: colors.text.primary },
   attachmentBox: { marginBottom: 16 },
-  attachmentLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.muted, marginBottom: 6 },
+  attachmentLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted, marginBottom: 6 },
   attachmentThumb: { width: '100%', height: 160, borderRadius: Radius.sm, backgroundColor: '#000' },
   zoomOverlay: { position: 'absolute', bottom: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 },
   zoomText: { ...Typography.caption, color: '#fff', fontWeight: '600' },
   cardActions: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
   successLabel: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 },
-  successLabelText: { ...Typography.bodySm, color: colors.success, fontWeight: '700' },
+  successLabelText: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
   emptyContainer: { alignItems: 'center', paddingVertical: 80, gap: 12 },
-  emptyTitle: { ...Typography.h2, fontWeight: '800', color: colors.text.primary },
+  emptyTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   emptySubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', paddingHorizontal: 20 },
   overlayContainer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
   overlayImage: { width: '90%', height: '80%' },

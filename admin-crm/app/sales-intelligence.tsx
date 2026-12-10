@@ -214,7 +214,7 @@ const makeStyles = (c: typeof LightColors) => StyleSheet.create({
   twoColumn: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'flex-start' },
   listPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },
   row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
-  rowA: { ...Typography.bodySm, fontWeight: '700', color: c.text.primary },
+  rowA: { ...Typography.bodySm, fontWeight: '600', color: c.text.primary },
   rowB: { ...Typography.caption, color: c.text.secondary, marginTop: 3 },
   input: { minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: c.border, borderRadius: Radius.md, color: c.text.primary, backgroundColor: c.bg.card, maxWidth: 440 },
 });

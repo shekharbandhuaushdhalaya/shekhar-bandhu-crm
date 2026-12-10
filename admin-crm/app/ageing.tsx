@@ -229,7 +229,7 @@ export default function AgeingScreen() {
     >
       {loadError ? <View accessibilityRole="alert" style={{ padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.danger + '10' }}><Text style={{ ...Typography.bodySm, color: colors.danger }}>{loadError}</Text></View> : null}
       <View style={{ gap: Spacing.xs, marginBottom: Spacing.md }}>
-        <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '700' }}>Invoice date window (ageing is calculated as of today)</Text>
+        <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Invoice date window (ageing is calculated as of today)</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm }}>
           {([
             { id: 'thisMonth', label: 'This Month' },
@@ -247,7 +247,7 @@ export default function AgeingScreen() {
               accessibilityState={{ selected: dateRange === option.id }}
               style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderRadius: Radius.md }}
             >
-              <Text style={{ ...Typography.caption, color: dateRange === option.id ? '#fff' : colors.text.primary, fontWeight: '700' }}>{option.label}</Text>
+              <Text style={{ ...Typography.caption, color: dateRange === option.id ? '#fff' : colors.text.primary, fontWeight: '600' }}>{option.label}</Text>
             </TouchableOpacity>
           ))}
           <View style={{ flex: 1 }} />
@@ -315,7 +315,7 @@ export default function AgeingScreen() {
               <Text style={styles.customerOutstanding}>DR. {Math.round(cust.totalOutstanding).toLocaleString('en-IN')}</Text>
               <TouchableOpacity style={styles.allocateBtn} onPress={() => openAllocationModal(cust)}>
                 <Ionicons name="link-outline" size={12} color="#fff" />
-                <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '700' }}>Match Bill</Text>
+                <Text style={{ ...Typography.caption, color: '#fff', fontWeight: '600' }}>Match Bill</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -333,7 +333,7 @@ export default function AgeingScreen() {
       {data.customers.length === 0 && (
         <View style={{ padding: 30, alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: 12 }}>
           <Ionicons name="checkmark-done-circle" size={42} color={colors.success} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginTop: 8 }}>All Receivables Settled!</Text>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 8 }}>All Receivables Settled!</Text>
           <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>No outstanding invoices found.</Text>
         </View>
       )}
@@ -353,10 +353,10 @@ export default function AgeingScreen() {
         ]}
       >
         <View style={{ padding: Spacing.lg }}>
-            <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '800' }}>Customer</Text>
-            <Text style={{ ...Typography.h3, fontWeight: '700', color: colors.text.primary, marginBottom: 14 }}>{selectedCustomer?.customerName}</Text>
+            <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '600' }}>Customer</Text>
+            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 14 }}>{selectedCustomer?.customerName}</Text>
 
-            <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginBottom: 6 }}>1. Select Customer Payment Receipt Record</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 6 }}>1. Select Customer Payment Receipt Record</Text>
             {availablePayments.length > 0 ? (
               <View style={{ gap: 6, marginBottom: 16 }}>
                 {availablePayments.map((p) => (
@@ -366,8 +366,8 @@ export default function AgeingScreen() {
                     onPress={() => setSelectedPayment(p)}
                   >
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.success }}>₹{p.amount.toLocaleString('en-IN')}</Text>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
+                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>₹{p.amount.toLocaleString('en-IN')}</Text>
                     </View>
                     <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Received Date: {new Date(p.date).toLocaleDateString('en-IN')}</Text>
                   </TouchableOpacity>
@@ -380,10 +380,10 @@ export default function AgeingScreen() {
             {selectedPayment && (
               <>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>2. Distribute Receipt Amount</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>2. Distribute Receipt Amount</Text>
                   <TouchableOpacity style={styles.autoBtn} onPress={autoDistributePayment}>
                     <Ionicons name="flash-outline" size={12} color={colors.primary} />
-                    <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.primary }}>Auto-Distribute (FIFO)</Text>
+                    <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.primary }}>Auto-Distribute (FIFO)</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -392,7 +392,7 @@ export default function AgeingScreen() {
                   return (
                     <View key={inv._id} style={styles.allocRow}>
                       <View style={{ flex: 2 }}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}>{inv.invoiceNo}</Text>
+                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{inv.invoiceNo}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Outstanding: ₹{Math.round(inv.outstanding).toLocaleString('en-IN')}</Text>
                       </View>
                       <View style={{ flex: 1 }}>
@@ -400,11 +400,11 @@ export default function AgeingScreen() {
                           style={styles.fullMatchBtn} 
                           onPress={() => setAllocationAmounts(prev => ({ ...prev, [inv._id]: inv.outstanding.toString() }))}
                         >
-                          <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '700' }}>Match Full</Text>
+                          <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>Match Full</Text>
                         </TouchableOpacity>
                       </View>
                       <View style={{ flex: 1.5, alignItems: 'flex-end' }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '700' }}>₹{allocatedVal.toFixed(2)}</Text>
+                        <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{allocatedVal.toFixed(2)}</Text>
                       </View>
                     </View>
                   );
@@ -428,7 +428,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.bg.primary
   },
-  title: { ...Typography.h1, fontWeight: '800', color: colors.text.primary },
+  title: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   refreshBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -451,8 +451,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: 14,
     borderWidth: 1,
     borderColor: colors.border, },
-  cardLabel: { ...Typography.caption, fontWeight: '700', color: colors.text.muted },
-  cardValue: { ...Typography.h2, fontWeight: '700', marginTop: 4, marginBottom: 8 },
+  cardLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.muted },
+  cardValue: { ...Typography.h2, fontWeight: '600', marginTop: 4, marginBottom: 8 },
   progressBg: {
     height: 4,
     backgroundColor: colors.border,
@@ -463,7 +463,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: '100%',
     borderRadius: 2
   },
-  sectionTitle: { ...Typography.body, fontWeight: '700', color: colors.text.primary, marginBottom: 10 },
+  sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: 10 },
   customerBlock: {
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.md,
@@ -481,8 +481,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border
   },
-  customerName: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
-  customerOutstanding: { ...Typography.body, fontWeight: '800', color: colors.primary },
+  customerName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  customerOutstanding: { ...Typography.body, fontWeight: '600', color: colors.primary },
   allocateBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -504,8 +504,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border + '40'
   },
-  invoiceNo: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
-  invoiceOut: { ...Typography.bodySm, fontWeight: '800', color: colors.text.primary },
+  invoiceNo: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  invoiceOut: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   badge: {
     borderWidth: 1,
     borderRadius: 4,

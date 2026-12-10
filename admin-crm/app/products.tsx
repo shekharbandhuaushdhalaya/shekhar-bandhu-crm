@@ -184,7 +184,7 @@ export default function ProductsScreen() {
         item.image ? (
           <Image source={{ uri: getImageUrl(item.image) }} style={{ width: 36, height: 36, borderRadius: 18 }} />
         ) : (
-          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 36, height: 36, borderRadius: 20, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="cube" size={18} color={colors.primary} />
           </View>
         )
@@ -199,7 +199,7 @@ export default function ProductsScreen() {
           {item.parentId ? (
             <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={{ marginRight: 6 }} />
           ) : null}
-          <Text style={[styles.tableCell, { fontWeight: '700', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
+          <Text style={[styles.tableCell, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
         </View>
       )
     },
@@ -215,7 +215,7 @@ export default function ProductsScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
             {allVariants.map((v, idx) => (
               <View key={idx} style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
-                <Text style={{ ...Typography.eyebrow, fontWeight: '700', color: colors.text.primary }}>
+                <Text style={{ ...Typography.eyebrow, fontWeight: '600', color: colors.text.primary }}>
                   {v.size || 'N/A'}{v.price !== undefined ? ` (₹${v.price})` : ''}
                 </Text>
               </View>
@@ -254,7 +254,7 @@ export default function ProductsScreen() {
           onPress={() => setTopTab('products')}
         >
           <Ionicons name="cube-outline" size={16} color={topTab === 'products' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: topTab === 'products' ? colors.primary : colors.text.secondary }}>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'products' ? colors.primary : colors.text.secondary }}>
             Product Catalog
           </Text>
         </TouchableOpacity>
@@ -263,7 +263,7 @@ export default function ProductsScreen() {
           onPress={() => setTopTab('pricing')}
         >
           <Ionicons name="pricetag-outline" size={16} color={topTab === 'pricing' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '700', color: topTab === 'pricing' ? colors.primary : colors.text.secondary }}>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'pricing' ? colors.primary : colors.text.secondary }}>
             Pricing &amp; Discounts
           </Text>
         </TouchableOpacity>

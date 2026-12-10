@@ -505,12 +505,12 @@ const createStyles = (colors: any) => StyleSheet.create({
   sectionTitle: { ...Typography.h3, color: colors.text.primary },
   card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, flexWrap: 'wrap' },
-  cardTitle: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   warning: { ...Typography.caption, color: colors.warning, marginTop: 8 },
   fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: 8, marginBottom: 2 },
   primaryButton: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { ...Typography.bodySm, color: '#fff', fontWeight: '700' },
+  buttonText: { ...Typography.bodySm, color: '#fff', fontWeight: '600' },
   secondaryButton: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, justifyContent: 'center' },
   secondaryText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: Spacing.md },
@@ -521,5 +521,5 @@ const createStyles = (colors: any) => StyleSheet.create({
   choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 16, paddingVertical: 8 },
   choiceSelected: { borderColor: colors.success, backgroundColor: colors.success + '18' },
   choiceFailed: { borderColor: colors.danger, backgroundColor: colors.danger + '18' },
-  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '700' }
+  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }
 });

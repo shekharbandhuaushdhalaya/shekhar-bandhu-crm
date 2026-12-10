@@ -63,7 +63,7 @@ export default function UnauthorizedScreen({
         {requiredPermission && (
           <View style={[styles.permPill, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
             <Text style={{ ...Typography.caption, color: colors.text.muted }}>Required Permission Badge:</Text>
-            <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.primary }}>{requiredPermission}</Text>
+            <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>{requiredPermission}</Text>
           </View>
         )}
 
@@ -120,8 +120,8 @@ const styles = StyleSheet.create({
     marginTop: 16,
     marginBottom: 10,
   },
-  badgeText: { ...Typography.caption, fontWeight: '800' },
-  title: { ...Typography.h1, fontWeight: '800', textAlign: 'center', marginBottom: 8 },
+  badgeText: { ...Typography.caption, fontWeight: '600' },
+  title: { ...Typography.h1, fontWeight: '600', textAlign: 'center', marginBottom: 8 },
   description: { ...Typography.bodySm, textAlign: 'center', maxWidth: 420, marginBottom: 16 },
   permPill: {
     flexDirection: 'row',
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
   },
-  primaryBtnText: { ...Typography.bodySm, color: '#ffffff', fontWeight: '800' },
+  primaryBtnText: { ...Typography.bodySm, color: '#ffffff', fontWeight: '600' },
   secondaryBtn: {
     flex: 1,
     height: 42,
@@ -159,5 +159,5 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
   },
-  secondaryBtnText: { ...Typography.bodySm, fontWeight: '800' },
+  secondaryBtnText: { ...Typography.bodySm, fontWeight: '600' },
 });

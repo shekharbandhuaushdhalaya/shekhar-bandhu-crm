@@ -831,7 +831,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 <View key={`exist-${idx}`} style={{ width: 80, height: 80, borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', position: 'relative' }}>
                   <Image source={{ uri: getImageUrl(url) }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                   <TouchableOpacity
-                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 12, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
+                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 10, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
                     onPress={() => handleDeleteImage(url, idx)}
                   >
                     <Ionicons name="trash" size={14} color={colors.danger} />
@@ -843,7 +843,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 <View key={`new-${idx}`} style={{ width: 80, height: 80, borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', position: 'relative' }}>
                   <Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                   <TouchableOpacity
-                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 12, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
+                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 10, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
                     onPress={() => handleDeleteImage(uri, idx)}
                   >
                     <Ionicons name="trash" size={14} color={colors.danger} />
@@ -856,17 +856,17 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 style={{ width: 80, height: 80, borderRadius: 8, borderStyle: 'dashed', borderWidth: 1.5, borderColor: colors.primary, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.secondary }}
               >
                 <Ionicons name="add" size={24} color={colors.primary} />
-                <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '700', marginTop: 4 }}>Add Photo</Text>
+                <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: 4 }}>Add Photo</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
 
           {isCompactStepper ? (
             <View style={{ marginBottom: 20, paddingHorizontal: 4 }}>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '700' }}>
+              <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '600' }}>
                 Step {parseInt(activeStep.replace('step', ''))} of 4
               </Text>
-              <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '700', marginTop: 2 }}>
+              <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600', marginTop: 2 }}>
                 {['Product Details', 'Sizes & Pricing', 'Sales & Classification', 'Formulation & Process'][parseInt(activeStep.replace('step', '')) - 1]}
               </Text>
               <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}>
@@ -1027,7 +1027,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                         list.splice(index, 1);
                         setVariantsList(list);
                       }}
-                      style={{ width: 34, height: 34, borderRadius: 6, backgroundColor: colors.danger + '15', justifyContent: 'center', alignItems: 'center' }}
+                      style={{ width: 34, height: 34, borderRadius: 8, backgroundColor: colors.danger + '15', justifyContent: 'center', alignItems: 'center' }}
                     >
                       <Ionicons name="trash-outline" size={18} color={colors.danger} />
                     </TouchableOpacity>
@@ -1190,7 +1190,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                       onChangeText={setNewTypeName}
                     />
                     <TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomType}>
-                      <Text style={{ color: colors.primary, fontWeight: '700' }}>Save</Text>
+                      <Text style={{ color: colors.primary, fontWeight: '600' }}>Save</Text>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -1230,7 +1230,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                           onChangeText={setNewShapeName}
                         />
                         <TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomShape}>
-                          <Text style={{ color: colors.primary, fontWeight: '700' }}>Save</Text>
+                          <Text style={{ color: colors.primary, fontWeight: '600' }}>Save</Text>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -1292,15 +1292,15 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   <TouchableOpacity
                     onPress={() => setBomIsActive(true)}
-                    style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 6, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderWidth: 1, borderColor: bomIsActive ? colors.success : colors.border }}
+                    style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderWidth: 1, borderColor: bomIsActive ? colors.success : colors.border }}
                   >
-                    <Text style={{ ...Typography.caption, fontWeight: '700', color: bomIsActive ? '#fff' : colors.text.secondary }}>Active</Text>
+                    <Text style={{ ...Typography.caption, fontWeight: '600', color: bomIsActive ? '#fff' : colors.text.secondary }}>Active</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => setBomIsActive(false)}
-                    style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 6, backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderWidth: 1, borderColor: !bomIsActive ? colors.danger : colors.border }}
+                    style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderWidth: 1, borderColor: !bomIsActive ? colors.danger : colors.border }}
                   >
-                    <Text style={{ ...Typography.caption, fontWeight: '700', color: !bomIsActive ? '#fff' : colors.text.secondary }}>Inactive</Text>
+                    <Text style={{ ...Typography.caption, fontWeight: '600', color: !bomIsActive ? '#fff' : colors.text.secondary }}>Inactive</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1379,7 +1379,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 </>
               )}
 
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginTop: 20, marginBottom: 4 }}> Step 1: Manufacturing Process Stages:</Text>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 20, marginBottom: 4 }}> Step 1: Manufacturing Process Stages:</Text>
               <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: 10 }}>
                 Define each stage first (e.g. Kwath, Fermentation, Filtration). Then you can assign each ingredient to the stage where it is added in Step 2.
               </Text>
@@ -1412,29 +1412,29 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
               <WorkspaceButton label="Add Stage" icon="add-circle-outline" onPress={handleAddStageRow} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: 20 }} />
 
               <View style={{ backgroundColor: colors.primary + '10', borderRadius: 8, borderWidth: 1, borderColor: colors.primary + '30', padding: 12, marginBottom: 12 }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary, marginBottom: 4 }}>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: 4 }}>
                    Formulation Standard
                 </Text>
                 <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 10 }}>
                   Enter ingredient quantities for this batch size. The system scales automatically to the actual production quantity.
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary }}>1 Batch =</Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>1 Batch =</Text>
                   <View style={[styles.formInput, { width: 140, height: 42, flexDirection: 'row', alignItems: 'center' }]}>
                     <TextInput
-                      style={[styles.formInputText, { ...Typography.h3, flex: 1, fontWeight: '700' }]}
+                      style={[styles.formInputText, { ...Typography.h3, flex: 1, fontWeight: '600' }]}
                       value={formulationBasis}
                       onChangeText={setFormulationBasis}
                       keyboardType="numeric"
                       placeholder="e.g. 10"
                       placeholderTextColor={colors.text.muted}
                     />
-                    <Text style={{ ...Typography.bodySm, fontWeight: '800', color: colors.primary, marginRight: 8 }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginRight: 8 }}>
                       {formulaStd.unit}
                     </Text>
                   </View>
                   {formulationBasis ? (
-                    <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, flexShrink: 1 }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, flexShrink: 1 }}>
                       → Formula per {formulationBasis} {formulaStd.unit}
                     </Text>
                   ) : (
@@ -1446,16 +1446,16 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
               </View>
 
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, marginBottom: 8 }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary }}> Step 2: Formulation Ingredients:</Text>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}> Step 2: Formulation Ingredients:</Text>
                 <View style={{
                   backgroundColor: colors.primary + '15',
                   paddingHorizontal: 8,
                   paddingVertical: 3,
-                  borderRadius: 6,
+                  borderRadius: 8,
                   borderWidth: 1,
                   borderColor: colors.primary + '40'
                 }}>
-                  <Text style={{ ...Typography.caption, fontWeight: '800', color: colors.primary }}>
+                  <Text style={{ ...Typography.caption, fontWeight: '600', color: colors.primary }}>
                     Total: {totalFormulaQty.toFixed(3)} {formulaStd.unit}
                   </Text>
                 </View>
@@ -1464,7 +1464,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 Enter each ingredient quantity {formulaStd.label}. When a batch is launched, amounts are scaled automatically to the actual planned yield.
               </Text>
               {bomStages.filter(s => s.name.trim()).length === 0 && (
-                <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: 6, padding: 10, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: 8, padding: 10, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
                   <Text style={{ ...Typography.caption, color: colors.warning, flex: 1 }}>
                     Add your process stages above first — then you can assign each ingredient to its stage.
@@ -1473,10 +1473,10 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
               )}
 
               <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 2, marginBottom: 4 }}>
-                <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '700', color: colors.text.muted }}>Ingredient</Text>
-                <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '700', color: colors.text.muted }}>QTY / {formulationBasis || 1}</Text>
+                <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.muted }}>Ingredient</Text>
+                <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '600', color: colors.text.muted }}>QTY / {formulationBasis || 1}</Text>
                 {bomStages.filter(s => s.name.trim()).length > 0 && (
-                  <Text style={{ ...Typography.eyebrow, flex: 1.5, fontWeight: '700', color: colors.text.muted }}>STAGE</Text>
+                  <Text style={{ ...Typography.eyebrow, flex: 1.5, fontWeight: '600', color: colors.text.muted }}>STAGE</Text>
                 )}
               </View>
               {bomIngredients.map((item, idx) => {
@@ -1558,12 +1558,12 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                         keyboardType="numeric"
                       />
                       {rmUnit ? (
-                        <Text style={{ ...Typography.caption, color: colors.primary, marginRight: 6, fontWeight: '800', minWidth: 24, textAlign: 'right' }}>{rmUnit}</Text>
+                        <Text style={{ ...Typography.caption, color: colors.primary, marginRight: 6, fontWeight: '600', minWidth: 24, textAlign: 'right' }}>{rmUnit}</Text>
                       ) : (() => {
                         const val = parseFloat(item.qtyRequired) || 0;
                         const pct = (val * 100).toFixed(1);
                         return (
-                          <Text style={{ ...Typography.eyebrow, color: colors.primary, marginRight: 8, fontWeight: '700' }}>
+                          <Text style={{ ...Typography.eyebrow, color: colors.primary, marginRight: 8, fontWeight: '600' }}>
                             {pct}%
                           </Text>
                         );
@@ -1602,7 +1602,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
 
               <WorkspaceButton label="Add Formulation Raw Material" icon="add-circle-outline" onPress={() => handleAddIngredientRow('formulation')} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: 16 }} />
 
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.primary, marginTop: 16, marginBottom: 4 }}> Packaging Materials per Size Variant (Per-Unit Pcs):</Text>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 16, marginBottom: 4 }}> Packaging Materials per Size Variant (Per-Unit Pcs):</Text>
               <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 12 }}>
                 Define container, cap, label, or boxes required for each specific size variant of this formulation.
               </Text>
@@ -1614,7 +1614,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
 
                 return (
                   <View key={`var-pkg-${vIdx}`} style={{ marginBottom: 18, paddingVertical: 8, borderRadius: Radius.md, borderWidth: 0, backgroundColor: 'transparent' }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary, marginBottom: 8 }}>
+                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: 8 }}>
                       Size Variant: {sizeDisplay}
                     </Text>
 
@@ -1651,7 +1651,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                             onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'qtyRequired', val)}
                             keyboardType="numeric"
                           />
-                          <Text style={{ ...Typography.eyebrow, color: colors.primary, marginRight: 6, fontWeight: '700' }}>Pcs/unit</Text>
+                          <Text style={{ ...Typography.eyebrow, color: colors.primary, marginRight: 6, fontWeight: '600' }}>Pcs/unit</Text>
                         </View>
                         {bomStages.filter(s => s.name.trim()).length > 0 && (
                           <View style={[styles.formInput, { flex: 1.2, height: 42 }]}>
@@ -1715,7 +1715,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                 else if (activeStep === 'step2') setActiveStep('step1');
               }}
             >
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary }}>Back</Text>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Back</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -1740,7 +1740,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
             {isSaving ? (
               <ActivityIndicator size="small" color="#fff" />
             ) : (
-              <Text style={{ ...Typography.bodySm, fontWeight: '700', color: '#fff' }}>
+              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: '#fff' }}>
                 {activeStep === 'step4' ? 'Save Product' : 'Next Step'}
               </Text>
             )}
