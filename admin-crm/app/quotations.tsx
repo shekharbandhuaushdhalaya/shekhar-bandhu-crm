@@ -1,12 +1,13 @@
 import { formatDate, formatNumber } from '../utils/format';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { AppModal } from '../components/AppModal';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import * as Print from 'expo-print';
-import { View, ScrollView, StyleSheet, Modal, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions, ActivityIndicator } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform, Pressable, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows} from '../constants/theme';
 import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../utils/api';
@@ -442,8 +443,6 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
   const styles = useStyles(createStyles);
   const { user } = useAuth();
   const perm = usePermission();
-  const { width: winWidth } = useWindowDimensions();
-  const isDesktop = winWidth > 768;
 
   if (!invoice) return null;
 
@@ -462,18 +461,17 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
   const isOutstanding = invoice.status !== 'paid';
 
   return (
-    <Modal animationType="slide" presentationStyle={Platform.OS === 'ios' && !isDesktop ? 'pageSheet' : 'overFullScreen'} visible={visible} onRequestClose={onClose}>
-      <View style={[styles.modalBackdrop, isDesktop && styles.modalBackdropDesktop]}>
-      <View style={[styles.modalContainer, !isDesktop && styles.modalContainerMobile]}>
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
-            <Ionicons name="close" size={26} color={colors.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>Sale Quotation</Text>
-          <View style={{ width: 26 }} />
-        </View>
-
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title="Sale Quotation"
+      size="full"
+      bodyStyle={{ padding: Spacing.lg }}
+      footer={[
+        { label: 'Close', variant: 'secondary', onPress: onClose },
+        { label: 'Print quotation', primary: true, onPress: () => printQuotation(invoice, message => showToast(message, 'info')) },
+      ]}
+    >
           <View style={styles.profileHeader}>
             <View style={styles.profileAvatar}>
               <Ionicons name="receipt" size={36} color={colors.primary} />
@@ -702,24 +700,13 @@ function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: 
             </TouchableOpacity>
           )}
 
-          <TouchableOpacity
-            style={[styles.printBtn, { marginTop: 10, backgroundColor: colors.primary }]}
-            onPress={() => printQuotation(invoice, message => showToast(message, 'info'))}
-          >
-            <Ionicons name="print-outline" size={18} color={colors.onPrimary} />
-            <Text style={styles.printBtnText}>Print Quotation</Text>
-          </TouchableOpacity>
-
           {perm.can('quotation:delete') && (
             <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
               <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
               <Text style={styles.deleteBtnText}>Delete Quotation</Text>
             </TouchableOpacity>
           )}
-        </ScrollView>
-      </View>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -727,8 +714,6 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
   const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { width: winWidth } = useWindowDimensions();
-  const isDesktop = winWidth > 768;
 
 
   const [quotationNo, setQuotationNo] = useState('');
@@ -1076,21 +1061,18 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
   const roundOff = nettTotal - rawTotal;
 
   return (
-    <Modal animationType="slide" presentationStyle={Platform.OS === 'ios' && !isDesktop ? 'pageSheet' : 'overFullScreen'} visible={visible} onRequestClose={onClose}>
-      <View style={[styles.modalBackdrop, isDesktop && styles.modalBackdropDesktop]}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.modalContainer, !isDesktop && styles.modalContainerMobile]}>
-
-        <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
-            <Ionicons name="close" size={26} color={colors.text.primary} />
-          </TouchableOpacity>
-          <Text style={styles.modalTitle}>{invoiceToEdit ? 'Edit Sale Quotation' : 'New Sale Quotation'}</Text>
-          <TouchableOpacity onPress={handleSave} disabled={saving} style={{ opacity: saving ? 0.5 : 1 }}>
-            {saving ? <ActivityIndicator size={24} color={colors.success} /> : <Ionicons name="checkmark-circle" size={26} color={colors.success} />}
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView contentContainerStyle={{ padding: Spacing.lg }} keyboardShouldPersistTaps="handled">
+    <AppModal
+      visible={visible}
+      onClose={onClose}
+      title={invoiceToEdit ? 'Edit Sale Quotation' : 'New Sale Quotation'}
+      size="full"
+      keyboardAvoiding
+      bodyStyle={{ padding: Spacing.lg }}
+      footer={[
+        { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: saving },
+        { label: 'Save quotation', primary: true, onPress: handleSave, loading: saving, disabled: saving },
+      ]}
+    >
           {(showWarehouseDropdown || showCustomerDropdown || activeItemDropdownIdx !== null) && (
             <Pressable
               style={[
@@ -1522,10 +1504,7 @@ function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visib
               <Text style={styles.grandTotalValue}>₹{formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}</Text>
             </View>
           )}
-        </ScrollView>
-      </KeyboardAvoidingView>
-      </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -1787,12 +1766,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusBadge: { paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
   statusText: { ...Typography.eyebrow },
 
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center' },
-  modalBackdropDesktop: { backgroundColor: colors.bg.primary },
-  modalContainer: { flex: 1, backgroundColor: colors.bg.primary, width: '100%', maxWidth: 650, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  modalContainerMobile: { flex: 0, maxHeight: '85%', maxWidth: '100%', alignSelf: 'stretch', marginTop: 'auto', borderTopLeftRadius: Radius.lg, borderTopRightRadius: Radius.lg, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderWidth: 1, borderBottomWidth: 0 },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: 20, marginTop: 10 },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.xl, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },

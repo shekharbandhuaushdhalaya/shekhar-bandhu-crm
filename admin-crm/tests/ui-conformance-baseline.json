@@ -9,8 +9,7 @@
     "app/parties/vendors.tsx": 3,
     "app/payments.tsx": 3,
     "app/products/modals/AddEditProductModal.tsx": 1,
-    "app/profile.tsx": 3,
-    "app/quotations.tsx": 2
+    "app/profile.tsx": 3
   },
   "raw-textinput": {},
   "hand-label": {},
