@@ -61,13 +61,16 @@ Never invent a fifth style, and never show several toasts for one action.
 - Compact type scale only (`Typography.*`); do not set ad-hoc font sizes.
 
 ## Known exceptions (tracked, not hidden)
-- Large full-screen sheets (products, customers, vendors) and the BMR print preview still use a raw `Modal`.
-  30 raw-dialog deviations remain in `tests/ui-conformance-baseline.json` and may only go down; the
-  manufacturing dialogs (BOM, CoA, LaunchBatch, Pharmacopoeia, QC sign-off, Raw material, Stock trace), the
-  orders detail/edit dialogs, the quality-approval dialogs (`grn` four, `incoming-qc` three), the
-  purchase-requisition dialogs, the compliance dialogs (category panel, machine registration, calibration
-  certificate, deviation CAPA) and both invoice screens (sale: detail, challan notice, edit; purchase: detail,
-  edit) are converted.
+- Three files still use a raw `Modal`: the customer and vendor full-screen sheets (three each) and the product
+  editor. These are page-level surfaces with their own breadcrumb header, not dialogs, so `AppModal` would
+  regress them; the seven deviations sit in `tests/ui-conformance-baseline.json` and may only go down.
+- Everything else uses `AppModal`: contacts, campaigns, quotations, payments, medical reps, profile (manufacturing
+  unit, MFA setup and disable), the four inventory stock dialogs plus purchase-cost, the manufacturing stage
+  sheet and the BMR report, the finished-product QC sheet, the manufacturing dialogs (BOM, CoA, LaunchBatch,
+  Pharmacopoeia, QC sign-off, Raw material, Stock trace), the orders detail/edit dialogs, the quality-approval
+  dialogs (`grn` four, `incoming-qc` three), the purchase-requisition dialogs, the compliance dialogs (category
+  panel, machine registration, calibration certificate, deviation CAPA) and both invoice screens (sale: detail,
+  challan notice, edit; purchase: detail, edit).
 - Twelve screens are over 1200 lines; `screen-too-long` records them so the number cannot grow. Split one screen
   per change, starting with the largest (`inventories`, `medicalreps`, `manufacturing`), rather than editing the
   monolith in place.
@@ -77,26 +80,6 @@ the footer buttons to `footer`, and delete the local `modalOverlay`/`modalConten
 together with the now-unused styles. Form dialogs use `keyboardAvoiding` and `size="full"`; page-sheet
 breadcrumbs are dropped because the header's close control is the way back, and the module's list is one screen
 behind it.
-
-## Accessibility
-- Icon-only controls carry `accessibilityLabel` (and `accessibilityRole="button"`). The label names the action,
-  not the glyph: `Close`, `Delete`, `Edit`, `More actions`. Controls with visible text do not need a label.
-- `AppModal` labels its own close control; a converted dialog inherits that for free.
-
-## How it is enforced
-`tests/uiConformance.test.cjs` compares each screen with `tests/ui-conformance-baseline.json`.
-Rules: `raw-modal`, `raw-textinput`, `hand-label`, `bare-alert`, `alert-alert`, `inline-locale-format`,
-`hand-tabs`, `own-status-badge`, `hand-built-add-button`, `hard-coded-colour`, `screen-too-long`,
-`unlabelled-icon-control`, `stray-console-log`.
-
-## Failure reporting
-A failed lookup that the user can work around (PIN to city/state, IFSC to bank branch) still reports through
-`useToast` at `warning`, because a silent `console.log` leaves the user staring at an empty field. Failures the
-user cannot work around use `error`.
-- A **new** deviation fails the test with a message saying which shared component to use.
-- Fixing a deviation lowers the count: run `node scripts/ui-conformance.cjs --update` to shrink the baseline
-  (the test also fails if a fixed item is left in the baseline, so it can only ever go down).
-
 
 ## Modern visual direction
 
