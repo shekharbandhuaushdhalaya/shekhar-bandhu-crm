@@ -339,3 +339,9 @@ CI success verifies code quality and security gates only. It does not waive sour
 
 - [x] Add a real-middleware API regression proving a role without `audit:view` receives 403 from audit search; existing tests continue to prove firm-scoped results.
 - [ ] UI deep-link behavior remains to be verified with frontend integration coverage.
+
+## Finance reconciliation — net invoiced sales (2026-12-10)
+- [x] Added `GET /api/finance/reports/net-sales-reconciliation`: currency-separated gross invoiced less finalized credit notes, with return/credit-note double-count protection, withheld net on incomplete ledgers, over-credit detection, bounded periods and tenant-scoped queries. Covered by `server/__tests__/netSalesReconciliation.test.js`.
+- [ ] Pending business approval (finance owner): confirm Invoice.amount vs CreditNote.totalAmount tax/TCS basis; decide refund-return netting; approve credit-date period attribution. Until then the report is not a governed KPI.
+- [ ] Pending staging/UAT: run against a real firm's ledger and compare to the accounting system.
+- [ ] Not yet done: collections and outstanding receivables, payment allocation and unallocated credits, invoice-to-dispatch and invoice-to-collection reconciliation (the existing sales-fulfillment-reconciliation report is unreviewed in this pass).
