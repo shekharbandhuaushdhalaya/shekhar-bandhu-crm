@@ -56,11 +56,14 @@ router.post('/', authorize('inventory:create'), validate(schemas.warehouseSchema
 router.put('/:id', authorize('inventory:edit'), validate(schemas.warehouseSchema.partial()), idempotency, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid warehouse identifier' });
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsed = schemas.warehouseSchema.partial().safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid warehouse update fields' });
+    const suppliedKeys = new Set(Object.keys(req.body || {}));
+    const updateData = Object.fromEntries(Object.entries(parsed.data).filter(([key]) => suppliedKeys.has(key)));
     const warehouse = await Warehouse.findOne({ _id: { $eq: new mongoose.Types.ObjectId(req.params.id) } });
     if (!warehouse) return res.status(404).json({ error: 'Warehouse not found' });
-    Object.assign(warehouse, parsed.data);
+    Object.assign(warehouse, updateData);
     await warehouse.save();
     if (req.io) {
       req.io.emit('warehouse_updated', { type: 'updated', id: warehouse._id });

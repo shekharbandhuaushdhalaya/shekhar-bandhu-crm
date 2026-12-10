@@ -17,8 +17,9 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - UI conventions (page anatomy, dialogs, toasts, tokens) are in `docs/UI_STANDARDS.md`. Read it before touching a screen's chrome.
 
 ## Known drift (audited 2026-12-10)
-- `Customer.tradeCategory` (read by `routes/sales/customerPricing.js` for the trade discount matrix) is never written by the customer routes; the form writes `partySubType`, so every party prices as `distributor`.
-- Most 4xx bodies carry only `error`, not a stable `code`; `client.ApiError.code` only helps on the minority that set one.
+- `Customer.tradeCategory` is derived from `partySubType` by a `pre('validate')` hook (`utils/partyTaxonomy.js`) and must not be set by callers; `npm run migrate:trade-categories` backfills documents written before that hook existed.
+- `validate()` returns `code: 'VALIDATION_ERROR'`; hand-rolled 400s mostly return only `error`. No screen branches on `code` yet, so add one where a screen needs it rather than backfilling ~180 handlers.
 - Web auth tokens live in an in-memory Map (`utils/storage.ts`), so a browser refresh logs out and the refresh-token rotation never runs on web.
-- Page content width caps differ per screen (1200 / 1240 / 1440 / full-bleed); there is no shared page container.
-- `limit` from the query string is clamped in `customers`/`vendors` but unbounded in `finance/payments.js` and `manufacturing/qualityAudits.js`.
+- Page content uses `Layout.contentMaxWidth` (1440) from `constants/theme`; the dashboard is the only full-bleed screen.
+- Pagination is consistently bounded (`limit` 1..100, or 1..500 for batch productions); `?limit=` is not an unbounded lever anywhere I checked.
+- Zod 4 `.partial()` still materialises `.default()` values, so a `PUT` that re-parses `req.body` with `schema.partial()` overwrites every omitted field with its default. `validate()` already strips unsupplied keys; handlers must then apply only those keys (`Object.fromEntries(Object.entries(parsed.data).filter(([k]) => supplied.has(k)))`, as `routes/inventory/products.js` does). Fixed in customers, vendors, warehouses, complaints and medicalReps; `__tests__/partialUpdateFieldPreservation.test.js` guards it.

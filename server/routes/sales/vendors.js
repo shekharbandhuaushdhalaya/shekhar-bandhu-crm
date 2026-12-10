@@ -107,11 +107,14 @@ router.put('/:id', authorize('vendor:edit'), validate(schemas.vendorSchema.parti
     }
     delete data.cashBalance;
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid vendor identifier' });
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsedUpdate = schemas.vendorSchema.partial().safeParse(data);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid vendor update fields' });
+    const suppliedKeys = new Set(Object.keys(data));
+    const updateData = Object.fromEntries(Object.entries(parsedUpdate.data).filter(([key]) => suppliedKeys.has(key)));
     const vendor = await Vendor.findById(new mongoose.Types.ObjectId(req.params.id));
     if (vendor) {
-      Object.assign(vendor, parsedUpdate.data);
+      Object.assign(vendor, updateData);
       await vendor.save();
     }
     if (!vendor) return res.status(404).json({ error: 'Vendor not found' });

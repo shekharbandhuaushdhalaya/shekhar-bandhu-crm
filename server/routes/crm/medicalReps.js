@@ -189,16 +189,19 @@ router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.parti
     if (!(await verifyMrAccess(req, req.params.id, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied' });
     }
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsedUpdate = schemas.medicalRepSchema.partial().safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid medical representative update' });
+    const suppliedKeys = new Set(Object.keys(req.body || {}));
+    const updateData = Object.fromEntries(Object.entries(parsedUpdate.data).filter(([key]) => suppliedKeys.has(key)));
     const mr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!mr) return res.status(404).json({ error: 'MR not found' });
-    Object.assign(mr, parsedUpdate.data);
+    Object.assign(mr, updateData);
     await mr.save();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
     // Revoke system user access if deactivated
-    if (parsedUpdate.data.isActive === false) {
+    if (updateData.isActive === false) {
       const User = require('../../models/User');
       if (mr.email) {
         await User.updateMany({ email: mr.email.toLowerCase() }, { canAccessCash: false, role: 'disabled' });
@@ -644,24 +647,27 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
 router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), validate(schemas.mrVisitSchema.partial()), idempotency, async (req, res) => {
   try {
     if (typeof req.params.visitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsedUpdate = schemas.mrVisitSchema.partial().safeParse(req.body);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid visit update' });
+    const suppliedKeys = new Set(Object.keys(req.body || {}));
+    const updateData = Object.fromEntries(Object.entries(parsedUpdate.data).filter(([key]) => suppliedKeys.has(key)));
     const visit = await MrVisit.findById(new mongoose.Types.ObjectId(req.params.visitId));
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
-    if (Object.prototype.hasOwnProperty.call(parsedUpdate.data, 'sampleDetails')) {
+    if (Object.prototype.hasOwnProperty.call(updateData, 'sampleDetails')) {
       const normalizeSamples = rows => (rows || []).map(row => ({
         productId: String(row.productId || ''),
         batchNo: String(row.batchNo || ''),
         qty: Number(row.qty || 0)
       })).sort((a, b) => a.productId.localeCompare(b.productId) || a.batchNo.localeCompare(b.batchNo));
-      if (JSON.stringify(normalizeSamples(visit.sampleDetails)) !== JSON.stringify(normalizeSamples(parsedUpdate.data.sampleDetails))) {
+      if (JSON.stringify(normalizeSamples(visit.sampleDetails)) !== JSON.stringify(normalizeSamples(updateData.sampleDetails))) {
         return res.status(409).json({
           error: 'Sample handovers are immutable after visit posting; record a controlled sample return or adjustment instead.',
           code: 'SAMPLE_LEDGER_ADJUSTMENT_REQUIRED'
         });
       }
     }
-    Object.assign(visit, parsedUpdate.data);
+    Object.assign(visit, updateData);
     await visit.save();
     if (!visit) return res.status(404).json({ error: 'Visit not found' });
     if (req.io) {

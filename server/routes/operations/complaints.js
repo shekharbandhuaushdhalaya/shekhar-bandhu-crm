@@ -150,9 +150,11 @@ router.post('/', authorize('quality:create'), validate(schemas.complaintSchema),
 router.patch('/:id', authorize('quality:approve'), validate(schemas.complaintSchema.partial()), idempotency, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid complaint identifier' });
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsed = schemas.complaintSchema.partial().safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid complaint update fields' });
-    const data = { ...parsed.data };
+    const suppliedKeys = new Set(Object.keys(req.body || {}));
+    const data = Object.fromEntries(Object.entries(parsed.data).filter(([key]) => suppliedKeys.has(key)));
     if (data.status === 'resolved' && !data.resolvedAt) data.resolvedAt = new Date();
     const complaint = await Complaint.findOne({ _id: { $eq: new mongoose.Types.ObjectId(req.params.id) } });
     if (!complaint) return res.status(404).json({ error: 'Complaint not found' });

@@ -113,12 +113,15 @@ router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.p
       delete data.cashBalance;
     }
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid customer identifier' });
+    // A partial schema re-materialises defaults, so only keys the caller supplied may be applied.
     const parsedUpdate = schemas.customerSchema.partial().safeParse(data);
     if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid customer update fields' });
+    const suppliedKeys = new Set(Object.keys(data));
+    const updateData = Object.fromEntries(Object.entries(parsedUpdate.data).filter(([key]) => suppliedKeys.has(key)));
     const customer = await Customer.findById(new mongoose.Types.ObjectId(req.params.id));
     if (data.customerSegment === 'doctor' || data.partySubType === 'doctor' || customer?.customerSegment === 'doctor') return res.status(409).json({ error: 'Doctor/HCP profiles are read-only here and must be managed through the MR approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
     if (customer) {
-      Object.assign(customer, parsedUpdate.data);
+      Object.assign(customer, updateData);
       await customer.save();
     }
     if (!customer) return res.status(404).json({ error: 'Customer not found' });
