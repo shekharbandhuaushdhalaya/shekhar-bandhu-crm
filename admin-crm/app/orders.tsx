@@ -1,4 +1,5 @@
 import { formatDate, formatNumber } from '../utils/format';
+import { AppModal } from '../components/AppModal';
 import { ListToolbar } from '../components/ListToolbar';
 import { useListState } from '../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
@@ -417,285 +418,253 @@ export default function OrdersScreen() {
 
       {/* Order Detail Modal Drawer */}
       {selectedOrder && (
-        <Modal
+        <AppModal
           visible={selectedOrder !== null}
-          animationType="slide"
-          transparent={true}
-          onRequestClose={() => setSelectedOrder(null)}
+          onClose={() => setSelectedOrder(null)}
+          title={`Order details #${selectedOrder._id}`}
+          subtitle={`Placed on ${formatDate(selectedOrder.createdAt, 'dateTime')}`}
+          size="md"
         >
-          <View style={[styles.modalOverlay, !isDesktop && styles.modalOverlayMobile]}>
-            <View style={[styles.modalContent, { maxWidth: 650 }, !isDesktop && styles.modalContentMobile]}>
-              <View style={styles.modalHeader}>
+          <View style={{ gap: 12 }}>
+              {/* Status Bar */}
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
                 <View>
-                  <Text style={styles.modalTitle}>Order Details: #{selectedOrder._id}</Text>
-                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                    Placed on {formatDate(selectedOrder.createdAt, 'dateTime')}
-                  </Text>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Order status</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 }}>
+                    <Ionicons name="business-outline" size={13} color={colors.primary} />
+                    <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>
+                      Routed to: {(selectedOrder as any).paymentMethod === 'COD' ? 'Courier COD Clearing' : 'Razorpay Online Clearing'}
+                    </Text>
+                  </View>
                 </View>
-                <TouchableOpacity onPress={() => setSelectedOrder(null)}>
-                  <Ionicons name="close" size={22} color={colors.text.primary} />
-                </TouchableOpacity>
+                <StatusPill  label={<>
+                    {selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1)}
+                  </>} status={selectedOrder.status} />
               </View>
 
-              <ScrollView style={{ padding: Spacing.lg }} contentContainerStyle={{ gap: 12 }}>
-                {/* Status Bar */}
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
-                  <View>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Order status</Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 }}>
-                      <Ionicons name="business-outline" size={13} color={colors.primary} />
-                      <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>
-                        Routed to: {(selectedOrder as any).paymentMethod === 'COD' ? 'Courier COD Clearing' : 'Razorpay Online Clearing'}
-                      </Text>
-                    </View>
-                  </View>
-                  <StatusPill  label={<>
-                      {selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1)}
-                    </>} status={selectedOrder.status} />
+              {/* Customer Details Card */}
+              <View style={styles.customerBox}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <Text style={styles.boxTitle}>Customer Contact Details</Text>
+                  <TouchableOpacity style={styles.editBtn} onPress={() => { handleOpenEdit(selectedOrder); }}>
+                    <Ionicons name="pencil-outline" size={13} color={colors.primary} />
+                    <Text style={styles.editBtnText}>Edit</Text>
+                  </TouchableOpacity>
                 </View>
+                <Text style={styles.customerName}>{selectedOrder.name}</Text>
+                <Text style={styles.customerContact}>Phone: {selectedOrder.phone}  |  Email: {selectedOrder.email}</Text>
+                <Text style={styles.customerAddress}>Address: {selectedOrder.shippingAddress}</Text>
+              </View>
 
-                {/* Customer Details Card */}
-                <View style={styles.customerBox}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <Text style={styles.boxTitle}>Customer Contact Details</Text>
-                    <TouchableOpacity style={styles.editBtn} onPress={() => { handleOpenEdit(selectedOrder); }}>
-                      <Ionicons name="pencil-outline" size={13} color={colors.primary} />
-                      <Text style={styles.editBtnText}>Edit</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <Text style={styles.customerName}>{selectedOrder.name}</Text>
-                  <Text style={styles.customerContact}>Phone: {selectedOrder.phone}  |  Email: {selectedOrder.email}</Text>
-                  <Text style={styles.customerAddress}>Address: {selectedOrder.shippingAddress}</Text>
+              {/* Logistics & Tracking */}
+              {((selectedOrder as any).courierName || (selectedOrder as any).trackingId || (selectedOrder as any).adminNotes) ? (
+                <View style={styles.courierBox}>
+                  <Text style={styles.boxTitle}>Courier &amp; Delivery Tracking Details</Text>
+                  {(selectedOrder as any).courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={{ fontWeight: '600' }}>{(selectedOrder as any).courierName}</Text></Text> : null}
+                  {(selectedOrder as any).trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={{ fontWeight: '600', fontFamily: 'monospace' }}>{(selectedOrder as any).trackingId}</Text></Text> : null}
+                  {(selectedOrder as any).courierLink ? <Text style={[styles.courierInfoText, { color: colors.primary }]} numberOfLines={1}>Link: {(selectedOrder as any).courierLink}</Text> : null}
+                  {(selectedOrder as any).adminNotes ? <Text style={[styles.courierInfoText, { fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs }]}>Notes: {(selectedOrder as any).adminNotes}</Text> : null}
                 </View>
+              ) : null}
 
-                {/* Logistics & Tracking */}
-                {((selectedOrder as any).courierName || (selectedOrder as any).trackingId || (selectedOrder as any).adminNotes) ? (
-                  <View style={styles.courierBox}>
-                    <Text style={styles.boxTitle}>Courier &amp; Delivery Tracking Details</Text>
-                    {(selectedOrder as any).courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={{ fontWeight: '600' }}>{(selectedOrder as any).courierName}</Text></Text> : null}
-                    {(selectedOrder as any).trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={{ fontWeight: '600', fontFamily: 'monospace' }}>{(selectedOrder as any).trackingId}</Text></Text> : null}
-                    {(selectedOrder as any).courierLink ? <Text style={[styles.courierInfoText, { color: colors.primary }]} numberOfLines={1}>Link: {(selectedOrder as any).courierLink}</Text> : null}
-                    {(selectedOrder as any).adminNotes ? <Text style={[styles.courierInfoText, { fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs }]}>Notes: {(selectedOrder as any).adminNotes}</Text> : null}
+              {/* Items Breakdown */}
+              <View style={styles.itemsBox}>
+                <Text style={styles.boxTitle}>Ordered Items Breakdown</Text>
+                {selectedOrder.items.map((item, index) => (
+                  <View key={index} style={styles.itemRow}>
+                    <Text style={styles.itemNameText}>• {item.name} ({item.size})</Text>
+                    <Text style={styles.itemQtyPriceText}>x{item.qty}  @  ₹{item.price}</Text>
                   </View>
-                ) : null}
+                ))}
+                <View style={styles.totalRow}>
+                  <Text style={styles.totalLabel}>Total Payment Amount:</Text>
+                  <Text style={styles.totalValue}>₹{formatNumber((selectedOrder.totalAmount || 0))}</Text>
+                </View>
+              </View>
 
-                {/* Items Breakdown */}
-                <View style={styles.itemsBox}>
-                  <Text style={styles.boxTitle}>Ordered Items Breakdown</Text>
-                  {selectedOrder.items.map((item, index) => (
-                    <View key={index} style={styles.itemRow}>
-                      <Text style={styles.itemNameText}>• {item.name} ({item.size})</Text>
-                      <Text style={styles.itemQtyPriceText}>x{item.qty}  @  ₹{item.price}</Text>
-                    </View>
-                  ))}
-                  <View style={styles.totalRow}>
-                    <Text style={styles.totalLabel}>Total Payment Amount:</Text>
-                    <Text style={styles.totalValue}>₹{formatNumber((selectedOrder.totalAmount || 0))}</Text>
+              {/* Quick Process Actions */}
+              <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: 6 }}>
+                {selectedOrder.hasChallan ? (
+                  <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
+                    <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
+                    <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Challan Created ({selectedOrder.challanNo})</Text>
                   </View>
-                </View>
+                ) : (
+                  <TouchableOpacity
+                    style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
+                    onPress={() => handleCreateChallan(selectedOrder)}
+                  >
+                    <Ionicons name="document-attach-outline" size={14} color={colors.onPrimary} />
+                    <Text style={styles.primaryActionBtnText}>Create Challan</Text>
+                  </TouchableOpacity>
+                )}
 
-                {/* Quick Process Actions */}
-                <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: 6 }}>
-                  {selectedOrder.hasChallan ? (
-                    <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-                      <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
-                      <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Challan Created ({selectedOrder.challanNo})</Text>
-                    </View>
-                  ) : (
-                    <TouchableOpacity
-                      style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
-                      onPress={() => handleCreateChallan(selectedOrder)}
-                    >
-                      <Ionicons name="document-attach-outline" size={14} color={colors.onPrimary} />
-                      <Text style={styles.primaryActionBtnText}>Create Challan</Text>
-                    </TouchableOpacity>
-                  )}
+                {selectedOrder.hasInvoice ? (
+                  <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
+                    <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
+                    <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Invoice Created ({selectedOrder.invoiceNo})</Text>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
+                    onPress={() => { setSelectedOrder(null); router.push('/sales-workspace?tab=challans'); }}
+                  >
+                    <Ionicons name="document-text-outline" size={14} color={colors.onPrimary} />
+                    <Text style={styles.primaryActionBtnText}>{selectedOrder.hasChallan ? 'Create Invoice from Challan' : 'Invoice follows Challan'}</Text>
+                  </TouchableOpacity>
+                )}
 
-                  {selectedOrder.hasInvoice ? (
-                    <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-                      <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
-                      <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Invoice Created ({selectedOrder.invoiceNo})</Text>
-                    </View>
-                  ) : (
-                    <TouchableOpacity
-                      style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
-                      onPress={() => { setSelectedOrder(null); router.push('/sales-workspace?tab=challans'); }}
-                    >
-                      <Ionicons name="document-text-outline" size={14} color={colors.onPrimary} />
-                      <Text style={styles.primaryActionBtnText}>{selectedOrder.hasChallan ? 'Create Invoice from Challan' : 'Invoice follows Challan'}</Text>
-                    </TouchableOpacity>
-                  )}
-
-                  {selectedOrder.status === 'pending' && (
-                    <TouchableOpacity
-                      style={[styles.primaryActionBtn, { backgroundColor: colors.warning, flex: 1 }]}
-                      onPress={() => handleUpdateStatus(selectedOrder._id, 'processing')}
-                    >
-                      <Ionicons name="cog-outline" size={14} color={colors.onPrimary} />
-                      <Text style={styles.primaryActionBtnText}>Start Processing</Text>
-                    </TouchableOpacity>
-                  )}
-                  {selectedOrder.status === 'processing' && (
-                    <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}> 
-                      <Ionicons name="airplane-outline" size={14} color={colors.text.muted} />
-                      <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Shipment status is controlled by Dispatch</Text>
-                    </View>
-                  )}
-                  {selectedOrder.status === 'shipped' && (
-                    <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}> 
-                      <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.text.muted} />
-                      <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Delivery status is controlled by Dispatch</Text>
-                    </View>
-                  )}
-                </View>
-              </ScrollView>
-            </View>
+                {selectedOrder.status === 'pending' && (
+                  <TouchableOpacity
+                    style={[styles.primaryActionBtn, { backgroundColor: colors.warning, flex: 1 }]}
+                    onPress={() => handleUpdateStatus(selectedOrder._id, 'processing')}
+                  >
+                    <Ionicons name="cog-outline" size={14} color={colors.onPrimary} />
+                    <Text style={styles.primaryActionBtnText}>Start Processing</Text>
+                  </TouchableOpacity>
+                )}
+                {selectedOrder.status === 'processing' && (
+                  <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}> 
+                    <Ionicons name="airplane-outline" size={14} color={colors.text.muted} />
+                    <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Shipment status is controlled by Dispatch</Text>
+                  </View>
+                )}
+                {selectedOrder.status === 'shipped' && (
+                  <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}> 
+                    <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.text.muted} />
+                    <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Delivery status is controlled by Dispatch</Text>
+                  </View>
+                )}
+              </View>
           </View>
-        </Modal>
+        </AppModal>
       )}
 
       {/* Edit Details Modal */}
-      <Modal
+      <AppModal
         visible={editingOrder !== null}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setEditingOrder(null)}
+        onClose={() => setEditingOrder(null)}
+        title="Update order details"
+        size="md"
+        footer={<>    <TouchableOpacity
+      style={[styles.modalBtn, styles.cancelBtn]}
+      onPress={() => setEditingOrder(null)}
+    >
+      <Text style={styles.cancelBtnText}>Cancel</Text>
+    </TouchableOpacity>
+    <TouchableOpacity
+      style={[styles.modalBtn, styles.saveBtn]}
+      onPress={handleSaveEdit}
+      disabled={savingEdit}
+    >
+      {savingEdit ? (
+        <ActivityIndicator size="small" color={colors.onPrimary} />
+      ) : (
+        <Text style={styles.saveBtnText}>Save Changes</Text>
+      )}
+    </TouchableOpacity></>}
       >
-        <View style={[styles.modalOverlay, !isDesktop && styles.modalOverlayMobile]}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={[styles.modalContent, !isDesktop && styles.modalContentMobile]}
-          >
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Update Order Details</Text>
-              <TouchableOpacity onPress={() => setEditingOrder(null)}>
-                <Ionicons name="close" size={20} color={colors.text.primary} />
-              </TouchableOpacity>
+        <View>
+            <Text style={styles.sectionHeaderTitle}>Customer Contact Info</Text>
+
+            <View style={styles.formGroup}>
+              <FormField label="Customer Name">
+                <TextInput
+                  value={editName}
+                  onChangeText={setEditName}
+                  placeholder="Customer Name"
+                  placeholderTextColor={colors.text.muted}
+                />
+              </FormField>
             </View>
 
-            <ScrollView contentContainerStyle={styles.modalBody}>
-              <Text style={styles.sectionHeaderTitle}>Customer Contact Info</Text>
-
-              <View style={styles.formGroup}>
-                <FormField label="Customer Name">
-                  <TextInput
-                    value={editName}
-                    onChangeText={setEditName}
-                    placeholder="Customer Name"
-                    placeholderTextColor={colors.text.muted}
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Phone Number">
-                  <TextInput
-                    value={editPhone}
-                    onChangeText={setEditPhone}
-                    placeholder="Phone Number"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="phone-pad"
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Email Address">
-                  <TextInput
-                    value={editEmail}
-                    onChangeText={setEditEmail}
-                    placeholder="Email"
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Shipping Address">
-                  <TextInput
-                    style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAddress}
-                    onChangeText={setEditAddress}
-                    placeholder="Shipping Address"
-                    placeholderTextColor={colors.text.muted}
-                    multiline
-                  />
-                </FormField>
-              </View>
-
-              <Text style={[styles.sectionHeaderTitle, { marginTop: 10 }]}>Courier &amp; Delivery Tracking</Text>
-
-              <View style={styles.formGroup}>
-                <FormField label="Courier Service Name">
-                  <TextInput
-                    value={editCourierName}
-                    onChangeText={setEditCourierName}
-                    placeholder="e.g. BlueDart, Delhivery, DTDC"
-                    placeholderTextColor={colors.text.muted}
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Tracking ID / AWB Number">
-                  <TextInput
-                    value={editTrackingId}
-                    onChangeText={setEditTrackingId}
-                    placeholder="AWB Tracking Number"
-                    placeholderTextColor={colors.text.muted}
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Courier Tracking URL Link">
-                  <TextInput
-                    value={editCourierLink}
-                    onChangeText={setEditCourierLink}
-                    placeholder="e.g. https://track.delhivery.com/..."
-                    placeholderTextColor={colors.text.muted}
-                    keyboardType="url"
-                    autoCapitalize="none"
-                  />
-                </FormField>
-              </View>
-
-              <View style={styles.formGroup}>
-                <FormField label="Internal Admin Notes">
-                  <TextInput
-                    style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAdminNotes}
-                    onChangeText={setEditAdminNotes}
-                    placeholder="Admin comments/delivery details..."
-                    placeholderTextColor={colors.text.muted}
-                    multiline
-                  />
-                </FormField>
-              </View>
-            </ScrollView>
-
-            <View style={styles.modalFooter}>
-              <TouchableOpacity
-                style={[styles.modalBtn, styles.cancelBtn]}
-                onPress={() => setEditingOrder(null)}
-              >
-                <Text style={styles.cancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalBtn, styles.saveBtn]}
-                onPress={handleSaveEdit}
-                disabled={savingEdit}
-              >
-                {savingEdit ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
-                ) : (
-                  <Text style={styles.saveBtnText}>Save Changes</Text>
-                )}
-              </TouchableOpacity>
+            <View style={styles.formGroup}>
+              <FormField label="Phone Number">
+                <TextInput
+                  value={editPhone}
+                  onChangeText={setEditPhone}
+                  placeholder="Phone Number"
+                  placeholderTextColor={colors.text.muted}
+                  keyboardType="phone-pad"
+                />
+              </FormField>
             </View>
-          </KeyboardAvoidingView>
+
+            <View style={styles.formGroup}>
+              <FormField label="Email Address">
+                <TextInput
+                  value={editEmail}
+                  onChangeText={setEditEmail}
+                  placeholder="Email"
+                  placeholderTextColor={colors.text.muted}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </FormField>
+            </View>
+
+            <View style={styles.formGroup}>
+              <FormField label="Shipping Address">
+                <TextInput
+                  style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAddress}
+                  onChangeText={setEditAddress}
+                  placeholder="Shipping Address"
+                  placeholderTextColor={colors.text.muted}
+                  multiline
+                />
+              </FormField>
+            </View>
+
+            <Text style={[styles.sectionHeaderTitle, { marginTop: 10 }]}>Courier &amp; Delivery Tracking</Text>
+
+            <View style={styles.formGroup}>
+              <FormField label="Courier Service Name">
+                <TextInput
+                  value={editCourierName}
+                  onChangeText={setEditCourierName}
+                  placeholder="e.g. BlueDart, Delhivery, DTDC"
+                  placeholderTextColor={colors.text.muted}
+                />
+              </FormField>
+            </View>
+
+            <View style={styles.formGroup}>
+              <FormField label="Tracking ID / AWB Number">
+                <TextInput
+                  value={editTrackingId}
+                  onChangeText={setEditTrackingId}
+                  placeholder="AWB Tracking Number"
+                  placeholderTextColor={colors.text.muted}
+                />
+              </FormField>
+            </View>
+
+            <View style={styles.formGroup}>
+              <FormField label="Courier Tracking URL Link">
+                <TextInput
+                  value={editCourierLink}
+                  onChangeText={setEditCourierLink}
+                  placeholder="e.g. https://track.delhivery.com/..."
+                  placeholderTextColor={colors.text.muted}
+                  keyboardType="url"
+                  autoCapitalize="none"
+                />
+              </FormField>
+            </View>
+
+            <View style={styles.formGroup}>
+              <FormField label="Internal Admin Notes">
+                <TextInput
+                  style={{ height: 60, textAlignVertical: 'top', paddingTop: 10 }}                  value={editAdminNotes}
+                  onChangeText={setEditAdminNotes}
+                  placeholder="Admin comments/delivery details..."
+                  placeholderTextColor={colors.text.muted}
+                  multiline
+                />
+              </FormField>
+            </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

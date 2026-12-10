@@ -27,7 +27,16 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 | Field label | above the control; red asterisk when required; error text below | `FormField` |
 | Status | inline in the row or header | `StatusPill` (never a hand-built badge) |
 | Confirm a destructive action | centred confirmation | `useConfirm` / `ConfirmDialog` |
-| Success / error message | toast | `useToast` (not `Alert.alert`) |
+| Success / error message | toast | `useToast` (never `alert()`) |
+| Money, counts, dates | `utils/format` | `formatMoney`, `formatNumber`, `formatDate` |
+
+### Message severity
+`window.alert` is gone from the app; every message is a toast with a severity.
+- `error`: the action failed (network, validation server-side, permission).
+- `warning`: the action was blocked by a prerequisite the user can fix ("Invoice number is mandatory for GST purchases").
+- `success`: the action completed ("Dispatch deleted successfully").
+- `info`: guidance with no failure ("Print is available on web only").
+Never invent a fifth style, and never show several toasts for one action.
 
 ## Components to use
 - Dialogs: `AppModal`. It owns the overlay, backdrop dismissal, Escape handling, header, the labelled close
@@ -35,6 +44,11 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
   Use `bodyStyle` when the body needs its own padding, `toolbar` for a tab strip that must stay pinned above the
   scrolling body, and `scrollable={false}` for bodies that manage their own scrolling.
   Full-screen sheets, print previews and forms whose buttons depend on approval rules may still use a raw `Modal`.
+- Formatting: `utils/format` is the only place that formats money, quantities, percentages and dates.
+  `formatMoney` prints `-₹250.00` (sign before the symbol) with Indian digit grouping and two decimals;
+  `formatDate` takes a named style (`numeric`, `day`, `long`, `dateTime`, `time`, ...). Blanks render an em dash,
+  never `NaN` or `undefined`. Do not call `toLocaleString`/`toLocaleDateString` in a screen; the conformance
+  check fails on it.
 - Inputs: `AppTextInput` inside `FormField`. Do not import `TextInput` from `react-native` in screens.
 - Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). Never hand-build a button from `TouchableOpacity` + icon + text;
   toggle/segmented controls that show a selected state are the only exception. A danger style exists only for `AppModal` footer actions.
@@ -50,8 +64,11 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 - Quality-approval forms (`grn`, `incoming-qc`, finished-product QC) are intentionally not yet migrated; their
   footer buttons depend on approval rules and need a reviewed, hand-made conversion.
 - Large full-screen sheets (invoices, products, customers, vendors) and the BMR print preview still use a raw
-  `Modal`. 52 raw-dialog deviations remain in `tests/ui-conformance-baseline.json` and may only go down; the
-  manufacturing dialogs (BOM, CoA, LaunchBatch, Pharmacopoeia, QC sign-off, Raw material, Stock trace) are done.
+  `Modal`. 50 raw-dialog deviations remain in `tests/ui-conformance-baseline.json` and may only go down; the
+  manufacturing dialogs (BOM, CoA, LaunchBatch, Pharmacopoeia, QC sign-off, Raw material, Stock trace) and the
+  orders detail/edit dialogs are converted. Converting one is mechanical: keep the body, move the title to
+  `title`, the header subtitle to `subtitle`, the footer buttons to `footer`, and delete the local
+  `modalOverlay`/`modalContent`/`modalHeader` markup.
 
 ## How it is enforced
 `tests/uiConformance.test.cjs` compares each screen with `tests/ui-conformance-baseline.json`.

@@ -13,7 +13,6 @@
     "app/manufacturing/modals/FinishedProductQcModal.tsx": 1,
     "app/manufacturing.tsx": 1,
     "app/medicalreps.tsx": 3,
-    "app/orders.tsx": 2,
     "app/parties/customers.tsx": 3,
     "app/parties/vendors.tsx": 3,
     "app/payments.tsx": 3,
