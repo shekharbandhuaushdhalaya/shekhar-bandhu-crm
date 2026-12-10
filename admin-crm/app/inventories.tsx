@@ -448,293 +448,275 @@ function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses
   const selectedWarehouseObj = warehouses.find(w => w._id === warehouseId);
 
   return (
-    <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.modalOverlay} onPress={() => {
-        setShowWarehouseDropdown(false);
-        setShowProductDropdown(false);
-        setShowVendorDropdown(false);
-        onClose();
-      }}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.dialogSheet}>
-          <Pressable style={styles.dialogContainer}>
-            <View style={styles.dialogHeader}>
-              <Text style={styles.dialogTitle}>Add Stock (IN)</Text>
-              <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
-                <Ionicons name="close" size={24} color={colors.text.muted} />
-              </TouchableOpacity>
+      <AppModal
+        visible={visible}
+        onClose={onClose}
+        title="Add Stock (IN)"
+        size="lg"
+        keyboardAvoiding
+          bodyStyle={{ padding: Spacing.lg }}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
+          { label: 'Add stock', primary: true, onPress: handleSave, loading, disabled: loading },
+        ]}
+      >
+        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+        {/* Warehouse Dropdown */}
+        <View style={[styles.formGroup, { zIndex: 1010 }]}>
+          <Text style={styles.formLabel}>Destination Warehouse *</Text>
+          <TouchableOpacity style={styles.customSelectTrigger} onPress={() => { setShowWarehouseDropdown(!showWarehouseDropdown); setShowProductDropdown(false); setShowVendorDropdown(false); }}>
+            <Text style={{ color: selectedWarehouseObj ? colors.text.primary : colors.text.muted }}>
+              {selectedWarehouseObj ? selectedWarehouseObj.name : 'Select Warehouse'}
+            </Text>
+            <Ionicons name={showWarehouseDropdown ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />
+          </TouchableOpacity>
+
+          {showWarehouseDropdown && (
+            <View style={styles.customSelectPanel}>
+              <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }}>
+                {warehouses.map(w => (
+                  <TouchableOpacity
+                    key={w._id}
+                    style={styles.customSelectItem}
+                    onPress={() => {
+                      setWarehouseId(w._id);
+                      setShowWarehouseDropdown(false);
+                    }}
+                  >
+                    <Text style={styles.customSelectItemText}>{w.name}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
             </View>
+          )}
+        </View>
 
-            <ScrollView style={{ flex: 1, marginVertical: Spacing.sm }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
-              {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-              {/* Warehouse Dropdown */}
-              <View style={[styles.formGroup, { zIndex: 1010 }]}>
-                <Text style={styles.formLabel}>Destination Warehouse *</Text>
-                <TouchableOpacity style={styles.customSelectTrigger} onPress={() => { setShowWarehouseDropdown(!showWarehouseDropdown); setShowProductDropdown(false); setShowVendorDropdown(false); }}>
-                  <Text style={{ color: selectedWarehouseObj ? colors.text.primary : colors.text.muted }}>
-                    {selectedWarehouseObj ? selectedWarehouseObj.name : 'Select Warehouse'}
-                  </Text>
-                  <Ionicons name={showWarehouseDropdown ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />
-                </TouchableOpacity>
-
-                {showWarehouseDropdown && (
-                  <View style={styles.customSelectPanel}>
-                    <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }}>
-                      {warehouses.map(w => (
-                        <TouchableOpacity
-                          key={w._id}
-                          style={styles.customSelectItem}
-                          onPress={() => {
-                            setWarehouseId(w._id);
-                            setShowWarehouseDropdown(false);
-                          }}
-                        >
-                          <Text style={styles.customSelectItemText}>{w.name}</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
-
-              {/* Product Selection with Instant Search */}
-              <View style={[styles.formGroup, { zIndex: 1000 }]}>
-                <Text style={styles.formLabel}>Select Product *</Text>
-                <View style={styles.customSearchSelectContainer}>
-                  <TextInput
-                    style={styles.formInput}
-                    placeholder="Search by name, type, SKU..."
-                    placeholderTextColor={colors.text.muted}
-                    value={productSearch || (selectedProductObj ? getProductSelectorDisplayName(selectedProductObj) : '')}
-                    onChangeText={(val) => {
-                      setProductSearch(val);
-                      setShowProductDropdown(true);
-                      setShowWarehouseDropdown(false);
-                      setShowVendorDropdown(false);
-                      if (productId) setProductId('');
-                    }}
-                    onFocus={() => {
-                      setShowProductDropdown(true);
-                      setShowWarehouseDropdown(false);
-                      setShowVendorDropdown(false);
-                    }}
-                  />
-                  {productId ? (
-                    <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setProductId(''); setProductSearch(''); setVendorId(''); setVendorName(''); }}>
-                      <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
-
-                {showProductDropdown && (
-                  <View style={styles.customSelectPanel}>
-                    <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }}>
-                      {filteredProducts.map(p => (
-                        <TouchableOpacity
-                          key={p._id}
-                          style={styles.customSelectItem}
-                          onPress={() => {
-                            setProductId(p._id);
-                            setProductSearch(getProductSelectorDisplayName(p));
-                            if (p.vendorId) setVendorId(p.vendorId);
-                            if (p.vendorName) setVendorName(p.vendorName);
-                            setVendorSearch('');
-                            setShowProductDropdown(false);
-                          }}
-                        >
-                          <Text style={styles.customSelectItemText}>{getProductSelectorDisplayName(p)}</Text>
-                          <Text style={styles.customSelectItemSubtext}>SKU: {p.sku} | Default Vendor: {toTitleCase(p.vendorName) || 'None'}</Text>
-                        </TouchableOpacity>
-                      ))}
-                      {filteredProducts.length === 0 && (
-                        <View style={{ padding: 12 }}>
-                          <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>No products found</Text>
-                        </View>
-                      )}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
-
-              {/* Vendor Selection with Instant Search */}
-              <View style={[styles.formGroup, { zIndex: 990 }]}>
-                <Text style={styles.formLabel}>Select Vendor</Text>
-                <View style={styles.customSearchSelectContainer}>
-                  <TextInput
-                    style={styles.formInput}
-                    placeholder="Search vendor or type custom..."
-                    placeholderTextColor={colors.text.muted}
-                    value={vendorSearch || toTitleCase(vendorName)}
-                    onChangeText={(val) => {
-                      setVendorSearch(val);
-                      setVendorName(val);
-                      setShowVendorDropdown(true);
-                      setShowProductDropdown(false);
-                      setShowWarehouseDropdown(false);
-                      if (vendorId) setVendorId('');
-                    }}
-                    onFocus={() => {
-                      setShowVendorDropdown(true);
-                      setShowProductDropdown(false);
-                      setShowWarehouseDropdown(false);
-                    }}
-                  />
-                  {vendorId || vendorName ? (
-                    <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setVendorId(''); setVendorName(''); setVendorSearch(''); }}>
-                      <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
-
-                {showVendorDropdown && (
-                  <View style={styles.customSelectPanel}>
-                    <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }}>
-                      {filteredVendors.map(v => (
-                        <TouchableOpacity
-                          key={v._id}
-                          style={styles.customSelectItem}
-                          onPress={() => {
-                            setVendorId(v._id);
-                            setVendorName(v.displayName || v.name || '');
-                            setVendorSearch('');
-                            setShowVendorDropdown(false);
-                          }}
-                        >
-                          <Text style={styles.customSelectItemText}>{v.displayName || v.name}</Text>
-                          {v.company ? <Text style={styles.customSelectItemSubtext}>{v.company}</Text> : null}
-                        </TouchableOpacity>
-                      ))}
-                      {filteredVendors.length === 0 && (
-                        <View style={{ padding: 12 }}>
-                          <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>No vendors found</Text>
-                        </View>
-                      )}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Quantity (Pcs) *</Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder="e.g. 500"
-                  placeholderTextColor={colors.text.muted}
-                  keyboardType="numeric"
-                  value={qtyBoxes}
-                  onChangeText={setQtyBoxes}
-                />
-              </View>
-
-              {/* Manufacturing Batch Details */}
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Batch Number (e.g. B-MUST-09)</Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder="e.g. B-MUST-09"
-                  placeholderTextColor={colors.text.muted}
-                  value={batchNo}
-                  onChangeText={setBatchNo}
-                />
-              </View>
-
-              <View style={{ flexDirection: 'row', gap: 12 }}>
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>Mfg Date (Optional)</Text>
-                  {Platform.OS === 'web' ? (
-                    React.createElement('input', {
-                      type: 'date',
-                      value: mfgDate,
-                      onChange: (e: any) => setMfgDate(e.target.value),
-                      style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
-                    })
-                  ) : (
-                    <TextInput
-                      style={styles.formInput}
-                      placeholder="YYYY-MM-DD"
-                      placeholderTextColor={colors.text.muted}
-                      value={mfgDate}
-                      onChangeText={setMfgDate}
-                    />
-                  )}
-                </View>
-
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>Expiry Date (Optional)</Text>
-                  {Platform.OS === 'web' ? (
-                    React.createElement('input', {
-                      type: 'date',
-                      value: expiryDate,
-                      onChange: (e: any) => setExpiryDate(e.target.value),
-                      style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
-                    })
-                  ) : (
-                    <TextInput
-                      style={styles.formInput}
-                      placeholder="YYYY-MM-DD"
-                      placeholderTextColor={colors.text.muted}
-                      value={expiryDate}
-                      onChangeText={setExpiryDate}
-                    />
-                  )}
-                </View>
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Date (Optional backdating)</Text>
-                {Platform.OS === 'web' ? (
-                  React.createElement('input', {
-                    type: 'date',
-                    value: date,
-                    onChange: (e: any) => setDate(e.target.value),
-                    style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
-                  })
-                ) : (
-                  <TextInput
-                    style={styles.formInput}
-                    placeholder="YYYY-MM-DD"
-                    placeholderTextColor={colors.text.muted}
-                    value={date}
-                    onChangeText={setDate}
-                  />
-                )}
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Reference (Challan # / Invoice #)</Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder="e.g. DC-2026-88"
-                  placeholderTextColor={colors.text.muted}
-                  value={reference}
-                  onChangeText={setReference}
-                />
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Note</Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder="Additional transaction info"
-                  placeholderTextColor={colors.text.muted}
-                  value={note}
-                  onChangeText={setNote}
-                />
-              </View>
-            </ScrollView>
-
-            <View style={[styles.dialogActions, { marginTop: Spacing.md }]}>
-              <TouchableOpacity style={styles.dialogCancel} onPress={onClose} disabled={loading}>
-                <Text style={{ color: colors.text.secondary }}>Cancel</Text>
+        {/* Product Selection with Instant Search */}
+        <View style={[styles.formGroup, { zIndex: 1000 }]}>
+          <Text style={styles.formLabel}>Select Product *</Text>
+          <View style={styles.customSearchSelectContainer}>
+            <TextInput
+              style={styles.formInput}
+              placeholder="Search by name, type, SKU..."
+              placeholderTextColor={colors.text.muted}
+              value={productSearch || (selectedProductObj ? getProductSelectorDisplayName(selectedProductObj) : '')}
+              onChangeText={(val) => {
+                setProductSearch(val);
+                setShowProductDropdown(true);
+                setShowWarehouseDropdown(false);
+                setShowVendorDropdown(false);
+                if (productId) setProductId('');
+              }}
+              onFocus={() => {
+                setShowProductDropdown(true);
+                setShowWarehouseDropdown(false);
+                setShowVendorDropdown(false);
+              }}
+            />
+            {productId ? (
+              <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setProductId(''); setProductSearch(''); setVendorId(''); setVendorName(''); }}>
+                <Ionicons name="close-circle" size={18} color={colors.text.muted} />
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{loading ? 'Adding...' : 'Add Stock'}</Text>
-              </TouchableOpacity>
+            ) : null}
+          </View>
+
+          {showProductDropdown && (
+            <View style={styles.customSelectPanel}>
+              <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }}>
+                {filteredProducts.map(p => (
+                  <TouchableOpacity
+                    key={p._id}
+                    style={styles.customSelectItem}
+                    onPress={() => {
+                      setProductId(p._id);
+                      setProductSearch(getProductSelectorDisplayName(p));
+                      if (p.vendorId) setVendorId(p.vendorId);
+                      if (p.vendorName) setVendorName(p.vendorName);
+                      setVendorSearch('');
+                      setShowProductDropdown(false);
+                    }}
+                  >
+                    <Text style={styles.customSelectItemText}>{getProductSelectorDisplayName(p)}</Text>
+                    <Text style={styles.customSelectItemSubtext}>SKU: {p.sku} | Default Vendor: {toTitleCase(p.vendorName) || 'None'}</Text>
+                  </TouchableOpacity>
+                ))}
+                {filteredProducts.length === 0 && (
+                  <View style={{ padding: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>No products found</Text>
+                  </View>
+                )}
+              </ScrollView>
             </View>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </Pressable>
-    </Modal>
+          )}
+        </View>
+
+        {/* Vendor Selection with Instant Search */}
+        <View style={[styles.formGroup, { zIndex: 990 }]}>
+          <Text style={styles.formLabel}>Select Vendor</Text>
+          <View style={styles.customSearchSelectContainer}>
+            <TextInput
+              style={styles.formInput}
+              placeholder="Search vendor or type custom..."
+              placeholderTextColor={colors.text.muted}
+              value={vendorSearch || toTitleCase(vendorName)}
+              onChangeText={(val) => {
+                setVendorSearch(val);
+                setVendorName(val);
+                setShowVendorDropdown(true);
+                setShowProductDropdown(false);
+                setShowWarehouseDropdown(false);
+                if (vendorId) setVendorId('');
+              }}
+              onFocus={() => {
+                setShowVendorDropdown(true);
+                setShowProductDropdown(false);
+                setShowWarehouseDropdown(false);
+              }}
+            />
+            {vendorId || vendorName ? (
+              <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setVendorId(''); setVendorName(''); setVendorSearch(''); }}>
+                <Ionicons name="close-circle" size={18} color={colors.text.muted} />
+              </TouchableOpacity>
+            ) : null}
+          </View>
+
+          {showVendorDropdown && (
+            <View style={styles.customSelectPanel}>
+              <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }}>
+                {filteredVendors.map(v => (
+                  <TouchableOpacity
+                    key={v._id}
+                    style={styles.customSelectItem}
+                    onPress={() => {
+                      setVendorId(v._id);
+                      setVendorName(v.displayName || v.name || '');
+                      setVendorSearch('');
+                      setShowVendorDropdown(false);
+                    }}
+                  >
+                    <Text style={styles.customSelectItemText}>{v.displayName || v.name}</Text>
+                    {v.company ? <Text style={styles.customSelectItemSubtext}>{v.company}</Text> : null}
+                  </TouchableOpacity>
+                ))}
+                {filteredVendors.length === 0 && (
+                  <View style={{ padding: 12 }}>
+                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>No vendors found</Text>
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.formLabel}>Quantity (Pcs) *</Text>
+          <TextInput
+            style={styles.formInput}
+            placeholder="e.g. 500"
+            placeholderTextColor={colors.text.muted}
+            keyboardType="numeric"
+            value={qtyBoxes}
+            onChangeText={setQtyBoxes}
+          />
+        </View>
+
+        {/* Manufacturing Batch Details */}
+        <View style={styles.formGroup}>
+          <Text style={styles.formLabel}>Batch Number (e.g. B-MUST-09)</Text>
+          <TextInput
+            style={styles.formInput}
+            placeholder="e.g. B-MUST-09"
+            placeholderTextColor={colors.text.muted}
+            value={batchNo}
+            onChangeText={setBatchNo}
+          />
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={[styles.formGroup, { flex: 1 }]}>
+            <Text style={styles.formLabel}>Mfg Date (Optional)</Text>
+            {Platform.OS === 'web' ? (
+              React.createElement('input', {
+                type: 'date',
+                value: mfgDate,
+                onChange: (e: any) => setMfgDate(e.target.value),
+                style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
+              })
+            ) : (
+              <TextInput
+                style={styles.formInput}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={colors.text.muted}
+                value={mfgDate}
+                onChangeText={setMfgDate}
+              />
+            )}
+          </View>
+
+          <View style={[styles.formGroup, { flex: 1 }]}>
+            <Text style={styles.formLabel}>Expiry Date (Optional)</Text>
+            {Platform.OS === 'web' ? (
+              React.createElement('input', {
+                type: 'date',
+                value: expiryDate,
+                onChange: (e: any) => setExpiryDate(e.target.value),
+                style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
+              })
+            ) : (
+              <TextInput
+                style={styles.formInput}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={colors.text.muted}
+                value={expiryDate}
+                onChangeText={setExpiryDate}
+              />
+            )}
+          </View>
+        </View>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.formLabel}>Date (Optional backdating)</Text>
+          {Platform.OS === 'web' ? (
+            React.createElement('input', {
+              type: 'date',
+              value: date,
+              onChange: (e: any) => setDate(e.target.value),
+              style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
+            })
+          ) : (
+            <TextInput
+              style={styles.formInput}
+              placeholder="YYYY-MM-DD"
+              placeholderTextColor={colors.text.muted}
+              value={date}
+              onChangeText={setDate}
+            />
+          )}
+        </View>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.formLabel}>Reference (Challan # / Invoice #)</Text>
+          <TextInput
+            style={styles.formInput}
+            placeholder="e.g. DC-2026-88"
+            placeholderTextColor={colors.text.muted}
+            value={reference}
+            onChangeText={setReference}
+          />
+        </View>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.formLabel}>Note</Text>
+          <TextInput
+            style={styles.formInput}
+            placeholder="Additional transaction info"
+            placeholderTextColor={colors.text.muted}
+            value={note}
+            onChangeText={setNote}
+          />
+        </View>
+      </AppModal>
   );
 }
 
@@ -823,127 +805,113 @@ function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visi
   };
 
   return (
-    <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.dialogSheet}>
-          <Pressable style={styles.dialogContainer}>
-            <View style={styles.dialogHeader}>
-              <View>
-                <Text style={styles.dialogTitle}>Adjust Stock Level</Text>
-                <Text style={{ ...Typography.caption, color: colors.text.muted }}>{entry.warehouseName} | {getDisplayName(entry, products)} (Current: {formatStock(entry.qtyBoxes, entry.packing)})</Text>
-              </View>
-              <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
-                <Ionicons name="close" size={24} color={colors.text.muted} />
+      <AppModal
+        visible={visible}
+        onClose={onClose}
+        title="Adjust Stock Level"
+        size="md"
+        keyboardAvoiding
+          bodyStyle={{ padding: Spacing.lg }}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
+          { label: 'Apply adjustment', primary: true, onPress: handleSave, loading, disabled: loading },
+        ]}
+      >
+        <View style={{ marginVertical: Spacing.sm }}>
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+          {/* Adjustment Type Selector */}
+          <View style={styles.formGroup}>
+            <Text style={styles.formLabel}>Adjustment Type</Text>
+            <View style={styles.adjustmentTypeContainer}>
+              <TouchableOpacity
+                style={[styles.adjustmentTypeBtn, type === 'IN' && { backgroundColor: colors.success + '20', borderColor: colors.success }]}
+                onPress={() => { setType('IN'); setQtyBoxes(''); setQtyPieces(''); }}
+              >
+                <Ionicons name="add-circle" size={16} color={type === 'IN' ? colors.success : colors.text.muted} />
+                <Text style={[styles.adjustmentTypeBtnText, type === 'IN' && { color: colors.success }]}>Add (IN)</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.adjustmentTypeBtn, type === 'OUT' && { backgroundColor: colors.danger + '20', borderColor: colors.danger }]}
+                onPress={() => { setType('OUT'); setQtyBoxes(''); setQtyPieces(''); }}
+              >
+                <Ionicons name="remove-circle" size={16} color={type === 'OUT' ? colors.danger : colors.text.muted} />
+                <Text style={[styles.adjustmentTypeBtnText, type === 'OUT' && { color: colors.danger }]}>Deduct (OUT)</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.adjustmentTypeBtn, type === 'ADJUSTMENT' && { backgroundColor: colors.primary + '20', borderColor: colors.primary }]}
+                onPress={() => {
+                  setType('ADJUSTMENT');
+                  setQtyBoxes(entry.qtyBoxes.toString());
+                  setQtyPieces((entry.qtyBoxes * packSize).toString());
+                }}
+              >
+                <Ionicons name="options" size={16} color={type === 'ADJUSTMENT' ? colors.primary : colors.text.muted} />
+                <Text style={[styles.adjustmentTypeBtnText, type === 'ADJUSTMENT' && { color: colors.primary }]}>Set Total</Text>
               </TouchableOpacity>
             </View>
+          </View>
 
-            <View style={{ marginVertical: Spacing.sm }}>
-              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+          {/* Single Pcs input */}
+          <View style={styles.formGroup}>
+            <Text style={styles.formLabel}>
+              {type === 'IN' && 'Pcs to Add'}
+              {type === 'OUT' && 'Pcs to Deduct'}
+              {type === 'ADJUSTMENT' && 'New Total (Pcs)'} *
+            </Text>
+            <TextInput
+              style={styles.formInput}
+              placeholder={type === 'ADJUSTMENT' ? Math.round(entry.qtyBoxes * packSize).toString() : '0'}
+              placeholderTextColor={colors.text.muted}
+              keyboardType="numeric"
+              value={qtyPieces}
+              onChangeText={handlePiecesChange}
+            />
+          </View>
 
-              {/* Adjustment Type Selector */}
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Adjustment Type</Text>
-                <View style={styles.adjustmentTypeContainer}>
-                  <TouchableOpacity
-                    style={[styles.adjustmentTypeBtn, type === 'IN' && { backgroundColor: colors.success + '20', borderColor: colors.success }]}
-                    onPress={() => { setType('IN'); setQtyBoxes(''); setQtyPieces(''); }}
-                  >
-                    <Ionicons name="add-circle" size={16} color={type === 'IN' ? colors.success : colors.text.muted} />
-                    <Text style={[styles.adjustmentTypeBtnText, type === 'IN' && { color: colors.success }]}>Add (IN)</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.adjustmentTypeBtn, type === 'OUT' && { backgroundColor: colors.danger + '20', borderColor: colors.danger }]}
-                    onPress={() => { setType('OUT'); setQtyBoxes(''); setQtyPieces(''); }}
-                  >
-                    <Ionicons name="remove-circle" size={16} color={type === 'OUT' ? colors.danger : colors.text.muted} />
-                    <Text style={[styles.adjustmentTypeBtnText, type === 'OUT' && { color: colors.danger }]}>Deduct (OUT)</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.adjustmentTypeBtn, type === 'ADJUSTMENT' && { backgroundColor: colors.primary + '20', borderColor: colors.primary }]}
-                    onPress={() => {
-                      setType('ADJUSTMENT');
-                      setQtyBoxes(entry.qtyBoxes.toString());
-                      setQtyPieces((entry.qtyBoxes * packSize).toString());
-                    }}
-                  >
-                    <Ionicons name="options" size={16} color={type === 'ADJUSTMENT' ? colors.primary : colors.text.muted} />
-                    <Text style={[styles.adjustmentTypeBtnText, type === 'ADJUSTMENT' && { color: colors.primary }]}>Set Total</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
+          <View style={styles.formGroup}>
+            <Text style={styles.formLabel}>Date (Optional backdating)</Text>
+            {Platform.OS === 'web' ? (
+              React.createElement('input', {
+                type: 'date',
+                value: date,
+                onChange: (e: any) => setDate(e.target.value),
+                style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
+              })
+            ) : (
+              <TextInput
+                style={styles.formInput}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={colors.text.muted}
+                value={date}
+                onChangeText={setDate}
+              />
+            )}
+          </View>
 
-              {/* Single Pcs input */}
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>
-                  {type === 'IN' && 'Pcs to Add'}
-                  {type === 'OUT' && 'Pcs to Deduct'}
-                  {type === 'ADJUSTMENT' && 'New Total (Pcs)'} *
-                </Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder={type === 'ADJUSTMENT' ? Math.round(entry.qtyBoxes * packSize).toString() : '0'}
-                  placeholderTextColor={colors.text.muted}
-                  keyboardType="numeric"
-                  value={qtyPieces}
-                  onChangeText={handlePiecesChange}
-                />
-              </View>
+          <View style={styles.formGroup}>
+            <Text style={styles.formLabel}>Reference</Text>
+            <TextInput
+              style={styles.formInput}
+              placeholder="e.g. Audit, Damage, Correction"
+              placeholderTextColor={colors.text.muted}
+              value={reference}
+              onChangeText={setReference}
+            />
+          </View>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Date (Optional backdating)</Text>
-                {Platform.OS === 'web' ? (
-                  React.createElement('input', {
-                    type: 'date',
-                    value: date,
-                    onChange: (e: any) => setDate(e.target.value),
-                    style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
-                  })
-                ) : (
-                  <TextInput
-                    style={styles.formInput}
-                    placeholder="YYYY-MM-DD"
-                    placeholderTextColor={colors.text.muted}
-                    value={date}
-                    onChangeText={setDate}
-                  />
-                )}
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Reference</Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder="e.g. Audit, Damage, Correction"
-                  placeholderTextColor={colors.text.muted}
-                  value={reference}
-                  onChangeText={setReference}
-                />
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Reason / Note</Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder="Explanation for stock level change"
-                  placeholderTextColor={colors.text.muted}
-                  value={note}
-                  onChangeText={setNote}
-                />
-              </View>
-            </View>
-
-            <View style={styles.dialogActions}>
-              <TouchableOpacity style={styles.dialogCancel} onPress={onClose} disabled={loading}>
-                <Text style={{ color: colors.text.secondary }}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{loading ? 'Updating...' : 'Apply'}</Text>
-              </TouchableOpacity>
-            </View>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </Pressable>
-    </Modal>
+          <View style={styles.formGroup}>
+            <Text style={styles.formLabel}>Reason / Note</Text>
+            <TextInput
+              style={styles.formInput}
+              placeholder="Explanation for stock level change"
+              placeholderTextColor={colors.text.muted}
+              value={note}
+              onChangeText={setNote}
+            />
+          </View>
+        </View>
+      </AppModal>
   );
 }
 
@@ -1004,16 +972,10 @@ function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible:
       subtitle={`${entry.warehouseName} · ${entry.batchNo || 'Batch not recorded'} · Packing ${entry.packing || 1} pcs/box`}
       size="md"
       loading={saving}
-      footer={
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm }}>
-          <TouchableOpacity style={styles.actionBtnSecondary} onPress={onClose} disabled={saving}>
-            <Text style={styles.actionBtnSecondaryText}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.dialogSave, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
-            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>{saving ? 'Saving…' : 'Save Cost Basis'}</Text>
-          </TouchableOpacity>
-        </View>
-      }
+      footer={[
+        { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: saving },
+        { label: 'Save cost basis', primary: true, onPress: handleSave, loading: saving, disabled: saving },
+      ]}
     >
       <View style={{ padding: Spacing.lg, gap: Spacing.sm }}>
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
@@ -1091,155 +1053,142 @@ function StockLedgerModal({ visible, productInfo, warehouseId, onClose }: { visi
   if (!productInfo) return null;
 
   return (
-    <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <Pressable style={styles.ledgerSheet}>
-          <View style={styles.dialogHeader}>
-            <View>
-              <Text style={styles.dialogTitle}>Stock Ledger</Text>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginTop: 2 }}>{productInfo.name}</Text>
-              {warehouseId && warehouseId !== 'all' ? (
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 }}>Godown Filter: Active</Text>
-              ) : null}
-            </View>
-            <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
-              <Ionicons name="close" size={24} color={colors.text.muted} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, height: 32 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: 6 }}>From:</Text>
-              {Platform.OS === 'web' ? (
-                React.createElement('input', {
-                  type: 'date',
-                  value: startDate,
-                  onChange: (e: any) => setStartDate(e.target.value),
-                  style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
-                })
-              ) : (
-                <TextInput
-                  style={{ ...Typography.bodySm, color: colors.text.primary, minWidth: 90 }}
-                  placeholder="YYYY-MM-DD"
-                  value={startDate}
-                  onChangeText={setStartDate}
-                />
-              )}
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, height: 32 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: 6 }}>To:</Text>
-              {Platform.OS === 'web' ? (
-                React.createElement('input', {
-                  type: 'date',
-                  value: endDate,
-                  onChange: (e: any) => setEndDate(e.target.value),
-                  style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
-                })
-              ) : (
-                <TextInput
-                  style={{ ...Typography.bodySm, color: colors.text.primary, minWidth: 90 }}
-                  placeholder="YYYY-MM-DD"
-                  value={endDate}
-                  onChangeText={setEndDate}
-                />
-              )}
-            </View>
-            {(startDate || endDate) && (
-              <TouchableOpacity onPress={() => { setStartDate(''); setEndDate(''); }} style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Clear</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-
-          <ScrollView style={{ flex: 1, marginVertical: Spacing.md }} showsVerticalScrollIndicator={true}>
-            {loading ? (
-              <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
-                <Text style={{ color: colors.text.muted }}>खाता बही लोड हो रहा है...</Text>
-              </View>
+      <AppModal
+        visible={visible}
+        onClose={onClose}
+        title="Stock Ledger"
+        size="xl"
+        scrollable={false}
+        bodyStyle={{ padding: 0 }}
+        footer={[
+          { label: 'Close', onPress: onClose },
+        ]}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, height: 32 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: 6 }}>From:</Text>
+            {Platform.OS === 'web' ? (
+              React.createElement('input', {
+                type: 'date',
+                value: startDate,
+                onChange: (e: any) => setStartDate(e.target.value),
+                style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
+              })
             ) : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={true} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
-                <View style={[styles.ledgerTable, { width: '100%', minWidth: '100%' }]}>
-                {/* Headers */}
-                <View style={styles.ledgerHeaderRow}>
-                  <Text style={[styles.ledgerHeaderCell, { flex: 1.2 }]}>Date &amp; Time</Text>
-                  <Text style={[styles.ledgerHeaderCell, { flex: 1.5 }]}>Godown</Text>
-                  <Text style={[styles.ledgerHeaderCell, { width: 90 }]}>Tx Type</Text>
-                  <Text style={[styles.ledgerHeaderCell, { width: 90, textAlign: 'center' }]}>Packing</Text>
-                  <Text style={[styles.ledgerHeaderCell, { width: 100, textAlign: 'right' }]}>Qty Change</Text>
-                  <Text style={[styles.ledgerHeaderCell, { width: 100, textAlign: 'right' }]}>Balance</Text>
-                  <Text style={[styles.ledgerHeaderCell, { flex: 2.5 }]}>Ref / Note / Mfg Unit</Text>
-                  <Text style={[styles.ledgerHeaderCell, { flex: 1 }]}>User</Text>
-                </View>
-
-                {/* Rows */}
-                {ledger.map((log) => {
-                  const txDate = formatDate(log.createdAt, 'dateTimeShort');
-
-                  let badgeBg = colors.bg.secondary;
-                  let badgeText = colors.text.muted;
-                  if (log.type === 'IN') {
-                    badgeBg = colors.success + '15';
-                    badgeText = colors.success;
-                  } else if (log.type === 'OUT') {
-                    badgeBg = colors.danger + '15';
-                    badgeText = colors.danger;
-                  } else {
-                    badgeBg = colors.primary + '15';
-                    badgeText = colors.primary;
-                  }
-
-                  const qtyChangeStr = log.qtyBoxes > 0 ? `+${log.qtyBoxes}` : `${log.qtyBoxes}`;
-
-                  return (
-                    <View key={log._id} style={styles.ledgerBodyRow}>
-                      <Text style={[styles.ledgerCell, { ...Typography.caption, flex: 1.2 }]}>{txDate}</Text>
-                      <Text style={[styles.ledgerCell, { flex: 1.5 }]} numberOfLines={1}>{log.warehouseName}</Text>
-                      <View style={[styles.ledgerCell, { width: 90 }]}>
-                        <StatusPill  label={<>{log.type}</>} textStyle={[styles.typeBadgeText, { color: badgeText }]} />
-                      </View>
-                      <Text style={[styles.ledgerCell, { width: 90, textAlign: 'center', color: colors.text.secondary }]}>
-                        {log.packing || 0} Pcs
-                      </Text>
-                      <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '600', color: log.type === 'IN' ? colors.success : log.type === 'OUT' ? colors.danger : colors.text.primary }]}>
-                        {formatStock(log.qtyBoxes, log.packing || 1, true, true)}
-                      </Text>
-                      <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '600' }]}>
-                        {formatStock(log.balanceBoxes, log.packing || 1, false, true)}
-                      </Text>
-                      <View style={[styles.ledgerCell, { flex: 2.5 }]}>
-                        {log.reference ? <Text style={styles.ledgerRefText}>Ref: {log.reference}</Text> : null}
-                        {log.note ? <Text style={styles.ledgerNoteText}>{log.note}</Text> : null}
-                        {log.manufacturingUnitName ? (
-                          <Text style={{ ...Typography.eyebrow, color: colors.primary, marginTop: 1 }}>
-                             {log.manufacturingUnitName}
-                          </Text>
-                        ) : null}
-                        {!log.reference && !log.note && !log.manufacturingUnitName ? <Text style={{ ...Typography.caption, color: colors.text.muted }}>—</Text> : null}
-                      </View>
-                      <Text style={[styles.ledgerCell, { flex: 1 }]} numberOfLines={1}>{log.createdBy || 'System'}</Text>
-                    </View>
-                  );
-                })}
-
-                {ledger.length === 0 && (
-                  <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
-                    <Ionicons name="clipboard-outline" size={24} color={colors.text.muted} />
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 6 }}>No ledger actions recorded yet</Text>
-                  </View>
-                )}
-              </View>
-              </ScrollView>
+              <TextInput
+                style={{ ...Typography.bodySm, color: colors.text.primary, minWidth: 90 }}
+                placeholder="YYYY-MM-DD"
+                value={startDate}
+                onChangeText={setStartDate}
+              />
             )}
-          </ScrollView>
-
-          <View style={styles.dialogActions}>
-            <TouchableOpacity style={[styles.dialogCancel, { borderColor: colors.border }]} onPress={onClose}>
-              <Text style={{ color: colors.text.secondary }}>Close</Text>
-            </TouchableOpacity>
           </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, height: 32 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: 6 }}>To:</Text>
+            {Platform.OS === 'web' ? (
+              React.createElement('input', {
+                type: 'date',
+                value: endDate,
+                onChange: (e: any) => setEndDate(e.target.value),
+                style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
+              })
+            ) : (
+              <TextInput
+                style={{ ...Typography.bodySm, color: colors.text.primary, minWidth: 90 }}
+                placeholder="YYYY-MM-DD"
+                value={endDate}
+                onChangeText={setEndDate}
+              />
+            )}
+          </View>
+          {(startDate || endDate) && (
+            <TouchableOpacity onPress={() => { setStartDate(''); setEndDate(''); }} style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Clear</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <ScrollView style={{ flex: 1, marginVertical: Spacing.md }} showsVerticalScrollIndicator={true}>
+          {loading ? (
+            <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
+              <Text style={{ color: colors.text.muted }}>खाता बही लोड हो रहा है...</Text>
+            </View>
+          ) : (
+            <ScrollView horizontal showsHorizontalScrollIndicator={true} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
+              <View style={[styles.ledgerTable, { width: '100%', minWidth: '100%' }]}>
+              {/* Headers */}
+              <View style={styles.ledgerHeaderRow}>
+                <Text style={[styles.ledgerHeaderCell, { flex: 1.2 }]}>Date &amp; Time</Text>
+                <Text style={[styles.ledgerHeaderCell, { flex: 1.5 }]}>Godown</Text>
+                <Text style={[styles.ledgerHeaderCell, { width: 90 }]}>Tx Type</Text>
+                <Text style={[styles.ledgerHeaderCell, { width: 90, textAlign: 'center' }]}>Packing</Text>
+                <Text style={[styles.ledgerHeaderCell, { width: 100, textAlign: 'right' }]}>Qty Change</Text>
+                <Text style={[styles.ledgerHeaderCell, { width: 100, textAlign: 'right' }]}>Balance</Text>
+                <Text style={[styles.ledgerHeaderCell, { flex: 2.5 }]}>Ref / Note / Mfg Unit</Text>
+                <Text style={[styles.ledgerHeaderCell, { flex: 1 }]}>User</Text>
+              </View>
+
+              {/* Rows */}
+              {ledger.map((log) => {
+                const txDate = formatDate(log.createdAt, 'dateTimeShort');
+
+                let badgeBg = colors.bg.secondary;
+                let badgeText = colors.text.muted;
+                if (log.type === 'IN') {
+                  badgeBg = colors.success + '15';
+                  badgeText = colors.success;
+                } else if (log.type === 'OUT') {
+                  badgeBg = colors.danger + '15';
+                  badgeText = colors.danger;
+                } else {
+                  badgeBg = colors.primary + '15';
+                  badgeText = colors.primary;
+                }
+
+                const qtyChangeStr = log.qtyBoxes > 0 ? `+${log.qtyBoxes}` : `${log.qtyBoxes}`;
+
+                return (
+                  <View key={log._id} style={styles.ledgerBodyRow}>
+                    <Text style={[styles.ledgerCell, { ...Typography.caption, flex: 1.2 }]}>{txDate}</Text>
+                    <Text style={[styles.ledgerCell, { flex: 1.5 }]} numberOfLines={1}>{log.warehouseName}</Text>
+                    <View style={[styles.ledgerCell, { width: 90 }]}>
+                      <StatusPill  label={<>{log.type}</>} textStyle={[styles.typeBadgeText, { color: badgeText }]} />
+                    </View>
+                    <Text style={[styles.ledgerCell, { width: 90, textAlign: 'center', color: colors.text.secondary }]}>
+                      {log.packing || 0} Pcs
+                    </Text>
+                    <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '600', color: log.type === 'IN' ? colors.success : log.type === 'OUT' ? colors.danger : colors.text.primary }]}>
+                      {formatStock(log.qtyBoxes, log.packing || 1, true, true)}
+                    </Text>
+                    <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '600' }]}>
+                      {formatStock(log.balanceBoxes, log.packing || 1, false, true)}
+                    </Text>
+                    <View style={[styles.ledgerCell, { flex: 2.5 }]}>
+                      {log.reference ? <Text style={styles.ledgerRefText}>Ref: {log.reference}</Text> : null}
+                      {log.note ? <Text style={styles.ledgerNoteText}>{log.note}</Text> : null}
+                      {log.manufacturingUnitName ? (
+                        <Text style={{ ...Typography.eyebrow, color: colors.primary, marginTop: 1 }}>
+                           {log.manufacturingUnitName}
+                        </Text>
+                      ) : null}
+                      {!log.reference && !log.note && !log.manufacturingUnitName ? <Text style={{ ...Typography.caption, color: colors.text.muted }}>—</Text> : null}
+                    </View>
+                    <Text style={[styles.ledgerCell, { flex: 1 }]} numberOfLines={1}>{log.createdBy || 'System'}</Text>
+                  </View>
+                );
+              })}
+
+              {ledger.length === 0 && (
+                <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
+                  <Ionicons name="clipboard-outline" size={24} color={colors.text.muted} />
+                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 6 }}>No ledger actions recorded yet</Text>
+                </View>
+              )}
+            </View>
+            </ScrollView>
+          )}
+        </ScrollView>
+      </AppModal>
   );
 }
 
@@ -2775,131 +2724,118 @@ function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: {
   };
 
   return (
-    <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.dialogSheet, { maxWidth: 600 }]}>
-          <Pressable style={styles.dialogContainer}>
-            <View style={styles.dialogHeader}>
-              <Text style={styles.dialogTitle}>Initiate Inter-Warehouse Transfer</Text>
-              <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
-                <Ionicons name="close" size={24} color={colors.text.muted} />
-              </TouchableOpacity>
+      <AppModal
+        visible={visible}
+        onClose={onClose}
+        title="Inter-Warehouse Transfer"
+        size="lg"
+        keyboardAvoiding
+          bodyStyle={{ padding: Spacing.lg }}
+        footer={[
+          { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
+          { label: 'Initiate transfer', primary: true, onPress: handleSave, loading, disabled: loading },
+        ]}
+      >
+        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={[styles.formGroup, { flex: 1 }]}>
+            <Text style={styles.formLabel}>From Warehouse (Source) *</Text>
+            {Platform.OS === 'web' ? (
+              <select
+                value={fromWarehouseId}
+                onChange={(e: any) => setFromWarehouseId(e.target.value)}
+                style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, width: '100%' }}
+              >
+                {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
+              </select>
+            ) : (
+              <TextInput style={styles.formInput} value={fromWarehouseId} onChangeText={setFromWarehouseId} />
+            )}
+          </View>
+
+          <View style={[styles.formGroup, { flex: 1 }]}>
+            <Text style={styles.formLabel}>To Warehouse (Destination) *</Text>
+            {Platform.OS === 'web' ? (
+              <select
+                value={toWarehouseId}
+                onChange={(e: any) => setToWarehouseId(e.target.value)}
+                style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, width: '100%' }}
+              >
+                {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
+              </select>
+            ) : (
+              <TextInput style={styles.formInput} value={toWarehouseId} onChangeText={setToWarehouseId} />
+            )}
+          </View>
+        </View>
+
+        <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Transfer Items *</Text>
+        {items.map((item, idx) => (
+          <View key={idx} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm }}>
+            <View style={{ flex: 2 }}>
+              {Platform.OS === 'web' ? (
+                <select
+                  value={item.productId}
+                  onChange={(e: any) => {
+                    const next = [...items];
+                    next[idx].productId = e.target.value;
+                    setItems(next);
+                  }}
+                  style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, width: '100%' }}
+                >
+                  <option value="">Select Product</option>
+                  {products.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size})</option>)}
+                </select>
+              ) : (
+                <TextInput style={styles.formInput} value={item.productId} placeholder="ProductID" />
+              )}
             </View>
+            <TextInput
+              style={[styles.formInput, { flex: 1 }]}
+              placeholder="Qty"
+              keyboardType="numeric"
+              value={item.qtyBoxes}
+              onChangeText={(val) => {
+                const next = [...items];
+                next[idx].qtyBoxes = val;
+                setItems(next);
+              }}
+            />
+            <TextInput
+              style={[styles.formInput, { flex: 1.2 }]}
+              placeholder="Batch No"
+              value={item.batchNo}
+              onChangeText={(val) => {
+                const next = [...items];
+                next[idx].batchNo = val;
+                setItems(next);
+              }}
+            />
+            <TouchableOpacity
+              onPress={() => {
+                if (items.length === 1) return;
+                setItems(items.filter((_, i) => i !== idx));
+              }}
+            >
+              <Ionicons name="trash-outline" size={18} color={colors.danger} />
+            </TouchableOpacity>
+          </View>
+        ))}
 
-            <ScrollView style={{ flex: 1, marginVertical: Spacing.sm }} keyboardShouldPersistTaps="handled">
-              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={{ marginTop: Spacing.xs, marginBottom: 12 }} />
 
-              <View style={{ flexDirection: 'row', gap: 12 }}>
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>From Warehouse (Source) *</Text>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={fromWarehouseId}
-                      onChange={(e: any) => setFromWarehouseId(e.target.value)}
-                      style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, width: '100%' }}
-                    >
-                      {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
-                    </select>
-                  ) : (
-                    <TextInput style={styles.formInput} value={fromWarehouseId} onChangeText={setFromWarehouseId} />
-                  )}
-                </View>
-
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>To Warehouse (Destination) *</Text>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={toWarehouseId}
-                      onChange={(e: any) => setToWarehouseId(e.target.value)}
-                      style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, width: '100%' }}
-                    >
-                      {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
-                    </select>
-                  ) : (
-                    <TextInput style={styles.formInput} value={toWarehouseId} onChangeText={setToWarehouseId} />
-                  )}
-                </View>
-              </View>
-
-              <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Transfer Items *</Text>
-              {items.map((item, idx) => (
-                <View key={idx} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm }}>
-                  <View style={{ flex: 2 }}>
-                    {Platform.OS === 'web' ? (
-                      <select
-                        value={item.productId}
-                        onChange={(e: any) => {
-                          const next = [...items];
-                          next[idx].productId = e.target.value;
-                          setItems(next);
-                        }}
-                        style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, width: '100%' }}
-                      >
-                        <option value="">Select Product</option>
-                        {products.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size})</option>)}
-                      </select>
-                    ) : (
-                      <TextInput style={styles.formInput} value={item.productId} placeholder="ProductID" />
-                    )}
-                  </View>
-                  <TextInput
-                    style={[styles.formInput, { flex: 1 }]}
-                    placeholder="Qty"
-                    keyboardType="numeric"
-                    value={item.qtyBoxes}
-                    onChangeText={(val) => {
-                      const next = [...items];
-                      next[idx].qtyBoxes = val;
-                      setItems(next);
-                    }}
-                  />
-                  <TextInput
-                    style={[styles.formInput, { flex: 1.2 }]}
-                    placeholder="Batch No"
-                    value={item.batchNo}
-                    onChangeText={(val) => {
-                      const next = [...items];
-                      next[idx].batchNo = val;
-                      setItems(next);
-                    }}
-                  />
-                  <TouchableOpacity
-                    onPress={() => {
-                      if (items.length === 1) return;
-                      setItems(items.filter((_, i) => i !== idx));
-                    }}
-                  >
-                    <Ionicons name="trash-outline" size={18} color={colors.danger} />
-                  </TouchableOpacity>
-                </View>
-              ))}
-
-              <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={{ marginTop: Spacing.xs, marginBottom: 12 }} />
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Notes</Text>
-                <TextInput
-                  style={styles.formInput}
-                  placeholder="Additional transfer notes..."
-                  placeholderTextColor={colors.text.muted}
-                  value={notes}
-                  onChangeText={setNotes}
-                />
-              </View>
-            </ScrollView>
-
-            <View style={styles.dialogActions}>
-              <TouchableOpacity style={styles.dialogCancel} onPress={onClose} disabled={loading}>
-                <Text style={{ color: colors.text.secondary }}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.dialogSave, loading && { opacity: 0.7 }]} onPress={handleSave} disabled={loading}>
-                <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{loading ? 'Submitting...' : 'Initiate'}</Text>
-              </TouchableOpacity>
-            </View>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </Pressable>
-    </Modal>
+        <View style={styles.formGroup}>
+          <Text style={styles.formLabel}>Notes</Text>
+          <TextInput
+            style={styles.formInput}
+            placeholder="Additional transfer notes..."
+            placeholderTextColor={colors.text.muted}
+            value={notes}
+            onChangeText={setNotes}
+          />
+        </View>
+      </AppModal>
   );
 }
 
@@ -3271,11 +3207,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   breakdownActionText: { ...Typography.eyebrow, color: colors.text.secondary },
 
   // Modals Styling
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
-  dialogSheet: { width: '90%', maxWidth: 500, maxHeight: '90%', flexDirection: 'column', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, ...Shadows.modal },
-  dialogContainer: { width: '100%', flex: 1 },
-  dialogHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 10, marginBottom: Spacing.sm },
-  dialogTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   
   formGroup: { marginBottom: 14 },
   formRow: { flexDirection: 'row' },
@@ -3283,8 +3214,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formInput: { ...Typography.body, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, height: 42, color: colors.text.primary },
   errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', marginBottom: 12, backgroundColor: colors.danger + '10', padding: Spacing.sm, borderRadius: Radius.sm, borderLeftWidth: 3, borderLeftColor: colors.danger },
 
-  dialogActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
-  dialogCancel: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' },
   dialogSave: { paddingHorizontal: 20, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center' },
 
   // Custom Selector Dropdowns inside Modals
@@ -3302,7 +3231,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   adjustmentTypeBtnText: { ...Typography.caption, color: colors.text.secondary },
 
   // Ledger sheets (Wider modal for ledger logs)
-  ledgerSheet: { width: '98%', maxWidth: 1200, height: '88%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, ...Shadows.modal },
   ledgerTable: { width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingVertical: 10, paddingHorizontal: 10, alignItems: 'center' },
   ledgerHeaderCell: { ...Typography.eyebrow, color: colors.text.muted },
