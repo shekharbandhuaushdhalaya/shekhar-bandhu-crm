@@ -7,6 +7,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const router = express.Router();
 
 // GET /api/bom — List all BOM formulations
@@ -34,7 +35,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     const [boms, total] = await Promise.all([query.lean(), BillOfMaterials.countDocuments({})]);
     res.json({ data: boms, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -63,7 +64,7 @@ router.get('/:productId', authorize('manufacturing:view'), async (req, res) => {
     if (!bom) return res.status(404).json({ error: 'Formulation not configured for this product' });
     res.json(bom);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -206,7 +207,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.bomSchema),
     }
     res.status(201).json(bom);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -220,7 +221,7 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
     }
     res.json({ message: 'Formulation deleted successfully', id: req.params.id });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

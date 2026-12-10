@@ -8,6 +8,7 @@ const Challan = require('../../models/Challan');
 const Payment = require('../../models/Payment');
 const SalesReturn = require('../../models/SalesReturn');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -128,7 +129,7 @@ router.get('/pnl', authorize('report:view'), async (req, res) => {
       ]
     });
   } catch (err) {
-    res.status(500).json({ error: err.message, code: 'FINANCIAL_REPORT_FAILED' });
+    sendInternalError(err, req, res, { code: 'FINANCIAL_REPORT_FAILED' });
   }
 });
 

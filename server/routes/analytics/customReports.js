@@ -3,6 +3,7 @@ const Invoice = require('../../models/Invoice');
 const Product = require('../../models/Product');
 const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -54,7 +55,7 @@ router.post('/query', authorize('report:view'), async (req, res) => {
 
     res.status(400).json({ error: `Unsupported report collection: ${collection}` });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -7,6 +7,7 @@ const MedicalRepresentative = require('../../models/MedicalRepresentative');
 const SalesHierarchyNode = require('../../models/SalesHierarchyNode');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 
 function parseDoctorUpdate(body) {
@@ -130,7 +131,7 @@ router.get('/events', authorize('mr:view'), async (req, res) => {
     events.sort((a, b) => a.date.getTime() - b.date.getTime());
     res.json(events);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -196,7 +197,7 @@ router.get('/matrix', authorize('mr:view'), async (req, res) => {
 
     res.json(report);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -252,7 +253,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
 
     res.json(doctors);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -272,7 +273,7 @@ router.get('/:id', authorize('mr:view'), async (req, res) => {
 
     res.json(doctor);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -311,7 +312,7 @@ router.get('/:id/rx-analytics', authorize('mr:view'), async (req, res) => {
       }))
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -366,7 +367,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
       sampleIssuanceCount: issuances.length
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -427,7 +428,7 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
     }
     res.json({ message: 'Doctor deleted successfully' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

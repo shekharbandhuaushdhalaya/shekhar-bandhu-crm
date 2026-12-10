@@ -6,6 +6,7 @@ const Dispatch = require('../../models/Dispatch');
 const { publicTenant } = require('../../middleware/publicTenant');
 const { runWithTenant } = require('../../utils/tenantContext');
 const { recomputeOrderLogisticsFromChallan } = require('../../services/dispatchService');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const allowedStatuses = new Set(['pending','dispatched','in_transit','out_for_delivery','delivered','returned']);
@@ -36,7 +37,7 @@ router.get('/track/:trackingId', publicTrackingLimiter, publicTenant, async (req
       dispatchedAt: dispatch.dispatchDate || dispatch.createdAt,
       deliveredAt: dispatch.deliveredAt || null,
     });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 // Carrier webhook: signed globally, then bound to the tenant that owns the tracking record.
@@ -82,7 +83,7 @@ router.post('/webhook', async (req, res) => {
     if (req.io?.toFirm && outcome.dispatch) req.io.toFirm(firmId, 'dispatch_updated', { type: 'courier_webhook', id: outcome.dispatch._id });
     return res.json({ success: true, message: 'Logistics webhook processed' });
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    return sendInternalError(error, req, res);
   }
 });
 

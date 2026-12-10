@@ -15,6 +15,7 @@ const idempotency = require('../../middleware/idempotency');
 const { authorize, getRolePermissions } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -45,7 +46,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     const items = await query.sort({ createdAt: -1 }).lean();
     res.json(items);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -165,7 +166,7 @@ router.get('/consignment/dealer-stock', authorize('inventory:view'), async (req,
 
     res.json(Object.values(reportMap));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -304,7 +305,7 @@ router.get('/alerts/expiry', authorize('inventory:view'), async (req, res) => {
 
     res.json(categorized);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -333,7 +334,7 @@ router.get('/alerts/reorder', authorize('inventory:view'), async (req, res) => {
       totalAlerts: lowStockRawMaterials.length + lowStockProducts.length
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -379,7 +380,7 @@ router.get('/reports/expiry-valuation', authorize('inventory:view'), async (req,
 
     res.json(brackets);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -420,7 +421,7 @@ router.get('/reports/inventory-aging', authorize('inventory:view'), async (req, 
 
     res.json(categories);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

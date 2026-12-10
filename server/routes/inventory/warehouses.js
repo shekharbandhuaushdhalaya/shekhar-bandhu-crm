@@ -12,6 +12,7 @@ const Challan = require('../../models/Challan');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const router = express.Router();
 
 const warehouseReferenceChecks = [
@@ -30,7 +31,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     const warehouses = await Warehouse.find().sort({ name: 1 }).lean();
     res.json(warehouses);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -95,7 +96,7 @@ router.delete('/:id', authorize('inventory:delete'), idempotency, async (req, re
     if (req.io) req.io.emit('warehouse_updated', { type: 'deleted', id: warehouse._id });
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message, code: 'WAREHOUSE_DELETE_FAILED' });
+    sendInternalError(err, req, res, { code: 'WAREHOUSE_DELETE_FAILED' });
   }
 });
 

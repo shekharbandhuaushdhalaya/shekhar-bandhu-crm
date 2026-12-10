@@ -12,6 +12,7 @@ const Order = require('../../models/Order');
 const Customer = require('../../models/Customer');
 const Warehouse = require('../../models/Warehouse');
 const { createSalesOrder, createDraftFulfillment } = require('../../services/salesOrderService');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -72,7 +73,7 @@ router.get('/', authorize('quotation:view'), async (req, res) => {
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -195,7 +196,7 @@ router.delete('/:id', authorize('quotation:delete'), idempotency, async (req, re
       req
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

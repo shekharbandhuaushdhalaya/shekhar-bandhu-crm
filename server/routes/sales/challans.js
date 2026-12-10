@@ -344,7 +344,7 @@ router.delete('/:id', authorize('challan:delete'), idempotency, async (req, res)
     if (req.io) req.io.emit('challan_updated', { type: 'deleted', id: req.params.id });
     res.json({ message: 'Challan deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message, code: 'CHALLAN_DELETE_FAILED' });
+    sendInternalError(err, req, res, { code: 'CHALLAN_DELETE_FAILED' });
   }
 });
 

@@ -6,6 +6,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { getAllPermissions, getDefaultPermissionsForRole } = require('../../utils/permissions');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -26,7 +27,7 @@ router.get('/permissions', authorize('rbac:manage', 'user:view'), async (req, re
       roles: roleConfigs,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -62,7 +63,7 @@ router.post('/permissions', authorize('rbac:manage'), validate(schemas.rbacPermi
     }
     res.status(201).json(config);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -96,7 +97,7 @@ router.put('/permissions/:role', authorize('rbac:manage'), validate(schemas.rbac
 
     res.json(config);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -120,7 +121,7 @@ router.delete('/permissions/:role', authorize('rbac:manage'), idempotency, async
     }
     res.json({ message: `Role "${role}" deleted. Affected users reassigned to agent.` });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -144,7 +145,7 @@ router.post('/permissions/:role/reset', authorize('rbac:manage'), idempotency, a
 
     res.json(config);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -159,7 +160,7 @@ router.get('/my-permissions', async (req, res) => {
     const mfaPermissions = config ? (config.mfaPermissions || []) : [];
     res.json({ role, permissions, mfaPermissions });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

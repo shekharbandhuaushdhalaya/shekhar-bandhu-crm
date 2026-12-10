@@ -5,6 +5,7 @@ const RawMaterial=require('../../models/RawMaterial');
 const {authorize}=require('../../middleware/authorize');
 const idempotency=require('../../middleware/idempotency');
 const {logAction}=require('../../utils/auditLogger');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const router=express.Router();
 function validateTests(tests){
  if(!Array.isArray(tests)||!tests.length)return 'At least one material-specific incoming QC test is required';
@@ -26,7 +27,7 @@ router.get('/',authorize('quality:view'),async(req,res)=>{
   const filter={};if(rawMaterialId)filter.rawMaterialId={$eq:new mongoose.Types.ObjectId(rawMaterialId)};if(status&&status!=='all')filter.status={$eq:status};
   res.json(await RawMaterialQualitySpecification.find(filter).sort({effectiveDate:-1,createdAt:-1}).lean());
  }
- catch(err){res.status(500).json({error:err.message});}
+ catch(err){sendInternalError(err, req, res);}
 });
 router.post('/',authorize('quality:create'),idempotency,async(req,res)=>{
  try{

@@ -6,6 +6,7 @@ const Invoice = require('../../models/Invoice');
 const Dispatch = require('../../models/Dispatch');
 const Challan = require('../../models/Challan');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -279,7 +280,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

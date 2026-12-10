@@ -2,6 +2,7 @@ const express = require('express');
 const LoyaltyScheme = require('../../models/LoyaltyScheme');
 const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -11,7 +12,7 @@ router.get('/', authorize('pricing:view'), async (req, res) => {
     let schemes = await LoyaltyScheme.find({ isActive: true }).sort({ minAnnualPurchaseAmount: 1 }).lean();
     res.json(schemes);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -45,7 +46,7 @@ router.get('/evaluate/:customerId', authorize('pricing:view'), async (req, res) 
       rewardPointsEarned: qualifiedTier ? Math.floor((annualVolume / 1000) * qualifiedTier.bonusRewardPointsPerThousand) : 0
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

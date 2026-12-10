@@ -11,6 +11,7 @@ const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 // Auto-generate complaint number atomically
 async function nextComplaintNo() {
@@ -44,7 +45,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    sendInternalError(e, req, res);
   }
 });
 
@@ -68,7 +69,7 @@ router.get('/batch-clusters', authorize('quality:view'), async (req, res) => {
     ]);
     res.json(clusters);
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    sendInternalError(e, req, res);
   }
 });
 
@@ -172,7 +173,7 @@ router.delete('/:id', authorize('quality:approve'), idempotency, async (req, res
     await Complaint.findOneAndDelete({ _id: { $eq: req.params.id } });
     res.json({ success: true });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    sendInternalError(e, req, res);
   }
 });
 

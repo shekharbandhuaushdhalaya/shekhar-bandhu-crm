@@ -3,6 +3,7 @@ const Invoice = require('../../models/Invoice');
 const CreditNote = require('../../models/CreditNote');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -213,7 +214,7 @@ router.get('/gstr1', authorize('report:view'), async (req, res) => {
 
     res.json(summary);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -360,7 +361,7 @@ router.get('/gstr3b', authorize('report:view'), async (req, res) => {
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -379,7 +380,7 @@ router.get('/filing-status', authorize('report:view'), async (req, res) => {
     // CRM state. Portal verification is deliberately never inferred from ARN entry.
     res.json({ filed: true, evidenceRecorded: true, portalVerified: false, filing });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -421,7 +422,7 @@ router.post('/filing-status', authorize('invoice:finalize'), idempotency, async 
     if (err.code === 11000) {
       return res.status(409).json({ error: 'Filing evidence already exists for this return period and type. Use the formal correction process rather than overwriting it.', code: 'GST_FILING_ALREADY_RECORDED' });
     }
-    res.status(500).json({ error: err.message, code: 'GST_FILING_RECORD_FAILED' });
+    sendInternalError(err, req, res, { code: 'GST_FILING_RECORD_FAILED' });
   }
 });
 
@@ -492,7 +493,7 @@ router.get('/gstr1/export-json', authorize('report:view'), async (req, res) => {
     res.setHeader('Content-Disposition', `attachment; filename=GSTR1_${fpStr}.json`);
     res.json(gstr1Export);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -559,7 +560,7 @@ router.get('/gstr3b/export-json', authorize('report:view'), async (req, res) => 
     res.setHeader('Content-Disposition', `attachment; filename=GSTR3B_${retPeriod}.json`);
     res.json(gstr3bExport);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

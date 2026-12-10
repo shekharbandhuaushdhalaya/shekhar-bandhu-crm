@@ -7,6 +7,7 @@ const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -87,7 +88,7 @@ router.get('/trade-matrix', authorize('pricing:view'), async (req, res) => {
     const matrix = settings.tradeDiscountMatrix || DEFAULT_TRADE_MATRIX;
     res.json(matrix);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -104,7 +105,7 @@ router.post('/trade-matrix', authorize('pricing:edit'), idempotency, async (req,
     await settings.save();
     res.json({ success: true, tradeDiscountMatrix: settings.tradeDiscountMatrix });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -200,7 +201,7 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
       items: resolvedItems
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -214,7 +215,7 @@ router.get('/:customerId', authorize('pricing:view'), async (req, res) => {
       .lean();
     res.json(pricing);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -279,7 +280,7 @@ router.delete('/:customerId/:itemType/:itemId', authorize('pricing:delete'), ide
     }
     res.json({ message: 'Special pricing removed' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

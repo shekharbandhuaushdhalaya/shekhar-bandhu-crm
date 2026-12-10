@@ -4,6 +4,7 @@ const LineClearance = require('../../models/LineClearance');
 const BatchProduction = require('../../models/BatchProduction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const PHASES = ['manufacturing', 'filling', 'packing'];
@@ -21,7 +22,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
       filter.phase = { $eq: req.query.phase };
     }
     res.json(await LineClearance.find(filter).sort({ clearedAt: -1 }).lean());
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.post('/', authorize('quality:create'), idempotency, async (req, res) => {

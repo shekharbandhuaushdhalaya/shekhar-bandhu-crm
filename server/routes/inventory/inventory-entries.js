@@ -14,6 +14,7 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { getFirmId } = require('../../utils/tenantContext');
 const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -53,7 +54,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -115,7 +116,7 @@ router.get('/consolidated', authorize('inventory:view'), async (req, res) => {
     const total = result?.metadata?.[0]?.total || 0;
     res.json({ items: result?.items || [], total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -146,7 +147,7 @@ router.get('/recent-movements', authorize('inventory:view'), async (req, res) =>
     ]);
     res.json({ items, total, limit });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -355,7 +356,7 @@ router.get('/ledger/:productId', authorize('inventory:view'), async (req, res) =
     const ledger = await StockLedger.find(filter).sort({ createdAt: -1 }).limit(500).lean();
     res.json(ledger);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -398,7 +399,7 @@ router.get('/expiry-alerts', authorize('inventory:view'), async (req, res) => {
       expiringSoonCount: alerts.filter(a => a.status === 'expiring_soon').length
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

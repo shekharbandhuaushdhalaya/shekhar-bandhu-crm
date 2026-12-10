@@ -1,6 +1,7 @@
 const express = require('express');
 const Invoice = require('../../models/Invoice');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -60,7 +61,7 @@ router.get('/tds-tcs-summary', authorize('report:view'), async (req, res) => {
       byCustomer
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

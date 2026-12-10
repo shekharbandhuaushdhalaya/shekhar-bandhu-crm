@@ -163,6 +163,7 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
 const SystemSettings = require('../../models/SystemSettings');
 const RolePermission = require('../../models/RolePermission');
 const { authenticateToken } = require('../auth/auth');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 // Helper to check user permission from DB
 async function checkUserPermission(user, permName) {
@@ -322,7 +323,7 @@ router.post('/ask', authenticateToken, authorize('analytics:query'), async (req,
 
     return res.json({ answer, data: dataContext, aggregate: aggregateContext });
   } catch (err) {
-    res.status(500).json({ error: err.message || 'Failed to process AI query' });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -559,7 +560,7 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     });
   } catch (err) {
     console.error('Mfg Analytics Error:', err);
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -646,7 +647,7 @@ router.get('/receivables-ageing', authorize('report:view'), async (req, res) => 
       customers: Object.values(customerMap).sort((a, b) => b.totalOutstanding - a.totalOutstanding)
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -851,7 +852,7 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
       narrative
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 module.exports = router;

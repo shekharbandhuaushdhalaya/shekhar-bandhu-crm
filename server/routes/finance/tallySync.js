@@ -5,6 +5,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { extractXmlTagValues } = require('../../utils/xmlTagParser');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -70,7 +71,7 @@ router.post('/import-xml', authorize('invoice:create'), idempotency, async (req,
       invoice,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message, code: 'TALLY_IMPORT_FAILED' });
+    sendInternalError(err, req, res, { code: 'TALLY_IMPORT_FAILED' });
   }
 });
 

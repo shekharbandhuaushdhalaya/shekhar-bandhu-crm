@@ -2,6 +2,7 @@ const express = require('express');
 const StockMovement = require('../../models/StockMovement');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -37,7 +38,7 @@ router.get('/', authorize('stockmovement:view'), async (req, res) => {
       return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
     }
     res.json(await query.lean());
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.get('/:id', authorize('stockmovement:view'), async (req, res) => {
@@ -45,7 +46,7 @@ router.get('/:id', authorize('stockmovement:view'), async (req, res) => {
     const movement = await StockMovement.findById(req.params.id).lean();
     if (!movement) return res.status(404).json({ error: 'Stock movement not found' });
     res.json(movement);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 const retired = (_req, res) => res.status(410).json({

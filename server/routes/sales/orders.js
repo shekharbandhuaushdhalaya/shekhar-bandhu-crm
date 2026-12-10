@@ -9,6 +9,7 @@ const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -121,7 +122,7 @@ router.get('/', authorize('order:view'), async (req, res) => {
     if (!paginate) return res.json(data);
     const total = await Order.countDocuments(filter);
     res.json({ data, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.patch('/:id/status', authorize('order:edit'), idempotency, async (req, res) => {
@@ -137,7 +138,7 @@ router.patch('/:id/status', authorize('order:edit'), idempotency, async (req, re
     await order.save();
     if (req.io) req.io.emit('order_updated', { type: 'status_changed', id: order._id });
     res.json(order);
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.put('/:id', authorize('order:edit'), validate(schemas.orderSchema.partial()), idempotency, async (req, res) => {
@@ -193,7 +194,7 @@ router.patch('/:id/approve', authorize('order:approve'), idempotency, async (req
     if (!approved) return res.status(409).json({ error: 'Order changed while approval was being prepared; reload and review it again', code: 'ORDER_APPROVAL_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('order_updated', { type: 'approved', id: approved._id });
     res.json(approved);
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.patch('/:id/reject', authorize('order:approve'), idempotency, async (req, res) => {
@@ -227,7 +228,7 @@ router.patch('/:id/reject', authorize('order:approve'), idempotency, async (req,
     if (!rejected) return res.status(409).json({ error: 'Order changed while rejection was being prepared; reload and review it again', code: 'ORDER_REJECTION_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('order_updated', { type: 'rejected', id: rejected._id });
     res.json(rejected);
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.patch('/:id/cancel', authorize('order:cancel'), idempotency, async (req, res) => {
@@ -243,7 +244,7 @@ router.patch('/:id/cancel', authorize('order:cancel'), idempotency, async (req, 
     if (req.io) req.io.emit('order_updated', { type: 'cancelled', id: order._id });
     await logAction({ action: 'CANCEL_ORDER', description: `Cancelled order ${order.orderNo || order._id} for ${order.name}`, details: { orderId: order._id }, req });
     res.json({ message: 'Order cancelled. No inventory was changed because Sales Orders never move stock.', order });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 // Legacy public and direct-invoice endpoints are deliberately retired. Public ordering lives under /api/public/orders and /api/portal/orders.

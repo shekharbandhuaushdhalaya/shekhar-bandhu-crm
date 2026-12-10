@@ -6,6 +6,7 @@ const { createManufacturingUnitWithWarehouse } = require('../../services/manufac
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -15,7 +16,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     const units = await ManufacturingUnit.find({}).sort({ name: 1 }).lean();
     res.json(units);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -54,7 +55,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.manufacturi
     if (err.code === 11000) {
       return res.status(409).json({ error: 'A manufacturing unit or production-house warehouse with this identity already exists' });
     }
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -84,7 +85,7 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.manufacturi
     if (!updated) return res.status(404).json({ error: 'Manufacturing unit not found' });
     res.json(updated);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -107,7 +108,7 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
     }
     res.json({ message: 'Manufacturing unit deleted successfully', id: req.params.id });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

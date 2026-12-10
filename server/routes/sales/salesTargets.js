@@ -8,6 +8,7 @@ const User = require('../../models/User');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 // GET all targets (optionally filtered by month/year)
 router.get('/', authorize('report:view'), async (req, res) => {
@@ -19,7 +20,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
     const targets = await SalesTarget.find(filter).sort({ year: -1, month: -1 });
     res.json(targets);
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    sendInternalError(e, req, res);
   }
 });
 
@@ -129,7 +130,7 @@ router.delete('/:id', authorize('settings:edit'), idempotency, async (req, res) 
     }
     res.json({ success: true });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    sendInternalError(e, req, res);
   }
 });
 

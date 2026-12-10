@@ -25,6 +25,7 @@ const { getFirmId } = require('../../utils/tenantContext');
 
 const { getBotanicalInfo, resolveHerbDetails } = require('../../utils/botanicalLookup');
 const { calculateRawMaterialCleaning } = require('../../utils/rawMaterialCleaning');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const getRawMaterialReferenceChecks = rawMaterialId => [
   { label: 'stock entry history', model: RawMaterialEntry, filter: { rawMaterialId } },
@@ -88,7 +89,7 @@ router.get(['/botanical-lookup', '/herb-service/lookup'], authorize('manufacturi
     const info = await resolveHerbDetails(name);
     res.json(info);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -100,7 +101,7 @@ router.post('/herb-service/resolve', authorize('manufacturing:view'), async (req
     const info = await resolveHerbDetails(name);
     res.json(info);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -200,7 +201,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 
     res.json(enriched);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -301,7 +302,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.rawMaterial
         error: 'A raw material with the same name, unit, and category already exists.',
       });
     }
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -387,7 +388,7 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterial
         error: 'A raw material with the same name, unit, and category already exists.',
       });
     }
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -430,7 +431,7 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
     }
     res.json({ message: 'Raw material deleted successfully', id: req.params.id });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -462,7 +463,7 @@ router.get('/entries', authorize('manufacturing:view'), async (req, res) => {
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -479,7 +480,7 @@ router.get('/expiry-alerts', authorize('manufacturing:view'), async (req, res) =
     .lean();
     res.json(alerts);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -576,7 +577,7 @@ router.patch('/entries/:id/qc-status', authorize('manufacturing:qcApprove'), ide
       quarantineStatus: quarantineLot ? quarantineLot.quarantineStatus : null
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -645,7 +646,7 @@ router.delete('/entries/:id', authorize('manufacturing:delete'), idempotency, as
     await logAction({ action: 'RAW_MATERIAL_ENTRY_VOIDED', description: `Voided raw-material stock entry ${req.params.id}`, details: { id: req.params.id, reason }, req });
     res.json({ message: 'Stock entry removed successfully', id: req.params.id });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -697,7 +698,7 @@ router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) =
       batches: consumptions
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -730,7 +731,7 @@ router.get('/purchases/list', authorize('manufacturing:view'), async (req, res) 
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

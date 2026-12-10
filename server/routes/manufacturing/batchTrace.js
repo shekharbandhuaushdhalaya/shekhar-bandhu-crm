@@ -6,6 +6,7 @@ const Invoice = require('../../models/Invoice');
 const Dispatch = require('../../models/Dispatch');
 const StockLedger = require('../../models/StockLedger');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -197,7 +198,7 @@ router.get('/:batchNo', authorize('inventory:view'), async (req, res) => {
       dispatchedTo
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

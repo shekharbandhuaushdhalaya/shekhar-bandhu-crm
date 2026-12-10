@@ -9,6 +9,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { withTransaction } = require('../../utils/withTransaction');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const router = express.Router();
 
 router.get('/:id/dispensings', authorize('manufacturing:view'), async (req, res) => {
@@ -19,7 +20,7 @@ router.get('/:id/dispensings', authorize('manufacturing:view'), async (req, res)
     const records = await MaterialDispensing.find({ batchId: batch._id })
       .sort({ stageIndex: 1, dispensedAt: 1 }).lean();
     res.json(records);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.post('/:id/dispensings', authorize('manufacturing:edit'), idempotency, async (req, res) => {

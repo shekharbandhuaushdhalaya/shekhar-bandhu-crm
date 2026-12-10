@@ -17,6 +17,7 @@ const { createSalesOrder, createDraftFulfillment } = require('../../services/sal
 const { createSplitPayments } = require('../../services/paymentPostingService');
 const { createSalesReturn, postSalesReturn, reverseSalesReturn } = require('../../services/salesReturnService');
 const idempotency = require('../../middleware/requiredIdempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const nonExpiredFilter = () => ({ $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gt: new Date() } }] });
@@ -38,7 +39,7 @@ router.get('/dashboard', authorize('report:view'), async (req, res) => {
       bySource[key] = money((bySource[key] || 0) + Number(order.totalAmount || 0));
     }
     res.json({ period: { start, end }, kpis: { sales: money(invoices.reduce((s,i)=>s+Number(i.amount||0),0)), orders: orders.length, invoices: invoices.length, collections: money(payments.reduce((s,p)=>s+Number(p.amount||0),0)), pendingApprovals, partiallyFulfilled: partials }, bySource });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.post('/orders', authorize('order:create'), idempotency, async (req, res) => {
@@ -124,7 +125,7 @@ router.get('/returns', authorize('salesreturn:view'), async (req, res) => {
       SalesReturn.countDocuments({})
     ]);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.get('/schemes', authorize('pricing:view'), async (req, res) => res.json(await SalesScheme.find({}).sort({ createdAt: -1 }).lean()));
@@ -298,10 +299,10 @@ router.get('/commissions', authorize('report:view'), async (req, res) => {
       return { orderId: order._id, orderNo: order.orderNo, personId: order.sourcePersonId, personName: order.sourcePersonName || order.mrName, netSales: order.totalAmount, rate, commission: money(Number(order.totalAmount) * rate / 100) };
     });
     res.json({ from, to, rows, total: money(rows.reduce((sum, row) => sum + row.commission, 0)) });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
-router.get('/policy', authorize('pricing:view'), async (req, res) => { try { res.json(await getSalesPolicy()); } catch (error) { res.status(500).json({ error: error.message }); } });
+router.get('/policy', authorize('pricing:view'), async (req, res) => { try { res.json(await getSalesPolicy()); } catch (error) { sendInternalError(error, req, res); } });
 router.put('/policy', authorize('pricing:edit'), idempotency, async (req, res) => {
   try {
     const current = await SystemSettings.findOne({ key: 'company_config' });
@@ -324,7 +325,7 @@ router.get('/availability/:productId', authorize('inventory:view'), async (req, 
     if (req.query.warehouseId) filter.warehouseId = new mongoose.Types.ObjectId(req.query.warehouseId);
     const rows = await InventoryEntry.find(filter).sort({ expiryDate: 1, mfgDate: 1, createdAt: 1 }).lean();
     res.json(rows.map(r => ({ _id: r._id, warehouseId: r.warehouseId, warehouseName: r.warehouseName, batchNo: r.batchNo || '', qtyBoxes: r.qtyBoxes, packing: r.packing || 1, mfgDate: r.mfgDate, expiryDate: r.expiryDate, qcStatus: r.qcStatus, vendorId: r.vendorId || '', vendorName: r.vendorName || '' })));
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.post('/quick-sale', authorize('order:create'), idempotency, async (req, res) => {
@@ -352,7 +353,7 @@ router.get('/search', authorize('report:view'), async (req, res) => {
       Product.find({ $or: [{ name: rx }, { sku: rx }] }).limit(10).lean(),
     ]);
     res.json({ customers, orders, challans, invoices, products });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.get('/analytics', authorize('report:view'), async (req, res) => {
@@ -375,7 +376,7 @@ router.get('/analytics', authorize('report:view'), async (req, res) => {
       }
     }
     res.json({ from, to, customers: Object.values(byCustomer).sort((a,b) => b.revenue - a.revenue), products: Object.values(byProduct).sort((a,b) => b.revenue - a.revenue) });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 module.exports = router;

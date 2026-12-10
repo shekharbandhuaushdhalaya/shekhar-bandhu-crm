@@ -3,6 +3,7 @@ const { authorize } = require('../../middleware/authorize');
 const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const BroadcastCampaign = require('../../models/BroadcastCampaign');
 const { enqueue } = require('../../services/jobQueue');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -36,7 +37,7 @@ router.post('/broadcast', authorize('contact:create'), requiredIdempotency, asyn
 
     res.status(201).json({ campaignId: campaign._id, jobId: job._id, campaignTitle: campaign.title, totalRecipients: validPhones.length, status: campaign.status, queuedAt: campaign.queuedAt });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -13,6 +13,7 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { getInvoiceAgeMetrics, buildInvoiceAgingReport } = require('../../services/invoiceAgingService');
 const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
 const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -226,7 +227,7 @@ router.get('/', authorize('payment:view'), async (req, res) => {
     totals.forEach(row => { if (row._id === 'receive' || row._id === 'make') summary[row._id] = Number(row.amount || 0); });
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit), summary });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

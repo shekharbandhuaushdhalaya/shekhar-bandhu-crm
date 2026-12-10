@@ -5,6 +5,7 @@ const Vendor = require('../../models/Vendor');
 const RawMaterial = require('../../models/RawMaterial');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -40,7 +41,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     const list = await VendorQualification.find(filter).sort({ auditDate: -1 }).limit(100).lean();
     res.json(list);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -30,6 +30,7 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -57,7 +58,7 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
     if (status && status !== 'all') filter.status = { $eq: status };
     if (vendorId) filter.vendorId = { $eq: vendorId };
     res.json(await PurchaseOrder.find(filter).sort({ orderDate: -1, createdAt: -1 }).limit(requestedLimit).lean());
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.get('/vendor-activity/:vendorId', authorize('vendor:view'), async (req, res) => {
@@ -481,7 +482,7 @@ router.get('/grn', authorize('vendor:view'), async (req, res) => {
       GoodsReceivedNote.countDocuments(filter)
     ]);
     res.json({ items, page, limit, total, totalPages: Math.ceil(total / limit) });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.get('/grn/:id', authorize('vendor:view'), async (req, res) => {
@@ -489,7 +490,7 @@ router.get('/grn/:id', authorize('vendor:view'), async (req, res) => {
     const record = await GoodsReceivedNote.findById(req.params.id).lean();
     if (!record) return res.status(404).json({ error: 'Goods Received Note not found' });
     res.json(record);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
@@ -542,7 +543,7 @@ router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), idempotenc
 
 // Supplier returns track rejected quantities separately; rejected goods were never inwarded.
 router.get('/grn/:id/supplier-returns', authorize('vendor:view'), async (req, res) => {
-  try { const grn = await GoodsReceivedNote.findById(req.params.id).lean(); if (!grn) return res.status(404).json({ error: 'Goods Received Note not found' }); const rows = await SupplierReturn.find({ grnId: grn._id }).sort({ createdAt: -1 }).lean(); return res.json(rows); } catch (err) { return res.status(500).json({ error: err.message }); }
+  try { const grn = await GoodsReceivedNote.findById(req.params.id).lean(); if (!grn) return res.status(404).json({ error: 'Goods Received Note not found' }); const rows = await SupplierReturn.find({ grnId: grn._id }).sort({ createdAt: -1 }).lean(); return res.json(rows); } catch (err) { return sendInternalError(err, req, res); }
 });
 router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, async (req, res) => {
   try {
@@ -937,7 +938,7 @@ router.post('/3-way-match', authorize('vendor:view'), async (req, res) => {
       unlinkedInvoiceItems,
       discrepancyReason: reasons.length ? reasons.join('; ') : null
     });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // GET /api/purchase-orders/supplier-scorecards/:vendorId — evidence-based supplier performance metrics.
@@ -963,7 +964,7 @@ router.get('/supplier-scorecards/:vendorId', authorize('vendor:view'), async (re
       scoringPolicy: 'Raw evidence metrics only; no composite supplier rating is inferred from missing or incomplete records.'
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -988,7 +989,7 @@ router.get('/grn/:id', authorize('vendor:view'), async (req, res) => {
     const record = await GoodsReceivedNote.findById(req.params.id).lean();
     if (!record) return res.status(404).json({ error: 'Goods Received Note not found' });
     res.json(record);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
@@ -1041,7 +1042,7 @@ router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), idempotenc
 
 // Supplier returns track rejected quantities separately; rejected goods were never inwarded.
 router.get('/grn/:id/supplier-returns', authorize('vendor:view'), async (req, res) => {
-  try { const grn = await GoodsReceivedNote.findById(req.params.id).lean(); if (!grn) return res.status(404).json({ error: 'Goods Received Note not found' }); const rows = await SupplierReturn.find({ grnId: grn._id }).sort({ createdAt: -1 }).lean(); return res.json(rows); } catch (err) { return res.status(500).json({ error: err.message }); }
+  try { const grn = await GoodsReceivedNote.findById(req.params.id).lean(); if (!grn) return res.status(404).json({ error: 'Goods Received Note not found' }); const rows = await SupplierReturn.find({ grnId: grn._id }).sort({ createdAt: -1 }).lean(); return res.json(rows); } catch (err) { return sendInternalError(err, req, res); }
 });
 router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, async (req, res) => {
   try {
@@ -1436,7 +1437,7 @@ router.post('/3-way-match', authorize('vendor:view'), async (req, res) => {
       unlinkedInvoiceItems,
       discrepancyReason: reasons.length ? reasons.join('; ') : null
     });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // GET /api/purchase-orders/supplier-scorecards/:vendorId — evidence-based supplier performance metrics.
@@ -1462,7 +1463,7 @@ router.get('/supplier-scorecards/:vendorId', authorize('vendor:view'), async (re
       scoringPolicy: 'Raw evidence metrics only; no composite supplier rating is inferred from missing or incomplete records.'
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

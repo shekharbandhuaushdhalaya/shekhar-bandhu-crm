@@ -4,6 +4,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
 const { PHARMACOPOEIA_SEED_DATA } = require('../../utils/pharmacopoeiaSeedData');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const router = express.Router();
 
 // Helper to escape special characters in regex patterns
@@ -169,7 +170,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     const entries = await query.lean();
     res.json(entries);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -179,7 +180,7 @@ router.get('/unverified', authorize('manufacturing:view'), async (req, res) => {
     const unverifiedEntries = await PharmacopoeiaEntry.find({ verified: false }).sort({ createdAt: -1 }).lean();
     res.json(unverifiedEntries);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -238,7 +239,7 @@ router.get('/search', authorize('manufacturing:view'), async (req, res) => {
 
     res.json(entries);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -249,7 +250,7 @@ router.post('/seed', authorize('manufacturing:edit'), idempotency, async (req, r
     const inserted = await PharmacopoeiaEntry.insertMany(PHARMACOPOEIA_SEED_DATA);
     res.json({ message: `Successfully seeded ${inserted.length} monographs into Pharmacopoeia Dictionary`, count: inserted.length });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -317,7 +318,7 @@ router.post('/import-to-raw-materials', authorize('manufacturing:create'), idemp
       createdItems
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -328,7 +329,7 @@ router.get('/:id', authorize('manufacturing:view'), async (req, res) => {
     if (!entry) return res.status(404).json({ error: 'Monograph not found' });
     res.json(entry);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -342,7 +343,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
     const entry = await PharmacopoeiaEntry.create(req.body);
     res.status(201).json(entry);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -358,7 +359,7 @@ router.put('/:id/verify', authorize('quality:approve'), idempotency, async (req,
     await updated.save();
     res.json(updated);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -374,7 +375,7 @@ router.put('/:id', authorize('manufacturing:edit'), idempotency, async (req, res
     await updated.save();
     res.json(updated);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

@@ -2,6 +2,7 @@ const express = require('express');
 const DrugLicense = require('../../models/DrugLicense');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -23,7 +24,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 
     res.json(enriched);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 

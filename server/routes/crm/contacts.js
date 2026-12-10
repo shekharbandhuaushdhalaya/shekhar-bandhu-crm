@@ -7,6 +7,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -53,7 +54,7 @@ router.get('/', authorize('contact:view'), async (req, res) => {
       summary: { totalLeads: total, totalPipeline, wonTotal: byStage.won?.dealValue || 0, byStage },
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -68,7 +69,7 @@ router.get('/:id', authorize('contact:view'), async (req, res, next) => {
     }
     res.json(contact);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -158,7 +159,7 @@ router.delete('/:id', authorize('contact:delete'), idempotency, async (req, res)
     }
     res.json({ message: 'Contact deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -198,7 +199,7 @@ router.get('/duplicates/scan', authorize('contact:view'), async (req, res) => {
 
     res.json({ totalDuplicatePairs: duplicates.length, duplicates });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
@@ -249,7 +250,7 @@ router.post('/merge', authorize('contact:edit'), idempotency, async (req, res) =
       masterContact: master
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendInternalError(err, req, res);
   }
 });
 
