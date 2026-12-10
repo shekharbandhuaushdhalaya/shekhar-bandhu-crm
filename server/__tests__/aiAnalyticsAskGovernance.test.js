@@ -3,9 +3,10 @@ const request = require('supertest');
 
 jest.mock('../middleware/authorize', () => ({
   authorize: () => (req, res, next) => {
-    req.user = { id: '507f1f77bcf86cd799439011', role: 'analyst' };
+    req.user = { id: '507f1f77bcf86cd799439011', role: 'user', firmRole: 'analyst', firmId: 'firm-1' };
     next();
-  }
+  },
+  getRolePermissions: jest.fn()
 }));
 jest.mock('../routes/auth/auth', () => ({
   authenticateToken: (req, res, next) => next()
@@ -13,13 +14,12 @@ jest.mock('../routes/auth/auth', () => ({
 jest.mock('../models/Invoice', () => ({ find: jest.fn(), aggregate: jest.fn() }));
 jest.mock('../models/Customer', () => ({ find: jest.fn(), aggregate: jest.fn() }));
 jest.mock('../models/InventoryEntry', () => ({ find: jest.fn(), aggregate: jest.fn() }));
-jest.mock('../models/RolePermission', () => ({ findOne: jest.fn() }));
 jest.mock('../models/SystemSettings', () => ({ findOne: jest.fn() }));
 jest.mock('@google/generative-ai', () => ({ GoogleGenerativeAI: jest.fn() }));
 
 const Invoice = require('../models/Invoice');
 const InventoryEntry = require('../models/InventoryEntry');
-const RolePermission = require('../models/RolePermission');
+const { getRolePermissions } = require('../middleware/authorize');
 const SystemSettings = require('../models/SystemSettings');
 const router = require('../routes/analytics/analytics');
 
@@ -34,9 +34,7 @@ describe('AI Analytics workspace query governance', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    RolePermission.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ permissions: ['report:view'] })
-    });
+    getRolePermissions.mockResolvedValue(['report:view']);
     SystemSettings.findOne.mockReturnValue({
       select: jest.fn().mockReturnThis(),
       lean: jest.fn().mockResolvedValue(null)
@@ -81,9 +79,7 @@ describe('AI Analytics workspace query governance', () => {
   });
 
   test('does not query inventory for a role without inventory or product permission', async () => {
-    RolePermission.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ permissions: ['analytics:query'] })
-    });
+    getRolePermissions.mockResolvedValue(['analytics:query']);
 
     const response = await request(app)
       .post('/api/analytics/ask')
@@ -102,5 +98,27 @@ describe('AI Analytics workspace query governance', () => {
     expect(oversized.status).toBe(400);
     expect(Invoice.find).not.toHaveBeenCalled();
     expect(InventoryEntry.find).not.toHaveBeenCalled();
+  });
+  test('resolves permissions from the firm role, the same way authorize() does', async () => {
+    getRolePermissions.mockResolvedValue(['analytics:query']);
+    const denied = await request(app).post('/api/analytics/ask').send({ prompt: 'Show sales revenue' });
+    expect(denied.status).toBe(403);
+    expect(getRolePermissions).toHaveBeenCalledWith('analyst', 'firm-1');
+    expect(Invoice.find).not.toHaveBeenCalled();
+  });
+
+  test('a full-access wildcard role may ask financial questions', async () => {
+    getRolePermissions.mockResolvedValue(['*']);
+    Invoice.find.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([]) });
+    const response = await request(app).post('/api/analytics/ask').send({ prompt: 'Show sales revenue' });
+    expect(response.status).toBe(200);
+  });
+
+  test('does not expose internal error text when a query fails', async () => {
+    Invoice.find.mockImplementation(() => { throw new Error('mongo connection string secret-host:27017'); });
+    const response = await request(app).post('/api/analytics/ask').send({ prompt: 'Show sales revenue' });
+    expect(response.status).toBe(500);
+    expect(response.body.code).toBe('ANALYTICS_ASK_FAILED');
+    expect(JSON.stringify(response.body)).not.toContain('secret-host');
   });
 });

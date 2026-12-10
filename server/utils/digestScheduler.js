@@ -4,6 +4,9 @@ const Firm = require('../models/Firm');
 const { runWithTenant } = require('./tenantContext');
 const { generateDailyDigestData } = require('../services/digestService');
 const { sendWhatsAppNotification } = require('./whatsappService');
+const {
+  MAX_ATTEMPTS, LEASE_MS, claimableFilter, claimUpdate, failureSet, exhaustedStaleFilter, exhaustedStaleSet
+} = require('./deliveryLifecycle');
 
 /**
  * Sends the Daily Executive Digest via WhatsApp to all Admin and Owner users with a phone number.
@@ -51,6 +54,8 @@ async function sendDoctorGreetingsForCurrentFirm() {
   const targetMonth = today.getMonth() + 1;
   const targetDay = today.getDate();
   const eventYear = today.getFullYear();
+  // A worker that died on the final attempt would otherwise leave the delivery stuck in 'sending'.
+  await DoctorGreetingDelivery.updateMany(exhaustedStaleFilter(today), { $set: exhaustedStaleSet(today) });
   const doctors = await Doctor.find({
     $or: [{ birthday: { $ne: null } }, { anniversary: { $ne: null } }]
   }).populate('assignedMrId', 'name phone').lean();
@@ -86,25 +91,8 @@ async function sendDoctorGreetingsForCurrentFirm() {
       try {
         const claimTime = new Date();
         claim = await DoctorGreetingDelivery.findOneAndUpdate(
-          {
-            doctorId: doc._id,
-            eventType: event.type,
-            eventYear,
-            status: { $ne: 'sent' },
-            $or: [
-              { status: { $ne: 'sending' } },
-              { leaseExpiresAt: null },
-              { leaseExpiresAt: { $lte: claimTime } }
-            ]
-          },
-          {
-            $set: {
-              status: 'sending',
-              leaseExpiresAt: new Date(claimTime.getTime() + 15 * 60 * 1000),
-              lastError: ''
-            },
-            $inc: { attempts: 1 }
-          },
+          { doctorId: doc._id, eventType: event.type, eventYear, ...claimableFilter(claimTime) },
+          claimUpdate(claimTime),
           { new: true }
         );
 
@@ -116,7 +104,8 @@ async function sendDoctorGreetingsForCurrentFirm() {
               eventYear,
               status: 'sending',
               attempts: 1,
-              leaseExpiresAt: new Date(claimTime.getTime() + 15 * 60 * 1000)
+              lastAttemptAt: claimTime,
+              leaseExpiresAt: new Date(claimTime.getTime() + LEASE_MS)
             });
           } catch (claimError) {
             if (claimError.code !== 11000) throw claimError;
@@ -162,19 +151,13 @@ async function sendDoctorGreetingsForCurrentFirm() {
           try {
             await DoctorGreetingDelivery.updateOne(
               { _id: claim._id, status: 'sending' },
-              {
-                $set: {
-                  status: 'failed',
-                  leaseExpiresAt: null,
-                  lastError: String(error.message || 'Greeting delivery failed').slice(0, 500)
-                }
-              }
+              { $set: failureSet(claim.attempts, error.message || 'Greeting delivery failed', new Date()) }
             );
           } catch (stateError) {
             console.error('Could not persist doctor greeting failure state:', stateError.message);
           }
         }
-        failures.push({ doctorId: doc._id, type: event.type, error: error.message || 'Greeting delivery failed' });
+        failures.push({ doctorId: doc._id, type: event.type, error: error.message || 'Greeting delivery failed', attempts: claim?.attempts, deadLetter: !!claim && claim.attempts >= MAX_ATTEMPTS });
         console.error(`Failed to send ${event.type.toLowerCase()} greeting for doctor ${String(doc._id)}:`, error.message);
       }
     }

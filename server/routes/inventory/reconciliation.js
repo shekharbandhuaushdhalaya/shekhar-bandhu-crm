@@ -1,6 +1,11 @@
 const express = require('express');
 const { authorize } = require('../../middleware/authorize');
 const { reconcileInventory } = require('../../utils/inventoryReconciliation');
+const { summarizeInventoryPosition } = require('../../utils/inventoryPosition');
+const InventoryEntry = require('../../models/InventoryEntry');
+const BatchProduction = require('../../models/BatchProduction');
+
+const POSITION_LOT_LIMIT = 20000;
 
 const router = express.Router();
 
@@ -26,6 +31,33 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
     const error = status === 500 ? 'Inventory reconciliation is temporarily unavailable' : err.message;
     res.status(status).json({ success: false, error, code: 'INVENTORY_RECONCILIATION_FAILED' });
+  }
+});
+
+// Read-only finished-goods position by stock status (saleable, awaiting release, QC-held,
+// quarantined, recalled, expired) with explicit cost coverage. Never infers cost or currency.
+router.get('/position', authorize('inventory:view'), async (req, res) => {
+  try {
+    const unsupported = Object.keys(req.query).find(key => key !== 'warehouseId');
+    if (unsupported) return res.status(400).json({ success: false, error: `Unsupported filter: ${unsupported}`, code: 'INVALID_POSITION_FILTER' });
+    const { warehouseId } = req.query;
+    if (warehouseId !== undefined && (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId))) {
+      return res.status(400).json({ success: false, error: 'Invalid warehouseId filter', code: 'INVALID_POSITION_REFERENCE' });
+    }
+    const entries = await InventoryEntry.find({ qtyBoxes: { $ne: 0 }, ...(warehouseId ? { warehouseId } : {}) })
+      .select('qtyBoxes packing purchaseRate purchaseRateBasis expiryDate qcStatus marketReleased productionBatchId')
+      .limit(POSITION_LOT_LIMIT + 1).lean();
+    if (entries.length > POSITION_LOT_LIMIT) {
+      return res.status(422).json({ success: false, error: `More than ${POSITION_LOT_LIMIT} stock lots match. Filter by warehouse.`, code: 'INVENTORY_POSITION_TOO_LARGE' });
+    }
+    const batchIds = [...new Set(entries.map(entry => entry.productionBatchId).filter(Boolean).map(String))];
+    const recalled = batchIds.length
+      ? await BatchProduction.find({ _id: { $in: batchIds }, 'recallHold.active': true }).select('_id').lean()
+      : [];
+    const position = summarizeInventoryPosition(entries, { now: new Date(), recalledBatchIds: new Set(recalled.map(batch => String(batch._id))) });
+    return res.json({ ...position, checkedLots: entries.length, generatedAt: new Date().toISOString() });
+  } catch {
+    return res.status(500).json({ success: false, error: 'Inventory position is temporarily unavailable', code: 'INVENTORY_POSITION_FAILED' });
   }
 });
 

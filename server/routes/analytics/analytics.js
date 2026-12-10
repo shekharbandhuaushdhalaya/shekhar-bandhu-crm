@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { authorize } = require('../../middleware/authorize');
+const { authorize, getRolePermissions } = require('../../middleware/authorize');
 const { METRIC_DICTIONARY_VERSION, METRIC_DEFINITIONS } = require('../../services/metricDictionary');
 
 // GET /api/analytics/metric-definitions — versioned calculation and limitation metadata
@@ -161,18 +161,19 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
 });
 
 const SystemSettings = require('../../models/SystemSettings');
-const RolePermission = require('../../models/RolePermission');
+const { hasPermission } = require('../../utils/permissions');
 const { authenticateToken } = require('../auth/auth');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { canSeeInventoryValue } = require('../../utils/valueVisibility');
 
-// Helper to check user permission from DB
+// Same role resolution and wildcard handling as the authorize() middleware, so a permission check made
+// inside a handler can never disagree with the route-level check.
 async function checkUserPermission(user, permName) {
   if (!user) return false;
-  if (user.role === 'admin') return true;
-  const rp = await RolePermission.findOne({ role: user.role }).lean();
-  if (rp && rp.permissions && rp.permissions.includes(permName)) return true;
-  return false;
+  const role = user.firmRole || user.role;
+  if (!role) return false;
+  const permissions = await getRolePermissions(role, user.firmId);
+  return permissions.includes('*') || hasPermission(permissions, permName);
 }
 
 // POST /api/analytics/ask — Query Business AI with strict RBAC permission enforcement
@@ -324,7 +325,7 @@ router.post('/ask', authenticateToken, authorize('analytics:query'), async (req,
 
     return res.json({ answer, data: dataContext, aggregate: aggregateContext });
   } catch (err) {
-    sendInternalError(err, req, res);
+    sendInternalError(err, req, res, { code: 'ANALYTICS_ASK_FAILED' });
   }
 });
 
