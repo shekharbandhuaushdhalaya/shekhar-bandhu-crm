@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderBottomWidth: 1,
   },
-  th: { ...Typography.caption, fontWeight: '700', color: '#6b7280' },
+  th: { ...Typography.caption, fontWeight: '700', color: '#6E675F' },
   tableRow: {
     flexDirection: 'row',
     alignItems: 'center',

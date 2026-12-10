@@ -912,37 +912,24 @@ export default function PaymentsScreen() {
               </View>
             )}
             renderActions={() => (
-              <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-                <TouchableOpacity
-                  style={{
-                    height: 34,
-                    paddingHorizontal: 10,
-                    borderRadius: Radius.sm,
-                    backgroundColor: colors.primary + '15',
-                    borderColor: colors.primary + '30',
-                    borderWidth: 1,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 4
-                  }}
+              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                <WorkspaceButton
+                  label="Settle gateway payout"
+                  icon="card-outline"
+                  variant="ghost"
                   onPress={() => setSettleVisible(true)}
-                >
-                  <Ionicons name="card-outline" size={16} color={colors.primary} />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '700', color: colors.primary }}>Settle Gateway Payout</Text>
-                </TouchableOpacity>
+                />
                 <WorkspaceButton
                   label="Make payment"
                   icon="remove"
+                  variant="secondary"
                   color={colors.danger}
                   onPress={() => { setAddType('make'); setAddVisible(true); }}
-                  style={[styles.addBtn, { width: 'auto', height: 36, borderRadius: 18, paddingHorizontal: 10 }]}
                 />
                 <WorkspaceButton
                   label="Receive payment"
                   icon="add"
-                  color={colors.success}
                   onPress={() => { setAddType('receive'); setAddVisible(true); }}
-                  style={[styles.addBtn, { width: 'auto', height: 36, borderRadius: 18, paddingHorizontal: 10 }]}
                 />
               </View>
             )}
@@ -1067,7 +1054,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, paddingHorizontal: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: 10 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   
-  addBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, minHeight: 44, gap: 6 },
   filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '700', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 160, zIndex: 9999, ...Shadows.floating },

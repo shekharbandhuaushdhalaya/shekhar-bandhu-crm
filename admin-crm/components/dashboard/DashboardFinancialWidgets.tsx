@@ -18,7 +18,7 @@ const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleShee
 });
 
 export function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] }) {
-  const { colors, themeMode } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles(createDashboardFinancialStyles);
 
   const [selectedFY, setSelectedFY] = useState('');
@@ -116,7 +116,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
               paddingHorizontal: 12,
               paddingVertical: 6,
               borderRadius: 6,
-              backgroundColor: themeMode === 'dark' ? '#161b22' : '#f4f5f7',
+              backgroundColor: colors.bg.cardHover,
               borderWidth: 1,
               borderColor: colors.border,
               gap: 6,
@@ -157,7 +157,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
                     paddingVertical: 8,
                     backgroundColor: activeFY === fy 
                       ? colors.primaryLight 
-                      : (pressed ? (themeMode === 'dark' ? '#21262d' : '#ebecf0') : colors.bg.card),
+                      : (pressed ? colors.bg.cardHover : colors.bg.card),
                     borderBottomWidth: 1,
                     borderBottomColor: colors.border,
                   })}
@@ -242,7 +242,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
 
 
 export function RadialOverviewChart({ width, recInvoice, recCash, payInvoice, payCash }: { width: number; recInvoice: number; recCash: number; payInvoice: number; payCash: number }) {
-  const { colors, themeMode } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles(createDashboardFinancialStyles);
 
   const size = 180;
@@ -271,7 +271,7 @@ export function RadialOverviewChart({ width, recInvoice, recCash, payInvoice, pa
               cx={size / 2}
               cy={size / 2}
               r={radius}
-              stroke={themeMode === 'dark' ? '#161b22' : '#dfe1e6'}
+              stroke={colors.border}
               strokeWidth={strokeWidth}
               fill="none"
             />
@@ -292,7 +292,7 @@ export function RadialOverviewChart({ width, recInvoice, recCash, payInvoice, pa
               cx={size / 2}
               cy={size / 2}
               r={radius - strokeWidth - 4}
-              stroke={themeMode === 'dark' ? '#161b22' : '#dfe1e6'}
+              stroke={colors.border}
               strokeWidth={strokeWidth}
               fill="none"
             />
