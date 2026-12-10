@@ -103,7 +103,25 @@ export function getApiBaseUrl(): string {
 }
 
 export function setApiBaseUrl(newUrl: string): void {
-  API_BASE = newUrl;
+  const value = newUrl.trim();
+  if (!value) throw new Error('Server URL cannot be empty.');
+
+  const pageOrigin = Platform.OS === 'web'
+    ? (globalThis as { location?: { origin?: string } }).location?.origin
+    : undefined;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(value, pageOrigin);
+  } catch {
+    throw new Error('Server URL must be an absolute HTTP or HTTPS URL.');
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('Server URL must use HTTP or HTTPS.');
+  }
+
+  API_BASE = parsed.toString().replace(/\\/+$/, '');
+  DeviceEventEmitter.emit('api_base_url_changed', API_BASE);
 }
 
 export function createMutationKey(prefix: string): string {
