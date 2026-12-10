@@ -120,7 +120,8 @@ export function setApiBaseUrl(newUrl: string): void {
     throw new Error('Server URL must use HTTP or HTTPS.');
   }
 
-  API_BASE = parsed.toString().replace(/\\/+$/, '');
+  API_BASE = parsed.toString();
+  while (API_BASE.endsWith('/')) API_BASE = API_BASE.slice(0, -1);
   DeviceEventEmitter.emit('api_base_url_changed', API_BASE);
 }
 
