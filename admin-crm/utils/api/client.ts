@@ -1,4 +1,4 @@
-import { DeviceEventEmitter } from 'react-native';
+import { DeviceEventEmitter, Platform } from 'react-native';
 import { authStorage } from '../storage';
 import { API_BASE, ApiError } from './core';
 
@@ -14,13 +14,20 @@ export class ApiClient {
     this.refreshInFlight = (async () => {
       try {
         const refreshToken = await authStorage.getItem('vp_crm_refresh_token');
-        if (!refreshToken) return null;
+        // Browsers keep the refresh token in an httpOnly cookie, so the body is
+        // empty there and the browser sends the cookie itself.
+        if (!refreshToken && Platform.OS !== 'web') return null;
         const base = API_BASE;
-        const res = await fetch(`${base}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken }) });
+        const res = await fetch(`${base}/auth/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(refreshToken ? { refreshToken } : {}),
+        });
         if (!res.ok) return null;
         const data = await res.json();
         if (data.token) { this.authToken = data.token; await authStorage.setItem('vp_crm_token', data.token); }
-        if (data.refreshToken) await authStorage.setItem('vp_crm_refresh_token', data.refreshToken);
+        if (data.refreshToken && Platform.OS !== 'web') await authStorage.setItem('vp_crm_refresh_token', data.refreshToken);
         return data.token || null;
       } catch { return null; } finally { this.refreshInFlight = null; }
     })();
@@ -165,7 +172,7 @@ export class ApiClient {
         const timeout = setTimeout(() => controller?.abort(), 30000);
         let res: Response;
         try {
-          res = await fetch(fetchUrl, { ...options, headers, ...(controller ? { signal: controller.signal } : {}) });
+          res = await fetch(fetchUrl, { ...options, headers, credentials: 'include', ...(controller ? { signal: controller.signal } : {}) });
         } catch (netErr: any) {
           const message = netErr?.name === 'AbortError'
             ? 'The server took too long to respond. Please try again.'
@@ -175,10 +182,10 @@ export class ApiClient {
           clearTimeout(timeout);
         }
         if (!res.ok && res.status === 401 && !url.includes('/auth/refresh') && !url.includes('/auth/login')) {
-          const nextToken = this.authToken ? await this.refreshAccessToken() : null;
+          const nextToken = await this.refreshAccessToken();
           if (nextToken) {
             headers['Authorization'] = `Bearer ${nextToken}`;
-            const retry = await fetch(fetchUrl, { ...options, headers });
+            const retry = await fetch(fetchUrl, { ...options, headers, credentials: 'include' });
             if (retry.ok) {
               return retry;
             } else {

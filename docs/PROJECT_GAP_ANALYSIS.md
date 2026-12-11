@@ -139,10 +139,14 @@ GST filing queue). `/ageing` and `/gst-returns` exist; the drilldown and
   and `PressableOpacity`/`AppTextInput` draw a keyboard focus ring that honours
   reduced motion. Focus order and screen-reader grouping on long forms are
   still unverified.
-- **Web sessions**: access and refresh tokens are deliberately memory-only on
-  web (`utils/storage.ts`) so an XSS payload cannot read them. The cost is that
-  a browser refresh signs the user out. Closing that means moving the refresh
-  token into an httpOnly cookie on the server, not `localStorage`.
+- **Web sessions**: closed. The access token stays in the memory-only map in
+  `utils/storage.ts`, and the refresh token now lives in an httpOnly
+  `sb_rt` cookie scoped to `/api/auth` (`server/utils/refreshCookie.js`), set on
+  password login, MFA verification and every rotation. On boot the client trades
+  that cookie for a fresh access token and calls `/auth/me` to rebuild the
+  profile, so a browser reload keeps the session. Page JavaScript never sees the
+  refresh token; `localStorage` is still unused. A cross-site deployment would
+  need `sameSite: 'none'` plus HTTPS, because the cookie is `SameSite=Lax`.
 - **Request validation**: closed. `__tests__/routeValidationCoverage.test.js`
   now pins `MAX_UNVALIDATED_MUTATIONS = 0`: every mutation route that reads
   `req.body` calls `validate(schema)` or `schema.safeParse`, or is retired.
@@ -180,7 +184,7 @@ the command in the Evidence column before starting an item.
 | 8 | MR field evidence | no geo/photo capture, no attendance check-in/out, no sample issue/return | server + screens | P2 |
 | 9 | Factory write path | stage completion only; no quantity/loss capture, QC hand-off or material consumption | server + screen | P2 |
 | 10 | Accountant cockpit | no ageing drilldown, party statement or GST filing queue | new screens | P2 |
-| 11 | Web session refresh | tokens are memory-only, so a refresh signs the user out | server cookie + client | P2 |
+| 11 | ~~Web session refresh~~ fixed | refresh token moved to an httpOnly `sb_rt` cookie, rotated on use; boot trades it for an access token | done | — |
 | 12 | End-to-end tests | no Playwright/Maestro project | harness + 3 flows | P2 |
 
 ## Making the UI more modern and minimalistic

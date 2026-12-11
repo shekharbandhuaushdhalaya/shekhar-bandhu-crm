@@ -22,6 +22,7 @@ const RefreshSession = require('../../models/RefreshSession');
 const crypto = require('crypto');
 const { authenticateJWT: hardenedAuthenticateToken } = require('../../middleware/authenticateJWT');
 const { logAction } = require('../../utils/auditLogger');
+const { setRefreshCookie } = require('../../utils/refreshCookie');
 const config = require('../../src/config');
 
 const numeric = z.union([z.number(), z.string()]);
@@ -198,6 +199,7 @@ router.post('/verify', mfaAttemptLimiter, validate(mfaSchemas.verify), async (re
     const fullToken = jwt.sign({ id: user._id, name: user.name, email: user.email, role: membership.role, firmRole: membership.role, firmId: membership.firmId, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword }, JWT_SECRET, { expiresIn: config.accessTokenTtl });
     const refreshRaw = crypto.randomBytes(48).toString('base64url');
     await RefreshSession.create({ userId: user._id, firmId: membership.firmId, tokenHash: crypto.createHash('sha256').update(refreshRaw).digest('hex'), sessionId: crypto.randomUUID(), expiresAt: new Date(Date.now() + config.refreshTokenTtlDays * 86400000), userAgent: req.headers['user-agent'] || '', ipAddress: req.ip || '' });
+    setRefreshCookie(res, refreshRaw);
 
     await logAction({
       userId: user._id,

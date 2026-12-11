@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
+import { Platform } from 'react-native';
 import { authStorage } from './storage';
 import { api, setApiBaseUrl } from './api';
 import { loadFirmDetailsFromStorage, updateActiveFirmDetails } from '../constants/firm';
@@ -53,8 +54,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Restore last-known firm details immediately (fast, works offline)
         await loadFirmDetailsFromStorage();
 
-        const storedToken = await authStorage.getItem('vp_crm_token');
-        const storedUser = await authStorage.getItem('vp_crm_user');
+        let storedToken = await authStorage.getItem('vp_crm_token');
+        let storedUser = await authStorage.getItem('vp_crm_user');
+
+        // A browser reload drops the in-memory access token. The refresh token
+        // lives in an httpOnly cookie there, so the session is restored by
+        // trading that cookie for a fresh access token.
+        if (!storedToken && Platform.OS === 'web') {
+          const refreshedToken = await api.refreshAccessToken();
+          if (refreshedToken) {
+            storedToken = refreshedToken;
+            try {
+              const me = await api.getMe();
+              if (me) {
+                const profile: UserProfile = { ...me, id: String(me.id || me._id) };
+                storedUser = JSON.stringify(profile);
+                await authStorage.setItem('vp_crm_user', storedUser);
+              }
+            } catch (meError) {
+              console.warn('Restored session without profile details:', meError);
+            }
+          }
+        }
 
         if (storedToken && storedUser) {
           const parsedUser = JSON.parse(storedUser);
@@ -93,7 +114,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       await authStorage.setItem('vp_crm_token', response.token);
-      if (response.refreshToken) await authStorage.setItem('vp_crm_refresh_token', response.refreshToken);
+      if (response.refreshToken && Platform.OS !== 'web') await authStorage.setItem('vp_crm_refresh_token', response.refreshToken);
       await authStorage.setItem('vp_crm_user', JSON.stringify(response.user));
 
       setToken(response.token);
@@ -116,7 +137,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('MFA verification failed');
     }
     await authStorage.setItem('vp_crm_token', response.token);
-    if (response.refreshToken) await authStorage.setItem('vp_crm_refresh_token', response.refreshToken);
+    if (response.refreshToken && Platform.OS !== 'web') await authStorage.setItem('vp_crm_refresh_token', response.refreshToken);
     await authStorage.setItem('vp_crm_user', JSON.stringify(response.user));
     setToken(response.token);
     setUser(response.user);

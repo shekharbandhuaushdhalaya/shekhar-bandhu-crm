@@ -17,6 +17,7 @@ const { z } = require('zod');
 const schemas = require('../../validation/schemas');
 const { authenticateJWT } = require('../../middleware/authenticateJWT');
 const { sendWhatsAppNotification } = require('../../utils/whatsappService');
+const { setRefreshCookie, clearRefreshCookie, readRefreshCookie } = require('../../utils/refreshCookie');
 
 // Shape-only schemas. Presence checks keep their exact messages and status codes
 // (401 for a missing refresh token, 400 for a bad phone, 429 for OTP attempts).
@@ -237,6 +238,7 @@ router.post('/login', validate(schemas.loginSchema), async (req, res) => {
     }
     const token = issueAccessToken(user, membership.firmId, membership.role);
     const refreshToken = await issueRefreshToken({ userId: user._id, firmId: membership.firmId, req });
+    setRefreshCookie(res, refreshToken);
 
     const { isWorkspacesEnabled, resolveWorkspaceProfile } = require('../../utils/workspaceProfiles');
     const workspacesEnabled = await isWorkspacesEnabled(membership.firmId);
@@ -266,10 +268,13 @@ router.post('/login', validate(schemas.loginSchema), async (req, res) => {
 // Rotate refresh token and issue a short-lived access token.
 router.post('/refresh', validate(authSchemas.refresh), async (req, res) => {
   try {
-    const raw = req.body.refreshToken;
+    const raw = req.body.refreshToken || readRefreshCookie(req);
     if (!raw) return res.status(401).json({ error: 'Refresh token required' });
     const session = await RefreshSession.findOne({ tokenHash: hashRefreshToken(raw), revokedAt: null }).lean();
-    if (!session || session.expiresAt <= new Date()) return res.status(401).json({ error: 'Refresh token expired or revoked' });
+    if (!session || session.expiresAt <= new Date()) {
+      clearRefreshCookie(res);
+      return res.status(401).json({ error: 'Refresh token expired or revoked' });
+    }
     const user = await User.findById(session.userId).lean();
     if (!user) return res.status(401).json({ error: 'Session is no longer valid' });
     if (user.passwordChangedAt && session.createdAt && session.createdAt < user.passwordChangedAt) {
@@ -287,6 +292,7 @@ router.post('/refresh', validate(authSchemas.refresh), async (req, res) => {
     ).lean();
     if (!consumed) return res.status(401).json({ error: 'Refresh token expired or already used' });
     const nextRefresh = await issueRefreshToken({ userId: user._id, firmId: membership.firmId, req });
+    setRefreshCookie(res, nextRefresh);
     const token = issueAccessToken(user, membership.firmId, membership.role);
     res.json({ token, refreshToken: nextRefresh, expiresIn: config.accessTokenTtl, firmId: String(membership.firmId) });
   } catch (err) { res.status(500).json({ error: 'Unable to refresh session' }); }
@@ -294,7 +300,9 @@ router.post('/refresh', validate(authSchemas.refresh), async (req, res) => {
 
 router.post('/logout', authenticateToken, validate(authSchemas.logout), async (req, res) => {
   try {
-    if (req.body.refreshToken) await RefreshSession.updateOne({ tokenHash: hashRefreshToken(req.body.refreshToken), userId: req.user.id }, { $set: { revokedAt: new Date() } });
+    const raw = req.body.refreshToken || readRefreshCookie(req);
+    if (raw) await RefreshSession.updateOne({ tokenHash: hashRefreshToken(raw), userId: req.user.id }, { $set: { revokedAt: new Date() } });
+    clearRefreshCookie(res);
     res.json({ success: true });
   } catch (err) { res.status(500).json({ error: 'Unable to logout' }); }
 });
