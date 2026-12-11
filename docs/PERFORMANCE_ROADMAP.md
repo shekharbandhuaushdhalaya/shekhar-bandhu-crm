@@ -202,3 +202,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Inventory entries are reused by product and optional batch identity; products are reused by ID. Stock and ledger writes remain sequential and transactional.
 - Added a regression test to prevent per-row InventoryEntry.find() and Product.findById() reads from returning to the completion loop.
 - This reduces completion read round trips from up to two per changed row to at most two total reads per stocktake, without changing the write path.
+
+## Batch 5 — MR sample consumption read batching — 2026-12-11
+
+- Consolidated doctor-handover field-bag stock reads into one tenant-scoped `MrSampleBag.find()` for all requested product/batch scopes, and recall screening into at most one `Recall.find()` for the eligible product+batch pairs.
+- Kept batch-specific requests isolated from other lots; batch-less requests still include only non-empty string batch labels. Recall matching remains scoped by both product and batch, including when batch labels are shared across products.
+- Preserved each sample line's expiry cutoff, FEFO ordering, availability and fractional-stock checks, source-lot lineage validation, cost recalculation, allocation output, and sequential transactional bag saves. No stock mutation was parallelised.
+- Added regression coverage for one-query batching, recall scope, FEFO consumption across products, and protection against consuming an unrelated batch.
+- This is a static/read-path optimisation; exact-head backend tests and full CI must pass before the batch is considered complete.
