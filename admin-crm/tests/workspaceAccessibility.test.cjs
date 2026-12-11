@@ -91,7 +91,7 @@ test('remaining route-level dialogs handle native back dismissal', () => {
     // campaigns moved its create/edit sheet onto AppModal, which owns onRequestClose and the busy guard
     ['../app/campaigns/index.tsx', /<AppModal[\s\S]{0,400}?onClose=\{handleCloseModal\}/],
     // the stage sheet is an AppModal too, so back dismissal is inherited
-    ['../features/manufacturing/components/ManufacturingModals.tsx', /<AppModal[\s\S]{0,200}?onClose=\{closeStageModal\}/],
+    ['../features/manufacturing/modals/StageActionModal.tsx', /<AppModal[\s\S]{0,400}?onClose=\{onClose\}/],
     // profile's MFA sheets share AppModal, which owns back dismissal
     ['../app/profile/index.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
     ['../app/profile/index.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
