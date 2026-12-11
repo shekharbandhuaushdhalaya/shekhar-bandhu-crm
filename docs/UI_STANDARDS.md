@@ -71,6 +71,10 @@ Never invent a fifth style, and never show several toasts for one action.
   dialogs (`grn` four, `incoming-qc` three), the purchase-requisition dialogs, the compliance dialogs (category
   panel, machine registration, calibration certificate, deviation CAPA) and both invoice screens (sale: detail,
   challan notice, edit; purchase: detail, edit).
+- Spacing literals are ratcheted, not rewritten. 1,159 padding, margin and gap values across 94 screens sit
+  outside the `Spacing` scale (4/8/16/28/40) and are recorded per file under `off-scale-spacing`; the count may
+  only fall. Snapping them to the scale would move every screen by 2-6px with no reviewable diff, so each is
+  paid down when its screen is next worked on. Sub-6px nudges are allowed.
 - Twelve screens are over 1200 lines; `screen-too-long` records them so the number cannot grow. Split one screen
   per change, starting with the largest (`inventories`, `medicalreps`, `manufacturing`), rather than editing the
   monolith in place.
@@ -89,5 +93,8 @@ behind it.
 - Use semantic tokens for success, warning, danger and information; do not use status colours as decorative card borders.
 - Prefer restrained one-pixel separators and consistent shared radii over heavy shadows, nested borders or decorative card chrome.
 - Keep spacing compact but preserve readable line height, 44-point interactive targets, keyboard focus and accessible labels.
+- Dialogs own the keyboard: `AppModal` focuses the first control, wraps Tab and Shift+Tab inside the panel, closes on
+  Escape and returns focus to the trigger. `FormField` links the label, description and error to the input and
+  announces the error politely.
 - Dashboard and list workspaces should expose the most actionable information first. Do not remove metrics, data, actions or workflow controls solely to make a page look sparse.
 - Shared visual changes must be checked in both light and dark themes and at desktop, tablet and mobile widths.
