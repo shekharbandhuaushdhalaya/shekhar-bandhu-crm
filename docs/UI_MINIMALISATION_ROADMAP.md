@@ -109,35 +109,57 @@ and in which order to take it. Every number is reproducible from the repo.
 | --- | --- | --- |
 | Screens above the 1,200-line gate | 0 | `node scripts/ui-conformance.cjs` |
 | Conformance deviations (non-baselined) | 0 | same |
-| Baselined `root-level-domain-screen` | 30 | same |
+| Baselined `root-level-domain-screen` | 29 | same |
 | Baselined `off-scale-spacing` | 1,159 | same |
-| Inline style objects | 2,953 | `grep -rc "style={{" app features components` |
-| Hex literals outside the theme | 93 | `grep -rE "#[0-9A-Fa-f]{6}" app features components` |
+| Inline style objects | 2,715 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 1,177 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 18 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
-| Frontend ESLint config | none | `ls admin-crm/eslint.config.*` |
+| Frontend ESLint errors / warnings | 0 / 78 | `npm run lint` |
 
 ## Batch A — style extraction (visual change: none)
 
-Move `createStyles(colors)` out of the six heaviest components into co-located
-`*Styles.ts` modules and replace literal style objects with named entries:
-`BMRReportModal` (143), `StockTraceModal` (121), `CompanySettingsTab` (83),
-`PharmacopoeiaModal` (73), `ManufacturingModals` (73),
-`FullManufacturingAnalyticsTab` (73). The pattern already exists in
-`features/doctors/doctorStyles.ts`, `features/campaigns/campaignStyles.ts`,
-`features/payments/paymentStyles.ts` and `features/profile/profileStyles.ts`.
+Move style literals out of render functions and into co-located
+`*Styles.ts` modules, replacing them with named entries.
 
-Acceptance: identical rendered output, conformance unchanged, no new hex
-literals, file under 1,000 lines.
+Done: `BMRReportModal` — 106 of its 143 literals now live in
+`bmrReportStyles.ts` as `tableWrap`, `tableHeaderRow`, `captionSecondary`,
+`badgePrimary` and friends. The remaining 37 are table cells whose `flex` and
+colour come from the row being rendered, so they stay inline by design.
+
+The rule that keeps this from regressing is `inline-style-object`: the count
+is ratcheted per file in `tests/ui-conformance-baseline.json`, so a new
+literal fails the suite while the backlog shrinks file by file.
+
+Still open, heaviest first: `StockTraceModal` (121), `CompanySettingsTab` (83),
+`PharmacopoeiaModal` (73), `ManufacturingModals` (73),
+`FullManufacturingAnalyticsTab` (73). `StockTraceModal` is a fixed-width data
+table; converting it literal by literal would produce `colWidth100`,
+`colWidth95`, ... — it needs a shared `TraceTable` first, not a style file.
+
+Acceptance: identical rendered output, conformance count strictly lower, file
+under 1,000 lines.
 
 ## Batch B — colour and type discipline
 
-Replace the 93 hex literals with `LightColors`/`DarkColors` entries (add a token
-when a colour is genuinely new), and extend the `hard-coded-colour` conformance
-rule to match any `#rrggbb` in a `.tsx` file so the count can only fall.
+Done. The earlier count of 93 hex literals was mostly miscounted: 60 of them
+were CSS inside the print/PDF templates (`<td style="color:#15803d">`), where
+React Native tokens cannot reach, and the rest were third-party brand colours
+and platform mockup chrome. What was real:
 
-Acceptance: zero hex literals outside `constants/theme.ts`; dark mode still
-passes contrast.
+- Brand colours lived in five copies of the same platform table. They now live
+  in `constants/socialBrand.ts` (`SOCIAL_PLATFORMS`, `PLATFORM_ACCENT`,
+  `CONNECTED_SOCIAL_PLATFORMS`, `PLATFORM_PREVIEW`).
+- White text on primary buttons used `#fff`; white card surfaces used
+  `#ffffff`. Both now use `colors.onPrimary` / `colors.bg.card`, which is what
+  made those cards stay white in dark mode. The report banner's `#000` is now
+  `colors.text.primary`.
+
+Remaining literals: the print templates (exempt, they are HTML/CSS) and
+`app/queries.tsx`'s black image placeholder. `hard-coded-colour` reads 0.
+
+Acceptance met: no hex literal in a themed style object; dark mode contrast
+test still passes.
 
 ## Batch C — shell and route convention
 
@@ -145,6 +167,13 @@ Convert root-level domain screens to `app/<domain>/index.tsx` one domain per PR
 (`campaigns`, `credit-notes`, `sales-workspace`, ...). Route paths do not change,
 so deep links survive. Each conversion is the moment to delete the screen's own
 header/padding and compose `PageHeader` + `ListToolbar` instead.
+
+Done: `campaigns`. Remaining: 29 (`credit-notes`, `sales-workspace`, `ageing`,
+`approvals`, ...). Note that moving a file re-keys its ESLint suppressions, so
+each conversion ends with `eslint . --prune-suppressions && eslint .
+--suppress-all`, and every `require('../assets/...')` has to be rebased too —
+`tests/relativeImportResolution.test.cjs` fails on any relative path that does
+not resolve, which is what caught the campaign logo after the move.
 
 Acceptance: `root-level-domain-screen` baseline drops by the number converted;
 navigation smoke test on the touched domain.

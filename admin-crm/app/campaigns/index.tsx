@@ -496,7 +496,7 @@ export default function CampaignsScreen() {
             {previewPlatform === 'facebook' && (
               <View style={styles.fbMockCard}>
                 <View style={styles.mockHeader}>
-                  <Image source={require('../assets/logo.png')} style={styles.mockAvatar} />
+                  <Image source={require('../../assets/logo.png')} style={styles.mockAvatar} />
                   <View style={styles.mockUserInfo}>
                     <Text style={styles.mockProfileName}>Shekhar Bandhu Aushadhalaya</Text>
                     <View style={styles.mockTimeRow}>
@@ -548,7 +548,7 @@ export default function CampaignsScreen() {
             {previewPlatform === 'instagram' && (
               <View style={styles.igMockCard}>
                 <View style={styles.mockHeader}>
-                  <Image source={require('../assets/logo.png')} style={styles.mockAvatar} />
+                  <Image source={require('../../assets/logo.png')} style={styles.mockAvatar} />
                   <View style={styles.mockUserInfo}>
                     <Text style={styles.mockProfileName}>shekhar_bandhu_official</Text>
                     <Text style={styles.mockLocation}>Sponsored</Text>

@@ -68,7 +68,7 @@ fixed calculation layer underneath.
 34 root-level screens and 13 domain directories. Some domains are directories
 (`invoices/`, `parties/`, `profile/`, `reports/`), others are single root files
 (`campaigns.tsx`, `credit-notes.tsx`, `sales-workspace.tsx`). The
-`root-level-domain-screen` conformance rule is baselined at 30 files, so the
+`root-level-domain-screen` conformance rule is baselined at 29 files, so the
 count can only shrink. New workspaces (`app/mr/`,
 `app/factory/`) are directories. Pick the directory convention for every domain
 so file moves and code-splitting stay predictable.
@@ -159,10 +159,10 @@ the command in the Evidence column before starting an item.
 
 | # | Item | Evidence | Size | Priority |
 | --- | --- | --- | --- | --- |
-| 1 | Frontend lint gate | no `eslint.config.*` in `admin-crm`; CI runs lint only for `server` | one config + fix pass | P0 |
-| 2 | Inline style objects | 2,953 `style={{` in `app/`, `features/`, `components/` | mechanical, ~40 screens | P0 |
-| 3 | Hex literals outside the theme | 93 `#rrggbb` in 8+ screens (`login`, `campaigns`, `credit-notes`, `invoices/sale`, ledger modals, `BMRReportModal`) | small | P1 |
-| 4 | Root-level domain screens | 30 files, baselined in the conformance run | one domain per PR | P1 |
+| 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 78 warnings | — | — |
+| 2 | Inline style objects | 2,715 `style={{` in `app/`, `features/` (ratcheted per file) | mechanical, ~40 screens | P0 |
+| 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
+| 4 | Root-level domain screens | 29 files, baselined in the conformance run (`campaigns` done) | one domain per PR | P1 |
 | 5 | `any` in screen code | 1,177 occurrences; `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27 | per screen | P1 |
 | 6 | Shared invoice line editor | sale 704 / purchase 667 lines, 37 identical | one component | P1 |
 | 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 4 use `FlatList`, 18 use `DataTable` | per screen, only where rows are unbounded | P2 |
@@ -183,13 +183,16 @@ removing structure, not by adding decoration.
 It is not the palette, the type scale or the components. It is style code that
 never moved out of the render functions:
 
-- **2,953 inline style objects.** The heaviest files are
-  `BMRReportModal` (143), `StockTraceModal` (121), `CompanySettingsTab` (83),
+- **2,715 inline style objects** inside `app/` and `features/`. The heaviest
+  files are `StockTraceModal` (121), `CompanySettingsTab` (83),
   `PharmacopoeiaModal` (73), `ManufacturingModals` (73) and
-  `FullManufacturingAnalyticsTab` (73). Each one hides spacing, colour and
-  type decisions inside JSX where they cannot be reviewed, themed or reused.
-- **93 hex literals** that bypass `LightColors`, in the login screen, campaign
-  board, credit notes, the sale invoice and the two ledger modals.
+  `FullManufacturingAnalyticsTab` (73); `BMRReportModal` is down to 37 after
+  its extraction. Each literal hides spacing, colour and type decisions inside
+  JSX where they cannot be reviewed, themed or reused.
+- **Brand colours and mockup chrome** used to be hard-coded in five places.
+  They now live in `constants/socialBrand.ts`. The remaining `#rrggbb`
+  literals are inside print/PDF templates, where CSS is the only option, and
+  are exempt by rule.
 - **30 root-level screens** that each re-implement their own header, toolbar
   and content padding instead of composing one shell.
 - **68 `ScrollView` list screens** against 4 `FlatList` and 18 `DataTable`.
@@ -202,7 +205,7 @@ reference. Applying it to the six files above removes roughly 600 style objects
 with no visual change and makes the next design pass reviewable line by line.
 
 1. **Finish the styles extraction before restyling.** A visual change made on
-   top of 2,953 inline objects cannot be reviewed or rolled back; the same
+   top of 2,715 inline objects cannot be reviewed or rolled back; the same
    change made in `*Styles.ts` is a diff of numbers.
 2. **One action per region.** Each screen gets a single primary action in the
    header (`PageHeader`), secondary actions in an overflow menu, destructive
@@ -238,15 +241,30 @@ validation.
 
 Next:
 
-1. Frontend ESLint gate, then pay down its first report (unused imports, hooks
-   deps, `any`) — the extraction work repeatedly tripped on exactly these.
-2. Styles extraction for the six heaviest files, then the hex literals.
+1. ~~Frontend ESLint gate~~ — done: flat config, `npm run lint`, a CI step and
+   `tests/lintGate.test.cjs`. The first run found a conditional-hooks bug in
+   the manufacturing screen and 471 unused imports; the rest is suppressed
+   per file (`eslint-suppressions.json`) so the count can only fall.
+2. Styles extraction for the remaining heaviest files (see the roadmap's
+   Batch A). `StockTraceModal` needs a table component, not a style file.
 3. Shared `InvoiceLineEditor` so the sale and purchase grids stop drifting.
-4. One domain per PR from root-level file to directory, starting with
-   `campaigns` and `credit-notes`.
+   Deferred deliberately: the sale grid is bound to warehouse-stock entries
+   (packing, available boxes, per-line stock validation) while the purchase
+   grid is not, so the shared API has to be designed before the code moves.
+4. One domain per PR from root-level file to directory. `campaigns` is done;
+   29 remain.
 5. MR attendance/evidence and factory quantity capture, both on the existing
    offline queue.
 6. Accountant cockpit last, once finance drilldown APIs exist.
+
+### Dead code found while measuring
+
+`PipelineChart`, `ActivityFeed` and `RadialOverviewChart` are exported from
+`components/dashboard/` but rendered nowhere: the dashboard fetches
+`api.getActivities()` into state it never displays. Two tests asserted that
+the route *imported* these widgets, which passed on the unused imports. Decide
+whether the overview should show them again or whether the fetch, the state and
+the components should go.
 
 ## Verification
 
