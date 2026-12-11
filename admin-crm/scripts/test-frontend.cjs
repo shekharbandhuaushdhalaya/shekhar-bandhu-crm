@@ -37,6 +37,7 @@ try {
     'utils/avatar.ts',
     'utils/api.ts',
     'utils/invoiceMath.ts',
+    'utils/invoiceLineModel.ts',
     'utils/socket.ts',
     'utils/format.ts',
     'utils/lookup.ts',
@@ -91,6 +92,7 @@ try {
       'tests/offlineQueue.test.cjs',
       'tests/apiRegistry.test.cjs',
       'tests/invoiceMath.test.cjs',
+      'tests/invoiceLineModel.test.cjs',
       'tests/apiTypingRatchet.test.cjs'
     ]);
   }

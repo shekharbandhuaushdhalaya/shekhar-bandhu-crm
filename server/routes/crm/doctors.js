@@ -287,6 +287,27 @@ router.get('/:id', authorize('mr:view'), async (req, res) => {
   }
 });
 
+// GET /api/doctors/:id/calls — the visit history behind a doctor's relationship,
+// newest first. The MR workspace shows it under the doctor so a rep can see what
+// was promised last time without leaving the record.
+router.get('/:id/calls', authorize('mr:view'), async (req, res) => {
+  try {
+    const doctor = await Doctor.findById(req.params.id).select('assignedMrId name').lean();
+    if (!doctor) return res.status(404).json({ error: 'Doctor not found' });
+    if (!await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
+
+    const limit = Math.min(Number(req.query.limit) || 50, 200);
+    const calls = await MrVisit.find({ doctorId: { $eq: doctor._id } })
+      .sort({ date: -1 })
+      .limit(limit)
+      .populate('mrId', 'name code')
+      .lean();
+    res.json(calls);
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
 // GET /api/doctors/:id/rx-analytics — Prescription Revenue Analytics for a Doctor
 router.get('/:id/rx-analytics', authorize('mr:view'), async (req, res) => {
   try {

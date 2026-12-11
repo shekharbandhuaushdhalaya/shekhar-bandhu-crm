@@ -67,6 +67,7 @@ test('each profile has a home path and MR/factory are redirected off other paths
   assert.equal(shouldRedirectToHome('mr', '/'), true);
   assert.equal(shouldRedirectToHome('mr', '/payments'), true);
   assert.equal(shouldRedirectToHome('mr', '/mr/doctors'), false);
+  assert.equal(isRouteAllowedForProfile('mr', '/mr/doctors/64b0000000000000000000d1'), true);
   assert.equal(shouldRedirectToHome('mr', '/profile'), false);
   assert.equal(shouldRedirectToHome('factory', '/factory'), false);
   assert.equal(shouldRedirectToHome('accounts', '/payments'), false);

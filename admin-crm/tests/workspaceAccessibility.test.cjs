@@ -90,8 +90,8 @@ test('remaining route-level dialogs handle native back dismissal', () => {
     // the stage sheet is an AppModal too, so back dismissal is inherited
     ['../app/manufacturing/components/ManufacturingModals.tsx', /<AppModal[\s\S]{0,200}?onClose=\{closeStageModal\}/],
     // profile's MFA sheets share AppModal, which owns back dismissal
-    ['../app/profile.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
-    ['../app/profile.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
+    ['../app/profile/index.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
+    ['../app/profile/index.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
     ['../app/_layout.tsx', /<Modal transparent visible=\{globalLoading\} animationType="none" onRequestClose=\{\(\) => undefined\}/],
   ];
 
@@ -104,7 +104,7 @@ test('remaining route-level dialogs handle native back dismissal', () => {
 });
 
 test('sales, pipeline and quotation load errors are announced', () => {
-  for (const relativePath of ['../app/orders.tsx', '../app/payments.tsx', '../app/quotations.tsx', '../app/pipeline.tsx']) {
+  for (const relativePath of ['../app/orders.tsx', '../app/payments.tsx', '../app/quotations/index.tsx', '../app/pipeline.tsx']) {
     const route = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
     assert.match(route, /<InlineAlert message=\{loadError\}/, relativePath);
   }

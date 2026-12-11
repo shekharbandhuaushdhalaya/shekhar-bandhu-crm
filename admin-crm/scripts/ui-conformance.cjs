@@ -23,6 +23,9 @@ const EXEMPT_COLOURS = [
 // new raw Modal in these files still trips the rule.
 const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries.tsx': 1 };
 
+// Shell screens own the frame rather than a domain, so they stay at the app root.
+const SHELL_SCREENS = new Set(['_layout.tsx', 'index.tsx', 'login.tsx', 'more.tsx']);
+
 const RULES = {
   'raw-modal': {
     message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.',
@@ -59,6 +62,13 @@ const RULES = {
   'hand-built-add-button': {
     message: 'Use WorkspaceButton (primary for page actions, secondary for add-a-row) instead of a hand-built add button.',
     count: t => (t.match(/<TouchableOpacity\b[^\n]*>\s*\n?\s*<Ionicons name="add[a-z-]*"/g) || []).length,
+  },
+  'root-level-domain-screen': {
+    message: 'Move the screen into its domain folder (app/<domain>/index.tsx, or app/<domain>/<screen>.tsx for a second screen) so the domain owns its sections, hooks and modals in one place.',
+    count: (t, rel) => {
+      const match = /^app\/([^/]+)\.tsx$/.exec(rel);
+      return match && !SHELL_SCREENS.has(match[1] + '.tsx') ? 1 : 0;
+    },
   },
   'direct-fetch': {
     message: 'Call the API through utils/api so requests share auth, timeout, retry, caching and error handling.',

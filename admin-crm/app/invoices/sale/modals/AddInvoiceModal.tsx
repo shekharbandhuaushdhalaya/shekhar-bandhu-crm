@@ -18,6 +18,7 @@ import { FIRM_DETAILS } from '../../../../constants/firm';
 import { useToast } from '../../../../utils/ToastContext';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { createStyles } from '../saleStyles';
+import { lineSubtotal, withDiscountPercent, withMrp, withNetRate } from '../../../../utils/invoiceLineModel';
 
 interface ExtendedInvoiceItem extends InvoiceItem {
   maxQty?: number;
@@ -758,7 +759,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       </View>
 
       {items.map((it, idx) => {
-        const subtotal = it.qty * (it.rate || 0) * (it.packing || 1);
+        const subtotal = lineSubtotal(it.qty, it.rate, it.packing);
         const isDropdownOpen = activeItemDropdownIdx === idx;
         const filtered = getFilteredInventoryEntries(isDropdownOpen ? itemSearchText : '');
 
@@ -861,13 +862,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   value={it.mrpText !== undefined ? it.mrpText : (it.mrp || 0).toString()}
                   onChangeText={(v) => {
                     const next = [...items];
-                    const mrpVal = parseFloat(v) || 0;
-                    next[idx].mrpText = v;
-                    next[idx].mrp = mrpVal;
-                    const disc = next[idx].discountPercent || 0;
-                    const computedRate = mrpVal > 0 ? (disc > 0 ? mrpVal * (1 - disc / 100) : mrpVal) : (next[idx].rate || 0);
-                    next[idx].rate = computedRate;
-                    next[idx].rateText = computedRate > 0 ? computedRate.toString() : '';
+                    next[idx] = withMrp(next[idx], v);
                     setItems(next);
                   }}
                 />
@@ -883,13 +878,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   value={it.discountText !== undefined ? it.discountText : (it.discountPercent || 0).toString()}
                   onChangeText={(v) => {
                     const next = [...items];
-                    const discVal = parseFloat(v) || 0;
-                    next[idx].discountText = v;
-                    next[idx].discountPercent = discVal;
-                    const mrpVal = next[idx].mrp || next[idx].rate || 0;
-                    const computedRate = mrpVal > 0 ? mrpVal * (1 - discVal / 100) : (next[idx].rate || 0);
-                    next[idx].rate = computedRate;
-                    next[idx].rateText = computedRate > 0 ? computedRate.toString() : '';
+                    next[idx] = withDiscountPercent(next[idx], v);
                     setItems(next);
                   }}
                 />
@@ -905,15 +894,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   value={it.rateText !== undefined ? it.rateText : (it.rate || 0).toString()}
                   onChangeText={(v) => {
                     const next = [...items];
-                    const netRate = parseFloat(v) || 0;
-                    next[idx].rateText = v;
-                    next[idx].rate = netRate;
-                    const mrpVal = next[idx].mrp || 0;
-                    if (mrpVal > 0 && mrpVal >= netRate) {
-                      const computedDisc = ((mrpVal - netRate) / mrpVal) * 100;
-                      next[idx].discountPercent = parseFloat(computedDisc.toFixed(1));
-                      next[idx].discountText = computedDisc > 0 ? computedDisc.toFixed(1) : '';
-                    }
+                    next[idx] = withNetRate(next[idx], v);
                     setItems(next);
                   }}
                 />

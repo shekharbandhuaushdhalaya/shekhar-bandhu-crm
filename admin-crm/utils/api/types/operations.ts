@@ -185,6 +185,7 @@ export type MrVisit = {
   outcome?: string;
   followUpAt?: string | null;
   sampleDetails?: { productId?: { _id: string; name?: string }; name?: string; qty?: number }[];
+  promotedProducts?: { productId?: string; name?: string; response?: string }[];
   orderTaken: boolean;
   orderAmount: number;
   feedback?: string;

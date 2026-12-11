@@ -5,10 +5,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
-import { api } from '../../utils/api';
+import { api, MrDailyLog } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
-import { formatMoneyAuto } from '../../utils/format';
+import { formatMoneyAuto, formatTime } from '../../utils/format';
+import { useToast } from '../../utils/ToastContext';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 
@@ -33,8 +34,19 @@ export default function MrHome() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [todayLog, setTodayLog] = useState<MrDailyLog | null>(null);
+  const [markingAttendance, setMarkingAttendance] = useState(false);
+  const { showToast } = useToast();
 
   const mrId = user?.mrId;
+
+  const dayBounds = () => {
+    const from = new Date();
+    from.setHours(0, 0, 0, 0);
+    const to = new Date();
+    to.setHours(23, 59, 59, 999);
+    return { from: from.toISOString(), to: to.toISOString() };
+  };
 
   const load = useCallback(async (isRefresh = false) => {
     if (!mrId) {
@@ -44,12 +56,16 @@ export default function MrHome() {
     isRefresh ? setRefreshing(true) : setLoading(true);
     setError('');
     try {
-      const [nextDay, nextCoverage] = await Promise.all([
+      const { from, to } = dayBounds();
+      const [nextDay, nextCoverage, attendance] = await Promise.all([
         api.requestJson<MyDay>(`/mr-field/${mrId}/my-day`),
         api.requestJson<Coverage>(`/mr-field/${mrId}/coverage`),
+        api.getMrAttendance(mrId, from, to).catch(() => null),
       ]);
       setDay(nextDay);
       setCoverage(nextCoverage);
+      const logs = Array.isArray(attendance) ? attendance : attendance?.items || [];
+      setTodayLog(logs[0] || null);
     } catch (e: any) {
       setError(e?.message || 'Could not load your day.');
     } finally {
@@ -59,6 +75,21 @@ export default function MrHome() {
   }, [mrId]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  const markAttendance = async () => {
+    if (!mrId || markingAttendance) return;
+    setMarkingAttendance(true);
+    try {
+      const checkedIn = Boolean(todayLog?.checkIn?.time);
+      const log = checkedIn ? await api.mrCheckOut(mrId, {}) : await api.mrCheckIn(mrId, {});
+      setTodayLog(log);
+      showToast(checkedIn ? 'Checked out for today' : 'Checked in for today', 'success');
+    } catch (e: any) {
+      showToast(e?.message || 'Attendance could not be saved. Try again.', 'error');
+    } finally {
+      setMarkingAttendance(false);
+    }
+  };
 
   if (!mrId) {
     return (
@@ -98,6 +129,40 @@ export default function MrHome() {
         <MetricTile label="Orders" value={String(orders)} icon="cart-outline" tone="primary" />
         <MetricTile label="Collections" value={formatMoneyAuto(collections)} icon="wallet-outline" tone="success" />
       </View>
+
+      {can('mr:attendance') ? (
+        <Panel
+          title="Attendance"
+          subtitle={todayLog?.checkOut?.time
+            ? `Checked out at ${formatTime(todayLog.checkOut.time)}`
+            : todayLog?.checkIn?.time
+              ? `Checked in at ${formatTime(todayLog.checkIn.time)}`
+              : 'Not marked yet today.'}
+          action={(
+            <TouchableOpacity
+              style={styles.attendanceAction}
+              onPress={markAttendance}
+              disabled={markingAttendance || Boolean(todayLog?.checkOut?.time)}
+              accessibilityRole="button"
+              accessibilityLabel={todayLog?.checkIn?.time ? 'Check out for today' : 'Check in for today'}
+              accessibilityState={{ disabled: markingAttendance || Boolean(todayLog?.checkOut?.time) }}
+            >
+              <Ionicons
+                name={todayLog?.checkIn?.time ? 'log-out-outline' : 'log-in-outline'}
+                size={18}
+                color={todayLog?.checkOut?.time ? colors.text.muted : colors.primary}
+              />
+              <Text style={[styles.attendanceLabel, todayLog?.checkOut?.time && { color: colors.text.muted }]}>
+                {todayLog?.checkOut?.time ? 'Day closed' : todayLog?.checkIn?.time ? 'Check out' : 'Check in'}
+              </Text>
+            </TouchableOpacity>
+          )}
+        >
+          <Text style={styles.rowMeta}>
+            Your day turns are recorded against this device's clock; a missed check-out can be corrected by your manager.
+          </Text>
+        </Panel>
+      ) : null}
 
       {can('mr:visits') ? (
         <TouchableOpacity
@@ -162,6 +227,15 @@ export default function MrHome() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  attendanceAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    minHeight: 44,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: Radius.sm,
+  },
+  attendanceLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.primary },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.lg, gap: Spacing.md, paddingBottom: Spacing.xl },
   greeting: { gap: 2 },

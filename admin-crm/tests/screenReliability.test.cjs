@@ -26,7 +26,7 @@ test('compliance requests ignore stale responses and provide an actual retry act
 });
 
 test('medical representative data loads are sequenced and invalidated on unmount', () => {
-  const source = read('app/medicalreps.tsx');
+  const source = read('app/medicalreps/index.tsx');
   assert.match(source, /mountedRef\.current = false/);
   assert.match(source, /mrRequestRef\.current \+= 1/);
   assert.match(source, /activityRequestRef\.current \+= 1/);
@@ -37,7 +37,7 @@ test('medical representative data loads are sequenced and invalidated on unmount
 });
 
 test('MR removal confirmation accurately describes history-preserving deactivation', () => {
-  const source = read('app/medicalreps.tsx');
+  const source = read('app/medicalreps/index.tsx');
   assert.match(source, /Deactivate Medical Representative/);
   assert.match(source, /revokes the representative’s access and ends active assignments/);
   assert.match(source, /MR deactivated; operational history retained/);
@@ -45,7 +45,7 @@ test('MR removal confirmation accurately describes history-preserving deactivati
 });
 
 test('MR dashboard distinguishes order enquiries from invoiced sales and does not invent ROI', () => {
-  const source = read('app/medicalreps.tsx');
+  const source = read('app/medicalreps/index.tsx');
   assert.match(source, /Order enquiries/);
   assert.match(source, /Net invoiced sales/);
   assert.match(source, /ROI unavailable — cost policy incomplete/);

@@ -60,6 +60,11 @@ export async function getDoctor(this: ApiClient, id: string): Promise<Doctor> {
   return res.json();
 }
 
+export async function getDoctorCalls(this: ApiClient, id: string): Promise<MrVisit[]> {
+  const res = await this.request(`${API_BASE}/doctors/${id}/calls`);
+  return res.json();
+}
+
 export async function createDoctor(this: ApiClient, data: Partial<Doctor>): Promise<Doctor> {
   const res = await this.request(`${API_BASE}/doctors`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('doctor-create') }, body: JSON.stringify(data) });
   return res.json();
@@ -350,6 +355,7 @@ declare module '../client' {
     decideDoctorApproval(requestId: string, decision: 'approve' | 'reject' | 'return', comments?: string): Promise<any>;
     reviewDoctorDuplicate(requestId: string, outcome: 'distinct' | 'duplicate', comments: string): Promise<any>;
     getDoctor(id: string): Promise<Doctor>;
+    getDoctorCalls(id: string): Promise<MrVisit[]>;
     createDoctor(data: Partial<Doctor>): Promise<Doctor>;
     updateDoctor(id: string, data: Partial<Doctor>): Promise<Doctor>;
     deleteDoctor(id: string): Promise<void>;
@@ -406,6 +412,7 @@ export const fieldforceMethods = {
   decideDoctorApproval,
   reviewDoctorDuplicate,
   getDoctor,
+  getDoctorCalls,
   createDoctor,
   updateDoctor,
   deleteDoctor,

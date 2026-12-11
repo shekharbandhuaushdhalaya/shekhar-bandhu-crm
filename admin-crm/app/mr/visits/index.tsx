@@ -184,7 +184,14 @@ export default function MrVisits() {
             />
           ) : (
             visits.map(visit => (
-              <View key={visit._id} style={styles.card}>
+              <TouchableOpacity
+                key={visit._id}
+                style={styles.card}
+                disabled={!visit.doctorId}
+                onPress={() => router.push(`/mr/doctors/${visit.doctorId}`)}
+                accessibilityRole={visit.doctorId ? 'button' : undefined}
+                accessibilityLabel={visit.doctorId ? `Open ${visit.doctorName} and their call history` : undefined}
+              >
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleGroup}>
                     <Text style={styles.doctorName} numberOfLines={1}>{visit.doctorName}</Text>
@@ -203,7 +210,7 @@ export default function MrVisits() {
                     <Text style={styles.orderTag}>{formatMoneyAuto(Number(visit.orderAmount || 0))}</Text>
                   ) : null}
                 </View>
-              </View>
+              </TouchableOpacity>
             ))
           )}
         </ScrollView>

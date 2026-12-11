@@ -1,41 +1,41 @@
-import { AppTextInput as TextInput } from './../components/AppTextInput';
-import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
-import { AppText as Text } from './../components/AppText';
+import { AppTextInput as TextInput } from '../../components/AppTextInput';
+import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
+import { AppText as Text } from '../../components/AppText';
 import { useEffect, useCallback } from 'react';
 import { View, ScrollView, RefreshControl, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useRouter, useLocalSearchParams } from 'expo-router';
 
-import { useDebouncedValue } from '../utils/useDebouncedValue';
+import { useDebouncedValue } from '../../utils/useDebouncedValue';
 
-import { api } from '../utils/api';
-import { Spacing, Radius, Typography } from '../constants/theme';
+import { api } from '../../utils/api';
+import { Spacing, Radius, Typography } from '../../constants/theme';
 
-import { useBatchStageActions } from './manufacturing/hooks/useBatchStageActions';
-import { useMaterialEditor } from './manufacturing/hooks/useMaterialEditor';
-import { useProductionRunActions } from './manufacturing/hooks/useProductionRunActions';
-import { useTraceAndReports } from './manufacturing/hooks/useTraceAndReports';
-import { useManufacturingData } from './manufacturing/hooks/useManufacturingData';
-import { useManufacturingDerived } from './manufacturing/hooks/useManufacturingDerived';
-import { useManufacturingState } from './manufacturing/hooks/useManufacturingState';
+import { useBatchStageActions } from './hooks/useBatchStageActions';
+import { useMaterialEditor } from './hooks/useMaterialEditor';
+import { useProductionRunActions } from './hooks/useProductionRunActions';
+import { useTraceAndReports } from './hooks/useTraceAndReports';
+import { useManufacturingData } from './hooks/useManufacturingData';
+import { useManufacturingDerived } from './hooks/useManufacturingDerived';
+import { useManufacturingState } from './hooks/useManufacturingState';
 
 // ── Extracted Modal Components ─────────────────────────────────────────────
 
-import ManufacturingModals from './manufacturing/components/ManufacturingModals';
+import ManufacturingModals from './components/ManufacturingModals';
 
-import { WorkspaceTabs, WorkspaceError } from '../components/WorkspacePrimitives';
-import { MANUFACTURING_TABS, parseManufacturingTab, type ManufacturingTab } from '../constants/manufacturingTabs';
+import { WorkspaceTabs, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { MANUFACTURING_TABS, parseManufacturingTab, type ManufacturingTab } from '../../constants/manufacturingTabs';
 
-import RawMaterialsTab from './manufacturing/components/RawMaterialsTab';
-import BatchProductionsTab from './manufacturing/components/BatchProductionsTab';
-import ProductionSchedulerTab from './manufacturing/components/ProductionSchedulerTab';
-import ManufacturingUnitsTab from './manufacturing/components/ManufacturingUnitsTab';
-import MRPPlanTab from './manufacturing/components/MRPPlanTab';
+import RawMaterialsTab from './components/RawMaterialsTab';
+import BatchProductionsTab from './components/BatchProductionsTab';
+import ProductionSchedulerTab from './components/ProductionSchedulerTab';
+import ManufacturingUnitsTab from './components/ManufacturingUnitsTab';
+import MRPPlanTab from './components/MRPPlanTab';
 
-import { WorkspaceButton } from '../components/WorkspaceButton';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
-import { isIntegerQty } from './manufacturing/manufacturingHelpers';
+import { isIntegerQty } from './manufacturingHelpers';
 export default function ManufacturingScreen() {
   const router = useRouter();
   const { tab: tabParam, search: batchSearchParam } = useLocalSearchParams<{ tab?: string; search?: string }>();

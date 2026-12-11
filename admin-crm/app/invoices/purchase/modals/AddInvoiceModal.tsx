@@ -18,6 +18,7 @@ import { AppModal } from '../../../../components/AppModal';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { createStyles } from '../purchaseStyles';
 import { getProductSelectorDisplayName } from '../invoiceFormat';
+import { rowTotal } from '../../../../utils/invoiceLineModel';
 
 export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
@@ -819,10 +820,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
             {/* Rows */}
             {rows.map((row, index) => {
-              const qtyNum = parseFloat(row.boxes) || 0;
-              const subtotal = qtyNum * (parseFloat(row.rate) || 0);
-              const gstAmount = mode === 'regular' ? (subtotal * row.gstRate) / 100 : 0;
-              const rowTotal = subtotal + gstAmount;
+              const totals = rowTotal(row.boxes, row.rate, row.gstRate, mode === 'regular');
 
               const selectedOtherRawMaterialIds = rows
                 .filter(r => r.id !== row.id && r.rawMaterialId)
@@ -999,7 +997,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   {/* Row Subtotal */}
                   <View style={{ width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: Spacing.xs }}>
                      <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }]} numberOfLines={1}>
-                       ₹{formatNumber(rowTotal, { minDecimals: 2, maxDecimals: 2 })}
+                       ₹{formatNumber(totals.total, { minDecimals: 2, maxDecimals: 2 })}
                      </Text>
                   </View>
 
