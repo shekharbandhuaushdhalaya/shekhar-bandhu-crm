@@ -10,7 +10,7 @@ const source = fs.readFileSync(
 
 describe('inventory reconciliation independent challan reads', () => {
   test('counts and fetches finalized challans concurrently with identical filters and bounds', () => {
-    const block = source.match(/const \[checkedFinalizedChallans, finalized\] = await Promise\.all\(\[[\s\S]*?\n  \]\);/);
+    const block = source.match(/const \[checkedFinalizedChallans,\\s+finalized\] = await Promise\.all\(\[[\s\S]*?\n  \]\);/);
     expect(block).not.toBeNull();
     expect(block[0]).toMatch(/Challan\.countDocuments\(challanFilter\)/);
     expect(block[0]).toMatch(/Challan\.find\(challanFilter\)/);
