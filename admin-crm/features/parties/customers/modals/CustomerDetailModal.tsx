@@ -4,15 +4,40 @@ import { AppText as Text } from '../../../../components/AppText';
 import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
 import { api, Customer } from '../../../../utils/api';
-import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useRouter } from 'expo-router';
 import { createStyles } from '../customerStyles';
+
+const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: tone + '15' });
+const statusTextStyle = (tone: string) => ({ color: tone });
+
+function DetailSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const styles = useStyles(createStyles);
+  return (
+    <View style={styles.cdSection}>
+      <View style={styles.infoSectionHeader}>
+        <Text style={styles.infoSectionTitle}>{title}</Text>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+function LedgerRow({ label, value, strong, success, divider }: { label: string; value: string; strong?: boolean; success?: boolean; divider?: boolean }) {
+  const styles = useStyles(createStyles);
+  const labelStyle = strong ? styles.cdLedgerLabelStrong : styles.cdLedgerLabel;
+  const valueStyle = success ? styles.cdLedgerValueSuccess : strong ? styles.cdLedgerValue : styles.cdLedgerValuePlain;
+  return (
+    <View style={[styles.cdLedgerRow, divider && styles.cdLedgerRowDivider]}>
+      <Text style={labelStyle}>{label}</Text>
+      <Text style={valueStyle}>{value}</Text>
+    </View>
+  );
+}
 
 export default function CustomerDetailModal({
   customer, visible, onClose, onDeleted, onEdit
@@ -21,9 +46,7 @@ export default function CustomerDetailModal({
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const router = useRouter();
-  const { user } = useAuth();
   const perm = usePermission();
-  const canAccessCash = user?.canAccessCash ?? false;
   const canViewCustomerLedger = perm.can('payment:view');
   const canViewCustomerReturns = perm.can('salesreturn:view');
 
@@ -146,7 +169,7 @@ export default function CustomerDetailModal({
       title="Customer Details"
       subtitle={customer.company || customer.name || undefined}
       size="lg"
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={styles.cdBody}
     >
           <View style={styles.profileHeader}>
             <View style={styles.profileAvatar}>
@@ -158,19 +181,19 @@ export default function CustomerDetailModal({
             ) : null}
 
             {customer.customerSegment === 'doctor' ? (
-              <View style={[styles.gstinBadge, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '30', borderWidth: 1, marginTop: Spacing.sm, alignSelf: 'center' }]}>
+              <View style={[styles.cdBadge, styles.cdBadgePrimary]}>
                 <Ionicons name="medical" size={11} color={colors.primary} />
-                <Text style={[styles.gstinText, { ...Typography.caption, color: colors.primary }]}>Doctor / Healthcare Professional</Text>
+                <Text style={[styles.cdBadgeText, styles.cdBadgeTextPrimary]}>Doctor / Healthcare Professional</Text>
               </View>
             ) : isCash ? (
-              <View style={[styles.gstinBadge, { backgroundColor: colors.warning + '18', borderColor: colors.warning + '30', borderWidth: 1, marginTop: Spacing.sm, alignSelf: 'center' }]}>
+              <View style={[styles.cdBadge, styles.cdBadgeWarning]}>
                 <Ionicons name="cash" size={11} color={colors.warning} />
-                <Text style={[styles.gstinText, { ...Typography.caption, color: colors.warning }]}>Cash Customer</Text>
+                <Text style={[styles.cdBadgeText, styles.cdBadgeTextWarning]}>Cash Customer</Text>
               </View>
             ) : (
-              <View style={[styles.gstinBadge, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '30', borderWidth: 1, marginTop: Spacing.sm, alignSelf: 'center' }]}>
+              <View style={[styles.cdBadge, styles.cdBadgePrimary]}>
                 <Ionicons name="business" size={11} color={colors.primary} />
-                <Text style={[styles.gstinText, { ...Typography.caption, color: colors.primary }]}>GST Customer</Text>
+                <Text style={[styles.cdBadgeText, styles.cdBadgeTextPrimary]}>GST Customer</Text>
               </View>
             )}
           </View>
@@ -235,7 +258,7 @@ export default function CustomerDetailModal({
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="location" size={16} color={colors.text.muted} style={styles.infoIcon} />
-              <View style={{ flex: 1 }}>
+              <View style={styles.cdAddressBody}>
                 <Text style={styles.infoLabel}>Address</Text>
                 <Text style={styles.infoValue} numberOfLines={3}>
                   {billing.street || '—'}{'\n'}
@@ -251,10 +274,10 @@ export default function CustomerDetailModal({
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="location-outline" size={16} color={colors.text.muted} style={styles.infoIcon} />
-              <View style={{ flex: 1 }}>
+              <View style={styles.cdAddressBody}>
                 <Text style={styles.infoLabel}>Address</Text>
                 {customer.shippingSameAsBilling ? (
-                  <Text style={[styles.infoValue, { fontStyle: 'italic', color: colors.text.muted }]}>
+                  <Text style={[styles.infoValue, styles.cdAddressMuted]}>
                     Same as Billing Address
                   </Text>
                 ) : (
@@ -275,7 +298,7 @@ export default function CustomerDetailModal({
               <Ionicons name="cash" size={16} color={colors.success} style={styles.infoIcon} />
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {customer.recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
-                <Text style={[styles.infoValue, { color: customer.regularBalance > 0 ? colors.success : colors.text.muted }]}>
+                <Text style={[styles.infoValue, customer.regularBalance > 0 ? styles.cdBalanceSuccess : styles.cdBalanceMuted]}>
                   ₹{formatNumber(customer.regularBalance, { minDecimals: 2, maxDecimals: 2 })}
                 </Text>
               </View>
@@ -285,7 +308,7 @@ export default function CustomerDetailModal({
               <Ionicons name="wallet-outline" size={16} color={colors.warning} style={styles.infoIcon} />
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {customer.recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
-                <Text style={[styles.infoValue, { color: (customer.cashBalance || 0) > 0 ? colors.warning : colors.text.muted }]}>
+                <Text style={[styles.infoValue, (customer.cashBalance || 0) > 0 ? styles.cdBalanceWarning : styles.cdBalanceMuted]}>
                   ₹{formatNumber((customer.cashBalance || 0), { minDecimals: 2, maxDecimals: 2 })}
                 </Text>
               </View>
@@ -302,122 +325,85 @@ export default function CustomerDetailModal({
           </View>
 
           {/* Storefront E-Commerce Order History */}
-          <View style={{ marginTop: Spacing.comfortable }}>
-            <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>Sales Order History</Text>
-            </View>
-
+          <DetailSection title="Sales Order History">
             {loadingCustomer360 ? (
-              <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.compact }} />
+              <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
             ) : customerOrders.length === 0 ? (
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm, fontStyle: 'italic' }}>
+              <Text style={[styles.cdEmptyText, styles.cdEmptyTextItalic]}>
                 No Sales Orders found for this customer.
               </Text>
             ) : (
-              <View style={{ gap: Spacing.sm, marginTop: Spacing.sm }}>
-                {customerOrders.map((o) => (
-                  <View key={o._id} style={{
-                    backgroundColor: colors.bg.secondary,
-                    borderRadius: Radius.sm,
-                    padding: Spacing.compact,
-                    borderLeftWidth: 3,
-                    borderLeftColor: getOrderStatusColor(o.status),
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center'
-                  }}>
-                    <View style={{ flex: 1, paddingRight: Spacing.sm }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
-                        #{o._id.substring(o._id.length - 8).toUpperCase()}
-                      </Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs }}>
-                        Date: {formatDate(o.createdAt)}  |  Amt: ₹{o.totalAmount}
-                      </Text>
+              <View style={styles.cdStack}>
+                {customerOrders.map((o) => {
+                  const tone = getOrderStatusColor(o.status);
+                  return (
+                    <View key={o._id} style={styles.cdOrderCard}>
+                      <View style={styles.cdOrderBody}>
+                        <Text style={styles.cdOrderRef}>
+                          #{o._id.substring(o._id.length - 8).toUpperCase()}
+                        </Text>
+                        <Text style={styles.cdOrderMeta}>
+                          Date: {formatDate(o.createdAt)}  |  Amt: ₹{o.totalAmount}
+                        </Text>
+                      </View>
+                      <View style={[styles.cdStatusPill, statusPillStyle(tone)]}>
+                        <Text style={[styles.cdStatusText, statusTextStyle(tone)]}>{o.status}</Text>
+                      </View>
                     </View>
-                    <View style={{
-                      backgroundColor: getOrderStatusColor(o.status) + '15',
-                      paddingHorizontal: Spacing.sm,
-                      paddingVertical: Spacing.xs,
-                      borderRadius: Radius.xs,
-                      borderWidth: 1,
-                      borderColor: getOrderStatusColor(o.status)
-                    }}>
-                      <Text style={{ ...Typography.eyebrow, color: getOrderStatusColor(o.status) }}>
-                        {o.status}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
+                  );
+                })}
               </View>
             )}
-          </View>
+          </DetailSection>
 
           {customer360Error ? (
-            <View style={{ marginTop: Spacing.compact, gap: Spacing.sm }}>
-              <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger }}>{customer360Error}</Text>
+            <View style={styles.cdErrorBlock}>
+              <Text accessibilityRole="alert" style={styles.cdErrorText}>{customer360Error}</Text>
               <TouchableOpacity
                 onPress={() => setCustomer360RefreshKey(value => value + 1)}
                 accessibilityRole="button"
                 accessibilityLabel="Retry loading customer activity"
-                style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
+                style={styles.cdRetryBtn}
               >
-                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry customer activity</Text>
+                <Text style={styles.cdRetryText}>Retry customer activity</Text>
               </TouchableOpacity>
             </View>
           ) : null}
 
           {canViewCustomerLedger ? (
-            <View style={{ marginTop: Spacing.comfortable }}>
-              <View style={styles.infoSectionHeader}>
-                <Text style={styles.infoSectionTitle}>Financial Position</Text>
-              </View>
+            <DetailSection title="Financial Position">
               {loadingCustomer360 ? (
-                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.compact }} />
+                <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
               ) : customerLedger ? (
-                <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.airy, marginTop: Spacing.sm, gap: Spacing.sm }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Opening balance</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.openingBalance || 0))}</Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Finalized invoices (debit)</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.periodDebit || 0))}</Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Receipts / credits</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.periodCredit || 0))}</Text>
-                  </View>
-                  <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Closing balance</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.closingBalance || 0))}</Text>
-                  </View>
-                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>Read-only posted ledger. Cash entries follow the user's existing cash-access permission.</Text>
+                <View style={styles.cdLedgerCard}>
+                  <LedgerRow label="Opening balance" value={`₹${formatNumber(Number(customerLedger.openingBalance || 0))}`} />
+                  <LedgerRow label="Finalized invoices (debit)" value={`₹${formatNumber(Number(customerLedger.periodDebit || 0))}`} />
+                  <LedgerRow label="Receipts / credits" value={`₹${formatNumber(Number(customerLedger.periodCredit || 0))}`} success />
+                  <LedgerRow label="Closing balance" value={`₹${formatNumber(Number(customerLedger.closingBalance || 0))}`} strong divider />
+                  <Text style={styles.cdLedgerNote}>Read-only posted ledger. Cash entries follow the user's existing cash-access permission.</Text>
                   {(customerLedger.entries || []).slice(-8).reverse().map((entry: any) => (
-                    <View key={entry.id} style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.tight, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{entry.documentType} · {entry.documentNo || '—'}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{entry.date ? formatDate(entry.date) : 'Date unavailable'}</Text>
+                    <View key={entry.id} style={styles.cdLedgerEntry}>
+                      <View style={styles.cdLedgerEntryBody}>
+                        <Text style={styles.cdLedgerEntryTitle}>{entry.documentType} · {entry.documentNo || '—'}</Text>
+                        <Text style={styles.cdLedgerEntryDate}>{entry.date ? formatDate(entry.date) : 'Date unavailable'}</Text>
                       </View>
-                      <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>₹{formatNumber(Number(entry.debit || entry.credit || 0))}</Text>
+                      <Text style={styles.cdLedgerValuePlain}>₹{formatNumber(Number(entry.debit || entry.credit || 0))}</Text>
                     </View>
                   ))}
                 </View>
               ) : (
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm }}>Financial ledger is unavailable or has no posted activity.</Text>
+                <Text style={styles.cdEmptyText}>Financial ledger is unavailable or has no posted activity.</Text>
               )}
-            </View>
+            </DetailSection>
           ) : null}
 
-          <View style={{ marginTop: Spacing.comfortable }}>
-            <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>Recent Activity Timeline</Text>
-            </View>
+          <DetailSection title="Recent Activity Timeline">
             {loadingCustomer360 ? (
-              <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.compact }} />
+              <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
             ) : customerTimeline.length === 0 ? (
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm }}>No dated customer activity is available in the records you can access.</Text>
+              <Text style={styles.cdEmptyText}>No dated customer activity is available in the records you can access.</Text>
             ) : (
-              <View style={{ marginTop: Spacing.sm, gap: Spacing.snug }}>
+              <View style={styles.cdStack}>
                 {customerTimeline.map((event: any) => (
                   <TouchableOpacity
                     key={event.id}
@@ -425,49 +411,46 @@ export default function CustomerDetailModal({
                     onPress={() => event.route && router.push(event.route as any)}
                     accessibilityRole={event.route ? 'button' : undefined}
                     accessibilityLabel={event.route ? `Open ${event.title} workspace for ${event.reference}` : undefined}
-                    style={{ flexDirection: 'row', gap: Spacing.snug, alignItems: 'flex-start', opacity: event.route ? 1 : 0.82 }}
+                    style={[styles.cdTimelineRow, !event.route && styles.cdTimelineRowDim]}
                   >
-                    <View style={{ width: 8, height: 8, borderRadius: Radius.xs, marginTop: Spacing.tight, backgroundColor: colors.primary }} />
-                    <View style={{ flex: 1, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{event.title} · {event.reference}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{formatDate(event.date)}</Text>
+                    <View style={styles.cdTimelineDot} />
+                    <View style={styles.cdTimelineBody}>
+                      <View style={styles.cdTimelineTop}>
+                        <Text style={styles.cdTimelineTitle}>{event.title} · {event.reference}</Text>
+                        <Text style={styles.cdTimelineDate}>{formatDate(event.date)}</Text>
                       </View>
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xxs }}>{event.detail}{event.amount > 0 ? ` · ₹${formatNumber(event.amount)}` : ''}</Text>
-                      {event.route ? <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 3 }}>Open source workspace →</Text> : null}
+                      <Text style={styles.cdTimelineDetail}>{event.detail}{event.amount > 0 ? ` · ₹${formatNumber(event.amount)}` : ''}</Text>
+                      {event.route ? <Text style={styles.cdTimelineLink}>Open source workspace →</Text> : null}
                     </View>
                   </TouchableOpacity>
                 ))}
               </View>
             )}
-          </View>
+          </DetailSection>
 
           {canViewCustomerReturns ? (
-            <View style={{ marginTop: Spacing.comfortable }}>
-              <View style={styles.infoSectionHeader}>
-                <Text style={styles.infoSectionTitle}>Sales Return History</Text>
-              </View>
+            <DetailSection title="Sales Return History">
               {loadingCustomer360 ? (
-                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.compact }} />
+                <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
               ) : customerReturns.length === 0 ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm, fontStyle: 'italic' }}>No sales returns found for this customer.</Text>
+                <Text style={[styles.cdEmptyText, styles.cdEmptyTextItalic]}>No sales returns found for this customer.</Text>
               ) : (
-                <View style={{ gap: Spacing.sm, marginTop: Spacing.sm }}>
+                <View style={styles.cdStack}>
                   {customerReturns.map((row: any) => (
-                    <View key={row._id} style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.compact, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.snug }}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{row.returnNo || `Return ${String(row._id || '').slice(-8).toUpperCase()}`}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted }}>{row.createdAt ? formatDate(row.createdAt) : 'Date unavailable'}</Text>
+                    <View key={row._id} style={styles.cdReturnRow}>
+                      <View style={styles.cdReturnBody}>
+                        <Text style={styles.cdReturnRef}>{row.returnNo || `Return ${String(row._id || '').slice(-8).toUpperCase()}`}</Text>
+                        <Text style={styles.cdReturnDate}>{row.createdAt ? formatDate(row.createdAt) : 'Date unavailable'}</Text>
                       </View>
-                      <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>{String(row.status || 'unknown').toUpperCase()}</Text>
+                      <Text style={styles.cdReturnStatus}>{String(row.status || 'unknown').toUpperCase()}</Text>
                     </View>
                   ))}
                 </View>
               )}
-            </View>
+            </DetailSection>
           ) : null}
 
-          <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.loose, marginBottom: Spacing.md }}>
+          <View style={styles.cdFooterRow}>
             <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
               <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
               <Text style={styles.editBtnText}>Edit Details</Text>

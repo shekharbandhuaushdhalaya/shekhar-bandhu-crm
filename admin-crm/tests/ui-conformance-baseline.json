@@ -90,7 +90,6 @@
     "features/medicalreps/tabs/MrPortfolioTab.tsx": 2,
     "features/medicalreps/tabs/MrVisitsTab.tsx": 46,
     "features/parties/customers/modals/AddEditCustomerModal.tsx": 15,
-    "features/parties/customers/modals/CustomerDetailModal.tsx": 60,
     "features/parties/customers/modals/CustomerLedgerModal.tsx": 16,
     "features/parties/vendors/modals/AddEditVendorModal.tsx": 6,
     "features/parties/vendors/modals/VendorDetailModal.tsx": 17,

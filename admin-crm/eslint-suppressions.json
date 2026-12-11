@@ -751,9 +751,6 @@
   "features/parties/customers/modals/CustomerDetailModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 20
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "features/parties/customers/modals/CustomerLedgerModal.tsx": {
