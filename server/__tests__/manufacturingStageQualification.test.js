@@ -177,4 +177,60 @@ describe('Manufacturing stage qualification and equipment controls', () => {
     expect(batch.save).toHaveBeenCalled();
   });
 
+
+  test('records the process loss on the stage that produced it', async () => {
+    const batch = {
+      _id: 'batch-loss-1', status: 'in_progress', wasteQty: 0, wasteReason: '',
+      bmrApprovedBy: 'bmr-reviewer', bmrApprovedByName: 'BMR Reviewer', bmrApprovedAt: new Date(),
+      stages: [{ name: 'Mixing', status: 'in_progress', inputQty: 0, outputQty: 0, lossQty: 0, lossPercent: 0 }],
+      save: jest.fn(),
+    };
+    BatchProduction.findById.mockResolvedValue(batch);
+
+    const res = await request(app).patch('/api/batch-productions/batch-loss-1/stage/0')
+      .send({ status: 'completed', inputQty: 100, outputQty: 97.5, lossReason: 'Evaporation during mixing' });
+
+    expect(res.status).toBe(200);
+    expect(batch.stages[0].lossQty).toBe(2.5);
+    expect(batch.stages[0].lossPercent).toBe(2.5);
+    expect(batch.stages[0].lossReason).toBe('Evaporation during mixing');
+    expect(batch.wasteQty).toBe(2.5);
+    expect(batch.wasteReason).toBe('Evaporation during mixing');
+    expect(batch.save).toHaveBeenCalled();
+  });
+
+  test('refuses an unexplained loss', async () => {
+    const batch = {
+      _id: 'batch-loss-2', status: 'in_progress', wasteQty: 0, wasteReason: '',
+      bmrApprovedBy: 'bmr-reviewer', bmrApprovedByName: 'BMR Reviewer', bmrApprovedAt: new Date(),
+      stages: [{ name: 'Mixing', status: 'in_progress', inputQty: 0, outputQty: 0, lossQty: 0, lossPercent: 0 }],
+      save: jest.fn(),
+    };
+    BatchProduction.findById.mockResolvedValue(batch);
+
+    const res = await request(app).patch('/api/batch-productions/batch-loss-2/stage/0')
+      .send({ status: 'completed', inputQty: 100, outputQty: 90 });
+
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('STAGE_LOSS_REASON_REQUIRED');
+    expect(res.body.lossQty).toBe(10);
+    expect(batch.save).not.toHaveBeenCalled();
+  });
+
+  test('re-saving a stage replaces its contribution to the batch waste instead of adding to it', async () => {
+    const batch = {
+      _id: 'batch-loss-3', status: 'in_progress', wasteQty: 5, wasteReason: 'Sediment',
+      bmrApprovedBy: 'bmr-reviewer', bmrApprovedByName: 'BMR Reviewer', bmrApprovedAt: new Date(),
+      stages: [{ name: 'Mixing', status: 'completed', inputQty: 100, outputQty: 95, lossQty: 5, lossPercent: 5, lossReason: 'Sediment' }],
+      save: jest.fn(),
+    };
+    BatchProduction.findById.mockResolvedValue(batch);
+
+    const res = await request(app).patch('/api/batch-productions/batch-loss-3/stage/0')
+      .send({ status: 'completed', inputQty: 100, outputQty: 98, lossReason: 'Sediment' });
+
+    expect(res.status).toBe(200);
+    expect(batch.stages[0].lossQty).toBe(2);
+    expect(batch.wasteQty).toBe(2);
+  });
 });

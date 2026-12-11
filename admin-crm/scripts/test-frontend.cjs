@@ -93,7 +93,8 @@ try {
       'tests/apiRegistry.test.cjs',
       'tests/invoiceMath.test.cjs',
       'tests/invoiceLineModel.test.cjs',
-      'tests/apiTypingRatchet.test.cjs'
+      'tests/apiTypingRatchet.test.cjs',
+      'tests/workspaceWritePaths.test.cjs'
     ]);
   }
 } finally {

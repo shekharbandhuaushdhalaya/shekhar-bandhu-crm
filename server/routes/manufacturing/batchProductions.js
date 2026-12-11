@@ -1349,6 +1349,38 @@ router.patch('/:id/stage/:stageIndex', authorizeAny('manufacturing:edit', 'manuf
       }
     }
 
+    // Process loss belongs to the stage that produced it: the operator records what
+    // entered and what left, and a reason is mandatory whenever material is lost.
+    // wasteQty is recomputed from the previous stage value so a re-saved stage does
+    // not double count.
+    const readQty = value => (value === undefined || value === null || value === '' ? null : Number(value));
+    const stageInputQty = readQty(req.body.inputQty);
+    const stageOutputQty = readQty(req.body.outputQty);
+    if (typeof req.body.lossReason === 'string') currentStage.lossReason = req.body.lossReason.trim();
+    if (stageInputQty !== null) currentStage.inputQty = stageInputQty;
+    if (stageOutputQty !== null) currentStage.outputQty = stageOutputQty;
+
+    if (newStatus === 'completed' && stageInputQty !== null && stageOutputQty !== null) {
+      const previousLoss = Number(currentStage.lossQty || 0);
+      const loss = Math.max(0, stageInputQty - stageOutputQty);
+      currentStage.lossQty = Number(loss.toFixed(3));
+      currentStage.lossPercent = stageInputQty > 0 ? Number(((loss / stageInputQty) * 100).toFixed(2)) : 0;
+
+      if (loss > 0 && !String(currentStage.lossReason || '').trim()) {
+        return res.status(400).json({
+          error: 'A loss reason is required when a stage records process loss',
+          code: 'STAGE_LOSS_REASON_REQUIRED',
+          lossQty: currentStage.lossQty,
+          lossPercent: currentStage.lossPercent,
+        });
+      }
+
+      batch.wasteQty = Math.max(0, Number(batch.wasteQty || 0) - previousLoss + currentStage.lossQty);
+      if (currentStage.lossQty > 0 && !String(batch.wasteReason || '').trim()) {
+        batch.wasteReason = currentStage.lossReason;
+      }
+    }
+
     // If yields submitted at stage completion (e.g. packaging stage freely adjusted split), save them
     if (req.body.yields && Array.isArray(req.body.yields) && req.body.yields.length > 0) {
       batch.yields = req.body.yields.map(y => ({
