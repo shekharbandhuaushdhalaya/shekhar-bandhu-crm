@@ -172,3 +172,9 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Batched backward-trace raw-material entry and material metadata reads into one query per model for the consumed ingredient set.
 - Preserved explicit lot-reference authority, broken-link and mismatch warnings, unique-only legacy lot resolution, ambiguity handling, and tenant-scoped model middleware.
 - Forward trace and all inventory/manufacturing writes are unchanged. Added service-level query-count and legacy-resolution tests.
+
+## Premium performance and efficiency — stocktake completion read batching — 2026-12-11
+
+- Batched stocktake completion's inventory-slot and product reads into one tenant-scoped query per model, instead of querying both models for each changed row.
+- Only rows with a non-zero variance are included. Existing ambiguity detection, current-stock concurrency checks, aggregate-stock protection, transaction boundaries, sequential saves, stock-ledger movements and completion state changes are preserved.
+- Added regression coverage to ensure per-row inventory and product reads do not return to the completion loop.
