@@ -306,37 +306,76 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
       throw sampleError('INVALID_SAMPLE_CONSUMPTION_LINE', 'Every sample detail requires a valid product, positive whole-unit quantity and valid optional batch number');
     }
   }
-  const allocations = [];
+
+  // Fetch all requested MR field-bag stock in one read. Keep each request's
+  // batch scope separate so batch-specific requests cannot consume other lots.
+  const sampleCutoffs = sampleDetails.map(() => new Date());
+  const scopeByKey = new Map();
   for (const sample of sampleDetails) {
-    const qty = Number(sample.qty);
-    const now = new Date();
-    if (sample.batchNo !== undefined && (typeof sample.batchNo !== 'string' || sample.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
-    // Unknown-expiry field stock is not eligible for doctor handover. It must
-    // be reconciled against the source warehouse lot before it can be issued.
-    const filter = {
-      mrId: { $eq: mrId },
-      productId: { $eq: sample.productId },
-      qty: { $gt: 0 },
-      expiryDate: { $gte: now },
-      // Batch-less legacy bag rows cannot be screened against recall records
-      // or traced to their source lot, so they remain blocked.
-      batchNo: sample.batchNo
-        ? { $eq: sample.batchNo }
-        : { $type: 'string', $ne: '' }
-    };
-    const bags = await MrSampleBag.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
-    const batchNumbers = Array.from(new Set(bags.map(bag => String(bag.batchNo || '')).filter(Boolean)));
-    if (batchNumbers.length) {
-      const recalled = await Recall.find({
-        productId: { $eq: sample.productId },
-        batchNo: { $in: batchNumbers }
-      }).select('batchNo productId').session(session).lean();
-      if (recalled.length) {
-        throw sampleError('RECALLED_SAMPLE_BATCH_BLOCKED', 'Recalled sample batches cannot be handed to doctors');
-      }
+    const batchNo = sample.batchNo ? sample.batchNo : null;
+    const key = `${sample.productId}|${batchNo === null ? '*' : batchNo}`;
+    if (!scopeByKey.has(key)) {
+      scopeByKey.set(key, {
+        productId: sample.productId,
+        batchNo,
+        filter: {
+          productId: { $eq: sample.productId },
+          batchNo: batchNo === null
+            ? { $type: 'string', $ne: '' }
+            : { $eq: batchNo }
+        }
+      });
     }
-    const available = bags.reduce((sum, b) => sum + Number(b.qty || 0), 0);
+  }
+  const earliestCutoff = sampleCutoffs.reduce((earliest, value) => value < earliest ? value : earliest);
+  const bagScopes = Array.from(scopeByKey.values());
+  const allBags = await MrSampleBag.find({
+    mrId: { $eq: mrId },
+    qty: { $gt: 0 },
+    expiryDate: { $gte: earliestCutoff },
+    $or: bagScopes.map(scope => scope.filter)
+  }).session(session).sort({ expiryDate: 1, createdAt: 1 });
+
+  // Recall identifiers are product + batch pairs; batch labels are not unique
+  // across products. Only screen batches actually eligible for this request.
+  const recallPairs = new Map();
+  for (const bag of allBags) {
+    const batchNo = String(bag.batchNo || '');
+    if (!batchNo) continue;
+    const productId = String(bag.productId?._id || bag.productId);
+    recallPairs.set(`${productId}|${batchNo}`, { productId, batchNo });
+  }
+  const recalledPairs = new Set();
+  if (recallPairs.size) {
+    const recalls = await Recall.find({
+      $or: Array.from(recallPairs.values()).map(pair => ({
+        productId: { $eq: pair.productId },
+        batchNo: { $eq: pair.batchNo }
+      }))
+    }).select('batchNo productId').session(session).lean();
+    for (const recall of recalls) {
+      recalledPairs.add(`${String(recall.productId?._id || recall.productId)}|${String(recall.batchNo || '')}`);
+    }
+  }
+
+  const allocations = [];
+  for (let sampleIndex = 0; sampleIndex < sampleDetails.length; sampleIndex += 1) {
+    const sample = sampleDetails[sampleIndex];
+    const qty = Number(sample.qty);
+    const cutoff = sampleCutoffs[sampleIndex];
+    const bags = allBags.filter(bag => {
+      const productId = String(bag.productId?._id || bag.productId);
+      const batchNo = String(bag.batchNo || '');
+      return productId === sample.productId &&
+        new Date(bag.expiryDate) >= cutoff &&
+        (sample.batchNo ? batchNo === sample.batchNo : Boolean(batchNo));
+    });
+    if (bags.some(bag => recalledPairs.has(`${String(bag.productId?._id || bag.productId)}|${String(bag.batchNo || '')}`))) {
+      throw sampleError('RECALLED_SAMPLE_BATCH_BLOCKED', 'Recalled sample batches cannot be handed to doctors');
+    }
+    const available = bags.reduce((sum, bag) => sum + Number(bag.qty || 0), 0);
     if (available + 1e-9 < qty) throw sampleError('INSUFFICIENT_MR_SAMPLE_STOCK', `${sample.name || 'Sample'}: MR bag has ${available}, requested ${qty}`);
+
     let remaining = qty;
     for (const bag of bags) {
       if (remaining <= 1e-9) break;
