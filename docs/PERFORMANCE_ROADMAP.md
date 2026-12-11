@@ -253,3 +253,10 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Reused the loaded lot documents for the existing per-reservation eligibility checks. Missing, mismatched, wrong-warehouse, non-approved, under-quantity, inconsistent-reserved-balance and expired lots still block batch creation.
 - Reservation transfer semantics and production-plan handoff remain unchanged; no stock writes were parallelised. Added regression assertions for a single bulk query and no per-lot lookup.
 - Exact-head CI remains the acceptance gate.
+
+
+### Batch 5 — Sales-order fulfillment product/history read batching — 2026-12-11
+
+- Replaced per-fulfillment-line product lookups with one deduplicated product query and replaced repeated finalized/posted challan-history reads with one order-scoped read.
+- Precomputed per-product physical, billable and free fulfillment totals from the loaded history; the existing billing allocation rules and stock-lot selection/FEFO logic remain unchanged.
+- Existing warehouse-lot reads and market-release validation remain intact. Added focused tests for query counts, duplicate product IDs, legacy billable-quantity fallback and empty input. Exact-head CI remains the acceptance gate.
