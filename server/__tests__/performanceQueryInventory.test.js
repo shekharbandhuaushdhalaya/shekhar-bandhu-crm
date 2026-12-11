@@ -17,7 +17,7 @@ describe('performance query inventory', () => {
       '  return await models.RawMaterialEntry.find({ active: true }).lean();',
       '}',
       '',
-    ].join('\\n'));
+    ].join('\n'));
   });
 
   afterEach(() => {
@@ -28,7 +28,7 @@ describe('performance query inventory', () => {
     const rows = scanFile(sourceFile);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
-      file: expect.stringMatching(/productionPlanReadService\\.js$/),
+      file: expect.stringMatching(/productionPlanReadService\.js$/),
       model: 'models.RawMaterialEntry',
       lean: true,
       limit: false,
