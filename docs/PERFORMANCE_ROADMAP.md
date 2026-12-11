@@ -81,7 +81,7 @@ The successful Project Quality run generated the tracked source inventory from 1
 | 2 — Route-level code splitting | In progress | Seven major workspaces are lazy-loaded. The three non-overview dashboard analytics tabs use React lazy/Suspense, but the measured web export remains at 8 JS chunks and the entry gzip size is essentially unchanged; no extra bundle saving is claimed. More measured route/code split work remains. |
 | 3 — Rate limiting and scale-readiness | Owner decision pending | Redis adapter vs documented per-process store must be decided before implementation. |
 | 4 — Query triage and pagination | In progress | Added a tested strict pagination parser (default 50, maximum 1,000; stable 400 `INVALID_PAGINATION` errors). No route queries or response shapes have been changed yet; endpoint classification and integration remain. |
-| 5 — Remove N+1 queries | Not started | Separate read-only lookups from intentional sequential mutation loops. |
+| 5 — Remove N+1 queries | In progress | First read-only N+1 removal completed in the MRP material-stock aggregation; remaining loop queries require per-route classification. |
 | 6 — Auth lookup cache | Owner decision pending | Cache remains off by default; no security-sensitive cache will be enabled without approval. |
 | 7 — Screen decomposition and list performance | Not started | Begin with largest current screens and preserve exact user workflows. |
 | 8 — Premium UI foundation | Eligible to proceed | Warm-heritage theme work and Phase 4 work are already integrated in the current main baseline; do not duplicate completed theme/modal changes. |
@@ -149,3 +149,12 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Updated both invoice and quotation print HTML templates to consume the platform-resolved `LOGO_SRC`. Existing print formatting and the native web-only print guard are unchanged.
 - Added regression tests requiring the static file, the small web source module, both print template references, and the native fallback.
 - The previous exact-head entry profile showed `utils/logo.ts` at 271,336 bytes gzip in the initial JavaScript. The next exact-head build must confirm the web resolver selected `logo.web.ts` and quantify the change before savings are reported.
+
+
+## Premium performance and efficiency — MRP read-query batching — 2026-12-11
+
+- Removed the read-only N+1 pattern from `GET /api/analytics/material-requirements-plan`: approved raw-material lots are now fetched in one tenant-scoped query for the complete set of raw materials, then grouped in memory.
+- Preserved the approved-QC filter, descending `createdAt` order, expired-lot exclusion, reserved-quantity subtraction, preferred-vendor selection, and response calculations. The tenant plugin remains active on the bulk query.
+- Added a regression assertion that the stock aggregation issues one `RawMaterialEntry.find()` with the full material-ID set.
+- This is the first confirmed N+1 read removal in Batch 5. The remaining detected loop queries include both read-only and transactional mutation paths; they will be reviewed individually rather than mechanically parallelised.
+- Exact-head CI is running for the resulting branch commit; no passing result is claimed until all required workflows complete on that exact SHA.
