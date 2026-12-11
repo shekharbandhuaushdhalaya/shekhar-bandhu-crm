@@ -348,3 +348,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Each read remains independently permission-gated; users without the corresponding permission still trigger no query and receive the same unavailable/null signal treatment.
 - Preserved the low-stock expression and selected fields, completed-batch/90-day filter, customer-order date/status filter, signal calculations, aggregate-only AI prompt and response contract. Financial invoice comparisons were already parallel and remain unchanged.
 - Added a source-level regression guard for the three-read Promise.all grouping; the existing AI insights integration test continues to cover signal and response semantics.
+
+
+## Premium performance and efficiency — raw-material list stock aggregation — 2026-12-11
+
+- The raw-material list now constrains stock-entry aggregation to the raw-material IDs actually returned for the requested page, while retaining the optional warehouse filter and the existing total/blocked/available quantity arithmetic.
+- Empty pages skip the stock aggregation entirely. Paginated list retrieval and its matching count query now start concurrently because they share only the same filter and neither depends on the other's result.
+- Preserved simple-mode and enriched response shapes, pagination defaults/caps, search filters, material ordering, and unpaginated behaviour (the aggregation still covers all returned materials when no page is requested).
+- Added regression coverage for page-scoped aggregation, warehouse scoping, calculated quantities, pagination totals, and empty-page query suppression.
