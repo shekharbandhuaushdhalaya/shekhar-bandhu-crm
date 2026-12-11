@@ -3,6 +3,7 @@ const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const Invoice = require('../../models/Invoice');
 const CreditNote = require('../../models/CreditNote');
+const GstFiling = require('../../models/GstFiling');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
@@ -395,7 +396,6 @@ router.get('/filing-queue', authorize('report:view'), async (req, res) => {
       periods.push(`${cursor.getUTCFullYear()}-${String(cursor.getUTCMonth() + 1).padStart(2, '0')}`);
     }
 
-    const GstFiling = require('../../models/GstFiling');
     const filings = await GstFiling.find({ period: { $in: periods } }).lean();
     const evidence = new Map((filings || []).map(filing => [`${filing.period}:${filing.returnType}`, filing]));
 
@@ -431,7 +431,6 @@ router.get('/filing-status', authorize('report:view'), async (req, res) => {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || !['gstr1', 'gstr3b'].includes(returnType)) {
       return res.status(400).json({ error: 'A valid YYYY-MM period and returnType (gstr1 or gstr3b) are required', code: 'GST_FILING_PERIOD_INVALID' });
     }
-    const GstFiling = require('../../models/GstFiling');
     const filing = await GstFiling.findOne({ period, returnType }).lean();
     if (!filing) return res.json({ filed: false, evidenceRecorded: false, portalVerified: false });
     // "filed" is retained for compatibility; evidenceRecorded is the authoritative
@@ -458,8 +457,6 @@ router.post('/filing-status', authorize('invoice:finalize'), idempotency, valida
     if (!actorId || !actorName) {
       return res.status(403).json({ error: 'Authenticated filing recorder identity is required', code: 'GST_FILING_ACTOR_REQUIRED' });
     }
-
-    const GstFiling = require('../../models/GstFiling');
     const url = String(req.body.url || '').trim();
     const filing = await GstFiling.create({
       period,
