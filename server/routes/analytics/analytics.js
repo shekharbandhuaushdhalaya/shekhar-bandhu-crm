@@ -730,19 +730,25 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
       ? null
       : (lastRevenue > 0 ? Math.round(((currentRevenue - lastRevenue) / lastRevenue) * 1000) / 10 : 0);
 
-    // Product schema defines minReorder, not minReorderLevel.
-    const lowStockProducts = canViewInventory ? await Product.find({
-      $expr: { $lte: ['$stockLevel', { $ifNull: ['$minReorder', 5] }] }
-    }).select('name sku stockLevel minReorder').lean() : [];
-    const lowStockCount = canViewInventory ? lowStockProducts.length : null;
-
-    // Compare each completed batch with the same product's other completed
-    // batches in the trailing 90 days; the batch is excluded from its baseline.
+    // Inventory, manufacturing and customer signals are independent after
+    // permission resolution and the shared reporting window is known. Start
+    // the three reads together rather than serialising their database latency.
     const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-    const recentBatches = canViewManufacturing ? await BatchProduction.find({
-      status: 'completed',
-      createdAt: { $gte: ninetyDaysAgo }
-    }).lean() : [];
+    const threeMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
+    const [lowStockProducts, recentBatches, pastOrders] = await Promise.all([
+      canViewInventory ? Product.find({
+        $expr: { $lte: ['$stockLevel', { $ifNull: ['$minReorder', 5] }] }
+      }).select('name sku stockLevel minReorder').lean() : Promise.resolve([]),
+      canViewManufacturing ? BatchProduction.find({
+        status: 'completed',
+        createdAt: { $gte: ninetyDaysAgo }
+      }).lean() : Promise.resolve([]),
+      canViewCustomers ? Order.find({
+        createdAt: { $gte: threeMonthsAgo, $lt: currentPeriodEnd },
+        status: { $nin: ['cancelled', 'Cancelled'] }
+      }).lean() : Promise.resolve([])
+    ]);
+    const lowStockCount = canViewInventory ? lowStockProducts.length : null;
     const productYields = new Map();
     recentBatches.forEach(batch => {
       if (!batch.productId) return;
@@ -785,11 +791,6 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
 
     // Use the last three completed UTC calendar months plus current month-to-date;
     // compare customer activity by stable customer ID when available.
-    const threeMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
-    const pastOrders = canViewCustomers ? await Order.find({
-      createdAt: { $gte: threeMonthsAgo, $lt: currentPeriodEnd },
-      status: { $nin: ['cancelled', 'Cancelled'] }
-    }).lean() : [];
     const custOrdersMonthMap = {};
     pastOrders.forEach(order => {
       const key = order.customerId
