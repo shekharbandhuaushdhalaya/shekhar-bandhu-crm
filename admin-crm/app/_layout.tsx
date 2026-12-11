@@ -1,4 +1,4 @@
-import { useFonts } from 'expo-font';
+import { FontDisplay, useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -582,14 +582,14 @@ function MainLayout() {
 
 export default function RootLayout() {
   useFonts({
-    Manrope_500: { uri: require('../assets/fonts/Manrope_500.ttf'), display: 'swap' },
-    Manrope_600: { uri: require('../assets/fonts/Manrope_600.ttf'), display: 'swap' },
-    Manrope_700: { uri: require('../assets/fonts/Manrope_700.ttf'), display: 'swap' },
-    Inter_500: { uri: require('../assets/fonts/Inter_500.ttf'), display: 'swap' },
-    Inter_600: { uri: require('../assets/fonts/Inter_600.ttf'), display: 'swap' },
-    Inter_700: { uri: require('../assets/fonts/Inter_700.ttf'), display: 'swap' },
-    NotoSansDevanagari_400: { uri: require('../assets/fonts/NotoSansDevanagari_Regular.ttf'), display: 'swap' },
-    NotoSansDevanagari_700: { uri: require('../assets/fonts/NotoSansDevanagari_Bold.ttf'), display: 'swap' },
+    Manrope_500: { uri: require('../assets/fonts/Manrope_500.ttf'), display: FontDisplay.SWAP },
+    Manrope_600: { uri: require('../assets/fonts/Manrope_600.ttf'), display: FontDisplay.SWAP },
+    Manrope_700: { uri: require('../assets/fonts/Manrope_700.ttf'), display: FontDisplay.SWAP },
+    Inter_500: { uri: require('../assets/fonts/Inter_500.ttf'), display: FontDisplay.SWAP },
+    Inter_600: { uri: require('../assets/fonts/Inter_600.ttf'), display: FontDisplay.SWAP },
+    Inter_700: { uri: require('../assets/fonts/Inter_700.ttf'), display: FontDisplay.SWAP },
+    NotoSansDevanagari_400: { uri: require('../assets/fonts/NotoSansDevanagari_Regular.ttf'), display: FontDisplay.SWAP },
+    NotoSansDevanagari_700: { uri: require('../assets/fonts/NotoSansDevanagari_Bold.ttf'), display: FontDisplay.SWAP },
   });
   useEffect(() => {
     // Font loading must not hold the entire workspace behind the native splash screen.
