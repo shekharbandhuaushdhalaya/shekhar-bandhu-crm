@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const APP = path.join(ROOT, 'app');
+const SCREENS = path.join(ROOT, 'screens');
 const ASSETS = path.join(ROOT, 'assets');
 function walk(dir, extensions = /\.(?:tsx?|jsx?)$/) {
   if (!fs.existsSync(dir)) return [];
@@ -14,8 +15,10 @@ function walk(dir, extensions = /\.(?:tsx?|jsx?)$/) {
 }
 function count(text, pattern) { return (text.match(pattern) || []).length; }
 function main() {
-  const files = walk(APP, /\.tsx$/).sort();
-  const auditRoots = ['app', 'components', 'constants', 'utils'].map((dir) => path.join(ROOT, dir));
+  const routeFiles = walk(APP, /\.tsx$/).sort();
+  const lazyScreenFiles = walk(SCREENS, /\.tsx$/).sort();
+  const files = [...routeFiles, ...lazyScreenFiles].sort();
+  const auditRoots = ['app', 'screens', 'components', 'constants', 'utils'].map((dir) => path.join(ROOT, dir));
   const auditFiles = auditRoots.flatMap((dir) => walk(dir)).sort();
   const fontFamilies = [
     'Inter_500', 'Inter_600', 'Inter_700',
@@ -23,7 +26,8 @@ function main() {
     'NotoSansDevanagari_400', 'NotoSansDevanagari_700'
   ];
   const report = {
-    screenFiles: files.length, totalLines: 0, useStateCalls: 0, useMemoCalls: 0,
+    screenFiles: files.length, routeFiles: routeFiles.length, lazyScreenModules: lazyScreenFiles.length,
+    totalLines: 0, useStateCalls: 0, useMemoCalls: 0,
     useCallbackCalls: 0, reactMemoCalls: 0, inlineStyleObjects: 0, rawModalTags: 0,
     rawTextInputTags: 0, scrollViewFiles: 0, virtualizedListFiles: 0,
     accessibilityLabelOccurrences: 0, accessibilityRoleOccurrences: 0,
@@ -77,7 +81,8 @@ function main() {
   report.longestScreens.sort((a, b) => b.lines - a.lines);
   report.longestScreens = report.longestScreens.slice(0, 30);
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
-  process.stdout.write('SOURCE_METRICS screens=' + report.screenFiles + ' lines=' + report.totalLines +
+  process.stdout.write('SOURCE_METRICS screens=' + report.screenFiles + ' routes=' + report.routeFiles +
+    ' lazyModules=' + report.lazyScreenModules + ' lines=' + report.totalLines +
     ' useState=' + report.useStateCalls + ' useMemo=' + report.useMemoCalls +
     ' useCallback=' + report.useCallbackCalls + ' reactMemo=' + report.reactMemoCalls +
     ' inlineStyles=' + report.inlineStyleObjects + ' rawModal=' + report.rawModalTags +
