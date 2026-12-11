@@ -341,6 +341,11 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       expect(res.body.totalRxRevenue).toBeNull();
       expect(res.body.roiRatio).toBeNull();
       expect(res.body.roiStatus).toBe('sample_attribution_policy_not_configured');
+      expect(Doctor.find).toHaveBeenCalledTimes(1);
+      expect(MrSampleIssuance.find).toHaveBeenCalledTimes(1);
+      expect(SampleConversion.find).toHaveBeenCalledTimes(1);
+      expect(MrVisit.find).toHaveBeenCalledTimes(1);
+      expect(Invoice.find).toHaveBeenCalledTimes(1);
     });
   });
 
