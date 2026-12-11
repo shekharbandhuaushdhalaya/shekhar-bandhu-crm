@@ -107,15 +107,23 @@ accepts either `manufacturing:edit` or `manufacturing:complete` (see
 `authorizeAny` in `server/middleware/authorize.js`), so the factory role can
 advance a stage without gaining edit rights elsewhere.
 
-Still open: quantity confirmation with loss capture, QC hand-off, and material
-consumption from the tablet.
+Closed on review: `app/factory/batch/[id].tsx` collects input and output
+quantity and previews the loss before completing a stage, the API derives
+`lossQty` and writes it into the batch waste ledger, QC hand-off is the batch
+`qcStatus: pending_qa_review` step, and material consumption is the FEFO
+reservation against QC-approved entries. What remains is tablet ergonomics, not
+a missing write path.
 
 ### 6. Accounts workspace reuses office screens
 
-Accountants get the finance routes filtered by permission, but there is no
-accountant-specific cockpit (receivables ageing drilldown, party statement,
-GST filing queue). `/ageing` and `/gst-returns` exist; the drilldown and
-"next action" layer does not.
+Accountants get the finance routes filtered by permission, and the three screens
+that were listed as missing exist: `/ageing` drills from a bucket into the
+customer's invoice rows, `/gst-returns` carries the filing queue, and
+`CustomerLedgerModal`/`VendorLedgerModal` build a party statement from invoices,
+payments and challans. What is still office-shaped is the framing: the same
+screens with the same tiles and no accountant-specific "next action" ordering,
+plus no server-side statement endpoint, so the ledger is assembled in the
+browser from three list calls.
 
 ### 7. Cross-cutting gaps — partly closed
 
@@ -181,9 +189,9 @@ the command in the Evidence column before starting an item.
 | 5 | `any` in screen code | 934 occurrences (`grep -rc ": any" app features utils components`); `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
 | 6 | ~~Shared invoice line editor~~ not worth it | 43 identical lines of 1,369; grids diverged by design | — | — |
 | 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 4 use `FlatList`, 17 use `DataTable` | per screen, only where rows are unbounded | P2 |
-| 8 | MR field evidence | no geo/photo capture, no attendance check-in/out, no sample issue/return | server + screens | P2 |
-| 9 | Factory write path | stage completion only; no quantity/loss capture, QC hand-off or material consumption | server + screen | P2 |
-| 10 | Accountant cockpit | no ageing drilldown, party statement or GST filing queue | new screens | P2 |
+| 8 | ~~MR field evidence~~ closed on review | check-in/out with GPS (`POST /medical-reps/:id/checkin|checkout`, `MrAttendanceTab`), visit `photo` capture, sample issue/return with OTP acknowledgement (`/sample-stock/issue|return`, `MrSampleIssuance`/`MrSampleReturn`) | — | — |
+| 9 | ~~Factory write path~~ closed on review | stage completion accepts `inputQty`/`outputQty` and derives `lossQty` (`batchProductions.js:1357`), batch QC hand-off is `qcStatus: pending_qa_review`, material consumption is FEFO reservation against QC-approved entries | — | — |
+| 10 | ~~Accountant cockpit~~ screens exist | ageing drilldown, GST filing queue, `CustomerLedgerModal`/`VendorLedgerModal` all present; the ledger is assembled client-side from three list calls and the framing is office-shaped | server statement endpoint + framing | P2 |
 | 11 | ~~Web session refresh~~ fixed | refresh token moved to an httpOnly `sb_rt` cookie, rotated on use; boot trades it for an access token | done | — |
 | 12 | End-to-end tests | no Playwright/Maestro project | harness + 3 flows | P2 |
 
