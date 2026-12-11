@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+
 jest.mock('../models/User');
 jest.mock('../models/UserFirm');
 jest.mock('../models/Warehouse');
@@ -60,5 +63,19 @@ describe('quality audit tenant reference validation', () => {
       .rejects.toMatchObject({ status: 404 });
     await expect(assertFirmWarehouse('not-an-object-id'))
       .rejects.toMatchObject({ status: 400 });
+  });
+});
+
+
+describe('quality audit creation read scheduling', () => {
+  it('validates warehouse and auditor membership concurrently while preserving error precedence', () => {
+    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/qualityAudits.js'), 'utf8');
+    const createHandler = route.slice(route.indexOf("router.post('/internal-audits'"), route.indexOf("router.patch('/internal-audits/:id'"));
+    expect(createHandler).toContain('const [warehouseCheck, memberCheck] = await Promise.allSettled([');
+    expect(createHandler).toContain('assertFirmWarehouse(manufacturingUnitId)');
+    expect(createHandler).toContain('assertFirmMembers(auditors || [], req.user?.firmId)');
+    expect(createHandler.indexOf("if (warehouseCheck.status === 'rejected')"))
+      .toBeLessThan(createHandler.indexOf("if (memberCheck.status === 'rejected')"));
+    expect(createHandler.indexOf('Promise.allSettled')).toBeLessThan(createHandler.indexOf('InternalAudit.create('));
   });
 });
