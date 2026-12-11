@@ -1,13 +1,11 @@
 import { formatDate } from '../../utils/format';
-import * as Print from 'expo-print';
 import { Platform } from 'react-native';
 import { Quotation } from '../../utils/api';
 import { getStateStrWithCode } from '../../utils/gst';
-import * as Sharing from 'expo-sharing';
 import { LOGO_BASE64 } from '../../utils/logo';
 import { FIRM_DETAILS } from '../../constants/firm';
 
-export const printQuotation = (invoice: Quotation, notify?: (message: string) => void) => {
+export const printQuotation = (invoice: Quotation, notify?: (message: string) => void, printWindow?: Window | null) => {
   if (Platform.OS !== 'web') {
     notify?.('Print is available on web only.');
     return;
@@ -358,7 +356,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
 </body>
 </html>`;
 
-  const win = window.open('', '_blank', 'width=800,height=900');
+  const win = printWindow || window.open('', '_blank', 'width=800,height=900');
   if (win) {
     win.document.write(html);
     win.document.close();

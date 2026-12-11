@@ -6,7 +6,6 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import * as Print from 'expo-print';
 import { View, ScrollView, StyleSheet, Platform, Pressable, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows} from '../constants/theme';
@@ -15,8 +14,6 @@ import { getStateStrWithCode } from '../utils/gst';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
-import * as Sharing from 'expo-sharing';
-import { LOGO_BASE64 } from '../utils/logo';
 import { FIRM_DETAILS } from '../constants/firm';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
@@ -26,7 +23,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { useToast } from '../utils/ToastContext';
 import { InlineAlert } from '../components/InlineAlert'
 import { createStyles } from './quotations/quotationStyles';
-import { printQuotation } from './quotations/printQuotation';
 import QuotationDetailModal from './quotations/modals/QuotationDetailModal';
 import AddQuotationModal from './quotations/modals/AddQuotationModal';
 

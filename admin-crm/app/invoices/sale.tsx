@@ -15,9 +15,7 @@ import { getStateStrWithCode } from '../../utils/gst';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LOGO_BASE64 } from '../../utils/logo';
 import { FIRM_DETAILS } from '../../constants/firm';
-import { printInvoice } from '../../utils/printInvoiceTemplate';
 import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
@@ -30,6 +28,19 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+
+let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
+
+const loadInvoicePrintModule = () => {
+  if (!invoicePrintModule) invoicePrintModule = import('../../utils/printInvoiceTemplate');
+  return invoicePrintModule;
+};
+
+const printInvoiceOnDemand = (invoice: Invoice, notify?: (message: string) => void) => {
+  void loadInvoicePrintModule()
+    .then(({ printInvoice }) => printInvoice(invoice))
+    .catch(() => notify?.('Unable to load the invoice print service. Please try again.'));
+};
 
 const getFinancialYearString = (date: Date): string => {
   const startYear = date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1;
@@ -54,7 +65,7 @@ const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[], notify?
 
   // First open the PDF in a new window
   if (Platform.OS === 'web') {
-    printInvoice(invoice);
+    printInvoiceOnDemand(invoice, notify);
   }
 
   // Then open WhatsApp
@@ -300,7 +311,8 @@ export default function SaleInvoicesScreen() {
               paddingVertical: 6,
               borderRadius: Radius.xs
             }}
-            onPress={(e) => { e.stopPropagation?.(); printInvoice(item); }}
+            onPressIn={() => { void loadInvoicePrintModule().catch(() => undefined); }}
+            onPress={(e) => { e.stopPropagation?.(); printInvoiceOnDemand(item, message => showToast(message, 'error')); }}
           >
             <Ionicons name="print-outline" size={13} color={colors.onPrimary} />
             <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>Print</Text>
