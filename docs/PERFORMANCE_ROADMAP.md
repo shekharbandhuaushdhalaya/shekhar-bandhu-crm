@@ -418,3 +418,16 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Finished-batch genealogy search now reuses the deduplicated raw-material lot lookup instead of issuing one database read per consumed ingredient.
 - Batch genealogy detail, genealogy search and BMR all share the same bounded lot-read helper; output order, source-lot fields and missing-lot fallback remain unchanged.
 - Added a route regression guard against reintroducing per-ingredient lookups. Exact-head CI remains the acceptance gate.
+
+## CRM — MR sample return field-bag read batching — 2026-12-11
+
+- Sample returns now preload the unique product/batch field-bag documents in one tenant-scoped, transaction-bound query instead of one `findOne` per return line.
+- The preloaded documents remain mutable Mongoose documents and are reused sequentially for repeated lines, preserving cumulative quantity and source-allocation decrements, cost calculations, saves, return-record contents and rollback behaviour.
+- The unique `(mrId, productId, batchNo)` index remains the identity constraint. Per-line quantity checks still run in input order and retain the same stock-conflict error.
+- Added regression tests for one-query batching, repeated-line cumulative updates and insufficient-balance rejection. Exact-head CI remains the acceptance gate.
+
+## Manufacturing — market-release preflight evidence parallelisation — 2026-12-11
+
+- Independent line-clearance, material-dispensing, retention-sample, open-deviation and recall evidence reads now start together before the existing validation sequence.
+- The response/error validation order remains material genealogy, retention, packaging, deviations, line clearance and recall. Transactional re-reads remain sequential on the MongoDB session; no parallel operations were introduced inside the transaction.
+- Added a route regression guard for the preflight query grouping. Exact-head CI remains the acceptance gate.
