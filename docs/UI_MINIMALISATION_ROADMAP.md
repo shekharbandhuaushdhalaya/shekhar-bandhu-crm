@@ -95,3 +95,75 @@ The user approved an all-module modern redesign. Execute as coordinated, sequent
 ## Batch completion rule
 
 A batch is complete only when its implementation and documentation are committed, changed files are reviewed, relevant tests/typecheck/build are run where available, UI conformance does not gain deviations, and exact-head CI is checked. If execution tooling is unavailable, record that explicitly as pending rather than claiming verification.
+
+---
+
+# Measured UI debt — 2026-12-10
+
+The programme above is unchanged; this section records what is actually left
+and in which order to take it. Every number is reproducible from the repo.
+
+## Current state
+
+| Signal | Count | How to reproduce |
+| --- | --- | --- |
+| Screens above the 1,200-line gate | 0 | `node scripts/ui-conformance.cjs` |
+| Conformance deviations (non-baselined) | 0 | same |
+| Baselined `root-level-domain-screen` | 30 | same |
+| Baselined `off-scale-spacing` | 1,159 | same |
+| Inline style objects | 2,953 | `grep -rc "style={{" app features components` |
+| Hex literals outside the theme | 93 | `grep -rE "#[0-9A-Fa-f]{6}" app features components` |
+| `any` occurrences | 1,177 | `grep -rc ": any" app features utils components` |
+| `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 18 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
+| Frontend ESLint config | none | `ls admin-crm/eslint.config.*` |
+
+## Batch A — style extraction (visual change: none)
+
+Move `createStyles(colors)` out of the six heaviest components into co-located
+`*Styles.ts` modules and replace literal style objects with named entries:
+`BMRReportModal` (143), `StockTraceModal` (121), `CompanySettingsTab` (83),
+`PharmacopoeiaModal` (73), `ManufacturingModals` (73),
+`FullManufacturingAnalyticsTab` (73). The pattern already exists in
+`features/doctors/doctorStyles.ts`, `features/campaigns/campaignStyles.ts`,
+`features/payments/paymentStyles.ts` and `features/profile/profileStyles.ts`.
+
+Acceptance: identical rendered output, conformance unchanged, no new hex
+literals, file under 1,000 lines.
+
+## Batch B — colour and type discipline
+
+Replace the 93 hex literals with `LightColors`/`DarkColors` entries (add a token
+when a colour is genuinely new), and extend the `hard-coded-colour` conformance
+rule to match any `#rrggbb` in a `.tsx` file so the count can only fall.
+
+Acceptance: zero hex literals outside `constants/theme.ts`; dark mode still
+passes contrast.
+
+## Batch C — shell and route convention
+
+Convert root-level domain screens to `app/<domain>/index.tsx` one domain per PR
+(`campaigns`, `credit-notes`, `sales-workspace`, ...). Route paths do not change,
+so deep links survive. Each conversion is the moment to delete the screen's own
+header/padding and compose `PageHeader` + `ListToolbar` instead.
+
+Acceptance: `root-level-domain-screen` baseline drops by the number converted;
+navigation smoke test on the touched domain.
+
+## Batch D — forms
+
+Extract `InvoiceLineEditor` and `InvoicePartyBlock` from the sale and purchase
+invoice modals (37 identical lines today, but the grids are written twice).
+Then apply progressive disclosure to advanced invoice and batch fields behind a
+"More options" disclosure that is open by default when validation fails.
+
+Acceptance: sale and purchase screenshots unchanged at default state; validation
+errors still visible without expanding; `tests/invoiceMath.test.cjs` untouched.
+
+## Batch E — lists
+
+For the 68 `ScrollView` screens, convert only those whose row count is
+unbounded (server-paginated or infinite-scroll). Bounded screens stay as they
+are; the doc above already argues that conversion there buys nothing.
+
+Acceptance: no layout shift at 360/768/1280 px; scroll position preserved on
+navigation back.

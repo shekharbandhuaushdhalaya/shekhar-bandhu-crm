@@ -26,24 +26,29 @@ ergonomics and a few correctness gaps.
 `utils/api/{core,client,registry,types}.ts` and one file per domain in
 `utils/api/domains/`, so a domain can be read, typed and tested on its own.
 
-What is still oversized:
+What is still oversized (measured 2026-12-10):
 
 | File | Lines |
 | --- | --- |
-| `admin-crm/utils/api/types.ts` | 1290 |
-| `admin-crm/app/medicalreps.tsx` | 1182 |
-| `admin-crm/app/inventories.tsx` | 1175 |
-| `admin-crm/app/doctors.tsx` | 1123 |
-| `admin-crm/app/campaigns.tsx` | 1120 |
-| `admin-crm/app/reports.tsx` | 1066 |
-| `admin-crm/app/payments.tsx` | 1066 |
-| `admin-crm/app/profile.tsx` | 1033 |
+| `app/inventories/index.tsx` | 979 |
+| `features/medicalreps/useMrWorkspace.tsx` | 942 |
+| `features/products/modals/useProductForm.tsx` | 900 |
+| `features/profile/useProfileWorkspace.tsx` | 891 |
+| `app/_layout.tsx` | 885 |
+| `app/rbac.tsx` | 877 |
+| `features/manufacturing/components/ManufacturingModals.tsx` | 841 |
+| `features/invoices/sale/modals/AddInvoiceModal.tsx` | 703 |
 
-The conformance rule only trips above 1,200 lines, so these sit just under the
-gate while still being slow to review. Split by section: `types.ts` into
-`utils/api/types/<domain>.ts`, each 1,000-line screen into `index.tsx` plus
-`sections/` and `hooks/`. `scripts/extract-step.cjs` and
-`scripts/wire-props.cjs` already do the mechanical part.
+No screen is above the 1,200-line gate any more. The ten that were
+(`medicalreps`, `inventories`, `doctors`, `campaigns`, `reports`, `payments`,
+`profile` and the three form modals) now use the controller pattern: the route
+keeps markup, a `use<Screen>Workspace` hook owns state and handlers, and
+`createStyles` lives in a co-located `*Styles.ts`. `utils/api/types.ts` is a
+5-line barrel over `utils/api/types/{commercial,manufacturing,operations}.ts`.
+
+The next cut is by concern, not by line count. `useMrWorkspace` and
+`useProductForm` still mix data loading with form state, and `app/_layout.tsx`
+still owns the shell, session bootstrap and workspace routing in one file.
 
 ### 2. Duplicated transaction forms — maths closed, layout open
 
@@ -60,9 +65,11 @@ fixed calculation layer underneath.
 
 ### 3. Route layout inconsistency
 
-41 entries in `APP_ROUTES`, 41 root-level screens and 79 nested files. Some
-domains are directories (`invoices/`, `parties/`), others are single root files
-(`medicalreps.tsx`, `campaigns.tsx`, `reports.tsx`). New workspaces (`app/mr/`,
+34 root-level screens and 13 domain directories. Some domains are directories
+(`invoices/`, `parties/`, `profile/`, `reports/`), others are single root files
+(`campaigns.tsx`, `credit-notes.tsx`, `sales-workspace.tsx`). The
+`root-level-domain-screen` conformance rule is baselined at 30 files, so the
+count can only shrink. New workspaces (`app/mr/`,
 `app/factory/`) are directories. Pick the directory convention for every domain
 so file moves and code-splitting stay predictable.
 
@@ -108,10 +115,11 @@ GST filing queue). `/ageing` and `/gst-returns` exist; the drilldown and
 ### 7. Cross-cutting gaps — partly closed
 
 - **Offline tolerance**: `utils/offlineQueue.ts` plus `utils/useOfflineWrites.ts`
-  queue retryable writes and replay them on reconnect. MR visit logging and
-  factory stage completion use it; stock adjustment, sales returns and the
-  challan screens still fail in place. Extend by reusing `isRetryableWrite`
-  rather than adding a second predicate.
+  queue retryable writes and replay them on reconnect. Six surfaces use it:
+  MR visit logging (`app/mr/visits/index.tsx`, `new.tsx`), factory stage
+  completion, sales returns, inventory dispatch and the stock-adjustment modal.
+  The remaining transaction screens still fail in place; extend by reusing
+  `isRetryableWrite` rather than adding a second predicate.
 - **Empty-state quality**: every list, report tab and modal picker now renders
   the shared `EmptyState` (full or `compact`), including the ageing allocation
   panel and the stock/vendor pickers.
@@ -130,10 +138,39 @@ GST filing queue). `/ageing` and `/gst-returns` exist; the drilldown and
   web (`utils/storage.ts`) so an XSS payload cannot read them. The cost is that
   a browser refresh signs the user out. Closing that means moving the refresh
   token into an httpOnly cookie on the server, not `localStorage`.
-- **Request validation**: 226 mutation routes still hand-roll body checks.
-  `__tests__/routeValidationCoverage.test.js` pins the number and fails if it
-  grows; see `docs/CODE_ALIGNMENT_AND_UI_REVIEW.md` for why they are converted
-  per domain rather than in bulk.
+- **Request validation**: closed. `__tests__/routeValidationCoverage.test.js`
+  now pins `MAX_UNVALIDATED_MUTATIONS = 0`: every mutation route that reads
+  `req.body` calls `validate(schema)` or `schema.safeParse`, or is retired.
+- **Frontend lint**: missing. `server` has `eslint.config.js` and a `lint`
+  script that CI runs; `admin-crm` has no ESLint config, so the frontend is
+  gated by `tsc`, `node:test` and the conformance script only. Adding
+  `eslint-config-expo` with `no-explicit-any`, `no-unused-vars`,
+  `react-hooks/exhaustive-deps` and `no-console` would catch the class of bug
+  the extraction work kept hitting (unused imports, missing deps).
+- **End-to-end coverage**: missing. There is no Playwright or Maestro project,
+  so no test drives a real browser or device through login, a list screen and a
+  form save. The frontend suite is unit-level (`node:test`) plus source-level
+  conformance; the server suite is Jest against `mongodb-memory-server`.
+
+### 8. Measured backlog
+
+Ordered by risk-adjusted value. Counts are from the tree on 2026-12-10; re-run
+the command in the Evidence column before starting an item.
+
+| # | Item | Evidence | Size | Priority |
+| --- | --- | --- | --- | --- |
+| 1 | Frontend lint gate | no `eslint.config.*` in `admin-crm`; CI runs lint only for `server` | one config + fix pass | P0 |
+| 2 | Inline style objects | 2,953 `style={{` in `app/`, `features/`, `components/` | mechanical, ~40 screens | P0 |
+| 3 | Hex literals outside the theme | 93 `#rrggbb` in 8+ screens (`login`, `campaigns`, `credit-notes`, `invoices/sale`, ledger modals, `BMRReportModal`) | small | P1 |
+| 4 | Root-level domain screens | 30 files, baselined in the conformance run | one domain per PR | P1 |
+| 5 | `any` in screen code | 1,177 occurrences; `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27 | per screen | P1 |
+| 6 | Shared invoice line editor | sale 704 / purchase 667 lines, 37 identical | one component | P1 |
+| 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 4 use `FlatList`, 18 use `DataTable` | per screen, only where rows are unbounded | P2 |
+| 8 | MR field evidence | no geo/photo capture, no attendance check-in/out, no sample issue/return | server + screens | P2 |
+| 9 | Factory write path | stage completion only; no quantity/loss capture, QC hand-off or material consumption | server + screen | P2 |
+| 10 | Accountant cockpit | no ageing drilldown, party statement or GST filing queue | new screens | P2 |
+| 11 | Web session refresh | tokens are memory-only, so a refresh signs the user out | server cookie + client | P2 |
+| 12 | End-to-end tests | no Playwright/Maestro project | harness + 3 flows | P2 |
 
 ## Making the UI more modern and minimalistic
 
@@ -141,40 +178,74 @@ The visual language is already restrained: warm neutrals, one accent
 (`#A33D2E`), Manrope type scale, 4/8/16/28/40 spacing, 10px radius. Modernise by
 removing structure, not by adding decoration.
 
-1. **One action per region.** Each screen gets a single primary action in the
+### Where the visual debt actually is
+
+It is not the palette, the type scale or the components. It is style code that
+never moved out of the render functions:
+
+- **2,953 inline style objects.** The heaviest files are
+  `BMRReportModal` (143), `StockTraceModal` (121), `CompanySettingsTab` (83),
+  `PharmacopoeiaModal` (73), `ManufacturingModals` (73) and
+  `FullManufacturingAnalyticsTab` (73). Each one hides spacing, colour and
+  type decisions inside JSX where they cannot be reviewed, themed or reused.
+- **93 hex literals** that bypass `LightColors`, in the login screen, campaign
+  board, credit notes, the sale invoice and the two ledger modals.
+- **30 root-level screens** that each re-implement their own header, toolbar
+  and content padding instead of composing one shell.
+- **68 `ScrollView` list screens** against 4 `FlatList` and 18 `DataTable`.
+
+The extraction pattern that this branch established is the fix: markup stays in
+the component, `createStyles(colors)` moves to a co-located `*Styles.ts`, and
+`useStyles(createStyles)` memoises it per theme. `doctorStyles.ts`,
+`campaignStyles.ts`, `paymentStyles.ts` and `profileStyles.ts` are the
+reference. Applying it to the six files above removes roughly 600 style objects
+with no visual change and makes the next design pass reviewable line by line.
+
+1. **Finish the styles extraction before restyling.** A visual change made on
+   top of 2,953 inline objects cannot be reviewed or rolled back; the same
+   change made in `*Styles.ts` is a diff of numbers.
+2. **One action per region.** Each screen gets a single primary action in the
    header (`PageHeader`), secondary actions in an overflow menu, destructive
    actions only inside the record. Today some screens show four equal-weight
    buttons.
-2. **Progressive disclosure instead of long forms.** Collapse advanced fields
+3. **Progressive disclosure instead of long forms.** Collapse advanced fields
    behind "More options"; keep required fields and inline errors visible. The
    invoice and batch screens are the first candidates.
-3. **Density by task, not by screen.** Office/accounts: compact rows, 40px
+4. **Density by task, not by screen.** Office/accounts: compact rows, 40px
    controls, keyboard-first. MR/factory: 56px targets, one decision per screen,
    thumb-reachable primary button. The workspace profiles make this switchable
    without forking components.
-4. **Shared `DataTable`.** Column priority (always / wide / detail), sticky
+5. **Shared `DataTable`.** Column priority (always / wide / detail), sticky
    header, skeleton rows, inline row actions, saved filter chips. Replaces the
    per-module table code and is where most visual inconsistency still lives.
-5. **Status over decoration.** Keep `StatusPill` as the only status idiom;
+6. **Status over decoration.** Keep `StatusPill` as the only status idiom;
    no coloured card borders, no badge variants. Colour carries meaning, not
    hierarchy.
-6. **Calm motion.** `Motion.fast` (160ms) for state, `Motion.enter` (240ms) for
+7. **Calm motion.** `Motion.fast` (160ms) for state, `Motion.enter` (240ms) for
    surfaces, nothing else. No skeleton shimmer loops on long lists.
-7. **Typography discipline.** One h2 per screen, body-sm for metadata,
+8. **Typography discipline.** One h2 per screen, body-sm for metadata,
    caption for timestamps and ids. No bold-for-emphasis inside body copy.
-8. **Shell simplification.** Sidebar groups are already collapsed by default;
+9. **Shell simplification.** Sidebar groups are already collapsed by default;
    next remove duplicate entries that resolve to the same route, and let the
    workspace profile decide the group order (accounts leads with finance,
    already implemented in `navigationForProfile`).
 
 ## Suggested order
 
-1. Split `api.ts` and the two invoice modals (pure refactor, tests exist).
-2. Introduce `DataTable` and migrate three low-risk lists (products,
-   customers, doctors).
-3. Build MR visit logging + attendance with server-side `mrId` scoping.
-4. Wire factory stage completion with state guards and audit.
-5. Add the offline queue for MR/factory writes.
+Done: `api.ts` split, `DataTable`, the oversized screens, MR visit logging with
+`mrId` scoping, factory stage completion, the offline queue and request
+validation.
+
+Next:
+
+1. Frontend ESLint gate, then pay down its first report (unused imports, hooks
+   deps, `any`) — the extraction work repeatedly tripped on exactly these.
+2. Styles extraction for the six heaviest files, then the hex literals.
+3. Shared `InvoiceLineEditor` so the sale and purchase grids stop drifting.
+4. One domain per PR from root-level file to directory, starting with
+   `campaigns` and `credit-notes`.
+5. MR attendance/evidence and factory quantity capture, both on the existing
+   offline queue.
 6. Accountant cockpit last, once finance drilldown APIs exist.
 
 ## Verification
