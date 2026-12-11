@@ -387,3 +387,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Preserved tenant-scoped model access, selected fields, missing-warehouse and missing-product rejection codes, product-name snapshots, generated stocktake numbering, and the draft creation payload.
 - Added a regression assertion that both lookups are grouped in the concurrent read stage and still precede the write. No stocktake lifecycle, inventory, or ledger behaviour changed.
 - Exact-head CI remains the acceptance gate.
+
+
+## Premium performance and efficiency — BMR and genealogy lot-read batching — 2026-12-11
+
+- Batch genealogy now loads all referenced raw-material lot entries in one deduplicated, tenant-scoped query rather than issuing one read per consumed ingredient.
+- BMR generation now loads its raw-material lot evidence and unique pharmacopoeia matches through a shared traceability read service; repeated materials/lots are deduplicated and the independent reads start together.
+- Preserved the BMR/genealogy response fields, lot fallback behaviour, purchase-rate calculations, pharmacopoeia matching rules and verification status. No QC, batch-release or inventory-write behaviour changed.
+- Added service tests for deduplication, selected fields and empty input, plus route guards against reintroducing per-ingredient reads. Exact-head CI remains the acceptance gate.
