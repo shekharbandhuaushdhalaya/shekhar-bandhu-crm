@@ -341,7 +341,7 @@ export default function SalesCRMScreen() {
             {complaints.length === 0 && !loadErrors.complaints ? (
               <EmptyState title={<>No complaints found.</>}  />
             ) : complaints.map(cmp => (
-              <View key={cmp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: statusColors[cmp.status] || colors.border }]}>
+              <View key={cmp._id} style={styles.card}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.sm }}>
                   <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.xs }}>
@@ -406,7 +406,7 @@ export default function SalesCRMScreen() {
             {samples.length === 0 && !loadErrors.samples ? (
               <EmptyState title={<>No samples logged yet.</>}  />
             ) : samples.map(smp => (
-              <View key={smp._id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: sampleStatusColors[smp.status] || colors.primary }]}>
+              <View key={smp._id} style={styles.card}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.xs }}>

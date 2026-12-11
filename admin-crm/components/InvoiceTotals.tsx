@@ -53,6 +53,6 @@ const styles = StyleSheet.create({
   value: { ...Typography.bodySm, fontWeight: '500' },
   pill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.sm },
   total: { borderTopWidth: 1, paddingTop: Spacing.xs, marginTop: Spacing.xs },
-  totalLabel: { ...Typography.bodySm, fontWeight: '700' },
-  totalValue: { ...Typography.bodySm, fontWeight: '700' },
+  totalLabel: { ...Typography.bodySm, fontWeight: '600' },
+  totalValue: { ...Typography.bodySm, fontWeight: '600' },
 });

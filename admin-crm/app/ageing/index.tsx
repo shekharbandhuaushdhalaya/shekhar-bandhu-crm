@@ -294,7 +294,7 @@ export default function AgeingScreen() {
           return (
             <TouchableOpacity
               key={option.key}
-              style={[styles.card, { flex: 1, borderLeftWidth: 5, borderLeftColor: option.color }, selected && styles.cardSelected]}
+              style={[styles.card, { flex: 1 }, selected && styles.cardSelected]}
               onPress={() => setBucket(selected ? null : option.key)}
               accessibilityRole="button"
               accessibilityState={{ selected }}

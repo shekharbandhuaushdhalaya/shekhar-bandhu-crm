@@ -170,7 +170,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   disabled: { opacity: 0.6 },
   roleRow: { gap: Spacing.sm, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   roleHeading: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm },
-  roleName: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  roleName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   roleMeta: { ...Typography.caption, color: colors.text.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   chip: {

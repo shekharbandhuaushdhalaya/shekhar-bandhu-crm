@@ -34,7 +34,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
       {manufacturingUnits.length > 0 ? (
         <View style={{ gap: Spacing.compact }}>
           {manufacturingUnits.map(unit => (
-            <View key={unit._id} style={[styles.card, { padding: Spacing.md, borderLeftColor: colors.primary, borderLeftWidth: 4 }]}>
+            <View key={unit._id} style={[styles.card, { padding: Spacing.md }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }}>
                   <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center' }}>

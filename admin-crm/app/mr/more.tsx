@@ -43,7 +43,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     padding: Spacing.lg,
   },
-  name: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  name: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   meta: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs },
   row: {
     flexDirection: 'row',

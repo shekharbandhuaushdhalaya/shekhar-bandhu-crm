@@ -199,7 +199,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     backgroundColor: colors.primary,
   },
-  primaryActionLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.onPrimary },
+  primaryActionLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   detailText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
@@ -214,7 +214,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   summaryValue: { ...Typography.h3, color: colors.text.primary },
   summaryLabel: { ...Typography.caption, color: colors.text.secondary },
-  sectionTitle: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '700' },
+  sectionTitle: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -225,8 +225,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
   cardTitleGroup: { flex: 1, gap: Spacing.xxs },
-  callDate: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  callDate: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   meta: { ...Typography.caption, color: colors.text.secondary },
   notes: { ...Typography.caption, color: colors.text.secondary },
-  orderTag: { ...Typography.caption, fontWeight: '700', color: colors.success },
+  orderTag: { ...Typography.caption, fontWeight: '600', color: colors.success },
 });

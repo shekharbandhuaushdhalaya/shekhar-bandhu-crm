@@ -14,6 +14,9 @@
   "root-level-domain-screen": {},
   "direct-fetch": {},
   "off-scale-spacing": {},
+  "accent-bar": {},
+  "heavy-weight": {},
+  "radius-literal": {},
   "inline-style-object": {
     "app/_layout.tsx": 13,
     "app/ageing/index.tsx": 38,

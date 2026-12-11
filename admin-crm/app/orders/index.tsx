@@ -388,8 +388,7 @@ export default function OrdersScreen() {
             const color = tone === 'neutral' ? colors.text.secondary : colors[tone];
             return {
               backgroundColor: color + '0A',
-              borderLeftWidth: 4,
-              borderLeftColor: color,
+              borderColor: color,
             };
           }}
           isRefreshing={refreshing}
@@ -694,7 +693,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customerContact: { ...Typography.bodySm, color: colors.text.secondary, marginVertical: 3 },
   customerAddress: { ...Typography.bodySm, color: colors.text.secondary },
 
-  courierBox: { backgroundColor: colors.bg.primary, padding: Spacing.compact, borderRadius: Radius.sm, marginBottom: Spacing.xs, borderLeftWidth: 3, borderLeftColor: colors.warning },
+  courierBox: { backgroundColor: colors.bg.primary, padding: Spacing.compact, borderRadius: Radius.sm, marginBottom: Spacing.xs, borderWidth: 1, borderColor: colors.warning + '33' },
   courierInfoText: { ...Typography.bodySm, color: colors.text.primary, marginVertical: Spacing.xxs },
 
   itemsBox: { backgroundColor: colors.bg.primary, padding: Spacing.compact, borderRadius: Radius.sm, marginBottom: Spacing.xs },

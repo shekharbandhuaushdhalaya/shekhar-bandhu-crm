@@ -363,7 +363,7 @@ export default function PricingScreen() {
           onLoadMore={handleLoadMoreProducts}
           hasMore={hasMore}
           isLoadingMore={loadingMore}
-          rowStyle={(item) => item.dirty ? { borderLeftWidth: 3, borderLeftColor: colors.warning } : {}}
+          rowStyle={(item) => item.dirty ? { backgroundColor: colors.warning + '0D' } : {}}
           ListEmptyComponent={
             <EmptyState title={<>No products match your search.</>}  />
           }
@@ -471,8 +471,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   tableRowDirty: {
-    borderLeftWidth: 3,
-    borderLeftColor: colors.warning,
+    backgroundColor: colors.warning + '0D',
   },
 
   productName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },

@@ -181,7 +181,7 @@ export default function ProductsScreen() {
       align: 'center',
       render: (item) => (
         item.image ? (
-          <Image source={{ uri: getImageUrl(item.image) }} style={{ width: 36, height: 36, borderRadius: 18 }} />
+          <Image source={{ uri: getImageUrl(item.image) }} style={{ width: 36, height: 36, borderRadius: Radius.pill }} />
         ) : (
           <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="cube" size={18} color={colors.primary} />

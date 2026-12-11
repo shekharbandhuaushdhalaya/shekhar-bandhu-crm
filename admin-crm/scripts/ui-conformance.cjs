@@ -85,6 +85,20 @@ const RULES = {
       return values.filter(n => n > 6 && !tokens.has(n)).length;
     },
   },
+  'accent-bar': {
+    message: 'A coloured left bar on a card is a second copy of the status pill. Let the pill carry the colour.',
+    count: t => (t.match(/borderLeftWidth:\s*[2-9]/g) || []).length,
+  },
+  'heavy-weight': {
+    message: 'Hierarchy comes from size and colour. 600 is the heaviest weight the interface uses.',
+    count: t => (t.match(/fontWeight:\s*'(?:700|800|900)'/g) || []).length,
+  },
+  'radius-literal': {
+    message: 'Use Radius tokens (xs 4, sm 8, md 10, lg 14, xl 20). A small literal radius drifts from the scale; values above 20 are circles and are exempt.',
+    count: t => (t.match(/borderRadius:\s*(\d+)/g) || [])
+      .map(m => Number(m.replace(/[^0-9]/g, '')))
+      .filter(n => n > 0 && n <= 20 && ![4, 8, 10, 14, 20].includes(n)).length,
+  },
   'inline-style-object': {
     message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',
     count: t => (t.match(/style=\{\{/g) || []).length,

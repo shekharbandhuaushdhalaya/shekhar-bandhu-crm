@@ -197,7 +197,7 @@ export default function QueriesScreen() {
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.4}
         renderItem={({ item: q }) => (
-          <View style={[styles.queryCard, { borderLeftColor: getStatusColor(q.status), borderLeftWidth: 4 }]}>
+          <View style={styles.queryCard}>
             {/* Header info */}
             <View style={styles.cardHeader}>
               <View style={{ flex: 1 }}>
@@ -355,7 +355,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.compact },
   contactItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
   contactText: { ...Typography.bodySm, color: colors.text.secondary },
-  messageBox: { backgroundColor: colors.bg.primary, padding: Spacing.compact, borderRadius: Radius.sm, borderLeftColor: colors.primary, borderLeftWidth: 2, marginBottom: Spacing.compact },
+  messageBox: { backgroundColor: colors.bg.primary, padding: Spacing.compact, borderRadius: Radius.sm, marginBottom: Spacing.compact },
   messageLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   messageText: { ...Typography.bodySm, color: colors.text.primary },
   attachmentBox: { marginBottom: Spacing.md },

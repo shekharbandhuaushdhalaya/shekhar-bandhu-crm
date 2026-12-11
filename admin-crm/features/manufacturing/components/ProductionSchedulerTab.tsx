@@ -35,7 +35,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
             const end = run.endDate ? formatDate(run.endDate, 'dayNumeric') : 'In Progress';
             const statusColor = getStatusColor(run.status);
             return (
-              <View key={run.id} style={[styles.card, { borderLeftColor: statusColor, borderLeftWidth: 5, padding: Spacing.md }]}>
+              <View key={run.id} style={[styles.card, { padding: Spacing.md }]}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm, alignItems: 'center' }}>
                   <View style={{ flex: 1, marginRight: Spacing.sm }}>
                     <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>Batch: {run.batchNo}</Text>

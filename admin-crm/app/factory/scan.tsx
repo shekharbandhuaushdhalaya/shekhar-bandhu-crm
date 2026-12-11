@@ -71,5 +71,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonText: { ...Typography.body, fontWeight: '700', color: colors.onPrimary },
+  buttonText: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
 });

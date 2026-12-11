@@ -245,6 +245,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: Spacing.sm,
   },
   submitDisabled: { opacity: 0.6 },
-  submitLabel: { ...Typography.body, fontWeight: '700', color: colors.onPrimary },
+  submitLabel: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
   offlineNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.md, textAlign: 'center' },
 });

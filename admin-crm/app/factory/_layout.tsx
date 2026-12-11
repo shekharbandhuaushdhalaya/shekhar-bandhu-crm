@@ -28,7 +28,7 @@ export default function FactoryLayout() {
           paddingBottom: Spacing.snug,
           paddingTop: Spacing.sm,
         },
-        tabBarLabelStyle: { fontSize: 13, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 13, fontWeight: '600' },
       }}
     >
       <Tabs.Screen

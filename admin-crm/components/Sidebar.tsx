@@ -183,8 +183,6 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     },
     dashboardItemActive: {
       backgroundColor: colors.primaryLight,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.primary,
       paddingLeft: 5,
     },
     dashboardText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 10 },
@@ -210,8 +208,6 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     },
     navItemActive: {
       backgroundColor: colors.primaryLight,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.primary,
       paddingLeft: 7,
     },
     navItemText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },

@@ -131,7 +131,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minHeight: 96,
   },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  batchNo: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
+  batchNo: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   product: { ...Typography.bodySm, color: colors.text.secondary },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xxs },
   meta: { ...Typography.caption, color: colors.text.muted },
