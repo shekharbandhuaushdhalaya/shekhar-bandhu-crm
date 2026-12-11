@@ -559,6 +559,12 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
   if (!witness) throw sampleError('SAMPLE_RETURN_WITNESS_NOT_FOUND', 'The recorded destruction witness user no longer exists');
   if (outcome === 'returned_to_warehouse') {
     const now = new Date();
+    const reentryAllocations = [];
+    const sourceEntryIds = new Set();
+    const productIds = new Set();
+    const recallPairs = new Map();
+
+    // Validate every stored lineage record before querying or mutating stock.
     for (let itemIndex = 0; itemIndex < (current.items || []).length; itemIndex += 1) {
       const item = current.items[itemIndex];
       if (item.condition !== 'sealed') {
@@ -580,49 +586,88 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
             allocation.marketReleased !== true) {
           throw sampleError('SAMPLE_RETURN_SOURCE_LINEAGE_REQUIRED', 'Source entry, warehouse, packing, valid future expiry and original market-release evidence are required for re-entry');
         }
-        const [sourceEntry, product, recall] = await Promise.all([
-          InventoryEntry.findById(allocation.sourceInventoryEntryId).session(session),
-          Product.findById(item.productId).session(session),
-          Recall.findOne({ productId: { $eq: item.productId }, batchNo: { $eq: allocation.batchNo } }).session(session).lean()
-        ]);
-        if (!sourceEntry || !product ||
-            String(sourceEntry.productId) !== String(item.productId) ||
-            String(sourceEntry.warehouseId) !== String(allocation.warehouseId) ||
-            String(sourceEntry.batchNo || '') !== String(allocation.batchNo || '') ||
-            Number(sourceEntry.packing) !== Number(allocation.packing) ||
-            sourceEntry.qcStatus !== 'approved' || sourceEntry.marketReleased !== true ||
-            !sourceEntry.expiryDate || new Date(sourceEntry.expiryDate) <= now ||
-            new Date(sourceEntry.expiryDate).getTime() !== expiry.getTime()) {
-          throw sampleError('SAMPLE_RETURN_SOURCE_LOT_NOT_ELIGIBLE', 'Original inventory lot no longer matches the recorded source evidence or is not approved and market-released');
-        }
-        if (recall) throw sampleError('SAMPLE_RETURN_RECALLED_LOT_BLOCKED', 'A recalled source lot cannot be returned to usable warehouse stock');
-        if (sourceEntry.productionBatchId) {
-          const batch = await BatchProduction.findById(sourceEntry.productionBatchId).session(session).select('status qcStatus releasedBy releasedAt');
-          if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' || !batch.releasedBy || !batch.releasedAt) {
-            throw sampleError('SAMPLE_RETURN_SOURCE_BATCH_NOT_RELEASED', 'Original manufacturing batch is not currently eligible for market release');
-          }
-        }
-        sourceEntry.qtyBoxes = Number(sourceEntry.qtyBoxes || 0) + qty;
-        await sourceEntry.save({ session });
-        product.stockLevel = Number(product.stockLevel || 0) + qty;
-        await product.save({ session });
-        await StockLedger.create([{
-          productId: product._id,
-          warehouseId: sourceEntry.warehouseId,
-          warehouseName: sourceEntry.warehouseName,
-          type: 'IN',
-          qtyBoxes: qty,
-          balanceBoxes: sourceEntry.qtyBoxes,
-          reference: current.returnNo,
-          movementKey: `mr-sample-return-reentry:${returnId}:${itemIndex}:${allocationIndex}:${sourceEntry._id}`,
-          note: `Independent QC re-entry of sealed MR sample return ${current.returnNo}`,
-          createdBy: actorName.trim(),
-          packing: sourceEntry.packing,
-          batchNo: sourceEntry.batchNo || '',
-          unitCostPerBox: allocation.costStatus === 'verified' ? Number(allocation.unitCostPerBox || 0) : 0,
-          costStatus: allocation.costStatus === 'verified' ? 'verified' : 'missing'
-        }], { session });
+        const sourceEntryId = String(allocation.sourceInventoryEntryId);
+        const productId = String(item.productId?._id || item.productId);
+        sourceEntryIds.add(sourceEntryId);
+        productIds.add(productId);
+        const batchNo = String(allocation.batchNo || '');
+        recallPairs.set(`${productId}|${batchNo}`, { productId, batchNo });
+        reentryAllocations.push({ item, allocation, itemIndex, allocationIndex, qty, expiry, sourceEntryId, productId, batchNo });
       }
+    }
+
+    // Load each referenced document set once, retaining live Mongoose documents
+    // for the transactional stock updates below.
+    const [sourceEntries, products, recalls] = await Promise.all([
+      InventoryEntry.find({ _id: { $in: Array.from(sourceEntryIds) } }).session(session),
+      Product.find({ _id: { $in: Array.from(productIds) } }).session(session),
+      recallPairs.size
+        ? Recall.find({ $or: Array.from(recallPairs.values()).map(pair => ({
+            productId: { $eq: pair.productId },
+            batchNo: { $eq: pair.batchNo }
+          })) }).session(session).lean()
+        : Promise.resolve([])
+    ]);
+    const sourceEntriesById = new Map(sourceEntries.map(entry => [String(entry._id), entry]));
+    const productsById = new Map(products.map(product => [String(product._id), product]));
+    const recalledPairs = new Set(recalls.map(recall =>
+      `${String(recall.productId?._id || recall.productId)}|${String(recall.batchNo || '')}`
+    ));
+    const batchIds = new Set();
+    for (const allocation of reentryAllocations) {
+      const sourceEntry = sourceEntriesById.get(allocation.sourceEntryId);
+      if (sourceEntry?.productionBatchId) batchIds.add(String(sourceEntry.productionBatchId));
+    }
+    const batches = batchIds.size
+      ? await BatchProduction.find({ _id: { $in: Array.from(batchIds) } }).session(session).select('status qcStatus releasedBy releasedAt')
+      : [];
+    const batchesById = new Map(batches.map(batch => [String(batch._id), batch]));
+
+    // Preserve the original eligibility checks and sequential, transactional
+    // writes. Reused documents also make repeated allocations cumulative.
+    for (const allocation of reentryAllocations) {
+      const { item, qty, expiry, sourceEntryId, productId, batchNo, allocation: sourceAllocation, itemIndex, allocationIndex } = allocation;
+      const sourceEntry = sourceEntriesById.get(sourceEntryId);
+      const product = productsById.get(productId);
+      if (!sourceEntry || !product ||
+          String(sourceEntry.productId) !== productId ||
+          String(sourceEntry.warehouseId) !== String(sourceAllocation.warehouseId) ||
+          String(sourceEntry.batchNo || '') !== batchNo ||
+          Number(sourceEntry.packing) !== Number(sourceAllocation.packing) ||
+          sourceEntry.qcStatus !== 'approved' || sourceEntry.marketReleased !== true ||
+          !sourceEntry.expiryDate || new Date(sourceEntry.expiryDate) <= now ||
+          new Date(sourceEntry.expiryDate).getTime() !== expiry.getTime()) {
+        throw sampleError('SAMPLE_RETURN_SOURCE_LOT_NOT_ELIGIBLE', 'Original inventory lot no longer matches the recorded source evidence or is not approved and market-released');
+      }
+      if (recalledPairs.has(`${productId}|${batchNo}`)) {
+        throw sampleError('SAMPLE_RETURN_RECALLED_LOT_BLOCKED', 'A recalled source lot cannot be returned to usable warehouse stock');
+      }
+      if (sourceEntry.productionBatchId) {
+        const batch = batchesById.get(String(sourceEntry.productionBatchId));
+        if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' || !batch.releasedBy || !batch.releasedAt) {
+          throw sampleError('SAMPLE_RETURN_SOURCE_BATCH_NOT_RELEASED', 'Original manufacturing batch is not currently eligible for market release');
+        }
+      }
+      sourceEntry.qtyBoxes = Number(sourceEntry.qtyBoxes || 0) + qty;
+      await sourceEntry.save({ session });
+      product.stockLevel = Number(product.stockLevel || 0) + qty;
+      await product.save({ session });
+      await StockLedger.create([{
+        productId: product._id,
+        warehouseId: sourceEntry.warehouseId,
+        warehouseName: sourceEntry.warehouseName,
+        type: 'IN',
+        qtyBoxes: qty,
+        balanceBoxes: sourceEntry.qtyBoxes,
+        reference: current.returnNo,
+        movementKey: `mr-sample-return-reentry:${returnId}:${itemIndex}:${allocationIndex}:${sourceEntry._id}`,
+        note: `Independent QC re-entry of sealed MR sample return ${current.returnNo}`,
+        createdBy: actorName.trim(),
+        packing: sourceEntry.packing,
+        batchNo: sourceEntry.batchNo || '',
+        unitCostPerBox: sourceAllocation.costStatus === 'verified' ? Number(sourceAllocation.unitCostPerBox || 0) : 0,
+        costStatus: sourceAllocation.costStatus === 'verified' ? 'verified' : 'missing'
+      }], { session });
     }
   } else if (outcome !== 'destroyed') {
     throw sampleError('INVALID_SAMPLE_RETURN_DISPOSITION', 'Unsupported MR sample return disposition');
