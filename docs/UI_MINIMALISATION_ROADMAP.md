@@ -111,7 +111,7 @@ and in which order to take it. Every number is reproducible from the repo.
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
-| Inline style objects | 2,595 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 2,346 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
@@ -127,15 +127,21 @@ Done: `BMRReportModal` — 106 of its 143 literals now live in
 `badgePrimary` and friends. The remaining 37 are table cells whose `flex` and
 colour come from the row being rendered, so they stay inline by design.
 
+Also done: `StockTraceModal` (rewritten against the `TraceTable` primitive),
+`RawMaterialModal` (62 literals into `manufacturingStyles.ts`),
+`BatchProductionsTab` (88, via a local `QcParam` for the eight QC cells) and
+`FullMrAnalyticsTab` (72, whose five hand-built KPI cards became `MetricTile`
+so both analytics tabs use one metric idiom).
+
 The rule that keeps this from regressing is `inline-style-object`: the count
 is ratcheted per file in `tests/ui-conformance-baseline.json`, so a new
 literal fails the suite while the backlog shrinks file by file.
 
-Still open, heaviest first: `StockTraceModal` (121), `CompanySettingsTab` (83),
-`PharmacopoeiaModal` (73), `ManufacturingModals` (73),
-`FullManufacturingAnalyticsTab` (73). `StockTraceModal` is a fixed-width data
-table; converting it literal by literal would produce `colWidth100`,
-`colWidth95`, ... — it needs a shared `TraceTable` first, not a style file.
+Still open, heaviest first: `CompanySettingsTab` (83), `PharmacopoeiaModal`
+(76), `FullManufacturingAnalyticsTab` (73), `ManufacturingModals` (73),
+`app/gst-returns` (65), `RawMaterialsTab` (65). `FullManufacturingAnalyticsTab`
+already renders `MetricTile`, so most of its 73 are section scaffolding that
+maps onto the entries `dashboardStyles.ts` now carries for the MR tab.
 
 Acceptance: identical rendered output, conformance count strictly lower, file
 under 1,000 lines.

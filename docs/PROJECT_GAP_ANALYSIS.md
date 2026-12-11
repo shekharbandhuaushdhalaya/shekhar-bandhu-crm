@@ -171,7 +171,7 @@ the command in the Evidence column before starting an item.
 | # | Item | Evidence | Size | Priority |
 | --- | --- | --- | --- | --- |
 | 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 78 warnings | — | — |
-| 2 | Inline style objects | 2,595 `style={{` in `app/`, `features/` (ratcheted per file; 120 removed by the trace-table work) | mechanical, ~40 screens | P0 |
+| 2 | Inline style objects | 2,317 `style={{` in `app/`, `features/`, 104 files (ratcheted per file; 278 removed by the trace-table, material-form, MR-analytics and batch-card work) | mechanical, ~40 screens | P0 |
 | 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
 | 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
 | 5 | `any` in screen code | 934 occurrences (`grep -rc ": any" app features utils components`); `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
@@ -194,10 +194,10 @@ removing structure, not by adding decoration.
 It is not the palette, the type scale or the components. It is style code that
 never moved out of the render functions:
 
-- **2,595 inline style objects** inside `app/` and `features/`. The heaviest
-  files are `RawMaterialModal` (89), `BatchProductionsTab` (88),
-  `CompanySettingsTab` (83), `PharmacopoeiaModal` (76),
-  `FullManufacturingAnalyticsTab` (73) and `ManufacturingModals` (73). Each
+- **2,317 inline style objects** inside `app/` and `features/`. The heaviest
+  files are `CompanySettingsTab` (83), `PharmacopoeiaModal` (76),
+  `FullManufacturingAnalyticsTab` (73), `ManufacturingModals` (73),
+  `app/gst-returns` (65) and `RawMaterialsTab` (65). Each
   literal hides spacing, colour and type decisions inside JSX where they
   cannot be reviewed, themed or reused. `BMRReportModal` (143 -> 37) and
   `StockTraceModal` (121 -> 1) show the two ways down: extract the styles, or
@@ -212,11 +212,11 @@ The extraction pattern that this branch established is the fix: markup stays in
 the component, `createStyles(colors)` moves to a co-located `*Styles.ts`, and
 `useStyles(createStyles)` memoises it per theme. `doctorStyles.ts`,
 `campaignStyles.ts`, `paymentStyles.ts` and `profileStyles.ts` are the
-reference. Applying it to the six files above removes roughly 600 style objects
+reference. Applying it to the six files above removes roughly 430 style objects
 with no visual change and makes the next design pass reviewable line by line.
 
 1. **Finish the styles extraction before restyling.** A visual change made on
-   top of 2,715 inline objects cannot be reviewed or rolled back; the same
+   top of 2,317 inline objects cannot be reviewed or rolled back; the same
    change made in `*Styles.ts` is a diff of numbers.
 2. **One action per region.** Each screen gets a single primary action in the
    header (`PageHeader`), secondary actions in an overflow menu, destructive
