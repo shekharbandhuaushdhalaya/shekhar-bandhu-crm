@@ -85,8 +85,14 @@ router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, v
       !auditors.every((id) => mongoose.isValidObjectId(id)) || new Set(auditors.map(String)).size !== auditors.length)) {
       return res.status(400).json({ error: 'Auditors must contain up to 20 unique valid user IDs' });
     }
-    await assertFirmWarehouse(manufacturingUnitId);
-    await assertFirmMembers(auditors || [], req.user?.firmId);
+    // Validate independent tenant references concurrently, but retain the
+    // historical warehouse-first error precedence if both checks fail.
+    const [warehouseCheck, memberCheck] = await Promise.allSettled([
+      assertFirmWarehouse(manufacturingUnitId),
+      assertFirmMembers(auditors || [], req.user?.firmId),
+    ]);
+    if (warehouseCheck.status === 'rejected') throw warehouseCheck.reason;
+    if (memberCheck.status === 'rejected') throw memberCheck.reason;
     if (scope !== undefined && (typeof scope !== 'string' || scope.length > MAX_SCOPE)) return res.status(400).json({ error: 'Audit scope must be 2000 characters or fewer' });
     if (findings !== undefined && !validFindings(findings)) return res.status(400).json({ error: 'Audit findings are invalid or exceed the allowed limits' });
     const audit = await InternalAudit.create({
