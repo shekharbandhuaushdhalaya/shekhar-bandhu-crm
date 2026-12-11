@@ -150,7 +150,7 @@ function getMaterialGenealogyIssues(batch, dispensingRecords = []) {
       continue;
     }
     for (const item of record.items) {
-      const entryId = String(item.rawMaterialEntryId || '');
+      const entryId = String(item.rawMaterialEntryId?._id || item.rawMaterialEntryId || '');
       const materialId = item.rawMaterialId && item.rawMaterialId._id
         ? String(item.rawMaterialId._id) : String(item.rawMaterialId || '');
       const qtyDispensed = Number(item.qtyDispensed);
@@ -2399,7 +2399,7 @@ router.patch('/:id/cancel', authorize('manufacturing:edit'), validate(schemas.ba
       );
       for (let idx = 0; idx < (current.ingredientsConsumed || []).length; idx += 1) {
         const item = current.ingredientsConsumed[idx];
-        const entry = consumedEntriesById.get(String(item.rawMaterialEntryId || ''));
+        const entry = consumedEntriesById.get(String(item.rawMaterialEntryId?._id || item.rawMaterialEntryId || ''));
         if (!entry) throw Object.assign(new Error(`Consumed raw-material entry ${item.rawMaterialEntryId} no longer exists; reconcile before cancelling`), { status: 409, code: 'RAW_MATERIAL_ENTRY_NOT_FOUND' });
         const restoredQty = Number(item.qtyConsumed || 0);
         const issuedQty = Number(entry.issuedQty || 0);
@@ -2482,7 +2482,7 @@ router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res
         RawMaterialEntry
       );
       const enrichedIngredients = (fb.ingredientsConsumed || []).map(ing => {
-        const entry = genealogyEntriesById.get(String(ing.rawMaterialEntryId || '')) || null;
+        const entry = genealogyEntriesById.get(String(ing.rawMaterialEntryId?._id || ing.rawMaterialEntryId || '')) || null;
         return {
           rawMaterialId: ing.rawMaterialId,
           rawMaterialEntryId: ing.rawMaterialEntryId,
@@ -2733,7 +2733,7 @@ router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) =
       RawMaterialEntry
     );
     const enrichedIngredients = (batch.ingredientsConsumed || []).map(ing => {
-      const entry = genealogyEntriesById.get(String(ing.rawMaterialEntryId || '')) || null;
+      const entry = genealogyEntriesById.get(String(ing.rawMaterialEntryId?._id || ing.rawMaterialEntryId || '')) || null;
       return {
         rawMaterialId: ing.rawMaterialId,
         rawMaterialEntryId: ing.rawMaterialEntryId,
@@ -2811,7 +2811,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
     const unverifiedIngredients = [];
     const missingPharmacopoeiaReferences = [];
     for (const ing of (batch.ingredientsConsumed || [])) {
-      const entry = traceabilityReadData.entriesById.get(String(ing.rawMaterialEntryId || '')) || null;
+      const entry = traceabilityReadData.entriesById.get(String(ing.rawMaterialEntryId?._id || ing.rawMaterialEntryId || '')) || null;
       const rm = ing.rawMaterialId || {};
       const pharmacopoeiaEntry = traceabilityReadData.pharmacopoeiaByMaterialId.get(String(rm._id || ing.rawMaterialId || '')) || null;
       const referenceVerified = Boolean(pharmacopoeiaEntry && pharmacopoeiaEntry.verified === true);
