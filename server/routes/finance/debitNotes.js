@@ -27,10 +27,11 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
       { invoiceNo: { $regex: escapeRegex(search), $options: 'i' } },
     ];
     const paginationRequested = req.query.page !== undefined || req.query.limit !== undefined;
+    const pagination = paginationRequested
+      ? parsePagination(req.query, { defaultLimit: 50, maxLimit: 500 })
+      : null;
     const query = DebitNote.find(filter).sort({ date: -1 });
     if (!paginationRequested) return res.json(await query.lean());
-
-    const pagination = parsePagination(req.query, { defaultLimit: 50, maxLimit: 500 });
     const [items, total] = await Promise.all([
       query.skip(pagination.skip).limit(pagination.limit).lean(),
       DebitNote.countDocuments(filter)
