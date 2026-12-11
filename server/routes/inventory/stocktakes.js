@@ -71,13 +71,16 @@ router.post('/', authorize('inventory:create'), idempotency, async (req, res) =>
     const normalized = normalizeStocktakeInput(req.body);
     // Resolve references through tenant-scoped models; syntactically valid ObjectIds
     // are not sufficient and must never create orphan or cross-firm stocktakes.
-    const warehouse = await Warehouse.findById(normalized.warehouseId).select('_id name').lean();
+    const productIds = [...new Set(normalized.items.map(item => item.productId.toLowerCase()))];
+    // Warehouse metadata and product references are independent lookups; resolve
+    // both before creating the draft without serializing their database latency.
+    const [warehouse, products] = await Promise.all([
+      Warehouse.findById(normalized.warehouseId).select('_id name').lean(),
+      Product.find({ _id: { $in: productIds } }).select('_id name').lean(),
+    ]);
     if (!warehouse) {
       return res.status(404).json({ error: 'Warehouse not found', code: 'STOCKTAKE_WAREHOUSE_NOT_FOUND' });
     }
-
-    const productIds = [...new Set(normalized.items.map(item => item.productId.toLowerCase()))];
-    const products = await Product.find({ _id: { $in: productIds } }).select('_id name').lean();
     if (products.length !== productIds.length) {
       return res.status(404).json({ error: 'One or more stocktake products were not found', code: 'STOCKTAKE_PRODUCT_NOT_FOUND' });
     }
