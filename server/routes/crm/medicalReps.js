@@ -1852,7 +1852,17 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
     const mr = await MedicalRepresentative.findById(mrId).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    const doctors = await Doctor.find({ assignedMrId: { $eq: mrId } }).lean();
+    // Doctor attribution and sample-cost evidence are independent reads. Load them
+    // together; invoice matching depends on the doctor identities returned here.
+    const [doctors, issuances, conversions, visitHandovers] = await Promise.all([
+      Doctor.find({ assignedMrId: { $eq: mrId } }).lean(),
+      MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
+      SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
+      MrVisit.find({
+        mrId: { $eq: mrId },
+        sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }
+      }).select('_id').lean()
+    ]);
     const docIds = doctors.map(doctor => doctor._id);
     const docNames = doctors.map(doctor => String(doctor.name || '').trim()).filter(Boolean);
     const doctorInvoiceMatch = [
@@ -1870,15 +1880,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
           ]
         }).select('_id amount').lean()
       : Promise.resolve([]);
-    const [issuances, conversions, visitHandovers, invoices] = await Promise.all([
-      MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
-      SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
-      MrVisit.find({
-        mrId: { $eq: mrId },
-        sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }
-      }).select('_id').lean(),
-      invoiceQuery
-    ]);
+    const invoices = await invoiceQuery;
 
     const invoiceIds = invoices.map(invoice => invoice._id);
     const creditNotes = invoiceIds.length
