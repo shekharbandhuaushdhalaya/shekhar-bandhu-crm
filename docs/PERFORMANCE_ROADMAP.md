@@ -371,3 +371,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - The MR monthly scorecard now starts its independent PJP, non-cancelled visit-count, sample-conversion and incentive-calculation reads together with `Promise.all`.
 - Preserved the local-calendar month boundaries, MR scoping, cancelled-visit exclusion, conversion date window, all score calculations, incentive service behaviour and response fields.
 - Added a focused regression test to guard the four-way parallel read and key filters. This changes read scheduling only; it does not alter incentive policy or payout calculations.
+
+## Premium performance and efficiency — inventory reconciliation challan reads — 2026-12-11
+
+- The reconciliation utility now starts the finalized-challan count and bounded finalized-challan detail query concurrently because both use the same filter and neither depends on the other's result.
+- Preserved the exact finalized-status/warehouse filter, selected fields, stable `_id` ordering, `safeLimit + 1` truncation detection, and the subsequent ledger-reference lookup dependency on the fetched challan numbers.
+- No reconciliation arithmetic, tenant scoping, aggregation pipelines, output fields or completeness semantics changed.
+- Added a focused regression test for concurrent start, matching filters, projection, ordering, limit and the dependent ledger-reference lookup.
+- Exact-head CI remains the acceptance gate; this optimisation is not considered verified until all required workflows pass on the resulting commit.
