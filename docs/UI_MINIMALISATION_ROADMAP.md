@@ -111,7 +111,7 @@ and in which order to take it. Every number is reproducible from the repo.
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
-| Inline style objects | 2,273 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 2,190 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
@@ -130,7 +130,9 @@ colour come from the row being rendered, so they stay inline by design.
 Also done: `StockTraceModal` (rewritten against the `TraceTable` primitive),
 `RawMaterialModal` (62 literals into `manufacturingStyles.ts`),
 `BatchProductionsTab` (88, via a local `QcParam` for the eight QC cells),
-`FullMrAnalyticsTab` (72) and `FullManufacturingAnalyticsTab` (73). The two
+`FullMrAnalyticsTab` (72), `FullManufacturingAnalyticsTab` (73) and
+`CompanySettingsTab` (83, behind a local `Field` wrapper that also removed an
+unreachable `renderSidebar`). The two
 analytics tabs now share three primitives instead of three private dialects:
 `MetricTile` for every number, `FilterChip` for every date or snapshot choice,
 and `Panel` for every section.
@@ -139,12 +141,8 @@ The rule that keeps this from regressing is `inline-style-object`: the count
 is ratcheted per file in `tests/ui-conformance-baseline.json`, so a new
 literal fails the suite while the backlog shrinks file by file.
 
-Still open, heaviest first: `CompanySettingsTab` (83), `PharmacopoeiaModal`
-(76), `ManufacturingModals` (73), `app/gst-returns` (65), `RawMaterialsTab`
-(65), `CoAModal` (63). `CompanySettingsTab` opens sixteen field columns with the
-same `{ flex: 1 }` wrapper and three validation hints with the same shape, so it
-wants a `SettingsField` component before it wants a style file — the same
-argument that turned the QC cells into `QcParam`.
+Still open, heaviest first: `PharmacopoeiaModal` (76), `ManufacturingModals`
+(73), `app/gst-returns` (65), `RawMaterialsTab` (65), `CoAModal` (63).
 
 Acceptance: identical rendered output, conformance count strictly lower, file
 under 1,000 lines.

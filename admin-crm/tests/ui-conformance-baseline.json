@@ -111,7 +111,6 @@
     "features/products/modals/steps/ProductFormulationStep.tsx": 54,
     "features/products/modals/steps/ProductPhysicalFormStep.tsx": 2,
     "features/products/modals/steps/ProductSizesPricingStep.tsx": 11,
-    "features/profile/CompanySettingsTab.tsx": 83,
     "features/profile/ProfileFormsTab.tsx": 30,
     "features/profile/useProfileWorkspace.tsx": 23,
     "features/quotations/modals/AddQuotationModal.tsx": 29,

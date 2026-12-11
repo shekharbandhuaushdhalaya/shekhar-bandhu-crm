@@ -634,18 +634,10 @@ export function useProfileWorkspace() {
     }
   };
 
-  const roleColors: { [key: string]: string } = {
-    admin: colors.danger,
-    manager: colors.warning,
-    agent: colors.success,
-  };
-
   const formatTimestamp = (dateStr?: string) => {
     if (!dateStr) return '—';
     return formatDate(dateStr, 'dateTime');
   };
-
-  const userInitials = user?.name ? user.name.split(' ').map(n => n.charAt(0)).join('').toUpperCase().slice(0, 2) : 'U';
 
   const renderForms = () => (
     <ProfileFormsTab
@@ -720,7 +712,6 @@ export function useProfileWorkspace() {
         razorpayKeyId={razorpayKeyId}
         razorpayKeySecret={razorpayKeySecret}
         razorpayWebhookSecret={razorpayWebhookSecret}
-        roleColors={roleColors}
         serverUrl={serverUrl}
         setBankAccountNo={setBankAccountNo}
         setBankBranch={setBankBranch}
@@ -753,8 +744,6 @@ export function useProfileWorkspace() {
         showToast={showToast}
         socialAccounts={socialAccounts}
         toggleAccountConnection={toggleAccountConnection}
-        user={user}
-        userInitials={userInitials}
       />;
 
   const renderManufacturingUnits = () => (
