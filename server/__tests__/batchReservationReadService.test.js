@@ -45,6 +45,22 @@ describe('batch reservation read batching', () => {
     expect(result.entriesByMaterialId.get('rm-2').map(item => item._id)).toEqual(['lot-other']);
   });
 
+  test('skips stock reads when batch creation does not need a new reservation', async () => {
+    const materialsQuery = query([{ _id: 'rm-1', name: 'Ashwagandha' }]);
+    const models = {
+      RawMaterial: { find: jest.fn().mockReturnValue(materialsQuery) },
+      RawMaterialEntry: { find: jest.fn() }
+    };
+    const result = await loadBatchReservationReadData({
+      ingredients: [{ rawMaterialId: 'rm-1' }],
+      warehouseId: 'warehouse-1', models, session: {}, includeStock: false
+    });
+    expect(models.RawMaterial.find).toHaveBeenCalledTimes(1);
+    expect(models.RawMaterialEntry.find).not.toHaveBeenCalled();
+    expect(result.materialsById.get('rm-1').name).toBe('Ashwagandha');
+    expect(result.entriesByMaterialId.size).toBe(0);
+  });
+
   test('returns empty maps without database reads for an empty BOM', async () => {
     const models = {
       RawMaterial: { find: jest.fn() },
