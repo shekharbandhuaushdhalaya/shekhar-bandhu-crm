@@ -85,8 +85,9 @@ test('manufacturing and GST workspace load errors are announced to assistive tec
 
 test('remaining route-level dialogs handle native back dismissal', () => {
   const cases = [
-    // campaigns moved its create/edit sheet onto AppModal, which owns onRequestClose and the busy guard
-    ['../app/campaigns.tsx', /<AppModal[\s\S]{0,400}?onClose=\{handleCloseModal\}/],
+    // campaigns moved its create/edit sheet onto AppModal, which owns onRequestClose and the busy guard.
+    // The screen now lives in the lazy-loaded module, so inspect that implementation rather than its route wrapper.
+    ['../screens/CampaignsScreen.tsx', /<AppModal[\s\S]{0,400}?onClose=\{handleCloseModal\}/],
     // the stage sheet is an AppModal too, so back dismissal is inherited
     ['../app/manufacturing/components/ManufacturingModals.tsx', /<AppModal[\s\S]{0,200}?onClose=\{closeStageModal\}/],
     // profile's MFA sheets share AppModal, which owns back dismissal
