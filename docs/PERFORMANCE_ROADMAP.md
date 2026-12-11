@@ -185,3 +185,12 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Preserved approved-QC and unexpired-lot filters, reserved-quantity subtraction, packaging classification, ingredient calculations, missing-material skipping, response fields and shortage/sufficiency semantics. Read data is lean because this path performs no writes.
 - Added focused service tests for deduplication, one-query-per-model behaviour, warehouse scoping, reserved stock subtraction and empty ingredients. Transactional batch creation and FEFO reservation writes are deliberately unchanged.
 - The change is pending exact-head CI; it is not counted complete until the focused tests and full CI pass.
+
+
+## Batch 5 — Batch backward-trace read batching — 2026-12-11
+
+- Refactored batch backward traceability to bulk-load referenced raw-material lot entries and raw-material metadata rather than issuing per-consumed-line reads.
+- Explicit lot-entry IDs are still authoritative: missing or mismatched explicit references produce the same warnings and are never substituted by a legacy lot match.
+- Legacy records still resolve only when their material/lot match is unique; ambiguous and missing lots remain unassigned with their existing warning codes. Tenant-scoped Mongoose models remain in use.
+- Forward invoice, dispatch and stock-ledger trace logic is unchanged. This is a read-only optimisation and does not modify manufacturing or inventory records.
+- Added service tests for one-query batching, duplicate legacy references, broad legacy matching only when material identity is absent, and empty-reference behaviour; existing route tests cover broken explicit links and ambiguous legacy lots.
