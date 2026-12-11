@@ -178,3 +178,11 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Batched stocktake completion's inventory-slot and product reads into one tenant-scoped query per model, instead of querying both models for each changed row.
 - Only rows with a non-zero variance are included. Existing ambiguity detection, current-stock concurrency checks, aggregate-stock protection, transaction boundaries, sequential saves, stock-ledger movements and completion state changes are preserved.
 - Added regression coverage to ensure per-row inventory and product reads do not return to the completion loop.
+
+## Batch 5 — MR sample consumption read batching — 2026-12-11
+
+- Consolidated doctor-handover field-bag stock reads into one tenant-scoped `MrSampleBag.find()` for all requested product/batch scopes, and recall screening into at most one `Recall.find()` for the eligible product+batch pairs.
+- Kept batch-specific requests isolated from other lots; batch-less requests still include only non-empty string batch labels. Recall matching remains scoped by both product and batch, including when batch labels are shared across products.
+- Preserved each sample line's expiry cutoff, FEFO ordering, availability and fractional-stock checks, source-lot lineage validation, cost recalculation, allocation output, and sequential transactional bag saves. No stock mutation was parallelised.
+- Added regression coverage for one-query batching, recall scope, FEFO consumption across products, and protection against consuming an unrelated batch.
+- This is a static/read-path optimisation; exact-head backend tests and full CI must pass before the batch is considered complete.
