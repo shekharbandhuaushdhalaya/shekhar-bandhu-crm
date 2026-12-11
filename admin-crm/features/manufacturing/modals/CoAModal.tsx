@@ -2,13 +2,40 @@ import { formatDate } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading } from './../../../components/WorkspacePrimitives';
 import { AppText as Text } from './../../../components/AppText';
-import { Typography } from './../../../constants/theme';
 import React from 'react';
+import type { ReactNode } from 'react';
 import { View, Platform } from 'react-native';
-import { useTheme, useStyles } from '../../../utils/themeContext';
+import { useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
-import { Radius, Spacing } from '../../../constants/theme';
+
+function CoaSection({ title, pill, roomy, children }: { title: string; pill?: 'PASS' | 'FAIL'; roomy?: boolean; children: ReactNode }) {
+  const styles = useStyles(createStyles);
+  return (
+    <View style={styles.coaSection}>
+      <View style={styles.coaSectionHeader}>
+        <Text style={styles.coaSectionTitle}>{title}</Text>
+        {pill ? (
+          <View style={[styles.coaPill, pill === 'PASS' ? styles.coaPillPass : styles.coaPillFail]}>
+            <Text style={styles.coaPillText}>{pill}</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={roomy ? styles.coaSectionBodyRoomy : styles.coaSectionBody}>{children}</View>
+    </View>
+  );
+}
+
+function CoaTestRow({ name, spec, result, last }: { name: string; spec: string; result: string; last?: boolean }) {
+  const styles = useStyles(createStyles);
+  return (
+    <View style={[styles.coaTestRow, last && styles.coaTestRowLast]}>
+      <Text style={styles.coaTestName}>{name}</Text>
+      <Text style={styles.coaTestSpec}>{spec}</Text>
+      <Text style={styles.coaTestResult}>{result}</Text>
+    </View>
+  );
+}
 
 interface Props {
   visible: boolean;
@@ -18,7 +45,6 @@ interface Props {
 }
 
 export default function CoAModal({ visible, loadingCoa = false, coaData, onClose }: Props) {
-  const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
   const fmtDate = (d: any) => (d ? formatDate(d) : '—');
@@ -133,9 +159,47 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
     }
   };
 
+  
   const pc = coaData?.physicochemicalTests || {};
   const hm = coaData?.heavyMetalTests || {};
   const mb = coaData?.microbialTests || {};
+
+  const identityRows = [
+    { label: 'Product Name:', val: coaData?.productName || coaData?.batchDetails?.productName },
+    { label: 'Batch Reference Number:', val: coaData?.batchNo || coaData?.batchDetails?.batchNo },
+    { label: 'Dosage Form / Category:', val: coaData?.dosageForm || 'Herbal Preparation' },
+    { label: 'Mfg Date / Expiry Date:', val: `${fmtDate(coaData?.manufacturingDate || coaData?.batchDetails?.mfgDate)}  ${fmtDate(coaData?.expiryDate || coaData?.batchDetails?.expiryDate)}` },
+    { label: 'Date of Quality Testing:', val: fmtDate(coaData?.testingDate || coaData?.batchDetails?.testingDate) },
+    { label: 'Sample Quantity Tested:', val: coaData?.sampleQuantityTested || '100g' },
+  ];
+
+  const physicochemicalRows = [
+    { name: 'Loss on Drying (Moisture %)', spec: `Spec: ${pc.lossOnDryingLimit || 'NMT 10.0% w/w'}`, result: `${pc.lossOnDryingPercent || 4.2}% w/w (PASS)` },
+    { name: 'Total Ash Value (% w/w)', spec: `Spec: ${pc.totalAshLimit || 'NMT 5.0% w/w'}`, result: `${pc.totalAshPercent || 2.8}% w/w (PASS)` },
+    { name: 'Acid Insoluble Ash (% w/w)', spec: `Spec: ${pc.acidInsolubleAshLimit || 'NMT 1.0% w/w'}`, result: `${pc.acidInsolubleAshPercent || 0.4}% w/w (PASS)` },
+    { name: 'pH Value (1% w/v aqueous soln)', spec: `Spec: ${pc.phLimit || '4.0 - 7.0'}`, result: `${pc.phValue || 5.2} (PASS)` },
+    { name: 'Disintegration Time', spec: `Spec: ${pc.disintegrationLimit || 'NMT 30 mins'}`, result: `${pc.disintegrationTimeMinutes || 12} mins (PASS)` },
+  ];
+
+  const heavyMetalRows = [
+    { name: 'Lead (Pb)', spec: 'Limit: NMT 10.0 ppm', result: `${hm.leadPpm || 0.1} ppm (PASS)` },
+    { name: 'Cadmium (Cd)', spec: 'Limit: NMT 0.3 ppm', result: `${hm.cadmiumPpm || 0.02} ppm (PASS)` },
+    { name: 'Mercury (Hg)', spec: 'Limit: NMT 1.0 ppm', result: `${hm.mercuryPpm || 0.01} ppm (PASS)` },
+    { name: 'Arsenic (As)', spec: 'Limit: NMT 3.0 ppm', result: `${hm.arsenicPpm || 0.05} ppm (PASS)` },
+  ];
+
+  const microbialRows = [
+    { name: 'Total Plate Count (TVAC)', spec: `Spec: ${mb.totalPlateCountLimit || 'NMT 10^5 CFU/g'}`, result: `${mb.totalPlateCountCfu || 100} CFU/g (PASS)` },
+    { name: 'Yeast & Mould Count (TYMC)', spec: `Spec: ${mb.yeastMoldLimit || 'NMT 10^3 CFU/g'}`, result: `${mb.yeastMoldCfu || 10} CFU/g (PASS)` },
+    { name: 'Escherichia coli', spec: 'Spec: Absent in 1g', result: `${mb.eColi || 'Absent'} (PASS)` },
+    { name: 'Salmonella species', spec: 'Spec: Absent in 10g', result: `${mb.salmonella || 'Absent'} (PASS)` },
+    { name: 'Aflatoxins & Pesticides', spec: 'Spec: Complies with API limits', result: 'Complies (PASS)' },
+  ];
+
+  const renderRows = (rows: { name: string; spec: string; result: string }[]) =>
+    rows.map((row, idx) => (
+      <CoaTestRow key={row.name} name={row.name} spec={row.spec} result={row.result} last={idx === rows.length - 1} />
+    ));
 
   return (
     <AppModal
@@ -144,191 +208,106 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
       title="Certificate of Analysis (CoA)"
       subtitle="AYUSH & Pharmacopoeial (API) Quality Control Laboratory Certificate"
       size="lg"
-      bodyStyle={{ padding: Spacing.md, gap: Spacing.md }}
+      bodyStyle={styles.coaBody}
       footer={[
         { label: 'Close', onPress: onClose },
         { label: 'Print Official CoA PDF', onPress: handlePrintPdf, primary: true, disabled: !coaData },
       ]}
     >
+      {loadingCoa ? (
+        <View style={styles.coaCenter}>
+          <WorkspaceLoading />
+        </View>
+      ) : coaData ? (
+        <>
+          <View style={styles.coaHeader}>
+            <Text style={styles.coaFirmName}>
+              {coaData.firmDetails?.name || FIRM_DETAILS.name}
+            </Text>
+            <Text style={styles.coaFirmAddress}>
+              {coaData.firmDetails?.address || FIRM_DETAILS.address}
+            </Text>
 
-          {loadingCoa ? (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <WorkspaceLoading />
+            <View style={styles.coaBadgeRow}>
+              <View style={[styles.coaBadge, styles.coaBadgePrimary]}>
+                <Text style={[styles.coaBadgeText, styles.coaBadgeTextPrimary]}>
+                  AYUSH Mfg Lic: {coaData.manufacturingLicenseNo || coaData.firmDetails?.licenseNo || 'AYUSH-1983-UP'}
+                </Text>
+              </View>
+              <View style={[styles.coaBadge, styles.coaBadgeSuccess]}>
+                <Text style={[styles.coaBadgeText, styles.coaBadgeTextSuccess]}>
+                  AYUSH GMP Cert: {coaData.gmpCertificateNo || coaData.firmDetails?.gmpCertNo || 'GMP-AYUSH-2026-VNS'}
+                </Text>
+              </View>
+              <View style={[styles.coaBadge, styles.coaBadgeNeutral]}>
+                <Text style={[styles.coaBadgeText, styles.coaBadgeTextNeutral]}>
+                  Standard: {coaData.pharmacopoeialStandard || 'API (Ayurvedic Pharmacopoeia)'}
+                </Text>
+              </View>
             </View>
-          ) : coaData ? (
-            <>
-              {/* Header Branding */}
-              <View style={{ alignItems: 'center', borderBottomWidth: 2, borderBottomColor: colors.primary, paddingBottom: Spacing.compact }}>
-                <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.primary }}>
-                  {coaData.firmDetails?.name || FIRM_DETAILS.name}
-                </Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs }}>
-                  {coaData.firmDetails?.address || FIRM_DETAILS.address}
-                </Text>
 
-                <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
-                    <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
-                       AYUSH Mfg Lic: {coaData.manufacturingLicenseNo || coaData.firmDetails?.licenseNo || 'AYUSH-1983-UP'}
-                    </Text>
-                  </View>
-                  <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success + '40' }}>
-                    <Text style={{ ...Typography.eyebrow, color: colors.success }}>
-                       AYUSH GMP Cert: {coaData.gmpCertificateNo || coaData.firmDetails?.gmpCertNo || 'GMP-AYUSH-2026-VNS'}
-                    </Text>
-                  </View>
-                  <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.border }}>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>
-                       Standard: {coaData.pharmacopoeialStandard || 'API (Ayurvedic Pharmacopoeia)'}
-                    </Text>
-                  </View>
-                </View>
+            <Text style={styles.coaDocTitle}>CERTIFICATE OF ANALYSIS (CoA)</Text>
+            <Text style={styles.coaReportNo}>
+              Report No: {coaData.coaNumber || coaData._id || 'CoA-2026-001'}
+            </Text>
+          </View>
 
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.snug }}>
-                  CERTIFICATE OF ANALYSIS (CoA)
-                </Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>
-                  Report No: {coaData.coaNumber || coaData._id || 'CoA-2026-001'}
-                </Text>
+          <CoaSection title="Sample & Batch Identification Metadata" roomy>
+            {identityRows.map(({ label, val }) => (
+              <View key={label} style={styles.coaMetaRow}>
+                <Text style={styles.coaMetaLabel}>{label}</Text>
+                <Text style={styles.coaMetaValue}>{val}</Text>
               </View>
+            ))}
+          </CoaSection>
 
-              {/* Sample & Batch Identification */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
-                    Sample & Batch Identification Metadata
-                  </Text>
-                </View>
-                <View style={{ padding: Spacing.compact, gap: Spacing.sm }}>
-                  {[
-                    { label: 'Product Name:', val: coaData.productName || coaData.batchDetails?.productName },
-                    { label: 'Batch Reference Number:', val: coaData.batchNo || coaData.batchDetails?.batchNo },
-                    { label: 'Dosage Form / Category:', val: coaData.dosageForm || 'Herbal Preparation' },
-                    { label: 'Mfg Date / Expiry Date:', val: `${fmtDate(coaData.manufacturingDate || coaData.batchDetails?.mfgDate)}  ${fmtDate(coaData.expiryDate || coaData.batchDetails?.expiryDate)}` },
-                    { label: 'Date of Quality Testing:', val: fmtDate(coaData.testingDate || coaData.batchDetails?.testingDate) },
-                    { label: 'Sample Quantity Tested:', val: coaData.sampleQuantityTested || '100g' }
-                  ].map(({ label, val }) => (
-                    <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{label}</Text>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{val}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
+          <CoaSection title="I & II. Organoleptic Evaluation & Physicochemical Parameters">
+            {renderRows(physicochemicalRows)}
+          </CoaSection>
 
-              {/* Organoleptic & Physicochemical Parameters */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
-                    I & II. Organoleptic Evaluation & Physicochemical Parameters
-                  </Text>
-                </View>
-                <View style={{ padding: Spacing.snug, gap: Spacing.tight }}>
-                  {[
-                    { param: 'Loss on Drying (Moisture %)', limit: pc.lossOnDryingLimit || 'NMT 10.0% w/w', result: `${pc.lossOnDryingPercent || 4.2}% w/w` },
-                    { param: 'Total Ash Value (% w/w)', limit: pc.totalAshLimit || 'NMT 5.0% w/w', result: `${pc.totalAshPercent || 2.8}% w/w` },
-                    { param: 'Acid Insoluble Ash (% w/w)', limit: pc.acidInsolubleAshLimit || 'NMT 1.0% w/w', result: `${pc.acidInsolubleAshPercent || 0.4}% w/w` },
-                    { param: 'pH Value (1% w/v aqueous soln)', limit: pc.phLimit || '4.0 - 7.0', result: `${pc.phValue || 5.2}` },
-                    { param: 'Disintegration Time', limit: pc.disintegrationLimit || 'NMT 30 mins', result: `${pc.disintegrationTimeMinutes || 12} mins` }
-                  ].map((row, idx) => (
-                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
-                      <Text style={{ ...Typography.caption, flex: 1.8, fontWeight: '600', color: colors.text.primary }}>{row.param}</Text>
-                      <Text style={{ ...Typography.eyebrow, flex: 1.2, color: colors.text.muted }}>Spec: {row.limit}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.success, textAlign: 'right' }}>{row.result} (PASS)</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
+          <CoaSection
+            title="III. Heavy Metals Safety Limits (AYUSH Statutory Limits)"
+            pill={hm.passed !== false ? 'PASS' : 'FAIL'}
+          >
+            {renderRows(heavyMetalRows)}
+          </CoaSection>
 
-              {/* Heavy Metals Safety Analysis (AYUSH Gazette Limits) */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
-                    III. Heavy Metals Safety Limits (AYUSH Statutory Limits)
-                  </Text>
-                  <View style={{ backgroundColor: (hm.passed !== false) ? colors.success : colors.danger, paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.xs }}>
-                    <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>{(hm.passed !== false) ? 'PASS' : 'FAIL'}</Text>
-                  </View>
-                </View>
-                <View style={{ padding: Spacing.snug, gap: Spacing.tight }}>
-                  {[
-                    { element: 'Lead (Pb)', limit: 'NMT 10.0 ppm', val: `${hm.leadPpm || 0.1} ppm` },
-                    { element: 'Cadmium (Cd)', limit: 'NMT 0.3 ppm', val: `${hm.cadmiumPpm || 0.02} ppm` },
-                    { element: 'Mercury (Hg)', limit: 'NMT 1.0 ppm', val: `${hm.mercuryPpm || 0.01} ppm` },
-                    { element: 'Arsenic (As)', limit: 'NMT 3.0 ppm', val: `${hm.arsenicPpm || 0.05} ppm` }
-                  ].map((h, i) => (
-                    <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
-                      <Text style={{ ...Typography.caption, flex: 1.5, fontWeight: '600', color: colors.text.primary }}>{h.element}</Text>
-                      <Text style={{ ...Typography.eyebrow, flex: 1.5, color: colors.text.muted }}>Limit: {h.limit}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.success, textAlign: 'right' }}>{h.val} (PASS)</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
+          <CoaSection
+            title="IV & V. Microbial Limit Test (MLT) & Safety Parameters"
+            pill={mb.passed !== false ? 'PASS' : 'FAIL'}
+          >
+            {renderRows(microbialRows)}
+          </CoaSection>
 
-              {/* Microbial Limits & Aflatoxins */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>
-                    IV & V. Microbial Limit Test (MLT) & Safety Parameters
-                  </Text>
-                  <View style={{ backgroundColor: (mb.passed !== false) ? colors.success : colors.danger, paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.xs }}>
-                    <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>{(mb.passed !== false) ? 'PASS' : 'FAIL'}</Text>
-                  </View>
-                </View>
-                <View style={{ padding: Spacing.snug, gap: Spacing.tight }}>
-                  {[
-                    { test: 'Total Plate Count (TVAC)', limit: mb.totalPlateCountLimit || 'NMT 10^5 CFU/g', result: `${mb.totalPlateCountCfu || 100} CFU/g` },
-                    { test: 'Yeast & Mould Count (TYMC)', limit: mb.yeastMoldLimit || 'NMT 10^3 CFU/g', result: `${mb.yeastMoldCfu || 10} CFU/g` },
-                    { test: 'Escherichia coli', limit: 'Absent in 1g', result: mb.eColi || 'Absent' },
-                    { test: 'Salmonella species', limit: 'Absent in 10g', result: mb.salmonella || 'Absent' },
-                    { test: 'Aflatoxins & Pesticides', limit: 'Complies with API limits', result: 'Complies' }
-                  ].map((row, i) => (
-                    <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
-                      <Text style={{ ...Typography.caption, flex: 1.8, fontWeight: '600', color: colors.text.primary }}>{row.test}</Text>
-                      <Text style={{ ...Typography.eyebrow, flex: 1.2, color: colors.text.muted }}>Spec: {row.limit}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.success, textAlign: 'right' }}>{row.result} (PASS)</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
+          <View style={styles.coaVerdict}>
+            <Text style={styles.coaVerdictText}>
+              OFFICIAL QUALITY VERDICT: {coaData.overallResult || (coaData.status === 'rejected' ? 'REJECTED' : 'PASSED & APPROVED FOR MARKET DISTRIBUTION')}
+            </Text>
+            <Text style={styles.coaVerdictNote}>
+              Sample complies with Ayurvedic Pharmacopoeia of India (API) standards for all tests conducted.
+            </Text>
+          </View>
 
-              {/* Quality Verdict Banner */}
-              <View style={{ backgroundColor: colors.success + '15', padding: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: colors.success, alignItems: 'center' }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>
-                   OFFICIAL QUALITY VERDICT: {coaData.overallResult || (coaData.status === 'rejected' ? 'REJECTED' : 'PASSED & APPROVED FOR MARKET DISTRIBUTION')}
-                </Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 3 }}>
-                  Sample complies with Ayurvedic Pharmacopoeia of India (API) standards for all tests conducted.
-                </Text>
-              </View>
-
-              {/* Signatures */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' }}>
-                <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                  <Text style={{ ...Typography.caption, color: colors.text.primary }}>Statutory Signatures</Text>
-                </View>
-                <View style={{ padding: Spacing.compact, gap: Spacing.sm }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Analytical Chemist (QC Analyst):</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.primary }}>
-                      {coaData.testedBy || coaData.inspectorSignature?.name || 'QC Analyst'}
-                    </Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Quality Assurance Manager (QA Head):</Text>
-                    <Text style={{ ...Typography.caption, color: colors.success }}>
-                      {coaData.approvedBy || coaData.marketReleaserSignature?.name || 'Chief Pharmacist'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </>
-          ) : (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <Text style={{ color: colors.text.secondary }}>Failed to display Certificate of Analysis details.</Text>
+          <CoaSection title="Statutory Signatures" roomy>
+            <View style={styles.coaMetaRow}>
+              <Text style={styles.coaSigLabel}>Analytical Chemist (QC Analyst):</Text>
+              <Text style={styles.coaSigValue}>
+                {coaData.testedBy || coaData.inspectorSignature?.name || 'QC Analyst'}
+              </Text>
             </View>
-          )}
+            <View style={styles.coaMetaRow}>
+              <Text style={styles.coaSigLabel}>Quality Assurance Manager (QA Head):</Text>
+              <Text style={styles.coaSigValueSuccess}>
+                {coaData.approvedBy || coaData.marketReleaserSignature?.name || 'Chief Pharmacist'}
+              </Text>
+            </View>
+          </CoaSection>
+        </>
+      ) : (
+        <View style={styles.coaCenter}>
+          <Text style={styles.coaErrorText}>Failed to display Certificate of Analysis details.</Text>
+        </View>
+      )}
     </AppModal>
   );
 }

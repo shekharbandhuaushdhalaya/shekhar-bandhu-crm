@@ -79,7 +79,6 @@
     "features/manufacturing/modals/BMRReportModal.tsx": 37,
     "features/manufacturing/modals/BOMModal.tsx": 27,
     "features/manufacturing/modals/BatchLifecycleCockpitModal.tsx": 16,
-    "features/manufacturing/modals/CoAModal.tsx": 63,
     "features/manufacturing/modals/ConfirmDeleteModal.tsx": 25,
     "features/manufacturing/modals/LaunchBatchModal.tsx": 33,
     "features/manufacturing/modals/PharmacopoeiaModal.tsx": 76,

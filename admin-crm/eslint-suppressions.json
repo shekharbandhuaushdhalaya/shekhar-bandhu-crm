@@ -646,9 +646,6 @@
   "features/manufacturing/modals/CoAModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "features/manufacturing/modals/ConfirmDeleteModal.tsx": {
