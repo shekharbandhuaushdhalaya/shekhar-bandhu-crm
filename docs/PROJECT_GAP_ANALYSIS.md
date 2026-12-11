@@ -257,25 +257,27 @@ Next:
    the manufacturing screen and 471 unused imports; the rest is suppressed
    per file (`eslint-suppressions.json`) so the count can only fall.
 2. Styles extraction for the remaining heaviest files (see the roadmap's
-   Batch A). `StockTraceModal` needs a table component, not a style file.
-3. Shared `InvoiceLineEditor` so the sale and purchase grids stop drifting.
-   Deferred deliberately: the sale grid is bound to warehouse-stock entries
-   (packing, available boxes, per-line stock validation) while the purchase
-   grid is not, so the shared API has to be designed before the code moves.
-4. One domain per PR from root-level file to directory. `campaigns` is done;
-   29 remain.
+   Batch A). `StockTraceModal` was the case where the answer was a table
+   component, not a style file: 121 literals became 1 and the six tables
+   stopped disagreeing about their own column widths.
+3. ~~Shared `InvoiceLineEditor`~~ cancelled. Measured, the two grids share 43
+   non-trivial lines out of 1,369 and differ by design (purchase has a GST
+   dropdown and an expense split, sale has MRP, discount and net rate).
+4. ~~One domain per PR from root-level file to directory~~ done. All 30
+   screens are `app/<name>/index.tsx` and `root-level-domain-screen` is 0.
 5. MR attendance/evidence and factory quantity capture, both on the existing
    offline queue.
 6. Accountant cockpit last, once finance drilldown APIs exist.
 
 ### Dead code found while measuring
 
-`PipelineChart`, `ActivityFeed` and `RadialOverviewChart` are exported from
-`components/dashboard/` but rendered nowhere: the dashboard fetches
-`api.getActivities()` into state it never displays. Two tests asserted that
-the route *imported* these widgets, which passed on the unused imports. Decide
-whether the overview should show them again or whether the fetch, the state and
-the components should go.
+`PipelineChart`, `ActivityFeed` and `RadialOverviewChart` were exported from
+`components/dashboard/` and rendered nowhere; the dashboard fetched
+`api.getActivities()` into state it never displayed. Two tests asserted only
+that the route *imported* these widgets, so they passed on the unused imports.
+Removed, along with the fetch and the state: the overview never showed them, and
+restoring them would be a feature decision with its own design, not dead code
+to keep warm.
 
 ## Verification
 
