@@ -244,3 +244,9 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Invoice lookup remains dependent on the returned doctor identities and retains its exact MR and doctor attribution filters; credit-note lookup remains dependent on invoice IDs.
 - Preserved cost completeness, invoice/credit-note totals, response shape and the existing null ROI policy until sample attribution is formally configured.
 - Extended route-test assertions for the four independent evidence reads and the dependent invoice read.
+
+## Premium performance and efficiency — MR footprint-trail independent-read parallelisation — 2026-12-11
+
+- Daily MR log, non-cancelled visit history and preferred-day doctor portfolio reads now run concurrently after the MR has been confirmed.
+- Kept the MR existence check first, preserving 404 behaviour and avoiding unnecessary report reads for unknown MRs.
+- Date handling, tenant-scoped model access, visit filters, counts and response structure are unchanged. Existing footprint integration coverage exercises the endpoint.
