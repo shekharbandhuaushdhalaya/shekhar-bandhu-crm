@@ -186,3 +186,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Preserved each sample line's expiry cutoff, FEFO ordering, availability and fractional-stock checks, source-lot lineage validation, cost recalculation, allocation output, and sequential transactional bag saves. No stock mutation was parallelised.
 - Added regression coverage for one-query batching, recall scope, FEFO consumption across products, and protection against consuming an unrelated batch.
 - This is a static/read-path optimisation; exact-head backend tests and full CI must pass before the batch is considered complete.
+
+
+## Batch 5 — Production-plan approval stock-read batching — 2026-12-11
+
+- Batched production-plan approval's raw-material metadata and eligible stock-lot reads into one query per model for all required materials, rather than two reads per material.
+- Preserved the transaction session, tenant-scoped model middleware, manufacturing warehouse, approved-QC and strictly future-expiry filters, FEFO ordering, shortage calculations and conditional reservation semantics.
+- Per-lot reservation updates remain sequential and transactional. Added regression tests for bulk query counts, deduplication, FEFO grouping and empty input.
