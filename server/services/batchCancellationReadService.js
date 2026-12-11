@@ -2,7 +2,7 @@
 
 function consumedEntryIds(ingredients = []) {
   return [...new Set(ingredients
-    .map(item => item && item.rawMaterialEntryId ? String(item.rawMaterialEntryId) : '')
+    .map(item => item && item.rawMaterialEntryId ? String(item.rawMaterialEntryId._id || item.rawMaterialEntryId) : '')
     .filter(Boolean))];
 }
 
