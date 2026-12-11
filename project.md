@@ -237,3 +237,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - The existing unverified citation response, explicit acknowledgement requirement, approver identity/timestamp, batch save and event emission are unchanged.
 - Added unit coverage for query count, per-material matching, empty-name handling and escaped regex metacharacters. No writes or approval controls were changed.
 - Increased only the MongoDB memory-server teardown timeout in customerPortalAuth.test.js to 30 seconds after the latest backend shard showed all 456 tests passing but teardown exceeded Jest's default five-second hook limit.
+
+## Premium performance and efficiency — MR sample ROI independent-read parallelisation — 2026-12-11
+
+- Assigned doctors, MR sample issuances, sample conversions and sample-handover evidence are now loaded concurrently in the MR sample ROI endpoint.
+- Invoice lookup remains dependent on the returned doctor identities and retains its exact MR and doctor attribution filters; credit-note lookup remains dependent on invoice IDs.
+- Preserved cost completeness, invoice/credit-note totals, response shape and the existing null ROI policy until sample attribution is formally configured.
+- Extended route-test assertions for the four independent evidence reads and the dependent invoice read.
