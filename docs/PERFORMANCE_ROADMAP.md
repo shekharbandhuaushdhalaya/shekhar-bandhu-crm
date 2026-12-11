@@ -218,3 +218,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Grouped the loaded lots by raw material and retained FEFO ordering, approved-QC and strictly future-expiry filters, manufacturing-warehouse scope, available-quantity calculation, shortage reporting and the existing per-lot conditional reservation updates.
 - Reservation writes remain sequential and transactional; this change batches reads only. Added service tests for query counts, tenant-session propagation, deduplicated material IDs, FEFO grouping and empty input.
 - Exact-head CI is required before this batch is considered complete.
+
+
+## Batch 5 — Batch creation BOM and stock-read batching — 2026-12-11
+
+- Replaced per-ingredient raw-material metadata reads and per-required-material eligible-lot reads during unplanned batch creation with one tenant-scoped material query and one tenant-scoped stock-lot query for the complete BOM.
+- Grouped stock lots by material and retained FEFO ordering, manufacturing-warehouse scope, approved-QC and strictly future-expiry filters, available-quantity calculation, shortage errors and the existing reservation allocation semantics.
+- Stock-lot documents are reused in memory across duplicate BOM lines so later lines see earlier in-transaction reserved-quantity changes. Reservation saves remain sequential and transactional; linked production-plan reservation handoff is unchanged.
+- Added focused tests for two-query batching, duplicate-ID normalization, transaction-session propagation, FEFO grouping and empty BOMs. Exact-head CI remains the acceptance gate.
