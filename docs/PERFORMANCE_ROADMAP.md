@@ -210,3 +210,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Preserved each sample line's expiry cutoff, FEFO ordering, availability and fractional-stock checks, source-lot lineage validation, cost recalculation, allocation output, and sequential transactional bag saves. No stock mutation was parallelised.
 - Added regression coverage for one-query batching, recall scope, FEFO consumption across products, and protection against consuming an unrelated batch.
 - This is a static/read-path optimisation; exact-head backend tests and full CI must pass before the batch is considered complete.
+
+
+## Batch 5 — Production-plan approval stock-read batching — 2026-12-11
+
+- Replaced per-required-material metadata and eligible-lot reads during production-plan approval with one tenant-scoped raw-material query and one tenant-scoped stock-lot query, both using the existing transaction session.
+- Grouped the loaded lots by raw material and retained FEFO ordering, approved-QC and strictly future-expiry filters, manufacturing-warehouse scope, available-quantity calculation, shortage reporting and the existing per-lot conditional reservation updates.
+- Reservation writes remain sequential and transactional; this change batches reads only. Added service tests for query counts, tenant-session propagation, deduplicated material IDs, FEFO grouping and empty input.
+- Exact-head CI is required before this batch is considered complete.
