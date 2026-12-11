@@ -226,3 +226,12 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Grouped stock lots by material and retained FEFO ordering, manufacturing-warehouse scope, approved-QC and strictly future-expiry filters, available-quantity calculation, shortage errors and the existing reservation allocation semantics.
 - Stock-lot documents are reused in memory across duplicate BOM lines so later lines see earlier in-transaction reserved-quantity changes. Reservation saves remain sequential and transactional; linked production-plan reservation handoff is unchanged.
 - Added focused tests for two-query batching, duplicate-ID normalization, transaction-session propagation, FEFO grouping and empty BOMs. Exact-head CI remains the acceptance gate.
+
+
+## Batch 5 — MR sample return re-entry read batching — 2026-12-11
+
+- Replaced per-source-allocation reads for inventory entries, products, recalls and manufacturing release records with deduplicated bulk reads scoped to the exact source entry IDs, product IDs, product+batch pairs and referenced production batches.
+- Preserved tenant-scoped Mongoose models and the existing transaction session. Live inventory-entry and product documents are retained for writes; recall and batch records remain read-only.
+- Preserved sealed-condition, complete-lineage, expiry, packing, warehouse, QC, market-release, recall and manufacturing-batch release checks. Missing or mismatched source lots still block re-entry.
+- Stock-entry, product aggregate and stock-ledger writes remain sequential and transactional. Repeated references reuse the same loaded documents so in-memory quantity changes accumulate.
+- Added regression assertions for one bulk read per model and batched manufacturing release verification. Exact-head CI remains the acceptance gate.
