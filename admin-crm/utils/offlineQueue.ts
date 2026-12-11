@@ -145,3 +145,25 @@ export function createOfflineQueue(options: {
 export type OfflineQueue = ReturnType<typeof createOfflineQueue>;
 
 export const offlineQueue: OfflineQueue = createOfflineQueue();
+
+export type SubmitOutcome<T> = { queued: true } | { queued: false; value: T };
+
+/**
+ * Sends a write, and parks it on the device only when the failure means the
+ * server never got a verdict (offline, timeout, 5xx). A rejected payload still
+ * throws so the caller can show the server's reason instead of hiding it in a
+ * queue that will fail again on replay.
+ */
+export function createSubmitOrQueue(queue: Pick<OfflineQueue, 'enqueue'>) {
+  return async function submitOrQueue<T>(write: NewQueuedWrite, send: () => Promise<T>): Promise<SubmitOutcome<T>> {
+    try {
+      return { queued: false, value: await send() };
+    } catch (error) {
+      if (!isRetryableWrite(error)) throw error;
+      await queue.enqueue(write);
+      return { queued: true };
+    }
+  };
+}
+
+export const submitOrQueue = createSubmitOrQueue(offlineQueue);

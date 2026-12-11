@@ -6,16 +6,19 @@ import React, { useEffect, useState } from 'react';
 import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Typography } from '../../../constants/theme';
-import { api, InventoryEntry, Product } from '../../../utils/api';
+import { api, createMutationKey, InventoryEntry, Product } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { formatStock } from '../inventoryFormat';
+import { submitOrQueue } from '../../../utils/offlineQueue';
+import { useToast } from '../../../utils/ToastContext';
 
 export default function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { user } = useAuth();
+  const { showToast } = useToast();
 
   const [type, setType] = useState<'IN' | 'OUT' | 'ADJUSTMENT'>('ADJUSTMENT');
   const [qtyBoxes, setQtyBoxes] = useState('');
@@ -77,15 +80,26 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
 
     setLoading(true);
     setError('');
+    const body = {
+      qtyBoxes: qty,
+      type,
+      reference: reference.trim(),
+      note: note.trim(),
+      createdBy: user?.name || '',
+      createdAt: date ? new Date(date).toISOString() : undefined
+    };
     try {
-      await api.adjustStock(entry._id, {
-        qtyBoxes: qty,
-        type,
-        reference: reference.trim(),
-        note: note.trim(),
-        createdBy: user?.name || '',
-        createdAt: date ? new Date(date).toISOString() : undefined
-      });
+      const outcome = await submitOrQueue(
+        {
+          label: `Stock adjustment · ${entry.productType}${entry.size ? ` ${entry.size}` : ''}`,
+          path: `/inventory-entries/${entry._id}`,
+          method: 'PUT',
+          body,
+          idempotencyKey: createMutationKey(`inventory-adjust-${entry._id}`),
+        },
+        () => api.adjustStock(entry._id, body),
+      );
+      if (outcome.queued) showToast('No signal — the adjustment is queued on this device.', 'warning');
       onSaved();
       onClose();
     } catch (err: any) {

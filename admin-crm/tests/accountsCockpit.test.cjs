@@ -36,3 +36,27 @@ test('the ageing bucket reaches the server so the summary stays complete', () =>
   assert.match(route, /if \(bucket && age\.bucket !== bucket\) continue;/);
   assert.match(route, /summary\[age\.bucket\] = money\(summary\[age\.bucket\] \+ outstanding\);/);
 });
+
+test('the three tablet-era writes fall back to the offline queue instead of losing the entry', () => {
+  for (const [file, path] of [
+    ['app/inventories/modals/AdjustStockModal.tsx', '/inventory-entries/'],
+    ['app/sales-returns.tsx', '/sales-returns'],
+    ['app/inventorydispatch.tsx', '/dispatches'],
+  ]) {
+    const source = read(file);
+    assert.match(source, /import \{ submitOrQueue \} from/, `${file} should use the shared queue policy`);
+    assert.match(source, /path: [`']/, `${file} should declare the queued path`);
+    assert.ok(source.includes(path), `${file} should queue ${path}`);
+    assert.match(source, /idempotencyKey: createMutationKey\(/, `${file} should keep the retry idempotent`);
+  }
+});
+
+test('queued writes stay visible and replayable from the screens that create them', () => {
+  const banner = read('components/PendingWritesBanner.tsx');
+  assert.match(banner, /if \(pending\.length === 0\) return null;/);
+  assert.match(banner, /await sync\(\)/);
+  assert.match(banner, /result\.discarded\.length > 0/);
+  for (const file of ['app/inventories/index.tsx', 'app/sales-returns.tsx', 'app/inventorydispatch.tsx']) {
+    assert.match(read(file), /<PendingWritesBanner \/>/, `${file} should mount the banner`);
+  }
+});

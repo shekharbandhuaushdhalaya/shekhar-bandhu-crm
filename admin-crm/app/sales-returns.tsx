@@ -3,12 +3,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppModal } from '../components/AppModal';
+import { PendingWritesBanner } from '../components/PendingWritesBanner';
 import { ListToolbar } from '../components/ListToolbar';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { AppText as Text } from '../components/AppText';
 import { Radius, Spacing, Typography } from '../constants/theme';
-import { api } from '../utils/api';
+import { api, createMutationKey } from '../utils/api';
+import { submitOrQueue } from '../utils/offlineQueue';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { useStyles, useTheme } from '../utils/themeContext';
 import { FormField } from '../components/FormField';
@@ -88,24 +90,38 @@ export default function SalesReturnsPage() {
       showToast(`Missing return details: Select a posted Challan and item, then enter a positive quantity and reason.`, 'warning');
       return;
     }
+    const body = {
+      challanId: selectedChallan._id,
+      warehouseId: selectedChallan.warehouseId,
+      resolution: 'credit_note',
+      items: [{
+        productId: selectedItem.productId,
+        name: selectedItem.name,
+        batchNo: selectedItem.batchNo || '',
+        qty: Number(qty),
+        packing: selectedItem.packing || 1,
+        vendorId: selectedItem.vendorId || '',
+        condition,
+        reason: reason.trim()
+      }]
+    };
     try {
       setSaving(true);
-      await api.createSalesReturn({
-        challanId: selectedChallan._id,
-        warehouseId: selectedChallan.warehouseId,
-        resolution: 'credit_note',
-        items: [{
-          productId: selectedItem.productId,
-          name: selectedItem.name,
-          batchNo: selectedItem.batchNo || '',
-          qty: Number(qty),
-          packing: selectedItem.packing || 1,
-          vendorId: selectedItem.vendorId || '',
-          condition,
-          reason: reason.trim()
-        }]
-      });
+      const outcome = await submitOrQueue(
+        {
+          label: `Sales return · ${selectedItem.name}`,
+          path: '/sales-returns',
+          method: 'POST',
+          body,
+          idempotencyKey: createMutationKey('sales-return'),
+        },
+        () => api.createSalesReturn(body),
+      );
       setModal(null);
+      if (outcome.queued) {
+        showToast('No signal — the return draft is queued on this device.', 'warning');
+        return;
+      }
       await load();
     } catch (e: any) { showToast(`Could not create return: ${e?.message || 'Please retry'}`, 'error'); }
     finally { setSaving(false); }
@@ -170,6 +186,7 @@ export default function SalesReturnsPage() {
   return (
     <View style={styles.screen}>
 
+      <PendingWritesBanner />
       <ListToolbar
         searchValue={search}
         onSearchChange={setSearch}

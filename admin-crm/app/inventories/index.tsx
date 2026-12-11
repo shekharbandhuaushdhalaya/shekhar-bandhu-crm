@@ -1,4 +1,5 @@
 import { formatNumber } from '../../utils/format';
+import { PendingWritesBanner } from '../../components/PendingWritesBanner';
 import { ListToolbar } from '../../components/ListToolbar';
 import { DataTable } from '../../components/DataTable';
 import { useListState } from '../../utils/useListState';
@@ -651,6 +652,8 @@ export default function InventoriesScreen() {
           )}
 
           {activeTab === 'stock' && (
+            <>
+              <PendingWritesBanner />
             <ListToolbar
               containerStyle={{ paddingHorizontal: 0 }}
               searchPlaceholder="Search items..."
@@ -834,6 +837,7 @@ export default function InventoriesScreen() {
                 }
               } : {})}
             />
+            </>
           )}
 
           {activeTab === 'transfers' && (

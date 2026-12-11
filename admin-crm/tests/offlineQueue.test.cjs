@@ -13,6 +13,7 @@ Module._load = function(request, parent, isMain) {
 
 const {
   createOfflineQueue,
+  createSubmitOrQueue,
   isRetryableWrite,
   MAX_ATTEMPTS,
   MAX_QUEUED_WRITES,
@@ -139,4 +140,54 @@ test('the queue refuses to grow past its cap', async () => {
   });
   const queue = createOfflineQueue({ storage });
   await assert.rejects(() => queue.enqueue(queuedWrite()), /Too many visits/);
+});
+
+test('submitOrQueue sends straight through and never queues a success', async () => {
+  const enqueued = [];
+  const submit = createSubmitOrQueue({ enqueue: async (write) => { enqueued.push(write); } });
+
+  const outcome = await submit(
+    { label: 'Adjust', path: '/inventory-entries/1', method: 'PUT', body: {}, idempotencyKey: 'k1' },
+    async () => ({ _id: '1' }),
+  );
+
+  assert.deepEqual(outcome, { queued: false, value: { _id: '1' } });
+  assert.equal(enqueued.length, 0);
+});
+
+test('submitOrQueue parks the write when the server never answered', async () => {
+  const enqueued = [];
+  const submit = createSubmitOrQueue({ enqueue: async (write) => { enqueued.push(write); } });
+  const write = { label: 'Return', path: '/sales-returns', method: 'POST', body: { qty: 2 }, idempotencyKey: 'k2' };
+
+  const outcome = await submit(write, async () => { throw new TypeError('Network request failed'); });
+
+  assert.deepEqual(outcome, { queued: true });
+  assert.deepEqual(enqueued, [write]);
+});
+
+test('submitOrQueue rethrows a rejection so the operator sees the real reason', async () => {
+  const enqueued = [];
+  const submit = createSubmitOrQueue({ enqueue: async (write) => { enqueued.push(write); } });
+
+  await assert.rejects(
+    () => submit(
+      { label: 'Return', path: '/sales-returns', method: 'POST', body: {}, idempotencyKey: 'k3' },
+      async () => { throw Object.assign(new Error('Quantity exceeds the challan'), { status: 422 }); },
+    ),
+    /Quantity exceeds the challan/,
+  );
+  assert.equal(enqueued.length, 0);
+});
+
+test('submitOrQueue surfaces a full queue instead of pretending the write is safe', async () => {
+  const submit = createSubmitOrQueue({ enqueue: async () => { throw new Error('Too many visits are waiting to sync.'); } });
+
+  await assert.rejects(
+    () => submit(
+      { label: 'Adjust', path: '/inventory-entries/1', method: 'PUT', body: {}, idempotencyKey: 'k4' },
+      async () => { throw Object.assign(new Error('gateway'), { status: 503 }); },
+    ),
+    /Too many visits are waiting to sync/,
+  );
 });

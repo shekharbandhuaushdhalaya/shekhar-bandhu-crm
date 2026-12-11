@@ -6,11 +6,13 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout } from '../constants/theme';
-import { api, Dispatch, Challan } from '../utils/api';
+import { api, createMutationKey, Dispatch, Challan } from '../utils/api';
+import { submitOrQueue } from '../utils/offlineQueue';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useConfirm } from '../utils/ConfirmContext';
 import { useToast } from '../utils/ToastContext';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
+import { PendingWritesBanner } from '../components/PendingWritesBanner';
 import { ListToolbar } from '../components/ListToolbar';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { AppModal } from '../components/AppModal';
@@ -191,17 +193,31 @@ export default function InventoryDispatchScreen() {
     if (!selectedChallan) { setDispError('Please select a posted Sale Challan.'); return; }
     if (submitting) return;
     setSubmitting(true); setDispError('');
+    const body = {
+      challanId: selectedChallan._id,
+      transporter, lrNo, vehicleNo, courierName, trackingId, trackingUrl,
+      totalBoxes: parseInt(totalBoxes) || 0, totalWeight, freightCharge: parseFloat(freightCharge) || 0,
+      notes: dispNotes, status: 'dispatched' as const
+    };
     try {
-      await api.createDispatch({
-        challanId: selectedChallan._id,
-        transporter, lrNo, vehicleNo, courierName, trackingId, trackingUrl,
-        totalBoxes: parseInt(totalBoxes) || 0, totalWeight, freightCharge: parseFloat(freightCharge) || 0,
-        notes: dispNotes, status: 'dispatched'
-      });
+      const outcome = await submitOrQueue(
+        {
+          label: `Dispatch · ${selectedChallan.challanNo || selectedChallan._id}`,
+          path: '/dispatches',
+          method: 'POST',
+          body,
+          idempotencyKey: createMutationKey('dispatch'),
+        },
+        () => api.createDispatch(body),
+      );
       setShowDispModal(false);
       setSelectedChallan(null); setTransporter(''); setLrNo(''); setVehicleNo('');
       setCourierName(''); setTrackingId(''); setTrackingUrl(''); setTotalBoxes('1');
       setTotalWeight(''); setFreightCharge('0'); setDispNotes('');
+      if (outcome.queued) {
+        showToast('No signal — the dispatch is queued on this device.', 'warning');
+        return;
+      }
       await load();
     } catch (e: any) { setDispError(e.message); }
     finally { setSubmitting(false); }
@@ -274,6 +290,7 @@ export default function InventoryDispatchScreen() {
               ))}
             </View>
 
+            <PendingWritesBanner />
             <ListToolbar
               searchValue={dispSearch}
               onSearchChange={setDispSearch}
