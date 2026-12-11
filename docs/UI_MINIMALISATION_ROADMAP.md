@@ -141,8 +141,8 @@ literal fails the suite while the backlog shrinks file by file.
 
 Still open, heaviest first: `CompanySettingsTab` (83), `PharmacopoeiaModal`
 (76), `ManufacturingModals` (73), `app/gst-returns` (65), `RawMaterialsTab`
-(65), `CoAModal` (63). `CompanySettingsTab` repeats the same field grid
-(`flex: 1` column, section title, validation hint) about twenty times, so it
+(65), `CoAModal` (63). `CompanySettingsTab` opens sixteen field columns with the
+same `{ flex: 1 }` wrapper and three validation hints with the same shape, so it
 wants a `SettingsField` component before it wants a style file — the same
 argument that turned the QC cells into `QcParam`.
 
