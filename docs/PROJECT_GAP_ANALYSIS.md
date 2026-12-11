@@ -183,7 +183,7 @@ the command in the Evidence column before starting an item.
 | # | Item | Evidence | Size | Priority |
 | --- | --- | --- | --- | --- |
 | 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 78 warnings | — | — |
-| 2 | Inline style objects | 1,964 `style={{` in `app/`, `features/`, 98 files (ratcheted per file; 631 removed by the trace-table, material-form, analytics, batch-card, settings, inventory, GST-returns and raw-material work) | mechanical, ~40 screens | P0 |
+| 2 | Inline style objects | 1,909 `style={{` in `app/`, `features/`, 97 files (ratcheted per file; 686 removed by the trace-table, material-form, analytics, batch-card, settings, inventory, GST-returns, raw-material and marketing-analytics work) | mechanical, ~40 screens | P0 |
 | 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
 | 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
 | 5 | `any` in screen code | 934 occurrences (`grep -rc ": any" app features utils components`); `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
