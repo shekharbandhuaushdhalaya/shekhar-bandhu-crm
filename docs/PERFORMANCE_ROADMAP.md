@@ -404,3 +404,10 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Market-release calibration validation now loads all unique equipment evidence in one selected-field query during preflight and repeats the bulk read inside the release transaction. Stage-order validation and the transactional freshness check are retained.
 - Added service and route regression tests for deduplication, selected fields, empty inputs, session binding and prevention of per-stage/per-ingredient reads. No release criteria, QC decisions, response fields or inventory writes changed.
 - Exact-head CI remains the acceptance gate.
+
+
+## Premium performance and efficiency — batch cancellation lot prefetch — 2026-12-11
+
+- Batch cancellation now preloads all unique consumed raw-material lot documents in the active transaction before restoring stock, instead of reading each lot separately.
+- The documents remain live Mongoose documents bound to the same transaction; quantity/issued-balance validation, sequential saves, ledger movement keys, reservation release order and rollback behaviour are preserved.
+- Added service and route regression tests for deduplication, transaction-session binding, missing/empty input and preservation of sequential ledger writes. Exact-head CI remains the acceptance gate.
