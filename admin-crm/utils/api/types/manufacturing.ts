@@ -433,7 +433,12 @@ export type RawMaterialGenealogy = {
 
 export type TraceRawMaterialEntry = {
   _id: string; materialName: string; materialSku: string; unit: string;
-  qty: number; purchaseRate: number; vendorName: string; expiryDate?: string; createdAt: string;
+  category?: string;
+  /** Quantity the batch started with; `qty` is what remains. */
+  initialQty?: number;
+  qty: number; batchNo?: string; purchaseRef?: string; purchaseRate?: number;
+  vendorName: string; warehouseName?: string; expiryDate?: string;
+  createdAt: string; cleaningNotes?: string;
 };
 
 export type TraceProductionBatch = {
@@ -442,17 +447,23 @@ export type TraceProductionBatch = {
   plannedQty: number; actualYieldQty: number; qtyConsumed?: number;
   wasteQty?: number; wasteReason?: string; variancePercent?: number;
   rawMaterialCost?: number; unitProductionCost?: number;
+  warehouseName?: string;
+  ingredientsConsumed?: {
+    rawMaterialId?: string; batchNo?: string; materialName?: string;
+    qtyConsumed?: number; vendorName?: string;
+  }[];
   startDate?: string; endDate?: string; stages?: ManufacturingStage[];
 };
 
 export type TraceFinishedGood = {
   _id: string; productName: string; productSku: string;
-  warehouseName: string; qtyBoxes: number; packing: number;
+  warehouseName: string; manufacturingUnitName?: string;
+  qtyBoxes: number; packing: number;
   vendorName: string; mfgDate?: string; expiryDate?: string;
 };
 
 export type TraceChallan = {
   _id: string; challanNo: string; partyName: string;
-  status: string; date: string;
+  status: string; date: string; warehouseName: string;
   items: { name: string; qty: number; packing: number }[];
 };

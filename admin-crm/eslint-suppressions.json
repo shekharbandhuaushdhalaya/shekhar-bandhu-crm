@@ -709,14 +709,6 @@
       "count": 4
     }
   },
-  "features/manufacturing/modals/StockTraceModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 11
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
   "features/medicalreps/tabs/MrAttendanceTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 10

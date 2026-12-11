@@ -1,43 +1,124 @@
 import { formatDate, formatNumber } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
-import { WorkspaceLoading, StatusPill } from './../../../components/WorkspacePrimitives';
+import { WorkspaceLoading, StatusPill, WorkspaceTabs } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
-import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { createStyles } from '../manufacturingStyles';
-import { Radius, Spacing } from '../../../constants/theme';
+import type {
+  TraceResult, TraceRawMaterialEntry, TraceProductionBatch,
+  TraceFinishedGood, TraceChallan, TraceInvoice, TraceDispatch,
+} from '../../../utils/api';
+import { TraceTable, TraceColumn, useTraceCellStyles } from '../TraceTable';
+import { createStockTraceStyles } from './stockTraceStyles';
 
 interface Props {
   visible: boolean;
   traceLoading: boolean;
-  traceResult: any;
+  traceResult: TraceResult | null;
   traceBatchNo: string;
   traceSearch: string;
   setTraceSearch: (v: string) => void;
   traceSubTab: 'in' | 'out';
   setTraceSubTab: (v: 'in' | 'out') => void;
-  isDesktop: boolean;
+  isDesktop?: boolean;
   onClose: () => void;
   isIntegerQty: (unit: string, category: string) => boolean;
 }
 
+const IN_COLUMNS: TraceColumn[] = [
+  { key: 'date', label: 'Date', width: 95 },
+  { key: 'batchNo', label: 'Batch No', width: 125 },
+  { key: 'material', label: 'Raw Material', flex: 1.2, minWidth: 120 },
+  { key: 'purchaseRef', label: 'Purchase Ref', width: 100 },
+  { key: 'vendor', label: 'Vendor / Source', flex: 1.2, minWidth: 110 },
+  { key: 'qty', label: 'IN Qty', width: 130 },
+  { key: 'warehouse', label: 'Warehouse', width: 130 },
+];
+
+const OUT_COLUMNS: TraceColumn[] = [
+  { key: 'date', label: 'Date', width: 90 },
+  { key: 'batchNo', label: 'Production Batch No', width: 140 },
+  { key: 'product', label: 'Product Name', flex: 1.5 },
+  { key: 'qty', label: 'Consumed Qty', width: 100, align: 'right' },
+  { key: 'unit', label: 'Manufacturing Unit', width: 140, align: 'right' },
+];
+
+const FINISHED_COLUMNS: TraceColumn[] = [
+  { key: 'product', label: 'Product Name', flex: 1.5, minWidth: 150 },
+  { key: 'qty', label: 'In-Stock Qty', width: 100 },
+  { key: 'warehouse', label: 'Warehouse', width: 140 },
+  { key: 'mfg', label: 'Mfg Date', width: 100 },
+  { key: 'exp', label: 'Exp Date', width: 100 },
+];
+
+const CHALLAN_COLUMNS: TraceColumn[] = [
+  { key: 'docNo', label: 'Doc No', width: 120 },
+  { key: 'date', label: 'Date', width: 90 },
+  { key: 'party', label: 'Party', flex: 1, minWidth: 220 },
+  { key: 'warehouse', label: 'Warehouse', width: 130 },
+  { key: 'status', label: 'Status', width: 100 },
+];
+
+const INVOICE_COLUMNS: TraceColumn[] = [
+  { key: 'docNo', label: 'Doc No', width: 120 },
+  { key: 'date', label: 'Date', width: 90 },
+  { key: 'party', label: 'Party', flex: 1, minWidth: 220 },
+  { key: 'warehouse', label: 'Warehouse', width: 130 },
+  { key: 'status', label: 'Status', width: 100 },
+  { key: 'amount', label: 'Amount', width: 100, align: 'right' },
+];
+
+const DISPATCH_COLUMNS: TraceColumn[] = [
+  { key: 'date', label: 'Date', width: 95 },
+  { key: 'docNo', label: 'Doc No', width: 110 },
+  { key: 'consignee', label: 'Consignee Name', flex: 1.2, minWidth: 140 },
+  { key: 'transporter', label: 'Transporter / LR No', flex: 1, minWidth: 110 },
+  { key: 'trackingId', label: 'Tracking ID', width: 100 },
+];
+
+const matches = <T extends object>(row: T, term: string, fields: (keyof T)[]) => {
+  if (!term) return true;
+  const needle = term.toLowerCase();
+  return fields.some((field) => {
+    const value = row[field];
+    return typeof value === 'string' && value.toLowerCase().includes(needle);
+  });
+};
+
 export default function StockTraceModal({
   visible, traceLoading, traceResult, traceBatchNo, traceSearch, setTraceSearch,
-  traceSubTab, setTraceSubTab, isDesktop, onClose, isIntegerQty
+  traceSubTab, setTraceSubTab, onClose, isIntegerQty
 }: Props) {
   const { colors } = useTheme();
-  const styles = useStyles(createStyles);
+  const styles = useStyles(createStockTraceStyles);
+  const cell = useTraceCellStyles();
 
-  const parseDate = (val: any) => {
+  const parseDate = (val?: string | null) => {
     if (!val) return new Date();
     const d = new Date(val);
     return isNaN(d.getTime()) ? new Date() : d;
   };
+
+  const qty = (value: number, row: TraceRawMaterialEntry) =>
+    (isIntegerQty(row.unit, row.category || '') ? value.toFixed(0) : value.toFixed(1));
+
+  const inEntries: TraceRawMaterialEntry[] = traceResult?.rawMaterialEntries || [];
+  const outEntries: TraceProductionBatch[] = (traceResult?.productionBatches || [])
+    .filter((batch) => batch.relation === 'raw_material_consumed_in');
+  const outUnit = inEntries[0]?.unit || '';
+  const outCategory = inEntries[0]?.category || '';
+  const outIsInteger = isIntegerQty(outUnit, outCategory);
+
+  const filteredIn = inEntries.filter((entry) => matches(entry, traceSearch, ['batchNo', 'materialName', 'purchaseRef']));
+  const filteredOut = outEntries.filter((batch) => matches(batch, traceSearch, ['batchNo', 'productName', 'warehouseName']));
+
+  const hasNothing = !inEntries.length && !outEntries.length &&
+    !traceResult?.finishedGoodsEntries?.length && !traceResult?.challans?.length &&
+    !traceResult?.invoices?.length && !traceResult?.dispatches?.length;
 
   return (
     <AppModal
@@ -46,348 +127,254 @@ export default function StockTraceModal({
       title="End-to-End Batch Trace"
       subtitle={traceResult ? `Batch: ${traceResult.batchNo}` : 'Enter a batch number to trace'}
       size="xl"
-      bodyStyle={{ padding: Spacing.md, gap: Spacing.md }}
+      bodyStyle={styles.body}
       footer={[{ label: 'Close', onPress: onClose }]}
     >
-
-          {traceLoading ? (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <WorkspaceLoading />
-              <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.compact, fontWeight: '600' }}>Fetching raw material stock ledger...</Text>
-            </View>
-          ) : (
-            <>
-              {/* Raw Material Stock Ledger (IN/OUT) */}
-              <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card }}>
-                {/* Header */}
-                <View style={{ backgroundColor: colors.primary + '10', padding: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-                    <Text style={{ ...Typography.body, fontWeight: '600', color: colors.primary }}>
-                       Raw Material Stock Ledger: {traceResult?.materialName || traceResult?.rawMaterialEntries?.[0]?.materialName || traceBatchNo || traceResult?.batchNo || 'Stock Trace'}
-                    </Text>
-                    {(traceResult?.materialSku || traceResult?.rawMaterialEntries?.[0]?.materialSku) && (
-                      <View style={{ backgroundColor: colors.primary + '20', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 1, borderColor: colors.primary + '40' }}>
-                        <Text style={{ ...Typography.caption, color: colors.primary }}>
-                          SKU: {traceResult?.materialSku || traceResult?.rawMaterialEntries?.[0]?.materialSku}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                </View>
-
-                {/* Search Bar */}
-                <View style={{ paddingHorizontal: Spacing.compact, backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, height: 38 }}>
-                  <Ionicons name="search-outline" size={15} color={colors.text.muted} />
-                  <TextInput
-                    style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary, padding: 0 }}
-                    placeholder="Search by batch number..."
-                    placeholderTextColor={colors.text.muted}
-                    value={traceSearch}
-                    onChangeText={setTraceSearch}
-                  />
-                  {traceSearch.length > 0 && (
-                    <TouchableOpacity onPress={() => setTraceSearch('')}>
-                      <Ionicons name="close-circle" size={15} color={colors.text.muted} />
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                {/* Sub-Tabs Header */}
-                <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary }}>
-                  <TouchableOpacity
-                    onPress={() => setTraceSubTab('in')}
-                    style={[
-                      { flex: 1, paddingVertical: Spacing.snug, alignItems: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', justifyContent: 'center', gap: Spacing.tight },
-                      traceSubTab === 'in' && { borderBottomColor: colors.success, backgroundColor: colors.success + '08' }
-                    ]}
-                  >
-                    <Ionicons name="arrow-down-circle-outline" size={16} color={traceSubTab === 'in' ? colors.success : colors.text.muted} />
-                    <Text style={[{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }, traceSubTab === 'in' && { color: colors.success }]}>
-                      Incoming Stock (IN)
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => setTraceSubTab('out')}
-                    style={[
-                      { flex: 1, paddingVertical: Spacing.snug, alignItems: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', justifyContent: 'center', gap: Spacing.tight },
-                      traceSubTab === 'out' && { borderBottomColor: colors.warning, backgroundColor: colors.warning + '08' }
-                    ]}
-                  >
-                    <Ionicons name="arrow-up-circle-outline" size={16} color={traceSubTab === 'out' ? colors.warning : colors.text.muted} />
-                    <Text style={[{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }, traceSubTab === 'out' && { color: colors.warning }]}>
-                      Outgoing Stock (OUT)
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-
-                {/* Table View */}
-                <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
-                  <View style={{ minWidth: '100%', flex: 1 }}>
-                    {traceSubTab === 'in' ? (
-                      <>
-                        {/* Table Header for IN */}
-                        <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                          <Text style={{ ...Typography.eyebrow, width: 95, fontWeight: '600', color: colors.text.secondary }}>Date</Text>
-                          <Text style={{ ...Typography.eyebrow, width: 125, fontWeight: '600', color: colors.text.secondary }}>Batch No</Text>
-                          <Text style={{ ...Typography.eyebrow, flex: 1.2, minWidth: 120, fontWeight: '600', color: colors.text.secondary }}>Raw Material</Text>
-                          <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary }}>Purchase Ref</Text>
-                          <Text style={{ ...Typography.eyebrow, flex: 1.2, minWidth: 110, fontWeight: '600', color: colors.text.secondary }}>Vendor / Source</Text>
-                          <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary, textAlign: 'left', paddingLeft: Spacing.sm }}>IN Qty</Text>
-                          <Text style={{ ...Typography.eyebrow, width: 130, fontWeight: '600', color: colors.text.secondary, textAlign: 'left' }}>Warehouse</Text>
-                        </View>
-                        {/* Table Body for IN */}
-                        {(() => {
-                          const inEntries = traceResult?.rawMaterialEntries || [];
-                          const filtered = inEntries.filter((e: any) => {
-                            if (!traceSearch) return true;
-                            return e.batchNo?.toLowerCase().includes(traceSearch.toLowerCase()) ||
-                              e.materialName?.toLowerCase().includes(traceSearch.toLowerCase()) ||
-                              e.purchaseRef?.toLowerCase().includes(traceSearch.toLowerCase());
-                          });
-
-                          if (filtered.length === 0) {
-                            return <Text style={{ padding: Spacing.md, textAlign: 'center', color: colors.text.secondary }}>No matching incoming stock found.</Text>;
-                          }
-
-                          return filtered.map((row: any, idx: number) => (
-                            <View key={idx} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: idx < filtered.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
-                              <Text style={{ ...Typography.caption, width: 95, color: colors.text.secondary }}>
-                                {formatDate(parseDate(row.createdAt), 'day')}
-                              </Text>
-                              <View style={{ width: 125 }}>
-                                <Text style={{ ...Typography.caption, color: colors.text.primary }}>
-                                  {row.batchNo}
-                                </Text>
-                                {row.cleaningNotes ? (
-                                  <Text style={{ ...Typography.eyebrow, color: colors.warning, fontStyle: 'italic', marginTop: 1 }}>
-                                    {row.cleaningNotes}
-                                  </Text>
-                                ) : null}
-                              </View>
-                              <Text style={{ ...Typography.caption, flex: 1.2, minWidth: 120, fontWeight: '600', color: colors.text.primary }} numberOfLines={1}>
-                                 {row.materialName || 'Raw Material'}
-                              </Text>
-                              <Text style={{ ...Typography.caption, width: 100, color: colors.text.primary, fontWeight: '600' }}>
-                                {row.purchaseRef || 'Inward'}
-                              </Text>
-                              <Text style={{ ...Typography.caption, flex: 1.2, minWidth: 110, color: colors.text.primary }} numberOfLines={1}>
-                                {row.vendorName || 'Direct'}
-                              </Text>
-                              <View style={{ width: 130, paddingLeft: Spacing.sm }}>
-                                <Text style={{ ...Typography.caption, color: colors.success }}>
-                                  {(() => {
-                                    const val = row.initialQty !== undefined ? row.initialQty : row.qty;
-                                    return isIntegerQty(row.unit, row.category) ? val.toFixed(0) : val.toFixed(1);
-                                  })()} {row.unit}
-                                </Text>
-                                {row.initialQty !== undefined && row.initialQty !== row.qty && (
-                                  <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 }}>
-                                    ({isIntegerQty(row.unit, row.category) ? row.qty.toFixed(0) : row.qty.toFixed(1)} remaining)
-                                  </Text>
-                                )}
-                              </View>
-                              <Text style={{ ...Typography.caption, width: 130, color: colors.primary, fontWeight: '600', textAlign: 'left' }} numberOfLines={1}>
-                                {row.warehouseName || '-'}
-                              </Text>
-                            </View>
-                          ));
-                        })()}
-                      </>
-                    ) : (
-                      <>
-                        {/* Table Header for OUT */}
-                        <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                          <Text style={{ ...Typography.eyebrow, width: 90, fontWeight: '600', color: colors.text.secondary }}>Date</Text>
-                          <Text style={{ ...Typography.eyebrow, width: 140, fontWeight: '600', color: colors.text.secondary }}>Production Batch No</Text>
-                          <Text style={{ ...Typography.eyebrow, flex: 1.5, fontWeight: '600', color: colors.text.secondary }}>Product Name</Text>
-                          <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Consumed Qty</Text>
-                          <Text style={{ ...Typography.eyebrow, width: 140, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Manufacturing Unit</Text>
-                        </View>
-                        {/* Table Body for OUT */}
-                        {(() => {
-                          const unit = traceResult?.rawMaterial?.unit || traceResult?.rawMaterialEntries?.[0]?.unit || '';
-                          const category = traceResult?.rawMaterial?.category || traceResult?.rawMaterialEntries?.[0]?.category || '';
-                          const isInt = isIntegerQty(unit, category);
-                          const outItems = (traceResult?.productionBatches || []).filter((b: any) => b.relation === 'raw_material_consumed_in');
-                          const filtered = outItems.filter((b: any) => {
-                            if (!traceSearch) return true;
-                            return b.batchNo?.toLowerCase().includes(traceSearch.toLowerCase()) ||
-                              b.productName?.toLowerCase().includes(traceSearch.toLowerCase()) ||
-                              b.warehouseName?.toLowerCase().includes(traceSearch.toLowerCase());
-                          });
-
-                          if (filtered.length === 0) {
-                            return <Text style={{ padding: Spacing.md, textAlign: 'center', color: colors.text.secondary }}>No matching outgoing consumption found.</Text>;
-                          }
-
-                          return filtered.map((row: any, idx: number) => (
-                            <View key={idx} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: idx < filtered.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
-                              <Text style={{ ...Typography.caption, width: 90, color: colors.text.secondary }}>
-                                {formatDate(parseDate(row.startDate || row.endDate || row.createdAt), 'day')}
-                              </Text>
-                              <Text style={{ ...Typography.caption, width: 140, fontWeight: '600', color: colors.text.primary }}>
-                                {row.batchNo}
-                              </Text>
-                              <Text style={{ ...Typography.caption, flex: 1.5, color: colors.text.primary }} numberOfLines={1}>
-                                {row.productName}
-                              </Text>
-                              <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.warning, textAlign: 'right' }}>
-                                {isInt ? row.qtyConsumed.toFixed(0) : row.qtyConsumed.toFixed(1)} {unit}
-                              </Text>
-                              <Text style={{ ...Typography.caption, width: 140, color: colors.primary, fontWeight: '600', textAlign: 'right' }} numberOfLines={1}>
-                                 {row.warehouseName || 'Factory Unit'}
-                              </Text>
-                            </View>
-                          ));
-                        })()}
-                      </>
-                    )}
-                  </View>
-                </ScrollView>
-              </View>
-
-              {/* Finished Goods Stock */}
-              {!!traceResult?.finishedGoodsEntries?.length && (
-                <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card }}>
-                  <View style={{ backgroundColor: colors.success + '15', padding: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}> Finished Goods Stock ({traceResult.finishedGoodsEntries.length})</Text>
-                  </View>
-                  <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
-                    <View style={{ minWidth: '100%', flex: 1 }}>
-                      <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                        <Text style={{ ...Typography.eyebrow, flex: 1.5, minWidth: 150, fontWeight: '600', color: colors.text.secondary }}>Product Name</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary, textAlign: 'left' }}>In-Stock Qty</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 140, fontWeight: '600', color: colors.text.secondary }}>Warehouse</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary }}>Mfg Date</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary }}>Exp Date</Text>
-                      </View>
-                      {traceResult.finishedGoodsEntries.map((e: any, idx: number) => (
-                        <View key={e._id} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: idx < traceResult.finishedGoodsEntries.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
-                          <Text style={{ ...Typography.caption, flex: 1.5, minWidth: 150, fontWeight: '600', color: colors.text.primary }}>{e.productName}</Text>
-                          <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.success }}>{e.qtyBoxes * (e.packing || 1)} Pcs</Text>
-                          <Text style={{ ...Typography.caption, width: 140, color: colors.primary, fontWeight: '600' }}>{e.warehouseName}</Text>
-                          <Text style={{ ...Typography.caption, width: 100, color: colors.text.secondary }}>{e.mfgDate ? formatDate(e.mfgDate) : '—'}</Text>
-                          <Text style={{ ...Typography.caption, width: 100, color: colors.text.secondary }}>{e.expiryDate ? formatDate(e.expiryDate) : '—'}</Text>
-                        </View>
-                      ))}
-                    </View>
-                  </ScrollView>
-                </View>
-              )}
-
-              {/* Challans */}
-              {!!traceResult?.challans?.length && (
-                <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card }}>
-                  <View style={{ backgroundColor: colors.primary + '10', padding: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}> Challans / Delivery Challans ({traceResult.challans.length})</Text>
-                  </View>
-                  <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
-                    <View style={{ minWidth: '100%', flex: 1 }}>
-                      <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                        <Text style={{ ...Typography.eyebrow, width: 120, fontWeight: '600', color: colors.text.secondary }}>Doc No</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 90, fontWeight: '600', color: colors.text.secondary }}>Date</Text>
-                        <Text style={{ ...Typography.eyebrow, flex: 1, minWidth: 220, fontWeight: '600', color: colors.text.secondary }}>Party</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 130, fontWeight: '600', color: colors.text.secondary }}>Warehouse</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary }}>Type</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary }}>Status</Text>
-                      </View>
-                      {traceResult.challans.map((c: any, idx: number) => (
-                        <View key={c._id} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: idx < traceResult.challans.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
-                          <Text style={{ ...Typography.caption, width: 120, fontWeight: '600', color: colors.primary }}>{c.challanNo}</Text>
-                          <Text style={{ ...Typography.caption, width: 90, color: colors.text.secondary }}>{formatDate(c.date)}</Text>
-                          <Text style={{ ...Typography.caption, flex: 1, minWidth: 220, color: colors.text.primary }} numberOfLines={1}>{c.partyName}</Text>
-                          <Text style={{ ...Typography.caption, width: 130, color: colors.text.secondary }} numberOfLines={1}>{c.warehouseName || '—'}</Text>
-                          <Text style={{ ...Typography.caption, width: 100, color: colors.text.secondary }}>{c.type ? (c.type.charAt(0).toUpperCase() + c.type.slice(1)) : 'Sale'}</Text>
-                          <View style={{ width: 100 }}>
-                            <StatusPill  label={<>
-                                {c.status.toUpperCase()}
-                              </>} textStyle={{ ...Typography.eyebrow, color: c.status === 'dispatched' ? colors.success : (c.status === 'draft' ? colors.primary : colors.text.muted), fontWeight: '600' }} />
-                          </View>
-                        </View>
-                      ))}
-                    </View>
-                  </ScrollView>
-                </View>
-              )}
-
-              {/* Invoices */}
-              {!!traceResult?.invoices?.length && (
-                <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card }}>
-                  <View style={{ backgroundColor: colors.success + '10', padding: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}> Invoices / Customer Bills ({traceResult.invoices.length})</Text>
-                  </View>
-                  <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
-                    <View style={{ minWidth: '100%', flex: 1 }}>
-                      <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                        <Text style={{ ...Typography.eyebrow, width: 120, fontWeight: '600', color: colors.text.secondary }}>Doc No</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 90, fontWeight: '600', color: colors.text.secondary }}>Date</Text>
-                        <Text style={{ ...Typography.eyebrow, flex: 1, minWidth: 220, fontWeight: '600', color: colors.text.secondary }}>Party</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 130, fontWeight: '600', color: colors.text.secondary }}>Warehouse</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary }}>Status</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Amount</Text>
-                      </View>
-                      {traceResult.invoices.map((inv: any, idx: number) => (
-                        <View key={inv._id} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: idx < traceResult.invoices.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
-                          <Text style={{ ...Typography.caption, width: 120, fontWeight: '600', color: colors.primary }}>{inv.invoiceNo}</Text>
-                          <Text style={{ ...Typography.caption, width: 90, color: colors.text.secondary }}>{formatDate(inv.date)}</Text>
-                          <Text style={{ ...Typography.caption, flex: 1, minWidth: 220, color: colors.text.primary }} numberOfLines={1}>{inv.customerName}</Text>
-                          <Text style={{ ...Typography.caption, width: 130, color: colors.text.secondary }} numberOfLines={1}>{inv.warehouseName || '—'}</Text>
-                          <View style={{ width: 100 }}>
-                            <StatusPill  label={<>
-                                {inv.status === 'Cancelled' ? 'CANCELLED' : (inv.isFinalized ? (inv.status === 'paid' ? 'PAID' : 'FINALIZED') : 'DRAFT')}
-                              </>} textStyle={{ ...Typography.eyebrow, color: inv.status === 'Cancelled' ? colors.danger : (inv.isFinalized ? (inv.status === 'paid' ? colors.success : colors.success) : colors.warning), fontWeight: '600' }} />
-                          </View>
-                          <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.text.primary, textAlign: 'right' }}>₹{formatNumber(inv.amount)}</Text>
-                        </View>
-                      ))}
-                    </View>
-                  </ScrollView>
-                </View>
-              )}
-
-              {/* Dispatches */}
-              {!!traceResult?.dispatches?.length && (
-                <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card }}>
-                  <View style={{ backgroundColor: colors.warning + '10', padding: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.warning }}> Dispatch Logistics ({traceResult.dispatches.length})</Text>
-                  </View>
-                  <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
-                    <View style={{ minWidth: '100%', flex: 1 }}>
-                      <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                        <Text style={{ ...Typography.eyebrow, width: 95, fontWeight: '600', color: colors.text.secondary }}>Date</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 110, fontWeight: '600', color: colors.text.secondary }}>Doc No</Text>
-                        <Text style={{ ...Typography.eyebrow, flex: 1.2, minWidth: 140, fontWeight: '600', color: colors.text.secondary }}>Consignee Name</Text>
-                        <Text style={{ ...Typography.eyebrow, flex: 1, minWidth: 110, fontWeight: '600', color: colors.text.secondary }}>Transporter / LR No</Text>
-                        <Text style={{ ...Typography.eyebrow, width: 100, fontWeight: '600', color: colors.text.secondary }}>Tracking ID</Text>
-                      </View>
-                      {traceResult.dispatches.map((d: any, idx: number) => (
-                        <View key={d._id} style={{ flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.snug, borderBottomWidth: idx < traceResult.dispatches.length - 1 ? 0.5 : 0, borderBottomColor: colors.border, alignItems: 'center' }}>
-                          <Text style={{ ...Typography.caption, width: 95, color: colors.text.secondary }}>{d.dispatchDate ? formatDate(d.dispatchDate) : '—'}</Text>
-                          <Text style={{ ...Typography.caption, width: 110, fontWeight: '600', color: colors.text.primary }}>{d.dispatchNo}</Text>
-                          <Text style={{ ...Typography.caption, flex: 1.2, minWidth: 140, color: colors.text.primary }}>{d.customerName}</Text>
-                          <Text style={{ ...Typography.caption, flex: 1, minWidth: 110, color: colors.text.primary }} numberOfLines={1}>
-                            {d.transporter || '—'} {d.lrNo ? `| LR: ${d.lrNo}` : ''}
-                          </Text>
-                          <Text style={{ ...Typography.caption, width: 100, color: colors.primary, fontWeight: '600' }} numberOfLines={1}>{d.trackingId || '—'}</Text>
-                        </View>
-                      ))}
-                    </View>
-                  </ScrollView>
-                </View>
-              )}
-
-              {!traceResult?.rawMaterialEntries?.length && !traceResult?.productionBatches?.length &&
-                !traceResult?.finishedGoodsEntries?.length && !traceResult?.challans?.length &&
-                !traceResult?.invoices?.length && !traceResult?.dispatches?.length && (
-                  <View style={{ alignItems: 'center', padding: Spacing.loose }}>
-                    <Ionicons name="search-outline" size={40} color={colors.text.muted} />
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>
-                      No trace records found for "{decodeURIComponent(traceResult?.materialName || traceResult?.batchNo || traceBatchNo || '')}"
+      {traceLoading ? (
+        <View style={styles.loading}>
+          <WorkspaceLoading />
+          <Text style={styles.loadingLabel}>Fetching raw material stock ledger...</Text>
+        </View>
+      ) : (
+        <>
+          <View style={styles.frame}>
+            <View style={styles.frameBanner}>
+              <View style={styles.frameTitleRow}>
+                <Text style={styles.frameTitle}>
+                  Raw Material Stock Ledger: {traceResult?.materialName || traceResult?.rawMaterialEntries?.[0]?.materialName || traceBatchNo || traceResult?.batchNo || 'Stock Trace'}
+                </Text>
+                {(traceResult?.materialSku || traceResult?.rawMaterialEntries?.[0]?.materialSku) && (
+                  <View style={styles.skuBadge}>
+                    <Text style={styles.skuText}>
+                      SKU: {traceResult?.materialSku || traceResult?.rawMaterialEntries?.[0]?.materialSku}
                     </Text>
                   </View>
                 )}
-            </>
+              </View>
+            </View>
+
+            <View style={styles.searchBar}>
+              <Ionicons name="search-outline" size={15} color={colors.text.muted} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search by batch number..."
+                placeholderTextColor={colors.text.muted}
+                value={traceSearch}
+                onChangeText={setTraceSearch}
+              />
+              {traceSearch.length > 0 && (
+                <TouchableOpacity onPress={() => setTraceSearch('')} accessibilityLabel="Clear trace search">
+                  <Ionicons name="close-circle" size={15} color={colors.text.muted} />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            <WorkspaceTabs
+              accessibilityLabel="Stock trace direction"
+              value={traceSubTab}
+              onChange={setTraceSubTab}
+              tabs={[
+                { id: 'in' as const, label: 'Incoming Stock (IN)', icon: 'arrow-down-circle-outline' as const, badge: inEntries.length || undefined },
+                { id: 'out' as const, label: 'Outgoing Stock (OUT)', icon: 'arrow-up-circle-outline' as const, badge: outEntries.length || undefined },
+              ]}
+            />
+
+            {traceSubTab === 'in' ? (
+              <TraceTable
+                framed={false}
+                columns={IN_COLUMNS}
+                rows={filteredIn}
+                empty="No matching incoming stock found."
+                rowKey={(row) => String(row._id)}
+                renderCell={(row, column) => {
+                  switch (column.key) {
+                    case 'date':
+                      return <Text style={[cell.caption, cell.muted]}>{formatDate(parseDate(row.createdAt), 'day')}</Text>;
+                    case 'batchNo':
+                      return (
+                        <>
+                          <Text style={cell.caption}>{row.batchNo}</Text>
+                          {row.cleaningNotes ? (
+                            <Text style={[cell.note, cell.warning]}>{row.cleaningNotes}</Text>
+                          ) : null}
+                        </>
+                      );
+                    case 'material':
+                      return <Text style={[cell.caption, cell.emphasis]} numberOfLines={1}>{row.materialName || 'Raw Material'}</Text>;
+                    case 'purchaseRef':
+                      return <Text style={[cell.caption, cell.emphasis]}>{row.purchaseRef || 'Inward'}</Text>;
+                    case 'vendor':
+                      return <Text style={[cell.caption, cell.muted]} numberOfLines={1}>{row.vendorName || 'Direct'}</Text>;
+                    case 'qty': {
+                      const started = row.initialQty !== undefined ? row.initialQty : row.qty;
+                      return (
+                        <>
+                          <Text style={[cell.caption, cell.success]}>{qty(started, row)} {row.unit}</Text>
+                          {row.initialQty !== undefined && row.initialQty !== row.qty ? (
+                            <Text style={[cell.note, cell.stacked]}>({qty(row.qty, row)} remaining)</Text>
+                          ) : null}
+                        </>
+                      );
+                    }
+                    default:
+                      return <Text style={[cell.caption, cell.primary, cell.emphasis]} numberOfLines={1}>{row.warehouseName || '-'}</Text>;
+                  }
+                }}
+              />
+            ) : (
+              <TraceTable
+                framed={false}
+                columns={OUT_COLUMNS}
+                rows={filteredOut}
+                empty="No matching outgoing consumption found."
+                rowKey={(row) => String(row.batchProductionId || row.batchNo)}
+                renderCell={(row, column) => {
+                  switch (column.key) {
+                    case 'date':
+                      return <Text style={[cell.caption, cell.muted]}>{formatDate(parseDate(row.startDate || row.endDate), 'day')}</Text>;
+                    case 'batchNo':
+                      return <Text style={[cell.caption, cell.emphasis]}>{row.batchNo}</Text>;
+                    case 'product':
+                      return <Text style={cell.caption} numberOfLines={1}>{row.productName}</Text>;
+                    case 'qty':
+                      return (
+                        <Text style={[cell.caption, cell.warning, cell.emphasis, cell.right]}>
+                          {(outIsInteger ? (row.qtyConsumed ?? 0).toFixed(0) : (row.qtyConsumed ?? 0).toFixed(1))} {outUnit}
+                        </Text>
+                      );
+                    default:
+                      return <Text style={[cell.caption, cell.primary, cell.emphasis, cell.right]} numberOfLines={1}>{row.warehouseName || 'Factory Unit'}</Text>;
+                  }
+                }}
+              />
+            )}
+          </View>
+
+          {!!traceResult?.finishedGoodsEntries?.length && (
+            <TraceTable
+              title={`Finished Goods Stock (${traceResult.finishedGoodsEntries.length})`}
+              tone="success"
+              columns={FINISHED_COLUMNS}
+              rows={traceResult.finishedGoodsEntries}
+              empty="No finished goods in stock."
+              rowKey={(row) => String(row._id)}
+              renderCell={(row: TraceFinishedGood, column) => {
+                switch (column.key) {
+                  case 'product':
+                    return <Text style={[cell.caption, cell.emphasis]}>{row.productName}</Text>;
+                  case 'qty':
+                    return <Text style={[cell.caption, cell.success, cell.emphasis]}>{row.qtyBoxes * (row.packing || 1)} Pcs</Text>;
+                  case 'warehouse':
+                    return <Text style={[cell.caption, cell.primary, cell.emphasis]}>{row.warehouseName}</Text>;
+                  case 'mfg':
+                    return <Text style={[cell.caption, cell.muted]}>{row.mfgDate ? formatDate(row.mfgDate) : '—'}</Text>;
+                  default:
+                    return <Text style={[cell.caption, cell.muted]}>{row.expiryDate ? formatDate(row.expiryDate) : '—'}</Text>;
+                }
+              }}
+            />
           )}
+
+          {!!traceResult?.challans?.length && (
+            <TraceTable
+              title={`Challans / Delivery Challans (${traceResult.challans.length})`}
+              columns={CHALLAN_COLUMNS}
+              rows={traceResult.challans}
+              empty="No challans for this batch."
+              rowKey={(row) => String(row._id)}
+              renderCell={(row: TraceChallan, column) => {
+                switch (column.key) {
+                  case 'docNo':
+                    return <Text style={[cell.caption, cell.primary, cell.emphasis]}>{row.challanNo}</Text>;
+                  case 'date':
+                    return <Text style={[cell.caption, cell.muted]}>{formatDate(row.date)}</Text>;
+                  case 'party':
+                    return <Text style={cell.caption} numberOfLines={1}>{row.partyName}</Text>;
+                  case 'warehouse':
+                    return <Text style={[cell.caption, cell.muted]} numberOfLines={1}>{row.warehouseName || '—'}</Text>;
+                  default:
+                    return (
+                      <StatusPill
+                        label={<>{row.status.toUpperCase()}</>}
+                        textStyle={[cell.caption, cell.emphasis, row.status === 'dispatched' ? cell.success : (row.status === 'draft' ? cell.primary : cell.faint)]}
+                      />
+                    );
+                }
+              }}
+            />
+          )}
+
+          {!!traceResult?.invoices?.length && (
+            <TraceTable
+              title={`Invoices / Customer Bills (${traceResult.invoices.length})`}
+              tone="success"
+              columns={INVOICE_COLUMNS}
+              rows={traceResult.invoices}
+              empty="No invoices for this batch."
+              rowKey={(row) => String(row._id)}
+              renderCell={(row: TraceInvoice, column) => {
+                switch (column.key) {
+                  case 'docNo':
+                    return <Text style={[cell.caption, cell.primary, cell.emphasis]}>{row.invoiceNo}</Text>;
+                  case 'date':
+                    return <Text style={[cell.caption, cell.muted]}>{formatDate(row.date)}</Text>;
+                  case 'party':
+                    return <Text style={cell.caption} numberOfLines={1}>{row.customerName}</Text>;
+                  case 'warehouse':
+                    return <Text style={[cell.caption, cell.muted]} numberOfLines={1}>{row.warehouseName || '—'}</Text>;
+                  case 'status':
+                    return (
+                      <StatusPill
+                        label={<>{row.status === 'Cancelled' ? 'CANCELLED' : (row.isFinalized ? (row.status === 'paid' ? 'PAID' : 'FINALIZED') : 'DRAFT')}</>}
+                        textStyle={[cell.caption, cell.emphasis, row.status === 'Cancelled' ? cell.danger : (row.isFinalized ? cell.success : cell.warning)]}
+                      />
+                    );
+                  default:
+                    return <Text style={[cell.caption, cell.emphasis, cell.right]}>₹{formatNumber(row.amount)}</Text>;
+                }
+              }}
+            />
+          )}
+
+          {!!traceResult?.dispatches?.length && (
+            <TraceTable
+              title={`Dispatch Logistics (${traceResult.dispatches.length})`}
+              tone="warning"
+              columns={DISPATCH_COLUMNS}
+              rows={traceResult.dispatches}
+              empty="No dispatches for this batch."
+              rowKey={(row) => String(row._id)}
+              renderCell={(row: TraceDispatch, column) => {
+                switch (column.key) {
+                  case 'date':
+                    return <Text style={[cell.caption, cell.muted]}>{row.dispatchDate ? formatDate(row.dispatchDate) : '—'}</Text>;
+                  case 'docNo':
+                    return <Text style={[cell.caption, cell.emphasis]}>{row.dispatchNo}</Text>;
+                  case 'consignee':
+                    return <Text style={cell.caption}>{row.customerName}</Text>;
+                  case 'transporter':
+                    return (
+                      <Text style={cell.caption} numberOfLines={1}>
+                        {row.transporter || '—'} {row.lrNo ? `| LR: ${row.lrNo}` : ''}
+                      </Text>
+                    );
+                  default:
+                    return <Text style={[cell.caption, cell.primary, cell.emphasis]} numberOfLines={1}>{row.trackingId || '—'}</Text>;
+                }
+              }}
+            />
+          )}
+
+          {hasNothing && (
+            <View style={styles.noRecords}>
+              <Ionicons name="search-outline" size={40} color={colors.text.muted} />
+              <Text style={styles.noRecordsText}>
+                No trace records found for "{decodeURIComponent(traceResult?.materialName || traceResult?.batchNo || traceBatchNo || '')}"
+              </Text>
+            </View>
+          )}
+        </>
+      )}
     </AppModal>
   );
 }

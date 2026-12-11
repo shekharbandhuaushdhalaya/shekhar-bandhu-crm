@@ -2,7 +2,8 @@ import type { TraceChallan, TraceFinishedGood, TraceProductionBatch, TraceRawMat
 
 export type TraceInvoice = {
   _id: string; invoiceNo: string; customerName: string;
-  status: string; type: string; date: string; amount: number;
+  status: string; isFinalized?: boolean; type: string; date: string; amount: number;
+  warehouseName: string;
   paymentTransactionId: string;
   items: { name: string; qty: number; packing: number }[];
 };

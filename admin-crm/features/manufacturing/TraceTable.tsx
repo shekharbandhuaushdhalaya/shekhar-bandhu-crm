@@ -1,0 +1,137 @@
+import React from 'react';
+import { View, ScrollView, StyleSheet } from 'react-native';
+import { AppText as Text } from '../../components/AppText';
+import { useTheme, useStyles } from '../../utils/themeContext';
+import { Spacing, Typography, Radius, LightColors } from '../../constants/theme';
+
+export type TraceColumn = {
+  key: string;
+  label: string;
+  width?: number;
+  flex?: number;
+  minWidth?: number;
+  align?: 'left' | 'right';
+};
+
+export type TraceTone = 'primary' | 'success' | 'warning';
+
+const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
+  frame: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card },
+  scroll: { flexGrow: 0, flexShrink: 0 },
+  scrollContent: { flexGrow: 1 },
+  body: { minWidth: '100%', flex: 1 },
+  banner: { padding: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border },
+  headerRow: {
+    flexDirection: 'row',
+    backgroundColor: colors.bg.secondary,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.snug,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  headerCell: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
+  row: {
+    flexDirection: 'row',
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.snug,
+    alignItems: 'center',
+  },
+  rowDivider: { borderBottomWidth: 0.5, borderBottomColor: colors.border },
+  alignRight: { textAlign: 'right' },
+  empty: { padding: Spacing.md, textAlign: 'center', color: colors.text.secondary },
+});
+
+const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create({
+  caption: { ...Typography.caption, color: colors.text.primary },
+  muted: { color: colors.text.secondary },
+  faint: { color: colors.text.muted },
+  primary: { color: colors.primary },
+  success: { color: colors.success },
+  warning: { color: colors.warning },
+  danger: { color: colors.danger },
+  emphasis: { fontWeight: '600' },
+  note: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
+  right: { textAlign: 'right' },
+  stacked: { marginTop: 1 },
+});
+
+export const useTraceCellStyles = () => useStyles(createTraceCellStyles);
+
+const sizeOf = (column: TraceColumn) => ({
+  width: column.width,
+  flex: column.flex,
+  minWidth: column.minWidth,
+});
+
+const toneColor = (colors: typeof LightColors, tone: TraceTone) =>
+  tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : colors.primary;
+
+export function TraceTable<T>({
+  title,
+  tone = 'primary',
+  columns,
+  rows,
+  renderCell,
+  rowKey,
+  empty,
+  framed = true,
+}: {
+  title?: string;
+  tone?: TraceTone;
+  columns: TraceColumn[];
+  rows: T[];
+  renderCell: (row: T, column: TraceColumn) => React.ReactNode;
+  rowKey?: (row: T, index: number) => string;
+  empty: string;
+  framed?: boolean;
+}) {
+  const styles = useStyles(createTraceStyles);
+  const { colors } = useTheme();
+  const tint = toneColor(colors, tone);
+
+  const body = (
+    <ScrollView horizontal style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <View style={styles.body}>
+        <View style={styles.headerRow}>
+          {columns.map((column) => (
+            <Text
+              key={column.key}
+              style={[styles.headerCell, sizeOf(column), column.align === 'right' && styles.alignRight]}
+            >
+              {column.label}
+            </Text>
+          ))}
+        </View>
+        {rows.length === 0 ? (
+          <Text style={styles.empty}>{empty}</Text>
+        ) : (
+          rows.map((row, index) => (
+            <View
+              key={rowKey ? rowKey(row, index) : index}
+              style={[styles.row, index < rows.length - 1 && styles.rowDivider]}
+            >
+              {columns.map((column) => (
+                <View key={column.key} style={sizeOf(column)}>
+                  {renderCell(row, column)}
+                </View>
+              ))}
+            </View>
+          ))
+        )}
+      </View>
+    </ScrollView>
+  );
+
+  if (!framed) return body;
+
+  return (
+    <View style={styles.frame}>
+      {title ? (
+        <View style={[styles.banner, { backgroundColor: tint + '10' }]}>
+          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: tint }}>{title}</Text>
+        </View>
+      ) : null}
+      {body}
+    </View>
+  );
+}
