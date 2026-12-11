@@ -122,3 +122,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - `GET /api/medical-reps/samples/distribution` now uses optional page/limit with a default and hard ceiling of 1,000, preserves its array response, and exposes the filtered total in `X-Total-Count`.
 - The sample-detail filter, descending visit-date order, MR/product populations, organization-only role gate, `mr:view` permission and tenant plugin are retained. Exceeding the default ceiling emits a structured warning.
 - Added route tests for the paged result, total count, array shape, population fields and invalid pagination.
+
+
+## Premium performance and efficiency — web print logo delivery — 2026-12-11
+
+- Moved the exact existing print-logo PNG payload into `admin-crm/public/logo.png` for web builds. The web-specific `utils/logo.web.ts` exports a small `/logo.png` source, while the native/default logo module retains the embedded data URI.
+- Invoice and quotation print templates now use `LOGO_SRC`; print layout, calculations and the native print guard remain unchanged.
+- Added regression tests for the web asset, platform-specific logo module resolution and both templates. The source-map profiler will confirm whether the 271 KB gzip embedded logo has left the web entry on the next successful build.

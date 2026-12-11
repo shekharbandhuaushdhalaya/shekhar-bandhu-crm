@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { Invoice } from './api/types';
-import { LOGO_BASE64 } from './logo';
+import { LOGO_SRC } from './logo';
 import { FIRM_DETAILS } from '../constants/firm';
 import { getStateStrWithCode } from './gst';
 import { printHtmlInWeb } from './webPrint';
@@ -148,7 +148,7 @@ export const printInvoice = (invoice: Invoice) => {
       <div style="border: 1px solid #000; border-bottom: none; padding: 10px;">
         <div style="display:flex; justify-content:space-between; align-items: center;">
           <div style="display:flex; align-items: center; gap: 15px;">
-            <img src="data:image/png;base64,${LOGO_BASE64}" style="height: 45px; width: auto; object-fit: contain;" />
+            <img src="${LOGO_SRC}" style="height: 45px; width: auto; object-fit: contain;" />
             <div style="text-align:left;">
               <div style="font-weight:bold; font-size:20px; letter-spacing:1px;">${invoice.firmDetails?.name || FIRM_DETAILS.name}</div>
               <div style="font-size:10px; margin-top:2px;">${invoice.firmDetails?.address || FIRM_DETAILS.address}</div>

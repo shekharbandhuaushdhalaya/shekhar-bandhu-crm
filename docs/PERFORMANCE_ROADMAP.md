@@ -77,7 +77,7 @@ The successful Project Quality run generated the tracked source inventory from 1
 | Batch | Status | Notes |
 |---|---|---|
 | 0 — Baseline, tooling and measurement | Complete | Clean installs, exact-head source/bundle metrics, UI conformance, and the generated 101-file/235-query inventory are recorded. Query classification itself is Batch 4. |
-| 1 — Fonts and first paint | In progress | WOFF2 subsets, system-font fallback and native TTF preservation are implemented. Logo resizing/favicons and visual glyph/layout-shift review remain. |
+| 1 — Fonts and first paint | In progress | WOFF2 subsets, system-font fallback and native TTF preservation are implemented. The print logo is now a public web asset rather than embedded entry JS; native retains its base64 fallback. Visual glyph/layout-shift review and favicon audit remain. |
 | 2 — Route-level code splitting | In progress | Seven major workspaces are lazy-loaded. The three non-overview dashboard analytics tabs use React lazy/Suspense, but the measured web export remains at 8 JS chunks and the entry gzip size is essentially unchanged; no extra bundle saving is claimed. More measured route/code split work remains. |
 | 3 — Rate limiting and scale-readiness | Owner decision pending | Redis adapter vs documented per-process store must be decided before implementation. |
 | 4 — Query triage and pagination | In progress | Added a tested strict pagination parser (default 50, maximum 1,000; stable 400 `INVALID_PAGINATION` errors). No route queries or response shapes have been changed yet; endpoint classification and integration remain. |
@@ -140,3 +140,12 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Retained the existing array body, sample-presence filter, descending visit date sort, and both populated references. Added safe skip/limit, `X-Total-Count`, strict 400 `INVALID_PAGINATION` responses, and a structured warning if the 1,000-row legacy default would truncate history.
 - Both list and count queries remain subject to the Mongoose firm tenant plugin. Existing `mr:view` permission and organization role gate are unchanged.
 - Added route tests for pagination, total header, array compatibility, population fields and malformed parameters.
+
+
+### Batch 1 — Web print logo delivery — 2026-12-11
+
+- Added `admin-crm/public/logo.png` using the existing exact print-logo PNG payload from `utils/logo.ts`.
+- Added the Metro web-specific `utils/logo.web.ts`, which points print HTML to `/logo.png`; the native/default `utils/logo.ts` continues to expose the embedded data-URI source.
+- Updated both invoice and quotation print HTML templates to consume the platform-resolved `LOGO_SRC`. Existing print formatting and the native web-only print guard are unchanged.
+- Added regression tests requiring the static file, the small web source module, both print template references, and the native fallback.
+- The previous exact-head entry profile showed `utils/logo.ts` at 271,336 bytes gzip in the initial JavaScript. The next exact-head build must confirm the web resolver selected `logo.web.ts` and quantify the change before savings are reported.
