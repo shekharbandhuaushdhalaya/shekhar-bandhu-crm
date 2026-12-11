@@ -57,23 +57,34 @@ domains are directories (`invoices/`, `parties/`), others are single root files
 `app/factory/`) are directories. Pick the directory convention for every domain
 so file moves and code-splitting stay predictable.
 
-### 4. MR workspace is a shell, not a workflow
+### 4. MR workspace is a shell, not a workflow — partly closed
 
-`app/mr/` reuses `/mr-my-day` and `/doctors`. Missing, in priority order:
-- visit logging with geo/photo evidence and offline queue,
-- attendance check-in/out,
-- sample issue/return,
-- doctor detail with call history and last-order context.
+`app/mr/index.tsx` was a re-export of the office `/mr-my-day` screen, so a field
+user landed on a representative picker listing every colleague. It is now a
+self-scoped home (`/mr-field/:mrId/my-day` and `/coverage` for `user.mrId`), and
+`/mr/visits` plus `/mr/visits/new` give a one-screen visit log with thumb-sized
+targets and a retry-in-place message when the write fails offline.
 
-These need row scoping (`mrId`) on the server before the UI can exist safely;
-see `docs/ROLE_WORKSPACES.md` for why that was deferred.
+The reads behind that screen are now scoped: `GET /mr-field/:mrId/{my-day,coverage,
+focus-products,competitors,attribution}` pass through `requireMrParamScope`, so a
+field user sees only their own record, a manager only their reporting line, and
+admin/owner the whole firm. Before this, any `mr:view` holder could read a
+colleague's day by changing the id.
 
-### 5. Factory workspace has no write path
+Still open: geo/photo evidence capture, an offline write queue, attendance
+check-in/out, sample issue/return, and a doctor detail view with call history.
 
-`app/factory/` lists batches and filters by code. Stage completion, quantity
-confirmation, QC hand-off and material consumption are not wired. Those are
-approval-bearing transitions: they need server-side state checks and audit
-events, not just buttons.
+### 5. Factory workspace has no write path — partly closed
+
+`app/factory/batch/[id].tsx` now shows the stage list for a scanned batch and
+completes the current stage through `PATCH /batch-productions/:id/stage/:index`
+behind a confirmation, recording the acting user in `completedBy`. The route
+accepts either `manufacturing:edit` or `manufacturing:complete` (see
+`authorizeAny` in `server/middleware/authorize.js`), so the factory role can
+advance a stage without gaining edit rights elsewhere.
+
+Still open: quantity confirmation with loss capture, QC hand-off, and material
+consumption from the tablet.
 
 ### 6. Accounts workspace reuses office screens
 
@@ -86,8 +97,10 @@ GST filing queue). `/ageing` and `/gst-returns` exist; the drilldown and
 
 - **Offline tolerance**: no request queue, no optimistic write buffer, no
   conflict indicator. MR and factory are explicitly field/shared-device roles.
-- **Empty-state quality**: `EmptyState` exists but many list screens still show
-  a bare "no records" string.
+- **Empty-state quality**: the shared `EmptyState` is used by the list screens;
+  what remains are short inline "no records" lines inside modals and report
+  tabs (`inventories/modals/AddStockModal.tsx`, `inventories/components/TransfersTab.tsx`,
+  `ageing.tsx`), which should move to the shared component.
 - **Table density**: list screens are hand-built per module; no shared
   `DataTable` with column priorities, sticky header and row actions.
 - **Search**: `utils/globalSearch.ts` covers navigation only; record search is
