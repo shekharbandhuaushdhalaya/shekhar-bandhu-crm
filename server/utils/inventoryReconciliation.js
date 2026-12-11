@@ -212,12 +212,14 @@ async function reconcileInventory({ warehouseId, productId, limit = 500 } = {}) 
     status: 'finalized',
     ...(safeWarehouseId ? { warehouseId: safeWarehouseId } : {})
   };
-  const checkedFinalizedChallans = await Challan.countDocuments(challanFilter);
-  const finalized = await Challan.find(challanFilter)
-    .select('challanNo inventoryPostedAt')
-    .sort({ _id: 1 })
-    .limit(safeLimit + 1)
-    .lean();
+  const [checkedFinalizedChallans, finalized] = await Promise.all([
+    Challan.countDocuments(challanFilter),
+    Challan.find(challanFilter)
+      .select('challanNo inventoryPostedAt')
+      .sort({ _id: 1 })
+      .limit(safeLimit + 1)
+      .lean()
+  ]);
   const references = finalized.length
     ? await StockLedger.distinct('reference', {
       ...(safeWarehouseId ? { warehouseId: safeWarehouseId } : {}),
