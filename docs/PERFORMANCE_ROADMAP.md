@@ -379,3 +379,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - No reconciliation arithmetic, tenant scoping, aggregation pipelines, output fields or completeness semantics changed.
 - Added a focused regression test for concurrent start, matching filters, projection, ordering, limit and the dependent ledger-reference lookup.
 - Exact-head CI remains the acceptance gate; this optimisation is not considered verified until all required workflows pass on the resulting commit.
+
+
+## Premium performance and efficiency — stocktake creation reference reads — 2026-12-11
+
+- Stocktake draft creation now resolves the warehouse metadata and the deduplicated product-reference list concurrently; neither lookup depends on the other.
+- Preserved tenant-scoped model access, selected fields, missing-warehouse and missing-product rejection codes, product-name snapshots, generated stocktake numbering, and the draft creation payload.
+- Added a regression assertion that both lookups are grouped in the concurrent read stage and still precede the write. No stocktake lifecycle, inventory, or ledger behaviour changed.
+- Exact-head CI remains the acceptance gate.
