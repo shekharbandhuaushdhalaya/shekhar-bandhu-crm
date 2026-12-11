@@ -38,7 +38,7 @@
       "count": 2
     }
   },
-  "app/campaigns.tsx": {
+  "app/campaigns/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     }

@@ -56,7 +56,7 @@ test('MR dashboard distinguishes order enquiries from invoiced sales and does no
 });
 
 test('campaign list and social-account requests are invalidated when their effects clean up', () => {
-  const source = read('app/campaigns.tsx');
+  const source = read('app/campaigns/index.tsx');
   assert.match(source, /socialAccountsRequestRef\.current \+= 1/);
   assert.match(source, /requestId === socialAccountsRequestRef\.current/);
   assert.match(source, /return \(\) => \{ requestSequence\.current \+= 1; \}/);
