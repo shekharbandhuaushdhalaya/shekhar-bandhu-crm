@@ -28,4 +28,10 @@ describe('batch traceability read batching', () => {
     expect(bmr).not.toMatch(/RawMaterialEntry\.findById\(/);
     expect(bmr).not.toMatch(/PharmacopoeiaEntry\.findOne\(/);
   });
+
+  test('finished-batch genealogy search resolves lot evidence in one bulk read', () => {
+    const search = routeSource("router.get('/genealogy/search'");
+    expect(search).toMatch(/loadRawMaterialEntriesById\(/);
+    expect(search).not.toMatch(/RawMaterialEntry\.findById\(/);
+  });
 });
