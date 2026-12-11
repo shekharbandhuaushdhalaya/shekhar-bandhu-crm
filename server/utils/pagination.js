@@ -19,7 +19,7 @@ function positiveInteger(value, field, fallback) {
   let parsed;
   if (typeof value === 'number') {
     parsed = value;
-  } else if (typeof value === 'string' && /^\\d+$/.test(value.trim())) {
+  } else if (typeof value === 'string' && /^\d+$/.test(value.trim())) {
     parsed = Number(value.trim());
   } else {
     throw paginationError(field, `${field} must be a positive whole number`);
