@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { parsePagination } = require('../../utils/pagination');
 const { logAction } = require('../../utils/auditLogger');
 const { reverseApprovedMrExpense } = require('../../services/mrExpenseService');
 const crypto = require('crypto');
@@ -1730,7 +1731,6 @@ router.post('/leaves', authorize('mr:attendance'), requireMrBodyScope('mrId'), v
 // GET /api/medical-reps/leaves — List MR leaves
 router.get('/leaves', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
-
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid leave status' });
     const { mrId, status } = req.query;
@@ -1738,10 +1738,37 @@ router.get('/leaves', authorize('mr:view'), requireMrQueryScope('mrId', { requir
     if (mrId) filter.mrId = { $eq: mrId };
     if (status && status !== 'all') filter.status = { $eq: status };
 
-    const leaves = await MrLeave.find(filter).populate('mrId', 'name code territory').sort({ startDate: -1 }).lean();
-    res.json(leaves);
+    // Leave history grows over time. Keep the legacy array response while
+    // bounding every read; callers can opt into pages without a shape change.
+    // The 1,000 default preserves existing clients for normal firm-sized data.
+    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
+    const [leaves, total] = await Promise.all([
+      MrLeave.find(filter)
+        .populate('mrId', 'name code territory')
+        .sort({ startDate: -1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      MrLeave.countDocuments(filter)
+    ]);
+    res.set('X-Total-Count', String(total));
+    if (pagination.limit === 1000 && total > pagination.skip + pagination.limit) {
+      console.warn(JSON.stringify({
+        level: 'warn',
+        event: 'mr_leave_list_ceiling_reached',
+        requestId: req.requestId,
+        path: req.path,
+        total,
+        page: pagination.page,
+        limit: pagination.limit
+      }));
+    }
+    return res.json(leaves);
   } catch (err) {
-    sendInternalError(err, req, res);
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
+    return sendInternalError(err, req, res);
   }
 });
 

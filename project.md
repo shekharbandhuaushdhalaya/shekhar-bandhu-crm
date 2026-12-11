@@ -107,3 +107,11 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Added `server/utils/pagination.js`, a strict reusable parser for optional `page` and `limit` query parameters. Default is 50 rows, maximum is 1,000 unless a route explicitly configures tighter bounds; malformed parameters return a structured 400 error with stable code `INVALID_PAGINATION`.
 - Added unit tests for valid paging, bounds, malformed/duplicated input, overflow and configuration safety.
 - No route is wired to the helper yet. No existing response shape or endpoint behaviour has changed; route-by-route triage is still required before applying limits.
+
+
+## Premium performance and efficiency — MR leave-history pagination — 2026-12-11
+
+- `GET /api/medical-reps/leaves` now uses strict optional pagination with a default/hard maximum of 1,000, preserves its existing array response, and reports `X-Total-Count`.
+- Existing `mrId` scope, organization-admin access for unfiltered lists, status filter, population and sort order are retained. Mongoose tenant scoping applies to both list and count queries.
+- Invalid page/limit parameters return 400 with `INVALID_PAGINATION`; the route logs a structured warning if the 1,000-row default ceiling would truncate history.
+- Added route tests for paging, headers, array payload compatibility, defaults and malformed values. Other medical-rep query call sites remain pending classification and optimisation.

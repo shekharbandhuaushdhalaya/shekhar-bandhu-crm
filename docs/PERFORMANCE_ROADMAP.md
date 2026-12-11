@@ -123,3 +123,12 @@ The successful Project Quality run generated the tracked source inventory from 1
 - The helper rejects duplicate query parameters, blank/fractional/exponential/negative/zero values and limits above the configured ceiling. It does not silently clamp invalid requests.
 - Added unit coverage for defaults, explicit bounds, malformed values, limit overflow, safe-integer overflow and invalid route configuration.
 - This is infrastructure only: no endpoint has been wired to the helper, no arrays have been truncated, no response shape or header has changed, and no permission/tenant rule has been touched.
+
+
+### Batch 4 — Medical representative leave history — 2026-12-11
+
+- Applied the shared pagination parser to `GET /api/medical-reps/leaves`, a growing historical list. The query now has a default and hard maximum of 1,000, optional `page`/`limit`, safe `.skip()`/`.limit()`, and `X-Total-Count`; the JSON response remains an array.
+- The count query uses the same existing filter and Mongoose tenant plugin, so active-firm scoping remains enforced. Existing MR self/organization scope and status filters are unchanged.
+- Invalid paging values return HTTP 400 with stable `INVALID_PAGINATION`. A structured warning is logged when the default hard ceiling would truncate older history.
+- Added focused route tests for explicit paging, total count, array compatibility, default ceiling and validation failures.
+- Manually classified the route’s leave-history read as Type B. The tour-plan query is treated as Type A because the model enforces a unique `mrId/month/year` index; it is not capped solely because the static scanner sees no `.limit()`.

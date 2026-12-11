@@ -20,6 +20,7 @@ jest.mock('../models/MrSampleIssuance');
 jest.mock('../models/MedicalRepresentative');
 jest.mock('../models/MrVisit');
 jest.mock('../models/MrTourPlan');
+jest.mock('../models/MrLeave');
 jest.mock('../models/Product');
 jest.mock('../models/RolePermission');
 jest.mock('../models/SampleConversion');
@@ -28,6 +29,7 @@ const Doctor = require('../models/Doctor');
 const Invoice = require('../models/Invoice');
 const CreditNote = require('../models/CreditNote');
 const MrVisit = require('../models/MrVisit');
+const MrLeave = require('../models/MrLeave');
 const MrSampleIssuance = require('../models/MrSampleIssuance');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Product = require('../models/Product');
@@ -359,5 +361,79 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       expect(res.body.doctors[0].name).toBe('Dr. Monday Doc');
       expect(res.body.doctors[0].distanceKm).toBeDefined();
     });
+  });
+});
+
+
+describe('MR leave list pagination', () => {
+  let app;
+
+  beforeAll(() => {
+    app = express();
+    app.use(express.json());
+    app.use((req, res, next) => {
+      req.user = { id: '507f1f77bcf86cd799439011', name: 'Test Admin', role: 'admin' };
+      next();
+    });
+    app.use('/api/medical-reps', mrRouter);
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('returns a paged array with total-count header and preserves firm/MR filters', async () => {
+    const leaves = [{ _id: 'leave-1' }];
+    const query = {
+      populate: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(leaves)
+    };
+    MrLeave.find.mockReturnValue(query);
+    MrLeave.countDocuments.mockResolvedValue(23);
+
+    const response = await request(app)
+      .get('/api/medical-reps/leaves?page=2&limit=10&status=pending');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(leaves);
+    expect(response.headers['x-total-count']).toBe('23');
+    expect(MrLeave.find).toHaveBeenCalledWith({ status: { $eq: 'pending' } });
+    expect(MrLeave.countDocuments).toHaveBeenCalledWith({ status: { $eq: 'pending' } });
+    expect(query.populate).toHaveBeenCalledWith('mrId', 'name code territory');
+    expect(query.sort).toHaveBeenCalledWith({ startDate: -1 });
+    expect(query.skip).toHaveBeenCalledWith(10);
+    expect(query.limit).toHaveBeenCalledWith(10);
+  });
+
+  test('rejects invalid page/limit values with the stable pagination error code', async () => {
+    const response = await request(app).get('/api/medical-reps/leaves?page=0&limit=10');
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_PAGINATION');
+    expect(MrLeave.find).not.toHaveBeenCalled();
+    expect(MrLeave.countDocuments).not.toHaveBeenCalled();
+  });
+
+  test('keeps the legacy array payload and applies the bounded default limit', async () => {
+    const query = {
+      populate: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([])
+    };
+    MrLeave.find.mockReturnValue(query);
+    MrLeave.countDocuments.mockResolvedValue(0);
+
+    const response = await request(app).get('/api/medical-reps/leaves');
+
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body)).toBe(true);
+    expect(response.headers['x-total-count']).toBe('0');
+    expect(query.skip).toHaveBeenCalledWith(0);
+    expect(query.limit).toHaveBeenCalledWith(1000);
   });
 });
