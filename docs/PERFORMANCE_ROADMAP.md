@@ -340,3 +340,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Preserved the administrator bypass, hierarchy traversal, reporting-line filter, explicit MR-ID precedence, normalized email matching, and final visible-MR union.
 - Added focused tests for concurrent start, explicit MR identity precedence, and administrator no-query behaviour. This is a read-only access-scope optimisation; the resulting visible-MR set and authorization decisions are unchanged.
 - Exact-head CI is the acceptance gate.
+
+
+## Premium performance and efficiency — AI insights signal read parallelisation — 2026-12-11
+
+- The AI insights endpoint now starts its low-stock product, completed-batch yield and recent customer-order reads together after role permissions and reporting windows are resolved.
+- Each read remains independently permission-gated; users without the corresponding permission still trigger no query and receive the same unavailable/null signal treatment.
+- Preserved the low-stock expression and selected fields, completed-batch/90-day filter, customer-order date/status filter, signal calculations, aggregate-only AI prompt and response contract. Financial invoice comparisons were already parallel and remain unchanged.
+- Added a source-level regression guard for the three-read Promise.all grouping; the existing AI insights integration test continues to cover signal and response semantics.
