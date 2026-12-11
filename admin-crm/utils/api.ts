@@ -1750,8 +1750,28 @@ class ApiClient {
     const res = await this.request(`${API_BASE}/rbac/permissions/${role}/reset`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`rbac-role-reset-${role}`) } });
     return res.json();
   }
-  async getMyPermissions(): Promise<{ role: string; permissions: string[] }> {
+  async getMyPermissions(): Promise<{ role: string; permissions: string[]; workspaceProfile?: string; workspacesEnabled?: boolean }> {
     const res = await this.request(`${API_BASE}/rbac/my-permissions`);
+    return res.json();
+  }
+  async getWorkspaceRollout(): Promise<{ enabled: boolean; profiles: string[] }> {
+    const res = await this.request(`${API_BASE}/rbac/workspaces`);
+    return res.json();
+  }
+  async setWorkspaceRollout(data: { enabled: boolean; reason: string }): Promise<{ enabled: boolean; profiles: string[] }> {
+    const res = await this.request(`${API_BASE}/rbac/workspaces`, {
+      method: 'PUT',
+      headers: { 'Idempotency-Key': createMutationKey(`rbac-workspaces-${data.enabled}`) },
+      body: JSON.stringify(data),
+    });
+    return res.json();
+  }
+  async setRoleWorkspaceProfile(role: string, data: { workspaceProfile: string; reason: string }): Promise<RolePermissionConfig> {
+    const res = await this.request(`${API_BASE}/rbac/workspace-profile/${encodeURIComponent(role)}`, {
+      method: 'PUT',
+      headers: { 'Idempotency-Key': createMutationKey(`rbac-workspace-profile-${role}-${data.workspaceProfile}`) },
+      body: JSON.stringify(data),
+    });
     return res.json();
   }
   async createPaymentOrder(invoiceId: string): Promise<PaymentOrderResponse> {

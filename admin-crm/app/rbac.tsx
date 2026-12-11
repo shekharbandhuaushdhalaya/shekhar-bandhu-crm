@@ -1,6 +1,7 @@
 import { useToast } from '../utils/ToastContext';
 import { WorkspaceLoading, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { PageHeader } from './../components/PageHeader';
+import WorkspaceProfilePanel from './../components/WorkspaceProfilePanel';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
@@ -26,7 +27,7 @@ type UserItem = {
   deviceInfo?: string;
 };
 
-type TabType = 'users' | 'permissions';
+type TabType = 'users' | 'permissions' | 'workspaces';
 
 function formatTimeAgo(dateStr: string) {
   try {
@@ -415,6 +416,7 @@ export default function RbacScreen() {
         tabs={[
           { id: 'users', label: 'Users', icon: 'people-outline' },
           { id: 'permissions', label: 'Role Permissions', icon: 'shield-checkmark-outline' },
+          { id: 'workspaces', label: 'Workspaces', icon: 'grid-outline' },
         ] as { id: TabType; label: string; icon: any }[]}
         value={activeTab}
         onChange={setActiveTab}
@@ -529,6 +531,10 @@ export default function RbacScreen() {
         {/* ================================================================ */}
         {/* TAB: PERMISSIONS */}
         {/* ================================================================ */}
+        {activeTab === 'workspaces' && (
+          <WorkspaceProfilePanel roles={roleConfigs} onChanged={fetchPermissions} />
+        )}
+
         {activeTab === 'permissions' && (
           <View>
             {/* Role Selector */}

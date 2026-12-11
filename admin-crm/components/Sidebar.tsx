@@ -9,6 +9,8 @@ import { usePermission } from '../utils/permissions';
 import { useAuth } from '../utils/auth';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
 import { APP_NAV_GROUPS } from '../constants/routes';
+import { isRouteAllowedForProfile } from '../utils/workspaceProfile';
+import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
 
 export const SIDEBAR_WIDTH = 264;
@@ -312,6 +314,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   const searchParams = useGlobalSearchParams<{ tab?: string }>();
   const { colors, themeMode, toggleTheme } = useTheme();
   const perm = usePermission();
+  const { profile } = useWorkspaceProfile();
   const { user } = useAuth();
   const styles = useStyles(createSidebarStyles);
   const isActive = (route: string, params?: Record<string, string>) => {
@@ -347,7 +350,13 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
         {/* Nav Sections: one row per workspace. Pages inside a workspace are
             reached from the workspace switcher in the header. */}
         {NAV_SECTIONS.map((section) => {
-          const groups = NAV_GROUPS.filter((group) => section.keys.includes(group.key))
+          const groups = NAV_GROUPS
+            .filter((group) => section.keys.includes(group.key))
+            .map((group) => ({
+              ...group,
+              items: group.items.filter((item) => isRouteAllowedForProfile(profile, `/${item.route}`)),
+            }))
+            .filter((group) => group.items.length > 0)
             .map((group) => {
               const visibleItems = group.items.filter(
                 (item) => !item.permission || perm.can(item.permission)

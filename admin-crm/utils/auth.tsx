@@ -11,6 +11,8 @@ export type UserProfile = {
   canAccessCash?: boolean;
   mfaEnabled?: boolean;
   mustChangePassword?: boolean;
+  workspaceProfile?: string;
+  workspacesEnabled?: boolean;
   firmId?: string;
   firmRole?: string;
   mrId?: string;

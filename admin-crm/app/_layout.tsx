@@ -3,7 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { Tabs, useRouter, usePathname } from 'expo-router';
+import { Tabs, Redirect, useRouter, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight, Motion } from '../constants/theme';
@@ -13,6 +13,8 @@ import NetInfo from '@react-native-community/netinfo';
 import { api, API_BASE } from '../utils/api';
 import { AuthProvider, useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
+import { resolveHomePath, shouldRedirectToHome } from '../utils/workspaceProfile';
+import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { ThemeProvider, useTheme, useStyles } from '../utils/themeContext';
 import { ToastProvider, useToast } from '../utils/ToastContext';
 import { ConfirmProvider } from '../utils/ConfirmContext';
@@ -196,6 +198,8 @@ function MainLayout() {
   const drawerCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { themeMode, colors } = useTheme();
   const { permissions } = usePermission();
+  const { profile } = useWorkspaceProfile();
+  const isWorkspaceShell = profile === 'mr' || profile === 'factory';
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
   const styles = useStyles(createStyles);
@@ -406,6 +410,11 @@ function MainLayout() {
     return <LoginScreen />;
   }
 
+  // MR and factory users live in their own workspace; any other path sends them home.
+  if (shouldRedirectToHome(profile, pathname)) {
+    return <Redirect href={resolveHomePath(profile)} />;
+  }
+
   return (
     <View style={[styles.wrapper, isDesktop && styles.wrapperDesktop]}>
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
@@ -441,7 +450,7 @@ function MainLayout() {
       {/* The offline banner is a full-width bar above the shell, so the shell (sidebar + content) lives in its own row. */}
       <View style={[styles.shell, isDesktop && styles.shellDesktop]}>
       {/* Desktop: the sidebar is a fixed, full-height column carrying the brand; only the content column scrolls. */}
-      {isDesktop && (
+      {isDesktop && !isWorkspaceShell && (
         <View style={styles.fixedSidebar}>
           <TouchableOpacity
             onPress={() => router.push('/')}
@@ -464,7 +473,9 @@ function MainLayout() {
 
       <View style={styles.contentColumn}>
         {/* Top navigation sits above the content, to the right of the fixed sidebar. */}
-        <TopHeader user={user} isOnline={isOnline} logout={logout} toggleSidebar={openSidebar} />
+        {!isWorkspaceShell && (
+          <TopHeader user={user} isOnline={isOnline} logout={logout} toggleSidebar={openSidebar} />
+        )}
 
         <View style={styles.mainContainer}>
         {/* Mobile Navigation Drawer Modal */}
@@ -497,7 +508,7 @@ function MainLayout() {
         <View style={{ flex: 1 }}>
           <ErrorBoundary>
           <Tabs
-            tabBar={(props) => isDesktop ? null : <MobileTabBar {...props} permissions={permissions} onMore={openSidebar} />}
+            tabBar={(props) => (isDesktop || isWorkspaceShell) ? null : <MobileTabBar {...props} permissions={permissions} onMore={openSidebar} />}
             screenOptions={{
               headerShown: false,
               tabBarStyle: isDesktop ? { display: 'none' } : styles.mobileTabBar,
@@ -570,6 +581,8 @@ function MainLayout() {
             <Tabs.Screen name="verify/pack/[token]" options={{ href: null }} />
             <Tabs.Screen name="pack-serialisation" options={{ href: null }} />
             <Tabs.Screen name="campaigns" options={{ href: null }} />
+            <Tabs.Screen name="mr" options={{ href: null }} />
+            <Tabs.Screen name="factory" options={{ href: null }} />
           </Tabs>
           </ErrorBoundary>
         </View>

@@ -41,6 +41,7 @@ try {
     'utils/lookup.ts',
     'utils/approvalDecision.ts',
     'utils/globalSearch.ts',
+    'utils/workspaceProfile.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -83,7 +84,8 @@ try {
       'tests/apiErrors.test.cjs',
       'tests/apiBaseUrl.test.cjs',
       'tests/socketUrl.test.cjs',
-      'tests/lookup.test.cjs'
+      'tests/lookup.test.cjs',
+      'tests/workspaceProfile.test.cjs'
     ]);
   }
 } finally {
