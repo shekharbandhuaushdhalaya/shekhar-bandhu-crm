@@ -221,8 +221,14 @@ router.post('/login', validate(schemas.loginSchema), async (req, res) => {
     const token = issueAccessToken(user, membership.firmId, membership.role);
     const refreshToken = await issueRefreshToken({ userId: user._id, firmId: membership.firmId, req });
 
+    const { isWorkspacesEnabled, resolveWorkspaceProfile } = require('../../utils/workspaceProfiles');
+    const workspacesEnabled = await isWorkspacesEnabled(membership.firmId);
+    const workspaceProfile = workspacesEnabled
+      ? await resolveWorkspaceProfile({ firmId: membership.firmId, role: membership.role })
+      : 'office';
+
     res.json({ token, refreshToken, expiresIn: config.accessTokenTtl, firmId: String(membership.firmId),
-      user: { id: user._id, name: user.name, email: user.email, role: membership.role, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword, mfaEnabled: false }
+      user: { id: user._id, name: user.name, email: user.email, role: membership.role, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword, mfaEnabled: false, workspaceProfile, workspacesEnabled }
     });
 
     const { logAction } = require('../../utils/auditLogger');
@@ -297,7 +303,13 @@ router.get('/me', authenticateToken, async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select('-password -mfaSecret').lean();
     if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json(user);
+    const { isWorkspacesEnabled, resolveWorkspaceProfile } = require('../../utils/workspaceProfiles');
+    const role = req.user.firmRole || req.user.role || user.role;
+    const workspacesEnabled = await isWorkspacesEnabled(req.user.firmId);
+    const workspaceProfile = workspacesEnabled
+      ? await resolveWorkspaceProfile({ firmId: req.user.firmId, role })
+      : 'office';
+    res.json({ ...user, role, workspaceProfile, workspacesEnabled });
   } catch (err) {
     if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
   }

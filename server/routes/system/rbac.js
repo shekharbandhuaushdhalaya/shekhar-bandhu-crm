@@ -158,7 +158,101 @@ router.get('/my-permissions', async (req, res) => {
       ? config.permissions
       : getDefaultPermissionsForRole(role);
     const mfaPermissions = config ? (config.mfaPermissions || []) : [];
-    res.json({ role, permissions, mfaPermissions });
+    const { isWorkspacesEnabled, resolveWorkspaceProfile } = require('../../utils/workspaceProfiles');
+    const workspacesEnabled = await isWorkspacesEnabled(req.user.firmId);
+    const workspaceProfile = workspacesEnabled
+      ? await resolveWorkspaceProfile({ firmId: req.user.firmId, role })
+      : 'office';
+    res.json({ role, permissions, mfaPermissions, workspaceProfile, workspacesEnabled });
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
+// GET /api/rbac/workspaces — Workspace rollout state for the active firm
+router.get('/workspaces', authorize('rbac:manage'), async (req, res) => {
+  try {
+    const { WORKSPACE_PROFILES } = require('../../utils/workspaceProfiles');
+    const Firm = require('../../models/Firm');
+    const firm = await Firm.findById(req.user.firmId).select('settings.workspaces').lean();
+    res.json({ enabled: firm?.settings?.workspaces?.enabled === true, profiles: WORKSPACE_PROFILES });
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
+// PUT /api/rbac/workspaces — Enable or disable workspaces for the active firm
+router.put('/workspaces', authorize('rbac:manage'), validate(schemas.workspacesFlagSchema), idempotency, async (req, res) => {
+  try {
+    const { enabled, reason } = req.body;
+    const { WORKSPACE_PROFILES } = require('../../utils/workspaceProfiles');
+    const Firm = require('../../models/Firm');
+    const firm = await Firm.findById(req.user.firmId);
+    if (!firm) return res.status(404).json({ error: 'Firm not found' });
+
+    firm.settings = {
+      ...(firm.settings || {}),
+      workspaces: { ...(firm.settings?.workspaces || {}), enabled },
+    };
+    firm.markModified('settings');
+    await firm.save();
+
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      userId: req.user.id,
+      userName: req.user.name,
+      userEmail: req.user.email,
+      action: 'WORKSPACES_FLAG_CHANGED',
+      description: `Workspaces ${enabled ? 'enabled' : 'disabled'} for firm ${req.user.firmId}. Reason: ${reason}`,
+      req,
+    });
+    if (req.io) req.io.emit('rbac_updated', { type: 'workspaces_flag', enabled });
+    res.json({ enabled, profiles: WORKSPACE_PROFILES });
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
+// PUT /api/rbac/workspace-profile/:role — Choose the workspace profile for a role
+router.put('/workspace-profile/:role', authorize('rbac:manage'), validate(schemas.workspaceProfileSchema), idempotency, async (req, res) => {
+  try {
+    const role = String(req.params.role || '').trim().toLowerCase();
+    if (!role) return res.status(400).json({ error: 'Role is required' });
+    const { workspaceProfile, reason } = req.body;
+
+    const existing = await RolePermission.findOne({ role });
+    if (!existing && !RolePermission.BUILTIN_ROLES.includes(role)) {
+      return res.status(404).json({ error: `Unknown role "${role}"` });
+    }
+
+    const previousProfile = existing?.workspaceProfile || 'office';
+    let config = existing;
+    if (!config) {
+      config = await RolePermission.create({
+        role,
+        permissions: getDefaultPermissionsForRole(role),
+        label: role.charAt(0).toUpperCase() + role.slice(1),
+        description: `${role} role with default permissions`,
+        isCustom: false,
+        workspaceProfile,
+      });
+    } else {
+      config.workspaceProfile = workspaceProfile;
+      await config.save();
+    }
+
+    clearPermissionCache();
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      userId: req.user.id,
+      userName: req.user.name,
+      userEmail: req.user.email,
+      action: 'RBAC_WORKSPACE_PROFILE_CHANGED',
+      description: `Role ${role} workspace profile ${previousProfile} -> ${workspaceProfile}. Reason: ${reason}`,
+      req,
+    });
+    if (req.io) req.io.emit('rbac_updated', { type: 'workspace_profile', role });
+    res.json(config);
   } catch (err) {
     sendInternalError(err, req, res);
   }

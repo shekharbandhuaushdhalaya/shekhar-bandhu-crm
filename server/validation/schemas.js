@@ -1105,6 +1105,16 @@ const rbacPermissionsSchema = z.object({
   description: z.string().optional(),
 });
 
+const workspaceProfileSchema = z.object({
+  workspaceProfile: z.enum(['office', 'mr', 'factory', 'accounts']),
+  reason: z.string().trim().min(3).max(500),
+});
+
+const workspacesFlagSchema = z.object({
+  enabled: z.boolean(),
+  reason: z.string().trim().min(3).max(500),
+});
+
 // ── Web Query ────────────────────────────────────────────────
 const querySubmitSchema = z.object({
   name: z.string().trim().min(1),
@@ -1227,6 +1237,8 @@ module.exports = {
   dispatchUpdateSchema,
   systemSettingsSchema,
   rbacPermissionsSchema,
+  workspaceProfileSchema,
+  workspacesFlagSchema,
   querySubmitSchema,
   queryConvertSchema,
   salesTargetSchema,
