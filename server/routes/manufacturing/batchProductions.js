@@ -45,6 +45,7 @@ const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDev
 
 const router = express.Router();
 const { createBatchVerificationQr } = require('../../services/batchVerificationQr');
+const { loadRawMaterialEntriesById, loadBmrTraceabilityReadData } = require('../../services/bmrTraceabilityReadService');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
@@ -2711,10 +2712,13 @@ router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) =
 
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
 
-    const enrichedIngredients = [];
-    for (const ing of batch.ingredientsConsumed) {
-      const entry = await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean();
-      enrichedIngredients.push({
+    const genealogyEntriesById = await loadRawMaterialEntriesById(
+      batch.ingredientsConsumed || [],
+      RawMaterialEntry
+    );
+    const enrichedIngredients = (batch.ingredientsConsumed || []).map(ing => {
+      const entry = genealogyEntriesById.get(String(ing.rawMaterialEntryId || '')) || null;
+      return {
         rawMaterialId: ing.rawMaterialId,
         rawMaterialEntryId: ing.rawMaterialEntryId,
         qtyConsumed: ing.qtyConsumed,
@@ -2725,8 +2729,8 @@ router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) =
           originalQty: (entry.qty || 0) + ing.qtyConsumed,
           expiryDate: entry.expiryDate
         } : null
-      });
-    }
+      };
+    });
 
     res.json({
       batchNo: batch.batchNo,
@@ -2774,29 +2778,27 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
     const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
 
     const settings = await SystemSettings.findOne().lean() || {};
-    const [lineClearance, retentionSamples, dispensingRecords, qualitySpecification, openQcDeviations] = await Promise.all([
+    const [lineClearance, retentionSamples, dispensingRecords, qualitySpecification, openQcDeviations, traceabilityReadData] = await Promise.all([
       LineClearance.find({ batchId: batch._id }).lean(),
       RetentionSample.find({ batchId: batch._id }).lean(),
       MaterialDispensing.find({ batchId: batch._id }).sort({ stageIndex: 1, dispensedAt: 1 }).lean(),
       batch.qcSpecificationId ? ProductQualitySpecification.findById(batch.qcSpecificationId).lean() : Promise.resolve(null),
-      DeviationCapa.find({ batchId: batch._id, deviationType: 'qc_failure', status: { $ne: 'closed' } }).lean()
+      DeviationCapa.find({ batchId: batch._id, deviationType: 'qc_failure', status: { $ne: 'closed' } }).lean(),
+      loadBmrTraceabilityReadData({
+        ingredients: batch.ingredientsConsumed || [],
+        RawMaterialEntry,
+        PharmacopoeiaEntry
+      })
     ]);
 
     const enrichedIngredients = [];
     const unverifiedIngredients = [];
     const missingPharmacopoeiaReferences = [];
     for (const ing of (batch.ingredientsConsumed || [])) {
-      const entry = ing.rawMaterialEntryId ? await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean() : null;
+      const entry = traceabilityReadData.entriesById.get(String(ing.rawMaterialEntryId || '')) || null;
       const rm = ing.rawMaterialId || {};
-      let pharmacopoeiaEntry = null;
-      if (rm.name) {
-        const escapedName = rm.name.trim().replace(/[.*+?^{}()|[\]\\]/g, '\\$&');
-        const escapedBot = (rm.botanicalName || '').trim().replace(/[.*+?^{}()|[\]\\]/g, '\\$&');
-        const searchConds = [{ ayurvedicName: new RegExp('^' + escapedName + '$', 'i') }];
-        if (escapedBot) searchConds.push({ botanicalName: new RegExp('^' + escapedBot + '$', 'i') });
-        pharmacopoeiaEntry = await PharmacopoeiaEntry.findOne({ $or: searchConds }).lean();
-      }
-      const referenceVerified = Boolean(pharmacopoeiaEntry && pharmacopoeiaEntry.verified === true);
+      const pharmacopoeiaEntry = traceabilityReadData.pharmacopoeiaByMaterialId.get(String(rm._id || ing.rawMaterialId || '')) || null;
+
       if (!pharmacopoeiaEntry) {
         missingPharmacopoeiaReferences.push({ rawMaterialId: rm._id || ing.rawMaterialId || null, name: rm.name || null });
       } else if (!referenceVerified) {
