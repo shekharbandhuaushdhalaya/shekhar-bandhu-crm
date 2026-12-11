@@ -102,6 +102,10 @@ describe('Manufacturing dashboard date range', () => {
     expect(BatchProduction.countDocuments).toHaveBeenNthCalledWith(3, { ...batchFilter, status: 'rejected' });
     expect(BatchProduction.countDocuments).toHaveBeenNthCalledWith(4, { ...batchFilter, status: 'in_progress' });
     expect(BatchProduction.countDocuments).toHaveBeenNthCalledWith(5, { ...batchFilter, status: 'qc_hold' });
+    expect(RawMaterialEntry.find).toHaveBeenCalledTimes(1);
+    expect(RawMaterialEntry.find).toHaveBeenCalledWith({ qty: { $gt: 0 } });
+    expect(InventoryEntry.find).toHaveBeenCalledTimes(1);
+    expect(InventoryEntry.find).toHaveBeenCalledWith({ qtyBoxes: { $gt: 0 } });
     expect(BatchProduction.find).toHaveBeenNthCalledWith(1, { ...batchFilter, status: 'completed' });
     expect(BatchProduction.find).toHaveBeenNthCalledWith(2, batchFilter);
     expect(BatchProduction.aggregate).toHaveBeenNthCalledWith(1, [
