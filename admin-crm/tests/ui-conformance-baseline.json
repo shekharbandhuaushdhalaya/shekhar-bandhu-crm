@@ -77,7 +77,6 @@
     "features/invoices/sale/modals/AddInvoiceModal.tsx": 44,
     "features/invoices/sale/modals/InvoiceDetailModal.tsx": 43,
     "features/manufacturing/TraceTable.tsx": 1,
-    "features/manufacturing/components/BatchProductionsTab.tsx": 88,
     "features/manufacturing/components/MRPPlanTab.tsx": 34,
     "features/manufacturing/components/ManufacturingModals.tsx": 73,
     "features/manufacturing/components/ManufacturingUnitsTab.tsx": 20,

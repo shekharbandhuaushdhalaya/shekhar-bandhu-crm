@@ -553,9 +553,6 @@
   "features/manufacturing/components/BatchProductionsTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 14
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
     }
   },
   "features/manufacturing/components/ManufacturingModals.tsx": {
