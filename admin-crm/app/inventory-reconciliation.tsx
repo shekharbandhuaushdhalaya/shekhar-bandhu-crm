@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../utils/format';
+import { formatDate } from '../utils/format';
 import React, { useCallback, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';

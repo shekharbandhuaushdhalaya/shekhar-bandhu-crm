@@ -1,37 +1,16 @@
-import { formatDate, formatMoneyAuto, formatNumber } from '../../utils/format';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../components/AppTextInput';
-import { AppText as Text } from '../../components/AppText';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl, useWindowDimensions, Platform, FlatList } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
-import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useMrHierarchy } from './useMrHierarchy';
 import { useMrTransfer } from './useMrTransfer';
 import { api, MedicalRepresentative, MrDailyLog, MrVisit, MrAssignment, Doctor, MrExpense, MrDashboardSummary, Product } from '../../utils/api';
-import { LightColors, Spacing, Radius, Shadows, Typography, Layout } from '../../constants/theme';
-import { WorkspaceTabs, WorkspaceLoading, WorkspaceError, StatusPill, EmptyState, WorkspaceTransition } from '../../components/WorkspacePrimitives';
-import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { ResponsiveSelect } from '../../components/ResponsiveSelect';
-import { FormField } from '../../components/FormField';
-import { ListToolbar } from '../../components/ListToolbar';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { AppModal } from '../../components/AppModal';
-import { categoryIcons, MrSelector } from '../../features/medicalreps/mrHelpers';
-import { createStyles } from '../../features/medicalreps/medicalRepStyles';
-import MrDashboardTab from '../../features/medicalreps/tabs/MrDashboardTab';
-import MrListTab from '../../features/medicalreps/tabs/MrListTab';
-import MrAttendanceTab from '../../features/medicalreps/tabs/MrAttendanceTab';
-import MrVisitsTab from '../../features/medicalreps/tabs/MrVisitsTab';
-import MrPortfolioTab from '../../features/medicalreps/tabs/MrPortfolioTab';
-import MrExpensesTab from '../../features/medicalreps/tabs/MrExpensesTab';
-import MrHierarchyTab from '../../features/medicalreps/tabs/MrHierarchyTab';
 
 
 type Tab = 'dashboard' | 'mrs' | 'portfolio' | 'attendance' | 'visits' | 'expenses' | 'hierarchy';

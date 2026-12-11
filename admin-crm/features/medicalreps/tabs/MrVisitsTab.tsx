@@ -1,17 +1,16 @@
-import type, { Dispatch, SetStateAction } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl, useWindowDimensions, Platform, FlatList } from 'react-native';
+import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography, LightColors, Shadows, Layout } from '../../../constants/theme';
+import { Spacing, Radius, Typography, Shadows } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
-import { WorkspaceTabs, WorkspaceLoading, WorkspaceError, StatusPill, EmptyState, WorkspaceTransition } from '../../../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { formatDate, formatMoneyAuto, formatNumber } from '../../../utils/format';
-import { api, MedicalRepresentative, MrDailyLog, MrVisit, MrAssignment, Doctor, MrExpense, MrDashboardSummary, Product } from '../../../utils/api';
+import { formatDate, formatNumber } from '../../../utils/format';
+import { MrVisit, Doctor, Product } from '../../../utils/api';
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   activityLoadingMore: boolean;

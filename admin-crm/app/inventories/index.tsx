@@ -21,7 +21,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { createStyles } from '../../features/inventories/inventoryStyles';
-import { toTitleCase, compareSizes, getDisplayName, formatVendorDisplay } from '../../features/inventories/inventoryFormat';
+import { toTitleCase, formatVendorDisplay } from '../../features/inventories/inventoryFormat';
 import { groupInventoryItems } from '../../features/inventories/groupInventoryItems';
 import StockDisplay from '../../features/inventories/components/StockDisplay';
 import InventoryRow from '../../features/inventories/components/InventoryRow';

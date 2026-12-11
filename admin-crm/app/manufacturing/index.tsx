@@ -448,10 +448,6 @@ export default function ManufacturingScreen() {
   const loadData = refreshCurrentTab;
 
   // --- Handlers: Raw Material Definition ---
-  if (loading) {
-    return <View style={styles.screen} />;
-  }
-
   const derived = useManufacturingDerived({
     ...state,
     ...data,
@@ -494,6 +490,10 @@ export default function ManufacturingScreen() {
     loadData
   });
   const { handleUploadBatchDoc, handleDeleteBatchDoc, handleTrace, handleOpenBMR, handleOpenBatchCockpit, handleOpenCoA, handlePrintBMR } = traceReports;
+
+  if (loading) {
+    return <View style={styles.screen} />;
+  }
 
   return (
     <View style={styles.screen}>

@@ -4,11 +4,11 @@ import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography, Radius, Spacing } from '../../../constants/theme';
 import React, { useState, useMemo, useEffect } from 'react';
-import { View, ScrollView, Pressable, Switch } from 'react-native';
+import { View, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
-import { lookupAyurvedicHerb, AYURVEDIC_HERB_DICTIONARY, HerbDictionaryEntry } from '../../../utils/ayurvedicHerbs';
+import { lookupAyurvedicHerb, AYURVEDIC_HERB_DICTIONARY } from '../../../utils/ayurvedicHerbs';
 import { api } from '../../../utils/api';
 import { FormField } from '../../../components/FormField';
 

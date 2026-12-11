@@ -1,18 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
-import ProductClassificationStep from './steps/ProductClassificationStep';
-import ProductCoreDetailsStep from './steps/ProductCoreDetailsStep';
-import ProductFormStepper from './steps/ProductFormStepper';
-import ProductFormulationStep from './steps/ProductFormulationStep';
-import ProductPhysicalFormStep from './steps/ProductPhysicalFormStep';
-import ProductSizesPricingStep from './steps/ProductSizesPricingStep';
 import React, { useEffect, useState, useMemo } from 'react';
-import { AppModal } from '../../../components/AppModal';
-import { AppText as Text } from '../../../components/AppText';
-import { Ionicons } from '@expo/vector-icons';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
-import { View, ScrollView, Platform, Image, useWindowDimensions, ActivityIndicator } from 'react-native';
-import { api, Product, getImageUrl } from '../../../utils/api';
+import { ScrollView, Platform, useWindowDimensions } from 'react-native';
+import { api, Product } from '../../../utils/api';
 import { createStyles } from '../productsStyles';
 import { normalizeTitleCase } from '../productFormUtils';
 import { useConfirm } from '../../../utils/ConfirmContext';
@@ -517,7 +506,7 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
       }
     }
 
-    let result = await ImagePicker.launchImageLibraryAsync({
+    const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [1, 1],
@@ -555,9 +544,9 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
   };
 
   const handleSave = async () => {
-    let finalName = name.trim();
-    let finalCategory = productType || 'General';
-    let finalMinReorder = minReorder.trim() !== '' ? parseInt(minReorder) : 5;
+    const finalName = name.trim();
+    const finalCategory = productType || 'General';
+    const finalMinReorder = minReorder.trim() !== '' ? parseInt(minReorder) : 5;
 
     setShowErrors(true);
 

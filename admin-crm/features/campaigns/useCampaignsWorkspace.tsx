@@ -1,14 +1,4 @@
-import { AppModal } from '../../components/AppModal';
-import { AppText as Text } from '../../components/AppText';
-import { AppTextInput as TextInput } from '../../components/AppTextInput';
-import { FormField } from '../../components/FormField';
-import { Ionicons } from '@expo/vector-icons';
-import { ListToolbar } from '../../components/ListToolbar';
-import { PLATFORM_LABELS, toSocialPosts } from '../../features/campaigns/campaignHelpers';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Shadows, Typography } from '../../constants/theme';
-import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
-import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
+import { toSocialPosts } from '../../features/campaigns/campaignHelpers';
 import { api, Campaign } from '../../utils/api';
 import { formatDate as formatDateShared, formatMoneyAuto } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';

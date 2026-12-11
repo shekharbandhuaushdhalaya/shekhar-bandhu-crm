@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Typography } from '../../constants/theme';
 import { formatDate, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './reportStyles';

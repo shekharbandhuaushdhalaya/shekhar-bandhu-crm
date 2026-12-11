@@ -439,7 +439,7 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
         return parseSizeMl(y.size || prod?.size || '');
       })();
       // Find BOM for this yield product
-      let bom = boms.find(b => b.productId === y.productId || (b.productId as any)?._id === y.productId);
+      const bom = boms.find(b => b.productId === y.productId || (b.productId as any)?._id === y.productId);
       if (!bom) {
         continue; // No BOM means no packaging requirement — user needs to set up BOM
       }

@@ -1,9 +1,7 @@
-import * as Print from 'expo-print';
 import GstReturnsPage from '../gst-returns';
 import RawMaterialsReportTab from '../../features/reports/RawMaterialsReportTab';
 import { AppText as Text } from '../../components/AppText';
 import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
-import { Invoice } from '../../utils/api';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Radius, Typography } from '../../constants/theme';
@@ -356,7 +354,7 @@ export default function ReportsScreen() {
               <View style={styles.divider} />
               {saleInvs.filter(inv => {
                 if (!inv.isFinalized || inv.status === 'paid') return false;
-                let due = inv.dueDate ? new Date(inv.dueDate) : new Date(new Date(inv.date).getTime() + 30 * 86400000);
+                const due = inv.dueDate ? new Date(inv.dueDate) : new Date(new Date(inv.date).getTime() + 30 * 86400000);
                 due.setHours(0, 0, 0, 0);
                 return today.getTime() > due.getTime();
               }).sort((a, b) => {
@@ -364,7 +362,7 @@ export default function ReportsScreen() {
                 const dB = b.dueDate ? new Date(b.dueDate) : new Date(new Date(b.date).getTime() + 30 * 86400000);
                 return dA.getTime() - dB.getTime();
               }).slice(0, 15).map((inv, i) => {
-                let due = inv.dueDate ? new Date(inv.dueDate) : new Date(new Date(inv.date).getTime() + 30 * 86400000);
+                const due = inv.dueDate ? new Date(inv.dueDate) : new Date(new Date(inv.date).getTime() + 30 * 86400000);
                 due.setHours(0, 0, 0, 0);
                 const diffDays = Math.floor((today.getTime() - due.getTime()) / 86400000);
                 const isHighRisk = diffDays > 60;
@@ -387,7 +385,7 @@ export default function ReportsScreen() {
               })}
               {saleInvs.filter(inv => {
                 if (!inv.isFinalized || inv.status === 'paid') return false;
-                let due = inv.dueDate ? new Date(inv.dueDate) : new Date(new Date(inv.date).getTime() + 30 * 86400000);
+                const due = inv.dueDate ? new Date(inv.dueDate) : new Date(new Date(inv.date).getTime() + 30 * 86400000);
                 due.setHours(0, 0, 0, 0);
                 return today.getTime() > due.getTime();
               }).length === 0 && (

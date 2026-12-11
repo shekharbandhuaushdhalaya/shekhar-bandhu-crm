@@ -58,7 +58,7 @@ export default function VendorLedgerModal({
       );
 
       type Row = { _id: string; date: string; no: string; mode: string; status: string; amount: number; isInvoice: boolean; dueDate?: string };
-      let items: Row[] = [];
+      const items: Row[] = [];
 
       filteredInvoices.forEach((inv: any) => {
         items.push({

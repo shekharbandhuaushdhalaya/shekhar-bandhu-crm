@@ -1,17 +1,12 @@
 import CompanySettingsTab from '../../features/profile/CompanySettingsTab';
 import ProfileFormsTab from '../../features/profile/ProfileFormsTab';
-import { AppModal } from '../../components/AppModal';
 import { AppText as Text } from '../../components/AppText';
-import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { EmptyState } from '../../components/WorkspacePrimitives';
-import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
-import { PageHeader } from '../../components/PageHeader';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Radius, Typography } from '../../constants/theme';
-import { View, ScrollView, ActivityIndicator, useWindowDimensions, RefreshControl, Platform, Linking } from 'react-native';
+import { View, useWindowDimensions, Platform, Linking } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { api, getApiBaseUrl, setApiBaseUrl } from '../../utils/api';
 import { authStorage } from '../../utils/storage';
 import { createStyles } from '../../features/profile/profileStyles';

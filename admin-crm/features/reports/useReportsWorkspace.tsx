@@ -1,14 +1,8 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import RawMaterialsReportTab from '../../features/reports/RawMaterialsReportTab';
-import { AppText as Text } from '../../components/AppText';
-import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { FIRM_DETAILS } from '../../constants/firm';
-import { Ionicons } from '@expo/vector-icons';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
-import { Spacing, Radius, Typography } from '../../constants/theme';
-import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Pressable, Platform } from 'react-native';
+import { View, useWindowDimensions, Platform } from 'react-native';
 import { api, Invoice, ManufacturingAnalytics, RawMaterial, RawMaterialEntry } from '../../utils/api';
 import { createStyles } from '../../features/reports/reportStyles';
 import { formatDate, formatNumber } from '../../utils/format';

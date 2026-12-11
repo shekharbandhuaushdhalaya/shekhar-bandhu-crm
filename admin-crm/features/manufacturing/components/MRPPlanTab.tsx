@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../../utils/format';
+import { formatDate } from '../../../utils/format';
 import { WorkspaceLoading, StatusPill } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';

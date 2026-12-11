@@ -5,13 +5,11 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
-import * as Print from 'expo-print';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography } from '../../../constants/theme';
 import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import * as Sharing from 'expo-sharing';
 import { FIRM_DETAILS } from '../../../constants/firm';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';

@@ -1,21 +1,16 @@
 import { formatDate, formatNumber } from '../../utils/format';
-import { AppModal } from './../../components/AppModal';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
-import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Platform, Linking, Pressable, DeviceEventEmitter, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform, Linking, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { Spacing, Radius, Shadows, LightColors, Typography } from '../../constants/theme';
-import { api, Invoice, Product, Customer, Warehouse, InventoryEntry, InvoiceItem } from '../../utils/api';
-import { shortenPartyName } from '../../utils/string';
-import { getStateStrWithCode } from '../../utils/gst';
+import { Spacing, Radius, Typography } from '../../constants/theme';
+import { api, Invoice, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LOGO_BASE64 } from '../../utils/logo';
 import { FIRM_DETAILS } from '../../constants/firm';
 import { printInvoice } from '../../utils/printInvoiceTemplate';
 import { useToast } from '../../utils/ToastContext';
@@ -26,10 +21,8 @@ import { createStyles } from '../../features/invoices/sale/saleStyles';
 import InvoiceDetailModal from '../../features/invoices/sale/modals/InvoiceDetailModal';
 import AddInvoiceModal from '../../features/invoices/sale/modals/AddInvoiceModal';
 
-import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 const getFinancialYearString = (date: Date): string => {
   const startYear = date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1;

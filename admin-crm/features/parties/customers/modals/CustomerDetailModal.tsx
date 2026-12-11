@@ -1,7 +1,7 @@
 import { formatDate, formatNumber } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Typography } from '../../../../constants/theme';
@@ -13,7 +13,6 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useRouter } from 'expo-router';
 import { createStyles } from '../customerStyles';
-import { GST_STATE_CODES } from '../partyConstants';
 
 export default function CustomerDetailModal({
   customer, visible, onClose, onDeleted, onEdit

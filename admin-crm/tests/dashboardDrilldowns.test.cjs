@@ -124,8 +124,9 @@ test('dashboard overview widgets remain isolated from the route module', () => {
   const widgets = overviewWidgets;
   for (const component of ['PipelineChart', 'ActivityFeed', 'LowStockAlerts', 'ExpiryAlerts']) {
     assert.match(widgets, new RegExp('export function ' + component + '\\b'));
-    assert.match(source, new RegExp(component));
   }
+  assert.match(source, /LowStockAlerts/);
+  assert.match(source, /ExpiryAlerts/);
   assert.doesNotMatch(source, /function (?:PipelineChart|ActivityFeed|LowStockAlerts|ExpiryAlerts)\s*\(/);
 });
 
@@ -134,7 +135,7 @@ test('dashboard financial charts are isolated in their own component module', ()
   const financialWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardFinancialWidgets.tsx'), 'utf8');
   for (const component of ['MonthlySalesWidget', 'RadialOverviewChart']) {
     assert.match(financialWidgets, new RegExp('export function ' + component + '\\b'));
-    assert.match(source, new RegExp(component));
     assert.doesNotMatch(source, new RegExp('function ' + component + '\\s*\\('));
   }
+  assert.match(source, /MonthlySalesWidget/);
 });

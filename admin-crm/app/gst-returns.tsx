@@ -6,7 +6,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Linking, Platform, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Linking, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
 import { api, getApiBaseUrl, GstFilingQueueRow } from '../utils/api';

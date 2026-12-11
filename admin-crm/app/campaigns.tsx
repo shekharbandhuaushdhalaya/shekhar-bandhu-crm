@@ -1,7 +1,6 @@
 import { AppModal } from '../components/AppModal';
 import { AppText as Text } from './../components/AppText';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
-import { Campaign } from '../utils/api';
 import { FormField } from '../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../components/ListToolbar';

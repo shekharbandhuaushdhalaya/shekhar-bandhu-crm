@@ -4,7 +4,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import { FormField } from '../../../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
-import { View, Alert } from 'react-native';
+import { View } from 'react-native';
 
 interface Props {
   colors: any;

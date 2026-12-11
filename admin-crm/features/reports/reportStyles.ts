@@ -1,7 +1,5 @@
 import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, Shadows, Layout } from '../../constants/theme';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: {

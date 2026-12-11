@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Radius, Typography } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
-import { api, Payment, Customer, Vendor } from '../../utils/api';
+import { api, Payment } from '../../utils/api';
 import { formatDate, formatNumber } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';

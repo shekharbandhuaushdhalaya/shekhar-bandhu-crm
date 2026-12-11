@@ -1,35 +1,27 @@
-import { formatDate, formatMoneyAuto, formatNumber } from '../../utils/format';
+import { formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState, WorkspaceError, WorkspaceButton } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
-import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, Pressable, StyleSheet, RefreshControl, Platform, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Shadows, LightColors, Typography, Layout } from '../../constants/theme';
-import { api, Customer, Invoice } from '../../utils/api';
+import { Spacing, Radius, Typography } from '../../constants/theme';
+import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { getAvatarColor } from '../../utils/avatar';
-import { isCompletePincode, lookupPincode } from '../../utils/lookup';
 import { createStyles } from '../../features/parties/customers/customerStyles';
 import CustomerDetailModal from '../../features/parties/customers/modals/CustomerDetailModal';
 import AddEditCustomerModal from '../../features/parties/customers/modals/AddEditCustomerModal';
 import CustomerLedgerModal from '../../features/parties/customers/modals/CustomerLedgerModal';
 
-import { FIRM_DETAILS } from '../../constants/firm';
-import { AddPaymentModal } from '../../features/payments/PaymentModals';
-import { validateGstinWithState, formatPhoneWithCountryCode, toTitleCase } from '../../utils/gst';
-import { useToast } from '../../utils/ToastContext';
-import { useConfirm } from '../../utils/ConfirmContext';
+import { formatPhoneWithCountryCode, toTitleCase } from '../../utils/gst';
 import { useListState } from '../../utils/useListState';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
-import { AppModal } from '../../components/AppModal';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
-import { FormField } from '../../components/FormField';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 export default function CustomersScreen() {
   const perm = usePermission();

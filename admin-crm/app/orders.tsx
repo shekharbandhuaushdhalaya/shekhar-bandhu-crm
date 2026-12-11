@@ -10,7 +10,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator, DeviceEventEmitter, Platform, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, DeviceEventEmitter, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone } from '../constants/theme';

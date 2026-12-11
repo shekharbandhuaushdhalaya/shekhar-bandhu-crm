@@ -5,7 +5,7 @@ import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, ScrollView, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { View, Platform } from 'react-native';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';

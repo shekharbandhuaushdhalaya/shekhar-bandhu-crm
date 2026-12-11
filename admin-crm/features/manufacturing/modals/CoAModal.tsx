@@ -1,12 +1,10 @@
 import { formatDate } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading } from './../../../components/WorkspacePrimitives';
-import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, ScrollView, Pressable, ActivityIndicator, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, Platform } from 'react-native';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';

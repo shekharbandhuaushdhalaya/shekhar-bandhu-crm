@@ -1,7 +1,6 @@
 import { AppText as Text } from '../../../components/AppText';
 import { Typography } from '../../../constants/theme';
 import { useTheme } from '../../../utils/themeContext';
-import { createStyles } from '../inventoryStyles';
 
 const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle = {} }: any) => {
   const { colors } = useTheme();

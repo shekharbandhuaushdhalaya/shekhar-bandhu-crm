@@ -1,20 +1,20 @@
-import type, { Dispatch, SetStateAction } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl, useWindowDimensions, Platform, FlatList } from 'react-native';
+import { Dispatch, SetStateAction } from 'react';
+import { View, ScrollView, RefreshControl, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Spacing, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
-import { WorkspaceTabs, WorkspaceLoading, WorkspaceError, StatusPill, EmptyState, WorkspaceTransition } from '../../../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { FormField } from '../../../components/FormField';
 import { ListToolbar } from '../../../components/ListToolbar';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { formatDate, formatMoneyAuto, formatNumber } from '../../../utils/format';
-import { api, MedicalRepresentative, MrDailyLog, MrVisit, MrAssignment, Doctor, MrExpense, MrDashboardSummary, Product } from '../../../utils/api';
+import { formatNumber } from '../../../utils/format';
+import { MedicalRepresentative, Doctor } from '../../../utils/api';
 interface Props {
 
   editMr: MedicalRepresentative | null;

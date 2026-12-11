@@ -5,7 +5,7 @@ import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
 import { useRouter } from 'expo-router';
-import { View, ScrollView, Platform, Linking } from 'react-native';
+import { View, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';

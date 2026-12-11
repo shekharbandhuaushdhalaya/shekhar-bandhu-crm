@@ -2,7 +2,7 @@ import React from 'react';
 import { AppModal } from '../../../../components/AppModal';
 import { AppText as Text } from '../../../../components/AppText';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
-import { Invoice, Product, Customer, Warehouse } from '../../../../utils/api';
+import { Invoice } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';

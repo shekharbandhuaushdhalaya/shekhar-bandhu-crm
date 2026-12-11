@@ -1,7 +1,6 @@
 import { formatDate, formatNumber } from '../utils/format';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { AppModal } from '../components/AppModal';
 import { PendingWritesBanner } from '../components/PendingWritesBanner';
 import { ListToolbar } from '../components/ListToolbar';

@@ -1,12 +1,11 @@
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../components/WorkspacePrimitives';
-import { formatDate as formatDateShared, formatNumber } from '../utils/format';
+import { formatDate as formatDateShared } from '../utils/format';
 import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
-import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { PageHeader } from '../components/PageHeader';
 import { ListToolbar } from '../components/ListToolbar';

@@ -15,7 +15,6 @@ import { AddPaymentModal } from '../../../payments/PaymentModals';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../customerStyles';
-import { GST_STATE_CODES } from '../partyConstants';
 
 export default function CustomerLedgerModal({
   customer, visible, onClose
@@ -77,7 +76,7 @@ export default function CustomerLedgerModal({
       });
 
       type Row = { _id: string; date: string; no: string; mode: string; status: string; amount: number; isInvoice: boolean; isMovement?: boolean; dueDate?: string };
-      let items: Row[] = [];
+      const items: Row[] = [];
 
       filteredInvoices.forEach((inv: any) => {
         items.push({

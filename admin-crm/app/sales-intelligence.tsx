@@ -1,6 +1,5 @@
 import { formatDate, formatMoneyAuto } from '../utils/format';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
-import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, Platform } from 'react-native';

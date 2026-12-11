@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../utils/format';
+import { formatDate } from '../utils/format';
 import { DataTable, Column } from '../components/DataTable';
 import { useLocalSearchParams } from 'expo-router';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';

@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { DataTable } from '../../../components/DataTable';

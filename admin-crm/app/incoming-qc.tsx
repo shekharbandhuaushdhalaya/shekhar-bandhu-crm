@@ -4,7 +4,6 @@ import { FormField } from '../components/FormField';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
-import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { WorkspaceLoading, WorkspaceError, StatusPill } from '../components/WorkspacePrimitives';

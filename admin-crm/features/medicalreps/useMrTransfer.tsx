@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { api, Doctor, MedicalRepresentative } from '../../utils/api';
 
 type Params = {

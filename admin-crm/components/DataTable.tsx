@@ -1,5 +1,4 @@
 import { EmptyState } from './WorkspacePrimitives';
-import { Skeleton } from './Skeleton';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
 import React, { useCallback, memo } from 'react';
@@ -7,7 +6,6 @@ import { View, StyleSheet, FlatList, ScrollView, RefreshControl, ViewStyle, Text
 import { useTheme } from '../utils/themeContext';
 import { Radius, Spacing, Typography } from '../constants/theme';
 import { TableSkeleton } from './TableSkeleton';
-import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export interface Column<T> {

@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 
-import { api, RawMaterial, BatchProduction, Warehouse } from '../../../utils/api';
+import { api, RawMaterial, BatchProduction } from '../../../utils/api';
 
 interface Deps {
   bomDefaultJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';

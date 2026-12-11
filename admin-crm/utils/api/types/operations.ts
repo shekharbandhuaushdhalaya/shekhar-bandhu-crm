@@ -1,4 +1,3 @@
-import type { Customer, Vendor } from './commercial';
 import type { TraceChallan, TraceFinishedGood, TraceProductionBatch, TraceRawMaterialEntry } from './manufacturing';
 
 export type TraceInvoice = {

@@ -7,7 +7,6 @@ import { AppModal } from '../../../components/AppModal';
 import { AppTextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
 import { PageHeader } from '../../../components/PageHeader';
-import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../../components/WorkspacePrimitives';
 import { api, BatchProduction, ManufacturingStage, createMutationKey } from '../../../utils/api';
 import { isRetryableWrite, offlineQueue } from '../../../utils/offlineQueue';

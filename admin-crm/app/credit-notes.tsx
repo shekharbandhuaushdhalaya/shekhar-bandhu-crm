@@ -9,7 +9,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, RefreshControl, ActivityIndicator, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows} from '../constants/theme';
-import { api, CreditNote, Customer, Vendor } from '../utils/api';
+import { api, CreditNote } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { ResponsiveSelect } from '../components/ResponsiveSelect';
 import { FIRM_DETAILS } from '../constants/firm';

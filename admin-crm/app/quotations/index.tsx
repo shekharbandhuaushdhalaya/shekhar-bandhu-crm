@@ -1,32 +1,21 @@
 import { formatDate, formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
-import { AppModal } from '../../components/AppModal';
-import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import * as Print from 'expo-print';
-import { View, ScrollView, StyleSheet, Platform, Pressable, ActivityIndicator } from 'react-native';
+import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Shadows} from '../../constants/theme';
-import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../../utils/api';
-import { getStateStrWithCode } from '../../utils/gst';
-import { useAuth } from '../../utils/auth';
+import { Spacing} from '../../constants/theme';
+import { api, Quotation } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import * as Sharing from 'expo-sharing';
-import { LOGO_BASE64 } from '../../utils/logo';
-import { FIRM_DETAILS } from '../../constants/firm';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { ListToolbar } from '../../components/ListToolbar';
 import { DataTable, Column } from '../../components/DataTable';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { useToast } from '../../utils/ToastContext';
 import { InlineAlert } from '../../components/InlineAlert'
 import { createStyles } from '../../features/quotations/quotationStyles';
-import { printQuotation } from '../../features/quotations/printQuotation';
 import QuotationDetailModal from '../../features/quotations/modals/QuotationDetailModal';
 import AddQuotationModal from '../../features/quotations/modals/AddQuotationModal';
 

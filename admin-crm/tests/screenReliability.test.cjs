@@ -10,9 +10,11 @@ test('dashboard overview widgets are extracted and remain in the dashboard compo
   const widgets = read('components/dashboard/DashboardOverviewWidgets.tsx');
   for (const name of ['PipelineChart', 'ActivityFeed', 'LowStockAlerts', 'ExpiryAlerts']) {
     assert.match(widgets, new RegExp('export function ' + name + '\\b'));
-    assert.match(route, new RegExp(name));
     assert.doesNotMatch(route, new RegExp('function ' + name + '\\s*\\('));
   }
+  // The route imports only the widgets it renders; an unused import is a lint error.
+  assert.match(route, /LowStockAlerts/);
+  assert.match(route, /ExpiryAlerts/);
 });
 
 test('compliance requests ignore stale responses and provide an actual retry action', () => {

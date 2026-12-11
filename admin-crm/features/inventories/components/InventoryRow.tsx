@@ -7,7 +7,6 @@ import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Typography } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { createStyles } from '../inventoryStyles';
 import StockDisplay from './StockDisplay';
 
 const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolidated, products, colors, styles, perm, onAddStock, onAdjustStock, onEditCost, onShowLedger, formatVendorDisplay, getDisplayName, currentWarehouseName }: any) => {

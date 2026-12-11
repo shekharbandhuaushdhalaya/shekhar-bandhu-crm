@@ -1,14 +1,13 @@
 import { useToast } from '../utils/ToastContext';
 import { formatNumber } from '../utils/format';
 import { DataTable } from '../components/DataTable';
-import { PageHeader } from './../components/PageHeader';
 import { StatusPill, EmptyState, WorkspaceError } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from './../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Shadows, STAGES, Stage, getStageColors, LightColors, Typography, Layout } from '../constants/theme';
 import { api, Contact } from '../utils/api';

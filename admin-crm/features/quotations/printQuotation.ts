@@ -1,9 +1,7 @@
 import { formatDate, formatMoney, formatNumber } from '../../utils/format';
-import * as Print from 'expo-print';
 import { Platform } from 'react-native';
 import { Quotation } from '../../utils/api';
 import { getStateStrWithCode } from '../../utils/gst';
-import * as Sharing from 'expo-sharing';
 import { LOGO_BASE64 } from '../../utils/logo';
 import { FIRM_DETAILS } from '../../constants/firm';
 

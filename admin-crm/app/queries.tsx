@@ -1,7 +1,5 @@
 import { formatDate } from '../utils/format';
-import { DataTable, Column } from '../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceButton } from './../components/WorkspacePrimitives';
-import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';

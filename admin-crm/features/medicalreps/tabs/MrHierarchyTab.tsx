@@ -1,13 +1,13 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl, useWindowDimensions, Platform, FlatList } from 'react-native';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import type { MedicalRepresentative } from '../../../utils/api';
 import { createStyles } from '../medicalRepStyles';
-import { WorkspaceTabs, WorkspaceLoading, WorkspaceError, StatusPill, EmptyState, WorkspaceTransition } from '../../../components/WorkspacePrimitives';
+import { WorkspaceError, EmptyState } from '../../../components/WorkspacePrimitives';
 import { FormField } from '../../../components/FormField';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';

@@ -5,7 +5,7 @@ import { Skeleton } from './Skeleton';
 export { WorkspaceButton } from './WorkspaceButton';
 export { WorkspaceTransition } from './WorkspaceTransition';
 import React, { ReactNode, useCallback, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, ViewStyle, useWindowDimensions, StyleProp, TextStyle } from 'react-native';
+import { View, StyleSheet, ScrollView, ViewStyle, StyleProp, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, withAlpha, Typography } from '../constants/theme';

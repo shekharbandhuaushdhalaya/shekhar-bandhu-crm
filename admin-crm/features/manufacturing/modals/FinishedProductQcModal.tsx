@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppModal } from '../../../components/AppModal';
 import { StatusPill } from '../../../components/WorkspacePrimitives';

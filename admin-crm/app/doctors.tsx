@@ -10,7 +10,7 @@ import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-nativ
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceTabs } from '../components/WorkspacePrimitives';
-import { api, Doctor } from '../utils/api';
+import { api } from '../utils/api';
 import { formatDate, formatNumber } from '../utils/format';
 import { useStyles } from '../utils/themeContext';
 import { createStyles } from '../features/doctors/doctorStyles';
