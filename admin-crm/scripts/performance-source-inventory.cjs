@@ -45,8 +45,8 @@ function main() {
     report.useCallbackCalls += count(text, /\buseCallback\s*(?:<[^;\n]+>)?\s*\(/g);
     report.reactMemoCalls += count(text, /\bReact\.memo\s*\(/g) + count(text, /\bmemo\s*\(/g);
     report.inlineStyleObjects += count(text, /\bstyle\s*=\s*\{\s*\{/g);
-    report.rawModalTags += count(text, /<Modal\b/g);
-    report.rawTextInputTags += count(text, /<TextInput\b/g);
+    report.modalElementTags += count(text, /<Modal\b/g);
+    report.textInputElementTags += count(text, /<TextInput\b/g);
     if (/\bScrollView\b/.test(text)) report.scrollViewFiles += 1;
     if (/\b(?:FlatList|SectionList|VirtualizedList|FlashList)\b/.test(text)) report.virtualizedListFiles += 1;
     report.accessibilityLabelOccurrences += count(text, /\baccessibilityLabel\s*=/g);
@@ -85,8 +85,8 @@ function main() {
     ' lazyModules=' + report.lazyScreenModules + ' lines=' + report.totalLines +
     ' useState=' + report.useStateCalls + ' useMemo=' + report.useMemoCalls +
     ' useCallback=' + report.useCallbackCalls + ' reactMemo=' + report.reactMemoCalls +
-    ' inlineStyles=' + report.inlineStyleObjects + ' rawModal=' + report.rawModalTags +
-    ' rawTextInput=' + report.rawTextInputTags + ' longScreens=' + report.screensOver1200Lines +
+    ' inlineStyles=' + report.inlineStyleObjects + ' modalElements=' + report.modalElementTags +
+    ' textInputElements=' + report.textInputElementTags + ' longScreens=' + report.screensOver1200Lines +
     ' scrollViewFiles=' + report.scrollViewFiles + ' virtualizedListFiles=' + report.virtualizedListFiles +
     ' fontBytes=' + report.fontAssetBytes + ' logoBytes=' + report.logoBytes + '\n');
 }
