@@ -21,6 +21,7 @@ const { getSizeInMl, releaseAllReservations, deductPackagingMaterials, calculate
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { resolveManufacturingWarehouse } = require('../../services/manufacturingWarehouseService');
 const { loadBatchPreviewReadData } = require('../../services/batchProductionPreviewReadService');
+const { loadBatchReservationReadData } = require('../../services/batchReservationReadService');
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
@@ -739,10 +740,17 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       const packagingStageName = packagingStage && packagingStage.name ? packagingStage.name : firstStageName;
       const blockGroup = [];
       const ingredientSnapshots = [];
+      const reservationReadData = await loadBatchReservationReadData({
+        ingredients: bom.ingredients || [],
+        warehouseId: manufacturingWarehouse._id,
+        models: { RawMaterial, RawMaterialEntry },
+        session,
+        now: new Date()
+      });
 
       for (const ing of (bom.ingredients || [])) {
         if (!ing.rawMaterialId) throw new Error('Every BOM ingredient must reference a raw material');
-        const rm = await RawMaterial.findById(ing.rawMaterialId).session(session);
+        const rm = reservationReadData.materialsById.get(String(ing.rawMaterialId).toLowerCase());
         if (!rm) throw new Error('Raw material referenced by BOM was not found: ' + String(ing.rawMaterialId));
 
         const isPackaging = linkedPlan
@@ -800,14 +808,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
           }
         } else {
           for (const item of blockGroup) {
-            const entries = await RawMaterialEntry.find({
-              rawMaterialId: item.rawMaterialId,
-              warehouseId: manufacturingWarehouse._id,
-              qcStatus: 'approved',
-              expiryDate: { $gt: new Date() }
-            }).session(session);
-
-            entries.sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+            const entries = reservationReadData.entriesByMaterialId.get(String(item.rawMaterialId).toLowerCase()) || [];
 
             const totalAvailable = entries.reduce((sum, entry) =>
               sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
