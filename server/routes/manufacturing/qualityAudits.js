@@ -5,6 +5,8 @@ const TrainingRecord = require('../../models/TrainingRecord');
 const { authorize } = require('../../middleware/authorize');
 const { assertFirmMembers, findFirmMemberUser, assertFirmWarehouse } = require('../../utils/qualityAuditScope');
 const idempotency = require('../../middleware/idempotency');
+const { validate } = require('../../middleware/validate');
+const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
@@ -142,14 +144,10 @@ router.get('/training-records', authorize('manufacturing:audit'), async (req, re
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/training-records', authorize('manufacturing:audit'), idempotency, async (req, res) => {
+router.post('/training-records', authorize('manufacturing:audit'), validate(schemas.trainingRecordSchema), idempotency, async (req, res) => {
   try {
     const { userId, topic, trainedOn, validUntil, certificateRef } = req.body;
-    if (!userId || !topic || !trainedOn || !validUntil || !certificateRef) return res.status(400).json({ error: 'userId, topic, trainedOn, validUntil and certificateRef are required' });
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated training recorder identity is required' });
-    if (!mongoose.isValidObjectId(userId)) return res.status(400).json({ error: 'Invalid operator ID' });
-    if (typeof topic !== 'string' || !topic.trim() || topic.trim().length > 160) return res.status(400).json({ error: 'Training topic must be 1–160 characters' });
-    if (typeof certificateRef !== 'string' || !certificateRef.trim() || certificateRef.trim().length > 500) return res.status(400).json({ error: 'Certificate evidence reference must be 1–500 characters' });
     const start = new Date(trainedOn), end = new Date(validUntil);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > new Date() || end <= start || end <= new Date()) return res.status(400).json({ error: 'Training dates must be valid, not future-dated, and validity must be in the future' });
     const user = await findFirmMemberUser(new mongoose.Types.ObjectId(userId), req.user?.firmId);
